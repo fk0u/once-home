@@ -1,0 +1,52 @@
+# Automated IPTV & EPG Health Sentinel.
+# Runs twice every hour (~48 checks/day, minimum 20+ commits/day) to monitor
+# server availability and live stream liveness, committing fresh telemetry
+# snapshots to data/health/ with [skip ci] so heavy app builds are not triggered.
+name: Channel & Server Health Sentinel
+
+on:
+  schedule:
+    # Twice per hour at :12 and :42 UTC (avoids top-of-hour GitHub Actions queue spikes)
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: channel-health-sentinel
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Run IPTV & EPG Health Sentinel
+        run: python3 tools/health_sentinel.py
+
+      - name: Commit and push updated health status
+        run: |
+          git config user.name "Al-Ghani Desta Setyawan"
+          git config user.email "142812925+fk0u@users.noreply.github.com"
+
+          if [ -z "$(git status --porcelain data/health/)" ]; then
+            echo "No health changes to commit."
+            exit 0
+          fi
+
+          LIVE=$(python3 -c "import json; d=json.load(open('data/health/status.json')); s=d['summary']; print(f\"{s['channels_live']}/{s['channels_probed']} live, {s['servers_online']}/{s['servers_total']} servers\")")
+          git add data/health/status.json data/health/STATUS.md
+          git commit \
+            --author="Al-Ghani Desta Setyawan <142812925+fk0u@users.noreply.github.com>" \
+            -m "chore(health): update channel & server status (${LIVE}) [skip ci]" \
+            -m "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+
+          git pull --rebase --autostash origin main
+          git push origin main
