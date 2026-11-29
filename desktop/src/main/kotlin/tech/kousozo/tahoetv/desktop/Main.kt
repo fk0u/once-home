@@ -69,6 +69,11 @@ object Session {
 private var startScreen = Screen.Home
 
 fun main(args: Array<String>) {
+    if (System.getProperty("os.name").orEmpty().contains("mac", ignoreCase = true)) {
+        // Prefer Metal over deprecated OpenGL on macOS to prevent Java2D/AMD GL driver crashes (#191).
+        System.setProperty("sun.java2d.metal", "true")
+        System.setProperty("sun.java2d.opengl", "false")
+    }
     if ("--autoplay" in args) DeskNav.autoplay = true
     args.firstOrNull { it.startsWith("--whatsnew-from=") }?.substringAfter('=')?.let { DeskNav.whatsNewFrom = it }
     args.firstOrNull { it.startsWith("--screen=") }?.substringAfter('=')?.let { n -> Screen.entries.firstOrNull { it.name.equals(n, true) }?.let { startScreen = it } }

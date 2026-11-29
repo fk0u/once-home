@@ -40,7 +40,13 @@ tasks.named("processResources") { dependsOn("bundleLauncher") }
 compose.desktop {
     application {
         mainClass = "tech.kousozo.tahoetv.desktop.MainKt"
-        jvmArgs("-Dapple.awt.application.appearance=NSAppearanceNameDarkAqua")
+        jvmArgs(
+            "-Dapple.awt.application.appearance=NSAppearanceNameDarkAqua",
+            // Use macOS Metal pipeline instead of deprecated OpenGL to avoid AMDRadeonX5000GLDriver
+            // SIGABRT crashes in Java2D Queue Flusher (#191).
+            "-Dsun.java2d.metal=true",
+            "-Dsun.java2d.opengl=false",
+        )
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Tahoe TV"
