@@ -5,6 +5,26 @@ Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis
 
 ## Belum dirilis
 
+## 3.8.10
+
+**Tahoe TV v3.8.10 (Stable)** · perbaikan pemutaran saluran berjendela live pendek (RCTI, MNCTV, GTV) di Smartboard & Android, peningkatan antarmuka layar lebar untuk Tablet & Smartboard, perbaikan crash native macOS Intel (#191), serta otomatisasi pemantauan kesehatan saluran & server.
+
+### Perbaikan
+- **Pemutaran Stabil RCTI, MNCTV, GTV (Smartboard & Android):**
+  - Mendeteksi stream berjendela live pendek (*short-window HLS* seperti grup MNC / `rplus.inisemar.my.id`) dan menyerahkan posisi live edge secara alami ke manifest HLS (`C.TIME_UNSET`) alih-alih memaksa offset 20 detik yang memicu loop *"memuat saluran → stabil 0,1 detik → memuat lagi"*.
+  - Mencegah *infinite loop* `ERROR_CODE_BEHIND_LIVE_WINDOW` pada pemutar Android HP/Tablet/Smartboard (`:companion`) maupun Android TV (`:launcher`): beralih adaptif ke *native live edge* pada kejadian pertama dan berpindah ke sumber cadangan bila tetap berulang.
+  - Mengaktifkan `prioritizeTimeOverSizeThresholds` pada `DefaultLoadControl` agar buffer tidak berosilasi di layar besar.
+- **Desktop macOS (#191):**
+  - Memaksa pipeline rendering **Metal** (`-Dsun.java2d.metal=true`, `-Dsun.java2d.opengl=false`) untuk mencegah crash `SIGABRT / Abort trap: 6` di `Java2D Queue Flusher` (`AMDRadeonX5000GLDriver`) pada macOS Intel.
+
+### Baru & Diperbarui
+- **UI Lebih Baik untuk Tablet & Smartboard Android:**
+  - **Two-Pane Theater Layout di Live TV** (`>= 840 dp`): pemutar video 16:9 besar bersudut membulat + info acara & EPG di sisi kiri, serta panel *sidebar glass* (pencarian, kategori, daftar saluran) yang dapat digulir independen di sisi kanan.
+  - **Tahoe Glass Navigation Rail**: lebar lebih ergonomis (`88 dp` Tablet / `104 dp` Smartboard) lengkap dengan header monogram Tahoe, indikator aktif beraksen, dan pemisah *hairline*.
+  - **Beranda Proporsional**: tinggi hero dan lebar teks disesuaikan agar tampil sinematik di layar *landscape* besar, serta menonaktifkan auto-fullscreen saat rotasi pada Tablet & Smartboard.
+- **Channel & Server Health Sentinel:**
+  - Penambahan pemantauan otomatis ketersediaan server OTT/M3U/EPG serta kesehatan siaran setiap 30 menit ke `data/health/STATUS.md` dan `data/health/status.json`.
+
 ## 3.8.9
 
 **Tahoe TV v3.8.9 (Stable)** · Tahoe TV di TV LG (webOS) kini memperbarui dirinya sendiri dan tampil lebih imersif. Aplikasi Android TV, HP, dan desktop tidak berubah fiturnya di rilis ini.
