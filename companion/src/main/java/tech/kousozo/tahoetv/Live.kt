@@ -29,6 +29,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -106,10 +107,14 @@ fun LiveScreen() {
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = Instant.now() } }
 
     // full screen = landscape, player only, system bars and tab bar hidden; Back returns.
+    // On tablets & smartboards (smallestScreenWidthDp >= 600), keep the two-pane theater layout instead of forcing fullscreen on orientation.
     val activity = c as? Activity
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val liveCfg = LocalConfiguration.current
+    val landscape = liveCfg.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val isTabletOrBoard = liveCfg.smallestScreenWidthDp >= 600
+    val theaterTwoPane = liveCfg.screenWidthDp >= 840
     var orientationReady by remember { mutableStateOf(false) }
-    LaunchedEffect(landscape) { if (orientationReady) { if (playing != null) full = landscape } else orientationReady = true }
+    LaunchedEffect(landscape) { if (orientationReady) { if (playing != null && !isTabletOrBoard) full = landscape } else orientationReady = true }
     DisposableEffect(full) {
         activity?.requestedOrientation = if (full) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         activity?.window?.let { w ->
@@ -133,6 +138,79 @@ fun LiveScreen() {
         hits?.filter { (cat == null || LocalTv.inCategory(it.entry, cat!!)) && (!Nav.favOnly || it.entry.channel.url in favSet || it.entry.channel.channelId in favSet) }
     }
     val fullOrPip = full || Nav.inPip
+    val lang = PhoneRegion.language
+    if (theaterTwoPane && playing != null && !fullOrPip && !Channels.debugOffline) {
+        // Tablet & Smartboard Theater Two-Pane Layout: large 16:9 player + EPG on the left, glass channel browser sidebar on the right
+        Row(
+            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Column(
+                Modifier.weight(1.45f).fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Color.Black)
+                        .border(1.dp, Tahoe.Stroke, RoundedCornerShape(22.dp))
+                        .semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "live.stream_aria", playing.name) },
+                ) {
+                    KeepLtr { PlayerStage(playing, false, onFull = { full = !full }) { dir -> Playback.zap(c, shown?.map { it.entry } ?: list, dir) } }
+                }
+                NowPlayingInfo(playing, epg, now)
+            }
+            Surface(
+                Modifier.weight(1f).widthIn(min = 340.dp, max = 460.dp).fillMaxHeight(),
+                shape = RoundedCornerShape(22.dp),
+                color = Tahoe.Surface.copy(alpha = 0.72f),
+                border = androidx.compose.foundation.BorderStroke(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke),
+            ) {
+                Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Tahoe.SurfaceHi)
+                            .border(1.dp, Tahoe.Stroke, RoundedCornerShape(14.dp)).padding(start = 14.dp, end = if (query.isNotEmpty()) 4.dp else 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Search, null, tint = Tahoe.Dim, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Box(Modifier.weight(1f)) {
+                            if (query.isEmpty()) Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint"), color = Tahoe.Faint, fontSize = 15.sp)
+                            androidx.compose.foundation.text.BasicTextField(
+                                query, { query = it }, singleLine = true,
+                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint") },
+                                textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 15.sp, fontFamily = Outfit),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(Tahoe.Text),
+                            )
+                        }
+                        if (query.isNotEmpty()) IconButton({ query = "" }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Close, tech.kousozo.tahoetv.core.I18n.get(lang, "live.clear_search"), tint = Tahoe.Dim) }
+                    }
+                    if (list != null) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip(tech.kousozo.tahoetv.core.I18n.get(lang, "live.all"), cat == null && !Nav.favOnly) { cat = null; Nav.liveCategory = null; Nav.favOnly = false }
+                            if (Channels.favs.isNotEmpty()) Chip(tech.kousozo.tahoetv.core.I18n.get(lang, "live.favorites_heart"), Nav.favOnly) { Nav.favOnly = !Nav.favOnly }
+                            LocalTv.Category.entries.filter { k -> list.any { LocalTv.inCategory(it, k) } }.forEach { k ->
+                                Chip(k.label(lang), k == cat) { cat = k; Nav.liveCategory = k }
+                            }
+                        }
+                        shown?.let { rows ->
+                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                items(rows, key = { it.entry.channel.url }) { h ->
+                                    ChannelRow(h.entry, h.programme, epg, now, on = h.entry == playing)
+                                }
+                            }
+                        }
+                    } else if (failed) {
+                        OfflineState()
+                    } else {
+                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Text, trackColor = Tahoe.Glass)
+                    }
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().then(if (fullOrPip) Modifier.background(Color.Black) else Modifier.systemBarsPadding())) {
         if (!Channels.debugOffline) playing?.let { e ->
             Box(

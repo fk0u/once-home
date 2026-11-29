@@ -225,6 +225,9 @@ object Playback {
     private var source = 0
     private var everReady = false
     private var retries = 0
+    private var behindLiveCount = 0
+    private var lastBehindLiveAt = 0L
+    private var forcedNativeLiveEdge = false
     private var attempt = 0 // bumped per source start: a late 20 s timeout of an old attempt does nothing
     private var recapDir: java.io.File? = null
     private var recapStartedAt: Long = 0L
@@ -247,6 +250,7 @@ object Playback {
         val tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(latency)
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
             .setBufferDurationsMs(tuning.minBufferMs, tuning.maxBufferMs, tuning.bufferForPlaybackMs, tuning.bufferForPlaybackAfterRebufferMs)
+            .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         ExoPlayer.Builder(
             c,
@@ -274,8 +278,24 @@ object Playback {
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 DiagLog.error("live", "${error.errorCodeName} @ ${streams.getOrNull(source)?.url}", error.cause)
-                // fell out of the live window: rejoin at the live point, not a failure of the source
-                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { p.seekToDefaultPosition(); p.prepare(); return }
+                // Fell out of the live window: switch to native live edge on first hit, and fail over if it keeps looping.
+                if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastBehindLiveAt > 20_000L) behindLiveCount = 0
+                    lastBehindLiveAt = now
+                    behindLiveCount++
+                    if (behindLiveCount >= 3) {
+                        DiagLog.add("live", "berulang kali tertinggal live window → sumber berikutnya")
+                        next(c)
+                        return
+                    }
+                    if (!forcedNativeLiveEdge) {
+                        forcedNativeLiveEdge = true
+                        start(c, resetLiveEdge = false)
+                        return
+                    }
+                    p.seekToDefaultPosition(); p.prepare(); p.play(); return
+                }
                 if (!everReady || retries >= 3) { next(c); return }
                 retries++; message = ""
                 p.prepare(); p.play()
@@ -406,11 +426,15 @@ object Playback {
         start(c)
     }
 
-    private fun start(c: Context) {
+    private fun start(c: Context, resetLiveEdge: Boolean = true) {
         val p = player(c)
         val e = entry ?: return
         val s = streams.getOrNull(source)
         val my = ++attempt
+        if (resetLiveEdge) {
+            forcedNativeLiveEdge = false
+            behindLiveCount = 0
+        }
         if (s == null) {
             DiagLog.add("live", "${e.name}: semua sumber gagal")
             p.stop(); message = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "player.unavailable")
@@ -441,7 +465,8 @@ object Playback {
         }
         p.trackSelectionParameters = tsp.build()
 
-        val tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(latency, SourceHealth.isTightWindow(s.url), false)
+        val isTight = forcedNativeLiveEdge || SourceHealth.isTightWindow(s.url) || tech.kousozo.tahoetv.core.PlayPrefs.isShortWindowStream(s.url, e.name)
+        val tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(latency, isTight, false)
         val show = nowOn(Channels.epg, e, java.time.Instant.now())?.title
         p.setMediaSource(StreamSource.build(s, tuning, StreamSource.Meta(show ?: e.name, e.name, e.channel.logo)))
         p.prepare(); p.play()

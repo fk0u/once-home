@@ -38,15 +38,17 @@ internal object StreamSource {
             .setConnectTimeoutMs(8_000).setReadTimeoutMs(12_000)
             .setUserAgent(s.headers["User-Agent"] ?: tech.kousozo.tahoetv.core.Web.STREAM_UA).setDefaultRequestProperties(s.headers - "User-Agent")
         val item = MediaItem.Builder().setUri(Uri.parse(s.url))
-        if (tuning != null) item.setLiveConfiguration(
-            MediaItem.LiveConfiguration.Builder()
-                .setTargetOffsetMs(tuning.targetOffsetMs)
-                .setMinOffsetMs(tuning.minOffsetMs)
-                .setMaxOffsetMs(tuning.maxOffsetMs)
+        if (tuning != null) {
+            val liveCfg = MediaItem.LiveConfiguration.Builder()
                 .setMinPlaybackSpeed(tuning.minPlaybackSpeed)
                 .setMaxPlaybackSpeed(tuning.maxPlaybackSpeed)
-                .build()
-        )
+            if (tuning.targetOffsetMs > 0L) {
+                liveCfg.setTargetOffsetMs(tuning.targetOffsetMs)
+                    .setMinOffsetMs(tuning.minOffsetMs)
+                    .setMaxOffsetMs(tuning.maxOffsetMs)
+            }
+            item.setLiveConfiguration(liveCfg.build())
+        }
         if (meta != null) item.setMediaMetadata(androidx.media3.common.MediaMetadata.Builder()
             .setTitle(meta.title).setArtist(meta.artist).setIsPlayable(true)
             .apply { meta.artwork?.takeIf { it.startsWith("http") }?.let { setArtworkUri(Uri.parse(it)) } }.build())

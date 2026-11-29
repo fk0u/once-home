@@ -42,15 +42,28 @@ object PlayPrefs {
         val bufferForPlaybackAfterRebufferMs: Int,
     )
 
+    private val SHORT_WINDOW_HOSTS = Regex("""rplus\.|rctiplus|inisemar|visionplus|mncnow|mncplay|metube""", RegexOption.IGNORE_CASE)
+    private val SHORT_WINDOW_CHANNELS = Regex("""\b(rcti|mnctv|mnc tv|gtv|global tv|inews)\b""", RegexOption.IGNORE_CASE)
+
+    /** True for streams known to publish very short HLS live sliding windows (8-12s), such as MNC group feeds. */
+    @JvmStatic
+    @JvmOverloads
+    fun isShortWindowStream(url: String, channelName: String = ""): Boolean =
+        SHORT_WINDOW_HOSTS.containsMatchIn(url) || SHORT_WINDOW_CHANNELS.containsMatchIn(channelName)
+
     @JvmStatic
     @JvmOverloads
     fun tuningFor(latency: Latency, tightWindow: Boolean = false, lightDevice: Boolean = false): PlaybackTuning {
-        val target = if (tightWindow && latency == Latency.Low) 12_000L else latency.offsetMs
-        val minOff = maxOf(4_000L, target / 2L)
-        val maxOff = maxOf(target + if (tightWindow) 25_000L else 15_000L, target * 2L)
-        val minSpeed = 0.96f
+        // For short-window HLS streams (e.g. RCTI/MNCTV/GTV), forcing a 20s targetOffsetMs pushes ExoPlayer
+        // past the back edge of the 8-12s playlist window and triggers infinite ERROR_CODE_BEHIND_LIVE_WINDOW loops.
+        // Passing 0L tells the player to use ExoPlayer's native manifest live edge (C.TIME_UNSET).
+        val target = if (tightWindow) 0L else latency.offsetMs
+        val minOff = if (tightWindow) 0L else maxOf(4_000L, target / 2L)
+        val maxOff = if (tightWindow) 0L else maxOf(target + 15_000L, target * 2L)
+        val minSpeed = if (tightWindow) 0.98f else 0.96f
         val maxSpeed = when {
-            latency == Latency.Stable || tightWindow -> 1.00f
+            tightWindow -> 1.02f
+            latency == Latency.Stable -> 1.00f
             latency == Latency.Standard -> 1.01f
             else -> 1.02f
         }
@@ -64,15 +77,17 @@ object PlayPrefs {
             Latency.Standard -> if (lightDevice) 30_000 else 50_000
             Latency.Stable -> if (lightDevice) 38_000 else 65_000
         }
-        val startBuf = when (latency) {
-            Latency.Low -> if (tightWindow) 3_000 else 2_500
-            Latency.Standard -> if (tightWindow) 4_000 else 3_200
-            Latency.Stable -> 5_000
+        val startBuf = when {
+            tightWindow -> 2_200
+            latency == Latency.Low -> 2_500
+            latency == Latency.Standard -> 3_200
+            else -> 5_000
         }
-        val rebuf = when (latency) {
-            Latency.Low -> if (tightWindow) 5_000 else 4_500
-            Latency.Standard -> if (tightWindow) 7_000 else 5_500
-            Latency.Stable -> 8_500
+        val rebuf = when {
+            tightWindow -> 3_500
+            latency == Latency.Low -> 4_500
+            latency == Latency.Standard -> 5_500
+            else -> 8_500
         }
         return PlaybackTuning(target, minOff, maxOff, minSpeed, maxSpeed, baseMinBuf, baseMaxBuf, startBuf, rebuf)
     }

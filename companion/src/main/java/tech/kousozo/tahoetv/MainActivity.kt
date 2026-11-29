@@ -117,7 +117,9 @@ class MainActivity : ComponentActivity() {
                 val darkBars = ThemePrefs.dark
                 LaunchedEffect(darkBars) { applySystemBars(darkBars) }
                 if (PhoneRegion.needsSetup) { Box(Modifier.fillMaxSize()) { Backdrop(null); WelcomeScreen(); UpdateModalDialog() /* a fix release is asked for even before onboarding is done */ }; return@TahoeTheme }
-                val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+                val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+                val wide = cfg.screenWidthDp >= 600
+                val board = cfg.screenWidthDp >= 1000
                 val lang0 = PhoneRegion.language
                 val tabs = listOf(
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.home") to Icons.Rounded.Home,
@@ -128,14 +130,49 @@ class MainActivity : ComponentActivity() {
                 )
                 val rail = wide && !Nav.full && !Nav.inPip
                 Row(Modifier.fillMaxSize()) {
-                if (rail) androidx.compose.material3.NavigationRail(
-                    Modifier.fillMaxHeight().systemBarsPadding(), containerColor = Tahoe.Surface.copy(alpha = 0.85f), contentColor = Tahoe.Text,
-                ) {
-                    Spacer(Modifier.height(12.dp))
-                    tabs.forEachIndexed { i, (label, icon) ->
-                        androidx.compose.material3.NavigationRailItem(selected = Nav.tab == i, onClick = { Nav.tab = i; Nav.detail = null; Nav.page = null },
-                            icon = { Icon(icon, null) }, label = { Text(label) })
+                if (rail) {
+                    androidx.compose.material3.NavigationRail(
+                        Modifier.width(if (board) 104.dp else 88.dp).fillMaxHeight().systemBarsPadding(),
+                        containerColor = Tahoe.Surface.copy(alpha = 0.92f),
+                        contentColor = Tahoe.Text,
+                        header = {
+                            Column(
+                                Modifier.padding(top = 16.dp, bottom = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Box(
+                                    Modifier.size(if (board) 44.dp else 40.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Tahoe.Accent),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("T", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (board) 22.sp else 20.sp)
+                                }
+                                Text("Tahoe", color = Tahoe.Dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
+                            }
+                        },
+                    ) {
+                        Spacer(Modifier.height(8.dp))
+                        tabs.forEachIndexed { i, (label, icon) ->
+                            val sel = Nav.tab == i
+                            androidx.compose.material3.NavigationRailItem(
+                                selected = sel,
+                                onClick = { Nav.tab = i; Nav.detail = null; Nav.page = null },
+                                icon = { Icon(icon, null, modifier = Modifier.size(if (board) 26.dp else 24.dp)) },
+                                label = { Text(label, fontSize = if (board) 13.sp else 12.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
+                                    selectedIconColor = Tahoe.Accent,
+                                    selectedTextColor = Tahoe.Text,
+                                    indicatorColor = Tahoe.Accent.copy(alpha = 0.18f),
+                                    unselectedIconColor = Tahoe.Dim,
+                                    unselectedTextColor = Tahoe.Dim,
+                                ),
+                            )
+                            Spacer(Modifier.height(if (board) 8.dp else 4.dp))
+                        }
                     }
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(Tahoe.Stroke))
                 }
                 val twoPane = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840 && !Nav.full && !Nav.inPip
                 val rtlDir = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
@@ -450,10 +487,12 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
     LaunchedEffect(hero) { Nav.hero = hero }
 
     val L = { k: String -> tech.kousozo.tahoetv.core.I18n.get(lang, k) }
+    val wideHome = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
+    val heroHeight = if (wideHome) 430.dp else 520.dp
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = TabInset),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        // hero (Figma "Mobile / Home", 390 × 520): artwork + optional muted live preview, scrim, top bar, on-now copy, Tonton + Favorit, pager
-        Box(Modifier.fillMaxWidth().height(520.dp)) {
+        // hero (Figma "Mobile / Home", 390 × 520; proportional 430 dp on tablets & smartboards)
+        Box(Modifier.fillMaxWidth().height(heroHeight)) {
             androidx.compose.animation.Crossfade(
                 hero,
                 Modifier.fillMaxSize(),
@@ -488,7 +527,12 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 label = "hero-copy",
             ) { curHero ->
             Box(Modifier.fillMaxSize()) {
-                if (curHero != null) Column(Modifier.align(Alignment.TopStart).padding(start = 20.dp, end = 20.dp, top = 236.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (curHero != null) Column(
+                    Modifier.align(Alignment.TopStart)
+                        .widthIn(max = if (wideHome) 680.dp else androidx.compose.ui.unit.Dp.Unspecified)
+                        .padding(start = if (wideHome) 36.dp else 20.dp, end = 20.dp, top = if (wideHome) 156.dp else 236.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     val prog = nowOn(Channels.epg, curHero, now)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LiveBadge(); Spacer(Modifier.width(8.dp))

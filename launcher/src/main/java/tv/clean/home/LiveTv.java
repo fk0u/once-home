@@ -93,8 +93,9 @@ public class LiveTv extends Activity {
     TextView techCopyBtn, techLogBtn;
     int techFocusBtn = 0;
     String statsVideoDecoder = "", statsAudioDecoder = "";
-    int rebufferCount = 0, bandwidthKbps = 0;
-    long rebufferMs = 0L, bufferingSince = -1L, droppedFramesCount = 0L;
+    int rebufferCount = 0, bandwidthKbps = 0, behindLiveCount = 0;
+    long rebufferMs = 0L, bufferingSince = -1L, droppedFramesCount = 0L, lastBehindLiveAt = 0L;
+    boolean forcedNativeLiveEdge = false;
 
     float dp(float v) { return Ui.dp(this, v); }
 
@@ -244,8 +245,24 @@ public class LiveTv extends Activity {
             }
             @Override public void onPlayerError(PlaybackException e) {
                 tech.kousozo.tahoetv.core.DiagLog.error("live", e.getErrorCodeName() + (source < order.size() ? " @ " + order.get(source).getUrl() : ""), e.getCause());
-                // Fell out of the stream's live window: rejoin at the live point (not a failure of the source).
-                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { player.seekToDefaultPosition(); player.prepare(); return; }
+                // Fell out of the stream's live window: switch to native live edge on first hit, fail over if it keeps looping.
+                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastBehindLiveAt > 20_000L) behindLiveCount = 0;
+                    lastBehindLiveAt = now;
+                    behindLiveCount++;
+                    if (behindLiveCount >= 3) {
+                        tech.kousozo.tahoetv.core.DiagLog.add("live", "berulang kali tertinggal live window → sumber berikutnya");
+                        nextSource();
+                        return;
+                    }
+                    if (!forcedNativeLiveEdge) {
+                        forcedNativeLiveEdge = true;
+                        play(false);
+                        return;
+                    }
+                    player.seekToDefaultPosition(); player.prepare(); player.play(); return;
+                }
                 recover();
             }
             @Override public void onPlaybackStateChanged(int s) {
@@ -452,7 +469,13 @@ public class LiveTv extends Activity {
         }
     };
 
-    void play() {
+    void play() { play(true); }
+
+    void play(boolean resetLiveEdge) {
+        if (resetLiveEdge) {
+            forcedNativeLiveEdge = false;
+            behindLiveCount = 0;
+        }
         List<M3u.Channel> s = streams();
         if (source >= s.size()) {
             tech.kousozo.tahoetv.core.DiagLog.add("live", list.get(index).getName() + ": semua sumber gagal");
@@ -476,7 +499,8 @@ public class LiveTv extends Activity {
         tech.kousozo.tahoetv.core.PlayPrefs.Quality q = tech.kousozo.tahoetv.core.PlayPrefs.Quality.of(prefs.getString("quality", null));
         tech.kousozo.tahoetv.core.PlayPrefs.Latency lat = tech.kousozo.tahoetv.core.PlayPrefs.Latency.of(prefs.getString("latency", null));
         boolean lightDevice = DeviceProfiler.current(this).getActiveTier() == tech.kousozo.tahoetv.core.DeviceProfile.Tier.LIGHT;
-        boolean tightWindow = SourceHealth.isTightWindow(c.getUrl());
+        boolean tightWindow = forcedNativeLiveEdge || SourceHealth.isTightWindow(c.getUrl())
+                || tech.kousozo.tahoetv.core.PlayPrefs.isShortWindowStream(c.getUrl(), curEntry.getName());
         tech.kousozo.tahoetv.core.PlayPrefs.PlaybackTuning tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(lat, tightWindow, lightDevice);
 
         androidx.media3.common.TrackSelectionParameters.Builder tsp = player.getTrackSelectionParameters().buildUpon();
@@ -500,15 +524,16 @@ public class LiveTv extends Activity {
                 .setUserAgent(c.getHeaders().containsKey("User-Agent") ? c.getHeaders().get("User-Agent") : tech.kousozo.tahoetv.core.Web.STREAM_UA);
         java.util.HashMap<String, String> h = new java.util.HashMap<>(c.getHeaders()); h.remove("User-Agent");
         http.setDefaultRequestProperties(h);
+        MediaItem.LiveConfiguration.Builder liveCfg = new MediaItem.LiveConfiguration.Builder()
+                .setMinPlaybackSpeed(tuning.getMinPlaybackSpeed())
+                .setMaxPlaybackSpeed(tuning.getMaxPlaybackSpeed());
+        if (tuning.getTargetOffsetMs() > 0L) {
+            liveCfg.setTargetOffsetMs(tuning.getTargetOffsetMs())
+                    .setMinOffsetMs(tuning.getMinOffsetMs())
+                    .setMaxOffsetMs(tuning.getMaxOffsetMs());
+        }
         MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(c.getUrl()))
-                // Play behind live with explicit min/max/speed bounds so short-segment HLS feeds (e.g. 2s Wowza) stay steady (#32).
-                .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
-                        .setTargetOffsetMs(tuning.getTargetOffsetMs())
-                        .setMinOffsetMs(tuning.getMinOffsetMs())
-                        .setMaxOffsetMs(tuning.getMaxOffsetMs())
-                        .setMinPlaybackSpeed(tuning.getMinPlaybackSpeed())
-                        .setMaxPlaybackSpeed(tuning.getMaxPlaybackSpeed())
-                        .build());
+                .setLiveConfiguration(liveCfg.build());
         if (Drm.isDash(c.getUrl(), c.getDrmType(), c.getManifestType())) {
             item.setMimeType(MimeTypes.APPLICATION_MPD);
         } else if (c.getUrl().toLowerCase(Locale.ROOT).contains(".m3u8")) {

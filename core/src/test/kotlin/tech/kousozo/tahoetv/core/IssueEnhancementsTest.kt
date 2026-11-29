@@ -62,8 +62,12 @@ class IssueEnhancementsTest {
         assertFalse(HlsProbe.inspectMedia(deep, Instant.now()).tightLiveWindow)
 
         val tightLow = PlayPrefs.tuningFor(PlayPrefs.Latency.Low, tightWindow = true, lightDevice = false)
-        assertTrue(tightLow.targetOffsetMs >= 12_000L)
-        assertEquals(1.00f, tightLow.maxPlaybackSpeed)
+        assertEquals(0L, tightLow.targetOffsetMs) // 0L delegates to ExoPlayer's native HLS live edge to avoid BEHIND_LIVE_WINDOW loops
+        assertTrue(tightLow.maxPlaybackSpeed <= 1.02f)
+        assertTrue(PlayPrefs.isShortWindowStream("https://rplus.inisemar.my.id/gtv.m3u8", "GTV"))
+        assertTrue(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "MNCTV"))
+        assertTrue(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "RCTI HD"))
+        assertFalse(PlayPrefs.isShortWindowStream("https://ott-balancer.tvri.go.id/live.m3u8", "TVRI"))
 
         val lightStd = PlayPrefs.tuningFor(PlayPrefs.Latency.Standard, tightWindow = false, lightDevice = true)
         assertTrue(lightStd.maxBufferMs <= 30_000)
