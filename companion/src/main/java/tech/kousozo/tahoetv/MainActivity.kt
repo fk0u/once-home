@@ -640,7 +640,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 .clickable(role = Role.Button) { Nav.page = "arcade" },
             shape = RoundedCornerShape(22.dp),
             color = Color.Transparent,
-            border = BorderStroke(1.dp, Color(0xFFFF4FA3).copy(alpha = 0.45f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFF4FA3).copy(alpha = 0.45f)),
         ) {
             Row(
                 Modifier.fillMaxWidth()
