@@ -84,6 +84,28 @@ public final class ArcadeBridge {
             return Unit.INSTANCE;
         });
 
+        ArcadeServer.setOnOpenPlayGames(() -> {
+            PackageManager pm = app.getPackageManager();
+            String pgPkg = "com.google.android.play.games";
+            Intent launch = pm.getLeanbackLaunchIntentForPackage(pgPkg);
+            if (launch == null) launch = pm.getLaunchIntentForPackage(pgPkg);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    app.startActivity(launch);
+                    return true;
+                } catch (Exception ignored) {}
+            }
+            try {
+                Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pgPkg));
+                market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(market);
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
+        });
+
         ArcadeServer.setOnNativeInput((obj) -> dispatchNativeInput(obj));
     }
 
@@ -138,6 +160,7 @@ public final class ArcadeBridge {
             out.put("supported", true);
             out.put("imeActive", TahoeGamepadIme.inst != null);
             out.put("a11yActive", Keys.inst != null);
+            out.put("playGamesInstalled", isInstalled(pm, "com.google.android.play.games"));
             out.put("games", list);
         } catch (Exception ignored) {}
         return out;

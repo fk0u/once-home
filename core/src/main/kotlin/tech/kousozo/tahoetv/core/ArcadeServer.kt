@@ -37,6 +37,7 @@ object ArcadeServer {
     @JvmStatic @Volatile var onNativeLaunch: ((String) -> Boolean)? = null
     @JvmStatic @Volatile var onNativeInput: ((JSONObject) -> Boolean)? = null
     @JvmStatic @Volatile var onOpenGamepadSettings: ((String) -> Unit)? = null
+    @JvmStatic @Volatile var onOpenPlayGames: (() -> Boolean)? = null
 
     private val sseClients = CopyOnWriteArrayList<SseClient>()
     private val players = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -225,6 +226,10 @@ object ArcadeServer {
                     runCatching { onOpenGamepadSettings?.invoke(target) }
                     writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":true}""".toByteArray(StandardCharsets.UTF_8))
                 }
+                "/api/open-play-games" -> {
+                    val ok = runCatching { onOpenPlayGames?.invoke() == true }.getOrDefault(false)
+                    writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":$ok}""".toByteArray(StandardCharsets.UTF_8))
+                }
                 "/api/input" -> {
                     val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
                     val player = obj.optString("player").ifBlank { obj.optString("name") }.trim().take(24)
@@ -261,7 +266,29 @@ object ArcadeServer {
                     writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":true}""".toByteArray(StandardCharsets.UTF_8))
                 }
                 else -> {
-                    writeResponse(out, 404, "text/plain; charset=utf-8", "Not Found".toByteArray(StandardCharsets.UTF_8))
+                    if (rawPath.startsWith("/godot/") && !rawPath.contains("..")) {
+                        val assetPath = "/arcade$rawPath"
+                        val stream = ArcadeServer::class.java.getResourceAsStream(assetPath)
+                            ?: Thread.currentThread().contextClassLoader?.getResourceAsStream(assetPath.removePrefix("/"))
+                        if (stream != null) {
+                            val bytes = stream.use { it.readBytes() }
+                            val mime = when {
+                                rawPath.endsWith(".html") -> "text/html; charset=utf-8"
+                                rawPath.endsWith(".js") -> "application/javascript; charset=utf-8"
+                                rawPath.endsWith(".wasm") -> "application/wasm"
+                                rawPath.endsWith(".pck") -> "application/octet-stream"
+                                rawPath.endsWith(".png") -> "image/png"
+                                rawPath.endsWith(".svg") -> "image/svg+xml"
+                                rawPath.endsWith(".json") -> "application/json; charset=utf-8"
+                                else -> "application/octet-stream"
+                            }
+                            writeResponse(out, 200, mime, bytes)
+                        } else {
+                            writeResponse(out, 404, "text/plain; charset=utf-8", "Not Found".toByteArray(StandardCharsets.UTF_8))
+                        }
+                    } else {
+                        writeResponse(out, 404, "text/plain; charset=utf-8", "Not Found".toByteArray(StandardCharsets.UTF_8))
+                    }
                 }
             }
             sock.close()
