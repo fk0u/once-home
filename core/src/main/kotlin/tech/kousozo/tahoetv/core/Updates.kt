@@ -1,8 +1,11 @@
 package tech.kousozo.tahoetv.core
 
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import org.json.JSONObject
 
@@ -157,12 +160,48 @@ object Updates {
         progress: ((Int) -> Unit)? = null
     ) = download(url, out, null, progress)
 
-    /** Downloads [url] to [out] with size and SHA-256 integrity verification. Blocks. */
+    /** Downloads [url] to [out] with stale-cache cleanup, space check, retry, SHA-256 verification, and safe atomic commit. Blocks. */
     @JvmStatic fun download(
         url: String,
         out: File,
         expectedSha256: String?,
         progress: ((Int) -> Unit)? = null
+    ) {
+        val parent = out.parentFile ?: File(".")
+        if (!parent.exists() && !parent.mkdirs()) {
+            throw java.io.IOException("Gagal membuat folder unduhan: ${parent.absolutePath}")
+        }
+        // Clean stale .part files and previous target APK before allocating space (prevents ENOSPC & rename locks on TV cache).
+        parent.listFiles()?.forEach { f ->
+            if (f.isFile && (f.name.endsWith(".part") || (f.name.startsWith("update") && f.name.endsWith(".apk") && f != out))) {
+                runCatching { f.delete() }
+            }
+        }
+        if (out.exists()) runCatching { out.delete() }
+
+        var lastError: Exception? = null
+        for (attempt in 1..2) {
+            try {
+                downloadOnce(url, out, parent, expectedSha256, progress)
+                return
+            } catch (e: java.io.IOException) {
+                lastError = e
+                // Do not retry integrity mismatch or insufficient storage
+                if (e.message?.contains("SHA-256") == true || e.message?.contains("Penyimpanan") == true || attempt == 2) {
+                    throw e
+                }
+                runCatching { Thread.sleep(1_200L) }
+            }
+        }
+        throw lastError ?: java.io.IOException("Unduhan gagal")
+    }
+
+    private fun downloadOnce(
+        url: String,
+        out: File,
+        parent: File,
+        expectedSha256: String?,
+        progress: ((Int) -> Unit)?
     ) {
         var u = url
         repeat(5) {
@@ -173,8 +212,8 @@ object Updates {
             }
             val c = parsed.toURL().openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
-            c.connectTimeout = 10_000
-            c.readTimeout = 30_000
+            c.connectTimeout = 12_000
+            c.readTimeout = 35_000
             c.setRequestProperty("User-Agent", "TahoeTV")
             if (c.responseCode in 301..308) {
                 val loc = c.getHeaderField("Location") ?: throw java.io.IOException("Redirect without Location")
@@ -190,42 +229,67 @@ object Updates {
             }
             if (c.responseCode !in 200..299) throw java.io.IOException("HTTP ${c.responseCode}")
             val total = c.contentLengthLong
-            val tmp = File(out.path + ".part")
+            if (total > 0) {
+                val free = parent.usableSpace
+                if (free > 0 && free < total + 2L * 1024L * 1024L) {
+                    c.disconnect()
+                    val needMb = (total / (1024 * 1024)) + 2
+                    val freeMb = free / (1024 * 1024)
+                    throw java.io.IOException("Penyimpanan tidak cukup (butuh ${needMb}MB, tersedia ${freeMb}MB). Kosongkan ruang lalu coba lagi.")
+                }
+            }
+            val tmp = File(parent, "${out.name}.${System.currentTimeMillis()}.part")
             val digest = if (expectedSha256 != null) MessageDigest.getInstance("SHA-256") else null
             var done = 0L
             try {
-                c.inputStream.use { i -> tmp.outputStream().use { o ->
-                    val buf = ByteArray(64 * 1024)
-                    var n: Int
-                    while (i.read(buf).also { n = it } > 0) {
-                        o.write(buf, 0, n)
-                        digest?.update(buf, 0, n)
-                        done += n
-                        if (total > 0) progress?.invoke((done * 100 / total).toInt().coerceIn(0, 100))
+                c.inputStream.use { i ->
+                    FileOutputStream(tmp).use { o ->
+                        val buf = ByteArray(64 * 1024)
+                        var n: Int
+                        while (i.read(buf).also { n = it } > 0) {
+                            o.write(buf, 0, n)
+                            digest?.update(buf, 0, n)
+                            done += n
+                            if (total > 0) progress?.invoke((done * 100 / total).toInt().coerceIn(0, 100))
+                        }
+                        o.flush()
+                        runCatching { o.fd.sync() }
                     }
-                } }
+                }
             } catch (e: Exception) {
-                tmp.delete()
+                runCatching { tmp.delete() }
                 throw java.io.IOException("Unduhan terputus ($done / $total bytes): ${e.message}", e)
+            } finally {
+                c.disconnect()
             }
             if (total > 0 && done < total) {
-                tmp.delete()
+                runCatching { tmp.delete() }
                 throw java.io.IOException("Unduhan terputus ($done / $total bytes). Coba lagi.")
             }
             if (expectedSha256 != null && digest != null) {
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 if (!actual.equals(expectedSha256.trim(), ignoreCase = true)) {
-                    tmp.delete()
+                    runCatching { tmp.delete() }
                     throw java.io.IOException("Verifikasi integritas gagal: SHA-256 tidak cocok")
                 }
             }
-            if (!tmp.renameTo(out)) {
+            // Safe zero-double-space commit: remove stale target first, then NIO atomic move / standard move / rename / stream copy
+            if (out.exists()) runCatching { out.delete() }
+            val moved = runCatching {
+                Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                true
+            }.recoverCatching {
+                Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                true
+            }.getOrDefault(false) || tmp.renameTo(out)
+
+            if (!moved) {
                 try {
-                    tmp.copyTo(out, overwrite = true)
-                    tmp.delete()
+                    tmp.inputStream().use { inp -> FileOutputStream(out).use { dst -> inp.copyTo(dst, 64 * 1024); dst.flush() } }
+                    runCatching { tmp.delete() }
                 } catch (e: Exception) {
-                    tmp.delete()
-                    throw java.io.IOException("rename failed")
+                    runCatching { tmp.delete() }
+                    throw java.io.IOException("Gagal menyimpan file pembaruan: ${e.message ?: "izin/ruang penyimpanan"}", e)
                 }
             }
             return

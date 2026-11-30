@@ -263,6 +263,11 @@ public class LiveTv extends Activity {
                     }
                     player.seekToDefaultPosition(); player.prepare(); player.play(); return;
                 }
+                if (!hasInternet()) {
+                    tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak ada koneksi internet → tampilkan slate cek jaringan");
+                    showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
+                    return;
+                }
                 recover();
             }
             @Override public void onPlaybackStateChanged(int s) {
@@ -1438,7 +1443,36 @@ public class LiveTv extends Activity {
         showSlate(lastSlateReason);
     }
 
+    boolean hasInternet() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.Network net = cm.getActiveNetwork();
+            if (net == null) return false;
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception ignored) { return true; }
+    }
+
+    void checkOrOpenNetwork() {
+        if (hasInternet()) {
+            Toast.makeText(this, "Jaringan terhubung — mencoba menyambungkan siaran...", Toast.LENGTH_SHORT).show();
+            retryChannel();
+            return;
+        }
+        Toast.makeText(this, "Tidak ada koneksi internet — membuka pengaturan jaringan TV...", Toast.LENGTH_SHORT).show();
+        Intent[] tries = {
+            new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
+            new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+            new Intent(android.provider.Settings.ACTION_SETTINGS)
+        };
+        for (Intent i : tries) {
+            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) {}
+        }
+    }
+
     void showSlate(tech.kousozo.tahoetv.core.Slate.Reason reason) {
+        if (!hasInternet()) reason = tech.kousozo.tahoetv.core.Slate.Reason.NoInternet;
         lastSlateReason = reason;
         dismissBanner();
         bStatus.setVisibility(View.GONE);
@@ -1451,17 +1485,24 @@ public class LiveTv extends Activity {
         // the announcement in the viewer's own language, worded differently on each retry
         TextView primary = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         primary.setSingleLine(false); primary.setGravity(Gravity.CENTER);
-        primary.setText(tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries));
+        primary.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
+                ? ("id".equals(lang) ? "Koneksi internet terputus. Periksa Wi-Fi atau jaringan TV Anda."
+                        : "Internet connection lost. Check your TV's Wi-Fi or network.")
+                : tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries));
         slMessages.addView(primary);
         TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_3);
         sub.setSingleLine(false); sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, (int) dp(14), 0, 0);
-        sub.setText(tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", ""));
+        sub.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
+                ? ("id".equals(lang) ? "Siaran akan otomatis tersambung kembali begitu internet aktif, atau tekan OK untuk coba lagi."
+                        : "Broadcast will resume automatically once internet returns, or press OK to retry.")
+                : (tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", "")));
         slMessages.addView(sub);
 
         if (slPills != null) {
             slPills.removeAllViews();
             slPills.addView(pill("OK", tech.kousozo.tahoetv.core.Slate.label(lang, "retry"), this::retryChannel));
+            slPills.addView(pill("◀", tech.kousozo.tahoetv.core.Slate.label(lang, "check_net"), this::checkOrOpenNetwork));
             slPills.addView(pill("▼", tech.kousozo.tahoetv.core.Slate.label(lang, "next"), () -> tune(index + 1)));
         }
 
@@ -1526,6 +1567,10 @@ public class LiveTv extends Activity {
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT && slate.getVisibility() == View.VISIBLE && guide.getVisibility() != View.VISIBLE) {
+            checkOrOpenNetwork();
+            return true;
+        }
         if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && guide.getVisibility() != View.VISIBLE) {
             boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking() || e.getDownTime() == e.getEventTime());
             pendingCenterKey = false;
@@ -1608,8 +1653,37 @@ public class LiveTv extends Activity {
         });
     }
 
-    @Override protected void onStop() { super.onStop(); if (live == this) live = null; if (player != null) player.pause(); if (Home.live != null) Home.live.pushState(); }
-    @Override protected void onStart() { super.onStart(); live = this; if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState(); }
+    private android.net.ConnectivityManager.NetworkCallback netCallback;
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (netCallback != null) {
+            try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
+            netCallback = null;
+        }
+        if (live == this) live = null; if (player != null) player.pause(); if (Home.live != null) Home.live.pushState();
+    }
+    @Override protected void onStart() {
+        super.onStart();
+        live = this;
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null && netCallback == null) {
+                netCallback = new android.net.ConnectivityManager.NetworkCallback() {
+                    @Override public void onAvailable(android.net.Network network) {
+                        ui.post(() -> {
+                            if (!isFinishing() && slate != null && slate.getVisibility() == View.VISIBLE) {
+                                Toast.makeText(LiveTv.this, "Koneksi internet kembali aktif — menyambungkan siaran...", Toast.LENGTH_SHORT).show();
+                                retryChannel();
+                            }
+                        });
+                    }
+                };
+                cm.registerDefaultNetworkCallback(netCallback);
+            }
+        } catch (Exception ignored) {}
+        if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
+    }
     @Override protected void onDestroy() {
         Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 

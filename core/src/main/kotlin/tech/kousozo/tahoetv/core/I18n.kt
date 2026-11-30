@@ -127,12 +127,12 @@ object I18n {
         "quality.720" to "720p",
         "quality.480" to "480p",
 
-        "latency.low" to "Low",
+        "latency.low" to "Realtime",
         "latency.low.note" to "±8s behind broadcast",
         "latency.standard" to "Standard",
         "latency.standard.note" to "±20s, balanced",
         "latency.stable" to "Stable",
-        "latency.stable.note" to "±35s, fewest pauses",
+        "latency.stable.note" to "±35s, maximum anti-buffering",
 
         "scan.device" to "Device",
         "scan.ready" to "Tahoe %s · ready to manage",
@@ -1376,12 +1376,12 @@ object I18n {
         "quality.720" to "720p",
         "quality.480" to "480p",
 
-        "latency.low" to "Rendah",
+        "latency.low" to "Realtime",
         "latency.low.note" to "±8 detik di belakang siaran",
         "latency.standard" to "Standar",
-        "latency.standard.note" to "±20 detik, seimbang",
+        "latency.standard.note" to "±20 detik, seimbang & halus",
         "latency.stable" to "Stabil",
-        "latency.stable.note" to "±35 detik, paling sedikit jeda",
+        "latency.stable.note" to "±35 detik, buffer maksimal anti-jeda",
 
         "scan.device" to "Perangkat",
         "scan.ready" to "Tahoe %s · siap dikelola",

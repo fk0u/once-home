@@ -100,7 +100,8 @@ fun UpdateModalDialog() {
                         }
                         busy = true
                         scope.launch {
-                            val f = File(c.cacheDir, "update-remote.apk")
+                            val safeVer = r.version.replace(Regex("[^a-zA-Z0-9._-]+"), "_")
+                            val f = File(c.cacheDir, "update-remote-$safeVer.apk")
                             runCatching {
                                 status = tech.kousozo.tahoetv.core.I18n.get(lang, "update.preparing")
                                 val (_, url, hash) = withContext(Dispatchers.IO) { r.resolveDownload(APK_CANDIDATES) }

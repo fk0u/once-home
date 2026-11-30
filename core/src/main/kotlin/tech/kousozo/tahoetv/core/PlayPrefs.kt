@@ -15,9 +15,9 @@ object PlayPrefs {
 
     /** How far behind live to play. Closer = more like live TV but more pauses on a slow server; further = steadier. */
     enum class Latency(val key: String, val label: String, val note: String, val offsetMs: Long) {
-        Low("low", "Rendah", "±8 detik di belakang siaran", 8_000),
-        Standard("standard", "Standar", "±20 detik, seimbang", 20_000),
-        Stable("stable", "Stabil", "±35 detik, paling sedikit jeda", 35_000);
+        Low("low", "Realtime", "±8 detik di belakang siaran", 8_000),
+        Standard("standard", "Standar", "±20 detik, seimbang & halus", 20_000),
+        Stable("stable", "Stabil", "±35 detik, buffer maksimal anti-jeda", 35_000);
         fun label(lang: String): String = I18n.get(lang, "latency.$key")
         fun note(lang: String): String = I18n.get(lang, "latency.$key.note")
         companion object {
@@ -60,34 +60,38 @@ object PlayPrefs {
         val target = if (tightWindow) 0L else latency.offsetMs
         val minOff = if (tightWindow) 0L else maxOf(4_000L, target / 2L)
         val maxOff = if (tightWindow) 0L else maxOf(target + 15_000L, target * 2L)
-        val minSpeed = if (tightWindow) 0.98f else 0.96f
+        val minSpeed = when {
+            tightWindow -> 0.98f
+            latency == Latency.Stable -> 0.94f
+            else -> 0.96f
+        }
         val maxSpeed = when {
             tightWindow -> 1.02f
             latency == Latency.Stable -> 1.00f
-            latency == Latency.Standard -> 1.01f
+            latency == Latency.Standard -> 1.00f
             else -> 1.02f
         }
         val baseMinBuf = when (latency) {
             Latency.Low -> if (lightDevice) 10_000 else 14_000
-            Latency.Standard -> if (lightDevice) 16_000 else 22_000
-            Latency.Stable -> if (lightDevice) 22_000 else 32_000
+            Latency.Standard -> if (lightDevice) 18_000 else 26_000
+            Latency.Stable -> if (lightDevice) 26_000 else 40_000
         }
         val baseMaxBuf = when (latency) {
             Latency.Low -> if (lightDevice) 24_000 else 36_000
-            Latency.Standard -> if (lightDevice) 30_000 else 50_000
-            Latency.Stable -> if (lightDevice) 38_000 else 65_000
+            Latency.Standard -> if (lightDevice) 30_000 else 56_000
+            Latency.Stable -> if (lightDevice) 48_000 else 85_000
         }
         val startBuf = when {
             tightWindow -> 2_200
             latency == Latency.Low -> 2_500
-            latency == Latency.Standard -> 3_200
-            else -> 5_000
+            latency == Latency.Standard -> 3_500
+            else -> 5_500
         }
         val rebuf = when {
             tightWindow -> 3_500
             latency == Latency.Low -> 4_500
-            latency == Latency.Standard -> 5_500
-            else -> 8_500
+            latency == Latency.Standard -> 6_000
+            else -> 10_000
         }
         return PlaybackTuning(target, minOff, maxOff, minSpeed, maxSpeed, baseMinBuf, baseMaxBuf, startBuf, rebuf)
     }

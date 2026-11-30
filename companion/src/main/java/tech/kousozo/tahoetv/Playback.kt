@@ -426,6 +426,13 @@ object Playback {
         start(c)
     }
 
+    private fun hasInternet(c: Context): Boolean = runCatching {
+        val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }.getOrDefault(true)
+
     private fun start(c: Context, resetLiveEdge: Boolean = true) {
         val p = player(c)
         val e = entry ?: return
@@ -438,7 +445,11 @@ object Playback {
         if (s == null) {
             DiagLog.add("live", "${e.name}: semua sumber gagal")
             p.stop(); message = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "player.unavailable")
-            slate = if (sawRecording) tech.kousozo.tahoetv.core.Slate.Reason.Recording else tech.kousozo.tahoetv.core.Slate.Reason.Offline
+            slate = when {
+                !hasInternet(c) -> tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
+                sawRecording -> tech.kousozo.tahoetv.core.Slate.Reason.Recording
+                else -> tech.kousozo.tahoetv.core.Slate.Reason.Offline
+            }
             scheduleRetry(c, my); return
         }
         DiagLog.add("live", "${e.name} sumber ${source + 1}/${streams.size} ${s.url}")

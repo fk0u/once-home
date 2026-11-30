@@ -1392,8 +1392,13 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
                 }
                 Text(e.name, color = Color.White, fontSize = if (full) 20.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(tech.kousozo.tahoetv.core.Slate.headline(lang, wording), color = Color.White, fontSize = if (full) 16.sp else 12.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet)
+                    (if (lang == "id") "Koneksi internet terputus. Periksa Wi-Fi atau jaringan Anda." else "Internet connection lost. Check your Wi-Fi or network.")
+                else tech.kousozo.tahoetv.core.Slate.headline(lang, wording),
+                color = Color.White, fontSize = if (full) 16.sp else 12.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis,
+            )
             if (full) Text(tech.kousozo.tahoetv.core.Slate.follow(lang), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.clickable(role = Role.Button) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL))) } }.padding(vertical = 8.dp))
@@ -1402,10 +1407,11 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
                 color = Color.White.copy(alpha = 0.62f), fontSize = if (full) 13.sp else 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = if (full) 6.dp else 2.dp)) {
                 SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "retry"), Icons.Rounded.Refresh, full, primary = true) { Playback.retry(c) }
-                SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "next"), Icons.Rounded.SkipNext, full) { zap(1) }
-                if (full) SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "report"), Icons.Rounded.Flag, full) {
-                    runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tech.kousozo.tahoetv.core.Slate.reportUrl(e.name, lang)))) }
+                SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "check_net"), Icons.Rounded.Wifi, full) {
+                    runCatching { c.startActivity(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        .onFailure { runCatching { c.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
                 }
+                SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "next"), Icons.Rounded.SkipNext, full) { zap(1) }
             }
         }
     }

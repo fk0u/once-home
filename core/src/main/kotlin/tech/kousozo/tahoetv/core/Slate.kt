@@ -5,7 +5,7 @@ package tech.kousozo.tahoetv.core
  *  keep retrying in the background every [RETRY_SECONDS] and switch back to the broadcast as soon as a source works. */
 object Slate {
     /** Why it can't play, when the player knows. */
-    enum class Reason { Offline, Recording, Unsupported }
+    enum class Reason { Offline, Recording, Unsupported, NoInternet }
 
     enum class State { RETRYING, WAITING }
 
@@ -71,10 +71,12 @@ object Slate {
         Reason.Offline to mapOf("id" to "Server saluran tidak menjawab.", "en" to "The channel's server isn't responding.", "zh" to "频道服务器无响应。", "ar" to "خادم القناة لا يستجيب."),
         Reason.Recording to mapOf("id" to "Sumber yang ada hanya rekaman, bukan siaran langsung.", "en" to "The available sources are recordings, not live.", "zh" to "现有信号源为录像，并非直播。", "ar" to "المصادر المتاحة تسجيلات وليست بثًا مباشرًا."),
         Reason.Unsupported to mapOf("id" to "Format siaran ini belum didukung di perangkat ini.", "en" to "This stream's format isn't supported on this device yet.", "zh" to "此设备暂不支持该直播格式。", "ar" to "صيغة هذا البث غير مدعومة على هذا الجهاز بعد."),
+        Reason.NoInternet to mapOf("id" to "Koneksi internet terputus. Periksa Wi-Fi atau jaringan Anda.", "en" to "Internet connection lost. Check your Wi-Fi or network.", "zh" to "网络连接已断开，请检查 Wi-Fi 或网络。", "ar" to "انقطع الاتصال بالإنترنت. تحقق من Wi-Fi أو الشبكة."),
     )
 
     private val LABEL = mapOf(
         "retry" to mapOf("id" to "Coba lagi", "en" to "Try again", "zh" to "重试", "ar" to "حاول مجددًا"),
+        "check_net" to mapOf("id" to "Cek Koneksi", "en" to "Check Network", "zh" to "检查网络", "ar" to "فحص الشبكة"),
         "next" to mapOf("id" to "Saluran berikutnya", "en" to "Next channel", "zh" to "下一个频道", "ar" to "القناة التالية"),
         "report" to mapOf("id" to "Laporkan saluran", "en" to "Report channel", "zh" to "报告频道", "ar" to "أبلغ عن القناة"),
         "retrying" to mapOf("id" to "Mencoba lagi dalam %s detik", "en" to "Trying again in %s s", "zh" to "%s 秒后重试", "ar" to "إعادة المحاولة خلال %s ث"),

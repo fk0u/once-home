@@ -117,7 +117,8 @@ final class About extends FrameLayout implements Sheet {
         Net.bg.execute(() -> {
             try {
                 kotlin.Triple<String, String, String> picked = rel.resolveDownload(Updates.LAUNCHER_ASSETS);
-                File apk = new File(home.getCacheDir(), "update.apk");
+                String safeVer = rel.getVersion().replaceAll("[^a-zA-Z0-9._-]+", "_");
+                File apk = new File(home.getCacheDir(), "update-" + safeVer + ".apk");
                 Updates.download(picked.getSecond(), apk, picked.getThird(), p -> {
                     post(() -> status.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "update.downloading_pct", rel.getVersion(), String.valueOf(p))));
                     return kotlin.Unit.INSTANCE;
@@ -357,7 +358,8 @@ final class About extends FrameLayout implements Sheet {
             Net.bg.execute(() -> {
                 try {
                     kotlin.Triple<String, String, String> picked = release.resolveDownload(Updates.LAUNCHER_ASSETS);
-                    File apk = new File(home.getCacheDir(), "update.apk");
+                    String safeVer = release.getVersion().replaceAll("[^a-zA-Z0-9._-]+", "_");
+                    File apk = new File(home.getCacheDir(), "update-" + safeVer + ".apk");
                     Updates.download(picked.getSecond(), apk, picked.getThird(), p -> {
                         post(() -> {
                             progLabel.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_dl_pct", release.getVersion(), String.valueOf(p)));
