@@ -151,7 +151,11 @@ final class About extends FrameLayout implements Sheet {
     static void install(Context c, File apk) throws Exception {
         ApkCheck.requireGenuineUpdate(c, apk, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(c).getLanguage(), "update.untrusted"));
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
-        int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+        PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        params.setAppPackageName(c.getPackageName());
+        if (Build.VERSION.SDK_INT >= 26) params.setInstallReason(android.content.pm.PackageManager.INSTALL_REASON_USER);
+        if (Build.VERSION.SDK_INT >= 31) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        int id = pi.createSession(params);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (OutputStream o = s.openWrite("tahoe", 0, apk.length()); InputStream i = new FileInputStream(apk)) {
                 byte[] b = new byte[64 * 1024]; int n;

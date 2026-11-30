@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Tahoe Arcade</title>
+<style>
+  :root {
+    --bg: #080a12;
+    --surface: rgba(20, 24, 38, 0.86);
+    --surface-hi: rgba(32, 38, 60, 0.92);
+    --stroke: rgba(255, 255, 255, 0.12);
+    --text: #f5f7ff;
+    --dim: #9aa4c2;
+    --accent: #4f8cff;
+    --pink: #ff4fa3;
+    --mint: #2ee6a6;
+    --gold: #ffca3a;
+    --red: #ff5468;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 20% 10%, #162244 0%, #0a0d18 48%, #06070d 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px; background: rgba(10, 13, 24, 0.82);
+    border-bottom: 1px solid var(--stroke); backdrop-filter: blur(14px); z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; letter-spacing: -0.4px; }
+  .badge {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--pink)); font-size: 18px;
+    box-shadow: 0 6px 20px rgba(79, 140, 255, 0.35);
+  }
+  .conn-pill {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px;
+    background: var(--surface-hi); border: 1px solid var(--stroke); font-size: 13px; cursor: pointer;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .url-code { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--gold); font-weight: 700; }
+  .btn {
+    border: 1px solid var(--stroke); background: var(--surface-hi); color: var(--text);
+    padding: 9px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: transform .12s, background .15s;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #7c5cff); border-color: transparent; }
+  .btn.pink { background: linear-gradient(135deg, var(--pink), #ff7a59); border-color: transparent; }
+  .btn.mint { background: linear-gradient(135deg, #17c98d, #0ea5e9); border-color: transparent; color: #04131a; }
+
+  .stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 18px 24px; }
+  .screen { display: none; width: 100%; height: 100%; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* HUB */
+  .hub-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
+  .hub-head h1 { margin: 0; font-size: clamp(26px, 3.2vw, 42px); letter-spacing: -0.8px; }
+  .hub-head p { margin: 4px 0 0; color: var(--dim); font-size: 15px; }
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px; flex: 1; align-content: start; overflow-y: auto; padding-bottom: 12px;
+  }
+  .game-card {
+    position: relative; border-radius: 24px; padding: 24px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--stroke);
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 230px;
+    overflow: hidden; transition: transform .16s, border-color .16s, box-shadow .16s;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+  .game-card .glow {
+    position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%;
+    filter: blur(48px); opacity: 0.35; pointer-events: none;
+  }
+  .game-icon { font-size: 46px; margin-bottom: 10px; }
+  .game-title { font-size: 24px; font-weight: 800; margin: 0 0 6px; }
+  .game-desc { font-size: 14px; color: var(--dim); line-height: 1.45; margin: 0 0 16px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: #dbe6ff;
+  }
+
+  /* GAME HUD */
+  .hud {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .stat-box {
+    padding: 8px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--stroke);
+    font-weight: 800; font-size: 16px;
+  }
+  .stat-box span { color: var(--dim); font-size: 12px; font-weight: 600; margin-right: 6px; text-transform: uppercase; }
+  .canvas-wrap {
+    flex: 1; position: relative; border-radius: 24px; overflow: hidden;
+    background: rgba(8, 10, 20, 0.85); border: 1px solid var(--stroke);
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+  .touch-bar {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+  }
+
+  /* REFLEX PARTY */
+  .reflex-arena {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    border-radius: 24px; background: var(--surface); border: 1px solid var(--stroke); padding: 24px; text-align: center;
+  }
+  .reflex-target {
+    width: min(260px, 42vh); height: min(260px, 42vh); border-radius: 36px;
+    display: grid; place-items: center; font-size: 42px; font-weight: 900;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5); transition: transform .15s, background .15s;
+  }
+  .reflex-scores { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    max-width: 480px; width: 100%; border-radius: 24px; padding: 26px;
+    background: #121728; border: 1px solid var(--stroke); text-align: center;
+  }
+  .big-url {
+    margin: 14px 0; padding: 14px; border-radius: 16px; background: #090c16;
+    font-family: ui-monospace, monospace; font-size: 20px; font-weight: 800; color: var(--gold);
+    word-break: break-all; border: 1px dashed rgba(255,202,58,0.45);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">🎮</div>
+      <span>Tahoe Arcade</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="conn-pill" onclick="openConnectModal()">
+        <span class="dot"></span>
+        <span>HP Controller:</span>
+        <span class="url-code" id="lanUrl">Memuat...</span>
+        <span id="playerCount" style="color:var(--mint);font-weight:800">(0 HP)</span>
+      </div>
+      <button class="btn" id="muteBtn" onclick="toggleAudio()">🔊 Suara</button>
+      <button class="btn" id="backBtn" style="display:none" onclick="selectGame('hub')">← Menu Arcade</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- HUB -->
+    <div class="screen active" id="screen-hub">
+      <div class="hub-head">
+        <div>
+          <h1>Pusat Hiburan Interaktif</h1>
+          <p>Pilih game di layar TV/Smartboard, lalu hubungkan HP lewat browser Wi-Fi sebagai kamera gerak atau joystick!</p>
+        </div>
+        <button class="btn primary" onclick="openConnectModal()">📱 Hubungkan HP</button>
+      </div>
+      <div class="games-grid">
+        <div class="game-card" onclick="selectGame('dance')">
+          <div class="glow" style="background:var(--pink)"></div>
+          <div>
+            <div class="game-icon">🕺</div>
+            <h2 class="game-title">Tahoe Dance</h2>
+            <p class="game-desc">Ikuti gerakan tari & irama musik neon! Gunakan <b>Kamera HP</b> atau <b>Sensor Goyangan HP</b> untuk mencetak kombo PERFECT.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">📷 Kamera Gerak HP</span>
+            <span class="tag">🎵 Musik 120 BPM</span>
+          </div>
+        </div>
+        <div class="game-card" onclick="selectGame('claw')">
+          <div class="glow" style="background:var(--gold)"></div>
+          <div>
+            <div class="game-icon">🦾</div>
+            <h2 class="game-title">Lucky Grab</h2>
+            <p class="game-desc">Mesin capit arcade interaktif! Gerakkan capit dari <b>Joystick HP</b> atau layar sentuh, jatuhkan capit, dan koleksi semua hadiah langka.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">🕹️ Joystick HP</span>
+            <span class="tag">🎁 12+ Hadiah Koleksi</span>
+          </div>
+        </div>
+        <div class="game-card" onclick="selectGame('reflex')">
+          <div class="glow" style="background:var(--mint)"></div>
+          <div>
+            <div class="game-icon">⚡</div>
+            <h2 class="game-title">Reflex Party</h2>
+            <p class="game-desc">Adu cepat warna bareng keluarga & teman! Beberapa HP bisa gabung sekaligus sebagai tombol buzzer multiplayer.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">👥 Multiplayer HP</span>
+            <span class="tag">🏆 Leaderboard Live</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAHOE DANCE -->
+    <div class="screen" id="screen-dance">
+      <div class="hud">
+        <div class="stats">
+          <div class="stat-box"><span>Skor</span><b id="danceScore">0</b></div>
+          <div class="stat-box"><span>Combo</span><b id="danceCombo" style="color:var(--gold)">0x</b></div>
+          <div class="stat-box"><span>Gerakan HP</span><b id="danceEnergy" style="color:var(--mint)">0%</b></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn pink" id="danceStartBtn" onclick="toggleDance()">▶ Mulai Tari</button>
+          <button class="btn" onclick="triggerDanceHit('Layar', 1.0)">🥁 Tap Beat</button>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="danceCanvas"></canvas></div>
+    </div>
+
+    <!-- LUCKY GRAB -->
+    <div class="screen" id="screen-claw">
+      <div class="hud">
+        <div class="stats">
+          <div class="stat-box"><span>Skor</span><b id="clawScore">0</b></div>
+          <div class="stat-box"><span>Hadiah</span><b id="clawWon" style="color:var(--gold)">0</b></div>
+          <div class="stat-box" id="clawBag" style="font-size:18px;letter-spacing:2px">🎁 —</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="resetClawPrizes()">🔄 Isi Ulang Hadiah</button>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="clawCanvas"></canvas></div>
+      <div class="touch-bar">
+        <button class="btn" onpointerdown="clawMoveDir=-1" onpointerup="clawMoveDir=0" onpointerleave="clawMoveDir=0">◀ Geser Kiri</button>
+        <button class="btn pink" style="padding:12px 28px;font-size:16px" onclick="clawDrop()">🦾 CAPIT SEKARANG!</button>
+        <button class="btn" onpointerdown="clawMoveDir=1" onpointerup="clawMoveDir=0" onpointerleave="clawMoveDir=0">Geser Kanan ▶</button>
+      </div>
+    </div>
+
+    <!-- REFLEX PARTY -->
+    <div class="screen" id="screen-reflex">
+      <div class="hud">
+        <div class="stats">
+          <div class="stat-box"><span>Ronde</span><b id="reflexRound">1</b></div>
+          <div class="stat-box"><span>Status</span><b id="reflexStatus" style="color:var(--mint)">Siap</b></div>
+        </div>
+        <button class="btn mint" onclick="nextReflexRound()">⚡ Mulai Ronde Baru</button>
+      </div>
+      <div class="reflex-arena">
+        <div id="reflexPrompt" style="font-size:22px;color:var(--dim);font-weight:700">Tekan warna yang sama di HP secepat mungkin!</div>
+        <div class="reflex-target" id="reflexTarget" style="background:#26304d">⚡</div>
+        <div class="touch-bar">
+          <button class="btn" style="background:#e53935;border:none" onclick="handleReflexTap('Layar','red')">🔴 Merah</button>
+          <button class="btn" style="background:#1e88e5;border:none" onclick="handleReflexTap('Layar','blue')">🔵 Biru</button>
+          <button class="btn" style="background:#43a047;border:none" onclick="handleReflexTap('Layar','green')">🟢 Hijau</button>
+          <button class="btn" style="background:#fdd835;color:#111;border:none" onclick="handleReflexTap('Layar','yellow')">🟡 Kuning</button>
+        </div>
+        <div class="reflex-scores" id="reflexScores"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONNECT PHONE MODAL -->
+<div class="modal-bg" id="connectModal" onclick="if(event.target===this)closeConnectModal()">
+  <div class="modal">
+    <div style="font-size:44px;margin-bottom:6px">📱</div>
+    <h2 style="margin:0 0 8px">Hubungkan HP sebagai Controller</h2>
+    <p style="margin:0;color:var(--dim);font-size:14px">Pastikan HP berada di Wi-Fi yang sama, lalu buka alamat berikut di Chrome / Safari HP:</p>
+    <div class="big-url" id="modalUrl">http://127.0.0.1:8769/c</div>
+    <p style="margin:0 0 18px;color:var(--mint);font-size:13px" id="modalPlayers">Belum ada HP terhubung</p>
+    <button class="btn primary" onclick="closeConnectModal()">Tutup</button>
+  </div>
+</div>
+
+<script>
+let currentGame = 'hub';
+let audioMuted = false;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (audioMuted) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, dur = 0.12, type = 'sine', vol = 0.18) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + dur);
+}
+function toggleAudio() {
+  audioMuted = !audioMuted;
+  document.getElementById('muteBtn').textContent = audioMuted ? '🔇 Bisu' : '🔊 Suara';
+}
+function openConnectModal() { document.getElementById('connectModal').classList.add('open'); }
+function closeConnectModal() { document.getElementById('connectModal').classList.remove('open'); }
+
+function selectGame(g, notifyServer = true) {
+  currentGame = g;
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('screen-' + g);
+  if (target) target.classList.add('active');
+  document.getElementById('backBtn').style.display = g === 'hub' ? 'none' : 'inline-block';
+  if (g !== 'dance') danceRunning = false;
+  if (g === 'claw') initClawCanvas();
+  if (g === 'dance') initDanceCanvas();
+  if (g === 'reflex') nextReflexRound();
+  if (notifyServer) {
+    fetch('/api/state', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ game: g }) }).catch(()=>{});
+  }
+}
+
+/* ==================== SSE CONNECTION ==================== */
+function updateInfo(info) {
+  if (!info) return;
+  document.getElementById('lanUrl').textContent = info.controllerUrl || '';
+  document.getElementById('modalUrl').textContent = info.controllerUrl || '';
+  const ps = info.players || [];
+  document.getElementById('playerCount').textContent = `(${ps.length} HP)`;
+  document.getElementById('modalPlayers').textContent = ps.length ? `Terhubung: ${ps.join(', ')}` : 'Belum ada HP terhubung';
+}
+fetch('/api/info').then(r => r.json()).then(updateInfo).catch(()=>{});
+const es = new EventSource('/events');
+es.addEventListener('state', ev => {
+  try {
+    const info = JSON.parse(ev.data);
+    updateInfo(info);
+    if (info.game && info.game !== currentGame) selectGame(info.game, false);
+  } catch {}
+});
+es.addEventListener('input', ev => {
+  try {
+    const msg = JSON.parse(ev.data);
+    const p = msg.player || 'Pemain';
+    if (msg.type === 'select_game' && msg.game) selectGame(msg.game, false);
+    else if (msg.type === 'dance_motion') {
+      const energy = Number(msg.value || 0);
+      danceLastEnergy = Math.max(danceLastEnergy, energy);
+      document.getElementById('danceEnergy').textContent = Math.min(100, Math.round(energy * 100)) + '%';
+      if (energy >= 0.32) triggerDanceHit(p, energy);
+    } else if (msg.type === 'claw_move') {
+      clawMoveDir = Number(msg.dir || 0);
+    } else if (msg.type === 'claw_grab') {
+      clawDrop();
+    } else if (msg.type === 'reflex_tap') {
+      handleReflexTap(p, msg.color);
+    }
+  } catch {}
+});
+
+/* ==================== GAME 1: TAHOE DANCE ==================== */
+const POSES = [
+  { icon: '🙌', label: 'ANGKAT TANGAN!', color: '#ff4fa3' },
+  { icon: '👈', label: 'GESER KIRI!', color: '#4f8cff' },
+  { icon: '👉', label: 'GESER KANAN!', color: '#2ee6a6' },
+  { icon: '⬆️', label: 'LOMPAT!', color: '#ffca3a' },
+  { icon: '🌀', label: 'PUTAR!', color: '#b366ff' },
+];
+let danceCanvas, danceCtx, danceRunning = false, danceScore = 0, danceCombo = 0, danceLastEnergy = 0;
+let danceCards = [], danceParticles = [], danceJudge = { text: '', color: '#fff', alpha: 0 };
+let danceLastBeat = 0, danceBeatIdx = 0;
+
+function initDanceCanvas() {
+  danceCanvas = document.getElementById('danceCanvas');
+  danceCtx = danceCanvas.getContext('2d');
+  resizeCanvas(danceCanvas);
+}
+function toggleDance() {
+  danceRunning = !danceRunning;
+  document.getElementById('danceStartBtn').textContent = danceRunning ? '⏸ Jeda' : '▶ Mulai Tari';
+  if (danceRunning) {
+    ensureAudio();
+    danceLastBeat = performance.now();
+  }
+}
+function triggerDanceHit(player, energy) {
+  if (!danceRunning || currentGame !== 'dance') return;
+  const hitX = danceCanvas ? danceCanvas.width * 0.22 : 160;
+  let best = null, bestDist = 9999;
+  for (const c of danceCards) {
+    if (c.hit) continue;
+    const d = Math.abs(c.x - hitX);
+    if (d < bestDist) { bestDist = d; best = c; }
+  }
+  if (best && bestDist < 120) {
+    best.hit = true;
+    const perfect = bestDist < 55;
+    danceCombo++;
+    danceScore += (perfect ? 150 : 90) + danceCombo * 15;
+    danceJudge = { text: perfect ? `✨ PERFECT! (${player})` : `👍 GOOD! (${player})`, color: perfect ? '#2ee6a6' : '#ffca3a', alpha: 1 };
+    playTone(perfect ? 880 : 660, 0.14, 'triangle', 0.22);
+    spawnBurst(hitX, danceCanvas.height * 0.5, best.pose.color);
+    document.getElementById('danceScore').textContent = danceScore;
+    document.getElementById('danceCombo').textContent = danceCombo + 'x';
+  }
+}
+function spawnBurst(x, y, color) {
+  for (let i = 0; i < 18; i++) {
+    const a = (Math.PI * 2 * i) / 18;
+    const sp = 2.5 + Math.random() * 5;
+    danceParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+  }
+}
+function stepDance(now) {
+  if (currentGame !== 'dance' || !danceCtx) return;
+  const w = danceCanvas.width, h = danceCanvas.height;
+  danceCtx.clearRect(0, 0, w, h);
+
+  // Beat pulse background
+  const beatMs = 500; // 120 BPM
+  if (danceRunning && now - danceLastBeat >= beatMs) {
+    danceLastBeat = now;
+    danceBeatIdx++;
+    // Synth beat
+    playTone(danceBeatIdx % 4 === 0 ? 110 : 146, 0.09, 'sine', 0.16);
+    if (danceBeatIdx % 2 === 1) playTone(520, 0.04, 'square', 0.05);
+    if (danceBeatIdx % 3 === 0) {
+      const pose = POSES[Math.floor(Math.random() * POSES.length)];
+      danceCards.push({ x: w + 80, pose, hit: false });
+    }
+  }
+  danceLastEnergy *= 0.92;
+
+  // Neon floor grid
+  const hitX = w * 0.22;
+  const grad = danceCtx.createRadialGradient(hitX, h * 0.5, 10, hitX, h * 0.5, 220);
+  grad.addColorStop(0, 'rgba(255,79,163,0.28)');
+  grad.addColorStop(1, 'rgba(8,10,20,0)');
+  danceCtx.fillStyle = grad;
+  danceCtx.fillRect(0, 0, w, h);
+
+  // Track line
+  danceCtx.strokeStyle = 'rgba(255,255,255,0.16)';
+  danceCtx.lineWidth = 4;
+  danceCtx.beginPath(); danceCtx.moveTo(0, h * 0.5); danceCtx.lineTo(w, h * 0.5); danceCtx.stroke();
+
+  // Hit target ring
+  const pulse = 54 + danceLastEnergy * 28;
+  danceCtx.strokeStyle = '#ff4fa3';
+  danceCtx.lineWidth = 6;
+  danceCtx.beginPath(); danceCtx.arc(hitX, h * 0.5, pulse, 0, Math.PI * 2); danceCtx.stroke();
+
+  // Move cards
+  for (const c of danceCards) {
+    if (danceRunning) c.x -= Math.max(3.6, w * 0.0045);
+    if (!c.hit && c.x < hitX - 110) {
+      c.hit = true; danceCombo = 0;
+      danceJudge = { text: 'MISS!', color: '#ff5468', alpha: 1 };
+      document.getElementById('danceCombo').textContent = '0x';
+    }
+    if (!c.hit) {
+      danceCtx.fillStyle = c.pose.color;
+      danceCtx.beginPath(); danceCtx.roundRect(c.x - 54, h * 0.5 - 64, 108, 128, 22); danceCtx.fill();
+      danceCtx.font = '48px sans-serif'; danceCtx.textAlign = 'center'; danceCtx.textBaseline = 'middle';
+      danceCtx.fillText(c.pose.icon, c.x, h * 0.5 - 10);
+      danceCtx.fillStyle = '#090b12'; danceCtx.font = 'bold 12px sans-serif';
+      danceCtx.fillText(c.pose.label, c.x, h * 0.5 + 42);
+    }
+  }
+  danceCards = danceCards.filter(c => c.x > -120 && !c.hit);
+
+  // Particles
+  for (const pt of danceParticles) {
+    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.03;
+    danceCtx.globalAlpha = Math.max(0, pt.life);
+    danceCtx.fillStyle = pt.color;
+    danceCtx.beginPath(); danceCtx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); danceCtx.fill();
+  }
+  danceCtx.globalAlpha = 1;
+  danceParticles = danceParticles.filter(pt => pt.life > 0);
+
+  // Judge banner
+  if (danceJudge.alpha > 0.02) {
+    danceCtx.globalAlpha = danceJudge.alpha;
+    danceCtx.fillStyle = danceJudge.color;
+    danceCtx.font = '900 34px sans-serif'; danceCtx.textAlign = 'center';
+    danceCtx.fillText(danceJudge.text, w * 0.5, h * 0.18);
+    danceCtx.globalAlpha = 1;
+    danceJudge.alpha *= 0.96;
+  }
+  if (!danceRunning) {
+    danceCtx.fillStyle = 'rgba(255,255,255,0.88)';
+    danceCtx.font = '700 22px sans-serif'; danceCtx.textAlign = 'center';
+    danceCtx.fillText('Tekan "Mulai Tari" lalu gerakkan badan di depan kamera HP atau goyangkan HP!', w * 0.5, h * 0.84);
+  }
+}
+
+/* ==================== GAME 2: LUCKY GRAB (CLAW MACHINE) ==================== */
+const PRIZE_POOL = [
+  { icon: '🧸', name: 'Beruang', pts: 100 }, { icon: '🎮', name: 'Konsol', pts: 200 },
+  { icon: '⭐', name: 'Bintang', pts: 150 }, { icon: '👑', name: 'Mahkota', pts: 300 },
+  { icon: '🚀', name: 'Roket', pts: 220 }, { icon: '🐱', name: 'Kucing', pts: 120 },
+  { icon: '💎', name: 'Berlian', pts: 350 }, { icon: '🍩', name: 'Donat', pts: 80 },
+  { icon: '🦖', name: 'Dino', pts: 180 }, { icon: '🎧', name: 'Headphone', pts: 160 },
+  { icon: '🎁', name: 'Kado', pts: 250 }, { icon: '🦄', name: 'Unicorn', pts: 280 },
+];
+let clawCanvas, clawCtx, clawX = 0.5, clawY = 0.14, clawMoveDir = 0;
+let clawState = 'idle'; // idle | down | grab | up | return | drop
+let clawGrabbed = null, clawPrizes = [], clawScore = 0, clawWonList = [];
+
+function initClawCanvas() {
+  clawCanvas = document.getElementById('clawCanvas');
+  clawCtx = clawCanvas.getContext('2d');
+  resizeCanvas(clawCanvas);
+  if (clawPrizes.length === 0) resetClawPrizes();
+}
+function resetClawPrizes() {
+  clawPrizes = [];
+  for (let i = 0; i < 12; i++) {
+    const p = PRIZE_POOL[i % PRIZE_POOL.length];
+    clawPrizes.push({
+      ...p,
+      rx: 0.22 + (i % 6) * 0.13 + (Math.random() * 0.04 - 0.02),
+      ry: 0.78 + Math.floor(i / 6) * 0.09,
+    });
+  }
+}
+function clawDrop() {
+  if (currentGame !== 'claw' || clawState !== 'idle') return;
+  ensureAudio();
+  playTone(320, 0.16, 'sawtooth', 0.12);
+  clawState = 'down';
+}
+function stepClaw(now) {
+  if (currentGame !== 'claw' || !clawCtx) return;
+  const w = clawCanvas.width, h = clawCanvas.height;
+  clawCtx.clearRect(0, 0, w, h);
+
+  // Movement physics
+  if (clawState === 'idle' && clawMoveDir !== 0) {
+    clawX = Math.max(0.16, Math.min(0.92, clawX + clawMoveDir * 0.0085));
+  } else if (clawState === 'down') {
+    clawY += 0.011;
+    if (clawY >= 0.78) {
+      clawState = 'grab';
+      // Check nearest prize
+      let hit = null, best = 0.075;
+      for (const pr of clawPrizes) {
+        const d = Math.hypot(pr.rx - clawX, pr.ry - clawY);
+        if (d < best) { best = d; hit = pr; }
+      }
+      if (hit) {
+        clawGrabbed = hit;
+        clawPrizes = clawPrizes.filter(p => p !== hit);
+        playTone(580, 0.14, 'triangle', 0.2);
+      }
+      setTimeout(() => { if (clawState === 'grab') clawState = 'up'; }, 240);
+    }
+  } else if (clawState === 'up') {
+    clawY -= 0.011;
+    if (clawY <= 0.14) { clawY = 0.14; clawState = clawGrabbed ? 'return' : 'idle'; }
+  } else if (clawState === 'return') {
+    clawX -= 0.01;
+    if (clawX <= 0.11) {
+      clawX = 0.11;
+      if (clawGrabbed) {
+        clawScore += clawGrabbed.pts;
+        clawWonList.push(clawGrabbed.icon);
+        document.getElementById('clawScore').textContent = clawScore;
+        document.getElementById('clawWon').textContent = clawWonList.length;
+        document.getElementById('clawBag').textContent = '🎁 ' + clawWonList.slice(-8).join(' ');
+        playTone(784, 0.14, 'triangle', 0.22);
+        setTimeout(() => playTone(1046, 0.22, 'triangle', 0.24), 120);
+        clawGrabbed = null;
+        if (clawPrizes.length === 0) resetClawPrizes();
+      }
+      clawState = 'idle';
+    }
+  }
+
+  // Cabinet LED frame
+  clawCtx.fillStyle = '#12182d';
+  clawCtx.fillRect(0, 0, w, h * 0.1);
+  for (let i = 0; i < 16; i++) {
+    const on = (Math.floor(now / 260) + i) % 2 === 0;
+    clawCtx.fillStyle = on ? '#ffca3a' : '#4f8cff';
+    clawCtx.beginPath(); clawCtx.arc((w / 16) * (i + 0.5), h * 0.05, 6, 0, Math.PI * 2); clawCtx.fill();
+  }
+
+  // Prize chute (left corner)
+  const chuteW = w * 0.17;
+  clawCtx.fillStyle = 'rgba(46,230,166,0.16)';
+  clawCtx.strokeStyle = '#2ee6a6';
+  clawCtx.lineWidth = 3;
+  clawCtx.fillRect(8, h * 0.68, chuteW, h * 0.3);
+  clawCtx.strokeRect(8, h * 0.68, chuteW, h * 0.3);
+  clawCtx.fillStyle = '#2ee6a6'; clawCtx.font = '800 14px sans-serif'; clawCtx.textAlign = 'center';
+  clawCtx.fillText('PRIZE', 8 + chuteW / 2, h * 0.82);
+  clawCtx.fillText('CHUTE', 8 + chuteW / 2, h * 0.87);
+
+  // Floor
+  clawCtx.fillStyle = 'rgba(255,255,255,0.06)';
+  clawCtx.fillRect(chuteW + 14, h * 0.88, w - chuteW - 20, h * 0.12);
+
+  // Prizes
+  clawCtx.font = `${Math.round(Math.min(w, h) * 0.09)}px sans-serif`;
+  clawCtx.textAlign = 'center'; clawCtx.textBaseline = 'middle';
+  for (const pr of clawPrizes) {
+    clawCtx.fillText(pr.icon, pr.rx * w, pr.ry * h);
+  }
+
+  // Claw cable & prongs
+  const cx = clawX * w, cy = clawY * h;
+  clawCtx.strokeStyle = '#c8d4f0'; clawCtx.lineWidth = 4;
+  clawCtx.beginPath(); clawCtx.moveTo(cx, h * 0.1); clawCtx.lineTo(cx, cy); clawCtx.stroke();
+  clawCtx.fillStyle = '#ff4fa3';
+  clawCtx.beginPath(); clawCtx.roundRect(cx - 22, h * 0.08, 44, 18, 8); clawCtx.fill();
+
+  const spread = clawState === 'down' || clawState === 'idle' ? 28 : 14;
+  clawCtx.strokeStyle = '#f5f7ff'; clawCtx.lineWidth = 5;
+  clawCtx.beginPath();
+  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx - spread, cy + 28); clawCtx.lineTo(cx - spread * 0.5, cy + 50);
+  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx + spread, cy + 28); clawCtx.lineTo(cx + spread * 0.5, cy + 50);
+  clawCtx.stroke();
+
+  if (clawGrabbed) {
+    clawCtx.fillText(clawGrabbed.icon, cx, cy + 44);
+  }
+}
+
+/* ==================== GAME 3: REFLEX PARTY ==================== */
+const COLORS = [
+  { id: 'red', label: 'MERAH', hex: '#e53935' },
+  { id: 'blue', label: 'BIRU', hex: '#1e88e5' },
+  { id: 'green', label: 'HIJAU', hex: '#43a047' },
+  { id: 'yellow', label: 'KUNING', hex: '#fdd835' },
+];
+let reflexTargetColor = null, reflexRound = 0, reflexLocked = false;
+const reflexScores = {};
+
+function nextReflexRound() {
+  reflexRound++;
+  reflexLocked = false;
+  document.getElementById('reflexRound').textContent = reflexRound;
+  document.getElementById('reflexStatus').textContent = 'Tunggu...';
+  const box = document.getElementById('reflexTarget');
+  box.style.background = '#26304d'; box.style.color = '#fff'; box.textContent = '...';
+  reflexTargetColor = null;
+  setTimeout(() => {
+    if (currentGame !== 'reflex') return;
+    const pick = COLORS[Math.floor(Math.random() * COLORS.length)];
+    reflexTargetColor = pick.id;
+    box.style.background = pick.hex;
+    box.style.color = pick.id === 'yellow' ? '#111' : '#fff';
+    box.textContent = pick.label;
+    document.getElementById('reflexStatus').textContent = 'TEKAN SEKARANG!';
+    playTone(720, 0.14, 'triangle', 0.22);
+  }, 900 + Math.random() * 1400);
+}
+function handleReflexTap(player, color) {
+  if (currentGame !== 'reflex' || !reflexTargetColor || reflexLocked) return;
+  if (color === reflexTargetColor) {
+    reflexLocked = true;
+    reflexScores[player] = (reflexScores[player] || 0) + 1;
+    document.getElementById('reflexStatus').textContent = `🏆 ${player} TERCEPAT!`;
+    playTone(980, 0.2, 'triangle', 0.25);
+    renderReflexScores();
+    setTimeout(nextReflexRound, 1800);
+  } else {
+    playTone(180, 0.12, 'sawtooth', 0.12);
+  }
+}
+function renderReflexScores() {
+  const el = document.getElementById('reflexScores');
+  el.innerHTML = Object.entries(reflexScores)
+    .sort((a, b) => b[1] - a[1])
+    .map(([p, s]) => `<div class="stat-box"><span>${p}</span><b>${s} pts</b></div>`).join('');
+}
+
+/* ==================== KEYBOARD & LOOP ==================== */
+window.addEventListener('keydown', e => {
+  if (currentGame === 'claw') {
+    if (e.key === 'ArrowLeft') clawMoveDir = -1;
+    if (e.key === 'ArrowRight') clawMoveDir = 1;
+    if (e.key === ' ' || e.key === 'Enter') clawDrop();
+  } else if (currentGame === 'dance' && (e.key === ' ' || e.key === 'Enter')) {
+    triggerDanceHit('Keyboard', 1.0);
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') clawMoveDir = 0;
+});
+
+function resizeCanvas(c) {
+  if (!c || !c.parentElement) return;
+  c.width = c.parentElement.clientWidth;
+  c.height = c.parentElement.clientHeight;
+}
+window.addEventListener('resize', () => {
+  if (danceCanvas) resizeCanvas(danceCanvas);
+  if (clawCanvas) resizeCanvas(clawCanvas);
+});
+
+function loop(now) {
+  stepDance(now);
+  stepClaw(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

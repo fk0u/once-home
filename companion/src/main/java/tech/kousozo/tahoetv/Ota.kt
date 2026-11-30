@@ -111,7 +111,7 @@ fun UpdateModalDialog() {
                                     }
                                 }
                                 status = tech.kousozo.tahoetv.core.I18n.get(lang, "update.install_confirm")
-                                withContext(Dispatchers.IO) { install(c, f) }
+                                withContext(Dispatchers.Main) { install(c, f) }
                             }.onFailure {
                                 status = tech.kousozo.tahoetv.core.I18n.get(lang, "update.failed", it.message ?: "")
                             }
@@ -202,13 +202,18 @@ fun UpdateCard() {
             }
             val r = latest
             if (r != null && Updates.newer(r.version, current) && r.hasAnyAsset(APK_CANDIDATES)) Button({
+                if (!canInstallPackages(c)) {
+                    state = tech.kousozo.tahoetv.core.I18n.get(lang, "update.allow_install")
+                    openInstallPermission(c)
+                    return@Button
+                }
                 scope.launch {
                     val f = File(c.cacheDir, "update.apk")
                     runCatching {
                         val (_, url, hash) = withContext(Dispatchers.IO) { r.resolveDownload(APK_CANDIDATES) }
                         withContext(Dispatchers.IO) { Updates.download(url, f, hash) { p -> state = tech.kousozo.tahoetv.core.I18n.get(lang, "update.downloading_pct", p) } }
                         state = tech.kousozo.tahoetv.core.I18n.get(lang, "update.install_confirm")
-                        withContext(Dispatchers.IO) { install(c, f) }
+                        withContext(Dispatchers.Main) { install(c, f) }
                     }.onFailure { state = tech.kousozo.tahoetv.core.I18n.get(lang, "update.failed", it.message ?: "") }
                 }
             }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.btn")) }
@@ -255,8 +260,27 @@ fun openInstallPermission(c: Context) {
 
 fun install(c: Context, apk: File) {
     requireGenuineUpdate(c, apk)
+    // Prefer direct FileProvider ACTION_VIEW from foreground context: avoids Android 12-15
+    // Background Activity Launch (BAL) blocks that silently drop PackageInstaller confirmation intents.
+    val launched = runCatching {
+        val uri = androidx.core.content.FileProvider.getUriForFile(c, "${c.packageName}.fileprovider", apk)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (c !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        c.startActivity(intent)
+        true
+    }.getOrDefault(false)
+    if (launched) return
+
     val pi = c.packageManager.packageInstaller
-    val id = pi.createSession(PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL))
+    val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+        setAppPackageName(c.packageName)
+        if (android.os.Build.VERSION.SDK_INT >= 26) setInstallReason(android.content.pm.PackageManager.INSTALL_REASON_USER)
+        if (android.os.Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+    }
+    val id = pi.createSession(params)
     pi.openSession(id).use { s ->
         s.openWrite("tahoe", 0, apk.length()).use { o -> apk.inputStream().use { it.copyTo(o) }; s.fsync(o) }
         val doneIntent = Intent(c, OtaDone::class.java).setPackage(c.packageName)

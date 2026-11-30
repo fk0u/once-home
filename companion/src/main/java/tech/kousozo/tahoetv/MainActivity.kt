@@ -171,6 +171,21 @@ class MainActivity : ComponentActivity() {
                             )
                             Spacer(Modifier.height(if (board) 8.dp else 4.dp))
                         }
+                        Spacer(Modifier.height(6.dp))
+                        val arcadeOn = Nav.page == "arcade"
+                        androidx.compose.material3.NavigationRailItem(
+                            selected = arcadeOn,
+                            onClick = { Nav.detail = null; Nav.page = "arcade" },
+                            icon = { Icon(Icons.Rounded.SportsEsports, null, modifier = Modifier.size(if (board) 26.dp else 24.dp)) },
+                            label = { Text("Arcade", fontSize = if (board) 13.sp else 12.sp, fontWeight = if (arcadeOn) FontWeight.SemiBold else FontWeight.Medium) },
+                            colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
+                                selectedIconColor = Color(0xFFFF4FA3),
+                                selectedTextColor = Tahoe.Text,
+                                indicatorColor = Color(0xFFFF4FA3).copy(alpha = 0.22f),
+                                unselectedIconColor = Tahoe.Dim,
+                                unselectedTextColor = Tahoe.Dim,
+                            ),
+                        )
                     }
                     Box(Modifier.width(1.dp).fillMaxHeight().background(Tahoe.Stroke))
                 }
@@ -298,6 +313,7 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) {
             MobileLivePreview.release()
             Playback.release()
+            tech.kousozo.tahoetv.core.ArcadeServer.stop()
             TvDiscovery.stop()
             PushHelper.stop()
         }
@@ -614,6 +630,43 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                         Box(Modifier.height(6.dp).width(w).clip(RoundedCornerShape(3.dp)).background(if (on) Tahoe.Text else Tahoe.Faint))
                     }
                 }
+            }
+        }
+
+        // Tahoe Arcade entertainment banner (built-in WebView games + Phone web controller/camera)
+        Surface(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(role = Role.Button) { Nav.page = "arcade" },
+            shape = RoundedCornerShape(22.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, Color(0xFFFF4FA3).copy(alpha = 0.45f)),
+        ) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF1D1338), Color(0xFF132245), Color(0xFF0E2B3A))))
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFFF4FA3), Color(0xFF4F8CFF)))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.SportsEsports, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Tahoe Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(
+                        "Tahoe Dance (Kamera HP) · Lucky Grab · Reflex Party — hubungkan HP lewat web Wi-Fi!",
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = 13.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
 

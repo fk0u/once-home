@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Tahoe Arcade · HP Controller</title>
+<style>
+  :root {
+    --bg: #090c16;
+    --surface: #14192b;
+    --stroke: rgba(255,255,255,0.12);
+    --text: #f5f7ff;
+    --dim: #9aa4c2;
+    --accent: #4f8cff;
+    --pink: #ff4fa3;
+    --mint: #2ee6a6;
+    --gold: #ffca3a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { display: flex; flex-direction: column; min-height: 100%; padding: 16px; gap: 14px; max-width: 480px; margin: 0 auto; }
+  .head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--stroke);
+  }
+  .name-input {
+    background: #0b0f1c; color: var(--text); border: 1px solid var(--stroke);
+    border-radius: 10px; padding: 8px 12px; font-weight: 700; width: 140px; font-size: 14px;
+  }
+  .panel { display: none; flex-direction: column; gap: 14px; flex: 1; }
+  .panel.active { display: flex; }
+  .card {
+    background: var(--surface); border: 1px solid var(--stroke); border-radius: 20px; padding: 18px;
+  }
+  .btn {
+    border: none; border-radius: 18px; padding: 16px; font-size: 17px; font-weight: 800;
+    color: var(--text); background: #222b47; cursor: pointer; width: 100%;
+    transition: transform .1s;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn.pink { background: linear-gradient(135deg, var(--pink), #ff7a59); }
+  .btn.accent { background: linear-gradient(135deg, var(--accent), #7c5cff); }
+  .btn.mint { background: linear-gradient(135deg, #17c98d, #0ea5e9); color: #05131a; }
+
+  .cam-box {
+    position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden;
+    background: #06080f; border: 1px solid var(--stroke); display: grid; place-items: center;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .meter { height: 14px; width: 100%; border-radius: 999px; background: #0c1020; overflow: hidden; margin-top: 8px; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--mint), var(--gold), var(--pink)); transition: width .08s; }
+
+  .dpad-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dpad-btn {
+    height: 110px; border-radius: 22px; font-size: 28px; font-weight: 900;
+    background: #1e2742; color: #fff; border: 2px solid var(--stroke);
+  }
+  .dpad-btn:active { background: var(--accent); transform: scale(0.96); }
+  .grab-btn {
+    height: 130px; border-radius: 28px; font-size: 26px; font-weight: 900;
+    background: linear-gradient(135deg, var(--pink), #ff7a59); color: #fff; border: none;
+    box-shadow: 0 12px 32px rgba(255, 79, 163, 0.35);
+  }
+  .grab-btn:active { transform: scale(0.94); }
+
+  .buzzer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+  .buzzer {
+    min-height: 140px; border-radius: 24px; border: none; font-size: 20px; font-weight: 900; color: #fff;
+  }
+  .buzzer:active { transform: scale(0.94); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div style="font-weight:800;font-size:16px">🎮 Tahoe Controller</div>
+      <div id="connStatus" style="font-size:12px;color:var(--mint)">Terhubung ke layar</div>
+    </div>
+    <input class="name-input" id="playerName" value="Pemain 1" maxlength="18" aria-label="Nama pemain" />
+  </div>
+
+  <!-- HUB SELECTOR -->
+  <div class="panel active" id="panel-hub">
+    <div class="card">
+      <h3 style="margin:0 0 6px">Pilih Game di TV / Smartboard</h3>
+      <p style="margin:0 0 14px;color:var(--dim);font-size:13px">Ketuk game di bawah untuk langsung membukanya di layar utama:</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn pink" onclick="send({type:'select_game',game:'dance'})">🕺 Tahoe Dance (Kamera / Gerak)</button>
+        <button class="btn accent" onclick="send({type:'select_game',game:'claw'})">🦾 Lucky Grab (Mesin Capit)</button>
+        <button class="btn mint" onclick="send({type:'select_game',game:'reflex'})">⚡ Reflex Party (Adu Cepat)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DANCE CONTROLLER -->
+  <div class="panel" id="panel-dance">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b>🕺 Sensor Gerak Tahoe Dance</b>
+        <button class="btn" style="width:auto;padding:8px 12px;font-size:12px" onclick="send({type:'select_game',game:'hub'})">Menu</button>
+      </div>
+      <div class="cam-box">
+        <video id="camVideo" autoplay playsinline muted style="display:none"></video>
+        <div id="camHint" style="padding:16px;text-align:center;color:var(--dim);font-size:13px">
+          Aktifkan Kamera HP untuk mendeteksi gerakan tari secara otomatis, atau gunakan Sensor Goyangan / Tap Beat!
+        </div>
+      </div>
+      <div class="meter"><div class="meter-fill" id="energyBar"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <button class="btn accent" id="camBtn" onclick="toggleCamera()">📷 Kamera Gerak</button>
+        <button class="btn" id="motionBtn" onclick="toggleMotion()">📱 Sensor Goyangan</button>
+      </div>
+    </div>
+    <button class="btn pink" style="padding:26px;font-size:22px" onclick="tapBeat()">🥁 TAP BEAT!</button>
+  </div>
+
+  <!-- CLAW CONTROLLER -->
+  <div class="panel" id="panel-claw">
+    <div class="card" style="text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>🦾 Joystick Lucky Grab</b>
+        <button class="btn" style="width:auto;padding:8px 12px;font-size:12px" onclick="send({type:'select_game',game:'hub'})">Menu</button>
+      </div>
+      <div class="dpad-row">
+        <button class="dpad-btn" onpointerdown="moveClaw(-1)" onpointerup="moveClaw(0)" onpointercancel="moveClaw(0)">◀</button>
+        <button class="dpad-btn" onpointerdown="moveClaw(1)" onpointerup="moveClaw(0)" onpointercancel="moveClaw(0)">▶</button>
+      </div>
+    </div>
+    <button class="grab-btn" onclick="grabClaw()">🦾 CAPIT (GRAB!)</button>
+  </div>
+
+  <!-- REFLEX CONTROLLER -->
+  <div class="panel" id="panel-reflex">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>⚡ Tekan Warna di Layar!</b>
+      <button class="btn" style="width:auto;padding:8px 12px;font-size:12px" onclick="send({type:'select_game',game:'hub'})">Menu</button>
+    </div>
+    <div class="buzzer-grid">
+      <button class="buzzer" style="background:#e53935" onclick="buzz('red')">MERAH</button>
+      <button class="buzzer" style="background:#1e88e5" onclick="buzz('blue')">BIRU</button>
+      <button class="buzzer" style="background:#43a047" onclick="buzz('green')">HIJAU</button>
+      <button class="buzzer" style="background:#fdd835;color:#111" onclick="buzz('yellow')">KUNING</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const nameEl = document.getElementById('playerName');
+nameEl.value = localStorage.getItem('tahoe_arcade_name') || ('HP-' + Math.floor(10 + Math.random() * 89));
+nameEl.addEventListener('change', () => localStorage.setItem('tahoe_arcade_name', nameEl.value.trim() || 'Pemain'));
+
+function vib(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+function send(payload) {
+  payload.player = nameEl.value.trim() || 'Pemain';
+  fetch('/api/input', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) }).catch(()=>{});
+}
+
+function showPanel(game) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('panel-' + (game || 'hub'));
+  if (el) el.classList.add('active');
+}
+
+const es = new EventSource('/events');
+es.addEventListener('state', ev => {
+  try {
+    const info = JSON.parse(ev.data);
+    document.getElementById('connStatus').textContent = 'Terhubung · ' + (info.game || 'hub').toUpperCase();
+    showPanel(info.game || 'hub');
+  } catch {}
+});
+send({ type: 'join' });
+
+/* CLAW */
+function moveClaw(dir) { if (dir !== 0) vib(15); send({ type: 'claw_move', dir }); }
+function grabClaw() { vib([40, 30, 60]); send({ type: 'claw_grab' }); }
+
+/* REFLEX */
+function buzz(color) { vib(35); send({ type: 'reflex_tap', color }); }
+
+/* DANCE: TAP, ACCELEROMETER, CAMERA MOTION TRACKER */
+function tapBeat() {
+  vib(25);
+  document.getElementById('energyBar').style.width = '100%';
+  setTimeout(() => document.getElementById('energyBar').style.width = '0%', 180);
+  send({ type: 'dance_motion', value: 1.0 });
+}
+
+let motionOn = false, lastMotionSent = 0;
+function toggleMotion() {
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission().then(res => { if (res === 'granted') enableMotion(); }).catch(()=>{});
+  } else {
+    enableMotion();
+  }
+}
+function enableMotion() {
+  motionOn = !motionOn;
+  document.getElementById('motionBtn').textContent = motionOn ? '✅ Sensor Aktif' : '📱 Sensor Goyangan';
+}
+window.addEventListener('devicemotion', e => {
+  if (!motionOn) return;
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a) return;
+  const mag = Math.max(0, Math.hypot(a.x || 0, a.y || 0, a.z || 0) - 9.8);
+  const norm = Math.min(1, mag / 12);
+  document.getElementById('energyBar').style.width = Math.round(norm * 100) + '%';
+  const now = performance.now();
+  if (norm >= 0.35 && now - lastMotionSent > 240) {
+    lastMotionSent = now;
+    send({ type: 'dance_motion', value: norm });
+  }
+});
+
+let camStream = null, prevFrame = null, camTimer = null;
+const camCanvas = document.createElement('canvas');
+camCanvas.width = 64; camCanvas.height = 48;
+const camCtx = camCanvas.getContext('2d', { willReadFrequently: true });
+
+async function toggleCamera() {
+  const vid = document.getElementById('camVideo');
+  const hint = document.getElementById('camHint');
+  const btn = document.getElementById('camBtn');
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null; prevFrame = null; clearInterval(camTimer);
+    vid.style.display = 'none'; hint.style.display = 'block';
+    btn.textContent = '📷 Kamera Gerak';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    hint.textContent = 'Browser membatasi kamera di HTTP lokal. Gunakan Sensor Goyangan atau tombol TAP BEAT di bawah!';
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120 }, audio: false });
+    vid.srcObject = camStream;
+    vid.style.display = 'block'; hint.style.display = 'none';
+    btn.textContent = '⏹ Matikan Kamera';
+    let lastCamSend = 0;
+    camTimer = setInterval(() => {
+      if (!camStream || vid.readyState < 2) return;
+      camCtx.drawImage(vid, 0, 0, 64, 48);
+      const data = camCtx.getImageData(0, 0, 64, 48).data;
+      if (prevFrame) {
+        let diff = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          diff += Math.abs(data[i] - prevFrame[i]) + Math.abs(data[i+1] - prevFrame[i+1]);
+        }
+        const norm = Math.min(1, diff / (64 * 48 * 70));
+        document.getElementById('energyBar').style.width = Math.round(norm * 100) + '%';
+        const now = performance.now();
+        if (norm >= 0.32 && now - lastCamSend > 260) {
+          lastCamSend = now;
+          send({ type: 'dance_motion', value: norm });
+        }
+      }
+      prevFrame = new Uint8ClampedArray(data);
+    }, 120);
+  } catch (err) {
+    hint.textContent = 'Izin kamera tidak aktif (HTTPS diperlukan di sebagian HP). Gunakan Sensor Goyangan atau TAP BEAT!';
+  }
+}
+</script>
+</body>
+</html>

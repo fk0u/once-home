@@ -1389,5 +1389,6 @@ fun NavPage(page: String) {
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
         "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }
+        "arcade" -> { BackHandler { Nav.page = null }; ArcadeScreen(onClose = { Nav.page = null }) }
     }
 }
