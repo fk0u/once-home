@@ -36,8 +36,25 @@ object ArcadeServer {
     @JvmStatic @Volatile var nativeGamesProvider: (() -> JSONObject)? = null
     @JvmStatic @Volatile var onNativeLaunch: ((String) -> Boolean)? = null
     @JvmStatic @Volatile var onNativeInput: ((JSONObject) -> Boolean)? = null
+    @JvmStatic @Volatile var onArcadeInput: ((JSONObject) -> Unit)? = null
     @JvmStatic @Volatile var onOpenGamepadSettings: ((String) -> Unit)? = null
     @JvmStatic @Volatile var onOpenPlayGames: (() -> Boolean)? = null
+
+    /** Updates active game mode from Native Android UI and notifies all connected phone controllers. */
+    @JvmStatic
+    fun setGameState(game: String, nativeApp: String = "") {
+        currentGame = game
+        activeNativeApp = if (game == "native") nativeApp else ""
+        broadcast("state", infoJson().toString())
+    }
+
+    /** Current connected phone controller count. */
+    @JvmStatic
+    fun connectedPlayers(): List<String> {
+        val now = System.currentTimeMillis()
+        players.entries.removeIf { now - it.value > 120_000L }
+        return players.keys.sorted()
+    }
 
     private val sseClients = CopyOnWriteArrayList<SseClient>()
     private val players = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -251,6 +268,7 @@ object ArcadeServer {
                     } else if (type == "pad_key" || type == "pad_swipe" || type == "pad_action") {
                         runCatching { onNativeInput?.invoke(obj) }
                     }
+                    runCatching { onArcadeInput?.invoke(obj) }
                     broadcast("input", obj.toString())
                     broadcast("state", infoJson().toString())
                     writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":true}""".toByteArray(StandardCharsets.UTF_8))

@@ -39,74 +39,73 @@ public final class ArcadeBridge {
 
     public static void attach(Context ctx) {
         final Context app = ctx.getApplicationContext();
-
         ArcadeServer.setNativeGamesProvider(() -> buildCatalog(app));
-
-        ArcadeServer.setOnNativeLaunch((pkg) -> {
-            if (pkg == null || pkg.isEmpty()) return false;
-            PackageManager pm = app.getPackageManager();
-            Intent launch = pm.getLeanbackLaunchIntentForPackage(pkg);
-            if (launch == null) launch = pm.getLaunchIntentForPackage(pkg);
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    app.startActivity(launch);
-                    return true;
-                } catch (Exception ignored) {}
-            }
-            // Not installed: open Play Store / TV Store page cleanly
-            try {
-                Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg));
-                market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                app.startActivity(market);
-                return true;
-            } catch (Exception ignored) {
-                try {
-                    Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg));
-                    web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    app.startActivity(web);
-                    return true;
-                } catch (Exception ignored2) {
-                    return false;
-                }
-            }
-        });
-
+        ArcadeServer.setOnNativeLaunch((pkg) -> launchPackage(app, pkg));
         ArcadeServer.setOnOpenGamepadSettings((target) -> {
-            try {
-                String action = "a11y".equals(target)
-                        ? Settings.ACTION_ACCESSIBILITY_SETTINGS
-                        : Settings.ACTION_INPUT_METHOD_SETTINGS;
-                Intent i = new Intent(action);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                app.startActivity(i);
-            } catch (Exception ignored) {}
+            openSettings(app, target);
             return Unit.INSTANCE;
         });
-
-        ArcadeServer.setOnOpenPlayGames(() -> {
-            PackageManager pm = app.getPackageManager();
-            String pgPkg = "com.google.android.play.games";
-            Intent launch = pm.getLeanbackLaunchIntentForPackage(pgPkg);
-            if (launch == null) launch = pm.getLaunchIntentForPackage(pgPkg);
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    app.startActivity(launch);
-                    return true;
-                } catch (Exception ignored) {}
-            }
-            try {
-                Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pgPkg));
-                market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                app.startActivity(market);
-                return true;
-            } catch (Exception ignored) {
-                return false;
-            }
-        });
-
+        ArcadeServer.setOnOpenPlayGames(() -> openPlayGames(app));
         ArcadeServer.setOnNativeInput((obj) -> dispatchNativeInput(obj));
+    }
+
+    public static JSONObject getCatalog(Context ctx) {
+        return buildCatalog(ctx.getApplicationContext());
+    }
+
+    public static boolean launchPackage(Context ctx, String pkg) {
+        Context app = ctx.getApplicationContext();
+        if (pkg == null || pkg.isEmpty()) return false;
+        PackageManager pm = app.getPackageManager();
+        Intent launch = pm.getLeanbackLaunchIntentForPackage(pkg);
+        if (launch == null) launch = pm.getLaunchIntentForPackage(pkg);
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { app.startActivity(launch); return true; } catch (Exception ignored) {}
+        }
+        try {
+            Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg));
+            market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(market);
+            return true;
+        } catch (Exception ignored) {
+            try {
+                Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg));
+                web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(web);
+                return true;
+            } catch (Exception ignored2) { return false; }
+        }
+    }
+
+    public static void openSettings(Context ctx, String target) {
+        Context app = ctx.getApplicationContext();
+        try {
+            String action = "a11y".equals(target)
+                    ? Settings.ACTION_ACCESSIBILITY_SETTINGS
+                    : Settings.ACTION_INPUT_METHOD_SETTINGS;
+            Intent i = new Intent(action);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(i);
+        } catch (Exception ignored) {}
+    }
+
+    public static boolean openPlayGames(Context ctx) {
+        Context app = ctx.getApplicationContext();
+        PackageManager pm = app.getPackageManager();
+        String pgPkg = "com.google.android.play.games";
+        Intent launch = pm.getLeanbackLaunchIntentForPackage(pgPkg);
+        if (launch == null) launch = pm.getLaunchIntentForPackage(pgPkg);
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { app.startActivity(launch); return true; } catch (Exception ignored) {}
+        }
+        try {
+            Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pgPkg));
+            market.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(market);
+            return true;
+        } catch (Exception ignored) { return false; }
     }
 
     private static JSONObject buildCatalog(Context app) {
