@@ -56,9 +56,37 @@ public class ArcadeActivity extends Activity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (webView != null && event.getAction() == KeyEvent.ACTION_DOWN) {
+            String key = null;
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_DPAD_LEFT: key = "LEFT"; break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT: key = "RIGHT"; break;
+                case KeyEvent.KEYCODE_DPAD_UP: key = "UP"; break;
+                case KeyEvent.KEYCODE_DPAD_DOWN: key = "DOWN"; break;
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_BUTTON_A: key = "OK"; break;
+                case KeyEvent.KEYCODE_BACK:
+                case KeyEvent.KEYCODE_ESCAPE:
+                case KeyEvent.KEYCODE_BUTTON_B:
+                    webView.evaluateJavascript("(window.__tvBack ? window.__tvBack() : 'exit')", res -> {
+                        if (res == null || res.contains("exit")) finish();
+                    });
+                    return true;
+                default: break;
+            }
+            if (key != null) {
+                webView.evaluateJavascript("window.__tvKey && window.__tvKey('" + key + "')", null);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            finish();
             return true;
         }
         return super.onKeyDown(keyCode, event);

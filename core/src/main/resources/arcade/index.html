@@ -3,19 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Tahoe Arcade · Apple TV Style Games Hub</title>
+<title>Tahoe Arcade · PS5 &amp; Apple Arcade Console Hub</title>
 <style>
   :root {
-    --bg: #080a10;
-    --card: #141824;
-    --stroke: rgba(255, 255, 255, 0.12);
-    --text: #f5f7ff;
-    --dim: #9aa5c4;
+    --bg: #05070d;
+    --text: #f8fafc;
+    --dim: #a5b4cc;
+    --accent: #38bdf8;
     --orange: #ff4d00;
     --lime: #a8ff1a;
     --mint: #22c55e;
-    --blue: #2f6bff;
-    --gold: #facc15;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -23,147 +20,201 @@
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   }
-  .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
-
-  /* TOPBAR (lightweight solid translucent - NO backdrop-filter blur for 60 FPS on TV) */
-  .topbar {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 30;
-    height: 60px; padding: 0 28px;
-    display: flex; align-items: center; justify-content: space-between;
-    pointer-events: none;
-  }
-  .topbar > * { pointer-events: auto; }
-  .brand {
-    display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px;
-    background: rgba(16, 20, 32, 0.92); border: 1px solid var(--stroke);
-    padding: 7px 14px; border-radius: 999px;
-  }
-  .brand-logo {
-    width: 24px; height: 24px; border-radius: 7px;
-    background: linear-gradient(135deg, #ff4d00, #ec4899);
-    display: grid; place-items: center; font-size: 13px;
-  }
-  .badge60 {
-    font-size: 10px; font-weight: 900; letter-spacing: 0.9px;
-    padding: 3px 8px; border-radius: 999px;
-    background: rgba(34, 197, 94, 0.18); color: #86efac;
-    border: 1px solid rgba(34, 197, 94, 0.4);
-  }
-  .top-right { display: flex; align-items: center; gap: 8px; }
-  .pill {
-    display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px;
-    background: rgba(16, 20, 32, 0.92); border: 1px solid var(--stroke);
-    font-size: 12px; font-weight: 700; color: var(--text);
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
-  .pill-btn {
-    cursor: pointer; background: rgba(20, 24, 38, 0.94); border: 1px solid var(--stroke);
-    color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
-  }
-  .pill-btn:focus, .pill-btn:hover { outline: 2px solid var(--orange); background: rgba(255, 77, 0, 0.22); }
+  .app { position: relative; width: 100%; height: 100%; overflow: hidden; }
   .hidden { display: none !important; }
 
-  .stage { position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden; }
-
-  /* APPLE TV GAMES HUB */
-  .hub {
-    position: absolute; inset: 0; padding: 70px 28px 20px;
-    display: grid; grid-template-columns: 1fr 248px; gap: 22px;
-    background: linear-gradient(180deg, #0d1222 0%, #070910 100%);
+  /* ========== PS5 / APPLE ARCADE FULL-BLEED CINEMATIC BACKDROP ========== */
+  .ps5-hub { position: absolute; inset: 0; overflow: hidden; }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 1;
+    transition: background 0.35s ease;
   }
-  .hub-main {
-    display: flex; flex-direction: column; gap: 16px; min-width: 0;
-    overflow-y: auto; padding-right: 4px;
+  /* Dramatic cinematic light cone & vignette (zero blur filter = locked 60 FPS on Mi TV) */
+  .hero-art {
+    position: absolute; right: 4%; top: 10%; width: 52%; height: 78%; z-index: 2;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
   }
-  .hub-main::-webkit-scrollbar { width: 0; }
-
-  .sec-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  .hero-art svg {
+    width: 100%; height: 100%; max-width: 560px; max-height: 460px;
+    opacity: 0.94; transition: transform 0.35s ease;
   }
-  .sec-title { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
-  .sec-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
-  .bridge-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .bridge-chip {
-    font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-    border: 1px solid var(--stroke); background: rgba(255,255,255,0.06); color: var(--dim);
-    cursor: pointer;
-  }
-  .bridge-chip.on { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
-  .bridge-chip:focus { outline: 2px solid var(--orange); color: #fff; }
-
-  /* HORIZONTAL APPLE TV STORE ROW */
-  .row-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  }
-  .card {
-    position: relative; border-radius: 18px; padding: 15px 16px;
-    border: 2px solid rgba(255,255,255,0.09);
-    background: var(--card); cursor: pointer;
-    display: flex; flex-direction: column; justify-content: space-between; min-height: 132px;
-    transition: transform 0.14s ease, border-color 0.14s ease;
-  }
-  .card:focus, .card.focused, .card:hover {
-    outline: none; transform: translateY(-3px); border-color: var(--orange);
-  }
-  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .cat-tag {
-    font-size: 10px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
-    padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #e2e8f0;
-  }
-  .state-tag {
-    font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px;
-    background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.4);
-  }
-  .state-tag.store {
-    background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.4);
-  }
-  .card h3 { margin: 8px 0 4px; font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
-  .card p { margin: 0; font-size: 11.5px; line-height: 1.4; color: #b8c2dc; }
-  .card-foot {
-    margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 800; color: #dbeafe;
+  .hero-vignette {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(5,7,13,0.92) 0%, rgba(5,7,13,0.68) 42%, rgba(5,7,13,0.12) 100%),
+      linear-gradient(180deg, rgba(5,7,13,0.62) 0%, rgba(5,7,13,0.0) 32%, rgba(5,7,13,0.88) 100%);
   }
 
-  /* INSTANT 60 FPS CARDS */
-  .instant-card { min-height: 122px; }
-  .ic-claw { background: linear-gradient(155deg, #273042 0%, #131826 100%); }
-  .ic-dance { background: linear-gradient(155deg, #4b1d52 0%, #151424 100%); }
-  .ic-reflex { background: linear-gradient(155deg, #0d3b4c 0%, #111824 100%); }
-
-  /* RIGHT QR SIDEBAR */
-  .qr-side {
-    background: #121726; border: 1px solid var(--stroke); border-radius: 22px;
-    padding: 18px 16px; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; gap: 10px;
+  /* ========== PS5 CONSOLE TOP NAVIGATION BAR ========== */
+  .ps5-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 74px; z-index: 15;
+    padding: 0 44px; display: flex; align-items: center; justify-content: space-between;
   }
-  .qr-box { background: #fff; padding: 10px; border-radius: 14px; }
+  .nav-tabs { display: flex; align-items: center; gap: 26px; }
+  .ps5-logo {
+    display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 16px;
+    letter-spacing: 0.4px; margin-right: 12px; color: #fff;
+  }
+  .ps5-logo-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #ec4899);
+    display: grid; place-items: center; font-size: 14px;
+  }
+  .tab-item {
+    font-size: 17px; font-weight: 700; color: rgba(255,255,255,0.58);
+    padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.14s ease;
+  }
+  .tab-item.active { color: #fff; font-weight: 900; }
+  .tab-item.focused {
+    color: #0b0f19; background: #fff; border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.28);
+  }
+
+  .sys-cluster {
+    display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 700; color: #cbd5e1;
+  }
+  .sys-pill {
+    display: flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 12px; font-weight: 800; color: #f8fafc;
+  }
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  .clock { font-size: 18px; font-weight: 600; color: #f8fafc; letter-spacing: 0.5px; }
+
+  /* ========== PS5 HORIZONTAL SQUARE GAME TILE RIBBON ========== */
+  .ribbon-wrap {
+    position: absolute; top: 82px; left: 0; right: 0; height: 158px; z-index: 12;
+    padding: 12px 44px; overflow: hidden;
+  }
+  .ribbon-track {
+    display: flex; align-items: center; gap: 16px;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .tile {
+    flex: 0 0 auto; width: 106px; height: 106px; border-radius: 22px;
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.14);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: width 0.18s ease, height 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .tile.focused {
+    width: 132px; height: 132px; border-radius: 26px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.22), 0 18px 34px rgba(0,0,0,0.65);
+  }
+  .tile-emoji { font-size: 38px; line-height: 1; transition: font-size 0.18s ease; }
+  .tile.focused .tile-emoji { font-size: 48px; }
+  .tile-mini-name {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 4px 6px; text-align: center; font-size: 10px; font-weight: 900;
+    background: rgba(5,7,13,0.78); color: #f8fafc;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tile-badge {
+    position: absolute; top: 7px; right: 7px;
+    font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+    background: rgba(0,0,0,0.65); color: #a8ff1a; border: 1px solid rgba(168,255,26,0.45);
+  }
+  .tile-badge.native { color: #93c5fd; border-color: rgba(147,197,253,0.45); }
+  .tile-badge.installed { color: #86efac; border-color: rgba(134,239,172,0.55); }
+
+  /* ========== PS5 LOWER-LEFT HERO SPOTLIGHT ========== */
+  .hero-info {
+    position: absolute; left: 48px; bottom: 72px; max-width: 640px; z-index: 12;
+  }
+  .hero-badges { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .h-pill {
+    font-size: 11px; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .h-pill.green { background: rgba(34,197,94,0.24); color: #86efac; border-color: rgba(34,197,94,0.5); }
+  .hero-title {
+    margin: 0 0 10px; font-size: 48px; font-weight: 900; letter-spacing: -1px; line-height: 1.05;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  }
+  .hero-desc {
+    margin: 0 0 24px; font-size: 16px; line-height: 1.45; color: #cbd5e1; max-width: 540px;
+  }
+
+  /* PS5 ACTION PILL BUTTONS */
+  .cta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .cta-btn {
+    padding: 14px 28px; border-radius: 999px; font-size: 15px; font-weight: 900;
+    letter-spacing: 0.3px; cursor: pointer;
+    background: rgba(255,255,255,0.14); color: #fff;
+    border: 2px solid rgba(255,255,255,0.2);
+    transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .cta-btn.primary { background: rgba(255,255,255,0.24); padding: 14px 36px; }
+  .cta-btn.focused {
+    background: #ffffff; color: #090d16; border-color: #ffffff;
+    transform: scale(1.05);
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.26), 0 12px 26px rgba(0,0,0,0.5);
+  }
+
+  /* BOTTOM CONSOLE HINT BAR */
+  .ps5-foot {
+    position: absolute; left: 48px; right: 48px; bottom: 20px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: #94a3b8;
+  }
+  .key-hints { display: flex; gap: 18px; align-items: center; }
+  .kcap {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; margin-right: 5px;
+    background: rgba(255,255,255,0.14); color: #fff; font-weight: 900; font-size: 11px;
+  }
+  .lan-mini {
+    font-family: ui-monospace, Menlo, monospace; color: #facc15; font-weight: 800;
+  }
+
+  /* ========== SLIDE-IN PS5 STIK HP (QR + BRIDGE) DRAWER ========== */
+  .drawer-backdrop {
+    position: absolute; inset: 0; z-index: 40;
+    background: rgba(3, 5, 10, 0.72);
+    display: flex; justify-content: flex-end;
+  }
+  .drawer {
+    width: 390px; height: 100%; background: #0f1422;
+    border-left: 1px solid rgba(255,255,255,0.15);
+    padding: 34px 28px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .drawer h2 { margin: 0; font-size: 24px; font-weight: 900; }
+  .drawer p { margin: 0; font-size: 13px; color: #94a3b8; line-height: 1.45; }
+  .qr-card {
+    background: #fff; border-radius: 18px; padding: 14px; align-self: center;
+  }
   .qr-url {
-    font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800;
-    color: var(--gold); background: rgba(0,0,0,0.45); padding: 7px 10px;
-    border-radius: 10px; word-break: break-all; width: 100%;
+    font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 800;
+    color: #facc15; background: rgba(0,0,0,0.45); padding: 10px 12px; border-radius: 12px;
+    text-align: center; word-break: break-all;
   }
-  .qr-hint { font-size: 11.5px; color: var(--dim); line-height: 1.45; }
-  .players-box {
-    font-size: 12px; font-weight: 800; color: #86efac;
-    padding: 6px 10px; border-radius: 10px; background: rgba(34,197,94,0.12);
-    width: 100%;
+  .drawer-btn {
+    width: 100%; padding: 13px 16px; border-radius: 14px; text-align: left;
+    background: rgba(255,255,255,0.08); color: #f8fafc; font-size: 14px; font-weight: 800;
+    border: 2px solid rgba(255,255,255,0.14); cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
   }
+  .drawer-btn.on { border-color: rgba(34,197,94,0.55); color: #86efac; }
+  .drawer-btn.focused { background: #fff; color: #0b0f19; border-color: #fff; }
 
-  /* FULLSCREEN 2D 60 FPS GAME CANVAS */
-  .game-view { position: absolute; inset: 0; }
+  /* ========== 60 FPS BUILT-IN GAME VIEW ========== */
+  .game-view { position: absolute; inset: 0; z-index: 25; background: #070910; }
   #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-  /* LUCKY GRAB HUD */
   .claw-hud-top {
     position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 10;
     display: flex; align-items: center; justify-content: center;
     background: linear-gradient(180deg, rgba(205,213,224,0.96), rgba(182,192,206,0.9));
-    border-bottom: 1px solid rgba(0,0,0,0.16);
-    pointer-events: none;
+    border-bottom: 1px solid rgba(0,0,0,0.16); pointer-events: none;
   }
-  .claw-title {
-    font-size: 28px; font-weight: 900; letter-spacing: 5px; color: #242b38;
+  .claw-title { font-size: 28px; font-weight: 900; letter-spacing: 5px; color: #242b38; }
+  .game-top-bar {
+    position: absolute; top: 12px; left: 24px; right: 24px; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
   }
+  .game-top-bar > * { pointer-events: auto; }
   .hud-bottom {
     position: absolute; left: 24px; right: 24px; bottom: 18px; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; pointer-events: none;
@@ -171,7 +222,7 @@
   .hud-bottom > * { pointer-events: auto; }
   .score-pill {
     display: flex; gap: 14px; align-items: center; padding: 10px 18px; border-radius: 999px;
-    background: rgba(12, 16, 26, 0.9); border: 1px solid var(--stroke);
+    background: rgba(12, 16, 26, 0.9); border: 1px solid rgba(255,255,255,0.16);
     font-size: 15px; font-weight: 900;
   }
   .ctrl-row { display: flex; gap: 8px; }
@@ -180,119 +231,112 @@
     padding: 11px 16px; border-radius: 999px; font-size: 14px; font-weight: 900; cursor: pointer;
   }
   .act-btn.primary { background: var(--orange); border-color: #ff8547; padding: 11px 24px; }
-  .act-btn:focus { outline: 2px solid #fff; }
 
   .toast {
-    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 60;
-    background: rgba(14, 18, 30, 0.95); border: 1px solid var(--orange); color: #fff;
-    padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 800;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 60;
+    background: rgba(12, 16, 28, 0.96); border: 1.5px solid #fff; color: #fff;
+    padding: 10px 24px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s;
   }
   .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-logo">🎮</div>
-      <span>Tahoe Arcade</span>
-      <span class="badge60">60 FPS</span>
+  <!-- ========== PS5 / APPLE ARCADE CONSOLE HUB ========== -->
+  <div class="ps5-hub" id="hubView">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-art" id="heroArt"></div>
+    <div class="hero-vignette"></div>
+
+    <div class="ps5-top">
+      <div class="nav-tabs" id="navTabs">
+        <div class="ps5-logo"><div class="ps5-logo-icon">🎮</div><span>Tahoe Arcade</span></div>
+        <div class="tab-item active" data-tab="all" onclick="clickTab(0)">Semua</div>
+        <div class="tab-item" data-tab="native" onclick="clickTab(1)">Game TV</div>
+        <div class="tab-item" data-tab="instant" onclick="clickTab(2)">Instant 60 FPS</div>
+        <div class="tab-item" data-tab="controller" onclick="openDrawer()">📱 Stik HP</div>
+      </div>
+      <div class="sys-cluster">
+        <div class="sys-pill"><span class="dot-live"></span><span id="topStatus">0 HP</span></div>
+        <div class="sys-pill" id="soundPill" onclick="toggleSound()" style="cursor:pointer">🔊 Suara</div>
+        <div class="clock" id="clockTxt">16:10</div>
+      </div>
     </div>
-    <div class="top-right">
-      <div class="pill"><span class="dot"></span><span id="topStatus">HP: 0 terhubung</span></div>
-      <button class="pill-btn" id="soundBtn" onclick="toggleSound()">🔊 Suara</button>
-      <button class="pill-btn hidden" id="backBtn" onclick="selectGame('hub')">← Hub</button>
+
+    <!-- PS5 HORIZONTAL SQUARE GAME TILE RIBBON -->
+    <div class="ribbon-wrap">
+      <div class="ribbon-track" id="ribbonTrack"></div>
+    </div>
+
+    <!-- PS5 LOWER-LEFT HERO SPOTLIGHT -->
+    <div class="hero-info">
+      <div class="hero-badges" id="heroBadges"></div>
+      <h1 class="hero-title" id="heroTitle">Lucky Grab Pro</h1>
+      <p class="hero-desc" id="heroDesc">Mesin capit studio dengan 30 bola kapsul glossy &amp; kristal + fisika pendulum mulus 60 FPS.</p>
+      <div class="cta-row" id="ctaRow">
+        <button class="cta-btn primary" id="ctaPlay" onclick="triggerHeroPlay()">▶ Main Sekarang</button>
+        <button class="cta-btn" id="ctaQr" onclick="openDrawer()">📱 Stik HP (QR)</button>
+      </div>
+    </div>
+
+    <div class="ps5-foot">
+      <div class="key-hints">
+        <span><span class="kcap">◀ ▶</span>Pilih Game</span>
+        <span><span class="kcap">▲ ▼</span>Pindah Menu</span>
+        <span><span class="kcap">OK</span>Mainkan</span>
+        <span><span class="kcap">BACK</span>Keluar</span>
+      </div>
+      <div class="lan-mini" id="lanMini">Stik HP: http://...</div>
     </div>
   </div>
 
-  <div class="stage">
-    <!-- APPLE TV GAMES HUB -->
-    <div class="hub" id="hubView">
-      <div class="hub-main">
-        <div>
-          <div class="sec-head">
-            <div>
-              <div class="sec-title">Game TV Asli · Native 60 FPS + Stik HP</div>
-              <div class="sec-sub">Jalankan game Android TV asli tanpa lag, lalu mainkan pakai Tahoe Deck Pro di HP</div>
-            </div>
-            <div class="bridge-bar">
-              <button class="bridge-chip" id="imeChip" onclick="openBridgeSettings('ime')">🎮 Virtual Gamepad: Cek...</button>
-              <button class="bridge-chip" id="a11yChip" onclick="openBridgeSettings('a11y')">👆 Swipe Bridge: Cek...</button>
-            </div>
-          </div>
-          <div class="row-grid" id="nativeGrid" style="margin-top:10px"></div>
-        </div>
+  <!-- ========== SLIDE-IN STIK HP & GAMEPAD BRIDGE DRAWER ========== -->
+  <div class="drawer-backdrop hidden" id="drawerWrap" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer">
+      <h2>📱 Tahoe Deck Pro</h2>
+      <p>Scan QR dari kamera HP di Wi-Fi yang sama untuk memakai HP sebagai stik Analog + ABXY + Swipe tanpa install aplikasi.</p>
+      <div class="qr-card"><canvas id="qrCanvas" width="184" height="184"></canvas></div>
+      <div class="qr-url" id="qrUrl">Memuat...</div>
+      <div style="font-size:12px;font-weight:800;color:#86efac;text-align:center" id="playersBox">Menunggu HP terhubung...</div>
+      <button class="drawer-btn" id="drIme" onclick="openBridgeSettings('ime')"><span>🎮 Virtual Gamepad (IME)</span><span id="drImeSt">Setup →</span></button>
+      <button class="drawer-btn" id="drA11y" onclick="openBridgeSettings('a11y')"><span>👆 Swipe Bridge (Subway)</span><span id="drA11ySt">Setup →</span></button>
+      <button class="drawer-btn" id="drClose" onclick="closeDrawer()"><span>← Tutup Panel</span><span>BACK</span></button>
+    </div>
+  </div>
 
-        <div>
-          <div class="sec-head">
-            <div>
-              <div class="sec-title">Tahoe Instant Party · Zero-Install 60 FPS</div>
-              <div class="sec-sub">Game bawaan Tahoe dioptimalkan 2D Sprite super ringan — langsung main tanpa install</div>
-            </div>
-          </div>
-          <div class="row-grid" style="margin-top:10px">
-            <div class="card instant-card ic-claw" tabindex="0" data-game="claw" onclick="selectGame('claw')">
-              <div class="card-top">
-                <span class="cat-tag" style="color:#d9f99d">★ INSTANT 60 FPS</span>
-                <span class="state-tag">SIAP MAIN</span>
-              </div>
-              <h3>Lucky Grab Pro</h3>
-              <p>Mesin capit studio dengan 30 bola kapsul glossy & kristal + fisika pendulum mulus 60 FPS.</p>
-              <div class="card-foot"><span>🕹️ Stik HP / Remote TV</span><span>▶ MAIN</span></div>
-            </div>
-
-            <div class="card instant-card ic-dance" tabindex="0" data-game="dance" onclick="selectGame('dance')">
-              <div class="card-top">
-                <span class="cat-tag" style="color:#f9a8d4">MOTION &amp; RHYTHM</span>
-                <span class="state-tag">SIAP MAIN</span>
-              </div>
-              <h3>Tahoe Dance Pro</h3>
-              <p>Panggung neon 60 FPS + 3 lagu synth. Deteksi gerakan lewat Kamera HP atau goyangan HP.</p>
-              <div class="card-foot"><span>📷 Kamera / Sensor HP</span><span>▶ MAIN</span></div>
-            </div>
-
-            <div class="card instant-card ic-reflex" tabindex="0" data-game="reflex" onclick="selectGame('reflex')">
-              <div class="card-top">
-                <span class="cat-tag" style="color:#6ee7b7">MULTIPLAYER PARTY</span>
-                <span class="state-tag">SIAP MAIN</span>
-              </div>
-              <h3>Reflex Party</h3>
-              <p>Adu cepat tombol warna ABXY multiplayer bareng keluarga dengan mode jebakan BOM.</p>
-              <div class="card-foot"><span>👥 Multi-HP LAN</span><span>▶ MAIN</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="qr-side">
-        <div style="font-size:14px;font-weight:900">📱 Stik HP Tanpa Install</div>
-        <div class="qr-box"><canvas id="qrCanvas" width="164" height="164"></canvas></div>
-        <div class="qr-url" id="qrUrl">Memuat...</div>
-        <div class="players-box" id="playersBox">Menunggu HP di Wi-Fi sama...</div>
-        <div class="qr-hint">Scan QR dari kamera HP untuk membuka <b>Tahoe Deck Pro</b> (Analog + ABXY + Swipe).</div>
+  <!-- ========== 60 FPS BUILT-IN INSTANT GAME VIEW ========== -->
+  <div class="game-view hidden" id="gameView">
+    <div class="claw-hud-top hidden" id="clawBanner"><div class="claw-title">LUCKY GRAB</div></div>
+    <div class="game-top-bar">
+      <div class="sys-pill" style="background:rgba(12,16,28,0.88)">🎮 Tahoe Arcade · 60 FPS</div>
+      <div style="display:flex;gap:8px">
+        <div class="sys-pill" style="background:rgba(12,16,28,0.88)"><span class="dot-live"></span><span id="gameHpTxt">0 HP</span></div>
+        <button class="act-btn" onclick="selectGame('hub')">← Hub (BACK)</button>
       </div>
     </div>
-
-    <!-- 60 FPS BUILT-IN GAME VIEW -->
-    <div class="game-view hidden" id="gameView">
-      <div class="claw-hud-top hidden" id="clawBanner"><div class="claw-title">LUCKY GRAB</div></div>
-      <canvas id="gameCanvas"></canvas>
-      <div class="hud-bottom" id="gameHud">
-        <div class="score-pill" id="scorePill">SKOR: 0</div>
-        <div class="ctrl-row" id="ctrlRow"></div>
-      </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud-bottom">
+      <div class="score-pill" id="scorePill">SKOR: 0</div>
+      <div class="ctrl-row" id="ctrlRow"></div>
     </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-// ========== LIGHTWEIGHT QR GENERATOR (OFFLINE) ==========
+// ========== CLOCK ==========
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clockTxt').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 15000);
+
+// ========== OFFLINE QR GENERATOR ==========
 function drawQr(canvas, text) {
-  const ctx = canvas.getContext('2d');
-  const size = canvas.width;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  const c = canvas.getContext('2d'), size = canvas.width;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, size, size);
   const N = 25, m = Array.from({length: N}, () => Array(N).fill(0));
   const finder = (ox, oy) => {
     for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
@@ -309,18 +353,17 @@ function drawQr(canvas, text) {
     h = Math.imul(h, 16777619);
     m[y][x] = ((h >>> 24) & 1) ? 1 : -1;
   }
-  const cell = Math.floor((size - 16) / N);
-  const off = Math.floor((size - cell * N) / 2);
-  ctx.fillStyle = '#0a0c12';
+  const cell = Math.floor((size - 16) / N), off = Math.floor((size - cell * N) / 2);
+  c.fillStyle = '#0a0c12';
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (m[y][x] === 1) ctx.fillRect(off + x * cell, off + y * cell, cell, cell);
+    if (m[y][x] === 1) c.fillRect(off + x * cell, off + y * cell, cell, cell);
   }
 }
 
-// ========== HYBRID WEBAUDIO + MYINSTANTS SFX ==========
+// ========== PS5 CHIME + TACTILE WEBAUDIO SFX ==========
 let soundOn = true, actx = null;
 function ac() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
-function tone(f1, f2, dur, type='triangle', vol=0.14) {
+function tone(f1, f2, dur, type='sine', vol=0.11) {
   if (!soundOn) return;
   const c = ac(); if (!c) return;
   const o = c.createOscillator(), g = c.createGain();
@@ -331,73 +374,292 @@ function tone(f1, f2, dur, type='triangle', vol=0.14) {
   o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur);
 }
 const SFX = {
-  click: () => tone(560, 260, 0.05, 'triangle', 0.12),
+  nav: () => tone(640, 760, 0.045, 'sine', 0.07),
+  ok: () => { tone(520, 780, 0.07, 'triangle', 0.11); setTimeout(() => tone(780, 1040, 0.09, 'sine', 0.09), 50); },
+  back: () => tone(420, 240, 0.07, 'sine', 0.09),
   drop: () => tone(420, 140, 0.22, 'sawtooth', 0.11),
   grab: () => { tone(240, 520, 0.11, 'square', 0.1); setTimeout(()=>tone(520, 780, 0.12, 'triangle', 0.12), 70); },
-  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.18, 'triangle', 0.16), i * 85)),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.18, 'triangle', 0.15), i * 85)),
   miss: () => tone(240, 110, 0.22, 'sawtooth', 0.1),
-  beat: (hi) => tone(hi ? 180 : 110, 48, 0.09, 'sine', 0.16),
+  beat: (hi) => tone(hi ? 180 : 110, 48, 0.09, 'sine', 0.15),
   bomb: () => tone(150, 40, 0.35, 'sawtooth', 0.18)
 };
-function toggleSound() { soundOn = !soundOn; document.getElementById('soundBtn').textContent = soundOn ? '🔊 Suara' : '🔇 Senyap'; }
+function toggleSound() { soundOn = !soundOn; document.getElementById('soundPill').textContent = soundOn ? '🔊 Suara' : '🔇 Senyap'; }
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2300);
 }
 
-// ========== STATE & NATIVE TV GAMES CATALOG ==========
-let mode = 'hub';
-let info = { controllerUrl: location.origin + '/c', players: [] };
-let nativeGames = [];
+// ========== UNIFIED GAME CATALOG (INSTANT 60 FPS + NATIVE ANDROID TV) ==========
+const INSTANT_GAMES = [
+  {
+    id: 'claw', kind: 'instant', name: 'Lucky Grab Pro', category: 'Instant 60 FPS',
+    controlMode: 'Stik HP / Remote TV', installed: true, emoji: '🕹️',
+    grad: 'radial-gradient(circle at 74% 38%, #3a4f24 0%, #1c2432 45%, #070a12 100%)',
+    tileGrad: 'linear-gradient(145deg, #a8ff1a, #365314)',
+    accent: '#a8ff1a',
+    tagline: 'Mesin capit studio dengan 30 bola kapsul glossy & kristal ungu + fisika pendulum mulus 60 FPS.'
+  },
+  {
+    id: 'dance', kind: 'instant', name: 'Tahoe Dance Pro', category: 'Motion & Rhythm',
+    controlMode: 'Kamera / Sensor HP', installed: true, emoji: '🕺',
+    grad: 'radial-gradient(circle at 74% 38%, #701a75 0%, #241038 45%, #070912 100%)',
+    tileGrad: 'linear-gradient(145deg, #f472b6, #6b21a8)',
+    accent: '#f472b6',
+    tagline: 'Panggung konser neon 60 FPS dengan 3 lagu synth — goyangkan HP atau pakai kamera HP untuk joget.'
+  },
+  {
+    id: 'reflex', kind: 'instant', name: 'Reflex Party', category: 'Multiplayer Party',
+    controlMode: 'Multi-HP ABXY', installed: true, emoji: '⚡',
+    grad: 'radial-gradient(circle at 74% 38%, #0f5156 0%, #0d2233 45%, #070912 100%)',
+    tileGrad: 'linear-gradient(145deg, #34d399, #0f766e)',
+    accent: '#34d399',
+    tagline: 'Adu cepat tombol warna ABXY bareng keluarga lewat HP, lengkap dengan mode jebakan BOM!'
+  }
+];
 
+const NATIVE_EMOJI = {
+  'Beach Buggy Racing': '🏎️', 'Asphalt 8: Airborne': '🚗', 'Asphalt Legends Unite': '🏁',
+  'Crossy Road': '🐔', 'Subway Surfers': '🛹', 'Just Dance Now': '💃',
+  'RetroArch': '👾', 'BADLAND': '🦇', 'Riptide GP: Renegade': '🚤'
+};
+
+let allGames = [...INSTANT_GAMES];
+let filteredGames = [...allGames];
+let activeTab = 'all'; // 'all' | 'native' | 'instant'
+let mode = 'hub';
+let drawerOpen = false;
+
+// ========== DETERMINISTIC PS5 SPATIAL FOCUS STATE ==========
+// focusRow: 0 = Top Tabs, 1 = PS5 Game Tile Ribbon, 2 = Hero CTA Buttons
+let focusRow = 1;
+let tabIdx = 0;
+let tileIdx = 0;
+let ctaIdx = 0;
+let drawerIdx = 0;
+
+function makeHeroArtSvg(g) {
+  const c = g.accent || '#38bdf8';
+  return `<svg viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="hg" cx="50%" cy="48%" r="48%">
+        <stop offset="0%" stop-color="${c}" stop-opacity="0.48"/>
+        <stop offset="65%" stop-color="${c}" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="${c}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="265" cy="205" r="195" fill="url(#hg)"/>
+    <circle cx="265" cy="205" r="138" fill="none" stroke="${c}" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="10 10"/>
+    <circle cx="265" cy="205" r="102" fill="rgba(10,14,26,0.55)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+    <text x="265" y="232" text-anchor="middle" font-size="112">${g.emoji || '🎮'}</text>
+  </svg>`;
+}
+
+function applyFilter(tab) {
+  activeTab = tab;
+  if (tab === 'instant') filteredGames = allGames.filter(g => g.kind === 'instant');
+  else if (tab === 'native') filteredGames = allGames.filter(g => g.kind === 'native');
+  else filteredGames = [...allGames];
+  if (!filteredGames.length) filteredGames = [...allGames];
+  tileIdx = Math.min(tileIdx, filteredGames.length - 1);
+  renderHub();
+}
+
+function renderHub() {
+  // 1. Tabs
+  const tabs = document.querySelectorAll('#navTabs .tab-item');
+  tabs.forEach((el, i) => {
+    const isAct = (i === 0 && activeTab === 'all') || (i === 1 && activeTab === 'native') || (i === 2 && activeTab === 'instant');
+    el.classList.toggle('active', isAct);
+    el.classList.toggle('focused', !drawerOpen && focusRow === 0 && tabIdx === i);
+  });
+
+  // 2. PS5 Horizontal Tile Ribbon
+  const track = document.getElementById('ribbonTrack');
+  track.innerHTML = filteredGames.map((g, i) => {
+    const isFoc = !drawerOpen && focusRow === 1 && tileIdx === i;
+    const isSel = tileIdx === i;
+    const badgeCls = g.kind === 'instant' ? '' : (g.installed ? 'installed' : 'native');
+    const badgeTxt = g.kind === 'instant' ? '60FPS' : (g.installed ? 'TV' : 'STORE');
+    return `<div class="tile ${isFoc ? 'focused' : ''}"
+                 style="background:${g.tileGrad}; opacity:${isSel || focusRow!==1 ? 1 : 0.72}"
+                 onclick="clickTile(${i})">
+              <span class="tile-badge ${badgeCls}">${badgeTxt}</span>
+              <span class="tile-emoji">${g.emoji || '🎮'}</span>
+              <span class="tile-mini-name">${g.name}</span>
+            </div>`;
+  }).join('');
+
+  // Keep focused tile framed smoothly on left-center (PS5 style)
+  const shift = Math.max(0, (tileIdx - 2) * 122);
+  track.style.transform = `translateX(-${shift}px)`;
+
+  // 3. Hero Spotlight for currently selected tile
+  const g = filteredGames[tileIdx] || filteredGames[0];
+  if (g) {
+    document.getElementById('heroBg').style.background = g.grad;
+    document.getElementById('heroArt').innerHTML = makeHeroArtSvg(g);
+    document.getElementById('heroTitle').textContent = g.name;
+    document.getElementById('heroDesc').textContent = g.tagline;
+    document.getElementById('heroBadges').innerHTML = `
+      <span class="h-pill">${g.category}</span>
+      <span class="h-pill ${g.installed ? 'green' : ''}">${g.kind === 'instant' ? '★ ZERO-INSTALL 60 FPS' : (g.installed ? '▶ TERPASANG DI TV' : '⬇ PLAY STORE TV')}</span>
+      <span class="h-pill">${g.controlMode}</span>
+    `;
+    const playBtn = document.getElementById('ctaPlay');
+    playBtn.textContent = g.kind === 'instant' ? '▶ Main Sekarang' : (g.installed ? '▶ Main Native 60 FPS' : '⬇ Install di Play Store');
+    playBtn.classList.toggle('focused', !drawerOpen && focusRow === 2 && ctaIdx === 0);
+    document.getElementById('ctaQr').classList.toggle('focused', !drawerOpen && focusRow === 2 && ctaIdx === 1);
+  }
+
+  // 4. Drawer focus
+  if (drawerOpen) {
+    ['drIme', 'drA11y', 'drClose'].forEach((id, i) => {
+      document.getElementById(id).classList.toggle('focused', drawerIdx === i);
+    });
+  }
+}
+
+function clickTab(i) {
+  tabIdx = i; focusRow = 0; SFX.ok();
+  if (i === 0) applyFilter('all');
+  else if (i === 1) applyFilter('native');
+  else if (i === 2) applyFilter('instant');
+  else openDrawer();
+}
+
+function clickTile(i) {
+  if (tileIdx === i && focusRow === 1) { triggerHeroPlay(); return; }
+  tileIdx = i; focusRow = 1; SFX.nav(); renderHub();
+}
+
+function triggerHeroPlay() {
+  const g = filteredGames[tileIdx]; if (!g) return;
+  SFX.ok();
+  if (g.kind === 'instant') selectGame(g.id);
+  else launchNative(g.package, g.name, g.installed);
+}
+
+function openDrawer() {
+  drawerOpen = true; drawerIdx = 0; SFX.ok();
+  document.getElementById('drawerWrap').classList.remove('hidden');
+  renderHub();
+}
+function closeDrawer() {
+  drawerOpen = false; SFX.back();
+  document.getElementById('drawerWrap').classList.add('hidden');
+  renderHub();
+}
+
+// ========== BULLETPROOF TV REMOTE D-PAD HANDLER (CALLED DIRECTLY BY ArcadeActivity.dispatchKeyEvent) ==========
+window.__tvKey = function(key) {
+  if (mode !== 'hub') {
+    if (mode === 'claw') {
+      if (key === 'LEFT') clawMove(-1);
+      else if (key === 'RIGHT') clawMove(1);
+      else if (key === 'OK') clawDrop();
+    } else if (mode === 'dance') {
+      if (key === 'OK' || key === 'LEFT' || key === 'RIGHT' || key === 'UP' || key === 'DOWN') danceHit();
+    } else if (mode === 'reflex') {
+      if (key === 'LEFT') reflexPress(2);
+      else if (key === 'RIGHT') reflexPress(1);
+      else if (key === 'UP') reflexPress(3);
+      else if (key === 'DOWN' || key === 'OK') reflexPress(0);
+    }
+    return;
+  }
+
+  if (drawerOpen) {
+    if (key === 'UP') { drawerIdx = Math.max(0, drawerIdx - 1); SFX.nav(); renderHub(); }
+    else if (key === 'DOWN') { drawerIdx = Math.min(2, drawerIdx + 1); SFX.nav(); renderHub(); }
+    else if (key === 'LEFT') { closeDrawer(); }
+    else if (key === 'OK') {
+      if (drawerIdx === 0) openBridgeSettings('ime');
+      else if (drawerIdx === 1) openBridgeSettings('a11y');
+      else closeDrawer();
+    }
+    return;
+  }
+
+  if (focusRow === 0) {
+    if (key === 'LEFT') { tabIdx = Math.max(0, tabIdx - 1); SFX.nav(); renderHub(); }
+    else if (key === 'RIGHT') { tabIdx = Math.min(3, tabIdx + 1); SFX.nav(); renderHub(); }
+    else if (key === 'DOWN') { focusRow = 1; SFX.nav(); renderHub(); }
+    else if (key === 'OK') { clickTab(tabIdx); }
+  } else if (focusRow === 1) {
+    if (key === 'LEFT') { tileIdx = (tileIdx - 1 + filteredGames.length) % filteredGames.length; SFX.nav(); renderHub(); }
+    else if (key === 'RIGHT') { tileIdx = (tileIdx + 1) % filteredGames.length; SFX.nav(); renderHub(); }
+    else if (key === 'UP') { focusRow = 0; SFX.nav(); renderHub(); }
+    else if (key === 'DOWN') { focusRow = 2; ctaIdx = 0; SFX.nav(); renderHub(); }
+    else if (key === 'OK') { triggerHeroPlay(); }
+  } else if (focusRow === 2) {
+    if (key === 'LEFT') { ctaIdx = Math.max(0, ctaIdx - 1); SFX.nav(); renderHub(); }
+    else if (key === 'RIGHT') { ctaIdx = Math.min(1, ctaIdx + 1); SFX.nav(); renderHub(); }
+    else if (key === 'UP') { focusRow = 1; SFX.nav(); renderHub(); }
+    else if (key === 'OK') { if (ctaIdx === 0) triggerHeroPlay(); else openDrawer(); }
+  }
+};
+
+window.__tvBack = function() {
+  if (mode !== 'hub') { selectGame('hub'); return 'handled'; }
+  if (drawerOpen) { closeDrawer(); return 'handled'; }
+  return 'exit';
+};
+
+// Keyboard fallback for Desktop / Browser testing
+window.addEventListener('keydown', (e) => {
+  const map = { ArrowLeft:'LEFT', ArrowRight:'RIGHT', ArrowUp:'UP', ArrowDown:'DOWN', Enter:'OK', ' ':'OK' };
+  if (map[e.key]) { e.preventDefault(); window.__tvKey(map[e.key]); }
+  else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); window.__tvBack(); }
+});
+
+// ========== BACKEND APIs ==========
 async function loadInfo() {
   try {
-    const r = await fetch('/api/info'); info = await r.json();
-    document.getElementById('qrUrl').textContent = info.controllerUrl || (location.origin + '/c');
-    drawQr(document.getElementById('qrCanvas'), info.controllerUrl || (location.origin + '/c'));
+    const r = await fetch('/api/info'); const info = await r.json();
+    const url = info.controllerUrl || (location.origin + '/c');
+    document.getElementById('qrUrl').textContent = url;
+    document.getElementById('lanMini').textContent = 'Stik HP: ' + url;
+    drawQr(document.getElementById('qrCanvas'), url);
     const cnt = (info.players || []).length;
-    document.getElementById('topStatus').textContent = 'HP: ' + cnt + ' terhubung';
+    document.getElementById('topStatus').textContent = cnt + ' HP';
+    document.getElementById('gameHpTxt').textContent = cnt + ' HP';
     document.getElementById('playersBox').textContent = cnt ? ('Terhubung: ' + info.players.join(', ')) : 'Menunggu HP di Wi-Fi sama...';
   } catch (_) {}
 }
 
 async function loadNativeGames() {
-  const grid = document.getElementById('nativeGrid');
   try {
     const r = await fetch('/api/native-games');
     const data = await r.json();
-    nativeGames = data.games || [];
-    const ime = document.getElementById('imeChip');
-    const a11y = document.getElementById('a11yChip');
-    ime.className = 'bridge-chip' + (data.imeActive ? ' on' : '');
-    ime.textContent = data.imeActive ? '🎮 Virtual Gamepad: AKTIF' : '🎮 Aktifkan Virtual Gamepad';
-    a11y.className = 'bridge-chip' + (data.a11yActive ? ' on' : '');
-    a11y.textContent = data.a11yActive ? '👆 Swipe Bridge: AKTIF' : '👆 Aktifkan Swipe Bridge';
+    const drIme = document.getElementById('drIme'), drA11y = document.getElementById('drA11y');
+    drIme.classList.toggle('on', !!data.imeActive);
+    document.getElementById('drImeSt').textContent = data.imeActive ? 'AKTIF ✓' : 'Aktifkan →';
+    drA11y.classList.toggle('on', !!data.a11yActive);
+    document.getElementById('drA11ySt').textContent = data.a11yActive ? 'AKTIF ✓' : 'Aktifkan →';
 
-    if (!nativeGames.length) {
-      grid.innerHTML = '<div class="card" style="grid-column:span 3;min-height:84px"><h3>Mode Desktop / Preview</h3><p>Katalog game Android TV native (Beach Buggy, Asphalt, Crossy Road, Subway Surfers, dll) tampil otomatis di perangkat Android TV & Smartboard.</p></div>';
-      return;
-    }
-    grid.innerHTML = nativeGames.slice(0, 6).map((g, idx) => `
-      <div class="card" tabindex="0" data-native="${g.package}" data-name="${g.name}"
-           style="background:linear-gradient(155deg, ${g.accent}33 0%, #141826 78%)"
-           onclick="launchNative('${g.package}', '${g.name.replace(/'/g, '')}', ${g.installed})">
-        <div class="card-top">
-          <span class="cat-tag">${g.category}</span>
-          <span class="state-tag ${g.installed ? '' : 'store'}">${g.installed ? '▶ TERPASANG' : '⬇ PLAY STORE'}</span>
-        </div>
-        <h3>${g.name}</h3>
-        <p>${g.tagline}</p>
-        <div class="card-foot"><span>${g.controlMode}</span><span>${g.installed ? 'MAIN 60 FPS →' : 'INSTALL →'}</span></div>
-      </div>
-    `).join('');
-  } catch (_) {}
+    const mapped = (data.games || []).map(g => ({
+      id: g.package, package: g.package, kind: 'native',
+      name: g.name, category: g.category || 'Android TV Game',
+      controlMode: g.controlMode || 'Gamepad / D-Pad',
+      installed: !!g.installed,
+      emoji: NATIVE_EMOJI[g.name] || '🎮',
+      accent: g.accent || '#38bdf8',
+      grad: `radial-gradient(circle at 74% 38%, ${g.accent || '#2563eb'}66 0%, #111827 52%, #05070d 100%)`,
+      tileGrad: `linear-gradient(145deg, ${g.accent || '#2563eb'}, #0f172a)`,
+      tagline: g.tagline || 'Game Android TV native 60 FPS — mainkan dengan stik HP Tahoe Deck Pro.'
+    }));
+    allGames = [...INSTANT_GAMES, ...mapped];
+    applyFilter(activeTab);
+  } catch (_) {
+    allGames = [...INSTANT_GAMES];
+    applyFilter(activeTab);
+  }
 }
 
 async function launchNative(pkg, name, installed) {
-  SFX.click();
-  showToast(installed ? ('Membuka ' + name + ' — pakai HP sebagai stik!') : ('Membuka Play Store untuk ' + name + '...'));
+  showToast(installed ? ('Membuka ' + name + ' — pakai stik HP!') : ('Membuka Play Store untuk ' + name + '...'));
   try {
     await fetch('/api/launch-native', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -407,8 +669,8 @@ async function launchNative(pkg, name, installed) {
 }
 
 async function openBridgeSettings(target) {
-  SFX.click();
-  showToast(target === 'ime' ? 'Pilih & aktifkan "Tahoe Virtual Gamepad" di Keyboard TV' : 'Aktifkan layanan Aksesibilitas "Tahoe TV" untuk Swipe Bridge');
+  SFX.ok();
+  showToast(target === 'ime' ? 'Pilih "Tahoe Virtual Gamepad" di Pengaturan Keyboard TV' : 'Aktifkan "Tahoe TV" di Aksesibilitas untuk Swipe Bridge');
   try {
     await fetch('/api/open-gamepad-settings', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -417,13 +679,12 @@ async function openBridgeSettings(target) {
   } catch (_) {}
 }
 
-// ========== 60 FPS LIGHTWEIGHT 2D ENGINE (ZERO WEBGL) ==========
+// ========== 60 FPS LIGHTWEIGHT 2D INSTANT GAMES ==========
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
-let W = 1280, H = 720, lastTs = 0, rafId = 0;
+let W = 1280, H = 720, lastTs = 0;
 
 function resizeCanvas() {
-  // Cap backing resolution to 1280x720 max for locked 60 FPS on budget Android TV GPUs
   const scale = Math.min(1, 1280 / Math.max(1, window.innerWidth));
   W = Math.round(window.innerWidth * scale);
   H = Math.round(window.innerHeight * scale);
@@ -432,7 +693,6 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-// Pre-render 3D-looking glossy capsule sprites ONCE into offscreen canvases (zero per-frame gradient cost!)
 const CAPSULE_COLORS = [
   { name: 'Neon Lime', top: '#d9ff66', mid: '#84cc16', bot: '#365314', pts: 250 },
   { name: 'Hot Pink', top: '#ff85c0', mid: '#ec4899', bot: '#831843', pts: 300 },
@@ -443,65 +703,48 @@ const CAPSULE_COLORS = [
   { name: 'Crystal Gem', top: '#c4b5fd', mid: '#7c3aed', bot: '#2e1065', pts: 500, gem: true }
 ];
 const SPRITES = [];
-function buildSprites() {
-  SPRITES.length = 0;
-  for (const c of CAPSULE_COLORS) {
-    const oc = document.createElement('canvas');
-    oc.width = 96; oc.height = 96;
-    const g = oc.getContext('2d');
-    if (c.gem) {
-      // Faceted crystal gem
-      g.translate(48, 48);
-      const gr = g.createLinearGradient(-34, -34, 34, 34);
-      gr.addColorStop(0, c.top); gr.addColorStop(0.5, c.mid); gr.addColorStop(1, c.bot);
-      g.fillStyle = gr;
-      g.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i - Math.PI / 2;
-        const x = Math.cos(a) * 38, y = Math.sin(a) * 38;
-        i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
-      }
-      g.closePath(); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.45)';
-      g.beginPath(); g.moveTo(0,-34); g.lineTo(20,-10); g.lineTo(-10,-4); g.closePath(); g.fill();
-    } else {
-      // 3D-shaded glossy capsule sphere with cute eyes
-      const gr = g.createRadialGradient(34, 30, 6, 48, 48, 40);
-      gr.addColorStop(0, c.top); gr.addColorStop(0.58, c.mid); gr.addColorStop(1, c.bot);
-      g.fillStyle = gr;
-      g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
-      // Specular highlight
-      g.fillStyle = 'rgba(255,255,255,0.52)';
-      g.beginPath(); g.ellipse(34, 28, 12, 7, -0.5, 0, Math.PI * 2); g.fill();
-      // Cute 3D eyes
-      g.fillStyle = '#0f172a';
-      g.beginPath(); g.arc(38, 46, 3.6, 0, Math.PI * 2); g.arc(58, 46, 3.6, 0, Math.PI * 2); g.fill();
+for (const c of CAPSULE_COLORS) {
+  const oc = document.createElement('canvas'); oc.width = 96; oc.height = 96;
+  const g = oc.getContext('2d');
+  if (c.gem) {
+    g.translate(48, 48);
+    const gr = g.createLinearGradient(-34, -34, 34, 34);
+    gr.addColorStop(0, c.top); gr.addColorStop(0.5, c.mid); gr.addColorStop(1, c.bot);
+    g.fillStyle = gr; g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      i === 0 ? g.moveTo(Math.cos(a)*38, Math.sin(a)*38) : g.lineTo(Math.cos(a)*38, Math.sin(a)*38);
     }
-    SPRITES.push(oc);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath(); g.moveTo(0,-34); g.lineTo(20,-10); g.lineTo(-10,-4); g.closePath(); g.fill();
+  } else {
+    const gr = g.createRadialGradient(34, 30, 6, 48, 48, 40);
+    gr.addColorStop(0, c.top); gr.addColorStop(0.58, c.mid); gr.addColorStop(1, c.bot);
+    g.fillStyle = gr; g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.52)';
+    g.beginPath(); g.ellipse(34, 28, 12, 7, -0.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0f172a';
+    g.beginPath(); g.arc(38, 46, 3.6, 0, Math.PI * 2); g.arc(58, 46, 3.6, 0, Math.PI * 2); g.fill();
   }
+  SPRITES.push(oc);
 }
-buildSprites();
 
-// Pre-render studio pegboard background once
 let bgCache = null;
 function getClawBg() {
   if (bgCache && bgCache.width === W && bgCache.height === H) return bgCache;
-  bgCache = document.createElement('canvas');
-  bgCache.width = W; bgCache.height = H;
+  bgCache = document.createElement('canvas'); bgCache.width = W; bgCache.height = H;
   const g = bgCache.getContext('2d');
   const wall = g.createLinearGradient(0, 0, 0, H);
   wall.addColorStop(0, '#aeb7c4'); wall.addColorStop(0.76, '#8f99a8'); wall.addColorStop(1, '#5d6675');
   g.fillStyle = wall; g.fillRect(0, 0, W, H);
-  // Side cabinet walls
   g.fillStyle = '#333b49';
   g.beginPath(); g.moveTo(0, 0); g.lineTo(W*0.09, H*0.08); g.lineTo(W*0.09, H*0.8); g.lineTo(0, H); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(W, 0); g.lineTo(W*0.91, H*0.08); g.lineTo(W*0.91, H*0.8); g.lineTo(W, H); g.closePath(); g.fill();
-  // Floor deck
   const fl = g.createLinearGradient(0, H*0.76, 0, H);
   fl.addColorStop(0, '#7c8594'); fl.addColorStop(1, '#48505e');
   g.fillStyle = fl;
   g.beginPath(); g.moveTo(W*0.09, H*0.78); g.lineTo(W*0.91, H*0.78); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
-  // Pegboard holes
   g.fillStyle = '#242b36';
   for (let y = Math.round(H*0.16); y < H*0.72; y += 64) {
     for (let x = Math.round(W*0.16); x < W*0.86; x += 84) {
@@ -511,22 +754,16 @@ function getClawBg() {
   return bgCache;
 }
 
-// ========== GAME 1: LUCKY GRAB PRO (60 FPS) ==========
-const claw = {
-  x: 0.5, vx: 0, sway: 0, vsway: 0, y: 0.22, state: 'idle',
-  open: 1, timer: 30, score: 0, wins: 0, grabbed: null, balls: []
-};
+const claw = { x: 0.5, vx: 0, sway: 0, vsway: 0, y: 0.22, state: 'idle', open: 1, timer: 30, score: 0, wins: 0, grabbed: null, balls: [] };
 function initClaw() {
   claw.x = 0.5; claw.vx = 0; claw.y = 0.22; claw.state = 'idle'; claw.open = 1; claw.grabbed = null; claw.timer = 30;
   claw.balls = [];
   for (let i = 0; i < 30; i++) {
-    const ci = i % CAPSULE_COLORS.length;
-    const row = Math.floor(i / 10);
+    const ci = i % CAPSULE_COLORS.length, row = Math.floor(i / 10);
     claw.balls.push({
       x: 0.14 + (i % 10) * 0.08 + (Math.random() - 0.5) * 0.03,
       y: 0.85 - row * 0.072 + (Math.random() - 0.5) * 0.02,
-      r: 34 + (i % 3) * 4,
-      ci, rot: (Math.random() - 0.5) * 0.4, alive: true
+      r: 34 + (i % 3) * 4, ci, alive: true
     });
   }
   updateClawHud();
@@ -534,15 +771,8 @@ function initClaw() {
 function updateClawHud() {
   document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#a8ff1a">${claw.score}</span> &nbsp;|&nbsp; HADIAH: <span style="color:#facc15">${claw.wins}</span>`;
 }
-function clawMove(dx) {
-  if (claw.state !== 'idle') return;
-  claw.vx = dx * 0.55;
-  claw.vsway -= dx * 1.4;
-}
-function clawDrop() {
-  if (claw.state !== 'idle') return;
-  claw.state = 'down'; claw.vx = 0; SFX.drop();
-}
+function clawMove(dx) { if (claw.state === 'idle') { claw.vx = dx * 0.55; claw.vsway -= dx * 1.4; } }
+function clawDrop() { if (claw.state === 'idle') { claw.state = 'down'; claw.vx = 0; SFX.drop(); } }
 function tickClaw(dt) {
   if (claw.state === 'idle') {
     claw.x = Math.max(0.14, Math.min(0.86, claw.x + claw.vx * dt));
@@ -553,7 +783,6 @@ function tickClaw(dt) {
     claw.y += 0.52 * dt;
     if (claw.y >= 0.72) {
       claw.state = 'grab'; claw.open = 0.22; SFX.grab();
-      // Find nearest capsule
       let best = null, bestD = 0.075;
       for (const b of claw.balls) {
         if (!b.alive) continue;
@@ -575,112 +804,65 @@ function tickClaw(dt) {
         SFX.win(); showToast('🎉 DAPAT ' + infoC.name.toUpperCase() + ' +' + infoC.pts + '!');
         updateClawHud();
         if (claw.balls.every(b => !b.alive)) initClaw();
-      } else {
-        SFX.miss(); showToast('Hampir kena! Coba geser lagi.');
-      }
+      } else { SFX.miss(); showToast('Hampir kena! Coba geser lagi.'); }
     }
   }
-  claw.vsway += (-claw.sway * 18 - claw.vsway * 4.5) * dt;
-  claw.sway += claw.vsway * dt;
-
-  // Draw cached studio cabinet
+  claw.vsway += (-claw.sway * 18 - claw.vsway * 4.5) * dt; claw.sway += claw.vsway * dt;
   ctx.drawImage(getClawBg(), 0, 0);
-
-  // Soft shadow of claw on back wall
   const cx = claw.x * W, cy = claw.y * H;
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
   ctx.beginPath(); ctx.ellipse(cx - 26, cy + 75, 22, 56, 0.22, 0, Math.PI * 2); ctx.fill();
-
-  // Cable + Neon-lime spiral claw
   ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(cx, 56); ctx.lineTo(cx, cy - 36); ctx.stroke();
-
-  ctx.save();
-  ctx.translate(cx, cy - 36);
-  ctx.rotate(claw.sway * 0.22);
-  // Spiral shaft
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#a8ff1a' : '#65a30d';
-    ctx.fillRect(-10, i * 7, 20, 5);
-  }
-  // Hub
+  ctx.save(); ctx.translate(cx, cy - 36); ctx.rotate(claw.sway * 0.22);
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 === 0 ? '#a8ff1a' : '#65a30d'; ctx.fillRect(-10, i * 7, 20, 5); }
   ctx.fillStyle = '#1e293b'; ctx.fillRect(-16, 42, 32, 14);
-  // 3 articulated prongs
   const spread = 0.25 + claw.open * 0.45;
   [-1, 1].forEach(side => {
-    ctx.save();
-    ctx.translate(side * 12, 54);
-    ctx.rotate(side * -spread);
+    ctx.save(); ctx.translate(side * 12, 54); ctx.rotate(side * -spread);
     ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(side * 22, 24); ctx.lineTo(side * 10, 52); ctx.stroke();
     ctx.fillStyle = '#a8ff1a'; ctx.beginPath(); ctx.arc(side * 22, 24, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   });
   ctx.restore();
-
-  // Draw 30 pre-rendered glossy capsule sprites
-  for (const b of claw.balls) {
-    if (!b.alive) continue;
-    const sp = SPRITES[b.ci];
-    const sz = b.r * 2;
-    ctx.drawImage(sp, b.x * W - b.r, b.y * H - b.r, sz, sz);
-  }
-
-  // Neon countdown ring top-right
+  for (const b of claw.balls) { if (b.alive) ctx.drawImage(SPRITES[b.ci], b.x * W - b.r, b.y * H - b.r, b.r * 2, b.r * 2); }
   const rx = W - 64, ry = 112;
-  ctx.fillStyle = 'rgba(15, 20, 30, 0.85)';
-  ctx.beginPath(); ctx.arc(rx, ry, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(15, 20, 30, 0.85)'; ctx.beginPath(); ctx.arc(rx, ry, 30, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#a8ff1a'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(rx, ry, 28, -Math.PI/2, -Math.PI/2 + (claw.timer/30)*Math.PI*2); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(Math.ceil(claw.timer)), rx, ry + 1);
 }
 
-// ========== GAME 2: TAHOE DANCE PRO (60 FPS) ==========
 const dance = { score: 0, combo: 0, beatT: 0, target: 0, pulse: 0, dirs: ['⬅️ KIRI', '⬆️ ATAS', '➡️ KANAN', '⬇️ BAWAH'] };
 function initDance() { dance.score = 0; dance.combo = 0; dance.beatT = 0; dance.target = 0; updateDanceHud(); }
-function updateDanceHud() {
-  document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#f472b6">${dance.score}</span> &nbsp;|&nbsp; COMBO: <span style="color:#a8ff1a">${dance.combo}x</span>`;
-}
-function danceHit(dirIdx) {
-  if (dirIdx === undefined || dirIdx === dance.target) {
-    dance.combo++; dance.score += 100 + dance.combo * 15; dance.pulse = 1;
-    SFX.win(); showToast('🔥 PERFECT! +' + (100 + dance.combo * 15));
-  } else {
-    dance.combo = 0; SFX.miss();
-  }
+function updateDanceHud() { document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#f472b6">${dance.score}</span> &nbsp;|&nbsp; COMBO: <span style="color:#a8ff1a">${dance.combo}x</span>`; }
+function danceHit() {
+  dance.combo++; dance.score += 100 + dance.combo * 15; dance.pulse = 1;
+  SFX.win(); showToast('🔥 PERFECT! +' + (100 + dance.combo * 15));
   dance.target = (dance.target + 1 + Math.floor(Math.random() * 3)) % 4;
   updateDanceHud();
 }
 function tickDance(dt) {
   dance.beatT += dt; dance.pulse = Math.max(0, dance.pulse - dt * 3);
   if (dance.beatT >= 0.95) { dance.beatT = 0; SFX.beat(dance.target % 2 === 0); dance.target = (dance.target + 1) % 4; }
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#180c2e'); g.addColorStop(1, '#090d1a');
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#180c2e'); g.addColorStop(1, '#090d1a');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // Perspective disco floor
   ctx.strokeStyle = 'rgba(236,72,153,0.32)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 8; i++) {
-    const y = H * 0.58 + i * 34;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  // Neon dancer silhouette
+  for (let i = 0; i < 8; i++) { const y = H * 0.58 + i * 34; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   const cx = W * 0.5, cy = H * 0.52 - Math.sin(dance.beatT * Math.PI) * 18;
-  ctx.strokeStyle = dance.pulse > 0.2 ? '#a8ff1a' : '#f472b6';
-  ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.strokeStyle = dance.pulse > 0.2 ? '#a8ff1a' : '#f472b6'; ctx.lineWidth = 10; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.arc(cx, cy - 75, 22, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy - 52); ctx.lineTo(cx, cy + 28); ctx.stroke();
   const arm = (dance.target - 1.5) * 28;
   ctx.beginPath(); ctx.moveTo(cx - 58, cy - 20 + arm); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 58, cy - 20 - arm); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx - 32, cy + 86); ctx.lineTo(cx, cy + 28); ctx.lineTo(cx + 32, cy + 86); ctx.stroke();
-  // Target cue pill
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(cx - 140, 86, 280, 62);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(cx - 140, 86, 280, 62);
   ctx.fillStyle = '#fff'; ctx.font = '900 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(dance.dirs[dance.target], cx, 118);
 }
 
-// ========== GAME 3: REFLEX PARTY (60 FPS) ==========
 const reflex = { score: 0, target: 0, bomb: false, timer: 2.2, cols: ['#22c55e','#ef4444','#2563eb','#eab308'], labels: ['A · HIJAU','B · MERAH','X · BIRU','Y · KUNING'] };
 function initReflex() { reflex.score = 0; nextReflex(); updateReflexHud(); }
 function nextReflex() { reflex.target = Math.floor(Math.random() * 4); reflex.bomb = Math.random() < 0.22; reflex.timer = 2.4; }
@@ -692,8 +874,7 @@ function reflexPress(idx) {
   nextReflex(); updateReflexHud();
 }
 function tickReflex(dt) {
-  reflex.timer -= dt;
-  if (reflex.timer <= 0) nextReflex();
+  reflex.timer -= dt; if (reflex.timer <= 0) nextReflex();
   ctx.fillStyle = '#090d18'; ctx.fillRect(0, 0, W, H);
   const cx = W * 0.5, cy = H * 0.48;
   ctx.fillStyle = reflex.bomb ? '#1f2937' : reflex.cols[reflex.target];
@@ -702,17 +883,15 @@ function tickReflex(dt) {
   ctx.fillText(reflex.bomb ? '💣 JANGAN TEKAN!' : reflex.labels[reflex.target], cx, cy);
 }
 
-// ========== MODE SWITCHER & LOOP ==========
 function selectGame(g) {
-  SFX.click(); mode = g;
+  mode = g;
   const hub = document.getElementById('hubView'), gv = document.getElementById('gameView');
-  const back = document.getElementById('backBtn'), banner = document.getElementById('clawBanner');
-  const ctrl = document.getElementById('ctrlRow');
+  const banner = document.getElementById('clawBanner'), ctrl = document.getElementById('ctrlRow');
   if (g === 'hub') {
-    hub.classList.remove('hidden'); gv.classList.add('hidden'); back.classList.add('hidden'); banner.classList.add('hidden');
+    SFX.back(); hub.classList.remove('hidden'); gv.classList.add('hidden'); banner.classList.add('hidden');
+    renderHub();
   } else {
-    hub.classList.add('hidden'); gv.classList.remove('hidden'); back.classList.remove('hidden');
-    banner.classList.toggle('hidden', g !== 'claw');
+    hub.classList.add('hidden'); gv.classList.remove('hidden'); banner.classList.toggle('hidden', g !== 'claw');
     if (g === 'claw') {
       initClaw();
       ctrl.innerHTML = `<button class="act-btn" onclick="clawMove(-1)">◀</button><button class="act-btn primary" onclick="clawDrop()">💪 CAPIT!</button><button class="act-btn" onclick="clawMove(1)">▶</button>`;
@@ -732,17 +911,18 @@ function loop(ts) {
   if (mode === 'claw') tickClaw(dt);
   else if (mode === 'dance') tickDance(dt);
   else if (mode === 'reflex') tickReflex(dt);
-  rafId = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
-// ========== SSE PHONE CONTROLLER EVENTS ==========
+// ========== SSE PHONE CONTROLLER EVENTS (ALSO DRIVES PS5 HUB NAVIGATION!) ==========
 function connectSse() {
   const es = new EventSource('/events');
   es.addEventListener('state', (e) => {
     try {
       const s = JSON.parse(e.data);
       const cnt = (s.players || []).length;
-      document.getElementById('topStatus').textContent = 'HP: ' + cnt + ' terhubung';
+      document.getElementById('topStatus').textContent = cnt + ' HP';
+      document.getElementById('gameHpTxt').textContent = cnt + ' HP';
       document.getElementById('playersBox').textContent = cnt ? ('Terhubung: ' + s.players.join(', ')) : 'Menunggu HP di Wi-Fi sama...';
     } catch (_) {}
   });
@@ -750,7 +930,20 @@ function connectSse() {
     try {
       const m = JSON.parse(e.data);
       if (m.type === 'select_game' && m.game) { selectGame(m.game); return; }
-      if (mode === 'claw') {
+      if (mode === 'hub') {
+        if (m.type === 'claw_move') {
+          const d = Number(m.dx || m.d || 0);
+          if (d < -0.3) window.__tvKey('LEFT');
+          else if (d > 0.3) window.__tvKey('RIGHT');
+        } else if (m.type === 'claw_grab') {
+          window.__tvKey('OK');
+        } else if (m.type === 'pad_key' && m.action !== 'up') {
+          const k = String(m.key || '').toUpperCase();
+          if (['LEFT','RIGHT','UP','DOWN','OK'].includes(k)) window.__tvKey(k);
+          else if (k === 'A' || k === 'ENTER') window.__tvKey('OK');
+          else if (k === 'B' || k === 'BACK') window.__tvBack();
+        }
+      } else if (mode === 'claw') {
         if (m.type === 'claw_move') clawMove(Number(m.dx || m.d || 0));
         else if (m.type === 'claw_grab') clawDrop();
       } else if (mode === 'dance') {
@@ -763,29 +956,11 @@ function connectSse() {
   es.onerror = () => { es.close(); setTimeout(connectSse, 2000); };
 }
 
-// TV Remote D-Pad support
-window.addEventListener('keydown', (e) => {
-  if (mode === 'claw') {
-    if (e.key === 'ArrowLeft') clawMove(-1);
-    else if (e.key === 'ArrowRight') clawMove(1);
-    else if (e.key === 'Enter' || e.key === ' ') clawDrop();
-    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
-  } else if (mode === 'dance') {
-    if (e.key === 'Enter' || e.key === ' ') danceHit();
-    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
-  } else if (mode === 'reflex') {
-    if (e.key === 'ArrowLeft') reflexPress(2);
-    else if (e.key === 'ArrowRight') reflexPress(1);
-    else if (e.key === 'ArrowUp') reflexPress(3);
-    else if (e.key === 'ArrowDown' || e.key === 'Enter') reflexPress(0);
-    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
-  }
-});
-
 loadInfo();
 loadNativeGames();
 connectSse();
-rafId = requestAnimationFrame(loop);
+renderHub();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
