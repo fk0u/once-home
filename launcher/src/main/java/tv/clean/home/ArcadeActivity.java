@@ -25,7 +25,7 @@ public class ArcadeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String url = ArcadeServer.ensureRunning();
+        String url = ArcadeServer.ensureRunning(ArcadeServer.DEFAULT_PORT);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#080A12"));

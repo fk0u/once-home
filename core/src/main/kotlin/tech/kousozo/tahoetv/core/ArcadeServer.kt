@@ -51,6 +51,7 @@ object ArcadeServer {
 
     /** Starts the Arcade server if not already running and returns the local display URL (`http://127.0.0.1:<port>/`). */
     @JvmStatic
+    @JvmOverloads
     @Synchronized
     fun ensureRunning(preferredPort: Int = DEFAULT_PORT): String {
         if (running.get() && serverSocket != null && !serverSocket!!.isClosed) {
