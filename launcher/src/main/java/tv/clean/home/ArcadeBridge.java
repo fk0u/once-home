@@ -243,7 +243,16 @@ public final class ArcadeBridge {
             case "lb": return KeyEvent.KEYCODE_BUTTON_L1;
             case "r1":
             case "rb": return KeyEvent.KEYCODE_BUTTON_R1;
-            case "start": return KeyEvent.KEYCODE_BUTTON_START;
+            case "l2":
+            case "lt": return KeyEvent.KEYCODE_BUTTON_L2;
+            case "r2":
+            case "rt": return KeyEvent.KEYCODE_BUTTON_R2;
+            case "l3": return KeyEvent.KEYCODE_BUTTON_THUMBL;
+            case "r3": return KeyEvent.KEYCODE_BUTTON_THUMBR;
+            case "select":
+            case "view": return KeyEvent.KEYCODE_BUTTON_SELECT;
+            case "start":
+            case "menu": return KeyEvent.KEYCODE_BUTTON_START;
             case "back": return KeyEvent.KEYCODE_BACK;
             case "space": return KeyEvent.KEYCODE_SPACE;
             case "enter": return KeyEvent.KEYCODE_ENTER;
