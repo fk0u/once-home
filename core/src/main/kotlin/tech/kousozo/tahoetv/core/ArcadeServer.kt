@@ -237,7 +237,7 @@ object ArcadeServer {
                     val type = obj.optString("type")
                     if (type == "select_game") {
                         val g = obj.optString("game").trim()
-                        if (g in listOf("hub", "dance", "claw", "reflex", "native")) {
+                        if (g in listOf("hub", "drift", "dance", "claw", "reflex", "native")) {
                             currentGame = g
                             if (g != "native") activeNativeApp = ""
                         }
@@ -258,7 +258,7 @@ object ArcadeServer {
                 "/api/state" -> {
                     val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
                     val g = obj.optString("game").trim()
-                    if (g in listOf("hub", "dance", "claw", "reflex", "native")) {
+                    if (g in listOf("hub", "drift", "dance", "claw", "reflex", "native")) {
                         currentGame = g
                         if (g != "native") activeNativeApp = ""
                     }

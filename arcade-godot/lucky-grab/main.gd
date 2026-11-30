@@ -1,7 +1,13 @@
 extends Node2D
-## Tahoe Arcade — Godot 4 Lightweight 60 FPS Claw Machine Starter
-## Works natively on Android TV (60 FPS GL Compatibility), LG webOS (HTML5 Export), and Desktop.
-## Supports TV Remote D-Pad, USB/Bluetooth Gamepad, and Tahoe Deck Pro (via JS bridge when exported to Web).
+## Tahoe Arcade — Godot 4 Pro 60 FPS Starter (engineered with .agents/skills: game-feel & input-systems)
+## Features:
+## - Trauma^2 summed-sine screen shake (never per-frame random jitter)
+## - Overlapping-safe real-time hit-stop (ignore_time_scale = true)
+## - Radial analog deadzone + response curve (input-systems)
+## - 0.15s Action Buffer so early presses always register
+
+@export var shake_decay: float = 1.4
+@export var max_shake_offset: Vector2 = Vector2(12.0, 8.0)
 
 var claw_x: float = 640.0
 var claw_y: float = 150.0
@@ -9,6 +15,16 @@ var claw_vx: float = 0.0
 var state: String = "idle" # idle | down | up
 var score: int = 0
 var capsules: Array = []
+
+# game-feel state
+var trauma: float = 0.0
+var _shake_t: float = 0.0
+var _hit_stop_id: int = 0
+
+# input-systems action buffer
+var _clock: float = 0.0
+var _grab_buffered_at: float = -1.0
+const BUFFER_WINDOW: float = 0.15
 
 func _ready() -> void:
 	randomize()
@@ -30,39 +46,75 @@ func _spawn_capsules() -> void:
 			"alive": true
 		})
 
+func add_trauma(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
+
+func trigger_hit_stop(duration: float = 0.07, slow: float = 0.05) -> void:
+	_hit_stop_id += 1
+	var my_id := _hit_stop_id
+	Engine.time_scale = slow
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if my_id == _hit_stop_id:
+		Engine.time_scale = 1.0
+
+func apply_deadzone(axis: float, dead: float = 0.18, curve: float = 1.35) -> float:
+	var mag := absf(axis)
+	if mag <= dead:
+		return 0.0
+	var scaled := minf((mag - dead) / (1.0 - dead), 1.0)
+	return signf(axis) * pow(scaled, curve)
+
 func _process(delta: float) -> void:
+	var real_dt := delta / maxf(Engine.time_scale, 0.0001)
+	if trauma > 0.0:
+		trauma = maxf(trauma - shake_decay * real_dt, 0.0)
+		_shake_t += real_dt * 30.0
+		var sh := trauma * trauma
+		position = Vector2(max_shake_offset.x * sh * sin(_shake_t * 1.7), max_shake_offset.y * sh * sin(_shake_t * 2.3))
+	else:
+		position = Vector2.ZERO
+
+	_clock += delta
+	if Input.is_action_just_pressed("ui_accept"):
+		_grab_buffered_at = _clock
+
 	if state == "idle":
-		var dir := Input.get_axis("ui_left", "ui_right")
-		claw_vx = lerpf(claw_vx, dir * 420.0, 10.0 * delta)
+		var raw_dir := Input.get_axis("ui_left", "ui_right")
+		var dir := apply_deadzone(raw_dir)
+		claw_vx = lerpf(claw_vx, dir * 440.0, 10.0 * delta)
 		claw_x = clampf(claw_x + claw_vx * delta, 160.0, 1120.0)
-		if Input.is_action_just_pressed("ui_accept"):
+		if _grab_buffered_at >= 0.0 and (_clock - _grab_buffered_at) <= BUFFER_WINDOW:
+			_grab_buffered_at = -1.0
 			state = "down"
 	elif state == "down":
-		claw_y += 380.0 * delta
+		claw_y += 390.0 * delta
 		if claw_y >= 540.0:
+			var caught := false
 			for c in capsules:
 				if c["alive"] and c["pos"].distance_to(Vector2(claw_x, claw_y + 28.0)) < 58.0:
 					c["alive"] = false
 					score += 250
+					caught = true
+					add_trauma(0.45)
+					trigger_hit_stop(0.06, 0.05)
 					break
+			if not caught:
+				add_trauma(0.18)
 			state = "up"
 	elif state == "up":
-		claw_y -= 340.0 * delta
+		claw_y -= 350.0 * delta
 		if claw_y <= 150.0:
 			claw_y = 150.0
 			state = "idle"
 	queue_redraw()
 
 func _draw() -> void:
-	# Studio pegboard backdrop
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#8f99a8"))
 	draw_rect(Rect2(0, 560, 1280, 160), Color("#48505e"))
-	# Cable & neon-lime claw
 	draw_line(Vector2(claw_x, 0), Vector2(claw_x, claw_y), Color("#1e293b"), 4.0)
 	draw_rect(Rect2(claw_x - 16, claw_y, 32, 34), Color("#a8ff1a"))
 	draw_line(Vector2(claw_x - 12, claw_y + 34), Vector2(claw_x - 28, claw_y + 72), Color("#1e293b"), 6.0)
 	draw_line(Vector2(claw_x + 12, claw_y + 34), Vector2(claw_x + 28, claw_y + 72), Color("#1e293b"), 6.0)
-	# Glossy capsules
 	for c in capsules:
 		if c["alive"]:
 			draw_circle(c["pos"], c["r"], c["color"])
