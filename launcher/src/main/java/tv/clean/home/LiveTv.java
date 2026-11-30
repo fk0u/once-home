@@ -1461,13 +1461,13 @@ public class LiveTv extends Activity {
             return;
         }
         Toast.makeText(this, "Tidak ada koneksi internet — membuka pengaturan jaringan TV...", Toast.LENGTH_SHORT).show();
-        Intent[] tries = {
-            new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
-            new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
-            new Intent(android.provider.Settings.ACTION_SETTINGS)
+        android.content.Intent[] tries = {
+            new android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
+            new android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+            new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)
         };
-        for (Intent i : tries) {
-            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) {}
+        for (android.content.Intent i : tries) {
+            try { startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) {}
         }
     }
 
