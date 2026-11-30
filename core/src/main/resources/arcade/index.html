@@ -22,6 +22,9 @@
   }
   .app { position: relative; width: 100%; height: 100%; overflow: hidden; }
   .hidden { display: none !important; }
+  .ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; flex-shrink: 0; }
+  .tile-svg { width: 42px; height: 42px; stroke: #ffffff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: width 0.18s ease, height 0.18s ease; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)); }
+  .tile.focused .tile-svg { width: 54px; height: 54px; }
 
   /* ========== PS5 / APPLE ARCADE FULL-BLEED CINEMATIC BACKDROP ========== */
   .ps5-hub { position: absolute; inset: 0; overflow: hidden; }
@@ -269,16 +272,16 @@
 
     <div class="ps5-top">
       <div class="nav-tabs" id="navTabs">
-        <div class="ps5-logo"><div class="ps5-logo-icon">🎮</div><span>Tahoe Arcade</span></div>
+        <div class="ps5-logo"><div class="ps5-logo-icon"><svg class="ic" style="width:16px;height:16px;color:#fff" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg></div><span>Tahoe Arcade</span></div>
         <div class="tab-item active" data-tab="all" onclick="clickTab(0)">Semua</div>
         <div class="tab-item" data-tab="native" onclick="clickTab(1)">Game TV</div>
         <div class="tab-item" data-tab="instant" onclick="clickTab(2)">Instant 60 FPS</div>
-        <div class="tab-item" data-tab="playgames" onclick="clickTab(3)">🏆 Play Games</div>
-        <div class="tab-item" data-tab="controller" onclick="clickTab(4)">📱 Stik HP</div>
+        <div class="tab-item" data-tab="playgames" onclick="clickTab(3)" style="display:inline-flex;align-items:center;gap:7px"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Play Games</div>
+        <div class="tab-item" data-tab="controller" onclick="clickTab(4)" style="display:inline-flex;align-items:center;gap:7px"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Stik HP</div>
       </div>
       <div class="sys-cluster">
         <div class="sys-pill"><span class="dot-live"></span><span id="topStatus">0 HP</span></div>
-        <div class="sys-pill" id="soundPill" onclick="toggleSound()" style="cursor:pointer">🔊 Suara</div>
+        <div class="sys-pill" id="soundPill" onclick="toggleSound()" style="cursor:pointer"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Suara</div>
         <div class="clock" id="clockTxt">16:10</div>
       </div>
     </div>
@@ -295,8 +298,8 @@
       <p class="hero-desc" id="heroDesc">Mesin capit studio dengan 30 bola kapsul glossy &amp; kristal + fisika pendulum mulus 60 FPS.</p>
       <div class="cta-row" id="ctaRow">
         <button class="cta-btn primary" id="ctaPlay" onclick="triggerHeroPlay()">▶ Main Sekarang</button>
-        <button class="cta-btn" id="ctaQr" onclick="openDrawer()">📱 Stik HP (QR)</button>
-        <button class="cta-btn" id="ctaPg" onclick="openPlayGames()">🏆 Play Games</button>
+        <button class="cta-btn" id="ctaQr" onclick="openDrawer()" style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Stik HP (QR)</button>
+        <button class="cta-btn" id="ctaPg" onclick="openPlayGames()" style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Play Games</button>
       </div>
     </div>
 
@@ -314,13 +317,13 @@
   <!-- ========== SLIDE-IN STIK HP & GAMEPAD BRIDGE DRAWER ========== -->
   <div class="drawer-backdrop hidden" id="drawerWrap" onclick="if(event.target===this)closeDrawer()">
     <div class="drawer">
-      <h2>📱 Tahoe Deck Pro</h2>
+      <h2 style="display:flex;align-items:center;gap:10px"><svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Tahoe Deck Pro</h2>
       <p>Scan QR dari kamera HP di Wi-Fi yang sama untuk memakai HP sebagai stik Analog + ABXY + Swipe tanpa install aplikasi.</p>
       <div class="qr-card"><canvas id="qrCanvas" width="184" height="184"></canvas></div>
       <div class="qr-url" id="qrUrl">Memuat...</div>
       <div style="font-size:12px;font-weight:800;color:#86efac;text-align:center" id="playersBox">Menunggu HP terhubung...</div>
-      <button class="drawer-btn" id="drIme" onclick="openBridgeSettings('ime')"><span>🎮 Virtual Gamepad (IME)</span><span id="drImeSt">Setup →</span></button>
-      <button class="drawer-btn" id="drA11y" onclick="openBridgeSettings('a11y')"><span>👆 Swipe Bridge (Subway)</span><span id="drA11ySt">Setup →</span></button>
+      <button class="drawer-btn" id="drIme" onclick="openBridgeSettings('ime')"><span style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>Virtual Gamepad (IME)</span><span id="drImeSt">Setup →</span></button>
+      <button class="drawer-btn" id="drA11y" onclick="openBridgeSettings('a11y')"><span style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>Swipe Bridge (Subway)</span><span id="drA11ySt">Setup →</span></button>
       <button class="drawer-btn" id="drClose" onclick="closeDrawer()"><span>← Tutup Panel</span><span>BACK</span></button>
     </div>
   </div>
@@ -329,7 +332,7 @@
   <div class="game-view hidden" id="gameView">
     <div class="claw-hud-top hidden" id="clawBanner"><div class="claw-title">LUCKY GRAB</div></div>
     <div class="game-top-bar">
-      <div class="sys-pill" style="background:rgba(12,16,28,0.88)">🎮 Tahoe Arcade · 60 FPS</div>
+      <div class="sys-pill" style="background:rgba(12,16,28,0.88)"><svg class="ic" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>Tahoe Arcade · 60 FPS</div>
       <div style="display:flex;gap:8px">
         <div class="sys-pill" style="background:rgba(12,16,28,0.88)"><span class="dot-live"></span><span id="gameHpTxt">0 HP</span></div>
         <button class="act-btn" onclick="selectGame('hub')">← Hub (BACK)</button>
@@ -404,18 +407,31 @@ const SFX = {
   beat: (hi) => tone(hi ? 180 : 110, 48, 0.09, 'sine', 0.15),
   bomb: () => tone(150, 40, 0.35, 'sawtooth', 0.18)
 };
-function toggleSound() { soundOn = !soundOn; document.getElementById('soundPill').textContent = soundOn ? '🔊 Suara' : '🔇 Senyap'; }
+const IC_SND_ON = '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Suara';
+const IC_SND_OFF = '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>Senyap';
+function toggleSound() { soundOn = !soundOn; document.getElementById('soundPill').innerHTML = soundOn ? IC_SND_ON : IC_SND_OFF; }
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2300);
 }
 
+// ========== CRISP VECTOR SVG GAME ICON LIBRARY (ZERO EMOJIS) ==========
+const GAME_SVGS = {
+  race: '<svg class="tile-svg" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  claw: '<svg class="tile-svg" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="8"/><rect x="9" y="8" width="6" height="4" rx="1"/><path d="M9 12l-4 5 3 4"/><path d="M15 12l4 5-3 4"/><circle cx="12" cy="18" r="2.2"/></svg>',
+  dance: '<svg class="tile-svg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  reflex: '<svg class="tile-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  runner: '<svg class="tile-svg" viewBox="0 0 24 24"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>',
+  retro: '<svg class="tile-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>',
+  pad: '<svg class="tile-svg" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>'
+};
+
 // ========== UNIFIED GAME CATALOG (ORIGINAL 60 FPS + NATIVE ANDROID TV) ==========
 const INSTANT_GAMES = [
   {
     id: 'drift', kind: 'instant', name: 'Tahoe Drift Turbo', category: 'Original 60 FPS',
-    controlMode: 'LS Analog + RT/A Nitro', installed: true, emoji: '🏎️',
+    controlMode: 'LS Analog + RT/A Nitro', installed: true, icon: 'race',
     grad: 'radial-gradient(circle at 74% 38%, #7c2d12 0%, #2e1065 45%, #060812 100%)',
     tileGrad: 'linear-gradient(145deg, #ff4d00, #7c3aed)',
     accent: '#ff4d00',
@@ -423,7 +439,7 @@ const INSTANT_GAMES = [
   },
   {
     id: 'claw', kind: 'instant', name: 'Lucky Grab Pro', category: 'Instant 60 FPS',
-    controlMode: 'Stik HP / Remote TV', installed: true, emoji: '🕹️',
+    controlMode: 'Stik HP / Remote TV', installed: true, icon: 'claw',
     grad: 'radial-gradient(circle at 74% 38%, #3a4f24 0%, #1c2432 45%, #070a12 100%)',
     tileGrad: 'linear-gradient(145deg, #a8ff1a, #365314)',
     accent: '#a8ff1a',
@@ -431,7 +447,7 @@ const INSTANT_GAMES = [
   },
   {
     id: 'dance', kind: 'instant', name: 'Tahoe Dance Pro', category: 'Motion & Rhythm',
-    controlMode: 'Kamera / Sensor HP', installed: true, emoji: '🕺',
+    controlMode: 'Kamera / Sensor HP', installed: true, icon: 'dance',
     grad: 'radial-gradient(circle at 74% 38%, #701a75 0%, #241038 45%, #070912 100%)',
     tileGrad: 'linear-gradient(145deg, #f472b6, #6b21a8)',
     accent: '#f472b6',
@@ -439,7 +455,7 @@ const INSTANT_GAMES = [
   },
   {
     id: 'reflex', kind: 'instant', name: 'Reflex Party', category: 'Multiplayer Party',
-    controlMode: 'Multi-HP ABXY', installed: true, emoji: '⚡',
+    controlMode: 'Multi-HP ABXY', installed: true, icon: 'reflex',
     grad: 'radial-gradient(circle at 74% 38%, #0f5156 0%, #0d2233 45%, #070912 100%)',
     tileGrad: 'linear-gradient(145deg, #34d399, #0f766e)',
     accent: '#34d399',
@@ -447,10 +463,10 @@ const INSTANT_GAMES = [
   }
 ];
 
-const NATIVE_EMOJI = {
-  'Beach Buggy Racing': '🏎️', 'Asphalt 8: Airborne': '🚗', 'Asphalt Legends Unite': '🏁',
-  'Crossy Road': '🐔', 'Subway Surfers': '🛹', 'Just Dance Now': '💃',
-  'RetroArch': '👾', 'BADLAND': '🦇', 'Riptide GP: Renegade': '🚤'
+const NATIVE_ICON = {
+  'Beach Buggy Racing': 'race', 'Asphalt 8: Airborne': 'race', 'Asphalt Legends Unite': 'race',
+  'Crossy Road': 'runner', 'Subway Surfers': 'runner', 'Just Dance Now': 'dance',
+  'RetroArch': 'retro', 'BADLAND': 'pad', 'Riptide GP: Renegade': 'race'
 };
 
 let allGames = [...INSTANT_GAMES];
@@ -580,8 +596,13 @@ function renderLivePreview(g, t) {
       c.fillRect(sx, sy, 14 + (i % 3) * 10, 6);
     }
     c.globalAlpha = 1;
-    c.font = '86px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(g.emoji || '🎮', pw * 0.5, ph * 0.48 + Math.sin(t * 4) * 8);
+    // Geometric vector console emblem (zero emoji)
+    const cx = pw * 0.5, cy = ph * 0.48 + Math.sin(t * 4) * 6;
+    c.strokeStyle = g.accent || '#38bdf8'; c.lineWidth = 4;
+    c.beginPath(); c.arc(cx, cy, 46, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fill();
+    c.fillStyle = '#ffffff'; c.font = '900 22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText((g.name || 'GAME').slice(0, 12).toUpperCase(), cx, cy);
   }
 }
 
@@ -615,7 +636,7 @@ function renderHub() {
                  style="background:${g.tileGrad}; opacity:${isSel || focusRow!==1 ? 1 : 0.72}"
                  onclick="clickTile(${i})">
               <span class="tile-badge ${badgeCls}">${badgeTxt}</span>
-              <span class="tile-emoji">${g.emoji || '🎮'}</span>
+              ${GAME_SVGS[g.icon] || GAME_SVGS.pad}
               <span class="tile-mini-name">${g.name}</span>
             </div>`;
   }).join('');
@@ -634,7 +655,7 @@ function renderHub() {
     document.getElementById('heroDesc').textContent = g.tagline;
     document.getElementById('heroBadges').innerHTML = `
       <span class="h-pill">${g.category}</span>
-      <span class="h-pill ${g.installed ? 'green' : ''}">${g.kind === 'instant' ? '★ ZERO-INSTALL 60 FPS' : (g.installed ? '▶ TERPASANG DI TV' : '🏆 PLAY GAMES / STORE')}</span>
+      <span class="h-pill ${g.installed ? 'green' : ''}">${g.kind === 'instant' ? 'ZERO-INSTALL 60 FPS' : (g.installed ? 'TERPASANG DI TV' : 'PLAY GAMES / STORE')}</span>
       <span class="h-pill">${g.controlMode}</span>
     `;
     const playBtn = document.getElementById('ctaPlay');
@@ -784,16 +805,16 @@ async function loadNativeGames() {
     const data = await r.json();
     const drIme = document.getElementById('drIme'), drA11y = document.getElementById('drA11y');
     drIme.classList.toggle('on', !!data.imeActive);
-    document.getElementById('drImeSt').textContent = data.imeActive ? 'AKTIF ✓' : 'Aktifkan →';
+    document.getElementById('drImeSt').textContent = data.imeActive ? 'AKTIF' : 'Aktifkan →';
     drA11y.classList.toggle('on', !!data.a11yActive);
-    document.getElementById('drA11ySt').textContent = data.a11yActive ? 'AKTIF ✓' : 'Aktifkan →';
+    document.getElementById('drA11ySt').textContent = data.a11yActive ? 'AKTIF' : 'Aktifkan →';
 
     const mapped = (data.games || []).map(g => ({
       id: g.package, package: g.package, kind: 'native',
       name: g.name, category: g.category || 'Android TV Game',
       controlMode: g.controlMode || 'Gamepad / D-Pad',
       installed: !!g.installed,
-      emoji: NATIVE_EMOJI[g.name] || '🎮',
+      icon: NATIVE_ICON[g.name] || 'pad',
       accent: g.accent || '#38bdf8',
       grad: `radial-gradient(circle at 74% 38%, ${g.accent || '#2563eb'}66 0%, #111827 52%, #05070d 100%)`,
       tileGrad: `linear-gradient(145deg, ${g.accent || '#2563eb'}, #0f172a)`,
@@ -950,7 +971,7 @@ function tickClaw(dt) {
         const infoC = CAPSULE_COLORS[claw.grabbed.ci];
         claw.score += infoC.pts; claw.wins++;
         claw.grabbed.alive = false; claw.grabbed = null;
-        SFX.win(); showToast('🎉 DAPAT ' + infoC.name.toUpperCase() + ' +' + infoC.pts + '!');
+        SFX.win(); showToast('DAPAT ' + infoC.name.toUpperCase() + ' +' + infoC.pts + '!');
         updateClawHud();
         if (claw.balls.every(b => !b.alive)) initClaw();
       } else { SFX.miss(); showToast('Hampir kena! Coba geser lagi.'); }
@@ -984,12 +1005,12 @@ function tickClaw(dt) {
   ctx.fillText(String(Math.ceil(claw.timer)), rx, ry + 1);
 }
 
-const dance = { score: 0, combo: 0, beatT: 0, target: 0, pulse: 0, dirs: ['⬅️ KIRI', '⬆️ ATAS', '➡️ KANAN', '⬇️ BAWAH'] };
+const dance = { score: 0, combo: 0, beatT: 0, target: 0, pulse: 0, dirs: ['◀ KIRI', '▲ ATAS', '▶ KANAN', '▼ BAWAH'] };
 function initDance() { dance.score = 0; dance.combo = 0; dance.beatT = 0; dance.target = 0; updateDanceHud(); }
 function updateDanceHud() { document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#f472b6">${dance.score}</span> &nbsp;|&nbsp; COMBO: <span style="color:#a8ff1a">${dance.combo}x</span>`; }
 function danceHit() {
   dance.combo++; dance.score += 100 + dance.combo * 15; dance.pulse = 1;
-  SFX.win(); showToast('🔥 PERFECT! +' + (100 + dance.combo * 15));
+  SFX.win(); showToast('PERFECT! +' + (100 + dance.combo * 15));
   dance.target = (dance.target + 1 + Math.floor(Math.random() * 3)) % 4;
   updateDanceHud();
 }
@@ -1017,8 +1038,8 @@ function initReflex() { reflex.score = 0; nextReflex(); updateReflexHud(); }
 function nextReflex() { reflex.target = Math.floor(Math.random() * 4); reflex.bomb = Math.random() < 0.22; reflex.timer = 2.4; }
 function updateReflexHud() { document.getElementById('scorePill').innerHTML = `SKOR REFLEX: <span style="color:#6ee7b7">${reflex.score}</span>`; }
 function reflexPress(idx) {
-  if (reflex.bomb) { reflex.score = Math.max(0, reflex.score - 100); SFX.bomb(); showToast('💣 KENA BOM! -100'); }
-  else if (idx === reflex.target) { reflex.score += 150; SFX.win(); showToast('⚡ CEPAT! +150'); }
+  if (reflex.bomb) { reflex.score = Math.max(0, reflex.score - 100); SFX.bomb(); showToast('KENA BOM! -100'); }
+  else if (idx === reflex.target) { reflex.score += 150; SFX.win(); showToast('CEPAT! +150'); }
   else { SFX.miss(); showToast('Salah warna!'); }
   nextReflex(); updateReflexHud();
 }
@@ -1028,8 +1049,8 @@ function tickReflex(dt) {
   const cx = W * 0.5, cy = H * 0.48;
   ctx.fillStyle = reflex.bomb ? '#1f2937' : reflex.cols[reflex.target];
   ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = '900 36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(reflex.bomb ? '💣 JANGAN TEKAN!' : reflex.labels[reflex.target], cx, cy);
+  ctx.fillStyle = '#fff'; ctx.font = '900 34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(reflex.bomb ? 'BOMB! JANGAN TEKAN' : reflex.labels[reflex.target], cx, cy);
 }
 
 // ========== PRO GAME-FEEL JUICE ENGINE (.agents/skills/game-feel) ==========
@@ -1097,7 +1118,7 @@ function tickDrift(dt) {
       drift.boosting = 1.4; drift.nitro = Math.max(0, drift.nitro - 0.35);
       drift.boostBuffer = 0; drift.squash = 1.24;
       Juice.addTrauma(0.36); Juice.burst(W * 0.5 + drift.x * W * 0.28, H * 0.84, '#ff4d00', 16);
-      Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.7, '🔥 TURBO NITRO!', '#ff4d00');
+      Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.7, 'TURBO NITRO!', '#ff4d00');
       SFX.grab();
     }
   }
@@ -1131,14 +1152,14 @@ function tickDrift(dt) {
         drift.combo = 1; drift.speed = 0.55; drift.boosting = 0; drift.squash = 0.76;
         Juice.addTrauma(0.85); Juice.hitStop(0.09);
         Juice.burst(W * 0.5 + drift.x * W * 0.28, H * 0.8, '#facc15', 26);
-        Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.66, '💥 CRASH!', '#ef4444');
+        Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.66, 'CRASH!', '#ef4444');
         SFX.bomb(); continue;
       } else if (!c.passed && dx < 0.52) {
         c.passed = true; drift.combo = Math.min(8, drift.combo + 1);
         const bonus = 150 * drift.combo; drift.score += bonus;
         drift.nitro = Math.min(1, drift.nitro + 0.18);
         Juice.addTrauma(0.22);
-        Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.68, '⚡ NEAR MISS +' + bonus, '#a8ff1a');
+        Juice.pop(W * 0.5 + drift.x * W * 0.28, H * 0.68, 'NEAR MISS +' + bonus, '#a8ff1a');
         SFX.win();
       }
     }
@@ -1236,13 +1257,13 @@ function selectGame(g) {
     hub.classList.add('hidden'); gv.classList.remove('hidden'); banner.classList.toggle('hidden', g !== 'claw');
     if (g === 'drift') {
       initDrift();
-      ctrl.innerHTML = `<button class="act-btn" onclick="driftSteer(-1)">◀</button><button class="act-btn primary" onclick="driftBoost()">🔥 NITRO (RT/A)</button><button class="act-btn" onclick="driftSteer(1)">▶</button>`;
+      ctrl.innerHTML = `<button class="act-btn" onclick="driftSteer(-1)">◀</button><button class="act-btn primary" onclick="driftBoost()">NITRO (RT/A)</button><button class="act-btn" onclick="driftSteer(1)">▶</button>`;
     } else if (g === 'claw') {
       initClaw();
-      ctrl.innerHTML = `<button class="act-btn" onclick="clawMove(-1)">◀</button><button class="act-btn primary" onclick="clawDrop()">💪 CAPIT!</button><button class="act-btn" onclick="clawMove(1)">▶</button>`;
+      ctrl.innerHTML = `<button class="act-btn" onclick="clawMove(-1)">◀</button><button class="act-btn primary" onclick="clawDrop()">CAPIT!</button><button class="act-btn" onclick="clawMove(1)">▶</button>`;
     } else if (g === 'dance') {
       initDance();
-      ctrl.innerHTML = `<button class="act-btn primary" onclick="danceHit()">💃 GERAK!</button>`;
+      ctrl.innerHTML = `<button class="act-btn primary" onclick="danceHit()">GERAK!</button>`;
     } else if (g === 'reflex') {
       initReflex();
       ctrl.innerHTML = `<button class="act-btn" style="background:#22c55e" onclick="reflexPress(0)">A</button><button class="act-btn" style="background:#ef4444" onclick="reflexPress(1)">B</button><button class="act-btn" style="background:#2563eb" onclick="reflexPress(2)">X</button><button class="act-btn" style="background:#eab308;color:#111" onclick="reflexPress(3)">Y</button>`;

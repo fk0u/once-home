@@ -290,9 +290,11 @@
   .oled-tune-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
   .toggles-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .ic { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; flex-shrink: 0; }
   .tog-badge {
     border: 1.5px solid rgba(0,0,0,0.22); background: rgba(255,255,255,0.45); padding: 4px 2px;
-    border-radius: 8px; font-size: 8.5px; font-weight: 900; color: #1e293b; cursor: pointer; text-align: center;
+    border-radius: 8px; font-size: 8.5px; font-weight: 900; color: #1e293b; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
   }
   body.theme-obsidian .tog-badge, body.theme-cyber .tog-badge {
     background: rgba(255,255,255,0.08); color: #cbd5e1; border-color: rgba(255,255,255,0.16);
@@ -368,7 +370,7 @@
   <div class="rotate-phone"></div>
   <h1>Putar HP ke Mode Landscape</h1>
   <p>Tahoe Deck Pro wajib digunakan dalam posisi miring (Landscape) agar seluruh grip, LT/LB/RT/RB, Rear Paddles, Dual Analog, 8-Way D-Pad, dan ABXY bekerja maksimal.</p>
-  <button class="fs-lock-btn" onclick="tryLockLandscape()">⛶ Fullscreen &amp; Kunci Landscape</button>
+  <button class="fs-lock-btn" onclick="tryLockLandscape()" style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>Fullscreen &amp; Kunci Landscape</span></button>
 </div>
 
 <!-- ADVANCED LANDSCAPE PRO HANDHELD CONSOLE DECK -->
@@ -419,14 +421,14 @@
     <div class="center-bridge">
       <div class="oled-frame">
         <canvas id="oledCanvas" width="320" height="92"></canvas>
-        <button class="oled-tune-btn" id="tuneBtn" onclick="toggleProModal()">⚙ PRO</button>
+        <button class="oled-tune-btn" id="tuneBtn" onclick="toggleProModal()" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic" style="width:11px;height:11px" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>PRO</button>
       </div>
 
       <div class="toggles-row">
-        <button class="tog-badge on" id="sfxBadge" onclick="toggleSfx()">🔊 SFX</button>
-        <button class="tog-badge on" id="hapBadge" onclick="toggleHaptic()">📳 HAP</button>
-        <button class="tog-badge" id="turboBadge" onclick="toggleTurbo()">⚡ TURBO</button>
-        <button class="tog-badge" id="gyroBadge" onclick="toggleGyro()">🧭 GYRO</button>
+        <button class="tog-badge on" id="sfxBadge" onclick="toggleSfx()"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>SFX</span></button>
+        <button class="tog-badge on" id="hapBadge" onclick="toggleHaptic()"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8"/><path d="M21 8v8"/></svg><span>HAP</span></button>
+        <button class="tog-badge" id="turboBadge" onclick="toggleTurbo()"><svg class="ic" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>TURBO</span></button>
+        <button class="tog-badge" id="gyroBadge" onclick="toggleGyro()"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>GYRO</span></button>
       </div>
 
       <div class="dots-grid" id="grille"></div>
@@ -469,7 +471,7 @@
 
   <!-- PRO HARDWARE TUNING OVERLAY -->
   <div class="pro-modal" id="proModal">
-    <div class="pm-head"><span>⚙ TAHOE DECK PRO · HARDWARE TUNING</span><span id="pingTxt">LAN OK</span></div>
+    <div class="pm-head"><span style="display:inline-flex;align-items:center;gap:6px"><svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>TAHOE DECK PRO · HARDWARE TUNING</span><span id="pingTxt">LAN OK</span></div>
     <div class="pm-row">
       <span>FINISH SKIN</span>
       <div class="pm-btns">
@@ -490,7 +492,7 @@
       <span>STICK DEADZONE (<span id="dzVal">18%</span>)</span>
       <input type="range" min="5" max="35" value="18" oninput="deadzone=this.value/100;document.getElementById('dzVal').textContent=this.value+'%'" style="width:150px;accent-color:#ff4d00" />
     </div>
-    <button class="pm-close" onclick="toggleProModal()">✓ SIMPAN &amp; TUTUP</button>
+    <button class="pm-close" onclick="toggleProModal()" style="display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>SIMPAN &amp; TUTUP</button>
   </div>
 </div>
 
@@ -596,8 +598,11 @@ function setAudioProfile(p) {
   ['auXbox','auLogi','auBlue'].forEach(id => document.getElementById(id).classList.remove('on'));
   document.getElementById(p === 'logi' ? 'auLogi' : p === 'blue' ? 'auBlue' : 'auXbox').classList.add('on');
 }
-function toggleSfx() { sfxOn = !sfxOn; const el = document.getElementById('sfxBadge'); el.classList.toggle('on', sfxOn); el.textContent = sfxOn ? '🔊 SFX' : '🔇 MUTE'; if (sfxOn) SFX.click(1.2); }
-function toggleHaptic() { hapOn = !hapOn; const el = document.getElementById('hapBadge'); el.classList.toggle('on', hapOn); el.textContent = hapOn ? '📳 HAP' : '📳 OFF'; if (hapOn) vib(22); }
+const IC_VOL_ON = '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>SFX</span>';
+const IC_VOL_OFF = '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span>MUTE</span>';
+const IC_HAP = '<svg class="ic" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8"/><path d="M21 8v8"/></svg>';
+function toggleSfx() { sfxOn = !sfxOn; const el = document.getElementById('sfxBadge'); el.classList.toggle('on', sfxOn); el.innerHTML = sfxOn ? IC_VOL_ON : IC_VOL_OFF; if (sfxOn) SFX.click(1.2); }
+function toggleHaptic() { hapOn = !hapOn; const el = document.getElementById('hapBadge'); el.classList.toggle('on', hapOn); el.innerHTML = IC_HAP + (hapOn ? '<span>HAP</span>' : '<span>OFF</span>'); if (hapOn) vib(22); }
 function toggleTurbo() { turboOn = !turboOn; SFX.mech(); const el = document.getElementById('turboBadge'); el.classList.toggle('on', turboOn); markEvent(turboOn ? 'TURBO ON' : 'TURBO OFF'); }
 function toggleGyro() {
   gyroOn = !gyroOn; SFX.click(1.1);
@@ -660,7 +665,7 @@ function paddleUp(el, key) {
 function sysDown(el, key) { el.classList.add('pressed'); SFX.click(0.9); vib(12); markEvent(key.toUpperCase()); send({ type: 'pad_key', key, action: 'down' }); }
 function sysUp(el, key) { el.classList.remove('pressed'); send({ type: 'pad_key', key, action: 'up' }); }
 function guidePress(el) {
-  el.classList.add('pressed'); SFX.guide(); vib(28); markEvent('GUIDE ★');
+  el.classList.add('pressed'); SFX.guide(); vib(28); markEvent('GUIDE HOME');
   if (padMode === 'arcade') send({ type: 'select_game', game: 'hub' });
   else send({ type: 'pad_action', action: 'home' });
 }
@@ -681,7 +686,7 @@ function faceDown(el, btn, idx) {
   fireFace(btn, idx);
   if (turboOn) {
     stopTurbo(btn);
-    turboTimers[btn] = setInterval(() => { SFX.click(1.15); fireFace(btn, idx); markEvent('⚡ ' + btn.toUpperCase()); }, 95);
+    turboTimers[btn] = setInterval(() => { SFX.click(1.15); fireFace(btn, idx); markEvent('TURBO ' + btn.toUpperCase()); }, 95);
   }
 }
 function faceUp(el, btn) {
@@ -818,7 +823,7 @@ window.addEventListener('devicemotion', (e) => {
   const a = e.accelerationIncludingGravity; if (!a) return;
   const now = Date.now();
   if (tvGame === 'dance' && Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 19 && now - lastShake > 380) {
-    lastShake = now; SFX.click(1.3); vib(18); markEvent('SHAKE 💃'); send({ type: 'dance_move' });
+    lastShake = now; SFX.click(1.3); vib(18); markEvent('MOTION BEAT'); send({ type: 'dance_move' });
   } else if (tvGame === 'drift' && now - lastGyro > 70) {
     lastGyro = now;
     const tilt = Math.max(-1, Math.min(1, (a.y || 0) / 5.5));
