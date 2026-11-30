@@ -6,8 +6,12 @@ name: Channel & Server Health Sentinel
 
 on:
   schedule:
-    # Twice per hour at :12 and :42 UTC (avoids top-of-hour GitHub Actions queue spikes)
-    - cron: "12,42 * * * *"
+    # 4 staggered slots per hour so even when GitHub Actions delays or drops a cron tick,
+    # the sentinel consistently runs 1-2x/hour (24-48 commits/day).
+    - cron: "7 * * * *"
+    - cron: "22 * * * *"
+    - cron: "37 * * * *"
+    - cron: "52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,10 +32,29 @@ jobs:
           ref: main
           fetch-depth: 1
 
+      - name: Check minimum interval (skip if updated < 20 min ago on schedule)
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LAST_TS=$(python3 -c "import json,datetime; d=json.load(open('data/health/status.json')); print(int(datetime.datetime.strptime(d['checked_at_utc'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc).timestamp()))" 2>/dev/null || echo 0)
+          NOW_TS=$(date -u +%s)
+          DIFF=$((NOW_TS - LAST_TS))
+          echo "Seconds since last health snapshot: ${DIFF}s"
+          if [ "$DIFF" -lt 1200 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run IPTV & EPG Health Sentinel
+        if: steps.gate.outputs.run == 'true'
         run: python3 tools/health_sentinel.py
 
       - name: Commit and push updated health status
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "Al-Ghani Desta Setyawan"
           git config user.email "142812925+fk0u@users.noreply.github.com"
