@@ -526,6 +526,7 @@ public class Home extends Activity {
         if (phoneMedia != null) addChip(R.drawable.ic_music, "", this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
         if (gamepad) addChip(R.drawable.ic_gamepad_2, null, () -> { if (row == 0) lastDockCol = col; openPad(); }).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_gamepad"));
         addChip(R.drawable.ic_tv, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_guide"), () -> start(new Intent(this, Live.class)));
+        addChip(R.drawable.ic_star, "Arcade", () -> start(new Intent(this, ArcadeActivity.class)));
         if (!kids()) { // no assistant or phone pairing in the kids profile
             addChip(R.drawable.ic_sparkles, null, this::openAssistant).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_ask")); // icon only: the top row is tight
             addChip(R.drawable.ic_smartphone, null, this::openPair).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_connect_phone"));
