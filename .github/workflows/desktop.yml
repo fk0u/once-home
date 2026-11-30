@@ -208,3 +208,48 @@ jobs:
           files: dist/*
           body_path: release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
+
+  # Cross-repo Official Suite Bundle: Tahoe TV + latest Tahoe Arcade Native APK (from fk0u/tahoe-arcade)
+  suite-bundle:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TahoeTV-android-apks
+          path: bundle
+      - name: Fetch latest Tahoe Arcade Native APK from fk0u/tahoe-arcade & package Suite Bundle
+        shell: bash
+        run: |
+          set -e
+          ARCADE_URL=$(curl -sSL -H "Accept: application/vnd.github+json" https://api.github.com/repos/fk0u/tahoe-arcade/releases/latest \
+            | python3 -c 'import sys,json; d=json.load(sys.stdin); assets=d.get("assets") or []; print(next((a["browser_download_url"] for a in assets if a.get("name","").endswith(".apk")), ""))' || true)
+          if [ -n "$ARCADE_URL" ]; then
+            curl -sSL "$ARCADE_URL" -o bundle/TahoeArcade-Android-TV.apk
+          else
+            echo "Note: fk0u/tahoe-arcade latest release APK not published yet; bundling Tahoe TV APKs only."
+          fi
+          cat > bundle/README-BUNDLE.txt <<'EOF'
+          Tahoe TV + Tahoe Arcade Official Suite Bundle
+          =============================================
+          1. TahoeTV-Android-TV.apk        -> Aplikasi utama Tahoe TV (Android TV)
+          2. TahoeArcade-Android-TV.apk    -> Aplikasi Native 60 FPS Tahoe Arcade (Disarankan)
+          3. TahoeTV-Phone-and-Tablet.apk  -> Aplikasi Companion untuk HP / Tablet / Smartboard
+
+          Repositori Terpisah & Tersinkron:
+          - Tahoe TV     : https://github.com/fk0u/tahoe-tv
+          - Tahoe Arcade : https://github.com/fk0u/tahoe-arcade
+          - Web Client   : https://fk0u.github.io/tahoe-arcade/
+          EOF
+          mkdir -p out
+          (cd bundle && sha256sum *.apk > SHA256SUMS && zip -r ../out/Tahoe-TV-Suite-Bundle.zip .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Tahoe-TV-Suite-Bundle
+          path: out/Tahoe-TV-Suite-Bundle.zip
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: ${{ contains(github.ref_name, '-') && format('Tahoe TV {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: out/Tahoe-TV-Suite-Bundle.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
