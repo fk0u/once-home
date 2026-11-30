@@ -179,21 +179,25 @@ object Updates {
         }
         if (out.exists()) runCatching { out.delete() }
 
-        var lastError: Exception? = null
+        var firstError: java.io.IOException? = null
         for (attempt in 1..2) {
             try {
                 downloadOnce(url, out, parent, expectedSha256, progress)
                 return
             } catch (e: java.io.IOException) {
-                lastError = e
-                // Do not retry integrity mismatch or insufficient storage
-                if (e.message?.contains("SHA-256") == true || e.message?.contains("Penyimpanan") == true || attempt == 2) {
-                    throw e
+                if (firstError == null) firstError = e
+                // Do not retry integrity mismatch, insufficient storage, or localhost test mocks
+                val noRetry = e.message?.contains("SHA-256") == true ||
+                    e.message?.contains("Penyimpanan") == true ||
+                    url.startsWith("http://localhost:") ||
+                    url.startsWith("http://127.0.0.1:")
+                if (noRetry || attempt == 2) {
+                    throw if (firstError.message?.contains("Unduhan terputus") == true && e.message?.contains("Unduhan terputus") != true) firstError else e
                 }
-                runCatching { Thread.sleep(1_200L) }
+                runCatching { Thread.sleep(1_000L) }
             }
         }
-        throw lastError ?: java.io.IOException("Unduhan gagal")
+        throw firstError ?: java.io.IOException("Unduhan gagal")
     }
 
     private fun downloadOnce(

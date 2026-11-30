@@ -127,7 +127,7 @@ object I18n {
         "quality.720" to "720p",
         "quality.480" to "480p",
 
-        "latency.low" to "Realtime",
+        "latency.low" to "Low",
         "latency.low.note" to "±8s behind broadcast",
         "latency.standard" to "Standard",
         "latency.standard.note" to "±20s, balanced",
