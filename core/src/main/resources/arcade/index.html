@@ -512,6 +512,9 @@ function selectGame(g, notifyServer = true) {
   if (g === 'claw') initClawCanvas();
   if (g === 'dance') initDanceCanvas();
   if (g === 'reflex') nextReflexRound();
+  // Keep full-bleed LUCKY GRAB header completely unobstructed while in-game
+  const urlEl = document.getElementById('lanUrl');
+  if (urlEl) urlEl.style.display = g === 'claw' ? 'none' : 'inline';
   if (notifyServer) {
     fetch('/api/state', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ game: g }) }).catch(()=>{});
   }
