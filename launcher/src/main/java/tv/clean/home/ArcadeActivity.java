@@ -165,7 +165,7 @@ public class ArcadeActivity extends Activity {
 
     private void downloadAndInstallNative() {
         if (busy) return;
-        if (!About.canInstall(this, statusText)) return;
+        if (!About.ensureInstallPermission(this, statusText)) return;
         busy = true;
         statusText.setText("Mencari rilis terbaru fk0u/tahoe-arcade...");
         new Thread(() -> {
