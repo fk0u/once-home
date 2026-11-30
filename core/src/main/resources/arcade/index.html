@@ -827,7 +827,8 @@ function stepClaw(now) {
   clawCtx.fillStyle = 'rgba(255,255,255,0.06)';
   clawCtx.fillRect(chuteW + 18, h * 0.88, w - chuteW - 26, h * 0.12);
 
-  // Prizes with gentle idle bob
+  // Prizes with gentle idle bob (reset fillStyle to opaque white so emojis render at full brightness)
+  clawCtx.fillStyle = '#ffffff';
   clawCtx.font = `${Math.round(Math.min(w, h) * 0.09)}px sans-serif`;
   clawCtx.textAlign = 'center'; clawCtx.textBaseline = 'middle';
   for (const pr of clawPrizes) {
