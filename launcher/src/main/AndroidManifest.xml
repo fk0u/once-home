@@ -64,6 +64,12 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/keys" />
         </service>
+        <service android:name=".TahoeGamepadIme" android:exported="true"
+            android:label="Tahoe Virtual Gamepad"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/tahoe_gamepad_ime" />
+        </service>
         <!-- Setup channel for the phone app over ADB; only WRITE_SECURE_SETTINGS holders (adb shell) can send. -->
         <receiver android:name=".Config" android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
         <!-- Prayer time: banner + adzan, re-armed after reboots. -->

@@ -1,8 +1,11 @@
 package tv.clean.home;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
 import android.content.Intent;
+import android.graphics.Path;
 import android.os.Build;
+import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
@@ -50,6 +53,38 @@ public class Keys extends AccessibilityService {
         android.os.Bundle b = new android.os.Bundle();
         b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
         f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+    }
+
+    /** Phone analog/swipe → touch gesture on screen (for touch-first games like Subway Surfers on Smartboard/TV). */
+    void swipe(String dir) {
+        if (Build.VERSION.SDK_INT < 24 || dir == null) return;
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        float cx = dm.widthPixels * 0.5f;
+        float cy = dm.heightPixels * 0.55f;
+        float dx = dm.widthPixels * 0.22f;
+        float dy = dm.heightPixels * 0.24f;
+        Path p = new Path();
+        if ("tap".equals(dir)) {
+            p.moveTo(cx, cy);
+            p.lineTo(cx + 2f, cy + 2f);
+        } else if ("left".equals(dir)) {
+            p.moveTo(cx + dx * 0.5f, cy);
+            p.lineTo(cx - dx * 0.5f, cy);
+        } else if ("right".equals(dir)) {
+            p.moveTo(cx - dx * 0.5f, cy);
+            p.lineTo(cx + dx * 0.5f, cy);
+        } else if ("up".equals(dir)) {
+            p.moveTo(cx, cy + dy * 0.5f);
+            p.lineTo(cx, cy - dy * 0.5f);
+        } else if ("down".equals(dir)) {
+            p.moveTo(cx, cy - dy * 0.5f);
+            p.lineTo(cx, cy + dy * 0.5f);
+        } else {
+            return;
+        }
+        GestureDescription.Builder gb = new GestureDescription.Builder();
+        gb.addStroke(new GestureDescription.StrokeDescription(p, 0, "tap".equals(dir) ? 40 : 110));
+        dispatchGesture(gb.build(), null, null);
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {}

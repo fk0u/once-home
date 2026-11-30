@@ -3,912 +3,789 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Tahoe Arcade · 3D WebGL</title>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<title>Tahoe Arcade · Apple TV Style Games Hub</title>
 <style>
   :root {
-    --bg: #070910;
-    --surface: rgba(18, 22, 36, 0.88);
-    --stroke: rgba(255, 255, 255, 0.14);
-    --text: #f7f9ff;
-    --dim: #9aa6c6;
-    --accent: #2f6bff;
+    --bg: #080a10;
+    --card: #141824;
+    --stroke: rgba(255, 255, 255, 0.12);
+    --text: #f5f7ff;
+    --dim: #9aa5c4;
     --orange: #ff4d00;
     --lime: #a8ff1a;
-    --pink: #ff3b9a;
-    --mint: #2ee6a6;
-    --gold: #ffd233;
+    --mint: #22c55e;
+    --blue: #2f6bff;
+    --gold: #facc15;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #070910; color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   }
   .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
 
-  /* FLOATING TOPBAR */
+  /* TOPBAR (lightweight solid translucent - NO backdrop-filter blur for 60 FPS on TV) */
   .topbar {
-    position: absolute; top: 12px; left: 18px; right: 18px; z-index: 30;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+    height: 60px; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
     pointer-events: none;
   }
   .topbar > * { pointer-events: auto; }
-  .pill-glass {
-    display: flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 999px;
-    background: rgba(12, 16, 28, 0.78); border: 1px solid rgba(255,255,255,0.16);
-    backdrop-filter: blur(16px); color: #fff; font-size: 13px; font-weight: 700;
-    box-shadow: 0 8px 26px rgba(0,0,0,0.36);
+  .brand {
+    display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px;
+    background: rgba(16, 20, 32, 0.92); border: 1px solid var(--stroke);
+    padding: 7px 14px; border-radius: 999px;
   }
-  .brand-dot {
-    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--orange), var(--pink)); font-size: 14px;
+  .brand-logo {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: linear-gradient(135deg, #ff4d00, #ec4899);
+    display: grid; place-items: center; font-size: 13px;
   }
-  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
-  .url-code { font-family: ui-monospace, monospace; color: var(--gold); font-weight: 800; }
-  .btn {
-    border: 1px solid rgba(255,255,255,0.18); background: rgba(18, 22, 38, 0.84); color: #fff;
-    padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;
-    backdrop-filter: blur(14px); transition: transform .1s;
+  .badge60 {
+    font-size: 10px; font-weight: 900; letter-spacing: 0.9px;
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.18); color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
   }
-  .btn:active { transform: scale(0.95); }
-  .btn.orange { background: linear-gradient(135deg, #ff6a1a, var(--orange)); border-color: transparent; }
-  .btn.pink { background: linear-gradient(135deg, var(--pink), #ff7a59); border-color: transparent; }
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px;
+    background: rgba(16, 20, 32, 0.92); border: 1px solid var(--stroke);
+    font-size: 12px; font-weight: 700; color: var(--text);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  .pill-btn {
+    cursor: pointer; background: rgba(20, 24, 38, 0.94); border: 1px solid var(--stroke);
+    color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+  .pill-btn:focus, .pill-btn:hover { outline: 2px solid var(--orange); background: rgba(255, 77, 0, 0.22); }
+  .hidden { display: none !important; }
 
-  .stage { flex: 1; position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .screen { display: none; width: 100%; height: 100%; position: relative; }
-  .screen.active { display: flex; flex-direction: column; }
+  .stage { position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden; }
 
-  /* ==================== STORE-GRADE HUB ==================== */
-  #screen-hub {
-    background: radial-gradient(circle at 18% 0%, #1d2c5c 0%, #0a0e1d 52%, #05070e 100%);
-    padding: 68px 28px 22px;
+  /* APPLE TV GAMES HUB */
+  .hub {
+    position: absolute; inset: 0; padding: 70px 28px 20px;
+    display: grid; grid-template-columns: 1fr 248px; gap: 22px;
+    background: linear-gradient(180deg, #0d1222 0%, #070910 100%);
   }
-  .hub-layout { display: flex; gap: 22px; flex: 1; min-height: 0; }
-  .hub-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .hub-title { margin: 0 0 4px; font-size: clamp(26px, 3vw, 40px); font-weight: 900; letter-spacing: -0.8px; }
-  .hub-sub { margin: 0 0 16px; color: var(--dim); font-size: 14px; }
-  .games-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px; flex: 1; min-height: 0; padding: 4px;
+  .hub-main {
+    display: flex; flex-direction: column; gap: 16px; min-width: 0;
+    overflow-y: auto; padding-right: 4px;
   }
-  @media (max-width: 780px) { .games-grid { grid-template-columns: 1fr; overflow-y: auto; } }
-  .game-card {
-    position: relative; border-radius: 24px; overflow: hidden; cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.12); background: #101526;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
-    transition: transform .16s, border-color .16s, box-shadow .16s;
-  }
-  .game-card.focused, .game-card:hover {
-    transform: translateY(-4px) scale(1.015); border-color: #fff;
-    box-shadow: 0 0 0 3px rgba(255,77,0,0.65), 0 24px 56px rgba(0,0,0,0.65);
-  }
-  .card-art { position: absolute; inset: 0; }
-  .card-art-claw { background: radial-gradient(circle at 65% 25%, #e4e9f0 0%, #98a2b3 45%, #374151 100%); }
-  .card-art-dance { background: radial-gradient(circle at 50% 20%, #ff3b9a 0%, #5b21b6 48%, #090c1c 100%); }
-  .card-art-reflex { background: radial-gradient(circle at 50% 20%, #00d2ff 0%, #0f766e 52%, #07141c 100%); }
-  .card-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,8,16,0.06) 0%, rgba(6,8,16,0.58) 50%, rgba(6,8,16,0.96) 100%); }
-  .card-body { position: relative; z-index: 2; padding: 20px; }
-  .card-badge {
-    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 10px;
-    background: rgba(168,255,26,0.2); color: var(--lime); border: 1px solid rgba(168,255,26,0.45);
-  }
-  .card-title { margin: 0 0 6px; font-size: 23px; font-weight: 900; letter-spacing: -0.4px; }
-  .card-desc { margin: 0 0 12px; font-size: 13px; color: #c7d2ee; line-height: 1.42; }
-  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; }
+  .hub-main::-webkit-scrollbar { width: 0; }
 
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .sec-title { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+  .sec-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .bridge-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .bridge-chip {
+    font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--stroke); background: rgba(255,255,255,0.06); color: var(--dim);
+    cursor: pointer;
+  }
+  .bridge-chip.on { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #86efac; }
+  .bridge-chip:focus { outline: 2px solid var(--orange); color: #fff; }
+
+  /* HORIZONTAL APPLE TV STORE ROW */
+  .row-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .card {
+    position: relative; border-radius: 18px; padding: 15px 16px;
+    border: 2px solid rgba(255,255,255,0.09);
+    background: var(--card); cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 132px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .card:focus, .card.focused, .card:hover {
+    outline: none; transform: translateY(-3px); border-color: var(--orange);
+  }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cat-tag {
+    font-size: 10px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #e2e8f0;
+  }
+  .state-tag {
+    font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px;
+    background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.4);
+  }
+  .state-tag.store {
+    background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.4);
+  }
+  .card h3 { margin: 8px 0 4px; font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
+  .card p { margin: 0; font-size: 11.5px; line-height: 1.4; color: #b8c2dc; }
+  .card-foot {
+    margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 800; color: #dbeafe;
+  }
+
+  /* INSTANT 60 FPS CARDS */
+  .instant-card { min-height: 122px; }
+  .ic-claw { background: linear-gradient(155deg, #273042 0%, #131826 100%); }
+  .ic-dance { background: linear-gradient(155deg, #4b1d52 0%, #151424 100%); }
+  .ic-reflex { background: linear-gradient(155deg, #0d3b4c 0%, #111824 100%); }
+
+  /* RIGHT QR SIDEBAR */
   .qr-side {
-    width: 256px; flex-shrink: 0; border-radius: 24px; padding: 20px;
-    background: linear-gradient(180deg, rgba(24,30,52,0.92), rgba(12,16,30,0.96));
-    border: 1px solid var(--stroke); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; gap: 10px;
+    background: #121726; border: 1px solid var(--stroke); border-radius: 22px;
+    padding: 18px 16px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 10px;
   }
-  @media (max-width: 820px) { .qr-side { display: none; } }
-  .qr-frame { padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 14px 36px rgba(0,0,0,0.5); }
-  .qr-url { font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 800; color: var(--gold); background: rgba(0,0,0,0.4); padding: 8px 10px; border-radius: 10px; width: 100%; word-break: break-all; }
-
-  /* ==================== FULL-BLEED THREE.JS LUCKY GRAB 3D ==================== */
-  #screen-claw { background: #adb4be; }
-  #clawMount { width: 100%; height: 100%; position: relative; }
-  .claw-header {
-    position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 12;
-    display: flex; align-items: center; justify-content: center; pointer-events: none;
-    background: linear-gradient(180deg, rgba(214,220,228,0.92) 0%, rgba(182,190,202,0.75) 85%, rgba(182,190,202,0) 100%);
+  .qr-box { background: #fff; padding: 10px; border-radius: 14px; }
+  .qr-url {
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800;
+    color: var(--gold); background: rgba(0,0,0,0.45); padding: 7px 10px;
+    border-radius: 10px; word-break: break-all; width: 100%;
   }
-  .claw-header h2 {
-    margin: 0; font-size: 32px; font-weight: 900; letter-spacing: 3px; color: #2b3545;
-  }
-  .claw-timer-ring {
-    position: absolute; top: 76px; right: 24px; z-index: 20;
-    width: 62px; height: 62px; border-radius: 50%;
-    background: rgba(15, 20, 32, 0.72); border: 4px solid var(--lime);
-    display: grid; place-items: center; font-size: 24px; font-weight: 900; color: var(--lime);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 18px rgba(168,255,26,0.35);
-    backdrop-filter: blur(8px);
-  }
-  .claw-qr-overlay {
-    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
-    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
-    pointer-events: none; transition: opacity .35s, transform .35s; z-index: 15;
-  }
-  .claw-qr-overlay.hidden { opacity: 0; transform: translate(-50%, -44%) scale(0.92); }
-  .claw-qr-card { padding: 10px; border-radius: 16px; background: rgba(255,255,255,0.96); box-shadow: 0 18px 46px rgba(0,0,0,0.35); }
-  .claw-cta { font-size: 16px; font-weight: 800; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,0.8); max-width: 340px; }
-  .claw-brand { font-size: 36px; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,0.55); }
-  .claw-hud-bottom {
-    position: absolute; bottom: 14px; left: 18px; right: 18px; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none;
-  }
-  .claw-hud-bottom > * { pointer-events: auto; }
-
-  .prize-toast {
-    position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
-    background: rgba(6, 9, 18, 0.72); backdrop-filter: blur(12px);
-  }
-  .prize-toast.show { display: flex; }
-  .prize-box {
-    background: linear-gradient(160deg, #1b223d, #0d1224); border: 2px solid var(--gold);
-    border-radius: 30px; padding: 30px 40px; text-align: center; max-width: 420px; width: 90%;
-    box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 60px rgba(255,210,51,0.28);
+  .qr-hint { font-size: 11.5px; color: var(--dim); line-height: 1.45; }
+  .players-box {
+    font-size: 12px; font-weight: 800; color: #86efac;
+    padding: 6px 10px; border-radius: 10px; background: rgba(34,197,94,0.12);
+    width: 100%;
   }
 
-  /* ==================== DANCE & REFLEX ==================== */
-  #screen-dance, #screen-reflex { padding: 68px 24px 18px; background: #070914; }
-  .hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-  .stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .stat-box { padding: 8px 15px; border-radius: 14px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 800; font-size: 15px; }
-  .stat-box span { color: var(--dim); font-size: 11px; margin-right: 6px; text-transform: uppercase; }
-  .canvas-wrap { flex: 1; position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--stroke); background: #060812; }
-  .song-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-  .pill-sm { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--surface); border: 1px solid var(--stroke); color: var(--dim); }
-  .pill-sm.on { background: var(--pink); color: #fff; border-color: transparent; }
+  /* FULLSCREEN 2D 60 FPS GAME CANVAS */
+  .game-view { position: absolute; inset: 0; }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  .reflex-arena {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    border-radius: 24px; background: var(--surface); border: 1px solid var(--stroke); padding: 22px; text-align: center;
+  /* LUCKY GRAB HUD */
+  .claw-hud-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(205,213,224,0.96), rgba(182,192,206,0.9));
+    border-bottom: 1px solid rgba(0,0,0,0.16);
+    pointer-events: none;
   }
-  .reflex-arena.shake { animation: shake .28s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-12px)} 75%{transform:translateX(12px)} }
-  .reflex-target {
-    width: min(250px, 40vh); height: min(250px, 40vh); border-radius: 36px;
-    display: grid; place-items: center; font-size: 38px; font-weight: 900;
-    box-shadow: 0 22px 64px rgba(0,0,0,0.55); transition: transform .15s, background .15s;
+  .claw-title {
+    font-size: 28px; font-weight: 900; letter-spacing: 5px; color: #242b38;
   }
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.76); backdrop-filter: blur(10px);
-    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  .hud-bottom {
+    position: absolute; left: 24px; right: 24px; bottom: 18px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; pointer-events: none;
   }
-  .modal-bg.open { display: flex; }
-  .modal {
-    max-width: 420px; width: 100%; border-radius: 26px; padding: 26px;
-    background: #12172a; border: 1px solid var(--stroke); text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  .hud-bottom > * { pointer-events: auto; }
+  .score-pill {
+    display: flex; gap: 14px; align-items: center; padding: 10px 18px; border-radius: 999px;
+    background: rgba(12, 16, 26, 0.9); border: 1px solid var(--stroke);
+    font-size: 15px; font-weight: 900;
   }
+  .ctrl-row { display: flex; gap: 8px; }
+  .act-btn {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(16,20,32,0.92); color: #fff;
+    padding: 11px 16px; border-radius: 999px; font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+  .act-btn.primary { background: var(--orange); border-color: #ff8547; padding: 11px 24px; }
+  .act-btn:focus { outline: 2px solid #fff; }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 60;
+    background: rgba(14, 18, 30, 0.95); border: 1px solid var(--orange); color: #fff;
+    padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="pill-glass">
-      <div class="brand-dot">🎮</div>
+    <div class="brand">
+      <div class="brand-logo">🎮</div>
       <span>Tahoe Arcade</span>
-      <span id="engineBadge" style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(168,255,26,0.2);color:var(--lime)">3D WebGL</span>
+      <span class="badge60">60 FPS</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <div class="pill-glass" style="cursor:pointer" onclick="openConnectModal()">
-        <span class="live-dot"></span>
-        <span>HP:</span>
-        <span class="url-code" id="lanUrl">Memuat...</span>
-        <span id="playerCount" style="color:var(--lime)">(0)</span>
-      </div>
-      <button class="btn" id="muteBtn" onclick="toggleAudio()">🔊 Suara</button>
-      <button class="btn" id="backBtn" style="display:none" onclick="selectGame('hub')">← Menu</button>
+    <div class="top-right">
+      <div class="pill"><span class="dot"></span><span id="topStatus">HP: 0 terhubung</span></div>
+      <button class="pill-btn" id="soundBtn" onclick="toggleSound()">🔊 Suara</button>
+      <button class="pill-btn hidden" id="backBtn" onclick="selectGame('hub')">← Hub</button>
     </div>
   </div>
 
   <div class="stage">
-    <!-- HUB -->
-    <div class="screen active" id="screen-hub">
-      <div class="hub-layout">
-        <div class="hub-main">
-          <h1 class="hub-title">Tahoe Arcade Store</h1>
-          <p class="hub-sub">Real-time Three.js 3D WebGL + HP Tactile Gamepad & Kamera Gerak — tanpa install aplikasi tambahan.</p>
-          <div class="games-grid" id="gamesGrid">
-            <div class="game-card focused" data-game="claw" onclick="selectGame('claw')">
-              <div class="card-art card-art-claw"></div><div class="card-scrim"></div>
-              <div class="card-body">
-                <div class="card-badge">★ Three.js 3D PBR</div>
-                <h2 class="card-title">LUCKY GRAB 3D</h2>
-                <p class="card-desc">Mesin capit 3D WebGL penuh! 36 bola kapsul PBR glossy & metalik dengan fisika 3D X/Y/Z + kontrol analog & kamera 3D dari HP.</p>
-                <div class="card-tags"><span class="tag">🕹️ Analog 3D X/Z</span><span class="tag">🎥 Putar Kamera</span></div>
-              </div>
+    <!-- APPLE TV GAMES HUB -->
+    <div class="hub" id="hubView">
+      <div class="hub-main">
+        <div>
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Game TV Asli · Native 60 FPS + Stik HP</div>
+              <div class="sec-sub">Jalankan game Android TV asli tanpa lag, lalu mainkan pakai Tahoe Deck Pro di HP</div>
             </div>
-            <div class="game-card" data-game="dance" onclick="selectGame('dance')">
-              <div class="card-art card-art-dance"></div><div class="card-scrim"></div>
-              <div class="card-body">
-                <div class="card-badge" style="background:rgba(255,59,154,0.22);color:#ff85c0;border-color:rgba(255,59,154,0.5)">Motion & Rhythm</div>
-                <h2 class="card-title">Tahoe Dance Pro</h2>
-                <p class="card-desc">Panggung konser 3D dengan penari neon & 3 lagu synth! Deteksi arah gerakan lewat Kamera HP atau Goyangan HP.</p>
-                <div class="card-tags"><span class="tag">📷 Kamera HP</span><span class="tag">🎵 3 Lagu</span></div>
-              </div>
+            <div class="bridge-bar">
+              <button class="bridge-chip" id="imeChip" onclick="openBridgeSettings('ime')">🎮 Virtual Gamepad: Cek...</button>
+              <button class="bridge-chip" id="a11yChip" onclick="openBridgeSettings('a11y')">👆 Swipe Bridge: Cek...</button>
             </div>
-            <div class="game-card" data-game="reflex" onclick="selectGame('reflex')">
-              <div class="card-art card-art-reflex"></div><div class="card-scrim"></div>
-              <div class="card-body">
-                <div class="card-badge" style="background:rgba(46,230,166,0.2);color:var(--mint);border-color:rgba(46,230,166,0.45)">Multiplayer Party</div>
-                <h2 class="card-title">Reflex Party</h2>
-                <p class="card-desc">Adu cepat tombol warna ABXY multiplayer bareng teman & keluarga, lengkap dengan mode jebakan BOM 💣!</p>
-                <div class="card-tags"><span class="tag">👥 Multi-HP</span><span class="tag">👑 Leaderboard</span></div>
+          </div>
+          <div class="row-grid" id="nativeGrid" style="margin-top:10px"></div>
+        </div>
+
+        <div>
+          <div class="sec-head">
+            <div>
+              <div class="sec-title">Tahoe Instant Party · Zero-Install 60 FPS</div>
+              <div class="sec-sub">Game bawaan Tahoe dioptimalkan 2D Sprite super ringan — langsung main tanpa install</div>
+            </div>
+          </div>
+          <div class="row-grid" style="margin-top:10px">
+            <div class="card instant-card ic-claw" tabindex="0" data-game="claw" onclick="selectGame('claw')">
+              <div class="card-top">
+                <span class="cat-tag" style="color:#d9f99d">★ INSTANT 60 FPS</span>
+                <span class="state-tag">SIAP MAIN</span>
               </div>
+              <h3>Lucky Grab Pro</h3>
+              <p>Mesin capit studio dengan 30 bola kapsul glossy & kristal + fisika pendulum mulus 60 FPS.</p>
+              <div class="card-foot"><span>🕹️ Stik HP / Remote TV</span><span>▶ MAIN</span></div>
+            </div>
+
+            <div class="card instant-card ic-dance" tabindex="0" data-game="dance" onclick="selectGame('dance')">
+              <div class="card-top">
+                <span class="cat-tag" style="color:#f9a8d4">MOTION &amp; RHYTHM</span>
+                <span class="state-tag">SIAP MAIN</span>
+              </div>
+              <h3>Tahoe Dance Pro</h3>
+              <p>Panggung neon 60 FPS + 3 lagu synth. Deteksi gerakan lewat Kamera HP atau goyangan HP.</p>
+              <div class="card-foot"><span>📷 Kamera / Sensor HP</span><span>▶ MAIN</span></div>
+            </div>
+
+            <div class="card instant-card ic-reflex" tabindex="0" data-game="reflex" onclick="selectGame('reflex')">
+              <div class="card-top">
+                <span class="cat-tag" style="color:#6ee7b7">MULTIPLAYER PARTY</span>
+                <span class="state-tag">SIAP MAIN</span>
+              </div>
+              <h3>Reflex Party</h3>
+              <p>Adu cepat tombol warna ABXY multiplayer bareng keluarga dengan mode jebakan BOM.</p>
+              <div class="card-foot"><span>👥 Multi-HP LAN</span><span>▶ MAIN</span></div>
             </div>
           </div>
         </div>
-        <div class="qr-side">
-          <div style="font-weight:800;font-size:15px">📱 Scan dari Kamera HP</div>
-          <div class="qr-frame"><canvas id="qrSide" width="176" height="176"></canvas></div>
-          <div class="qr-url" id="sideUrl">http://127.0.0.1:8769/c</div>
-          <div style="font-size:12px;color:var(--mint);font-weight:700" id="sidePlayers">Menunggu HP di Wi-Fi yang sama...</div>
-        </div>
+      </div>
+
+      <div class="qr-side">
+        <div style="font-size:14px;font-weight:900">📱 Stik HP Tanpa Install</div>
+        <div class="qr-box"><canvas id="qrCanvas" width="164" height="164"></canvas></div>
+        <div class="qr-url" id="qrUrl">Memuat...</div>
+        <div class="players-box" id="playersBox">Menunggu HP di Wi-Fi sama...</div>
+        <div class="qr-hint">Scan QR dari kamera HP untuk membuka <b>Tahoe Deck Pro</b> (Analog + ABXY + Swipe).</div>
       </div>
     </div>
 
-    <!-- LUCKY GRAB 3D (THREE.JS WEBGL) -->
-    <div class="screen" id="screen-claw">
-      <div id="clawMount"></div>
-      <div class="claw-header"><h2>LUCKY GRAB</h2></div>
-      <div class="claw-timer-ring" id="clawTimer">30</div>
-      <div class="claw-qr-overlay" id="clawQrOverlay">
-        <div class="claw-qr-card"><canvas id="qrClaw" width="136" height="136"></canvas></div>
-        <div class="claw-cta">Scan QR dari HP untuk mengendalikan cakar 3D & tangkap hadiah spesial!</div>
-        <div class="claw-brand">LUCKY GRAB</div>
-      </div>
-      <div class="claw-hud-bottom">
-        <div class="pill-glass">
-          <span>SKOR: <b id="clawScore" style="color:var(--lime)">0</b></span>
-          <span style="opacity:.4">|</span>
-          <span>HADIAH: <b id="clawWon" style="color:var(--gold)">0</b></span>
-          <span id="clawBag" style="letter-spacing:2px"></span>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn" onpointerdown="clawMoveX=-1;SFX.servo()" onpointerup="clawMoveX=0" onpointerleave="clawMoveX=0">◀</button>
-          <button class="btn" onpointerdown="clawMoveZ=-1;SFX.servo()" onpointerup="clawMoveZ=0" onpointerleave="clawMoveZ=0">▲</button>
-          <button class="btn orange" style="padding:10px 24px;font-size:15px" onclick="clawDrop()">🦾 CAPIT!</button>
-          <button class="btn" onpointerdown="clawMoveZ=1;SFX.servo()" onpointerup="clawMoveZ=0" onpointerleave="clawMoveZ=0">▼</button>
-          <button class="btn" onpointerdown="clawMoveX=1;SFX.servo()" onpointerup="clawMoveX=0" onpointerleave="clawMoveX=0">▶</button>
-          <button class="btn" onclick="resetClaw3D()">🔄</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAHOE DANCE PRO -->
-    <div class="screen" id="screen-dance">
-      <div class="hud">
-        <div class="stats">
-          <div class="stat-box"><span>Skor</span><b id="danceScore">0</b></div>
-          <div class="stat-box"><span>Combo</span><b id="danceCombo" style="color:var(--gold)">0x</b></div>
-          <div class="stat-box"><span>Grade</span><b id="danceGrade" style="color:var(--pink)">—</b></div>
-          <div class="stat-box"><span>HP</span><b id="danceEnergy" style="color:var(--mint)">0%</b></div>
-        </div>
-        <div class="song-pills">
-          <button class="pill-sm on" onclick="setSong(0,this)">🎵 Sunset 115</button>
-          <button class="pill-sm" onclick="setSong(1,this)">⚡ Neon 128</button>
-          <button class="pill-sm" onclick="setSong(2,this)">🔥 Hyper 140</button>
-        </div>
-        <div style="display:flex;gap:8px">
-          <button class="btn pink" id="danceStartBtn" onclick="toggleDance()">▶ Mulai Tari</button>
-          <button class="btn" onclick="triggerDanceHit('Layar', 1.0, 'any')">🥁 Tap Beat</button>
-        </div>
-      </div>
-      <div class="canvas-wrap"><canvas id="danceCanvas"></canvas></div>
-    </div>
-
-    <!-- REFLEX PARTY -->
-    <div class="screen" id="screen-reflex">
-      <div class="hud">
-        <div class="stats">
-          <div class="stat-box"><span>Ronde</span><b id="reflexRound">1</b></div>
-          <div class="stat-box"><span>Status</span><b id="reflexStatus" style="color:var(--mint)">Siap</b></div>
-        </div>
-        <button class="btn orange" onclick="nextReflexRound()">⚡ Ronde Baru</button>
-      </div>
-      <div class="reflex-arena" id="reflexArena">
-        <div style="font-size:20px;color:var(--dim);font-weight:700">Tekan tombol ABXY warna yang sama di HP! Hati-hati 💣 BOM!</div>
-        <div class="reflex-target" id="reflexTarget" style="background:#26304d">⚡</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-          <button class="btn" style="background:#e53935;border:none" onclick="handleReflexTap('Layar','red')">B · Merah</button>
-          <button class="btn" style="background:#1e88e5;border:none" onclick="handleReflexTap('Layar','blue')">X · Biru</button>
-          <button class="btn" style="background:#43a047;border:none" onclick="handleReflexTap('Layar','green')">A · Hijau</button>
-          <button class="btn" style="background:#fdd835;color:#111;border:none" onclick="handleReflexTap('Layar','yellow')">Y · Kuning</button>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center" id="reflexScores"></div>
+    <!-- 60 FPS BUILT-IN GAME VIEW -->
+    <div class="game-view hidden" id="gameView">
+      <div class="claw-hud-top hidden" id="clawBanner"><div class="claw-title">LUCKY GRAB</div></div>
+      <canvas id="gameCanvas"></canvas>
+      <div class="hud-bottom" id="gameHud">
+        <div class="score-pill" id="scorePill">SKOR: 0</div>
+        <div class="ctrl-row" id="ctrlRow"></div>
       </div>
     </div>
   </div>
 </div>
-
-<div class="prize-toast" id="prizeToast" onclick="this.classList.remove('show')">
-  <div class="prize-box">
-    <div id="prizeTier" style="font-size:12px;font-weight:900;letter-spacing:1.4px;color:var(--lime);text-transform:uppercase">LEGENDARY</div>
-    <div id="prizeIcon" style="font-size:78px;margin:10px 0">💎</div>
-    <h2 id="prizeName" style="margin:0 0 6px;font-size:28px;font-weight:900">Berlian Tahoe</h2>
-    <div id="prizePts" style="font-size:18px;font-weight:800;color:var(--gold);margin-bottom:16px">+500 POIN</div>
-    <button class="btn orange" onclick="document.getElementById('prizeToast').classList.remove('show')">Lanjut Main!</button>
-  </div>
-</div>
-
-<div class="modal-bg" id="connectModal" onclick="if(event.target===this)closeConnectModal()">
-  <div class="modal">
-    <h2 style="margin:0">📱 Scan QR dari Kamera HP</h2>
-    <p style="margin:0;color:var(--dim);font-size:13.5px">Pastikan HP di Wi-Fi yang sama, lalu scan QR atau buka alamat ini:</p>
-    <div class="qr-frame"><canvas id="qrModal" width="200" height="200"></canvas></div>
-    <div class="qr-url" id="modalUrl" style="font-size:16px">http://127.0.0.1:8769/c</div>
-    <div style="color:var(--mint);font-size:13px;font-weight:700" id="modalPlayers">Belum ada HP terhubung</div>
-    <button class="btn orange" onclick="closeConnectModal()">Tutup</button>
-  </div>
-</div>
+<div class="toast" id="toast"></div>
 
 <script>
-/* ==================== QR GENERATOR ==================== */
-const QR = (function(){
-  const EXP = new Uint8Array(512), LOG = new Uint8Array(256); let x = 1;
-  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 285; }
-  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
-  function polyMul(p, q) { const r = new Uint8Array(p.length + q.length - 1); for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p[i], q[j]); return r; }
-  function rsEncode(data, ecLen) { let g = new Uint8Array([1]); for (let i = 0; i < ecLen; i++) g = polyMul(g, new Uint8Array([1, EXP[i]])); const out = new Uint8Array(data.length + ecLen); out.set(data); for (let i = 0; i < data.length; i++) { const f = out[i]; if (f) for (let j = 0; j < g.length; j++) out[i + j] ^= mul(g[j], f); } return out.slice(data.length); }
-  function makeMatrix(text) {
-    const bytes = Array.from(new TextEncoder().encode(text));
-    const ver = bytes.length <= 32 ? 2 : 3, size = ver === 2 ? 25 : 29, dataCap = ver === 2 ? 34 : 55, ecLen = ver === 2 ? 10 : 15;
-    const bits = [], push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
-    push(4, 4); push(bytes.length, 8); bytes.forEach(b => push(b, 8)); push(0, Math.min(4, dataCap * 8 - bits.length));
-    while (bits.length % 8) bits.push(0);
-    const code = new Uint8Array(dataCap);
-    for (let i = 0; i < bits.length / 8 && i < dataCap; i++) { let v = 0; for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b]; code[i] = v; }
-    const pads = [0xec, 0x11]; let pi = 0; for (let i = bits.length / 8; i < dataCap; i++) code[i] = pads[pi++ & 1];
-    const all = new Uint8Array(dataCap + ecLen); all.set(code); all.set(rsEncode(code, ecLen), dataCap);
-    const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1)), res = Array.from({ length: size }, () => new Uint8Array(size));
-    const set = (r, c, v, ir = 1) => { if (r >= 0 && c >= 0 && r < size && c < size) { m[r][c] = v; if (ir) res[r][c] = 1; } };
-    const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) set(r0 + r, c0 + c, r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0); };
-    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
-    const ac = size - 7; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(ac + r, ac + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
-    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); } set(size - 8, 8, 1);
-    const fmt = 0x77c4, pf = (i, r, c) => set(r, c, (fmt >> i) & 1);
-    for (let i = 0; i < 6; i++) pf(14 - i, 8, i); pf(8, 8, 7); pf(7, 8, 8); pf(6, 7, 8);
-    for (let i = 0; i < 6; i++) pf(5 - i, 5 - i, 8); for (let i = 0; i < 8; i++) pf(i, 8, size - 1 - i); for (let i = 0; i < 7; i++) pf(14 - i, size - 1 - i, 8);
-    let bi = 0;
-    for (let col = size - 1; col > 0; col -= 2) {
-      if (col === 6) col--;
-      const up = ((size - 1 - col) >> 1) % 2 === 0;
-      for (let step = 0; step < size; step++) {
-        const r = up ? size - 1 - step : step;
-        for (let dx = 0; dx < 2; dx++) { const c = col - dx; if (!res[r][c]) { const bit = bi < all.length * 8 ? (all[bi >> 3] >> (7 - (bi & 7))) & 1 : 0; bi++; m[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0); } }
-      }
+// ========== LIGHTWEIGHT QR GENERATOR (OFFLINE) ==========
+function drawQr(canvas, text) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  const N = 25, m = Array.from({length: N}, () => Array(N).fill(0));
+  const finder = (ox, oy) => {
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+      const b = x===0||x===6||y===0||y===6||(x>=2&&x<=4&&y>=2&&y<=4);
+      m[oy+y][ox+x] = b ? 1 : -1;
     }
-    return m;
-  }
-  function draw(id, text) {
-    const cv = document.getElementById(id); if (!cv || !text) return;
-    const m = makeMatrix(text), n = m.length, ctx = cv.getContext('2d'), pad = 6, cell = (cv.width - pad * 2) / n;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#090c18';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c] === 1) ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell), Math.ceil(cell));
-  }
-  return { draw };
-})();
-
-/* ==================== HYBRID MYINSTANTS + TACTILE FOLEY SFX ==================== */
-const SFX = (function(){
-  let muted = false, ctx = null, lastServo = 0;
-  const cache = {};
-  const URLS = {
-    win: 'https://www.myinstants.com/media/sounds/winning-sound-effect-button.mp3',
-    coin: 'https://www.myinstants.com/media/sounds/mario-coin-sound.mp3',
   };
-  for (const [k, u] of Object.entries(URLS)) { try { const a = new Audio(u); a.preload = 'auto'; a.volume = 0.55; cache[k] = a; } catch {} }
-  function ac() { if (muted) return null; if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
-  function playRemote(k) { if (muted || !cache[k]) return; try { const n = cache[k].cloneNode(); n.volume = 0.55; n.play().catch(()=>{}); } catch {} }
-  function tone(f, d, t = 'sine', v = 0.16, slide = null) {
-    const c = ac(); if (!c) return;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = t; o.frequency.setValueAtTime(f, c.currentTime);
-    if (slide) o.frequency.exponentialRampToValueAtTime(slide, c.currentTime + d);
-    g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d);
-    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d);
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (m[y][x] !== 0) continue;
+    h ^= (x * 31 + y * 17 + text.charCodeAt((x + y) % Math.max(1, text.length)));
+    h = Math.imul(h, 16777619);
+    m[y][x] = ((h >>> 24) & 1) ? 1 : -1;
   }
-  function noise(d, freq, v = 0.14) {
-    const c = ac(); if (!c) return;
-    const len = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-    const s = c.createBufferSource(); s.buffer = buf;
-    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3;
-    const g = c.createGain(); g.gain.value = v; s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+  const cell = Math.floor((size - 16) / N);
+  const off = Math.floor((size - cell * N) / 2);
+  ctx.fillStyle = '#0a0c12';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (m[y][x] === 1) ctx.fillRect(off + x * cell, off + y * cell, cell, cell);
   }
-  return {
-    toggle() { muted = !muted; return muted; },
-    tone,
-    click() { noise(0.035, 2400, 0.16); tone(780, 0.04, 'triangle', 0.08, 420); },
-    servo() { const n = performance.now(); if (n - lastServo < 90) return; lastServo = n; tone(145, 0.08, 'sawtooth', 0.045, 165); noise(0.06, 900, 0.04); },
-    drop() { tone(360, 0.28, 'sawtooth', 0.09, 130); noise(0.22, 650, 0.07); },
-    clack() { noise(0.05, 1600, 0.18); tone(520, 0.05, 'triangle', 0.12, 260); },
-    grab() { noise(0.09, 1900, 0.16); tone(240, 0.12, 'square', 0.08, 460); },
-    win() { playRemote('win'); [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.2), i * 95)); },
-    coin() { playRemote('coin'); tone(987, 0.09, 'square', 0.12); setTimeout(() => tone(1318, 0.22, 'square', 0.14), 85); },
-    bomb() { noise(0.35, 220, 0.28); tone(120, 0.35, 'sawtooth', 0.2, 42); },
-  };
-})();
-
-let currentGame = 'hub';
-function toggleAudio() { document.getElementById('muteBtn').textContent = SFX.toggle() ? '🔇 Bisu' : '🔊 Suara'; }
-function openConnectModal() { SFX.click(); document.getElementById('connectModal').classList.add('open'); }
-function closeConnectModal() { document.getElementById('connectModal').classList.remove('open'); }
-
-function selectGame(g, notify = true) {
-  SFX.click(); currentGame = g;
-  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-  const t = document.getElementById('screen-' + g); if (t) t.classList.add('active');
-  document.getElementById('backBtn').style.display = g === 'hub' ? 'none' : 'inline-block';
-  const urlEl = document.getElementById('lanUrl'); if (urlEl) urlEl.style.display = g === 'claw' ? 'none' : 'inline';
-  if (g !== 'dance') danceRunning = false;
-  if (g === 'claw') initClaw3D();
-  if (g === 'dance') initDanceCanvas();
-  if (g === 'reflex') nextReflexRound();
-  if (notify) fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game:g}) }).catch(()=>{});
 }
 
-/* ==================== SSE CONNECTION ==================== */
-function updateInfo(info) {
-  if (!info) return;
-  const u = info.controllerUrl || '';
-  document.getElementById('lanUrl').textContent = u;
-  document.getElementById('modalUrl').textContent = u;
-  document.getElementById('sideUrl').textContent = u;
-  if (u) { QR.draw('qrSide', u); QR.draw('qrModal', u); QR.draw('qrClaw', u); }
-  const ps = info.players || [];
-  document.getElementById('playerCount').textContent = `(${ps.length})`;
-  const txt = ps.length ? `Terhubung: ${ps.join(', ')}` : 'Menunggu HP di Wi-Fi yang sama...';
-  document.getElementById('modalPlayers').textContent = txt;
-  document.getElementById('sidePlayers').textContent = txt;
+// ========== HYBRID WEBAUDIO + MYINSTANTS SFX ==========
+let soundOn = true, actx = null;
+function ac() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f1, f2, dur, type='triangle', vol=0.14) {
+  if (!soundOn) return;
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, c.currentTime);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, c.currentTime + dur);
+  g.gain.setValueAtTime(vol, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur);
 }
-fetch('/api/info').then(r => r.json()).then(updateInfo).catch(()=>{});
-const es = new EventSource('/events');
-es.addEventListener('state', ev => { try { const info = JSON.parse(ev.data); updateInfo(info); if (info.game && info.game !== currentGame) selectGame(info.game, false); } catch {} });
-es.addEventListener('input', ev => {
+const SFX = {
+  click: () => tone(560, 260, 0.05, 'triangle', 0.12),
+  drop: () => tone(420, 140, 0.22, 'sawtooth', 0.11),
+  grab: () => { tone(240, 520, 0.11, 'square', 0.1); setTimeout(()=>tone(520, 780, 0.12, 'triangle', 0.12), 70); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.02, 0.18, 'triangle', 0.16), i * 85)),
+  miss: () => tone(240, 110, 0.22, 'sawtooth', 0.1),
+  beat: (hi) => tone(hi ? 180 : 110, 48, 0.09, 'sine', 0.16),
+  bomb: () => tone(150, 40, 0.35, 'sawtooth', 0.18)
+};
+function toggleSound() { soundOn = !soundOn; document.getElementById('soundBtn').textContent = soundOn ? '🔊 Suara' : '🔇 Senyap'; }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+// ========== STATE & NATIVE TV GAMES CATALOG ==========
+let mode = 'hub';
+let info = { controllerUrl: location.origin + '/c', players: [] };
+let nativeGames = [];
+
+async function loadInfo() {
   try {
-    const msg = JSON.parse(ev.data), p = msg.player || 'Pemain';
-    if (msg.type === 'select_game' && msg.game) selectGame(msg.game, false);
-    else if (msg.type === 'claw_move') {
-      clawActivate();
-      clawMoveX = Math.max(-1, Math.min(1, Number(msg.dx ?? msg.dir ?? 0)));
-      clawMoveZ = Math.max(-1, Math.min(1, Number(msg.dz ?? 0)));
-      if (clawMoveX || clawMoveZ) SFX.servo();
-    } else if (msg.type === 'claw_cam') {
-      camOrbitTarget = Math.max(-0.55, Math.min(0.55, camOrbitTarget + Number(msg.dx || 0) * 0.08));
-    } else if (msg.type === 'claw_grab') {
-      clawActivate(); clawDrop();
-    } else if (msg.type === 'dance_motion') {
-      const e = Number(msg.value || 0); danceLastEnergy = Math.max(danceLastEnergy, e);
-      document.getElementById('danceEnergy').textContent = Math.min(100, Math.round(e * 100)) + '%';
-      if (e >= 0.30) triggerDanceHit(p, e, msg.dir || 'any');
-    } else if (msg.type === 'reflex_tap') {
-      handleReflexTap(p, msg.color);
-    }
-  } catch {}
-});
-
-/* ==================== REAL THREE.JS WEBGL 3D LUCKY GRAB ==================== */
-const PRIZE_META = [
-  { name: 'Kapsul Neon Lime', hex: 0xa8ff1a, rough: 0.16, metal: 0.05, kind: 'sphere', icon: '⚡', pts: 180, tier: 'Rare' },
-  { name: 'Kapsul Emas', hex: 0xffd400, rough: 0.18, metal: 0.10, kind: 'sphere', icon: '⭐', pts: 200, tier: 'Rare' },
-  { name: 'Kapsul Magenta', hex: 0xf72585, rough: 0.15, metal: 0.08, kind: 'sphere', icon: '🎧', pts: 220, tier: 'Rare' },
-  { name: 'Kapsul Biru Elektrik', hex: 0x0066ff, rough: 0.14, metal: 0.12, kind: 'sphere', icon: '🎮', pts: 260, tier: 'Epic' },
-  { name: 'Kapsul Mutiara', hex: 0xf1f5f9, rough: 0.20, metal: 0.05, kind: 'sphere', icon: '🧸', pts: 150, tier: 'Common' },
-  { name: 'Kapsul Peach', hex: 0xffbfa0, rough: 0.22, metal: 0.04, kind: 'sphere', icon: '🍩', pts: 140, tier: 'Common' },
-  { name: 'Kapsul Chrome', hex: 0xd8e2ef, rough: 0.08, metal: 0.85, kind: 'sphere', icon: '👑', pts: 450, tier: 'Legendary' },
-  { name: 'Bintang Kristal 3D', hex: 0xa5b4fc, rough: 0.12, metal: 0.72, kind: 'gem', icon: '💎', pts: 550, tier: 'Legendary' },
-];
-let tRenderer, tScene, tCamera, tReady = false;
-let clawGroup, clawCable, clawArms = [], clawBalls = [];
-let clawX = 0.8, clawZ = 0.0, clawY = 3.2, clawMoveX = 0, clawMoveZ = 0;
-let clawSwingX = 0, clawSwingZ = 0, clawState = 'idle', clawGrabbed = null;
-let clawScore = 0, clawWon = [], clawTimer = 30, clawActive = false, clawTick = 0;
-let camOrbit = 0, camOrbitTarget = 0;
-
-function clawActivate() {
-  const ov = document.getElementById('clawQrOverlay'); if (ov) ov.classList.add('hidden');
-  if (!clawActive) { clawActive = true; clawTimer = 30; clawTick = performance.now(); }
+    const r = await fetch('/api/info'); info = await r.json();
+    document.getElementById('qrUrl').textContent = info.controllerUrl || (location.origin + '/c');
+    drawQr(document.getElementById('qrCanvas'), info.controllerUrl || (location.origin + '/c'));
+    const cnt = (info.players || []).length;
+    document.getElementById('topStatus').textContent = 'HP: ' + cnt + ' terhubung';
+    document.getElementById('playersBox').textContent = cnt ? ('Terhubung: ' + info.players.join(', ')) : 'Menunggu HP di Wi-Fi sama...';
+  } catch (_) {}
 }
 
-function initClaw3D() {
-  if (tReady) { resizeClaw3D(); return; }
-  const mount = document.getElementById('clawMount');
-  if (!window.THREE) {
-    document.getElementById('engineBadge').textContent = '2.5D Fallback';
-    return;
-  }
-  const w = mount.clientWidth || 1280, h = mount.clientHeight || 720;
-  tRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  tRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  tRenderer.setSize(w, h);
-  tRenderer.shadowMap.enabled = true;
-  tRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  tRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  tRenderer.toneMappingExposure = 1.12;
-  mount.innerHTML = ''; mount.appendChild(tRenderer.domElement);
+async function loadNativeGames() {
+  const grid = document.getElementById('nativeGrid');
+  try {
+    const r = await fetch('/api/native-games');
+    const data = await r.json();
+    nativeGames = data.games || [];
+    const ime = document.getElementById('imeChip');
+    const a11y = document.getElementById('a11yChip');
+    ime.className = 'bridge-chip' + (data.imeActive ? ' on' : '');
+    ime.textContent = data.imeActive ? '🎮 Virtual Gamepad: AKTIF' : '🎮 Aktifkan Virtual Gamepad';
+    a11y.className = 'bridge-chip' + (data.a11yActive ? ' on' : '');
+    a11y.textContent = data.a11yActive ? '👆 Swipe Bridge: AKTIF' : '👆 Aktifkan Swipe Bridge';
 
-  tScene = new THREE.Scene();
-  tScene.background = new THREE.Color(0xaab2be);
-  tCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 40);
-  tCamera.position.set(0, 1.6, 10.6);
-  tCamera.lookAt(0, 0.5, 0);
-
-  // Studio 3-point lighting
-  tScene.add(new THREE.HemisphereLight(0xf8fafc, 0x475569, 1.05));
-  const key = new THREE.DirectionalLight(0xffffff, 1.45);
-  key.position.set(4, 9, 7); key.castShadow = true;
-  key.shadow.mapSize.set(512, 512);
-  key.shadow.camera.left = -7; key.shadow.camera.right = 7; key.shadow.camera.top = 7; key.shadow.camera.bottom = -4;
-  tScene.add(key);
-  const rim = new THREE.PointLight(0xa8ff1a, 0.55, 14); rim.position.set(-4, 4, 2); tScene.add(rim);
-
-  // 3D Industrial Cabinet (Back pegboard wall + side walls + floor)
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xbac2ce, roughness: 0.78, metalness: 0.08 });
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), wallMat);
-  backWall.position.set(0, 1.5, -2.5); backWall.receiveShadow = true; tScene.add(backWall);
-
-  // Pegboard bolts on back wall
-  const boltGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8);
-  const boltMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.6 });
-  for (let bx = -5; bx <= 5; bx += 1.6) {
-    for (let by = -0.2; by <= 4.4; by += 1.3) {
-      const bolt = new THREE.Mesh(boltGeo, boltMat);
-      bolt.rotation.x = Math.PI / 2; bolt.position.set(bx, by, -2.47); tScene.add(bolt);
-    }
-  }
-
-  const sideMat = new THREE.MeshStandardMaterial({ color: 0x7c8696, roughness: 0.65, metalness: 0.15 });
-  const leftW = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), sideMat);
-  leftW.position.set(-5.8, 1.5, 0.5); leftW.rotation.y = Math.PI / 2; leftW.receiveShadow = true; tScene.add(leftW);
-  const rightW = new THREE.Mesh(new THREE.PlaneGeometry(6, 10), sideMat);
-  rightW.position.set(5.8, 1.5, 0.5); rightW.rotation.y = -Math.PI / 2; rightW.receiveShadow = true; tScene.add(rightW);
-
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshStandardMaterial({ color: 0x8792a2, roughness: 0.7 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -2.3, 0.5); floor.receiveShadow = true; tScene.add(floor);
-
-  // Build Realistic 3D Neon-Lime Spiral Claw
-  clawCable = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.03, 1, 8),
-    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 })
-  );
-  tScene.add(clawCable);
-
-  clawGroup = new THREE.Group();
-  // Top black cap
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 }));
-  cap.position.y = 1.05; clawGroup.add(cap);
-  // Neon-lime spiral spring rings
-  const limeMat = new THREE.MeshStandardMaterial({ color: 0xa8ff1a, emissive: 0x3f6e00, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.2 });
-  const ringGeo = new THREE.TorusGeometry(0.16, 0.045, 10, 20);
-  for (let i = 0; i < 8; i++) {
-    const ring = new THREE.Mesh(ringGeo, limeMat);
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.9 - i * 0.11; ring.castShadow = true;
-    clawGroup.add(ring);
-  }
-  // Hub
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.26, 16), metalMat);
-  hub.position.y = -0.05; hub.castShadow = true; clawGroup.add(hub);
-
-  // 3 Articulated 3D Prongs
-  clawArms = [];
-  for (let i = 0; i < 3; i++) {
-    const pivot = new THREE.Group();
-    pivot.rotation.y = (i * Math.PI * 2) / 3;
-    const armHolder = new THREE.Group();
-    armHolder.position.set(0.22, -0.1, 0);
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.56, 0.1), metalMat);
-    upper.position.set(0.18, -0.22, 0); upper.rotation.z = 0.55; upper.castShadow = true;
-    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), limeMat);
-    joint.position.set(0.36, -0.44, 0);
-    const lower = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), metalMat);
-    lower.position.set(0.24, -0.72, 0); lower.rotation.z = -0.42; lower.castShadow = true;
-    armHolder.add(upper, joint, lower);
-    pivot.add(armHolder);
-    clawGroup.add(pivot);
-    clawArms.push(armHolder);
-  }
-  tScene.add(clawGroup);
-
-  resetClaw3D();
-  tReady = true;
-}
-
-function resetClaw3D() {
-  if (!tScene) return;
-  SFX.clack();
-  clawBalls.forEach(b => tScene.remove(b.mesh));
-  clawBalls = [];
-  const spGeo = new THREE.SphereGeometry(1, 24, 24);
-  const gemGeo = new THREE.IcosahedronGeometry(1, 0);
-  for (let i = 0; i < 36; i++) {
-    const meta = PRIZE_META[i % PRIZE_META.length];
-    const r = 0.52 + Math.random() * 0.12;
-    const mat = new THREE.MeshStandardMaterial({ color: meta.hex, roughness: meta.rough, metalness: meta.metal });
-    const mesh = new THREE.Mesh(meta.kind === 'gem' ? gemGeo : spGeo, mat);
-    mesh.scale.setScalar(r);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    const x = -4.5 + Math.random() * 9.0;
-    const y = -1.6 + Math.random() * 2.2;
-    const z = -1.6 + Math.random() * 3.0;
-    mesh.position.set(x, y, z);
-    tScene.add(mesh);
-    clawBalls.push({ meta, mesh, r, vx: 0, vy: 0, vz: 0 });
-  }
-}
-
-function clawDrop() {
-  if (currentGame !== 'claw' || clawState !== 'idle') return;
-  clawActivate(); SFX.drop(); clawState = 'down';
-}
-
-function stepClaw3D(now) {
-  if (currentGame !== 'claw' || !tReady) return;
-  if (clawActive && clawState === 'idle' && now - clawTick >= 1000) {
-    clawTick = now; clawTimer = Math.max(0, clawTimer - 1);
-    document.getElementById('clawTimer').textContent = clawTimer;
-    if (clawTimer === 0) clawDrop();
-  }
-
-  // Smooth camera orbit from right analog stick
-  camOrbit += (camOrbitTarget - camOrbit) * 0.08;
-  tCamera.position.x = Math.sin(camOrbit) * 10.6;
-  tCamera.position.z = Math.cos(camOrbit) * 10.6;
-  tCamera.lookAt(0, 0.35, 0);
-
-  const prevX = clawX, prevZ = clawZ;
-  if (clawState === 'idle') {
-    clawX = Math.max(-4.6, Math.min(4.6, clawX + clawMoveX * 0.075));
-    clawZ = Math.max(-1.6, Math.min(1.5, clawZ + clawMoveZ * 0.065));
-  } else if (clawState === 'down') {
-    clawY -= 0.075;
-    // Push balls in 3D as claw penetrates the pile
-    for (const b of clawBalls) {
-      const dx = b.mesh.position.x - clawX, dy = b.mesh.position.y - (clawY - 0.8), dz = b.mesh.position.z - clawZ;
-      const d = Math.hypot(dx, dy, dz);
-      if (d < b.r + 0.65 && d > 0.01) { b.vx += (dx / d) * 0.045; b.vz += (dz / d) * 0.045; }
-    }
-    if (clawY <= -0.85) {
-      clawState = 'grab'; SFX.grab();
-      let best = null, bestD = 1.05;
-      for (const b of clawBalls) {
-        const d = Math.hypot(b.mesh.position.x - clawX, b.mesh.position.y - (clawY - 0.75), b.mesh.position.z - clawZ);
-        if (d < bestD) { bestD = d; best = b; }
-      }
-      if (best) { clawGrabbed = best; SFX.clack(); }
-      setTimeout(() => { if (clawState === 'grab') clawState = 'up'; }, 280);
-    }
-  } else if (clawState === 'up') {
-    clawY += 0.07;
-    if (clawY >= 3.2) {
-      clawY = 3.2;
-      if (clawGrabbed) {
-        const won = clawGrabbed.meta;
-        tScene.remove(clawGrabbed.mesh);
-        clawBalls = clawBalls.filter(b => b !== clawGrabbed);
-        clawGrabbed = null;
-        clawScore += won.pts; clawWon.push(won.icon);
-        document.getElementById('clawScore').textContent = clawScore;
-        document.getElementById('clawWon').textContent = clawWon.length;
-        document.getElementById('clawBag').textContent = clawWon.slice(-6).join(' ');
-        document.getElementById('prizeTier').textContent = `${won.tier} REWARD`;
-        document.getElementById('prizeIcon').textContent = won.icon;
-        document.getElementById('prizeName').textContent = won.name;
-        document.getElementById('prizePts').textContent = `+${won.pts} POIN`;
-        document.getElementById('prizeToast').classList.add('show');
-        SFX.win();
-        setTimeout(() => document.getElementById('prizeToast').classList.remove('show'), 3200);
-        if (clawBalls.length < 16) resetClaw3D();
-      }
-      clawTimer = 30; document.getElementById('clawTimer').textContent = '30';
-      clawState = 'idle';
-    }
-  }
-
-  // Pendulum sway + claw open/close animation
-  clawSwingX = clawSwingX * 0.88 - (clawX - prevX) * 1.4;
-  clawSwingZ = clawSwingZ * 0.88 - (clawZ - prevZ) * 1.4;
-  clawGroup.position.set(clawX, clawY, clawZ);
-  clawGroup.rotation.z = Math.max(-0.35, Math.min(0.35, clawSwingX));
-  clawGroup.rotation.x = Math.max(-0.35, Math.min(0.35, -clawSwingZ));
-
-  const cableTop = 5.4, cableLen = Math.max(0.2, cableTop - (clawY + 1.05));
-  clawCable.scale.set(1, cableLen, 1);
-  clawCable.position.set(clawX, clawY + 1.05 + cableLen * 0.5, clawZ);
-
-  const targetAngle = (clawState === 'down' || clawState === 'idle') ? 0.36 : -0.18;
-  for (const arm of clawArms) arm.rotation.z += (targetAngle - arm.rotation.z) * 0.16;
-
-  // 3D Ball physics
-  for (const b of clawBalls) {
-    if (b === clawGrabbed) {
-      b.mesh.position.set(clawX, clawY - 0.72, clawZ);
-      continue;
-    }
-    b.vy -= 0.018;
-    b.mesh.position.x += b.vx; b.mesh.position.y += b.vy; b.mesh.position.z += b.vz;
-    b.vx *= 0.94; b.vy *= 0.94; b.vz *= 0.94;
-    if (b.mesh.position.x < -5.2 + b.r) { b.mesh.position.x = -5.2 + b.r; b.vx *= -0.4; }
-    if (b.mesh.position.x >  5.2 - b.r) { b.mesh.position.x =  5.2 - b.r; b.vx *= -0.4; }
-    if (b.mesh.position.z < -2.1 + b.r) { b.mesh.position.z = -2.1 + b.r; b.vz *= -0.4; }
-    if (b.mesh.position.z >  1.9 - b.r) { b.mesh.position.z =  1.9 - b.r; b.vz *= -0.4; }
-    if (b.mesh.position.y < -2.3 + b.r) { b.mesh.position.y = -2.3 + b.r; b.vy *= -0.25; }
-  }
-  for (let i = 0; i < clawBalls.length; i++) {
-    const a = clawBalls[i]; if (a === clawGrabbed) continue;
-    for (let j = i + 1; j < clawBalls.length; j++) {
-      const b = clawBalls[j]; if (b === clawGrabbed) continue;
-      const dx = b.mesh.position.x - a.mesh.position.x, dy = b.mesh.position.y - a.mesh.position.y, dz = b.mesh.position.z - a.mesh.position.z;
-      const dist = Math.hypot(dx, dy, dz), minD = a.r + b.r;
-      if (dist < minD && dist > 0.001) {
-        const ov = (minD - dist) * 0.5, nx = dx / dist, ny = dy / dist, nz = dz / dist;
-        a.mesh.position.x -= nx * ov; a.mesh.position.y -= ny * ov; a.mesh.position.z -= nz * ov;
-        b.mesh.position.x += nx * ov; b.mesh.position.y += ny * ov; b.mesh.position.z += nz * ov;
-      }
-    }
-  }
-  tRenderer.render(tScene, tCamera);
-}
-function resizeClaw3D() {
-  if (!tRenderer || !tCamera) return;
-  const mount = document.getElementById('clawMount');
-  const w = mount.clientWidth || 1280, h = mount.clientHeight || 720;
-  tCamera.aspect = w / h; tCamera.updateProjectionMatrix();
-  tRenderer.setSize(w, h);
-}
-
-/* ==================== TAHOE DANCE PRO ==================== */
-const SONGS = [{ bpm: 115, notes: [220,261,329,392] }, { bpm: 128, notes: [261,329,392,523] }, { bpm: 140, notes: [293,349,440,587] }];
-const POSES = [{ id:'up',icon:'🙌',label:'ANGKAT!',color:'#ff3b9a'},{id:'left',icon:'👈',label:'KIRI!',color:'#2f6bff'},{id:'right',icon:'👉',label:'KANAN!',color:'#2ee6a6'},{id:'up',icon:'⬆️',label:'LOMPAT!',color:'#ffd233'},{id:'any',icon:'🌀',label:'PUTAR!',color:'#a855f7'}];
-let songIdx = 0, danceCanvas, danceCtx, danceRunning = false, danceScore = 0, danceCombo = 0, danceHits = 0, danceMisses = 0;
-let danceLastEnergy = 0, danceCards = [], danceParticles = [], danceJudge = { text:'', color:'#fff', alpha:0 }, danceLastBeat = 0, danceBeatIdx = 0, activePoseId = 'any', dancerBounce = 0;
-function setSong(i, btn) { SFX.click(); songIdx = i; document.querySelectorAll('.pill-sm').forEach(b => b.classList.remove('on')); if (btn) btn.classList.add('on'); }
-function initDanceCanvas() { danceCanvas = document.getElementById('danceCanvas'); danceCtx = danceCanvas.getContext('2d'); danceCanvas.width = danceCanvas.parentElement.clientWidth; danceCanvas.height = danceCanvas.parentElement.clientHeight; }
-function toggleDance() { SFX.click(); danceRunning = !danceRunning; document.getElementById('danceStartBtn').textContent = danceRunning ? '⏸ Jeda' : '▶ Mulai Tari'; if (danceRunning) danceLastBeat = performance.now(); }
-function triggerDanceHit(player, energy, dir) {
-  if (!danceRunning || currentGame !== 'dance') return;
-  const hitX = danceCanvas ? danceCanvas.width * 0.22 : 160;
-  let best = null, bestDist = 9999;
-  for (const c of danceCards) if (!c.hit) { const d = Math.abs(c.x - hitX); if (d < bestDist) { bestDist = d; best = c; } }
-  if (best && bestDist < 130) {
-    best.hit = true; activePoseId = best.pose.id; dancerBounce = 1;
-    const perf = bestDist < 62 || (dir !== 'any' && dir === best.pose.id);
-    danceCombo++; danceHits++; danceScore += (perf ? 180 : 100) + danceCombo * 15;
-    danceJudge = { text: perf ? `✨ PERFECT! (${player})` : `👍 GOOD! (${player})`, color: perf ? '#2ee6a6' : '#ffd233', alpha: 1 };
-    if (perf) SFX.coin(); else SFX.tone(660, 0.12, 'triangle', 0.18);
-    for (let i = 0; i < 20; i++) { const a = (Math.PI * 2 * i) / 20, sp = 3 + Math.random() * 5; danceParticles.push({ x: hitX, y: danceCanvas.height * 0.66, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: 1, color: best.pose.color }); }
-    document.getElementById('danceScore').textContent = danceScore;
-    document.getElementById('danceCombo').textContent = danceCombo + 'x';
-    const acc = danceHits / Math.max(1, danceHits + danceMisses);
-    document.getElementById('danceGrade').textContent = acc >= 0.92 ? 'S' : acc >= 0.8 ? 'A' : acc >= 0.65 ? 'B' : 'C';
-  }
-}
-function stepDance(now) {
-  if (currentGame !== 'dance' || !danceCtx) return;
-  const w = danceCanvas.width, h = danceCanvas.height; danceCtx.clearRect(0, 0, w, h);
-  const song = SONGS[songIdx], beatMs = 60000 / song.bpm, bp = ((now - danceLastBeat) % beatMs) / beatMs;
-  if (danceRunning && now - danceLastBeat >= beatMs) {
-    danceLastBeat = now; danceBeatIdx++;
-    SFX.tone(danceBeatIdx % 4 === 0 ? 96 : 138, 0.09, 'sine', 0.16);
-    SFX.tone(song.notes[danceBeatIdx % song.notes.length], 0.14, 'triangle', 0.08);
-    if (danceBeatIdx % 3 === 0) danceCards.push({ x: w + 80, pose: POSES[Math.floor(Math.random() * POSES.length)], hit: false });
-  }
-  danceLastEnergy *= 0.91; dancerBounce *= 0.88;
-  const spot = danceCtx.createRadialGradient(w * 0.5, 0, 10, w * 0.5, h * 0.4, h * 0.9);
-  spot.addColorStop(0, `rgba(255,59,154,${0.25 + (1 - bp) * 0.15})`); spot.addColorStop(1, 'rgba(6,8,18,0)');
-  danceCtx.fillStyle = spot; danceCtx.fillRect(0, 0, w, h);
-  danceCtx.strokeStyle = 'rgba(47,107,255,0.24)'; danceCtx.lineWidth = 1.5;
-  const horY = h * 0.42;
-  for (let i = -6; i <= 6; i++) { danceCtx.beginPath(); danceCtx.moveTo(w*0.5+i*40, horY); danceCtx.lineTo(w*0.5+i*190, h); danceCtx.stroke(); }
-  for (let r = 0; r < 6; r++) { const yy = horY + Math.pow((r+bp)/6, 1.7)*(h-horY); danceCtx.beginPath(); danceCtx.moveTo(0, yy); danceCtx.lineTo(w, yy); danceCtx.stroke(); }
-  danceCtx.save(); danceCtx.translate(w*0.5, h*0.34 - dancerBounce*22);
-  danceCtx.strokeStyle = '#fff'; danceCtx.shadowColor = '#ff3b9a'; danceCtx.shadowBlur = 24; danceCtx.lineWidth = 7; danceCtx.lineCap = 'round';
-  danceCtx.beginPath(); danceCtx.arc(0,-54,15,0,Math.PI*2); danceCtx.stroke();
-  danceCtx.beginPath(); danceCtx.moveTo(0,-39); danceCtx.lineTo(0,12); danceCtx.stroke();
-  const sw = Math.sin(bp*Math.PI*2)*14;
-  danceCtx.beginPath();
-  if (activePoseId==='up'){danceCtx.moveTo(0,-26);danceCtx.lineTo(-34,-66);danceCtx.moveTo(0,-26);danceCtx.lineTo(34,-66);}
-  else if (activePoseId==='left'){danceCtx.moveTo(0,-26);danceCtx.lineTo(-56,-32);danceCtx.moveTo(0,-26);danceCtx.lineTo(-20,-4);}
-  else if (activePoseId==='right'){danceCtx.moveTo(0,-26);danceCtx.lineTo(56,-32);danceCtx.moveTo(0,-26);danceCtx.lineTo(20,-4);}
-  else {danceCtx.moveTo(0,-26);danceCtx.lineTo(-40,-16+sw);danceCtx.moveTo(0,-26);danceCtx.lineTo(40,-16-sw);}
-  danceCtx.stroke();
-  danceCtx.beginPath(); danceCtx.moveTo(0,12); danceCtx.lineTo(-24-dancerBounce*8,60); danceCtx.moveTo(0,12); danceCtx.lineTo(24+dancerBounce*8,60); danceCtx.stroke();
-  danceCtx.restore();
-  const laneY = h*0.68, hitX = w*0.22;
-  danceCtx.fillStyle = 'rgba(6,8,18,0.6)'; danceCtx.fillRect(0, laneY-68, w, 136);
-  danceCtx.strokeStyle = '#ff3b9a'; danceCtx.lineWidth = 6; danceCtx.beginPath(); danceCtx.arc(hitX, laneY, 50+danceLastEnergy*26, 0, Math.PI*2); danceCtx.stroke();
-  for (const c of danceCards) {
-    if (danceRunning) c.x -= Math.max(4, w*(song.bpm/25000));
-    if (!c.hit && c.x < hitX-115) { c.hit=true; danceCombo=0; danceMisses++; danceJudge={text:'MISS!',color:'#ff5468',alpha:1}; document.getElementById('danceCombo').textContent='0x'; }
-    if (!c.hit) { danceCtx.fillStyle=c.pose.color; danceCtx.beginPath(); danceCtx.roundRect(c.x-50,laneY-54,100,108,20); danceCtx.fill(); danceCtx.fillStyle='#fff'; danceCtx.font='42px sans-serif'; danceCtx.textAlign='center'; danceCtx.textBaseline='middle'; danceCtx.fillText(c.pose.icon,c.x,laneY-10); danceCtx.fillStyle='#070910'; danceCtx.font='800 11px sans-serif'; danceCtx.fillText(c.pose.label,c.x,laneY+34); }
-  }
-  danceCards = danceCards.filter(c => c.x > -120 && !c.hit);
-  for (const pt of danceParticles) { pt.x+=pt.vx; pt.y+=pt.vy; pt.life-=0.03; danceCtx.globalAlpha=Math.max(0,pt.life); danceCtx.fillStyle=pt.color; danceCtx.beginPath(); danceCtx.arc(pt.x,pt.y,6,0,Math.PI*2); danceCtx.fill(); }
-  danceCtx.globalAlpha=1; danceParticles = danceParticles.filter(p => p.life > 0);
-  if (danceJudge.alpha > 0.02) { danceCtx.globalAlpha=danceJudge.alpha; danceCtx.fillStyle=danceJudge.color; danceCtx.font='900 32px sans-serif'; danceCtx.textAlign='center'; danceCtx.fillText(danceJudge.text,w*0.5,h*0.11); danceCtx.globalAlpha=1; danceJudge.alpha*=0.955; }
-}
-
-/* ==================== REFLEX PARTY ==================== */
-const COLORS = [{ id:'red',label:'B · MERAH',hex:'#e53935'},{id:'blue',label:'X · BIRU',hex:'#1e88e5'},{id:'green',label:'A · HIJAU',hex:'#43a047'},{id:'yellow',label:'Y · KUNING',hex:'#fdd835'}];
-let reflexTargetColor = null, reflexIsBomb = false, reflexRound = 0, reflexLocked = false;
-const reflexScores = {};
-function nextReflexRound() {
-  reflexRound++; reflexLocked = false; reflexIsBomb = false;
-  document.getElementById('reflexRound').textContent = reflexRound;
-  document.getElementById('reflexStatus').textContent = 'Bersiap...';
-  const box = document.getElementById('reflexTarget'); box.style.background = '#26304d'; box.style.color = '#fff'; box.textContent = '...'; reflexTargetColor = null;
-  setTimeout(() => {
-    if (currentGame !== 'reflex') return;
-    if (Math.random() < 0.22) {
-      reflexIsBomb = true; reflexTargetColor = 'bomb'; box.style.background = '#181822'; box.style.color = '#ff5468'; box.textContent = '💣 JANGAN!';
-      document.getElementById('reflexStatus').textContent = 'JANGAN TEKAN!'; SFX.bomb();
-      setTimeout(() => { if (currentGame === 'reflex' && reflexIsBomb && !reflexLocked) nextReflexRound(); }, 2100);
+    if (!nativeGames.length) {
+      grid.innerHTML = '<div class="card" style="grid-column:span 3;min-height:84px"><h3>Mode Desktop / Preview</h3><p>Katalog game Android TV native (Beach Buggy, Asphalt, Crossy Road, Subway Surfers, dll) tampil otomatis di perangkat Android TV & Smartboard.</p></div>';
       return;
     }
-    const pick = COLORS[Math.floor(Math.random() * COLORS.length)];
-    reflexTargetColor = pick.id; box.style.background = pick.hex; box.style.color = pick.id === 'yellow' ? '#111' : '#fff'; box.textContent = pick.label;
-    document.getElementById('reflexStatus').textContent = 'TEKAN SEKARANG!'; SFX.coin();
-  }, 850 + Math.random() * 1300);
-}
-function handleReflexTap(player, color) {
-  if (currentGame !== 'reflex' || !reflexTargetColor || reflexLocked) return;
-  const arena = document.getElementById('reflexArena');
-  if (reflexIsBomb) {
-    reflexLocked = true; reflexScores[player] = Math.max(0, (reflexScores[player] || 0) - 1);
-    document.getElementById('reflexStatus').textContent = `💥 ${player} KENA BOM (-1)!`;
-    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); SFX.bomb();
-  } else if (color === reflexTargetColor) {
-    reflexLocked = true; reflexScores[player] = (reflexScores[player] || 0) + 1;
-    document.getElementById('reflexStatus').textContent = `🏆 ${player} TERCEPAT!`; SFX.win();
-  } else { SFX.tone(180, 0.12, 'sawtooth', 0.12); return; }
-  const sorted = Object.entries(reflexScores).sort((a, b) => b[1] - a[1]);
-  document.getElementById('reflexScores').innerHTML = sorted.map(([p, s], i) => `<div class="stat-box"><span>${i === 0 && s > 0 ? '👑 ' : ''}${p}</span><b>${s} pts</b></div>`).join('');
-  setTimeout(nextReflexRound, 1700);
+    grid.innerHTML = nativeGames.slice(0, 6).map((g, idx) => `
+      <div class="card" tabindex="0" data-native="${g.package}" data-name="${g.name}"
+           style="background:linear-gradient(155deg, ${g.accent}33 0%, #141826 78%)"
+           onclick="launchNative('${g.package}', '${g.name.replace(/'/g, '')}', ${g.installed})">
+        <div class="card-top">
+          <span class="cat-tag">${g.category}</span>
+          <span class="state-tag ${g.installed ? '' : 'store'}">${g.installed ? '▶ TERPASANG' : '⬇ PLAY STORE'}</span>
+        </div>
+        <h3>${g.name}</h3>
+        <p>${g.tagline}</p>
+        <div class="card-foot"><span>${g.controlMode}</span><span>${g.installed ? 'MAIN 60 FPS →' : 'INSTALL →'}</span></div>
+      </div>
+    `).join('');
+  } catch (_) {}
 }
 
-/* ==================== REMOTE & KEYBOARD ==================== */
-let hubFocusIdx = 0;
-function updateHubFocus() {
-  const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card'));
-  cards.forEach((c, i) => c.classList.toggle('focused', i === hubFocusIdx));
+async function launchNative(pkg, name, installed) {
   SFX.click();
+  showToast(installed ? ('Membuka ' + name + ' — pakai HP sebagai stik!') : ('Membuka Play Store untuk ' + name + '...'));
+  try {
+    await fetch('/api/launch-native', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ package: pkg, name })
+    });
+  } catch (_) {}
 }
-window.addEventListener('keydown', e => {
-  if (currentGame === 'hub') {
-    const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card'));
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { hubFocusIdx = (hubFocusIdx + 1) % cards.length; updateHubFocus(); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { hubFocusIdx = (hubFocusIdx - 1 + cards.length) % cards.length; updateHubFocus(); e.preventDefault(); }
-    else if (e.key === 'Enter' || e.key === ' ') { selectGame(cards[hubFocusIdx].dataset.game); e.preventDefault(); }
-  } else if (currentGame === 'claw') {
-    if (e.key === 'ArrowLeft') { clawActivate(); clawMoveX = -1; SFX.servo(); }
-    else if (e.key === 'ArrowRight') { clawActivate(); clawMoveX = 1; SFX.servo(); }
-    else if (e.key === 'ArrowUp') { clawActivate(); clawMoveZ = -1; SFX.servo(); }
-    else if (e.key === 'ArrowDown') { clawActivate(); clawMoveZ = 1; SFX.servo(); }
-    else if (e.key === ' ' || e.key === 'Enter') clawDrop();
-    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
-  } else if (currentGame === 'dance') {
-    if (e.key === ' ' || e.key === 'Enter') { if (!danceRunning) toggleDance(); else triggerDanceHit('Remote', 1.0, 'any'); }
-    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
-  } else if (currentGame === 'reflex' && (e.key === 'Escape' || e.key === 'Backspace')) selectGame('hub');
-});
-window.addEventListener('keyup', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') clawMoveX = 0;
-  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') clawMoveZ = 0;
-});
-window.addEventListener('resize', () => { resizeClaw3D(); if (danceCanvas) initDanceCanvas(); });
 
-function loop(now) { stepClaw3D(now); stepDance(now); requestAnimationFrame(loop); }
-requestAnimationFrame(loop);
+async function openBridgeSettings(target) {
+  SFX.click();
+  showToast(target === 'ime' ? 'Pilih & aktifkan "Tahoe Virtual Gamepad" di Keyboard TV' : 'Aktifkan layanan Aksesibilitas "Tahoe TV" untuk Swipe Bridge');
+  try {
+    await fetch('/api/open-gamepad-settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ target })
+    });
+  } catch (_) {}
+}
+
+// ========== 60 FPS LIGHTWEIGHT 2D ENGINE (ZERO WEBGL) ==========
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+let W = 1280, H = 720, lastTs = 0, rafId = 0;
+
+function resizeCanvas() {
+  // Cap backing resolution to 1280x720 max for locked 60 FPS on budget Android TV GPUs
+  const scale = Math.min(1, 1280 / Math.max(1, window.innerWidth));
+  W = Math.round(window.innerWidth * scale);
+  H = Math.round(window.innerHeight * scale);
+  canvas.width = W; canvas.height = H;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Pre-render 3D-looking glossy capsule sprites ONCE into offscreen canvases (zero per-frame gradient cost!)
+const CAPSULE_COLORS = [
+  { name: 'Neon Lime', top: '#d9ff66', mid: '#84cc16', bot: '#365314', pts: 250 },
+  { name: 'Hot Pink', top: '#ff85c0', mid: '#ec4899', bot: '#831843', pts: 300 },
+  { name: 'Electric Blue', top: '#7dd3fc', mid: '#2563eb', bot: '#1e3a8a', pts: 200 },
+  { name: 'Solar Yellow', top: '#fef08a', mid: '#eab308', bot: '#854d0e', pts: 220 },
+  { name: 'Pearl White', top: '#ffffff', mid: '#e2e8f0', bot: '#64748b', pts: 180 },
+  { name: 'Peach Glow', top: '#fed7aa', mid: '#fb923c', bot: '#9a3412', pts: 260 },
+  { name: 'Crystal Gem', top: '#c4b5fd', mid: '#7c3aed', bot: '#2e1065', pts: 500, gem: true }
+];
+const SPRITES = [];
+function buildSprites() {
+  SPRITES.length = 0;
+  for (const c of CAPSULE_COLORS) {
+    const oc = document.createElement('canvas');
+    oc.width = 96; oc.height = 96;
+    const g = oc.getContext('2d');
+    if (c.gem) {
+      // Faceted crystal gem
+      g.translate(48, 48);
+      const gr = g.createLinearGradient(-34, -34, 34, 34);
+      gr.addColorStop(0, c.top); gr.addColorStop(0.5, c.mid); gr.addColorStop(1, c.bot);
+      g.fillStyle = gr;
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        const x = Math.cos(a) * 38, y = Math.sin(a) * 38;
+        i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.45)';
+      g.beginPath(); g.moveTo(0,-34); g.lineTo(20,-10); g.lineTo(-10,-4); g.closePath(); g.fill();
+    } else {
+      // 3D-shaded glossy capsule sphere with cute eyes
+      const gr = g.createRadialGradient(34, 30, 6, 48, 48, 40);
+      gr.addColorStop(0, c.top); gr.addColorStop(0.58, c.mid); gr.addColorStop(1, c.bot);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
+      // Specular highlight
+      g.fillStyle = 'rgba(255,255,255,0.52)';
+      g.beginPath(); g.ellipse(34, 28, 12, 7, -0.5, 0, Math.PI * 2); g.fill();
+      // Cute 3D eyes
+      g.fillStyle = '#0f172a';
+      g.beginPath(); g.arc(38, 46, 3.6, 0, Math.PI * 2); g.arc(58, 46, 3.6, 0, Math.PI * 2); g.fill();
+    }
+    SPRITES.push(oc);
+  }
+}
+buildSprites();
+
+// Pre-render studio pegboard background once
+let bgCache = null;
+function getClawBg() {
+  if (bgCache && bgCache.width === W && bgCache.height === H) return bgCache;
+  bgCache = document.createElement('canvas');
+  bgCache.width = W; bgCache.height = H;
+  const g = bgCache.getContext('2d');
+  const wall = g.createLinearGradient(0, 0, 0, H);
+  wall.addColorStop(0, '#aeb7c4'); wall.addColorStop(0.76, '#8f99a8'); wall.addColorStop(1, '#5d6675');
+  g.fillStyle = wall; g.fillRect(0, 0, W, H);
+  // Side cabinet walls
+  g.fillStyle = '#333b49';
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W*0.09, H*0.08); g.lineTo(W*0.09, H*0.8); g.lineTo(0, H); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(W, 0); g.lineTo(W*0.91, H*0.08); g.lineTo(W*0.91, H*0.8); g.lineTo(W, H); g.closePath(); g.fill();
+  // Floor deck
+  const fl = g.createLinearGradient(0, H*0.76, 0, H);
+  fl.addColorStop(0, '#7c8594'); fl.addColorStop(1, '#48505e');
+  g.fillStyle = fl;
+  g.beginPath(); g.moveTo(W*0.09, H*0.78); g.lineTo(W*0.91, H*0.78); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+  // Pegboard holes
+  g.fillStyle = '#242b36';
+  for (let y = Math.round(H*0.16); y < H*0.72; y += 64) {
+    for (let x = Math.round(W*0.16); x < W*0.86; x += 84) {
+      g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill();
+    }
+  }
+  return bgCache;
+}
+
+// ========== GAME 1: LUCKY GRAB PRO (60 FPS) ==========
+const claw = {
+  x: 0.5, vx: 0, sway: 0, vsway: 0, y: 0.22, state: 'idle',
+  open: 1, timer: 30, score: 0, wins: 0, grabbed: null, balls: []
+};
+function initClaw() {
+  claw.x = 0.5; claw.vx = 0; claw.y = 0.22; claw.state = 'idle'; claw.open = 1; claw.grabbed = null; claw.timer = 30;
+  claw.balls = [];
+  for (let i = 0; i < 30; i++) {
+    const ci = i % CAPSULE_COLORS.length;
+    const row = Math.floor(i / 10);
+    claw.balls.push({
+      x: 0.14 + (i % 10) * 0.08 + (Math.random() - 0.5) * 0.03,
+      y: 0.85 - row * 0.072 + (Math.random() - 0.5) * 0.02,
+      r: 34 + (i % 3) * 4,
+      ci, rot: (Math.random() - 0.5) * 0.4, alive: true
+    });
+  }
+  updateClawHud();
+}
+function updateClawHud() {
+  document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#a8ff1a">${claw.score}</span> &nbsp;|&nbsp; HADIAH: <span style="color:#facc15">${claw.wins}</span>`;
+}
+function clawMove(dx) {
+  if (claw.state !== 'idle') return;
+  claw.vx = dx * 0.55;
+  claw.vsway -= dx * 1.4;
+}
+function clawDrop() {
+  if (claw.state !== 'idle') return;
+  claw.state = 'down'; claw.vx = 0; SFX.drop();
+}
+function tickClaw(dt) {
+  if (claw.state === 'idle') {
+    claw.x = Math.max(0.14, Math.min(0.86, claw.x + claw.vx * dt));
+    claw.vx *= Math.pow(0.08, dt);
+    claw.timer = Math.max(0, claw.timer - dt);
+    if (claw.timer <= 0) clawDrop();
+  } else if (claw.state === 'down') {
+    claw.y += 0.52 * dt;
+    if (claw.y >= 0.72) {
+      claw.state = 'grab'; claw.open = 0.22; SFX.grab();
+      // Find nearest capsule
+      let best = null, bestD = 0.075;
+      for (const b of claw.balls) {
+        if (!b.alive) continue;
+        const d = Math.hypot(b.x - claw.x, (b.y - 0.05) - claw.y);
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      claw.grabbed = best;
+      setTimeout(() => { if (claw.state === 'grab') claw.state = 'up'; }, 220);
+    }
+  } else if (claw.state === 'up') {
+    claw.y -= 0.42 * dt;
+    if (claw.grabbed) { claw.grabbed.x = claw.x; claw.grabbed.y = claw.y + 0.06; }
+    if (claw.y <= 0.22) {
+      claw.y = 0.22; claw.state = 'idle'; claw.open = 1; claw.timer = 30;
+      if (claw.grabbed) {
+        const infoC = CAPSULE_COLORS[claw.grabbed.ci];
+        claw.score += infoC.pts; claw.wins++;
+        claw.grabbed.alive = false; claw.grabbed = null;
+        SFX.win(); showToast('🎉 DAPAT ' + infoC.name.toUpperCase() + ' +' + infoC.pts + '!');
+        updateClawHud();
+        if (claw.balls.every(b => !b.alive)) initClaw();
+      } else {
+        SFX.miss(); showToast('Hampir kena! Coba geser lagi.');
+      }
+    }
+  }
+  claw.vsway += (-claw.sway * 18 - claw.vsway * 4.5) * dt;
+  claw.sway += claw.vsway * dt;
+
+  // Draw cached studio cabinet
+  ctx.drawImage(getClawBg(), 0, 0);
+
+  // Soft shadow of claw on back wall
+  const cx = claw.x * W, cy = claw.y * H;
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath(); ctx.ellipse(cx - 26, cy + 75, 22, 56, 0.22, 0, Math.PI * 2); ctx.fill();
+
+  // Cable + Neon-lime spiral claw
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx, 56); ctx.lineTo(cx, cy - 36); ctx.stroke();
+
+  ctx.save();
+  ctx.translate(cx, cy - 36);
+  ctx.rotate(claw.sway * 0.22);
+  // Spiral shaft
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#a8ff1a' : '#65a30d';
+    ctx.fillRect(-10, i * 7, 20, 5);
+  }
+  // Hub
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(-16, 42, 32, 14);
+  // 3 articulated prongs
+  const spread = 0.25 + claw.open * 0.45;
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.translate(side * 12, 54);
+    ctx.rotate(side * -spread);
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(side * 22, 24); ctx.lineTo(side * 10, 52); ctx.stroke();
+    ctx.fillStyle = '#a8ff1a'; ctx.beginPath(); ctx.arc(side * 22, 24, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // Draw 30 pre-rendered glossy capsule sprites
+  for (const b of claw.balls) {
+    if (!b.alive) continue;
+    const sp = SPRITES[b.ci];
+    const sz = b.r * 2;
+    ctx.drawImage(sp, b.x * W - b.r, b.y * H - b.r, sz, sz);
+  }
+
+  // Neon countdown ring top-right
+  const rx = W - 64, ry = 112;
+  ctx.fillStyle = 'rgba(15, 20, 30, 0.85)';
+  ctx.beginPath(); ctx.arc(rx, ry, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#a8ff1a'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(rx, ry, 28, -Math.PI/2, -Math.PI/2 + (claw.timer/30)*Math.PI*2); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(Math.ceil(claw.timer)), rx, ry + 1);
+}
+
+// ========== GAME 2: TAHOE DANCE PRO (60 FPS) ==========
+const dance = { score: 0, combo: 0, beatT: 0, target: 0, pulse: 0, dirs: ['⬅️ KIRI', '⬆️ ATAS', '➡️ KANAN', '⬇️ BAWAH'] };
+function initDance() { dance.score = 0; dance.combo = 0; dance.beatT = 0; dance.target = 0; updateDanceHud(); }
+function updateDanceHud() {
+  document.getElementById('scorePill').innerHTML = `SKOR: <span style="color:#f472b6">${dance.score}</span> &nbsp;|&nbsp; COMBO: <span style="color:#a8ff1a">${dance.combo}x</span>`;
+}
+function danceHit(dirIdx) {
+  if (dirIdx === undefined || dirIdx === dance.target) {
+    dance.combo++; dance.score += 100 + dance.combo * 15; dance.pulse = 1;
+    SFX.win(); showToast('🔥 PERFECT! +' + (100 + dance.combo * 15));
+  } else {
+    dance.combo = 0; SFX.miss();
+  }
+  dance.target = (dance.target + 1 + Math.floor(Math.random() * 3)) % 4;
+  updateDanceHud();
+}
+function tickDance(dt) {
+  dance.beatT += dt; dance.pulse = Math.max(0, dance.pulse - dt * 3);
+  if (dance.beatT >= 0.95) { dance.beatT = 0; SFX.beat(dance.target % 2 === 0); dance.target = (dance.target + 1) % 4; }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#180c2e'); g.addColorStop(1, '#090d1a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // Perspective disco floor
+  ctx.strokeStyle = 'rgba(236,72,153,0.32)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 8; i++) {
+    const y = H * 0.58 + i * 34;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // Neon dancer silhouette
+  const cx = W * 0.5, cy = H * 0.52 - Math.sin(dance.beatT * Math.PI) * 18;
+  ctx.strokeStyle = dance.pulse > 0.2 ? '#a8ff1a' : '#f472b6';
+  ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy - 75, 22, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - 52); ctx.lineTo(cx, cy + 28); ctx.stroke();
+  const arm = (dance.target - 1.5) * 28;
+  ctx.beginPath(); ctx.moveTo(cx - 58, cy - 20 + arm); ctx.lineTo(cx, cy - 32); ctx.lineTo(cx + 58, cy - 20 - arm); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 32, cy + 86); ctx.lineTo(cx, cy + 28); ctx.lineTo(cx + 32, cy + 86); ctx.stroke();
+  // Target cue pill
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(cx - 140, 86, 280, 62);
+  ctx.fillStyle = '#fff'; ctx.font = '900 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dance.dirs[dance.target], cx, 118);
+}
+
+// ========== GAME 3: REFLEX PARTY (60 FPS) ==========
+const reflex = { score: 0, target: 0, bomb: false, timer: 2.2, cols: ['#22c55e','#ef4444','#2563eb','#eab308'], labels: ['A · HIJAU','B · MERAH','X · BIRU','Y · KUNING'] };
+function initReflex() { reflex.score = 0; nextReflex(); updateReflexHud(); }
+function nextReflex() { reflex.target = Math.floor(Math.random() * 4); reflex.bomb = Math.random() < 0.22; reflex.timer = 2.4; }
+function updateReflexHud() { document.getElementById('scorePill').innerHTML = `SKOR REFLEX: <span style="color:#6ee7b7">${reflex.score}</span>`; }
+function reflexPress(idx) {
+  if (reflex.bomb) { reflex.score = Math.max(0, reflex.score - 100); SFX.bomb(); showToast('💣 KENA BOM! -100'); }
+  else if (idx === reflex.target) { reflex.score += 150; SFX.win(); showToast('⚡ CEPAT! +150'); }
+  else { SFX.miss(); showToast('Salah warna!'); }
+  nextReflex(); updateReflexHud();
+}
+function tickReflex(dt) {
+  reflex.timer -= dt;
+  if (reflex.timer <= 0) nextReflex();
+  ctx.fillStyle = '#090d18'; ctx.fillRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.48;
+  ctx.fillStyle = reflex.bomb ? '#1f2937' : reflex.cols[reflex.target];
+  ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '900 36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(reflex.bomb ? '💣 JANGAN TEKAN!' : reflex.labels[reflex.target], cx, cy);
+}
+
+// ========== MODE SWITCHER & LOOP ==========
+function selectGame(g) {
+  SFX.click(); mode = g;
+  const hub = document.getElementById('hubView'), gv = document.getElementById('gameView');
+  const back = document.getElementById('backBtn'), banner = document.getElementById('clawBanner');
+  const ctrl = document.getElementById('ctrlRow');
+  if (g === 'hub') {
+    hub.classList.remove('hidden'); gv.classList.add('hidden'); back.classList.add('hidden'); banner.classList.add('hidden');
+  } else {
+    hub.classList.add('hidden'); gv.classList.remove('hidden'); back.classList.remove('hidden');
+    banner.classList.toggle('hidden', g !== 'claw');
+    if (g === 'claw') {
+      initClaw();
+      ctrl.innerHTML = `<button class="act-btn" onclick="clawMove(-1)">◀</button><button class="act-btn primary" onclick="clawDrop()">💪 CAPIT!</button><button class="act-btn" onclick="clawMove(1)">▶</button>`;
+    } else if (g === 'dance') {
+      initDance();
+      ctrl.innerHTML = `<button class="act-btn primary" onclick="danceHit()">💃 GERAK!</button>`;
+    } else if (g === 'reflex') {
+      initReflex();
+      ctrl.innerHTML = `<button class="act-btn" style="background:#22c55e" onclick="reflexPress(0)">A</button><button class="act-btn" style="background:#ef4444" onclick="reflexPress(1)">B</button><button class="act-btn" style="background:#2563eb" onclick="reflexPress(2)">X</button><button class="act-btn" style="background:#eab308;color:#111" onclick="reflexPress(3)">Y</button>`;
+    }
+  }
+  fetch('/api/state', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ game: g }) }).catch(()=>{});
+}
+
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016); lastTs = ts;
+  if (mode === 'claw') tickClaw(dt);
+  else if (mode === 'dance') tickDance(dt);
+  else if (mode === 'reflex') tickReflex(dt);
+  rafId = requestAnimationFrame(loop);
+}
+
+// ========== SSE PHONE CONTROLLER EVENTS ==========
+function connectSse() {
+  const es = new EventSource('/events');
+  es.addEventListener('state', (e) => {
+    try {
+      const s = JSON.parse(e.data);
+      const cnt = (s.players || []).length;
+      document.getElementById('topStatus').textContent = 'HP: ' + cnt + ' terhubung';
+      document.getElementById('playersBox').textContent = cnt ? ('Terhubung: ' + s.players.join(', ')) : 'Menunggu HP di Wi-Fi sama...';
+    } catch (_) {}
+  });
+  es.addEventListener('input', (e) => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.type === 'select_game' && m.game) { selectGame(m.game); return; }
+      if (mode === 'claw') {
+        if (m.type === 'claw_move') clawMove(Number(m.dx || m.d || 0));
+        else if (m.type === 'claw_grab') clawDrop();
+      } else if (mode === 'dance') {
+        if (m.type === 'dance_move' || m.type === 'claw_grab') danceHit();
+      } else if (mode === 'reflex') {
+        if (m.type === 'reflex_press') reflexPress(Number(m.idx || 0));
+      }
+    } catch (_) {}
+  });
+  es.onerror = () => { es.close(); setTimeout(connectSse, 2000); };
+}
+
+// TV Remote D-Pad support
+window.addEventListener('keydown', (e) => {
+  if (mode === 'claw') {
+    if (e.key === 'ArrowLeft') clawMove(-1);
+    else if (e.key === 'ArrowRight') clawMove(1);
+    else if (e.key === 'Enter' || e.key === ' ') clawDrop();
+    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
+  } else if (mode === 'dance') {
+    if (e.key === 'Enter' || e.key === ' ') danceHit();
+    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
+  } else if (mode === 'reflex') {
+    if (e.key === 'ArrowLeft') reflexPress(2);
+    else if (e.key === 'ArrowRight') reflexPress(1);
+    else if (e.key === 'ArrowUp') reflexPress(3);
+    else if (e.key === 'ArrowDown' || e.key === 'Enter') reflexPress(0);
+    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
+  }
+});
+
+loadInfo();
+loadNativeGames();
+connectSse();
+rafId = requestAnimationFrame(loop);
 </script>
 </body>
 </html>

@@ -21,423 +21,385 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #16181d; color: var(--ink);
+    background: #14161b; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     display: flex; align-items: center; justify-content: center;
   }
 
   /* TEENAGE ENGINEERING / BRAUN ALUMINIUM HARDWARE SHELL */
   .deck {
-    width: 100%; height: 100%; max-width: 820px; max-height: 920px;
-    background: linear-gradient(180deg, var(--shell-top) 0%, var(--shell-bot) 100%);
+    width: min(100vw, 430px); height: min(100dvh, 880px);
+    background: linear-gradient(180deg, var(--shell-top), var(--shell-bot));
+    border-radius: 34px; border: 3px solid #2a2f38;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.65), inset 0 2px 1px rgba(255,255,255,0.9);
     display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.85);
   }
-  @media (min-width: 520px) { .deck { border-radius: 30px; border: 2px solid #2b303a; height: 96%; } }
 
-  /* SHOULDER BUTTONS (LB / RB) */
+  /* SHOULDER BUMPERS (LB / RB) */
   .shoulders {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-    padding: 8px 14px; background: #cfd4dc; border-bottom: 1.5px solid var(--line);
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+    padding: 10px 16px 6px; align-items: center;
   }
   .bumper {
-    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px;
-    background: linear-gradient(180deg, #f3f5f8, #d8dde4);
-    font-size: 11px; font-weight: 900; letter-spacing: 1px; color: var(--ink);
-    box-shadow: 0 3px 0 #8c939f, inset 0 1px 0 #fff; cursor: pointer;
+    height: 30px; border-radius: 10px; border: 1.5px solid #9aa2b1;
+    background: linear-gradient(180deg, #f8f9fb, #cfd5de);
+    color: #2c3340; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+    box-shadow: 0 2px 0 #9aa2b1; cursor: pointer;
   }
-  .bumper:active { transform: translateY(2px); box-shadow: 0 1px 0 #8c939f; }
+  .bumper:active { transform: translateY(2px); box-shadow: none; background: #cbd2dc; }
+  .deck-brand { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: #475569; }
 
-  /* OLED DOT-MATRIX DISPLAY (LIKE REFERENCE 1!) */
-  .oled-wrap { padding: 12px 14px 8px; }
+  /* OLED DOT-MATRIX DISPLAY */
+  .oled-wrap { padding: 4px 14px 8px; }
   .oled {
-    background: radial-gradient(circle at 30% 20%, #171a20 0%, var(--oled) 70%);
-    border-radius: 18px; padding: 14px 16px; color: #e8edf5;
-    border: 2px solid #12151a;
-    box-shadow: inset 0 4px 18px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.8);
-    font-family: ui-monospace, "SF Mono", "Courier New", monospace;
-    min-height: 92px; display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--oled); border-radius: 20px; padding: 12px 14px;
+    border: 2px solid #262b33; color: #e8edf5;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    box-shadow: inset 0 4px 14px rgba(0,0,0,0.85);
   }
-  .oled-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8c96a8; letter-spacing: 1px; }
-  .oled-msg { font-size: 15px; line-height: 1.38; letter-spacing: 1.2px; color: #f5f8ff; text-shadow: 0 0 8px rgba(255,255,255,0.35); margin: 6px 0; }
-  .oled-name {
-    background: transparent; border: none; border-bottom: 1px dashed #4b5563;
-    color: #a8ff1a; font-family: inherit; font-size: 12px; font-weight: 700; width: 110px; text-align: right; outline: none;
+  .oled-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px; letter-spacing: 1px; color: #94a3b8; margin-bottom: 6px;
   }
+  .oled-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 5px; }
+  .oled-main { font-size: 14px; font-weight: 800; letter-spacing: 1.1px; line-height: 1.35; color: #f8fafc; min-height: 36px; }
+  .oled-bar {
+    margin-top: 8px; display: flex; gap: 6px; align-items: center; justify-content: space-between;
+  }
+  .mode-pill {
+    flex: 1; text-align: center; padding: 5px 8px; border-radius: 8px; font-size: 10px; font-weight: 900;
+    background: #1a1f29; color: #94a3b8; border: 1px solid #2e3646; cursor: pointer; letter-spacing: 0.7px;
+  }
+  .mode-pill.active { background: var(--orange); color: #fff; border-color: #ff7b3d; }
 
-  /* SPEAKER GRILLE & MICRO LABELS (TEENAGE ENGINEERING DETAIL) */
-  .mid-strip { padding: 4px 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  .micro-row { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); }
-  .badge-sq { border: 1px solid #9aa2b0; border-radius: 4px; padding: 1px 5px; font-size: 8.5px; }
-  .grille {
-    width: 100%; height: 22px;
-    background-image: radial-gradient(#1f242c 1.6px, transparent 1.7px);
-    background-size: 10px 8px; opacity: 0.82;
+  /* SPEAKER GRILLE & MICRO LABELS */
+  .grille-row {
+    padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 5px;
+    border-bottom: 1.5px solid rgba(28,32,38,0.14);
   }
+  .micro-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9px; font-weight: 800; letter-spacing: 1.2px; color: var(--muted);
+  }
+  .badge-sq {
+    border: 1px solid #8c95a6; padding: 1px 5px; border-radius: 4px; font-size: 8.5px; color: #475569;
+  }
+  .dots-grid {
+    display: grid; grid-template-columns: repeat(18, 1fr); gap: 5px; padding: 2px 4px;
+  }
+  .dots-grid i { width: 4px; height: 4px; border-radius: 50%; background: #262c36; display: block; margin: auto; }
 
-  /* MAIN INTERACTIVE CONTROL SURFACE */
-  .pad-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  /* XBOX PRO GAMEPAD ZONE (ANALOG + GUIDE + ABXY) */
+  .pad-zone {
+    flex: 1; padding: 12px 14px; display: grid;
+    grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
+  }
+  .stick-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .stick-base {
+    width: 118px; height: 118px; border-radius: 50%; position: relative; touch-action: none;
+    background: radial-gradient(circle at 50% 42%, #cfd5de, #a6afbd);
+    border: 2px solid #8a93a3; box-shadow: inset 0 6px 14px rgba(0,0,0,0.28);
+  }
+  .stick-knob {
+    width: 54px; height: 54px; border-radius: 50%; position: absolute; left: 30px; top: 30px;
+    background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8 65%, #475569);
+    border: 2px solid #334155; box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+  .stick-lbl { font-size: 9px; font-weight: 900; letter-spacing: 1px; color: var(--muted); }
 
-  /* FULL CONSOLE GAMEPAD (ANALOG + D-PAD + GUIDE + ABXY) */
-  .console-zone {
-    flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    padding: 8px 14px; gap: 8px;
-  }
-  .stick-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-
-  /* 3D CONCAVE ANALOG STICK */
-  .analog-well {
-    position: relative; width: 112px; height: 112px; border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #b8bec8 0%, #cfd5de 70%, #e8ecf2 100%);
-    box-shadow: inset 0 6px 14px rgba(0,0,0,0.22), 0 1px 0 #fff;
-    touch-action: none; display: grid; place-items: center;
-  }
-  .analog-cap {
-    position: absolute; width: 62px; height: 62px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 32%, #8e96a3 0%, #5c6370 65%, #373d47 100%);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.38), inset 0 3px 6px rgba(255,255,255,0.28);
-    pointer-events: none; display: grid; place-items: center;
-  }
-  .analog-cap::after {
-    content: ''; width: 40px; height: 40px; border-radius: 50%;
-    background: radial-gradient(circle at 60% 65%, #7b8391, #434954);
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.45);
-  }
-  .stick-lbl { font-size: 9px; font-weight: 800; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; }
-
-  /* CENTER GUIDE CLUSTER (BACK / HOME / START) */
-  .center-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  /* CENTER GUIDE CLUSTER */
+  .center-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .guide-orb {
-    width: 54px; height: 54px; border-radius: 50%; border: 2px solid #9aa2b0; cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.2), inset 0 0 0 3px rgba(168,255,26,0.65);
-    display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #16a34a;
+    width: 44px; height: 44px; border-radius: 50%; border: 2px solid #22c55e;
+    background: radial-gradient(circle at 35% 30%, #f8fafc, #cbd5e1 65%, #64748b);
+    color: #0f172a; font-weight: 900; font-size: 16px; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(34,197,94,0.3);
   }
   .guide-orb:active { transform: scale(0.93); }
-  .meta-row { display: flex; gap: 8px; }
-  .meta-btn {
-    padding: 6px 10px; border-radius: 999px; border: 1px solid #9aa2b0; background: #e2e6ec;
-    font-size: 9px; font-weight: 900; letter-spacing: 0.8px; color: var(--ink); cursor: pointer;
+  .mini-pill {
+    padding: 5px 9px; border-radius: 999px; border: 1.5px solid #9aa2b1;
+    background: #e2e6ec; color: #334155; font-size: 9px; font-weight: 900; cursor: pointer;
   }
+  .mini-pill:active { background: #cbd5e1; }
 
-  /* 3D GLOSSY ABXY CLUSTER (LIKE XBOX REFERENCE 2!) */
-  .abxy { position: relative; width: 132px; height: 132px; }
-  .face-btn {
-    position: absolute; width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
-    color: #fff; font-weight: 900; font-size: 16px;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.28), 0 8px 14px rgba(0,0,0,0.22), inset 0 3px 5px rgba(255,255,255,0.55);
-    transition: transform .07s, box-shadow .07s;
+  /* 3D GLOSSY ABXY BUTTONS */
+  .abxy { position: relative; width: 132px; height: 132px; margin: auto; }
+  .face {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.35);
+    color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 3px 4px rgba(255,255,255,0.45);
   }
-  .face-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.28); }
-  .btn-y { top: 0; left: 44px; background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04); color: #111; }
-  .btn-b { top: 44px; right: 0; background: radial-gradient(circle at 35% 30%, #f87171, #dc2626); }
-  .btn-a { bottom: 0; left: 44px; background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a); }
-  .btn-x { top: 44px; left: 0; background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb); }
+  .face:active { transform: scale(0.91); }
+  .f-y { top: 0; left: 44px; background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04); color: #1c1917; }
+  .f-x { top: 44px; left: 0; background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); }
+  .f-b { top: 44px; right: 0; background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c); }
+  .f-a { bottom: 0; left: 44px; background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); }
 
-  /* TEENAGE ENGINEERING MECHANICAL KEYPAD BAR (BOTTOM — LIKE REFERENCE 1!) */
-  .keypad {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line);
-    background: #dcdfe5; height: 92px;
+  /* BOTTOM TEENAGE ENGINEERING MECHANICAL 3-KEY BAR */
+  .mech-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 2px solid #2b313c; background: #dfe3e9;
   }
-  .keycap {
-    position: relative; border: none; background: transparent; cursor: pointer;
-    display: grid; place-items: center;
-    border-right: 1.5px solid var(--line);
-    transition: background .08s;
+  .mkey {
+    height: 78px; border: none; border-right: 1.5px solid #2b313c;
+    background: radial-gradient(circle at 50% 48%, #d2d7df 0%, #eceff3 68%);
+    display: grid; place-items: center; cursor: pointer; font-size: 20px; color: #334155;
   }
-  .keycap:last-child { border-right: none; }
-  .keycap-dish {
-    width: 66px; height: 66px; border-radius: 50%;
-    background: radial-gradient(circle at 65% 65%, #f5f7fa 0%, #d3d7de 75%, #bcc2cc 100%);
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.16), 0 1px 0 rgba(255,255,255,0.9);
-    display: grid; place-items: center; font-size: 20px; color: #475569;
-    transition: transform .07s, box-shadow .07s;
-  }
-  .keycap:active .keycap-dish {
-    transform: scale(0.93);
-    box-shadow: inset 0 6px 14px rgba(0,0,0,0.28);
-  }
+  .mkey:last-child { border-right: none; }
+  .mkey:active { background: radial-gradient(circle at 50% 50%, #c0c7d1 0%, #dde2e9 75%); }
   .orange-dot {
     width: 24px; height: 24px; border-radius: 50%; background: var(--orange);
-    box-shadow: 0 2px 8px rgba(255,77,0,0.55);
+    box-shadow: 0 0 12px rgba(255, 77, 0, 0.55);
   }
-
-  .foot {
+  .foot-strip {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; color: var(--muted);
+    padding: 7px 18px; border-top: 1.5px solid rgba(28,32,38,0.2);
+    font-size: 9px; font-weight: 800; letter-spacing: 1.2px; color: var(--muted);
   }
-  .cam-drawer {
-    display: none; padding: 0 14px 8px;
-  }
-  .cam-drawer.open { display: block; }
-  video { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; transform: scaleX(-1); background: #000; }
 </style>
 </head>
 <body>
 <div class="deck">
-  <!-- TOP SHOULDER BUMPERS -->
   <div class="shoulders">
-    <button class="bumper" onclick="onShoulder('L')">LB · CAM L</button>
-    <span style="font-size:10px;font-weight:900;letter-spacing:1.4px;color:#475569">TAHOE DECK PRO</span>
-    <button class="bumper" onclick="onShoulder('R')">RB · CAM R</button>
+    <button class="bumper" onpointerdown="holdKey('l1','down')" onpointerup="holdKey('l1','up')">LB · L1</button>
+    <span class="deck-brand">TAHOE DECK PRO</span>
+    <button class="bumper" onpointerdown="holdKey('r1','down')" onpointerup="holdKey('r1','up')">RB · R1</button>
   </div>
 
-  <!-- OLED DOT-MATRIX DISPLAY -->
   <div class="oled-wrap">
     <div class="oled">
       <div class="oled-top">
-        <span id="oledMode">MODE: HUB</span>
-        <input class="oled-name" id="playerName" value="PLAYER-1" maxlength="14" aria-label="Nama pemain" />
+        <span><i class="oled-dot"></i><span id="connTxt">LAN CONNECTED</span></span>
+        <span id="gameBadge">HUB</span>
       </div>
-      <div class="oled-msg" id="oledMsg">WELCOME.<br/>CONNECTED TO TAHOE TV ^_^</div>
-      <div class="oled-top">
-        <span id="oledSub">ANALOG 3D · ABXY · MOTION CAM</span>
-        <span style="color:#a8ff1a">● LIVE</span>
+      <div class="oled-main" id="oledText">READY.<br>PILIH GAME DI TV ATAU MODE PAD.</div>
+      <div class="oled-bar">
+        <button class="mode-pill active" id="mArcade" onclick="setPadMode('arcade')">ARCADE</button>
+        <button class="mode-pill" id="mTvPad" onclick="setPadMode('tvpad')">TV GAMEPAD</button>
+        <button class="mode-pill" id="mSwipe" onclick="setPadMode('swipe')">SWIPE TOUCH</button>
       </div>
     </div>
   </div>
 
-  <!-- SPEAKER GRILLE (TEENAGE ENGINEERING STYLE) -->
-  <div class="mid-strip">
+  <div class="grille-row">
     <div class="micro-row">
       <span class="badge-sq">HQ</span>
-      <span>DISPLAY</span>
-      <span class="badge-sq" onclick="toggleCamera()" style="cursor:pointer" id="camTag">CAM OFF</span>
+      <span>DISPLAY · LOW LATENCY LAN</span>
+      <span class="badge-sq" id="sensBadge" onclick="toggleShake()">MOTION OFF</span>
     </div>
-    <div class="grille"></div>
-    <div class="micro-row" style="justify-content:center"><span>SPEAKERS</span></div>
+    <div class="dots-grid" id="grille"></div>
   </div>
 
-  <!-- OPTIONAL CAMERA PREVIEW FOR TAHOE DANCE -->
-  <div class="cam-drawer" id="camDrawer">
-    <video id="camVideo" autoplay playsinline muted></video>
+  <div class="pad-zone">
+    <div class="stick-wrap">
+      <div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div>
+      <span class="stick-lbl" id="stickLbl">ANALOG 360°</span>
+    </div>
+
+    <div class="center-col">
+      <button class="mini-pill" onclick="sendAction('back')">BACK</button>
+      <button class="guide-orb" onclick="sendAction('home')" title="TV Home / Hub">T</button>
+      <button class="mini-pill" onclick="sendKeyTap('start')">START</button>
+    </div>
+
+    <div class="abxy">
+      <button class="face f-y" onpointerdown="facePress('y',3,'down')" onpointerup="facePress('y',3,'up')">Y</button>
+      <button class="face f-x" onpointerdown="facePress('x',2,'down')" onpointerup="facePress('x',2,'up')">X</button>
+      <button class="face f-b" onpointerdown="facePress('b',1,'down')" onpointerup="facePress('b',1,'up')">B</button>
+      <button class="face f-a" onpointerdown="facePress('a',0,'down')" onpointerup="facePress('a',0,'up')">A</button>
+    </div>
   </div>
 
-  <!-- MAIN CONSOLE GAMEPAD ZONE -->
-  <div class="pad-body">
-    <div class="console-zone">
-      <!-- LEFT 360° ANALOG STICK (MOVE CLAW X & Z / STEER) -->
-      <div class="stick-col">
-        <div class="analog-well" id="leftStick">
-          <div class="analog-cap" id="leftCap"></div>
-        </div>
-        <span class="stick-lbl">ANALOG KIRI (3D)</span>
-      </div>
+  <div class="mech-bar">
+    <button class="mkey" onpointerdown="mechPress('left')" onpointerup="mechUp('left')">◀</button>
+    <button class="mkey" onpointerdown="mechPress('right')" onpointerup="mechUp('right')">▶</button>
+    <button class="mkey" onclick="primaryAction()"><span class="orange-dot"></span></button>
+  </div>
 
-      <!-- CENTER GUIDE CLUSTER -->
-      <div class="center-col">
-        <button class="guide-orb" title="Menu Arcade" onclick="tapSfx(620);send({type:'select_game',game:'hub'})">T</button>
-        <div class="meta-row">
-          <button class="meta-btn" onclick="cycleGame(-1)">BACK</button>
-          <button class="meta-btn" onclick="cycleGame(1)">NEXT</button>
-        </div>
-      </div>
-
-      <!-- RIGHT ABXY FACE BUTTONS (GRAB / DANCE / REFLEX COLORS) -->
-      <div class="stick-col">
-        <div class="abxy">
-          <button class="face-btn btn-y" onclick="onABXY('Y','yellow')">Y</button>
-          <button class="face-btn btn-b" onclick="onABXY('B','red')">B</button>
-          <button class="face-btn btn-a" onclick="onABXY('A','green')">A</button>
-          <button class="face-btn btn-x" onclick="onABXY('X','blue')">X</button>
-        </div>
-        <span class="stick-lbl">AKSI / WARNA</span>
-      </div>
-    </div>
-
-    <!-- TEENAGE ENGINEERING MECHANICAL KEYPAD BAR (◄ | ▶ | ● ORANGE ACTION) -->
-    <div class="keypad">
-      <button class="keycap" onpointerdown="quickNudge(-1)" onpointerup="quickNudge(0)" onpointercancel="quickNudge(0)">
-        <div class="keycap-dish">◀</div>
-      </button>
-      <button class="keycap" onclick="onPrimaryPlay()">
-        <div class="keycap-dish">▶</div>
-      </button>
-      <button class="keycap" onclick="onOrangeAction()">
-        <div class="keycap-dish"><div class="orange-dot"></div></div>
-      </button>
-    </div>
-
-    <div class="foot">
-      <span>● MIC / MOTION</span>
-      <span>KEYPAD</span>
-      <span onclick="toggleMotion()" id="motionFoot" style="cursor:pointer">✳ SENSOR OFF</span>
-    </div>
+  <div class="foot-strip">
+    <span>● HAPTIC</span>
+    <span>TAHOE KEYPAD</span>
+    <span id="playerTag">PLAYER 1</span>
   </div>
 </div>
 
 <script>
-const GAMES = ['claw', 'dance', 'reflex'];
-let activeGame = 'hub';
-const nameEl = document.getElementById('playerName');
-nameEl.value = localStorage.getItem('tahoe_arcade_name') || ('P' + Math.floor(10 + Math.random() * 89));
-nameEl.addEventListener('change', () => localStorage.setItem('tahoe_arcade_name', nameEl.value.trim() || 'P1'));
+// Fill speaker grille dots
+document.getElementById('grille').innerHTML = '<i></i>'.repeat(36);
 
-let ac = null;
-function tapSfx(freq = 680) {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(freq, ac.currentTime);
-    o.frequency.exponentialRampToValueAtTime(freq * 0.5, ac.currentTime + 0.04);
-    g.gain.setValueAtTime(0.14, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.04);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.04);
-  } catch {}
-}
-function vib(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+const player = 'HP-' + Math.floor(100 + Math.random() * 899);
+document.getElementById('playerTag').textContent = player;
+
+let padMode = 'arcade'; // 'arcade' | 'tvpad' | 'swipe'
+let tvGame = 'hub';
+let shakeOn = false;
+
+function vib(ms = 16) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
+function oled(msg) { document.getElementById('oledText').innerHTML = msg; }
+
 function send(payload) {
-  payload.player = nameEl.value.trim() || 'P1';
-  fetch('/api/input', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) }).catch(()=>{});
-}
-function setOled(mode, msg, sub) {
-  document.getElementById('oledMode').textContent = 'MODE: ' + mode.toUpperCase();
-  document.getElementById('oledMsg').innerHTML = msg;
-  if (sub) document.getElementById('oledSub').textContent = sub;
+  payload.player = player;
+  fetch('/api/input', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
 }
 
-const es = new EventSource('/events');
-es.addEventListener('state', ev => {
-  try {
-    const info = JSON.parse(ev.data);
-    activeGame = info.game || 'hub';
-    if (activeGame === 'claw') setOled('LUCKY GRAB 3D', 'MOVE ANALOG STICK<br/>PRESS ● ORANGE TO GRAB!', 'LB/RB: ROTATE 3D CAM');
-    else if (activeGame === 'dance') setOled('TAHOE DANCE PRO', 'SHAKE PHONE, ENABLE CAM<br/>OR TAP ● ORANGE ON BEAT!', 'TAP CAM TAG FOR CAMERA');
-    else if (activeGame === 'reflex') setOled('REFLEX PARTY', 'PRESS MATCHING ABXY<br/>AVOID THE BOMB!', 'A:GREEN B:RED X:BLUE Y:YEL');
-    else setOled('ARCADE HUB', 'WELCOME.<br/>PRESS ▶ TO LAUNCH GAME ^_^', 'BACK/NEXT: SWITCH GAME');
-  } catch {}
-});
-send({ type: 'join' });
+function setPadMode(m) {
+  padMode = m; vib(18);
+  ['arcade','tvpad','swipe'].forEach(k => {
+    const id = k === 'arcade' ? 'mArcade' : k === 'tvpad' ? 'mTvPad' : 'mSwipe';
+    document.getElementById(id).classList.toggle('active', k === m);
+  });
+  document.getElementById('stickLbl').textContent = m === 'swipe' ? 'SWIPE GESTURE' : 'ANALOG 360°';
+  if (m === 'tvpad') oled('NATIVE TV GAMEPAD<br>ANALOG + ABXY → GAME TV');
+  else if (m === 'swipe') oled('SWIPE TOUCH MODE<br>GESER ANALOG → SUBWAY SURF');
+  else oled('TAHOE ARCADE MODE<br>LUCKY GRAB / DANCE / REFLEX');
+}
 
-function cycleGame(dir) {
-  vib(16); tapSfx(540);
-  const idx = GAMES.indexOf(activeGame);
-  const next = GAMES[(idx + dir + GAMES.length) % GAMES.length];
-  send({ type: 'select_game', game: next });
+function holdKey(key, action) {
+  vib(10);
+  send({ type: 'pad_key', key, action });
 }
-function onShoulder(side) {
-  vib(14); tapSfx(side === 'L' ? 480 : 580);
-  if (activeGame === 'claw') send({ type: 'claw_cam', dx: side === 'L' ? -2.2 : 2.2 });
-  else cycleGame(side === 'L' ? -1 : 1);
-}
-function quickNudge(d) {
-  if (d) { vib(12); tapSfx(460); }
-  if (activeGame === 'claw') send({ type: 'claw_move', dx: d, dz: 0 });
-}
-function onPrimaryPlay() {
-  vib(22); tapSfx(740);
-  if (activeGame === 'hub') send({ type: 'select_game', game: 'claw' });
-  else if (activeGame === 'claw') send({ type: 'claw_grab' });
-  else if (activeGame === 'dance') send({ type: 'dance_motion', value: 1.0, dir: 'any' });
-}
-function onOrangeAction() {
-  vib([35, 25, 65]); tapSfx(860);
-  if (activeGame === 'hub') send({ type: 'select_game', game: 'claw' });
-  else if (activeGame === 'claw') send({ type: 'claw_grab' });
-  else if (activeGame === 'dance') send({ type: 'dance_motion', value: 1.0, dir: 'up' });
-  else if (activeGame === 'reflex') send({ type: 'reflex_tap', color: 'red' });
-}
-function onABXY(btn, color) {
-  vib(24); tapSfx(btn === 'A' ? 660 : btn === 'B' ? 740 : btn === 'X' ? 580 : 820);
-  if (activeGame === 'reflex') send({ type: 'reflex_tap', color });
-  else if (activeGame === 'claw') {
-    if (btn === 'A' || btn === 'B') send({ type: 'claw_grab' });
-    else if (btn === 'X') send({ type: 'claw_cam', dx: -2 });
-    else if (btn === 'Y') send({ type: 'claw_cam', dx: 2 });
-  } else if (activeGame === 'dance') {
-    const dir = btn === 'Y' ? 'up' : btn === 'X' ? 'left' : btn === 'B' ? 'right' : 'any';
-    send({ type: 'dance_motion', value: 1.0, dir });
+function sendKeyTap(key) { vib(14); send({ type: 'pad_key', key, action: 'tap' }); }
+function sendAction(act) {
+  vib(20);
+  if (padMode === 'arcade') {
+    if (act === 'home' || act === 'back') send({ type: 'select_game', game: 'hub' });
   } else {
-    const map = { A: 'claw', B: 'dance', X: 'reflex', Y: 'claw' };
-    send({ type: 'select_game', game: map[btn] });
+    send({ type: 'pad_action', action: act });
   }
 }
 
-/* 360° LEFT ANALOG STICK (X + Z DEPTH FOR THREE.JS CLAW) */
-const stickWell = document.getElementById('leftStick');
-const stickCap = document.getElementById('leftCap');
-let lastDx = 0, lastDz = 0;
+function facePress(btn, idx, action) {
+  if (action === 'down') vib(15);
+  if (padMode === 'arcade') {
+    if (action !== 'down') return;
+    if (tvGame === 'reflex') send({ type: 'reflex_press', idx });
+    else if (tvGame === 'dance') send({ type: 'dance_move', idx });
+    else if (btn === 'a') send({ type: 'claw_grab' });
+  } else if (padMode === 'swipe') {
+    if (action === 'down') send({ type: 'pad_swipe', dir: 'tap' });
+  } else {
+    send({ type: 'pad_key', key: btn, action });
+  }
+}
+
+function mechPress(dir) {
+  vib(14);
+  if (padMode === 'arcade') send({ type: 'claw_move', dx: dir === 'left' ? -1 : 1 });
+  else if (padMode === 'swipe') send({ type: 'pad_swipe', dir });
+  else send({ type: 'pad_key', key: dir, action: 'down' });
+}
+function mechUp(dir) {
+  if (padMode === 'tvpad') send({ type: 'pad_key', key: dir, action: 'up' });
+}
+
+function primaryAction() {
+  vib(25);
+  if (padMode === 'arcade') {
+    if (tvGame === 'dance') send({ type: 'dance_move' });
+    else send({ type: 'claw_grab' });
+  } else if (padMode === 'swipe') {
+    send({ type: 'pad_swipe', dir: 'tap' });
+  } else {
+    send({ type: 'pad_key', key: 'ok', action: 'tap' });
+  }
+}
+
+// 360° ANALOG STICK (supports Arcade claw_move, Native TV hold/release D-Pad, and Swipe Touch!)
+const base = document.getElementById('stickBase');
+const knob = document.getElementById('stickKnob');
+let stickId = null, activeDir = '', lastSwipe = 0;
+
 function updateStick(cx, cy) {
-  const r = stickWell.getBoundingClientRect();
-  const mx = r.left + r.width / 2, my = r.top + r.height / 2, maxR = r.width * 0.32;
-  let dx = (cx - mx) / maxR, dy = (cy - my) / maxR;
-  const mag = Math.hypot(dx, dy);
-  if (mag > 1) { dx /= mag; dy /= mag; }
-  stickCap.style.transform = `translate(${dx * maxR}px, ${dy * maxR}px)`;
-  const qx = Math.abs(dx) < 0.16 ? 0 : Math.round(dx * 10) / 10;
-  const qz = Math.abs(dy) < 0.16 ? 0 : Math.round(dy * 10) / 10;
-  if (qx !== lastDx || qz !== lastDz) {
-    lastDx = qx; lastDz = qz;
-    if (qx || qz) vib(8);
-    send({ type: 'claw_move', dx: qx, dz: qz });
+  const r = base.getBoundingClientRect();
+  const mx = r.left + r.width / 2, my = r.top + r.height / 2;
+  const maxR = r.width * 0.34;
+  let dx = cx - mx, dy = cy - my;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const nx = dx / maxR, ny = dy / maxR;
+
+  if (padMode === 'arcade') {
+    if (Math.abs(nx) > 0.2) send({ type: 'claw_move', dx: nx });
+  } else if (padMode === 'swipe') {
+    const now = Date.now();
+    if (dist > maxR * 0.55 && now - lastSwipe > 240) {
+      lastSwipe = now; vib(14);
+      const dir = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'right' : 'left') : (ny > 0 ? 'down' : 'up');
+      send({ type: 'pad_swipe', dir });
+    }
+  } else {
+    let dir = '';
+    if (dist > maxR * 0.4) {
+      dir = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? 'right' : 'left') : (ny > 0 ? 'down' : 'up');
+    }
+    if (dir !== activeDir) {
+      if (activeDir) send({ type: 'pad_key', key: activeDir, action: 'up' });
+      if (dir) { vib(10); send({ type: 'pad_key', key: dir, action: 'down' }); }
+      activeDir = dir;
+    }
   }
 }
-function resetStick() {
-  stickCap.style.transform = 'translate(0px, 0px)';
-  if (lastDx || lastDz) { lastDx = 0; lastDz = 0; send({ type: 'claw_move', dx: 0, dz: 0 }); }
-}
-stickWell.addEventListener('pointerdown', e => { stickWell.setPointerCapture(e.pointerId); updateStick(e.clientX, e.clientY); });
-stickWell.addEventListener('pointermove', e => { if (e.buttons) updateStick(e.clientX, e.clientY); });
-stickWell.addEventListener('pointerup', resetStick);
-stickWell.addEventListener('pointercancel', resetStick);
 
-/* ACCELEROMETER & CAMERA MOTION */
-let motionOn = false, lastMotionSent = 0;
-function toggleMotion() {
-  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-    DeviceMotionEvent.requestPermission().then(res => { if (res === 'granted') flipMotion(); }).catch(()=>{});
-  } else flipMotion();
+base.addEventListener('pointerdown', (e) => { stickId = e.pointerId; base.setPointerCapture(e.pointerId); updateStick(e.clientX, e.clientY); });
+base.addEventListener('pointermove', (e) => { if (e.pointerId === stickId) updateStick(e.clientX, e.clientY); });
+function resetStick() {
+  stickId = null; knob.style.transform = 'translate(0,0)';
+  if (activeDir) { send({ type: 'pad_key', key: activeDir, action: 'up' }); activeDir = ''; }
 }
-function flipMotion() {
-  motionOn = !motionOn;
-  document.getElementById('motionFoot').textContent = motionOn ? '✳ SENSOR ON' : '✳ SENSOR OFF';
+base.addEventListener('pointerup', resetStick);
+base.addEventListener('pointercancel', resetStick);
+
+// Optional Phone Motion / Shake for Tahoe Dance
+function toggleShake() {
+  shakeOn = !shakeOn;
+  document.getElementById('sensBadge').textContent = shakeOn ? 'MOTION ON' : 'MOTION OFF';
+  if (shakeOn && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) {
+    DeviceMotionEvent.requestPermission().catch(() => {});
+  }
 }
-window.addEventListener('devicemotion', e => {
-  if (!motionOn) return;
-  const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
-  const norm = Math.min(1, Math.max(0, Math.hypot(a.x||0,a.y||0,a.z||0) - 9.8) / 11);
-  const now = performance.now();
-  if (norm >= 0.34 && now - lastMotionSent > 230) { lastMotionSent = now; vib(16); send({ type: 'dance_motion', value: norm, dir: 'any' }); }
+let lastShake = 0;
+window.addEventListener('devicemotion', (e) => {
+  if (!shakeOn) return;
+  const a = e.accelerationIncludingGravity; if (!a) return;
+  const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+  if (mag > 19 && Date.now() - lastShake > 420) {
+    lastShake = Date.now(); vib(18);
+    send({ type: 'dance_move' });
+  }
 });
 
-let camStream = null, prevFrame = null, camTimer = null;
-const camCv = document.createElement('canvas'); camCv.width = 64; camCv.height = 48;
-const camCtx = camCv.getContext('2d', { willReadFrequently: true });
-async function toggleCamera() {
-  const drawer = document.getElementById('camDrawer'), vid = document.getElementById('camVideo'), tag = document.getElementById('camTag');
-  if (camStream) {
-    camStream.getTracks().forEach(t => t.stop()); camStream = null; prevFrame = null; clearInterval(camTimer);
-    drawer.classList.remove('open'); tag.textContent = 'CAM OFF'; return;
-  }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setOled(activeGame, 'CAMERA NEEDS HTTPS.<br/>USE SENSOR OR ORANGE KEY!', 'TAP ✳ SENSOR BELOW'); return;
-  }
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 160, height: 120 }, audio: false });
-    vid.srcObject = camStream; drawer.classList.add('open'); tag.textContent = 'CAM ON';
-    let lastSent = 0;
-    camTimer = setInterval(() => {
-      if (!camStream || vid.readyState < 2) return;
-      camCtx.drawImage(vid, 0, 0, 64, 48);
-      const data = camCtx.getImageData(0, 0, 64, 48).data;
-      if (prevFrame) {
-        let eL = 0, eR = 0, eT = 0, tot = 0;
-        for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) {
-          const idx = (y*64+x)*4, d = Math.abs(data[idx]-prevFrame[idx]) + Math.abs(data[idx+1]-prevFrame[idx+1]);
-          tot += d; if (y < 20) eT += d; if (x < 26) eR += d; else if (x >= 38) eL += d;
-        }
-        const norm = Math.min(1, tot / (64*48*68)), now = performance.now();
-        if (norm >= 0.30 && now - lastSent > 240) {
-          lastSent = now;
-          const dir = (eT > eL*1.15 && eT > eR*1.15) ? 'up' : eL > eR*1.25 ? 'left' : eR > eL*1.25 ? 'right' : 'any';
-          vib(16); send({ type: 'dance_motion', value: norm, dir });
-        }
+// Listen to TV state so controller auto-switches to TV GAMEPAD when user opens Beach Buggy / Asphalt / etc.
+function connectSse() {
+  send({ type: 'join' });
+  const es = new EventSource('/events');
+  es.addEventListener('state', (e) => {
+    try {
+      const s = JSON.parse(e.data);
+      tvGame = s.game || 'hub';
+      document.getElementById('gameBadge').textContent = tvGame.toUpperCase();
+      if (tvGame === 'native') {
+        if (padMode === 'arcade') setPadMode('tvpad');
+        oled('PLAYING NATIVE TV GAME<br>' + (s.activeNativeApp || 'ANDROID TV GAME').toUpperCase());
+      } else if (tvGame === 'claw') {
+        if (padMode !== 'arcade') setPadMode('arcade');
+        oled('LUCKY GRAB PRO · 60 FPS<br>GESER ANALOG + TEKAN ● CAPIT');
+      } else if (tvGame === 'dance') {
+        if (padMode !== 'arcade') setPadMode('arcade');
+        oled('TAHOE DANCE PRO<br>GOYANG HP / TEKAN TOMBOL ●');
+      } else if (tvGame === 'reflex') {
+        if (padMode !== 'arcade') setPadMode('arcade');
+        oled('REFLEX PARTY<br>TEKAN WARNA A/B/X/Y TERCEPAT!');
       }
-      prevFrame = new Uint8ClampedArray(data);
-    }, 110);
-  } catch { setOled(activeGame, 'CAMERA BLOCKED ON HTTP.<br/>USE SENSOR OR ORANGE KEY!', ''); }
+    } catch (_) {}
+  });
+  es.onerror = () => { es.close(); setTimeout(connectSse, 2000); };
 }
+connectSse();
 </script>
 </body>
 </html>

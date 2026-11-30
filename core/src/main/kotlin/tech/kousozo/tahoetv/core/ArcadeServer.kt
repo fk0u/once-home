@@ -29,7 +29,14 @@ object ArcadeServer {
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile var port: Int = DEFAULT_PORT; private set
     @Volatile var currentGame: String = "hub"; private set
+    @Volatile var activeNativeApp: String = ""; private set
     @Volatile var hostOverride: String? = null
+
+    /** Optional Android host hooks for launching native TV games & forwarding phone gamepad inputs. */
+    @JvmStatic @Volatile var nativeGamesProvider: (() -> JSONObject)? = null
+    @JvmStatic @Volatile var onNativeLaunch: ((String) -> Boolean)? = null
+    @JvmStatic @Volatile var onNativeInput: ((JSONObject) -> Boolean)? = null
+    @JvmStatic @Volatile var onOpenGamepadSettings: ((String) -> Unit)? = null
 
     private val sseClients = CopyOnWriteArrayList<SseClient>()
     private val players = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -191,13 +198,53 @@ object ArcadeServer {
                 "/api/info" -> {
                     writeResponse(out, 200, "application/json; charset=utf-8", infoJson().toString().toByteArray(StandardCharsets.UTF_8))
                 }
+                "/api/native-games" -> {
+                    val payload = runCatching { nativeGamesProvider?.invoke() }.getOrNull() ?: JSONObject().apply {
+                        put("supported", false)
+                        put("imeActive", false)
+                        put("a11yActive", false)
+                        put("games", JSONArray())
+                    }
+                    writeResponse(out, 200, "application/json; charset=utf-8", payload.toString().toByteArray(StandardCharsets.UTF_8))
+                }
+                "/api/launch-native" -> {
+                    val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
+                    val pkg = obj.optString("package").trim()
+                    val name = obj.optString("name").trim().ifEmpty { pkg }
+                    val ok = pkg.isNotEmpty() && runCatching { onNativeLaunch?.invoke(pkg) == true }.getOrDefault(false)
+                    if (ok) {
+                        currentGame = "native"
+                        activeNativeApp = name
+                        broadcast("state", infoJson().toString())
+                    }
+                    writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":$ok}""".toByteArray(StandardCharsets.UTF_8))
+                }
+                "/api/open-gamepad-settings" -> {
+                    val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
+                    val target = obj.optString("target", "ime")
+                    runCatching { onOpenGamepadSettings?.invoke(target) }
+                    writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":true}""".toByteArray(StandardCharsets.UTF_8))
+                }
                 "/api/input" -> {
                     val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
-                    val player = obj.optString("player").trim().take(24)
+                    val player = obj.optString("player").ifBlank { obj.optString("name") }.trim().take(24)
                     if (player.isNotEmpty()) players[player] = System.currentTimeMillis()
-                    if (obj.optString("type") == "select_game") {
+                    val type = obj.optString("type")
+                    if (type == "select_game") {
                         val g = obj.optString("game").trim()
-                        if (g in listOf("hub", "dance", "claw", "reflex")) currentGame = g
+                        if (g in listOf("hub", "dance", "claw", "reflex", "native")) {
+                            currentGame = g
+                            if (g != "native") activeNativeApp = ""
+                        }
+                    } else if (type == "launch_native") {
+                        val pkg = obj.optString("package").trim()
+                        val name = obj.optString("name").trim().ifEmpty { pkg }
+                        if (pkg.isNotEmpty() && runCatching { onNativeLaunch?.invoke(pkg) == true }.getOrDefault(false)) {
+                            currentGame = "native"
+                            activeNativeApp = name
+                        }
+                    } else if (type == "pad_key" || type == "pad_swipe" || type == "pad_action") {
+                        runCatching { onNativeInput?.invoke(obj) }
                     }
                     broadcast("input", obj.toString())
                     broadcast("state", infoJson().toString())
@@ -206,7 +253,10 @@ object ArcadeServer {
                 "/api/state" -> {
                     val obj = runCatching { JSONObject(body) }.getOrElse { JSONObject() }
                     val g = obj.optString("game").trim()
-                    if (g in listOf("hub", "dance", "claw", "reflex")) currentGame = g
+                    if (g in listOf("hub", "dance", "claw", "reflex", "native")) {
+                        currentGame = g
+                        if (g != "native") activeNativeApp = ""
+                    }
                     broadcast("state", infoJson().toString())
                     writeResponse(out, 200, "application/json; charset=utf-8", """{"ok":true}""".toByteArray(StandardCharsets.UTF_8))
                 }
@@ -228,6 +278,7 @@ object ArcadeServer {
             put("port", port)
             put("controllerUrl", controllerUrl())
             put("game", currentGame)
+            put("activeNativeApp", activeNativeApp)
             put("players", JSONArray(players.keys.sorted()))
         }
     }

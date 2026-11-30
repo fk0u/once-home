@@ -25,6 +25,7 @@ public class ArcadeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ArcadeBridge.attach(this);
         String url = ArcadeServer.ensureRunning(ArcadeServer.DEFAULT_PORT);
 
         FrameLayout root = new FrameLayout(this);
