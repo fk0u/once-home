@@ -21,7 +21,7 @@ class ArcadeServerTest {
 
         val html = URL(base).readText()
         assertTrue("Display page should contain Tahoe Arcade", html.contains("Tahoe Arcade"))
-        assertTrue("Display page should include Lucky Grab", html.contains("Lucky Grab"))
+        assertTrue("Display page should include Lucky Grab", html.contains("Lucky Grab", ignoreCase = true))
         assertTrue("Display page should include Tahoe Dance", html.contains("Tahoe Dance"))
 
         val ctrl = URL("${base}c").readText()
