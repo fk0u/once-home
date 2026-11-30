@@ -5,6 +5,29 @@ Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis
 
 ## Belum dirilis
 
+## 3.8.11
+
+**Tahoe TV v3.8.11 (Stable)** · perbaikan permanen pembaruan OTA (anti gagal rename/alokasi file), deteksi koneksi internet terputus dengan tombol Cek Koneksi & sambung ulang otomatis, penguatan stabilitas 3 mode streaming (**Realtime · Standar · Stabil**), serta pemisahan modul Tahoe Arcade ke repositori publik terpisah (`fk0u/tahoe-arcade`).
+
+### Perbaikan
+- **Pembaruan OTA Andal (Anti Gagal Rename / Alokasi File):**
+  - Membersihkan otomatis file `.part` dan APK pembaruan lama sebelum mengunduh, memastikan direktori cache tersedia (`mkdirs`), serta memeriksa kapasitas ruang penyimpanan (`usableSpace`) dengan pesan jelas bila memori hampir penuh.
+  - Menggunakan nama file unik per versi (`update-<versi>.apk`), `fd.sync()`, *auto-retry* untuk gangguan jaringan sesaat, serta komit file atomik bebas ruang ganda (`Files.move` `REPLACE_EXISTING` / `ATOMIC_MOVE`).
+  - Memperbaiki alur pemasangan OTA di Android Companion (`FileProvider` `ACTION_VIEW` dari konteks *foreground* dan ekspos direktori cache di `file_paths.xml`).
+- **Tampilan Koneksi Internet Terputus + Auto-Reconnect:**
+  - Mendeteksi otomatis saat Wi-Fi / internet terputus (`Slate.Reason.NoInternet`) sehingga layar langsung menampilkan panduan koneksi daripada berputar mencari server cadangan.
+  - Menambahkan tombol **Cek Koneksi** (tekan `◀` di remote TV atau ketuk **Cek Koneksi** di HP/Tablet/Smartboard) untuk mengecek jaringan atau membuka Pengaturan Wi-Fi perangkat, di samping **Coba Lagi**.
+  - **Auto-Reconnect otomatis (`NetworkCallback`) di Android TV:** siaran langsung otomatis tersambung kembali begitu internet aktif lagi.
+- **Penguatan 3 Mode Streaming (Realtime · Standar · Stabil):**
+  - **Realtime (`±8 detik`):** responsif mendekati siaran langsung (`minBuffer 10–14 dtk`).
+  - **Standar (`±20 detik, seimbang & halus`):** buffer diperluas (`minBuffer 18–26 dtk`, `rebuf 6 dtk`) dan `maxPlaybackSpeed = 1.00f` agar tidak menguras buffer sendiri.
+  - **Stabil (`±35 detik, buffer maksimal anti-jeda`):** buffer ekstra tebal (`minBuffer 26–40 dtk`, `maxBuffer 48–85 dtk`, `rebuf 10 dtk`) untuk jaringan Wi-Fi yang tidak stabil.
+
+### Perubahan Arsitektur
+- **Tahoe Arcade Dipisah ke Repositori Publik Sendiri (`fk0u/tahoe-arcade`):**
+  - Tahoe TV kini tetap ramping & fokus pada stabilitas siaran TV, menampilkan status **Segera Hadir (Coming Soon)** pada menu Arcade sambil pengembangan Tahoe Arcade dimatangkan secara terpisah di [`fk0u/tahoe-arcade`](https://github.com/fk0u/tahoe-arcade).
+  - Rilis CI turut menyediakan paket **`Tahoe-TV-Suite-Bundle.zip`** bagi pengguna yang ingin mengunduh paket lengkap sekaligus.
+
 ## 3.8.10
 
 **Tahoe TV v3.8.10 (Stable)** · perbaikan pemutaran saluran berjendela live pendek (RCTI, MNCTV, GTV) di Smartboard & Android, peningkatan antarmuka layar lebar untuk Tablet & Smartboard, perbaikan crash native macOS Intel (#191), serta otomatisasi pemantauan kesehatan saluran & server.
