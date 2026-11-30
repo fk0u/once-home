@@ -6,131 +6,150 @@
 <title>Tahoe Arcade</title>
 <style>
   :root {
-    --bg: #080a12;
-    --surface: rgba(20, 24, 38, 0.86);
-    --surface-hi: rgba(32, 38, 60, 0.92);
-    --stroke: rgba(255, 255, 255, 0.12);
-    --text: #f5f7ff;
-    --dim: #9aa4c2;
+    --bg: #060812;
+    --surface: rgba(18, 22, 40, 0.86);
+    --surface-hi: rgba(30, 38, 66, 0.94);
+    --stroke: rgba(255, 255, 255, 0.14);
+    --text: #f6f8ff;
+    --dim: #9aa6c8;
     --accent: #4f8cff;
     --pink: #ff4fa3;
     --mint: #2ee6a6;
     --gold: #ffca3a;
     --red: #ff5468;
+    --purple: #9d6bff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 20% 10%, #162244 0%, #0a0d18 48%, #06070d 100%);
+    background: radial-gradient(circle at 20% 0%, #1a2452 0%, #0a0d1c 48%, #04050b 100%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 22px; background: rgba(10, 13, 24, 0.82);
-    border-bottom: 1px solid var(--stroke); backdrop-filter: blur(14px); z-index: 20;
+    padding: 12px 24px; background: rgba(9, 12, 24, 0.86);
+    border-bottom: 1px solid var(--stroke); backdrop-filter: blur(16px); z-index: 20;
   }
-  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; letter-spacing: -0.4px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 21px; letter-spacing: -0.4px; }
   .badge {
-    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--accent), var(--pink)); font-size: 18px;
-    box-shadow: 0 6px 20px rgba(79, 140, 255, 0.35);
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--pink)); font-size: 19px;
+    box-shadow: 0 6px 22px rgba(255, 79, 163, 0.4);
   }
   .conn-pill {
-    display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px;
-    background: var(--surface-hi); border: 1px solid var(--stroke); font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px;
+    background: var(--surface-hi); border: 1px solid rgba(255,202,58,0.35); font-size: 13px; cursor: pointer;
   }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
-  .url-code { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--gold); font-weight: 700; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.25); } }
+  .url-code { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--gold); font-weight: 800; }
   .btn {
     border: 1px solid var(--stroke); background: var(--surface-hi); color: var(--text);
-    padding: 9px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
-    transition: transform .12s, background .15s;
+    padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: transform .12s, box-shadow .15s, border-color .15s;
   }
   .btn:active { transform: scale(0.95); }
-  .btn.primary { background: linear-gradient(135deg, var(--accent), #7c5cff); border-color: transparent; }
+  .btn:focus, .game-card.focused { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(79,140,255,0.65), 0 16px 40px rgba(0,0,0,0.5); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--purple)); border-color: transparent; }
   .btn.pink { background: linear-gradient(135deg, var(--pink), #ff7a59); border-color: transparent; }
   .btn.mint { background: linear-gradient(135deg, #17c98d, #0ea5e9); border-color: transparent; color: #04131a; }
 
-  .stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 18px 24px; }
+  .stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 18px 26px; }
   .screen { display: none; width: 100%; height: 100%; }
   .screen.active { display: flex; flex-direction: column; }
 
   /* HUB */
-  .hub-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; }
-  .hub-head h1 { margin: 0; font-size: clamp(26px, 3.2vw, 42px); letter-spacing: -0.8px; }
+  .hub-layout { display: flex; gap: 22px; flex: 1; min-height: 0; }
+  .hub-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .hub-head { margin-bottom: 16px; }
+  .hub-head h1 { margin: 0; font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.8px; }
   .hub-head p { margin: 4px 0 0; color: var(--dim); font-size: 15px; }
   .games-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px; flex: 1; align-content: start; overflow-y: auto; padding-bottom: 12px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px; flex: 1; align-content: start; overflow-y: auto; padding: 4px;
   }
   .game-card {
-    position: relative; border-radius: 24px; padding: 24px; cursor: pointer;
-    background: var(--surface); border: 1px solid var(--stroke);
-    display: flex; flex-direction: column; justify-content: space-between; min-height: 230px;
+    position: relative; border-radius: 24px; padding: 22px; cursor: pointer;
+    background: var(--surface); border: 2px solid var(--stroke);
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 228px;
     overflow: hidden; transition: transform .16s, border-color .16s, box-shadow .16s;
   }
-  .game-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+  .game-card:hover, .game-card.focused { transform: translateY(-4px) scale(1.01); }
   .game-card .glow {
-    position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%;
-    filter: blur(48px); opacity: 0.35; pointer-events: none;
+    position: absolute; inset: -35% -15% auto auto; width: 210px; height: 210px; border-radius: 50%;
+    filter: blur(46px); opacity: 0.42; pointer-events: none;
   }
   .game-icon { font-size: 46px; margin-bottom: 10px; }
-  .game-title { font-size: 24px; font-weight: 800; margin: 0 0 6px; }
-  .game-desc { font-size: 14px; color: var(--dim); line-height: 1.45; margin: 0 0 16px; }
-  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tag {
-    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); color: #dbe6ff;
+  .game-title { font-size: 23px; font-weight: 900; margin: 0 0 6px; }
+  .game-desc { font-size: 13.5px; color: var(--dim); line-height: 1.45; margin: 0 0 14px; }
+  .tags { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.09); color: #e2ebff; }
+
+  .qr-side {
+    width: 268px; flex-shrink: 0; border-radius: 24px; padding: 20px;
+    background: linear-gradient(180deg, rgba(26,33,58,0.92), rgba(14,18,34,0.94));
+    border: 1px solid var(--stroke); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 10px;
+  }
+  @media (max-width: 820px) { .qr-side { display: none; } }
+  .qr-frame {
+    padding: 12px; border-radius: 18px; background: #fff;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+  }
+  .qr-url {
+    font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; color: var(--gold);
+    background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 10px; word-break: break-all; width: 100%;
   }
 
   /* GAME HUD */
-  .hud {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
-  }
-  .stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .stat-box {
-    padding: 8px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--stroke);
-    font-weight: 800; font-size: 16px;
+    padding: 8px 15px; border-radius: 14px; background: var(--surface); border: 1px solid var(--stroke);
+    font-weight: 800; font-size: 15px;
   }
-  .stat-box span { color: var(--dim); font-size: 12px; font-weight: 600; margin-right: 6px; text-transform: uppercase; }
+  .stat-box span { color: var(--dim); font-size: 11px; font-weight: 700; margin-right: 6px; text-transform: uppercase; }
   .canvas-wrap {
     flex: 1; position: relative; border-radius: 24px; overflow: hidden;
-    background: rgba(8, 10, 20, 0.85); border: 1px solid var(--stroke);
-    box-shadow: inset 0 0 60px rgba(0,0,0,0.6);
+    background: #070914; border: 1px solid var(--stroke);
+    box-shadow: inset 0 0 80px rgba(0,0,0,0.65);
   }
   canvas { width: 100%; height: 100%; display: block; }
-  .touch-bar {
-    display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap;
+  .touch-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .song-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-sm {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--stroke); color: var(--dim);
   }
+  .pill-sm.on { background: var(--pink); color: #fff; border-color: transparent; }
 
   /* REFLEX PARTY */
   .reflex-arena {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-    border-radius: 24px; background: var(--surface); border: 1px solid var(--stroke); padding: 24px; text-align: center;
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    border-radius: 24px; background: var(--surface); border: 1px solid var(--stroke); padding: 22px; text-align: center;
+    transition: transform .1s;
   }
+  .reflex-arena.shake { animation: shake .28s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-12px)} 75%{transform:translateX(12px)} }
   .reflex-target {
-    width: min(260px, 42vh); height: min(260px, 42vh); border-radius: 36px;
-    display: grid; place-items: center; font-size: 42px; font-weight: 900;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5); transition: transform .15s, background .15s;
+    width: min(250px, 40vh); height: min(250px, 40vh); border-radius: 36px;
+    display: grid; place-items: center; font-size: 38px; font-weight: 900;
+    box-shadow: 0 22px 64px rgba(0,0,0,0.55); transition: transform .15s, background .15s;
   }
-  .reflex-scores { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .reflex-scores { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
   /* MODAL */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.76); backdrop-filter: blur(10px);
     display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    max-width: 480px; width: 100%; border-radius: 24px; padding: 26px;
-    background: #121728; border: 1px solid var(--stroke); text-align: center;
-  }
-  .big-url {
-    margin: 14px 0; padding: 14px; border-radius: 16px; background: #090c16;
-    font-family: ui-monospace, monospace; font-size: 20px; font-weight: 800; color: var(--gold);
-    word-break: break-all; border: 1px dashed rgba(255,202,58,0.45);
+    max-width: 440px; width: 100%; border-radius: 26px; padding: 26px;
+    background: #12172a; border: 1px solid var(--stroke); text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
 </style>
 </head>
@@ -156,79 +175,93 @@
   <div class="stage">
     <!-- HUB -->
     <div class="screen active" id="screen-hub">
-      <div class="hub-head">
-        <div>
-          <h1>Pusat Hiburan Interaktif</h1>
-          <p>Pilih game di layar TV/Smartboard, lalu hubungkan HP lewat browser Wi-Fi sebagai kamera gerak atau joystick!</p>
+      <div class="hub-layout">
+        <div class="hub-main">
+          <div class="hub-head">
+            <h1>Pusat Hiburan Interaktif</h1>
+            <p>Scan QR dari HP atau gunakan remote/layar sentuh untuk bermain bersama di ruang tamu!</p>
+          </div>
+          <div class="games-grid" id="gamesGrid">
+            <div class="game-card focused" data-game="dance" onclick="selectGame('dance')">
+              <div class="glow" style="background:var(--pink)"></div>
+              <div>
+                <div class="game-icon">🕺</div>
+                <h2 class="game-title">Tahoe Dance Pro</h2>
+                <p class="game-desc">Panggung tari neon 3D dengan penari animasi & 3 musik synth! Deteksi arah gerakan lewat <b>Kamera HP</b> atau <b>Goyangan HP</b>.</p>
+              </div>
+              <div class="tags">
+                <span class="tag">📷 Kamera Arah Gerak</span>
+                <span class="tag">🎵 3 Lagu Synth</span>
+                <span class="tag">👥 Multi-HP</span>
+              </div>
+            </div>
+            <div class="game-card" data-game="claw" onclick="selectGame('claw')">
+              <div class="glow" style="background:var(--gold)"></div>
+              <div>
+                <div class="game-icon">🦾</div>
+                <h2 class="game-title">Lucky Grab Deluxe</h2>
+                <p class="game-desc">Mesin capit fisika ayunan dengan hadiah Common, Rare & Legendary! Kendalikan dengan <b>Joystick Analog HP</b> + getaran haptic.</p>
+              </div>
+              <div class="tags">
+                <span class="tag">🕹️ Joystick Analog HP</span>
+                <span class="tag">💎 Hadiah Langka</span>
+              </div>
+            </div>
+            <div class="game-card" data-game="reflex" onclick="selectGame('reflex')">
+              <div class="glow" style="background:var(--mint)"></div>
+              <div>
+                <div class="game-icon">⚡</div>
+                <h2 class="game-title">Reflex Party Arena</h2>
+                <p class="game-desc">Adu cepat warna multiplayer + jebakan <b>BOM 💣</b>! Siapa tercepat menekan warna benar di HP meraih mahkota 👑.</p>
+              </div>
+              <div class="tags">
+                <span class="tag">👥 Buzzer Multiplayer</span>
+                <span class="tag">💣 Mode Jebakan</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <button class="btn primary" onclick="openConnectModal()">📱 Hubungkan HP</button>
-      </div>
-      <div class="games-grid">
-        <div class="game-card" onclick="selectGame('dance')">
-          <div class="glow" style="background:var(--pink)"></div>
-          <div>
-            <div class="game-icon">🕺</div>
-            <h2 class="game-title">Tahoe Dance</h2>
-            <p class="game-desc">Ikuti gerakan tari & irama musik neon! Gunakan <b>Kamera HP</b> atau <b>Sensor Goyangan HP</b> untuk mencetak kombo PERFECT.</p>
-          </div>
-          <div class="tags">
-            <span class="tag">📷 Kamera Gerak HP</span>
-            <span class="tag">🎵 Musik 120 BPM</span>
-          </div>
-        </div>
-        <div class="game-card" onclick="selectGame('claw')">
-          <div class="glow" style="background:var(--gold)"></div>
-          <div>
-            <div class="game-icon">🦾</div>
-            <h2 class="game-title">Lucky Grab</h2>
-            <p class="game-desc">Mesin capit arcade interaktif! Gerakkan capit dari <b>Joystick HP</b> atau layar sentuh, jatuhkan capit, dan koleksi semua hadiah langka.</p>
-          </div>
-          <div class="tags">
-            <span class="tag">🕹️ Joystick HP</span>
-            <span class="tag">🎁 12+ Hadiah Koleksi</span>
-          </div>
-        </div>
-        <div class="game-card" onclick="selectGame('reflex')">
-          <div class="glow" style="background:var(--mint)"></div>
-          <div>
-            <div class="game-icon">⚡</div>
-            <h2 class="game-title">Reflex Party</h2>
-            <p class="game-desc">Adu cepat warna bareng keluarga & teman! Beberapa HP bisa gabung sekaligus sebagai tombol buzzer multiplayer.</p>
-          </div>
-          <div class="tags">
-            <span class="tag">👥 Multiplayer HP</span>
-            <span class="tag">🏆 Leaderboard Live</span>
-          </div>
+        <div class="qr-side">
+          <div style="font-weight:800;font-size:15px">📱 Scan dari Kamera HP</div>
+          <div class="qr-frame"><canvas id="qrSide" width="180" height="180"></canvas></div>
+          <div class="qr-url" id="sideUrl">http://127.0.0.1:8769/c</div>
+          <div style="font-size:12px;color:var(--mint);font-weight:700" id="sidePlayers">Menunggu HP di Wi-Fi yang sama...</div>
         </div>
       </div>
     </div>
 
-    <!-- TAHOE DANCE -->
+    <!-- TAHOE DANCE PRO -->
     <div class="screen" id="screen-dance">
       <div class="hud">
         <div class="stats">
           <div class="stat-box"><span>Skor</span><b id="danceScore">0</b></div>
           <div class="stat-box"><span>Combo</span><b id="danceCombo" style="color:var(--gold)">0x</b></div>
+          <div class="stat-box"><span>Grade</span><b id="danceGrade" style="color:var(--pink)">—</b></div>
           <div class="stat-box"><span>Gerakan HP</span><b id="danceEnergy" style="color:var(--mint)">0%</b></div>
+        </div>
+        <div class="song-pills">
+          <button class="pill-sm on" onclick="setSong(0,this)">🎵 Sunset (115 BPM)</button>
+          <button class="pill-sm" onclick="setSong(1,this)">⚡ Neon (128 BPM)</button>
+          <button class="pill-sm" onclick="setSong(2,this)">🔥 Hyper (140 BPM)</button>
         </div>
         <div style="display:flex;gap:8px">
           <button class="btn pink" id="danceStartBtn" onclick="toggleDance()">▶ Mulai Tari</button>
-          <button class="btn" onclick="triggerDanceHit('Layar', 1.0)">🥁 Tap Beat</button>
+          <button class="btn" onclick="triggerDanceHit('Layar', 1.0, 'any')">🥁 Tap Beat</button>
         </div>
       </div>
       <div class="canvas-wrap"><canvas id="danceCanvas"></canvas></div>
     </div>
 
-    <!-- LUCKY GRAB -->
+    <!-- LUCKY GRAB DELUXE -->
     <div class="screen" id="screen-claw">
       <div class="hud">
         <div class="stats">
           <div class="stat-box"><span>Skor</span><b id="clawScore">0</b></div>
-          <div class="stat-box"><span>Hadiah</span><b id="clawWon" style="color:var(--gold)">0</b></div>
-          <div class="stat-box" id="clawBag" style="font-size:18px;letter-spacing:2px">🎁 —</div>
+          <div class="stat-box"><span>Koleksi</span><b id="clawWon" style="color:var(--gold)">0</b></div>
+          <div class="stat-box" id="clawBag" style="font-size:17px;letter-spacing:2px">🎁 —</div>
         </div>
         <div style="display:flex;gap:8px">
-          <button class="btn" onclick="resetClawPrizes()">🔄 Isi Ulang Hadiah</button>
+          <button class="btn" onclick="resetClawPrizes()">🔄 Isi Ulang Mesin</button>
         </div>
       </div>
       <div class="canvas-wrap"><canvas id="clawCanvas"></canvas></div>
@@ -239,17 +272,17 @@
       </div>
     </div>
 
-    <!-- REFLEX PARTY -->
+    <!-- REFLEX PARTY ARENA -->
     <div class="screen" id="screen-reflex">
       <div class="hud">
         <div class="stats">
           <div class="stat-box"><span>Ronde</span><b id="reflexRound">1</b></div>
           <div class="stat-box"><span>Status</span><b id="reflexStatus" style="color:var(--mint)">Siap</b></div>
         </div>
-        <button class="btn mint" onclick="nextReflexRound()">⚡ Mulai Ronde Baru</button>
+        <button class="btn mint" onclick="nextReflexRound()">⚡ Ronde Baru</button>
       </div>
-      <div class="reflex-arena">
-        <div id="reflexPrompt" style="font-size:22px;color:var(--dim);font-weight:700">Tekan warna yang sama di HP secepat mungkin!</div>
+      <div class="reflex-arena" id="reflexArena">
+        <div id="reflexPrompt" style="font-size:22px;color:var(--dim);font-weight:700">Tekan warna yang sama di HP! Hati-hati jebakan 💣 BOM!</div>
         <div class="reflex-target" id="reflexTarget" style="background:#26304d">⚡</div>
         <div class="touch-bar">
           <button class="btn" style="background:#e53935;border:none" onclick="handleReflexTap('Layar','red')">🔴 Merah</button>
@@ -266,32 +299,129 @@
 <!-- CONNECT PHONE MODAL -->
 <div class="modal-bg" id="connectModal" onclick="if(event.target===this)closeConnectModal()">
   <div class="modal">
-    <div style="font-size:44px;margin-bottom:6px">📱</div>
-    <h2 style="margin:0 0 8px">Hubungkan HP sebagai Controller</h2>
-    <p style="margin:0;color:var(--dim);font-size:14px">Pastikan HP berada di Wi-Fi yang sama, lalu buka alamat berikut di Chrome / Safari HP:</p>
-    <div class="big-url" id="modalUrl">http://127.0.0.1:8769/c</div>
-    <p style="margin:0 0 18px;color:var(--mint);font-size:13px" id="modalPlayers">Belum ada HP terhubung</p>
+    <h2 style="margin:0">📱 Scan QR dari Kamera HP</h2>
+    <p style="margin:0;color:var(--dim);font-size:13.5px">Pastikan HP di Wi-Fi yang sama, lalu scan QR atau buka link ini di Chrome/Safari:</p>
+    <div class="qr-frame"><canvas id="qrModal" width="210" height="210"></canvas></div>
+    <div class="qr-url" id="modalUrl" style="font-size:16px">http://127.0.0.1:8769/c</div>
+    <div style="color:var(--mint);font-size:13px;font-weight:700" id="modalPlayers">Belum ada HP terhubung</div>
     <button class="btn primary" onclick="closeConnectModal()">Tutup</button>
   </div>
 </div>
 
 <script>
-let currentGame = 'hub';
-let audioMuted = false;
-let audioCtx = null;
+/* ==================== MINIMAL PURE-JS QR CODE RENDERER (Byte Mode v2/v3, ECC-L) ==================== */
+const QR = (function(){
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  function mul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+  function polyMul(p, q) {
+    const r = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p[i], q[j]);
+    return r;
+  }
+  function rsGen(n) { let p = new Uint8Array([1]); for (let i = 0; i < n; i++) p = polyMul(p, new Uint8Array([1, EXP[i]])); return p; }
+  function rsEncode(data, ecLen) {
+    const g = rsGen(ecLen), out = new Uint8Array(data.length + ecLen);
+    out.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const f = out[i];
+      if (f) for (let j = 0; j < g.length; j++) out[i + j] ^= mul(g[j], f);
+    }
+    return out.slice(data.length);
+  }
+  function makeMatrix(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    // Version 2 (25x25, 34 data / 10 ec) or Version 3 (29x29, 55 data / 15 ec)
+    const ver = bytes.length <= 32 ? 2 : 3;
+    const size = ver === 2 ? 25 : 29, dataCap = ver === 2 ? 34 : 55, ecLen = ver === 2 ? 10 : 15;
+    const bits = [];
+    const pushBits = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+    pushBits(4, 4); pushBits(bytes.length, 8);
+    bytes.forEach(b => pushBits(b, 8));
+    pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const code = new Uint8Array(dataCap);
+    for (let i = 0; i < bits.length / 8 && i < dataCap; i++) {
+      let v = 0; for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+      code[i] = v;
+    }
+    const pads = [0xec, 0x11]; let pi = 0;
+    for (let i = bits.length / 8; i < dataCap; i++) code[i] = pads[pi++ & 1];
+    const ec = rsEncode(code, ecLen);
+    const all = new Uint8Array(dataCap + ecLen); all.set(code); all.set(ec, dataCap);
 
+    const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const res = Array.from({ length: size }, () => new Uint8Array(size));
+    const set = (r, c, v, isRes = 1) => { if (r >= 0 && c >= 0 && r < size && c < size) { m[r][c] = v; if (isRes) res[r][c] = 1; } };
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const on = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        set(r0 + r, c0 + c, on ? 1 : 0);
+      }
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    // Alignment pattern
+    const ac = size - 7;
+    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+      set(ac + r, ac + c, Math.max(Math.abs(r), Math.abs(c)) !== 1 ? 1 : 0);
+    }
+    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); }
+    set(size - 8, 8, 1);
+    // Reserve format bits (ECC-L + Mask 0 => 0x77c4)
+    const fmt = 0x77c4;
+    const putFmt = (i, r, c) => set(r, c, (fmt >> i) & 1);
+    for (let i = 0; i < 6; i++) putFmt(14 - i, 8, i);
+    putFmt(8, 8, 7); putFmt(7, 8, 8); putFmt(6, 7, 8);
+    for (let i = 0; i < 6; i++) putFmt(5 - i, 5 - i, 8);
+    for (let i = 0; i < 8; i++) putFmt(i, 8, size - 1 - i);
+    for (let i = 0; i < 7; i++) putFmt(14 - i, size - 1 - i, 8);
+
+    // Data placement with mask 0 ((r + c) % 2 === 0)
+    let bi = 0;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      const up = ((size - 1 - col) >> 1) % 2 === 0;
+      for (let step = 0; step < size; step++) {
+        const r = up ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!res[r][c]) {
+            const bit = bi < all.length * 8 ? (all[bi >> 3] >> (7 - (bi & 7))) & 1 : 0;
+            bi++;
+            m[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0);
+          }
+        }
+      }
+    }
+    return m;
+  }
+  function draw(canvasId, text) {
+    const cv = document.getElementById(canvasId);
+    if (!cv || !text) return;
+    const m = makeMatrix(text), n = m.length, ctx = cv.getContext('2d');
+    const pad = 8, cell = (cv.width - pad * 2) / n;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#090c18';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (m[r][c] === 1) ctx.fillRect(pad + c * cell, pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+  return { draw };
+})();
+
+/* ==================== AUDIO ENGINE ==================== */
+let currentGame = 'hub', audioMuted = false, audioCtx = null;
 function ensureAudio() {
   if (audioMuted) return null;
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
 function playTone(freq, dur = 0.12, type = 'sine', vol = 0.18) {
-  const ctx = ensureAudio();
-  if (!ctx) return;
+  const ctx = ensureAudio(); if (!ctx) return;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.value = freq;
   g.gain.setValueAtTime(vol, ctx.currentTime);
@@ -324,11 +454,16 @@ function selectGame(g, notifyServer = true) {
 /* ==================== SSE CONNECTION ==================== */
 function updateInfo(info) {
   if (!info) return;
-  document.getElementById('lanUrl').textContent = info.controllerUrl || '';
-  document.getElementById('modalUrl').textContent = info.controllerUrl || '';
+  const u = info.controllerUrl || '';
+  document.getElementById('lanUrl').textContent = u;
+  document.getElementById('modalUrl').textContent = u;
+  document.getElementById('sideUrl').textContent = u;
+  if (u) { QR.draw('qrSide', u); QR.draw('qrModal', u); }
   const ps = info.players || [];
   document.getElementById('playerCount').textContent = `(${ps.length} HP)`;
-  document.getElementById('modalPlayers').textContent = ps.length ? `Terhubung: ${ps.join(', ')}` : 'Belum ada HP terhubung';
+  const txt = ps.length ? `Terhubung: ${ps.join(', ')}` : 'Menunggu HP di Wi-Fi yang sama...';
+  document.getElementById('modalPlayers').textContent = txt;
+  document.getElementById('sidePlayers').textContent = txt;
 }
 fetch('/api/info').then(r => r.json()).then(updateInfo).catch(()=>{});
 const es = new EventSource('/events');
@@ -348,9 +483,9 @@ es.addEventListener('input', ev => {
       const energy = Number(msg.value || 0);
       danceLastEnergy = Math.max(danceLastEnergy, energy);
       document.getElementById('danceEnergy').textContent = Math.min(100, Math.round(energy * 100)) + '%';
-      if (energy >= 0.32) triggerDanceHit(p, energy);
+      if (energy >= 0.30) triggerDanceHit(p, energy, msg.dir || 'any');
     } else if (msg.type === 'claw_move') {
-      clawMoveDir = Number(msg.dir || 0);
+      clawMoveDir = Math.max(-1, Math.min(1, Number(msg.dir || 0)));
     } else if (msg.type === 'claw_grab') {
       clawDrop();
     } else if (msg.type === 'reflex_tap') {
@@ -359,18 +494,29 @@ es.addEventListener('input', ev => {
   } catch {}
 });
 
-/* ==================== GAME 1: TAHOE DANCE ==================== */
-const POSES = [
-  { icon: '🙌', label: 'ANGKAT TANGAN!', color: '#ff4fa3' },
-  { icon: '👈', label: 'GESER KIRI!', color: '#4f8cff' },
-  { icon: '👉', label: 'GESER KANAN!', color: '#2ee6a6' },
-  { icon: '⬆️', label: 'LOMPAT!', color: '#ffca3a' },
-  { icon: '🌀', label: 'PUTAR!', color: '#b366ff' },
+/* ==================== GAME 1: TAHOE DANCE PRO ==================== */
+const SONGS = [
+  { name: 'Sunset Groove', bpm: 115, notes: [220, 261, 329, 392, 329, 261] },
+  { name: 'Neon Disco', bpm: 128, notes: [261, 329, 392, 523, 392, 329] },
+  { name: 'Hyper Arcade', bpm: 140, notes: [293, 349, 440, 587, 523, 440] },
 ];
-let danceCanvas, danceCtx, danceRunning = false, danceScore = 0, danceCombo = 0, danceLastEnergy = 0;
-let danceCards = [], danceParticles = [], danceJudge = { text: '', color: '#fff', alpha: 0 };
-let danceLastBeat = 0, danceBeatIdx = 0;
+const POSES = [
+  { id: 'up', icon: '🙌', label: 'ANGKAT TANGAN!', color: '#ff4fa3' },
+  { id: 'left', icon: '👈', label: 'GESER KIRI!', color: '#4f8cff' },
+  { id: 'right', icon: '👉', label: 'GESER KANAN!', color: '#2ee6a6' },
+  { id: 'up', icon: '⬆️', label: 'LOMPAT!', color: '#ffca3a' },
+  { id: 'any', icon: '🌀', label: 'PUTAR!', color: '#b366ff' },
+];
+let songIdx = 0, danceCanvas, danceCtx, danceRunning = false, danceScore = 0, danceCombo = 0, danceHits = 0, danceMisses = 0;
+let danceLastEnergy = 0, danceCards = [], danceParticles = [], danceJudge = { text: '', color: '#fff', alpha: 0 };
+let danceLastBeat = 0, danceBeatIdx = 0, activePoseId = 'any', dancerBounce = 0;
+const dancePlayerScores = {};
 
+function setSong(idx, btn) {
+  songIdx = idx;
+  document.querySelectorAll('.pill-sm').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+}
 function initDanceCanvas() {
   danceCanvas = document.getElementById('danceCanvas');
   danceCtx = danceCanvas.getContext('2d');
@@ -379,12 +525,16 @@ function initDanceCanvas() {
 function toggleDance() {
   danceRunning = !danceRunning;
   document.getElementById('danceStartBtn').textContent = danceRunning ? '⏸ Jeda' : '▶ Mulai Tari';
-  if (danceRunning) {
-    ensureAudio();
-    danceLastBeat = performance.now();
-  }
+  if (danceRunning) { ensureAudio(); danceLastBeat = performance.now(); }
 }
-function triggerDanceHit(player, energy) {
+function updateGrade() {
+  const tot = danceHits + danceMisses;
+  if (!tot) return;
+  const acc = danceHits / tot;
+  const g = acc >= 0.92 ? 'S' : acc >= 0.8 ? 'A' : acc >= 0.65 ? 'B' : 'C';
+  document.getElementById('danceGrade').textContent = g;
+}
+function triggerDanceHit(player, energy, dir) {
   if (!danceRunning || currentGame !== 'dance') return;
   const hitX = danceCanvas ? danceCanvas.width * 0.22 : 160;
   let best = null, bestDist = 9999;
@@ -393,86 +543,142 @@ function triggerDanceHit(player, energy) {
     const d = Math.abs(c.x - hitX);
     if (d < bestDist) { bestDist = d; best = c; }
   }
-  if (best && bestDist < 120) {
+  if (best && bestDist < 130) {
     best.hit = true;
-    const perfect = bestDist < 55;
-    danceCombo++;
-    danceScore += (perfect ? 150 : 90) + danceCombo * 15;
+    activePoseId = best.pose.id;
+    dancerBounce = 1.0;
+    const perfect = bestDist < 60 || (dir !== 'any' && dir === best.pose.id);
+    danceCombo++; danceHits++;
+    const pts = (perfect ? 180 : 100) + danceCombo * 15;
+    danceScore += pts;
+    dancePlayerScores[player] = (dancePlayerScores[player] || 0) + pts;
     danceJudge = { text: perfect ? `✨ PERFECT! (${player})` : `👍 GOOD! (${player})`, color: perfect ? '#2ee6a6' : '#ffca3a', alpha: 1 };
     playTone(perfect ? 880 : 660, 0.14, 'triangle', 0.22);
-    spawnBurst(hitX, danceCanvas.height * 0.5, best.pose.color);
+    spawnBurst(hitX, danceCanvas.height * 0.64, best.pose.color);
     document.getElementById('danceScore').textContent = danceScore;
     document.getElementById('danceCombo').textContent = danceCombo + 'x';
+    updateGrade();
   }
 }
 function spawnBurst(x, y, color) {
-  for (let i = 0; i < 18; i++) {
-    const a = (Math.PI * 2 * i) / 18;
-    const sp = 2.5 + Math.random() * 5;
+  for (let i = 0; i < 24; i++) {
+    const a = (Math.PI * 2 * i) / 24, sp = 2.5 + Math.random() * 6;
     danceParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
   }
+}
+function drawNeonDancer(ctx, cx, cy, poseId, bounce, beatPhase) {
+  ctx.save();
+  ctx.translate(cx, cy - bounce * 22);
+  const glow = '#ff4fa3';
+  ctx.strokeStyle = '#ffffff'; ctx.shadowColor = glow; ctx.shadowBlur = 22; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  // Head
+  ctx.beginPath(); ctx.arc(0, -56, 16, 0, Math.PI * 2); ctx.stroke();
+  // Torso
+  ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, 12); ctx.stroke();
+  // Arms by pose
+  const sway = Math.sin(beatPhase * Math.PI * 2) * 14;
+  ctx.beginPath();
+  if (poseId === 'up') {
+    ctx.moveTo(0, -28); ctx.lineTo(-34, -68 - bounce * 10);
+    ctx.moveTo(0, -28); ctx.lineTo(34, -68 - bounce * 10);
+  } else if (poseId === 'left') {
+    ctx.moveTo(0, -28); ctx.lineTo(-56, -34);
+    ctx.moveTo(0, -28); ctx.lineTo(-22, -6);
+  } else if (poseId === 'right') {
+    ctx.moveTo(0, -28); ctx.lineTo(56, -34);
+    ctx.moveTo(0, -28); ctx.lineTo(22, -6);
+  } else {
+    ctx.moveTo(0, -28); ctx.lineTo(-40, -18 + sway);
+    ctx.moveTo(0, -28); ctx.lineTo(40, -18 - sway);
+  }
+  ctx.stroke();
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(0, 12); ctx.lineTo(-24 - bounce * 8, 62);
+  ctx.moveTo(0, 12); ctx.lineTo(24 + bounce * 8, 62);
+  ctx.stroke();
+  ctx.restore();
 }
 function stepDance(now) {
   if (currentGame !== 'dance' || !danceCtx) return;
   const w = danceCanvas.width, h = danceCanvas.height;
   danceCtx.clearRect(0, 0, w, h);
 
-  // Beat pulse background
-  const beatMs = 500; // 120 BPM
+  const song = SONGS[songIdx];
+  const beatMs = 60000 / song.bpm;
+  const beatPhase = ((now - danceLastBeat) % beatMs) / beatMs;
+
   if (danceRunning && now - danceLastBeat >= beatMs) {
-    danceLastBeat = now;
-    danceBeatIdx++;
-    // Synth beat
-    playTone(danceBeatIdx % 4 === 0 ? 110 : 146, 0.09, 'sine', 0.16);
-    if (danceBeatIdx % 2 === 1) playTone(520, 0.04, 'square', 0.05);
+    danceLastBeat = now; danceBeatIdx++;
+    playTone(danceBeatIdx % 4 === 0 ? 96 : 138, 0.09, 'sine', 0.17);
+    const mel = song.notes[danceBeatIdx % song.notes.length];
+    playTone(mel, 0.14, 'triangle', 0.08);
+    if (danceBeatIdx % 2 === 1) playTone(620, 0.035, 'square', 0.04);
     if (danceBeatIdx % 3 === 0) {
       const pose = POSES[Math.floor(Math.random() * POSES.length)];
       danceCards.push({ x: w + 80, pose, hit: false });
     }
   }
-  danceLastEnergy *= 0.92;
+  danceLastEnergy *= 0.91; dancerBounce *= 0.88;
 
-  // Neon floor grid
-  const hitX = w * 0.22;
-  const grad = danceCtx.createRadialGradient(hitX, h * 0.5, 10, hitX, h * 0.5, 220);
-  grad.addColorStop(0, 'rgba(255,79,163,0.28)');
-  grad.addColorStop(1, 'rgba(8,10,20,0)');
-  danceCtx.fillStyle = grad;
-  danceCtx.fillRect(0, 0, w, h);
+  // Stage spotlights
+  const spot1 = danceCtx.createRadialGradient(w * 0.25, 0, 10, w * 0.5, h * 0.4, h * 0.9);
+  spot1.addColorStop(0, `rgba(255,79,163,${0.22 + (1 - beatPhase) * 0.14})`);
+  spot1.addColorStop(1, 'rgba(7,9,20,0)');
+  danceCtx.fillStyle = spot1; danceCtx.fillRect(0, 0, w, h);
 
-  // Track line
-  danceCtx.strokeStyle = 'rgba(255,255,255,0.16)';
-  danceCtx.lineWidth = 4;
-  danceCtx.beginPath(); danceCtx.moveTo(0, h * 0.5); danceCtx.lineTo(w, h * 0.5); danceCtx.stroke();
+  const spot2 = danceCtx.createRadialGradient(w * 0.78, 0, 10, w * 0.52, h * 0.4, h * 0.9);
+  spot2.addColorStop(0, `rgba(79,140,255,${0.20 + danceLastEnergy * 0.2})`);
+  spot2.addColorStop(1, 'rgba(7,9,20,0)');
+  danceCtx.fillStyle = spot2; danceCtx.fillRect(0, 0, w, h);
 
-  // Hit target ring
-  const pulse = 54 + danceLastEnergy * 28;
-  danceCtx.strokeStyle = '#ff4fa3';
-  danceCtx.lineWidth = 6;
-  danceCtx.beginPath(); danceCtx.arc(hitX, h * 0.5, pulse, 0, Math.PI * 2); danceCtx.stroke();
+  // 3D perspective disco floor
+  danceCtx.strokeStyle = 'rgba(79,140,255,0.22)'; danceCtx.lineWidth = 1.5;
+  const horY = h * 0.42;
+  for (let i = -6; i <= 6; i++) {
+    danceCtx.beginPath(); danceCtx.moveTo(w * 0.5 + i * 40, horY); danceCtx.lineTo(w * 0.5 + i * 190, h); danceCtx.stroke();
+  }
+  for (let r = 0; r < 6; r++) {
+    const yy = horY + Math.pow((r + beatPhase) / 6, 1.7) * (h - horY);
+    danceCtx.beginPath(); danceCtx.moveTo(0, yy); danceCtx.lineTo(w, yy); danceCtx.stroke();
+  }
 
-  // Move cards
+  // Animated Neon Dancer center stage
+  drawNeonDancer(danceCtx, w * 0.5, h * 0.34, activePoseId, dancerBounce, beatPhase);
+
+  // Rhythm lane
+  const laneY = h * 0.68, hitX = w * 0.22;
+  danceCtx.fillStyle = 'rgba(8,10,20,0.58)';
+  danceCtx.fillRect(0, laneY - 72, w, 144);
+  danceCtx.strokeStyle = 'rgba(255,255,255,0.18)'; danceCtx.lineWidth = 3;
+  danceCtx.beginPath(); danceCtx.moveTo(0, laneY); danceCtx.lineTo(w, laneY); danceCtx.stroke();
+
+  // Hit ring
+  const pulse = 52 + danceLastEnergy * 28 + (1 - beatPhase) * 8;
+  danceCtx.strokeStyle = '#ff4fa3'; danceCtx.lineWidth = 6;
+  danceCtx.beginPath(); danceCtx.arc(hitX, laneY, pulse, 0, Math.PI * 2); danceCtx.stroke();
+
+  // Cards
   for (const c of danceCards) {
-    if (danceRunning) c.x -= Math.max(3.6, w * 0.0045);
-    if (!c.hit && c.x < hitX - 110) {
-      c.hit = true; danceCombo = 0;
+    if (danceRunning) c.x -= Math.max(4.0, w * (song.bpm / 25000));
+    if (!c.hit && c.x < hitX - 115) {
+      c.hit = true; danceCombo = 0; danceMisses++; updateGrade();
       danceJudge = { text: 'MISS!', color: '#ff5468', alpha: 1 };
       document.getElementById('danceCombo').textContent = '0x';
     }
     if (!c.hit) {
       danceCtx.fillStyle = c.pose.color;
-      danceCtx.beginPath(); danceCtx.roundRect(c.x - 54, h * 0.5 - 64, 108, 128, 22); danceCtx.fill();
-      danceCtx.font = '48px sans-serif'; danceCtx.textAlign = 'center'; danceCtx.textBaseline = 'middle';
-      danceCtx.fillText(c.pose.icon, c.x, h * 0.5 - 10);
-      danceCtx.fillStyle = '#090b12'; danceCtx.font = 'bold 12px sans-serif';
-      danceCtx.fillText(c.pose.label, c.x, h * 0.5 + 42);
+      danceCtx.beginPath(); danceCtx.roundRect(c.x - 52, laneY - 58, 104, 116, 20); danceCtx.fill();
+      danceCtx.font = '44px sans-serif'; danceCtx.textAlign = 'center'; danceCtx.textBaseline = 'middle';
+      danceCtx.fillText(c.pose.icon, c.x, laneY - 10);
+      danceCtx.fillStyle = '#090b12'; danceCtx.font = '800 11px sans-serif';
+      danceCtx.fillText(c.pose.label, c.x, laneY + 38);
     }
   }
   danceCards = danceCards.filter(c => c.x > -120 && !c.hit);
 
-  // Particles
   for (const pt of danceParticles) {
-    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.03;
+    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.028;
     danceCtx.globalAlpha = Math.max(0, pt.life);
     danceCtx.fillStyle = pt.color;
     danceCtx.beginPath(); danceCtx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); danceCtx.fill();
@@ -480,34 +686,45 @@ function stepDance(now) {
   danceCtx.globalAlpha = 1;
   danceParticles = danceParticles.filter(pt => pt.life > 0);
 
-  // Judge banner
   if (danceJudge.alpha > 0.02) {
     danceCtx.globalAlpha = danceJudge.alpha;
     danceCtx.fillStyle = danceJudge.color;
     danceCtx.font = '900 34px sans-serif'; danceCtx.textAlign = 'center';
-    danceCtx.fillText(danceJudge.text, w * 0.5, h * 0.18);
-    danceCtx.globalAlpha = 1;
-    danceJudge.alpha *= 0.96;
+    danceCtx.fillText(danceJudge.text, w * 0.5, h * 0.11);
+    danceCtx.globalAlpha = 1; danceJudge.alpha *= 0.955;
+  }
+
+  // Multi-player score strip
+  const entries = Object.entries(dancePlayerScores).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  if (entries.length) {
+    danceCtx.font = '700 14px sans-serif'; danceCtx.fillStyle = '#dbe6ff'; danceCtx.textAlign = 'left';
+    danceCtx.fillText('🏆 ' + entries.map(([n, s]) => `${n}: ${s}`).join('   ·   '), 20, h - 18);
   }
   if (!danceRunning) {
-    danceCtx.fillStyle = 'rgba(255,255,255,0.88)';
-    danceCtx.font = '700 22px sans-serif'; danceCtx.textAlign = 'center';
-    danceCtx.fillText('Tekan "Mulai Tari" lalu gerakkan badan di depan kamera HP atau goyangkan HP!', w * 0.5, h * 0.84);
+    danceCtx.fillStyle = 'rgba(255,255,255,0.92)';
+    danceCtx.font = '700 20px sans-serif'; danceCtx.textAlign = 'center';
+    danceCtx.fillText('Tekan "Mulai Tari" · Gerakkan badan di depan Kamera HP atau goyangkan HP!', w * 0.5, h - 22);
   }
 }
 
-/* ==================== GAME 2: LUCKY GRAB (CLAW MACHINE) ==================== */
+/* ==================== GAME 2: LUCKY GRAB DELUXE ==================== */
 const PRIZE_POOL = [
-  { icon: '🧸', name: 'Beruang', pts: 100 }, { icon: '🎮', name: 'Konsol', pts: 200 },
-  { icon: '⭐', name: 'Bintang', pts: 150 }, { icon: '👑', name: 'Mahkota', pts: 300 },
-  { icon: '🚀', name: 'Roket', pts: 220 }, { icon: '🐱', name: 'Kucing', pts: 120 },
-  { icon: '💎', name: 'Berlian', pts: 350 }, { icon: '🍩', name: 'Donat', pts: 80 },
-  { icon: '🦖', name: 'Dino', pts: 180 }, { icon: '🎧', name: 'Headphone', pts: 160 },
-  { icon: '🎁', name: 'Kado', pts: 250 }, { icon: '🦄', name: 'Unicorn', pts: 280 },
+  { icon: '🧸', name: 'Beruang', pts: 100, tier: 'Common' },
+  { icon: '🍩', name: 'Donat', pts: 90, tier: 'Common' },
+  { icon: '🐱', name: 'Kucing', pts: 120, tier: 'Common' },
+  { icon: '🎧', name: 'Headphone', pts: 160, tier: 'Rare' },
+  { icon: '🦖', name: 'Dino', pts: 180, tier: 'Rare' },
+  { icon: '🎮', name: 'Konsol', pts: 220, tier: 'Rare' },
+  { icon: '🚀', name: 'Roket', pts: 240, tier: 'Rare' },
+  { icon: '⭐', name: 'Bintang', pts: 200, tier: 'Rare' },
+  { icon: '🎁', name: 'Mystery Box', pts: 260, tier: 'Epic' },
+  { icon: '🦄', name: 'Unicorn', pts: 300, tier: 'Epic' },
+  { icon: '👑', name: 'Mahkota', pts: 400, tier: 'Legendary' },
+  { icon: '💎', name: 'Berlian', pts: 500, tier: 'Legendary' },
 ];
-let clawCanvas, clawCtx, clawX = 0.5, clawY = 0.14, clawMoveDir = 0;
-let clawState = 'idle'; // idle | down | grab | up | return | drop
-let clawGrabbed = null, clawPrizes = [], clawScore = 0, clawWonList = [];
+let clawCanvas, clawCtx, clawX = 0.5, clawY = 0.14, clawMoveDir = 0, clawSwing = 0, clawSwingVel = 0;
+let clawState = 'idle', clawGrabbed = null, clawPrizes = [], clawScore = 0, clawWonList = [];
+let clawBanner = { text: '', alpha: 0 }, clawSparks = [];
 
 function initClawCanvas() {
   clawCanvas = document.getElementById('clawCanvas');
@@ -521,15 +738,15 @@ function resetClawPrizes() {
     const p = PRIZE_POOL[i % PRIZE_POOL.length];
     clawPrizes.push({
       ...p,
-      rx: 0.22 + (i % 6) * 0.13 + (Math.random() * 0.04 - 0.02),
-      ry: 0.78 + Math.floor(i / 6) * 0.09,
+      rx: 0.22 + (i % 6) * 0.13 + (Math.random() * 0.03 - 0.015),
+      ry: 0.77 + Math.floor(i / 6) * 0.095,
+      phase: Math.random() * 6.28,
     });
   }
 }
 function clawDrop() {
   if (currentGame !== 'claw' || clawState !== 'idle') return;
-  ensureAudio();
-  playTone(320, 0.16, 'sawtooth', 0.12);
+  ensureAudio(); playTone(300, 0.16, 'sawtooth', 0.11);
   clawState = 'down';
 }
 function stepClaw(now) {
@@ -537,39 +754,43 @@ function stepClaw(now) {
   const w = clawCanvas.width, h = clawCanvas.height;
   clawCtx.clearRect(0, 0, w, h);
 
-  // Movement physics
+  // Pendulum swing physics
+  const prevX = clawX;
   if (clawState === 'idle' && clawMoveDir !== 0) {
     clawX = Math.max(0.16, Math.min(0.92, clawX + clawMoveDir * 0.0085));
   } else if (clawState === 'down') {
-    clawY += 0.011;
-    if (clawY >= 0.78) {
+    clawY += 0.0115;
+    if (clawY >= 0.79) {
       clawState = 'grab';
-      // Check nearest prize
-      let hit = null, best = 0.075;
+      let hit = null, best = 0.078;
       for (const pr of clawPrizes) {
         const d = Math.hypot(pr.rx - clawX, pr.ry - clawY);
         if (d < best) { best = d; hit = pr; }
       }
       if (hit) {
-        clawGrabbed = hit;
-        clawPrizes = clawPrizes.filter(p => p !== hit);
-        playTone(580, 0.14, 'triangle', 0.2);
+        clawGrabbed = hit; clawPrizes = clawPrizes.filter(p => p !== hit);
+        playTone(620, 0.14, 'triangle', 0.22);
       }
       setTimeout(() => { if (clawState === 'grab') clawState = 'up'; }, 240);
     }
   } else if (clawState === 'up') {
-    clawY -= 0.011;
+    clawY -= 0.0115;
     if (clawY <= 0.14) { clawY = 0.14; clawState = clawGrabbed ? 'return' : 'idle'; }
   } else if (clawState === 'return') {
     clawX -= 0.01;
-    if (clawX <= 0.11) {
-      clawX = 0.11;
+    if (clawX <= 0.105) {
+      clawX = 0.105;
       if (clawGrabbed) {
         clawScore += clawGrabbed.pts;
         clawWonList.push(clawGrabbed.icon);
         document.getElementById('clawScore').textContent = clawScore;
         document.getElementById('clawWon').textContent = clawWonList.length;
         document.getElementById('clawBag').textContent = '🎁 ' + clawWonList.slice(-8).join(' ');
+        clawBanner = { text: `🎉 DAPAT ${clawGrabbed.icon} ${clawGrabbed.name.toUpperCase()} (+${clawGrabbed.pts})!`, alpha: 1 };
+        for (let i = 0; i < 28; i++) {
+          const a = Math.random() * 6.28, sp = 2 + Math.random() * 6;
+          clawSparks.push({ x: w * 0.11, y: h * 0.74, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, color: ['#ffca3a','#ff4fa3','#2ee6a6','#4f8cff'][i%4] });
+        }
         playTone(784, 0.14, 'triangle', 0.22);
         setTimeout(() => playTone(1046, 0.22, 'triangle', 0.24), 120);
         clawGrabbed = null;
@@ -578,114 +799,163 @@ function stepClaw(now) {
       clawState = 'idle';
     }
   }
+  const dx = clawX - prevX;
+  clawSwingVel += (-clawSwing * 0.08 - dx * 2.4);
+  clawSwingVel *= 0.86;
+  clawSwing = Math.max(-0.45, Math.min(0.45, clawSwing + clawSwingVel));
 
-  // Cabinet LED frame
-  clawCtx.fillStyle = '#12182d';
-  clawCtx.fillRect(0, 0, w, h * 0.1);
-  for (let i = 0; i < 16; i++) {
-    const on = (Math.floor(now / 260) + i) % 2 === 0;
-    clawCtx.fillStyle = on ? '#ffca3a' : '#4f8cff';
-    clawCtx.beginPath(); clawCtx.arc((w / 16) * (i + 0.5), h * 0.05, 6, 0, Math.PI * 2); clawCtx.fill();
+  // Cabinet marquee & LED bulbs
+  const cabGrad = clawCtx.createLinearGradient(0, 0, 0, h);
+  cabGrad.addColorStop(0, '#141a34'); cabGrad.addColorStop(1, '#090c1a');
+  clawCtx.fillStyle = cabGrad; clawCtx.fillRect(0, 0, w, h);
+
+  clawCtx.fillStyle = '#1b2244'; clawCtx.fillRect(0, 0, w, h * 0.1);
+  for (let i = 0; i < 18; i++) {
+    const on = (Math.floor(now / 220) + i) % 2 === 0;
+    clawCtx.fillStyle = on ? '#ffca3a' : '#ff4fa3';
+    clawCtx.beginPath(); clawCtx.arc((w / 18) * (i + 0.5), h * 0.05, 6, 0, Math.PI * 2); clawCtx.fill();
   }
 
-  // Prize chute (left corner)
+  // Prize chute
   const chuteW = w * 0.17;
-  clawCtx.fillStyle = 'rgba(46,230,166,0.16)';
-  clawCtx.strokeStyle = '#2ee6a6';
-  clawCtx.lineWidth = 3;
-  clawCtx.fillRect(8, h * 0.68, chuteW, h * 0.3);
-  clawCtx.strokeRect(8, h * 0.68, chuteW, h * 0.3);
+  clawCtx.fillStyle = 'rgba(46,230,166,0.16)'; clawCtx.strokeStyle = '#2ee6a6'; clawCtx.lineWidth = 3;
+  clawCtx.fillRect(10, h * 0.66, chuteW, h * 0.32); clawCtx.strokeRect(10, h * 0.66, chuteW, h * 0.32);
   clawCtx.fillStyle = '#2ee6a6'; clawCtx.font = '800 14px sans-serif'; clawCtx.textAlign = 'center';
-  clawCtx.fillText('PRIZE', 8 + chuteW / 2, h * 0.82);
-  clawCtx.fillText('CHUTE', 8 + chuteW / 2, h * 0.87);
+  clawCtx.fillText('PRIZE', 10 + chuteW / 2, h * 0.80); clawCtx.fillText('CHUTE', 10 + chuteW / 2, h * 0.86);
 
-  // Floor
+  // Floor & subtle glass highlight
   clawCtx.fillStyle = 'rgba(255,255,255,0.06)';
-  clawCtx.fillRect(chuteW + 14, h * 0.88, w - chuteW - 20, h * 0.12);
+  clawCtx.fillRect(chuteW + 18, h * 0.88, w - chuteW - 26, h * 0.12);
 
-  // Prizes
+  // Prizes with gentle idle bob
   clawCtx.font = `${Math.round(Math.min(w, h) * 0.09)}px sans-serif`;
   clawCtx.textAlign = 'center'; clawCtx.textBaseline = 'middle';
   for (const pr of clawPrizes) {
-    clawCtx.fillText(pr.icon, pr.rx * w, pr.ry * h);
+    const bob = Math.sin(now / 600 + pr.phase) * 3;
+    clawCtx.fillText(pr.icon, pr.rx * w, pr.ry * h + bob);
   }
 
-  // Claw cable & prongs
-  const cx = clawX * w, cy = clawY * h;
-  clawCtx.strokeStyle = '#c8d4f0'; clawCtx.lineWidth = 4;
-  clawCtx.beginPath(); clawCtx.moveTo(cx, h * 0.1); clawCtx.lineTo(cx, cy); clawCtx.stroke();
+  // Claw gantry + swinging cable & prongs
+  const gx = clawX * w, gy = h * 0.1, cableLen = (clawY - 0.1) * h;
+  const cx = gx + Math.sin(clawSwing) * Math.min(60, cableLen * 0.4);
+  const cy = gy + cableLen;
+
+  clawCtx.strokeStyle = '#dbe6ff'; clawCtx.lineWidth = 4;
+  clawCtx.beginPath(); clawCtx.moveTo(gx, gy); clawCtx.lineTo(cx, cy); clawCtx.stroke();
   clawCtx.fillStyle = '#ff4fa3';
-  clawCtx.beginPath(); clawCtx.roundRect(cx - 22, h * 0.08, 44, 18, 8); clawCtx.fill();
+  clawCtx.beginPath(); clawCtx.roundRect(gx - 24, gy - 10, 48, 20, 9); clawCtx.fill();
 
-  const spread = clawState === 'down' || clawState === 'idle' ? 28 : 14;
-  clawCtx.strokeStyle = '#f5f7ff'; clawCtx.lineWidth = 5;
+  const spread = clawState === 'down' || clawState === 'idle' ? 30 : 14;
+  clawCtx.strokeStyle = '#ffffff'; clawCtx.lineWidth = 5; clawCtx.lineCap = 'round';
   clawCtx.beginPath();
-  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx - spread, cy + 28); clawCtx.lineTo(cx - spread * 0.5, cy + 50);
-  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx + spread, cy + 28); clawCtx.lineTo(cx + spread * 0.5, cy + 50);
+  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx - spread, cy + 28); clawCtx.lineTo(cx - spread * 0.45, cy + 52);
+  clawCtx.moveTo(cx, cy); clawCtx.lineTo(cx + spread, cy + 28); clawCtx.lineTo(cx + spread * 0.45, cy + 52);
   clawCtx.stroke();
+  if (clawGrabbed) clawCtx.fillText(clawGrabbed.icon, cx, cy + 44);
 
-  if (clawGrabbed) {
-    clawCtx.fillText(clawGrabbed.icon, cx, cy + 44);
+  // Celebration sparks & banner
+  for (const sp of clawSparks) {
+    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.15; sp.life -= 0.025;
+    clawCtx.globalAlpha = Math.max(0, sp.life); clawCtx.fillStyle = sp.color;
+    clawCtx.beginPath(); clawCtx.arc(sp.x, sp.y, 5, 0, Math.PI * 2); clawCtx.fill();
+  }
+  clawCtx.globalAlpha = 1;
+  clawSparks = clawSparks.filter(s => s.life > 0);
+  if (clawBanner.alpha > 0.02) {
+    clawCtx.globalAlpha = clawBanner.alpha;
+    clawCtx.fillStyle = '#ffca3a'; clawCtx.font = '900 28px sans-serif'; clawCtx.textAlign = 'center';
+    clawCtx.fillText(clawBanner.text, w * 0.55, h * 0.22);
+    clawCtx.globalAlpha = 1; clawBanner.alpha *= 0.982;
   }
 }
 
-/* ==================== GAME 3: REFLEX PARTY ==================== */
+/* ==================== GAME 3: REFLEX PARTY ARENA ==================== */
 const COLORS = [
   { id: 'red', label: 'MERAH', hex: '#e53935' },
   { id: 'blue', label: 'BIRU', hex: '#1e88e5' },
   { id: 'green', label: 'HIJAU', hex: '#43a047' },
   { id: 'yellow', label: 'KUNING', hex: '#fdd835' },
 ];
-let reflexTargetColor = null, reflexRound = 0, reflexLocked = false;
+let reflexTargetColor = null, reflexIsBomb = false, reflexRound = 0, reflexLocked = false;
 const reflexScores = {};
 
 function nextReflexRound() {
-  reflexRound++;
-  reflexLocked = false;
+  reflexRound++; reflexLocked = false; reflexIsBomb = false;
   document.getElementById('reflexRound').textContent = reflexRound;
-  document.getElementById('reflexStatus').textContent = 'Tunggu...';
+  document.getElementById('reflexStatus').textContent = 'Bersiap...';
   const box = document.getElementById('reflexTarget');
-  box.style.background = '#26304d'; box.style.color = '#fff'; box.textContent = '...';
+  box.style.background = '#26304d'; box.style.color = '#fff'; box.textContent = '3...';
   reflexTargetColor = null;
   setTimeout(() => {
     if (currentGame !== 'reflex') return;
+    if (Math.random() < 0.22) {
+      reflexIsBomb = true; reflexTargetColor = 'bomb';
+      box.style.background = '#181822'; box.style.color = '#ff5468'; box.textContent = '💣 JANGAN!';
+      document.getElementById('reflexStatus').textContent = 'JANGAN TEKAN!';
+      playTone(180, 0.25, 'sawtooth', 0.16);
+      setTimeout(() => { if (currentGame === 'reflex' && reflexIsBomb && !reflexLocked) nextReflexRound(); }, 2100);
+      return;
+    }
     const pick = COLORS[Math.floor(Math.random() * COLORS.length)];
     reflexTargetColor = pick.id;
-    box.style.background = pick.hex;
-    box.style.color = pick.id === 'yellow' ? '#111' : '#fff';
+    box.style.background = pick.hex; box.style.color = pick.id === 'yellow' ? '#111' : '#fff';
     box.textContent = pick.label;
     document.getElementById('reflexStatus').textContent = 'TEKAN SEKARANG!';
-    playTone(720, 0.14, 'triangle', 0.22);
-  }, 900 + Math.random() * 1400);
+    playTone(740, 0.14, 'triangle', 0.22);
+  }, 850 + Math.random() * 1300);
 }
 function handleReflexTap(player, color) {
   if (currentGame !== 'reflex' || !reflexTargetColor || reflexLocked) return;
+  const arena = document.getElementById('reflexArena');
+  if (reflexIsBomb) {
+    reflexLocked = true;
+    reflexScores[player] = Math.max(0, (reflexScores[player] || 0) - 1);
+    document.getElementById('reflexStatus').textContent = `💥 ${player} KENA BOM (-1)!`;
+    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    playTone(120, 0.3, 'sawtooth', 0.22);
+    renderReflexScores();
+    setTimeout(nextReflexRound, 1700);
+    return;
+  }
   if (color === reflexTargetColor) {
     reflexLocked = true;
     reflexScores[player] = (reflexScores[player] || 0) + 1;
     document.getElementById('reflexStatus').textContent = `🏆 ${player} TERCEPAT!`;
     playTone(980, 0.2, 'triangle', 0.25);
     renderReflexScores();
-    setTimeout(nextReflexRound, 1800);
+    setTimeout(nextReflexRound, 1700);
   } else {
     playTone(180, 0.12, 'sawtooth', 0.12);
   }
 }
 function renderReflexScores() {
   const el = document.getElementById('reflexScores');
-  el.innerHTML = Object.entries(reflexScores)
-    .sort((a, b) => b[1] - a[1])
-    .map(([p, s]) => `<div class="stat-box"><span>${p}</span><b>${s} pts</b></div>`).join('');
+  const sorted = Object.entries(reflexScores).sort((a, b) => b[1] - a[1]);
+  el.innerHTML = sorted.map(([p, s], i) => `<div class="stat-box"><span>${i === 0 && s > 0 ? '👑 ' : ''}${p}</span><b>${s} pts</b></div>`).join('');
 }
 
-/* ==================== KEYBOARD & LOOP ==================== */
+/* ==================== TV D-PAD & KEYBOARD NAVIGATION ==================== */
+let hubFocusIdx = 0;
+function updateHubFocus() {
+  const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card'));
+  cards.forEach((c, i) => c.classList.toggle('focused', i === hubFocusIdx));
+}
 window.addEventListener('keydown', e => {
-  if (currentGame === 'claw') {
+  if (currentGame === 'hub') {
+    const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card'));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { hubFocusIdx = (hubFocusIdx + 1) % cards.length; updateHubFocus(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { hubFocusIdx = (hubFocusIdx - 1 + cards.length) % cards.length; updateHubFocus(); e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === ' ') { selectGame(cards[hubFocusIdx].dataset.game); e.preventDefault(); }
+  } else if (currentGame === 'claw') {
     if (e.key === 'ArrowLeft') clawMoveDir = -1;
-    if (e.key === 'ArrowRight') clawMoveDir = 1;
-    if (e.key === ' ' || e.key === 'Enter') clawDrop();
-  } else if (currentGame === 'dance' && (e.key === ' ' || e.key === 'Enter')) {
-    triggerDanceHit('Keyboard', 1.0);
+    else if (e.key === 'ArrowRight') clawMoveDir = 1;
+    else if (e.key === ' ' || e.key === 'Enter') clawDrop();
+    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
+  } else if (currentGame === 'dance') {
+    if (e.key === ' ' || e.key === 'Enter') { if (!danceRunning) toggleDance(); else triggerDanceHit('Remote', 1.0, 'any'); }
+    else if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
+  } else if (currentGame === 'reflex') {
+    if (e.key === 'Escape' || e.key === 'Backspace') selectGame('hub');
   }
 });
 window.addEventListener('keyup', e => {
@@ -701,12 +971,7 @@ window.addEventListener('resize', () => {
   if (danceCanvas) resizeCanvas(danceCanvas);
   if (clawCanvas) resizeCanvas(clawCanvas);
 });
-
-function loop(now) {
-  stepDance(now);
-  stepClaw(now);
-  requestAnimationFrame(loop);
-}
+function loop(now) { stepDance(now); stepClaw(now); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
 </body>
