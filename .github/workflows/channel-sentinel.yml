@@ -1,21 +1,27 @@
-# Automated IPTV & EPG Health Sentinel.
-# Runs twice every hour (~48 checks/day, minimum 20+ commits/day) to monitor
-# server availability and live stream liveness, committing fresh telemetry
-# snapshots to data/health/ with [skip ci] so heavy app builds are not triggered.
+# Automated IPTV & EPG Health Sentinel: two checks every hour, one per half-hour slot (:00–:29 and :30–:59, UTC).
+#
+# GitHub's cron is best effort: on this repo most ticks were dropped (5 scheduled runs in ~30 hours). So the schedule
+# does not rely on it. Every run, after its check, waits for the start of the next half-hour slot and starts the next run
+# itself with workflow_dispatch, which GitHub does not drop (a GITHUB_TOKEN may start workflow_dispatch runs). The cron
+# lines below only restart that chain if it ever breaks (a failed or cancelled run, an outage).
+#
+# Each half-hour slot is checked once: a run in a slot that already has a snapshot (data/health/status.json) skips the
+# check. Snapshots are committed with [skip ci] so the app builds don't run for them.
 name: Channel & Server Health Sentinel
 
 on:
   schedule:
-    # 4 staggered slots per hour so even when GitHub Actions delays or drops a cron tick,
-    # the sentinel consistently runs 1-2x/hour (24-48 commits/day).
-    - cron: "7 * * * *"
-    - cron: "22 * * * *"
-    - cron: "37 * * * *"
-    - cron: "52 * * * *"
+    - cron: "4,19,34,49 * * * *" # restarts the chain if it broke; a run in an already-checked slot only re-arms it
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Check now even if this half-hour slot was already checked"
+        type: boolean
+        default: true
 
 permissions:
-  contents: write
+  contents: write # commit the snapshot
+  actions: write # start the next run
 
 concurrency:
   group: channel-health-sentinel
@@ -24,7 +30,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 45 # the check (~30 s) plus waiting up to 31 minutes for the next slot
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,22 +38,24 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Check minimum interval (skip if updated < 20 min ago on schedule)
+      - name: Was this half-hour slot already checked?
         id: gate
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          LAST_TS=$(python3 -c "import json,datetime; d=json.load(open('data/health/status.json')); print(int(datetime.datetime.strptime(d['checked_at_utc'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc).timestamp()))" 2>/dev/null || echo 0)
-          NOW_TS=$(date -u +%s)
-          DIFF=$((NOW_TS - LAST_TS))
-          echo "Seconds since last health snapshot: ${DIFF}s"
-          if [ "$DIFF" -lt 1200 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime, json, os, time
+          slot = lambda t: int(t // 1800)
+          try:
+              d = json.load(open("data/health/status.json"))
+              last = datetime.datetime.strptime(d["checked_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+          except Exception:
+              last = 0
+          now = time.time()
+          due = os.environ.get("FORCE") == "true" or slot(last) != slot(now)
+          print(f"run={'true' if due else 'false'}")
+          PY
+          cat "$GITHUB_OUTPUT"
 
       - name: Run IPTV & EPG Health Sentinel
         if: steps.gate.outputs.run == 'true'
@@ -71,5 +79,28 @@ jobs:
             -m "chore(health): update channel & server status (${LIVE}) [skip ci]" \
             -m "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 
-          git pull --rebase --autostash origin main
-          git push origin main
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+
+      # Runs even when the check failed, so one bad run doesn't end the schedule.
+      - name: Wait for the next half-hour slot, then start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOW=$(date -u +%s)
+          NEXT=$(( (NOW / 1800 + 1) * 1800 + 60 ))
+          echo "Next check at $(date -u -d @"$NEXT" +%H:%MZ) (in $(( (NEXT - NOW) / 60 )) min)"
+          sleep $(( NEXT - NOW ))
+          # Only one chain: if another sentinel run is already waiting or running (a cron restart), it carries on instead.
+          OTHERS=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow channel-sentinel.yml --limit 20 --json databaseId,status \
+            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID} and (.status | IN(\"queued\",\"in_progress\",\"waiting\",\"pending\",\"requested\")))] | length")
+          if [ "${OTHERS:-0}" -gt 0 ]; then
+            echo "Another sentinel run is queued or running; it continues the schedule."
+            exit 0
+          fi
+          gh workflow run channel-sentinel.yml --repo "$GITHUB_REPOSITORY" --ref main -f force=false
+          echo "Started the next run."
