@@ -86,7 +86,7 @@
   const CARD_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#1f2937'];
   const CARD_LABEL = { skip: '\u2298', rev: '\u21c4', wild: '\u2726', '+2': '+2', '+4': '+4' };
   const PIECE = { K: '\u265a', Q: '\u265b', R: '\u265c', B: '\u265d', N: '\u265e', P: '\u265f' };
-  const GAME_COLORS = { shooter: '#e11d48', arcade: '#7c3aed', cards: '#dc2626', chess: '#a16207', tycoon: '#16a34a', quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
+  const GAME_COLORS = { bounce: '#0891b2', paint: '#db2777', kitchen: '#ea580c', shooter: '#e11d48', arcade: '#7c3aed', cards: '#dc2626', chess: '#a16207', tycoon: '#16a34a', quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
   const L = {
     wait(m) { const w = el('div', 'center'); w.style.cssText = 'display:flex;width:100%;'; w.append(el('h1', '', m.text || 'Lihat layar TV')); if (m.sub) w.append(el('div', 'dim', m.sub)); view.append(w); },
     lobby(m) {
