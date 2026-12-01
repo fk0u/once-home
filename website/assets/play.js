@@ -83,7 +83,10 @@
     const f = L[m.v] || L.wait;
     f(m);
   }
-  const GAME_COLORS = { quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
+  const CARD_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#1f2937'];
+  const CARD_LABEL = { skip: '\u2298', rev: '\u21c4', wild: '\u2726', '+2': '+2', '+4': '+4' };
+  const PIECE = { K: '\u265a', Q: '\u265b', R: '\u265c', B: '\u265d', N: '\u265e', P: '\u265f' };
+  const GAME_COLORS = { cards: '#dc2626', chess: '#a16207', tycoon: '#16a34a', quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
   const L = {
     wait(m) { const w = el('div', 'center'); w.style.cssText = 'display:flex;width:100%;'; w.append(el('h1', '', m.text || 'Lihat layar TV')); if (m.sub) w.append(el('div', 'dim', m.sub)); view.append(w); },
     lobby(m) {
@@ -150,6 +153,45 @@
       });
       p.append(s, bs); view.append(p);
     },
+    hand(m) {
+      const box = el('div', 'handv');
+      const head = el('div', 'handhead');
+      const top = el('div', 'mini'); top.style.background = CARD_COLORS[m.top ? m.top.c : 4];
+      top.textContent = m.top ? (CARD_LABEL[m.top.k] || m.top.k) : '';
+      head.append(top, el('h1', '', m.turn ? 'Giliranmu!' : 'Giliran ' + (m.who || '-')));
+      const draw = el('button', 'btn', 'Ambil kartu'); draw.disabled = !m.turn;
+      draw.onclick = () => { send({ t: 'draw' }); buzz(15); };
+      head.append(draw);
+      const row = el('div', 'cards');
+      (m.cards || []).forEach((c, i) => {
+        const b = el('button', 'kcard' + (c.ok ? ' ok' : ''), CARD_LABEL[c.k] || c.k);
+        b.style.background = CARD_COLORS[c.c];
+        b.disabled = !c.ok;
+        b.onclick = () => {
+          if (c.c === 4) return pickColor((col) => { send({ t: 'play', i, color: col }); buzz(25); });
+          send({ t: 'play', i }); buzz(25);
+        };
+        row.append(b);
+      });
+      box.append(head, row); view.append(box);
+    },
+    chess(m) {
+      const box = el('div', 'chessv'), grid = el('div', 'board');
+      const flip = m.me === 'b';
+      const moves = new Set(m.moves || []), last = new Set(m.last || []);
+      for (let k = 0; k < 64; k++) {
+        const i = flip ? 63 - k : k;
+        const dark = ((i >> 3) + (i & 7)) % 2 === 1;
+        const sq = el('button', 'sq' + (dark ? ' dark' : '') + (i === m.sel ? ' sel' : '') + (moves.has(i) ? ' mv' : '') + (last.has(i) ? ' last' : ''));
+        const pc = (m.board || [])[i];
+        if (pc) { const g = el('span', 'pc ' + pc[0], PIECE[pc[1]]); sq.append(g); }
+        sq.onclick = () => { send({ t: 'sq', i }); buzz(8); };
+        grid.append(sq);
+      }
+      const side = el('div', 'side');
+      side.append(el('h1', '', m.turn ? 'Giliranmu' : 'Menunggu lawan'), el('div', 'dim', 'Kamu: ' + (m.me === 'w' ? 'Putih' : 'Hitam')), el('div', 'dim', 'Ketuk bidak, lalu kotak tujuan.'));
+      box.append(grid, side); view.append(box);
+    },
     result(m) {
       const w = el('div', 'center result'); w.style.cssText = 'display:flex;width:100%;';
       if (m.rank) w.append(el('div', 'rank', '#' + m.rank));
@@ -158,6 +200,19 @@
       view.append(w);
     },
   };
+  // colour picker for wild cards
+  function pickColor(done) {
+    const sh = el('div', 'sheet on'), card = el('div', 'card');
+    card.append(el('div', 'lab', 'Pilih warna'));
+    const row = el('div', 'row picks');
+    ['Merah', 'Biru', 'Hijau', 'Kuning'].forEach((n, i) => {
+      const b = el('button', 'chip', n); b.style.background = CARD_COLORS[i]; b.style.color = '#fff';
+      b.onclick = () => { sh.remove(); done(i); };
+      row.append(b);
+    });
+    card.append(row); sh.append(card); document.body.append(sh);
+  }
+
   // ---- character and emotes (the TV keeps colours unique: taken ones come greyed out)
   const COLORS = ['#38bdf8', '#f43f5e', '#22c55e', '#eab308', '#a855f7', '#f97316', '#14b8a6', '#ec4899'];
   const HATS = ['Tanpa topi', 'Peci', 'Mahkota', 'Pita', 'Topi pesta', 'Ikat kepala', 'Topi koki', 'Helm'];
