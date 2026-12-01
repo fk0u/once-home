@@ -600,7 +600,7 @@ private fun ChannelRow(e: LocalTv.Entry, match: Epg.Programme?, epg: Epg?, now: 
 @Composable
 private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap: (Int) -> Unit) {
     val c = LocalContext.current
-    val player = remember { Playback.player(c) }
+    val player = remember(Playback.playerGen) { Playback.player(c) } // rebuilt when the stream mode changes
     val am = remember { c.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager }
     var touchExploration by remember { mutableStateOf(am?.isTouchExplorationEnabled == true) }
     DisposableEffect(am) {

@@ -313,7 +313,6 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) {
             MobileLivePreview.release()
             Playback.release()
-            tech.kousozo.tahoetv.core.ArcadeServer.stop()
             TvDiscovery.stop()
             PushHelper.stop()
         }

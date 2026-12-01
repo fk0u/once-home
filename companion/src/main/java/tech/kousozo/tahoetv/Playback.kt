@@ -207,10 +207,23 @@ object Playback {
         player?.let { applyQuality(it) }
     }
 
-    /** Applies by restarting the current source at the new distance from live. */
+    /** Bumped when the player is rebuilt, so views holding the old one pick up the new one. */
+    var playerGen by mutableStateOf(0); private set
+    /** The media session (PlaybackService) follows a rebuilt player through this. */
+    var onPlayerChanged: ((ExoPlayer) -> Unit)? = null
+
+    /** The buffer sizes of a mode live in the player's load control, which is fixed when the player is built: the player is
+     *  rebuilt with the new mode, and the current channel starts again on it. */
     fun setLatency(c: Context, l: tech.kousozo.tahoetv.core.PlayPrefs.Latency) {
         latency = l; c.getSharedPreferences("live", 0).edit().putString("latency", l.key).apply()
-        if (entry != null && player != null) start(c.applicationContext)
+        val old = player ?: return
+        attempt++ // callbacks of the old player do nothing
+        player = null
+        old.release()
+        val fresh = player(c.applicationContext)
+        playerGen++
+        onPlayerChanged?.invoke(fresh)
+        if (entry != null) start(c.applicationContext)
     }
 
     private fun applyQuality(p: ExoPlayer) {
@@ -278,6 +291,15 @@ object Playback {
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 DiagLog.error("live", "${error.errorCodeName} @ ${streams.getOrNull(source)?.url}", error.cause)
+                // No connection at all: say so right away instead of retrying and trying every backup first (as on the TV)
+                if (!hasInternet(c)) {
+                    val my = ++attempt
+                    DiagLog.add("live", "tidak ada internet → layar NoInternet")
+                    p.stop(); message = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "player.unavailable")
+                    slate = tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
+                    scheduleRetry(c, my)
+                    return
+                }
                 // Fell out of the live window: switch to native live edge on first hit, and fail over if it keeps looping.
                 if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                     val now = System.currentTimeMillis()

@@ -13,6 +13,7 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         session = MediaSession.Builder(this, Playback.player(this)).build()
+        Playback.onPlayerChanged = { p -> session?.player = p } // the stream mode rebuilt the player
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -24,6 +25,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        Playback.onPlayerChanged = null
         session?.release() // the player is released by Playback, not here
         session = null
         super.onDestroy()
