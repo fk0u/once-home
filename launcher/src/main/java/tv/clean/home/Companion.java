@@ -133,8 +133,12 @@ final class Companion extends NanoWSD {
         }
     }
 
+    /** Home is going away (a new Companion comes with the next Home): every server, tunnel and thread of this one ends. */
     void stopAll() {
         if (pingExec != null) { pingExec.shutdownNow(); pingExec = null; }
+        for (tech.kousozo.tahoetv.core.TunnelClient c : tunnels.values()) { try { c.close(); } catch (Exception ignored) {} }
+        tunnels.clear();
+        out.shutdownNow();
         stop();
         try { ((NsdManager) ctx.getSystemService(Context.NSD_SERVICE)).unregisterService(nsdReg); } catch (Exception ignored) {}
     }
