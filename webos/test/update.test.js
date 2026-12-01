@@ -18,6 +18,11 @@ test('manifest.json and boot.js are up to date (run webos/tools/manifest.js)', (
   assert.strictEqual(fs.readFileSync(M.APP + '/boot.js', 'utf8'), M.bootSource(now.version));
 });
 
+test('the webOS version follows gradle.properties (bump both, then run webos/tools/manifest.js)', () => {
+  const gradle = fs.readFileSync(M.APP + '/../../gradle.properties', 'utf8').match(/^tahoe\.version=([^\s-]+)/m)[1];
+  assert.strictEqual(JSON.parse(fs.readFileSync(M.APP + '/appinfo.json', 'utf8')).version, gradle);
+});
+
 test('every script of the app is in the manifest, and exists', () => {
   const listed = new Set(M.SCRIPTS);
   for (const f of fs.readdirSync(M.APP + '/js')) assert.ok(listed.has('js/' + f), f + ' missing from tools/manifest.js');
