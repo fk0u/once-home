@@ -22,9 +22,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Tests on the files as committed, before package.sh rewrites the manifest: a stale manifest.json must fail here.
+      - name: Test the committed webOS files
+        run: node --test webos/test/*.test.js
       - name: LG CLI
         run: npm install -g --ignore-scripts @webos-tools/cli@3.2.6
-      - name: Test and package
+      - name: Package
         run: sh webos/package.sh
 
   checks:
@@ -38,6 +41,11 @@ jobs:
           java-version: "17"
       - name: Website bundle check
         run: sh website/build.sh
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24" # the server uses node:sqlite (Node 22+)
+      - name: Control-plane server tests (Node)
+        run: node --no-warnings --test server/test/*.test.mjs
       - name: JVM tests (core, desktop)
         run: ./gradlew --no-daemon -PpublicBuild :core:test :desktop:test
       - name: Compile and lint the Android apps
