@@ -12,7 +12,7 @@
 | `desktop/` | Kotlin, Compose Multiplatform + JavaFX | App macOS/Windows/Linux: Live TV, DVR, server IPTV, TV Rumah, remote + cermin, serta notifikasi update & push |
 | `server/` | Node.js + SQLite | Control Plane Tahoe (`https://tahoe.kousozo.tech`): statistik perangkat anonim, push notification SSE & polling, kebijakan modal pembaruan, override saluran |
 | `website/` | HTML/CSS/JS Statis | [tahoe.kousozo.tech](https://tahoe.kousozo.tech): situs produk, direktori saluran publik, dan tautan unduhan dinamis |
-| `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (debloat aman), `iptv_server.py` (server IPTV versi Python), `lucide.py` (ikon) |
+| `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (debloat aman), `lucide.py` (ikon) |
 
 Ketiga aplikasi memakai `:core` yang sama, jadi perbaikan pemutaran (misalnya deteksi siaran rekaman) berlaku di semua platform.
 

@@ -57,7 +57,6 @@ Telah ditambahkan klasifikasi kategori cerdas pada [`LocalTv.kt`](core/src/main/
 | `desktop` | [`desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/PlayerWindow.kt`](desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/PlayerWindow.kt) | Penanganan ramah pengguna saat memutar DASH/DRM di JavaFX Media. |
 | `desktop` | [`desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/Main.kt`](desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/Main.kt) | Auto-start IPTV Server saat app menyala dan *graceful shutdown*. |
 | `desktop` | [`desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/Home.kt`](desktop/src/main/kotlin/tech/kousozo/tahoetv/desktop/Home.kt) | Memperbarui deskripsi siaran TV Live & VOD. |
-| `tools` | [`tools/iptv_server.py`](tools/iptv_server.py) | Standalone Python server: deteksi VOD, badge VOD, Shaka Player auto-config. |
 | `tests` | [`core/src/test/kotlin/tech/kousozo/tahoetv/core/LocalTvTest.kt`](core/src/test/kotlin/tech/kousozo/tahoetv/core/LocalTvTest.kt) | Menambahkan pengetesan untuk `Sports`, `Movies`, `Vod`, `Entertainment`. |
 | `tests` | [`desktop/src/test/kotlin/tech/kousozo/tahoetv/desktop/IptvServerTest.kt`](desktop/src/test/kotlin/tech/kousozo/tahoetv/desktop/IptvServerTest.kt) | Pengujian *lifecycle* server, master playlist, API channels, dan web dashboard. |
 
@@ -74,12 +73,9 @@ Jalankan perintah-perintah berikut di terminal:
 ```
 *Ekspektasi*: Semua test (termasuk `LocalTvTest`, `SourcesTest`, `M3uTest`, dan `IptvServerTest`) lulus tanpa kesalahan (`BUILD SUCCESSFUL`).
 
-### B. Menjalankan Server Standalone CLI (Python)
-```bash
-# Nyalakan server standalone
-./tools/start-iptv-server.sh
-```
-Lalu verifikasi endpoint pada jendela terminal terpisah:
+### B. Server IPTV LAN dari aplikasi desktop
+Server Python terpisah (`tools/iptv_server.py`) sudah dipensiunkan; servernya kini hanya `IptvServer.kt` di aplikasi desktop,
+yang menyala otomatis (Setelan → Server IPTV) di port `8088`. Dengan aplikasi desktop terbuka, verifikasi endpoint:
 ```bash
 # 1. Cek status server
 curl -s http://localhost:8088/api/status | jq .

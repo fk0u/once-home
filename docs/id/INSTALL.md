@@ -63,7 +63,7 @@ Unduh dari [Releases](https://github.com/fk0u/tahoe-tv/releases/latest): `TahoeT
 - **Windows:** SmartScreen bisa memperingatkan; pilih **More info → Run anyway**.
 - **Debian / Ubuntu:** pasang lewat terminal dengan `sudo apt install ./TahoeTV-linux-amd64.deb` (dependensi ikut dipasang otomatis), atau buka lewat penginstal paket. TV Live terbuka di mode app Chromium/Chrome jika terpasang, atau browser default.
 - Data app: `~/.tahoetv/` (playlist kustom di `~/.tahoetv/playlists/`, log diagnostik `diag.log`, jadwal rekaman). Rekaman di `~/Movies/Tahoe TV` (macOS) atau `~/Videos/Tahoe TV`.
-- Server IPTV LAN aktif otomatis (Setelan → Server IPTV), atau dari terminal: `./tools/start-iptv-server.sh`.
+- Server IPTV LAN aktif otomatis bersama aplikasi (Setelan → Server IPTV).
 
 Build sendiri: `./gradlew -PpublicBuild :desktop:packageDmg` (`packageMsi` di Windows, `packageDeb` di Debian/Ubuntu dengan `fakeroot dpkg-dev binutils`). Jalankan langsung: `./gradlew :desktop:run`.
 

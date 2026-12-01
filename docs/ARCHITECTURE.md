@@ -12,7 +12,7 @@
 | `desktop/` | Kotlin, Compose Multiplatform + JavaFX | macOS/Windows/Linux app: Live TV, DVR, IPTV server, Home TVs, remote + mirroring, update & push notifications |
 | `server/` | Node.js + SQLite | Tahoe Control Plane (`https://tahoe.kousozo.tech`): anonymous device counts, real-time SSE & polled push notifications, update modal policy, remote channel overrides |
 | `website/` | Static HTML/CSS/JS | [tahoe.kousozo.tech](https://tahoe.kousozo.tech): live landing page, channel directory, and dynamic release downloads |
-| `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (safe debloat), `iptv_server.py` (Python IPTV server), `lucide.py` (icons), `readme-art.py` (README/website art) |
+| `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (safe debloat), `lucide.py` (icons), `readme-art.py` (README/website art) |
 
 All three apps use the same `:core`, so playback fixes (for example detecting recorded broadcasts) apply everywhere.
 
