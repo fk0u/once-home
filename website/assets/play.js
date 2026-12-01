@@ -83,12 +83,14 @@
     const f = L[m.v] || L.wait;
     f(m);
   }
+  const GAME_COLORS = { quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
   const L = {
     wait(m) { const w = el('div', 'center'); w.style.cssText = 'display:flex;width:100%;'; w.append(el('h1', '', m.text || 'Lihat layar TV')); if (m.sub) w.append(el('div', 'dim', m.sub)); view.append(w); },
     lobby(m) {
       const box = el('div', 'lobby'), games = el('div', 'games'), side = el('div', 'side');
       (m.games || []).forEach((g) => {
         const b = el('button', 'g' + (m.pick === g.id ? ' sel' : ''));
+        b.style.background = GAME_COLORS[g.id] || '#334155';
         b.append(el('b', '', g.name), el('span', '', g.desc || ''));
         if (g.votes) b.append(el('div', 'votes', g.votes + ' suara'));
         b.onclick = () => { send({ t: 'pick', game: g.id }); buzz(15); };
@@ -96,7 +98,13 @@
       });
       side.append(el('div', 'dim', m.lead ? 'Kamu pemandu room. Pilih game lalu mulai.' : 'Pilih game untuk memberi suara.'));
       if (m.lead) { const s = el('button', 'btn', 'Mulai'); s.disabled = !m.pick; s.style.opacity = m.pick ? 1 : .5; s.onclick = () => { send({ t: 'start' }); buzz(30); }; side.append(s); }
-      side.append(el('div', 'dim', (m.players || 0) + ' pemain'));
+      side.append(el('div', 'dim', (m.players || 0) + ' pemain' + (m.bots ? ' (' + m.bots + ' AI)' : '')));
+      if (m.lead) {
+        const r = el('div', 'botrow'), minus = el('button', 'chip', '- AI'), plus = el('button', 'chip', '+ AI');
+        minus.onclick = () => { send({ t: 'bot', d: -1 }); buzz(10); };
+        plus.onclick = () => { send({ t: 'bot', d: 1 }); buzz(10); };
+        r.append(minus, plus); side.append(r);
+      }
       box.append(games, side); view.append(box);
     },
     choices(m) {
@@ -157,9 +165,12 @@
   const EMOTES = [['wave', 'Halo!'], ['dance', 'Joget!'], ['laugh', 'Haha!'], ['angry', 'Grr!'], ['cry', 'Huhu...'], ['gg', 'GG!']];
   let prof = { color: 0, hat: 0, eyes: 0, taken: [] }, draft = null, synced = false;
   const sheet = (id, on) => $(id).classList.toggle('on', on);
-  document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { sheet('#emo', false); sheet('#chr', false); }; });
+  document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { sheet('#emo', false); sheet('#chr', false); sheet('#rem', false); }; });
   EMOTES.forEach(([id, label]) => { const b = el('button', 'chip', label); b.onclick = () => { send({ t: 'emote', e: id }); buzz(15); sheet('#emo', false); }; $('#emos').append(b); });
   $('#emoBtn').onclick = () => sheet('#emo', true);
+  // remote: the room's lead steers the whole TV app (menus, games, back) from the phone
+  $('#remBtn').onclick = () => sheet('#rem', true);
+  document.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { send({ t: 'nav', k: b.dataset.k }); buzz(12); }; });
   $('#chrBtn').onclick = () => { draft = { color: prof.color, hat: prof.hat, eyes: prof.eyes }; $('#pname').value = $('#me').textContent; drawChr(); sheet('#chr', true); };
   function chips(box, names, key) {
     box.replaceChildren();
