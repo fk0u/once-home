@@ -17,6 +17,8 @@ Persiapan v3.8.12 (dari audit Desember 2026, `docs/id/AUDIT-2026-12.md` #1–#13
 
 ### Pembersihan & CI
 - Kode mati server Arcade lama dihapus dari `:core` (sekitar 2.680 baris, tidak lagi ikut di APK dan installer desktop) (#10).
+- `tools/iptv_server.py` (server IPTV Python, 1.320 baris) dan `tools/start-iptv-server.sh` dipensiunkan; server IPTV LAN kini hanya yang di aplikasi desktop (`IptvServer.kt`) (#13).
+- **Pemantau kesehatan saluran & server** kini mengecek **2 kali per jam** (sekali tiap slot :00 dan :30 UTC) tanpa bergantung pada cron GitHub, yang membuang sebagian besar jadwalnya (hanya 5 run dalam ±30 jam). Tiap run memicu run berikutnya sendiri; cron hanya menyambung ulang bila rantainya putus.
 - CI kini menjalankan tes server Node, ada tes baru untuk alur push `startPushStream`, dan `actions/download-artifact` di-pin; APK Tahoe Arcade di Suite Bundle dicek SHA-256-nya (#12, #13).
 
 ## 3.8.11
