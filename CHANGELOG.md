@@ -5,6 +5,20 @@ Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis
 
 ## Belum dirilis
 
+Persiapan v3.8.12 (dari audit Desember 2026, `docs/id/AUDIT-2026-12.md` #1–#13).
+
+### Perbaikan
+- **Notifikasi yang dikirim saat perangkat offline kini muncul** di TV, HP, dan desktop, dan tercatat terkirim (#1). Sebelumnya semuanya dianggap sudah tampil dan hilang diam-diam.
+- **HP: ganti mode Realtime / Standar / Stabil langsung berlaku** pada ukuran buffer, tanpa menutup aplikasi (#6). Pemutar dibangun ulang dan tampilan serta kontrol media ikut pindah ke pemutar baru.
+- **HP: layar "Koneksi internet terputus" langsung muncul** saat Wi-Fi/data hilang, tanpa menunggu semua percobaan ulang dan sumber cadangan (#7).
+- **LG webOS:** manifest pembaruan otomatis kembali sesuai versi (3.8.11), dan CI kini menguji berkas yang di-commit sebelum paket dibuat, jadi manifest basi tertangkap (#5).
+- **Server:** batas percobaan login tidak bisa lagi diakali dengan `X-Forwarded-For` palsu dan memorinya terbatas (#2); rute akun menolak HTTP tanpa header HTTPS dari proxy (#3); menyimpan pengaturan dari Admin Web tidak lagi menghapus `blocked_urls`, `featured_notice`, dan `min_version` (#4); cookie rusak tidak lagi menyebabkan error 500, dan ganti password admin tidak lagi mengeluarkan sesi sendiri (#8); stream tunnel tidak lagi di-buffer Nginx, satu perangkat satu stream push, batas total stream, dan batas laju heartbeat per alamat (#9). **Perlu deploy server dan Nginx agar berlaku.**
+- **Android TV:** tunnel remote dan thread pengirim ditutup saat Home dimulai ulang (#11).
+
+### Pembersihan & CI
+- Kode mati server Arcade lama dihapus dari `:core` (sekitar 2.680 baris, tidak lagi ikut di APK dan installer desktop) (#10).
+- CI kini menjalankan tes server Node, ada tes baru untuk alur push `startPushStream`, dan `actions/download-artifact` di-pin; APK Tahoe Arcade di Suite Bundle dicek SHA-256-nya (#12, #13).
+
 ## 3.8.11
 
 **Tahoe TV v3.8.11 (Stable)** · perbaikan permanen pembaruan OTA (anti gagal rename/alokasi file), deteksi koneksi internet terputus dengan tombol Cek Koneksi & sambung ulang otomatis, penguatan stabilitas 3 mode streaming (**Realtime · Standar · Stabil**), serta pemisahan modul Tahoe Arcade ke repositori publik terpisah (`fk0u/tahoe-arcade`).
