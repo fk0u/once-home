@@ -58,6 +58,25 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #rot svg{width:72px;height:72px;animation:tilt 1.6s ease-in-out infinite}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){body.joined #rot{display:flex}}
+/* character + emotes: always reachable from the top bar */
+#tools{position:fixed;top:2px;right:max(12px,env(safe-area-inset-right));display:none;gap:8px;z-index:6}
+body.joined #tools{display:flex}
+#bar #net{margin-left:auto;margin-right:210px}
+.tb{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:4px 12px;font-size:13px;font-weight:700}
+.sheet{position:fixed;inset:0;background:#000a;z-index:10;display:none;align-items:center;justify-content:center;padding:12px}
+.sheet.on{display:flex}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:14px 18px;max-width:640px;width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;position:relative}
+.sw.sel{border-color:#fff;box-shadow:0 0 0 3px var(--bg),0 0 0 5px #fff}
+.sw:disabled{opacity:.25}
+.sw:disabled::after{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:3px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}
+.chip.sel{border-color:var(--me);background:color-mix(in srgb,var(--me) 22%,var(--card))}
+.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.emos .chip{padding:16px 8px;font-size:17px}
+.card input{width:100%;font-size:18px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -75,6 +94,15 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <div id="bar"><span id="dot"></span><span id="me"></span><span id="net">Terhubung</span></div>
 <section id="view" class="scr"></section>
+<div id="tools"><button class="tb" id="emoBtn">Emote</button><button class="tb" id="chrBtn">Karakter</button></div>
+<div id="emo" class="sheet"><div class="card"><div class="lab">Emote</div><div class="emos" id="emos"></div><button class="btn ghost" data-close>Tutup</button></div></div>
+<div id="chr" class="sheet"><div class="card">
+  <div class="lab">Nama</div><input id="pname" maxlength="16">
+  <div class="lab">Warna</div><div class="row" id="pcol"></div>
+  <div class="lab">Topi</div><div class="row" id="phat"></div>
+  <div class="lab">Mata</div><div class="row" id="peye"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Batal</button><button class="btn" id="psave">Simpan</button></div>
+</div></div>
 
 <script>
 (() => {
@@ -152,6 +180,10 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke
     if (m.buzz) buzz(m.buzz);
     if (m.color) { document.documentElement.style.setProperty('--me', m.color); }
     if (m.name) $('#me').textContent = m.name;
+    if (m.profile) {
+      prof = m.profile;
+      // first time this seat hears from the TV: bring back the look saved on this phone
+      if (!synced) { synced = true; try { const saved = JSON.parse(store.get('arcade.look') || 'null'); if (saved && (saved.hat !== prof.hat || saved.eyes !== prof.eyes || saved.color !== prof.color)) send({ t: 'profile', hat: saved.hat, eyes: saved.eyes, color: saved.color }); } catch {} } if ($('#chr').classList.contains('on')) drawChr(); }
     if (!m.v) return;
     last = m;
     view.replaceChildren();
@@ -224,6 +256,38 @@ svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke
       if (m.sub) w.append(el('div', 'dim', m.sub));
       view.append(w);
     },
+  };
+  // ---- character and emotes (the TV keeps colours unique: taken ones come greyed out)
+  const COLORS = ['#38bdf8', '#f43f5e', '#22c55e', '#eab308', '#a855f7', '#f97316', '#14b8a6', '#ec4899'];
+  const HATS = ['Tanpa topi', 'Peci', 'Mahkota', 'Pita', 'Topi pesta', 'Ikat kepala', 'Topi koki', 'Helm'];
+  const EYES = ['Bulat', 'Ngantuk', 'Berbinar', 'Kacamata hitam', 'Kacamata bulat'];
+  const EMOTES = [['wave', 'Halo!'], ['dance', 'Joget!'], ['laugh', 'Haha!'], ['angry', 'Grr!'], ['cry', 'Huhu...'], ['gg', 'GG!']];
+  let prof = { color: 0, hat: 0, eyes: 0, taken: [] }, draft = null, synced = false;
+  const sheet = (id, on) => $(id).classList.toggle('on', on);
+  document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { sheet('#emo', false); sheet('#chr', false); }; });
+  EMOTES.forEach(([id, label]) => { const b = el('button', 'chip', label); b.onclick = () => { send({ t: 'emote', e: id }); buzz(15); sheet('#emo', false); }; $('#emos').append(b); });
+  $('#emoBtn').onclick = () => sheet('#emo', true);
+  $('#chrBtn').onclick = () => { draft = { color: prof.color, hat: prof.hat, eyes: prof.eyes }; $('#pname').value = $('#me').textContent; drawChr(); sheet('#chr', true); };
+  function chips(box, names, key) {
+    box.replaceChildren();
+    names.forEach((n, i) => { const b = el('button', 'chip' + (draft[key] === i ? ' sel' : ''), n); b.onclick = () => { draft[key] = i; drawChr(); }; box.append(b); });
+  }
+  function drawChr() {
+    if (!draft) return;
+    const box = $('#pcol'); box.replaceChildren();
+    if ((prof.taken || []).includes(draft.color)) draft.color = prof.color;
+    COLORS.forEach((c, i) => {
+      const b = el('button', 'sw' + (draft.color === i ? ' sel' : '')); b.style.background = c;
+      b.disabled = (prof.taken || []).includes(i); b.title = b.disabled ? 'Dipakai pemain lain' : '';
+      b.onclick = () => { draft.color = i; drawChr(); }; box.append(b);
+    });
+    chips($('#phat'), HATS, 'hat'); chips($('#peye'), EYES, 'eyes');
+  }
+  $('#psave').onclick = () => {
+    const name = $('#pname').value.trim().slice(0, 16);
+    if (name) store.set('arcade.name', name);
+    store.set('arcade.look', JSON.stringify(draft));
+    send({ t: 'profile', name, color: draft.color, hat: draft.hat, eyes: draft.eyes }); buzz(20); sheet('#chr', false);
   };
   $('#join').classList.add('on');
   // a reload (or the browser killing a background tab) rejoins the same seat
