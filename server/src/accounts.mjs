@@ -4,6 +4,7 @@
 //  - at rest: profile JSON and every uploaded file are sealed with AES-256-GCM under TAHOE_DATA_KEY (the server refuses to run accounts without it)
 //  - in transit: HTTPS only (X-Forwarded-Proto from the reverse proxy), no CORS, never cached
 //  - private by default: registration is closed unless an invite code (or TAHOE_REGISTRATION=open) is set
+import { clientIp } from "./net.mjs";
 import {
   createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual,
 } from "node:crypto";
@@ -163,7 +164,7 @@ export function createAccounts({ db, dataDir, dataKey, inviteCode = "", registra
     const b = await readBody(req, max);
     try { const o = JSON.parse(b.toString("utf8") || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch { const e = new Error("bad json"); e.status = 400; throw e; }
   }
-  const ipOf = (req) => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
+  const ipOf = clientIp;
 
   function newSession(userId, device) {
     const token = "tt_" + randomBytes(32).toString("base64url");
@@ -206,7 +207,8 @@ export function createAccounts({ db, dataDir, dataKey, inviteCode = "", registra
   async function handle(req, res, path, method, url) {
     if (!path.startsWith("/api/account")) return false;
     if (!enabled) { fail(res, 503, "Accounts are not set up on this server."); return true; }
-    if (!allowHttp && String(req.headers["x-forwarded-proto"] || "https") !== "https") { fail(res, 403, "HTTPS required."); return true; }
+    // HTTPS only: the reverse proxy must say so; a request without the header (straight to the port) is refused
+    if (!allowHttp && String(req.headers["x-forwarded-proto"] || "") !== "https") { fail(res, 403, "HTTPS required."); return true; }
     try {
       const ip = ipOf(req);
 

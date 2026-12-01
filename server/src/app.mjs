@@ -1,4 +1,5 @@
 import { createTunnel } from "./tunnel.mjs";
+import { clientIp, RateWindow } from "./net.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { URL } from "node:url";
@@ -222,10 +223,6 @@ function readJsonBody(req) {
   });
 }
 
-function clientIp(req) {
-  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  return fwd || req.socket?.remoteAddress || "unknown";
-}
 
 function sendJson(res, status, data, extraHeaders = {}) {
   const body = Buffer.from(JSON.stringify(data));
@@ -275,6 +272,15 @@ export function createTahoeServer({
 }) {
   const limiter = new LoginLimiter();
   const sseClients = new Set();
+  /** One push stream per device (a reconnect replaces the old one), and a ceiling for all of them. */
+  const MAX_SSE = 5000;
+  /** Heartbeats per address: a home with a few TVs and phones stays far below; a script inventing device ids does not. */
+  const heartbeatIp = new RateWindow(120, 10 * 60_000);
+  function adminCookie(token) {
+    const flags = [`tahoe_admin=${encodeURIComponent(token)}`, "Path=/", "HttpOnly", "SameSite=Strict", `Max-Age=${7 * 24 * 3600}`];
+    if (secureCookies) flags.push("Secure");
+    return flags.join("; ");
+  }
   let releaseCache = { at: 0, value: null };
   let channelsCache = { at: 0, value: null };
 
@@ -474,6 +480,7 @@ export function createTahoeServer({
         const role = ALLOWED_ROLES.has(body.app_role) ? body.app_role : "desktop";
         const platform = ALLOWED_PLATFORMS.has(body.platform) ? body.platform : "linux";
         const ip = clientIp(req);
+        if (!heartbeatIp.hit(ip)) return sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "600" });
         const ipHash = createHash("sha256").update(ip).digest("hex").slice(0, 16);
 
         const dev = upsertDevice(
@@ -575,6 +582,16 @@ export function createTahoeServer({
         });
 
         const client = { res, device: dev };
+        for (const old of sseClients) { // the same device reconnecting: drop the stream it left behind
+          if (old.device?.device_id !== deviceId) continue;
+          sseClients.delete(old);
+          try { old.res.end(); } catch { /* already gone */ }
+        }
+        if (sseClients.size >= MAX_SSE) { // full: the longest-open stream makes room (clients reconnect on their own)
+          const oldest = sseClients.values().next().value;
+          sseClients.delete(oldest);
+          try { oldest.res.end(); } catch { /* already gone */ }
+        }
         sseClients.add(client);
         res.write(`event: hello\ndata: ${JSON.stringify({ ok: true, server_time: Date.now() })}\n\n`);
 
@@ -624,15 +641,7 @@ export function createTahoeServer({
         limiter.reset(ip);
         const sess = issueAdminSession(db, row.username, sessionSecret);
         addAudit(db, row.username, "login_success", `ip=${ip}`);
-        const cookieFlags = [
-          `tahoe_admin=${encodeURIComponent(sess.token)}`,
-          "Path=/",
-          "HttpOnly",
-          "SameSite=Strict",
-          `Max-Age=${7 * 24 * 3600}`,
-        ];
-        if (secureCookies) cookieFlags.push("Secure");
-        return sendJson(res, 200, sess, { ...cors, "Set-Cookie": cookieFlags.join("; ") });
+        return sendJson(res, 200, sess, { ...cors, "Set-Cookie": adminCookie(sess.token) });
       }
 
       if (method === "POST" && path === "/api/admin/logout") {
@@ -661,7 +670,8 @@ export function createTahoeServer({
         resetAdminPassword(db, admin.username, next);
         const sess = issueAdminSession(db, admin.username, sessionSecret);
         addAudit(db, admin.username, "password_changed", "Rotated admin credentials");
-        return sendJson(res, 200, { ok: true, ...sess }, cors);
+        // the change ends every old session, this one included: the browser gets the new session's cookie
+        return sendJson(res, 200, { ok: true, ...sess }, { ...cors, "Set-Cookie": adminCookie(sess.token) });
       }
 
       // ------------------------------------------------------------- Admin Fleet, Push & Config
@@ -787,28 +797,34 @@ export function createTahoeServer({
         const admin = requireAdmin(req, res, cors);
         if (!admin) return;
         const body = await readJsonBody(req);
+        // Only the fields that were sent change: the web form doesn't send every field (blocked_urls, featured_notice,
+        // min_version), and those must keep what the desktop admin set.
+        const cur = getConfig(db);
+        const has = (o, k) => o[k] !== undefined;
         if (body.update_policy && typeof body.update_policy === "object") {
+          const up = body.update_policy, old = cur.update_policy;
           setConfig(db, "update_policy", {
-            force_modal: Boolean(body.update_policy.force_modal),
-            min_version_code: Math.max(0, Number(body.update_policy.min_version_code || 0)),
-            min_version: sanitizeStr(body.update_policy.min_version, 24),
-            recommended_version: sanitizeStr(body.update_policy.recommended_version, 24),
-            modal_title: sanitizeStr(body.update_policy.modal_title, 120),
-            modal_message: sanitizeStr(body.update_policy.modal_message, 600),
+            force_modal: has(up, "force_modal") ? Boolean(up.force_modal) : old.force_modal,
+            min_version_code: has(up, "min_version_code") ? Math.max(0, Number(up.min_version_code || 0)) : old.min_version_code,
+            min_version: has(up, "min_version") ? sanitizeStr(up.min_version, 24) : old.min_version,
+            recommended_version: has(up, "recommended_version") ? sanitizeStr(up.recommended_version, 24) : old.recommended_version,
+            modal_title: has(up, "modal_title") ? sanitizeStr(up.modal_title, 120) : old.modal_title,
+            modal_message: has(up, "modal_message") ? sanitizeStr(up.modal_message, 600) : old.modal_message,
           });
         }
         if (body.channel_overrides && typeof body.channel_overrides === "object") {
-          const blockedUrls = Array.isArray(body.channel_overrides.blocked_urls)
-            ? body.channel_overrides.blocked_urls.map((x) => safeActionUrl(x)).filter(Boolean).slice(0, 100)
-            : [];
-          const blockedHosts = Array.isArray(body.channel_overrides.blocked_hosts)
-            ? body.channel_overrides.blocked_hosts.map((x) => sanitizeStr(x, 120).toLowerCase()).filter(Boolean).slice(0, 100)
-            : [];
+          const co = body.channel_overrides, old = cur.channel_overrides;
+          const blockedUrls = Array.isArray(co.blocked_urls)
+            ? co.blocked_urls.map((x) => safeActionUrl(x)).filter(Boolean).slice(0, 100)
+            : old.blocked_urls;
+          const blockedHosts = Array.isArray(co.blocked_hosts)
+            ? co.blocked_hosts.map((x) => sanitizeStr(x, 120).toLowerCase()).filter(Boolean).slice(0, 100)
+            : old.blocked_hosts;
           setConfig(db, "channel_overrides", {
             blocked_urls: blockedUrls,
             blocked_hosts: blockedHosts,
-            announcement: sanitizeStr(body.channel_overrides.announcement, 300),
-            featured_notice: sanitizeStr(body.channel_overrides.featured_notice, 300),
+            announcement: has(co, "announcement") ? sanitizeStr(co.announcement, 300) : old.announcement,
+            featured_notice: has(co, "featured_notice") ? sanitizeStr(co.featured_notice, 300) : old.featured_notice,
           });
         }
         const cfg = getConfig(db);

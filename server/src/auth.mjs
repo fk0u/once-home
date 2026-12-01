@@ -9,10 +9,19 @@ const TOKEN_TTL_MS = 7 * 24 * 3600_000;
 const MAX_LOGIN_FAILS = 6;
 const LOCKOUT_MS = 15 * 60_000;
 
-/** Per-IP brute-force limiter for admin login. */
+const MAX_LIMITER_KEYS = 20_000;
+
+/** Per-IP brute-force limiter for admin login. Bounded: entries quiet for longer than the lockout are forgotten, and at
+ *  the cap the oldest go first, so a flood of addresses cannot grow it without end. */
 export class LoginLimiter {
-  constructor() {
+  constructor(maxKeys = MAX_LIMITER_KEYS) {
     this.map = new Map();
+    this.maxKeys = maxKeys;
+  }
+
+  prune(now = Date.now()) {
+    for (const [k, r] of this.map) if (r.lockUntil <= now && now - (r.last || 0) >= LOCKOUT_MS) this.map.delete(k);
+    while (this.map.size >= this.maxKeys) this.map.delete(this.map.keys().next().value);
   }
 
   check(key) {
@@ -28,8 +37,11 @@ export class LoginLimiter {
 
   fail(key) {
     const now = Date.now();
-    const rec = this.map.get(key) || { fails: 0, lockUntil: 0 };
+    if (!this.map.has(key) && this.map.size >= this.maxKeys) this.prune(now);
+    const rec = this.map.get(key) || { fails: 0, lockUntil: 0, last: 0 };
+    if (rec.lockUntil <= now && now - rec.last >= LOCKOUT_MS) rec.fails = 0; // old failures no longer count
     rec.fails += 1;
+    rec.last = now;
     if (rec.fails >= MAX_LOGIN_FAILS) {
       rec.lockUntil = now + LOCKOUT_MS;
     }
@@ -137,7 +149,12 @@ export function parseCookies(header = "") {
     if (idx <= 0) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      // a malformed value (e.g. "%E0") is ignored, not an error for the whole request
+    }
   }
   return out;
 }

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { openDb } from "../src/db.mjs";
-import { ensureBootstrapAdmin } from "../src/auth.mjs";
+import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
+import { clientIp, RateWindow } from "../src/net.mjs";
 import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog } from "../src/app.mjs";
 
 async function startTestServer() {
@@ -322,6 +323,8 @@ test("accounts: closed registration, HTTPS rule and missing key fail closed", as
   try {
     assert.equal((await https.call("/api/account/login", { method: "POST", body: {}, headers: { "x-forwarded-proto": "http" } })).status, 403);
     assert.notEqual((await https.call("/api/account/login", { method: "POST", body: {}, headers: { "x-forwarded-proto": "https" } })).status, 403);
+    // no header at all = straight to the port, not through the TLS proxy
+    assert.equal((await https.call("/api/account/login", { method: "POST", body: {} })).status, 403);
   } finally { await https.close(); }
 });
 
@@ -411,4 +414,128 @@ test("accounts: handoff passes what you watch to your other devices, sealed, pri
     assert.equal((await s.call("/api/account/handoff", { method: "DELETE", token: a })).status, 200);
     assert.equal((await s.call("/api/account/handoff", { token: a })).json.handoff, null);
   } finally { await s.close(); }
+});
+
+// ------------------------------------------------------------------------------------------------ audit 2026-12
+
+const adminLogin = async (base) => {
+  const r = await fetch(`${base}/api/admin/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "SuperSecretPass123!" }) });
+  return (await r.json()).token;
+};
+
+test("client address: forwarding headers count only from the local proxy, and only the entry it added", () => {
+  const req = (peer, headers = {}) => ({ socket: { remoteAddress: peer }, headers });
+  assert.equal(clientIp(req("198.51.100.7", { "x-forwarded-for": "1.1.1.1" })), "198.51.100.7");
+  assert.equal(clientIp(req("127.0.0.1", { "x-forwarded-for": "6.6.6.6, 203.0.113.5" })), "203.0.113.5");
+  assert.equal(clientIp(req("::ffff:127.0.0.1", { "x-real-ip": "203.0.113.9" })), "203.0.113.9");
+  assert.equal(clientIp(req("::1")), "::1");
+});
+
+test("admin login lockout cannot be dodged with made-up X-Forwarded-For entries", async () => {
+  const srv = await startTestServer();
+  try {
+    let last = 0;
+    for (let i = 0; i < 8; i++) {
+      last = (await fetch(`${srv.base}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.${i}.${i}, 203.0.113.5` },
+        body: JSON.stringify({ username: "admin", password: "wrong-password-" + i }),
+      })).status;
+    }
+    assert.equal(last, 429);
+  } finally { await srv.close(); }
+});
+
+test("limiters stay bounded under a flood of addresses", () => {
+  const l = new LoginLimiter(100);
+  for (let i = 0; i < 5000; i++) l.fail("ip-" + i);
+  assert.ok(l.map.size <= 100, `LoginLimiter grew to ${l.map.size}`);
+  const w = new RateWindow(3, 60_000, 100);
+  for (let i = 0; i < 5000; i++) w.hit("k-" + i);
+  assert.ok(w.m.size <= 100);
+  assert.equal([1, 2, 3, 4].map(() => w.hit("same")).join(), "true,true,true,false");
+});
+
+test("a malformed cookie is ignored, not a server error", async () => {
+  assert.deepEqual(parseCookies("a=%E0; tahoe_admin=ok%20x"), { tahoe_admin: "ok x" });
+  const srv = await startTestServer();
+  try {
+    const r = await fetch(`${srv.base}/api/admin/me`, { headers: { Cookie: "tahoe_admin=%E0%A4" } });
+    assert.equal(r.status, 401);
+  } finally { await srv.close(); }
+});
+
+test("changing the admin password keeps the browser signed in with a new cookie", async () => {
+  const srv = await startTestServer();
+  try {
+    const token = await adminLogin(srv.base);
+    const r = await fetch(`${srv.base}/api/admin/password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ current_password: "SuperSecretPass123!", new_password: "AnotherLongPass456!" }),
+    });
+    assert.equal(r.status, 200);
+    const cookie = r.headers.get("set-cookie") || "";
+    assert.match(cookie, /^tahoe_admin=[^;]+;/);
+    const me = await fetch(`${srv.base}/api/admin/me`, { headers: { Cookie: cookie.split(";")[0] } });
+    assert.equal(me.status, 200);
+    assert.equal((await fetch(`${srv.base}/api/admin/me`, { headers: { Authorization: `Bearer ${token}` } })).status, 401, "the old session ends");
+  } finally { await srv.close(); }
+});
+
+test("saving config from the web form keeps the fields it does not send", async () => {
+  const srv = await startTestServer();
+  try {
+    const token = await adminLogin(srv.base);
+    const put = (body) => fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }).then((r) => r.json());
+    // what the desktop admin sets
+    await put({
+      update_policy: { min_version: "3.8.0", min_version_code: 40, force_modal: false },
+      channel_overrides: { blocked_urls: ["https://bad.example.com/a.m3u8"], blocked_hosts: ["bad.example.com"], featured_notice: "Final malam ini", announcement: "Halo" },
+    });
+    // what website/assets/admin.js sends
+    const after = await put({
+      update_policy: { force_modal: true, min_version_code: 41, recommended_version: "3.8.12", modal_title: "Update", modal_message: "Silakan perbarui" },
+      channel_overrides: { announcement: "Baru", blocked_hosts: ["other.example.com"] },
+    });
+    assert.equal(after.update_policy.min_version, "3.8.0");
+    assert.equal(after.update_policy.min_version_code, 41);
+    assert.equal(after.update_policy.force_modal, true);
+    assert.deepEqual(after.channel_overrides.blocked_urls, ["https://bad.example.com/a.m3u8"]);
+    assert.equal(after.channel_overrides.featured_notice, "Final malam ini");
+    assert.equal(after.channel_overrides.announcement, "Baru");
+    assert.deepEqual(after.channel_overrides.blocked_hosts, ["other.example.com"]);
+  } finally { await srv.close(); }
+});
+
+test("heartbeats are rate-limited per address", async () => {
+  const srv = await startTestServer();
+  try {
+    let last = 0;
+    for (let i = 0; i < 125; i++) {
+      last = (await fetch(`${srv.base}/api/devices/heartbeat`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: "spam-device-" + String(i).padStart(4, "0"), app_role: "tv_home", platform: "android_tv" }),
+      })).status;
+    }
+    assert.equal(last, 429);
+  } finally { await srv.close(); }
+});
+
+test("a device reconnecting its push stream replaces the old stream", async () => {
+  const srv = await startTestServer();
+  const url = `${srv.base}/api/push/stream?device_id=tv-stick-33333333&platform=android_tv&app_role=tv_home`;
+  try {
+    const a = await fetch(url);
+    const ra = a.body.getReader();
+    await ra.read(); // hello
+    const b = await fetch(url);
+    const rb = b.body.getReader();
+    await rb.read();
+    let ended = false;
+    for (let i = 0; i < 5 && !ended; i++) ended = (await ra.read()).done;
+    assert.ok(ended, "the old stream was closed");
+    assert.equal((await (await fetch(`${srv.base}/api/health`)).json()).online_sse, 1);
+    await rb.cancel(); await ra.cancel().catch(() => {});
+  } finally { await srv.close(); }
 });
