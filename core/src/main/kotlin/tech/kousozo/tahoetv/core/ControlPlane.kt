@@ -228,11 +228,9 @@ object ControlPlane {
         val pol = res.optJSONObject("update_policy")?.let(::parsePolicy) ?: currentPolicy
         val ov = res.optJSONObject("channel_overrides")?.let(::parseOverrides) ?: currentOverrides
         persistConfig(dir, pol, ov)
+        // Not marked as seen here: the caller (startPushStream) shows each one, then records and acknowledges it. Marking them
+        // here made every notification sent while the device was offline look already shown, so none ever appeared.
         val notifs = parseNotificationArray(res.optJSONArray("notifications"))
-        notifs.forEach { n ->
-            saveLastNotificationId(dir, n.id)
-            seenPushIds.add(n.id)
-        }
         val relObj = res.optJSONObject("latest_release")
         val release = relObj?.let { parseReleaseObject(it, pol) }
         return HeartbeatResult(pol, ov, notifs, release)
