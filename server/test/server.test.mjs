@@ -253,6 +253,44 @@ test("tunnel relays opaque frames between a tv and its controller, rejects bad r
   }
 });
 
+test("arcade rooms relay between a tv and phones by a 6-letter code, keyed host, full rooms refused", async () => {
+  const srv = await startTestServer();
+  const ac = new AbortController();
+  const stream = async (url) => {
+    const res = await fetch(url, { signal: ac.signal });
+    const o = { status: res.status, buf: "" };
+    if (res.status === 200) { const rd = res.body.getReader(), dec = new TextDecoder(); (async () => { try { for (;;) { const { value, done } = await rd.read(); if (done) break; o.buf += dec.decode(value); } } catch {} })(); }
+    return o;
+  };
+  const wait = () => new Promise((r) => setTimeout(r, 80));
+  try {
+    const mk = await fetch(`${srv.base}/api/arcade/rooms`, { method: "POST" });
+    assert.equal(mk.status, 201);
+    const { code, key } = await mk.json();
+    assert.match(code, /^[A-Z2-9]{6}$/);
+    assert.equal((await fetch(`${srv.base}/api/arcade/host?code=${code}&key=wrong`)).status, 404);
+    const tv = await stream(`${srv.base}/api/arcade/host?code=${code}&key=${key}`);
+    assert.equal(tv.status, 200);
+    const ph = await stream(`${srv.base}/api/arcade/play?code=${code.toLowerCase()}&pid=phone-aaaa1&name=Budi`);
+    assert.equal(ph.status, 200);
+    await wait();
+    assert.match(tv.buf, /event: join\ndata: \{"pid":"phone-aaaa1","name":"Budi"\}/);
+    assert.equal((await fetch(`${srv.base}/api/arcade/play/send?code=${code}&pid=phone-aaaa1`, { method: "POST", body: '{"t":"tap"}' })).status, 200);
+    assert.equal((await fetch(`${srv.base}/api/arcade/host/send?code=${code}&key=${key}`, { method: "POST", body: '{"to":"*","data":{"v":"tap"}}' })).status, 200);
+    assert.equal((await fetch(`${srv.base}/api/arcade/host/send?code=${code}&key=bad`, { method: "POST", body: '{"to":"*","data":1}' })).status, 404);
+    await wait();
+    assert.match(tv.buf, /event: msg\ndata: \{"pid":"phone-aaaa1","data":\{"t":"tap"\}\}/);
+    assert.match(ph.buf, /event: msg\ndata: \{"v":"tap"\}/);
+    for (let i = 2; i <= 8; i++) assert.equal((await stream(`${srv.base}/api/arcade/play?code=${code}&pid=phone-aaaa${i}&name=P${i}`)).status, 200);
+    assert.equal((await stream(`${srv.base}/api/arcade/play?code=${code}&pid=phone-aaaa9&name=X`)).status, 409);
+    assert.equal((await fetch(`${srv.base}/api/arcade/play?code=ZZZZZZ&pid=phone-aaaa1`)).status, 404);
+    assert.equal((await fetch(`${srv.base}/api/arcade/play/send?code=${code}&pid=phone-aaaa1`, { method: "POST", body: "x".repeat(5000) })).status, 413);
+  } finally {
+    ac.abort();
+    await srv.close();
+  }
+});
+
 test("catalogue counts are real: unique channels and the countries in their ids, served from the fetched index", async () => {
   assert.deepEqual(summarizeCatalog([{ channel: "RCTI.id" }, { channel: "RCTI.id@HD" }, { channel: "BBCOne.uk" }, { channel: null }, {}]), { channels: 2, countries: 2 });
   assert.deepEqual(summarizeCatalog(null), { channels: 0, countries: 0 });

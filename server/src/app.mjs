@@ -1,4 +1,5 @@
 import { createTunnel } from "./tunnel.mjs";
+import { createArcade } from "./arcade.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
@@ -382,6 +383,10 @@ export function createTahoeServer({
   const tunnel = createTunnel();
   const tunnelPing = setInterval(() => tunnel.ping(), 25_000);
   tunnelPing.unref();
+  const arcade = createArcade();
+  const arcadeRooms = new RateWindow(20, 600_000);
+  const arcadePing = setInterval(() => arcade.ping(), 25_000);
+  arcadePing.unref();
 
   const server = http.createServer(async (req, res) => {
     const cors = corsHeaders(req);
@@ -617,6 +622,29 @@ export function createTahoeServer({
         return sendJson(res, r.status, { delivered: r.delivered || 0 }, cors);
       }
 
+      // ------------------------------------------------------------- Tahoe Arcade party rooms
+      if (path.startsWith("/api/arcade/")) {
+        const q = (k) => u.searchParams.get(k) || "";
+        const code = q("code").toUpperCase();
+        const body = async () => { const ch = []; let n = 0; for await (const c of req) { n += c.length; if (n > 4096) return null; ch.push(c); } return Buffer.concat(ch).toString("utf8"); };
+        if (method === "POST" && path === "/api/arcade/rooms") {
+          if (!arcadeRooms.hit(clientIp(req))) return sendJson(res, 429, { error: "Too many rooms" }, cors);
+          const r = arcade.create(); return sendJson(res, r.status, r.body, cors);
+        }
+        if (!arcade.validCode(code)) return sendJson(res, 404, { error: "Unknown room" }, cors);
+        if (method === "GET" && path === "/api/arcade/host") return arcade.host(code, q("key"), req, res, cors);
+        if (method === "HEAD" && path === "/api/arcade/play") { res.writeHead(arcade.check(code, q("pid")), cors); return res.end(); }
+        if (method === "GET" && path === "/api/arcade/play") return arcade.play(code, q("pid"), q("name"), req, res, cors);
+        if (method === "POST" && path === "/api/arcade/host/send") {
+          const b = await body(); if (b === null) return sendJson(res, 413, { error: "too large" }, cors);
+          return sendJson(res, arcade.fromHost(code, q("key"), b).status, {}, cors);
+        }
+        if (method === "POST" && path === "/api/arcade/play/send") {
+          const b = await body(); if (b === null) return sendJson(res, 413, { error: "too large" }, cors);
+          return sendJson(res, arcade.fromPlayer(code, q("pid"), b).status, {}, cors);
+        }
+      }
+
       // ------------------------------------------------------------- Admin Authentication
       if (method === "POST" && path === "/api/admin/login") {
         const ip = clientIp(req);
@@ -848,6 +876,7 @@ export function createTahoeServer({
 
   server.closeAll = () => {
     tunnel.closeAll(); clearInterval(tunnelPing);
+    arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);
     for (const c of sseClients) {
       try {
