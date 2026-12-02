@@ -150,3 +150,14 @@ input:focus{border-color:var(--sun)}
 .pc.w{color:#fff;text-shadow:0 0 2px #000,0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000}
 .pc.b{color:#111827;text-shadow:0 0 2px #fff,0 1px 0 #fff}
 .chessv .side{max-width:30vw;display:flex;flex-direction:column;gap:8px}
+/* driving: tilt wheel and pedals */
+.drivev{display:flex;gap:18px;width:100%;height:100%;align-items:center}
+.wheelbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.wheel{position:relative;width:min(48vh,34vw);aspect-ratio:1;border-radius:50%;border:16px solid #273452;box-shadow:0 0 0 5px var(--ink),inset 0 0 0 5px var(--ink),0 8px 0 #0008;transition:transform .05s linear}
+.spoke{position:absolute;left:8%;right:8%;top:calc(50% - 10px);height:20px;background:#273452;border:4px solid var(--ink);border-radius:10px}
+.spoke::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:var(--me);border:5px solid var(--ink)}
+.pedals{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(46vw,380px)}
+.pedal-gas{grid-row:span 2;aspect-ratio:auto;height:auto;border-radius:24px;background:#22c55e;color:var(--ink);font-size:clamp(18px,4vw,30px)}
+.pedal-rem{border-radius:24px;background:#ef4444;color:#fff;aspect-ratio:auto;height:min(26vh,110px)}
+.pedal-a,.pedal-b{border-radius:18px;aspect-ratio:auto;height:min(18vh,80px);width:auto}
+.pb.pedal-gas,.pb.pedal-rem,.pb.pedal-a,.pb.pedal-b{width:auto}

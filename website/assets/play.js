@@ -17,7 +17,7 @@
   let inflight = false, queued = null;
   function send(o) {
     if (!code) return;
-    if (o.t === 'stick') { queued = o; if (inflight) return; o = queued; queued = null; }
+    if (o.t === 'stick' || o.t === 'tilt') { queued = o; if (inflight) return; o = queued; queued = null; }
     inflight = true;
     fetch(`/api/arcade/play/send?code=${code}&pid=${pid}`, { method: 'POST', body: JSON.stringify(o), keepalive: true })
       .catch(() => {}).finally(() => { inflight = false; if (queued) setTimeout(() => queued && send(queued), 45); });
@@ -67,6 +67,46 @@
   function back(msg) { code = ''; document.body.classList.remove('joined'); view.classList.remove('on'); $('#bar').classList.remove('on'); $('#join').classList.add('on'); $('#err').textContent = msg; }
   function net(ok) { const n = $('#net'); n.textContent = ok ? 'Terhubung' : 'Menyambung ulang...'; n.classList.toggle('off', !ok); }
 
+
+  // ---- tilt steering. Ported from GTA Times Square's phone/tilt.js (MIT, Copyright (c) 2026 Patrick Sun,
+  // https://github.com/pattssun/GTA-Times-Square): gravity in the phone's frame from beta/gamma (no compass, so no
+  // drift), which end is the right hand's, a dead zone for tremor, a slowly re-learned resting angle, full lock at 25 deg.
+  const DEG = Math.PI / 180;
+  const clampN = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const TILT = { DEAD: 2.5, FULL: 25, SIDE_ON: 0.2, SIDE_SWAP: 0.45, HEAL_BAND: 4.5, HEAL_TAU: 6, SETTLE_S: 2, SETTLE_TAU: 0.6, STALE_MS: 450 };
+  const tilt = { side: 0, steer: 0, bias: 0, age: 0, at: -Infinity, n: 0, raw: 0, on: false,
+    sample(beta, gamma, now) {
+      const b = beta * DEG, g0 = gamma * DEG;
+      const g = { x: Math.cos(b) * Math.sin(g0), y: -Math.sin(b), z: -Math.cos(b) * Math.cos(g0) };
+      if (!Number.isFinite(g.x) || !Number.isFinite(g.y)) return;
+      const dt = this.n ? clampN((now - this.at) / 1000, 0, 0.1) : 0;
+      this.at = now; this.n++;
+      if (Math.abs(g.x) > (this.side ? TILT.SIDE_SWAP : TILT.SIDE_ON)) { const sd = g.x > 0 ? 1 : -1; if (sd !== this.side) { this.side = sd; this.bias = 0; this.age = 0; } }
+      if (!this.side) { this.steer = 0; return; }
+      const raw = this.raw = Math.asin(clampN(this.side * g.y, -1, 1)) / DEG;
+      this.age += dt;
+      const corrected = raw - this.bias;
+      if (Math.abs(corrected) < TILT.HEAL_BAND) this.bias += Math.min(1, dt / (this.age < TILT.SETTLE_S ? TILT.SETTLE_TAU : TILT.HEAL_TAU)) * (raw - this.bias);
+      const a = Math.abs(corrected);
+      this.steer = a <= TILT.DEAD ? 0 : Math.sign(corrected) * Math.min(1, (a - TILT.DEAD) / (TILT.FULL - TILT.DEAD));
+    },
+    live(now) { return this.side !== 0 && now - this.at < TILT.STALE_MS; },
+    recentre() { this.bias = this.raw || 0; this.age = 0; },
+  };
+  let tiltListening = false, tiltTimer = null;
+  function startTilt(done) {
+    const go = () => {
+      if (!tiltListening) {
+        tiltListening = true;
+        window.addEventListener('deviceorientation', (e) => { if (e.beta != null && e.gamma != null) tilt.sample(e.beta, e.gamma, performance.now()); });
+      }
+      tilt.on = true; done && done(true);
+    };
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') D.requestPermission().then((r) => (r === 'granted' ? go() : done && done(false))).catch(() => done && done(false));
+    else if (D) go(); else done && done(false);
+  }
+
   // ---- layouts sent by the TV
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function show(m) {
@@ -86,7 +126,7 @@
   const CARD_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#1f2937'];
   const CARD_LABEL = { skip: '\u2298', rev: '\u21c4', wild: '\u2726', '+2': '+2', '+4': '+4' };
   const PIECE = { K: '\u265a', Q: '\u265b', R: '\u265c', B: '\u265d', N: '\u265e', P: '\u265f' };
-  const GAME_COLORS = { bounce: '#0891b2', paint: '#db2777', kitchen: '#ea580c', shooter: '#e11d48', arcade: '#7c3aed', cards: '#dc2626', chess: '#a16207', tycoon: '#16a34a', quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
+  const GAME_COLORS = { city: '#ca8a04', bounce: '#0891b2', paint: '#db2777', kitchen: '#ea580c', shooter: '#e11d48', arcade: '#7c3aed', cards: '#dc2626', chess: '#a16207', tycoon: '#16a34a', quiz: '#f59e0b', reflex: '#16a34a', sumo: '#e11d48', race: '#9333ea', football: '#15803d', tank: '#65a30d', rally: '#ea580c', brawl: '#ca8a04' };
   const L = {
     wait(m) { const w = el('div', 'center'); w.style.cssText = 'display:flex;width:100%;'; w.append(el('h1', '', m.text || 'Lihat layar TV')); if (m.sub) w.append(el('div', 'dim', m.sub)); view.append(w); },
     lobby(m) {
@@ -128,6 +168,51 @@
       const up = () => b.classList.remove('down');
       b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
       view.append(b);
+    },
+    drive(m) {
+      // left: the wheel (tilt) or a stick when there is no motion sensor; right: pedals and buttons
+      const box = el('div', 'drivev'), left = el('div', 'wheelbox'), right = el('div', 'pedals');
+      const wheel = el('div', 'wheel'); wheel.append(el('div', 'spoke'));
+      const note = el('div', 'dim', 'Pegang HP mendatar, miringkan seperti setir.');
+      const enable = el('button', 'btn', 'Aktifkan setir miring');
+      const recentre = el('button', 'chip', 'Lurus');
+      recentre.onclick = () => { tilt.recentre(); buzz(10); };
+      let stickHost = null;
+      const fallback = () => {
+        if (stickHost) return;
+        wheel.style.display = 'none'; note.textContent = 'Sensor gerak tidak ada: pakai stik.'; enable.remove(); recentre.remove();
+        stickHost = el('div', 'stick'); const k = el('div', 'knob'); stickHost.append(k);
+        let id = null;
+        const move = (e) => { const r = stickHost.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } k.style.transform = `translate(calc(-50% + ${x * R * .62}px), calc(-50% + ${y * R * .62}px))`; send({ t: 'stick', x: +x.toFixed(2), y: +y.toFixed(2) }); };
+        stickHost.addEventListener('pointerdown', (e) => { id = e.pointerId; stickHost.setPointerCapture(id); move(e); });
+        stickHost.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+        const end = (e) => { if (e.pointerId !== id) return; id = null; k.style.transform = 'translate(-50%,-50%)'; send({ t: 'stick', x: 0, y: 0 }); };
+        stickHost.addEventListener('pointerup', end); stickHost.addEventListener('pointercancel', end);
+        left.append(stickHost);
+      };
+      enable.onclick = () => startTilt((ok) => { if (ok) { enable.remove(); } else fallback(); });
+      left.append(wheel, note);
+      if (tilt.on) left.append(recentre); else left.append(enable);
+      if (!window.DeviceOrientationEvent) fallback();
+      (m.buttons || []).forEach((b) => {
+        const e = el('button', 'pb pedal-' + b.id, b.label);
+        const on = (d) => (ev) => { ev.preventDefault(); e.classList.toggle('down', d); send({ t: 'btn', id: b.id, down: d }); if (d) buzz(10); };
+        e.addEventListener('pointerdown', on(true)); e.addEventListener('pointerup', on(false)); e.addEventListener('pointercancel', on(false)); e.addEventListener('pointerleave', on(false));
+        right.append(e);
+      });
+      box.append(left, right); view.append(box);
+      // 20 tilt readings a second while this layout is up; the wheel turns with the hands
+      clearInterval(tiltTimer);
+      let quietSince = performance.now();
+      tiltTimer = setInterval(() => {
+        if (!document.body.contains(box)) { clearInterval(tiltTimer); return; }
+        const now = performance.now();
+        if (tilt.on && tilt.live(now)) {
+          quietSince = now;
+          wheel.style.transform = `rotate(${(tilt.steer * 90).toFixed(1)}deg)`;
+          send({ t: 'tilt', s: +tilt.steer.toFixed(3) });
+        } else if (tilt.on && now - quietSince > 2500) fallback();   // permission given but no readings: no sensor
+      }, 50);
     },
     stick(m) { L.pad(Object.assign({}, m, { buttons: m.buttons || [] })); },
     pad(m) {
