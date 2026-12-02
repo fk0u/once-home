@@ -5,10 +5,10 @@ Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis
 
 ## 3.8.12
 
-**Tahoe TV v3.8.12 (Stable)** · perbaikan dari audit Desember 2026 (`docs/id/AUDIT-2026-12.md` #1–#13): notifikasi saat offline tidak lagi hilang, mode streaming HP langsung berlaku, layar "internet terputus" lebih cepat, server dan Nginx diperkuat, kode mati dibersihkan. Plus **Tahoe Arcade 2.0**: main bareng di TV dengan HP sebagai stik lewat **tahoe.kousozo.tech/play**.
+**Tahoe TV v3.8.12 (Stable)** · perbaikan dari audit Desember 2026 (temuan #1–#13): notifikasi saat offline tidak lagi hilang, mode streaming HP langsung berlaku, layar "internet terputus" lebih cepat, server dan Nginx diperkuat, kode mati dibersihkan. Plus **Tahoe Arcade 2.0**: main bareng di TV dengan HP sebagai stik lewat **tahoe.kousozo.tech/play**.
 
 ### Tahoe Arcade
-- **Room party:** TV membuat kode 6 huruf, sampai 8 HP bergabung lewat server Tahoe (SSE, kunci host, dibatasi laju, tidak ada yang disimpan).
+- **Room party:** TV membuat kode 6 karakter (huruf dan angka, tanpa 0/O dan 1/I/L yang mirip), sampai 8 HP bergabung lewat server Tahoe (SSE, kunci host, dibatasi laju, tidak ada yang disimpan).
 - **Kontroler HP di `/play`:** mendatar, tampilan mengikuti layar TV (lobi, pilihan, tombol, stik, pad, kartu, papan catur), gaya kartun Tahoe Arcade, kartu karakter (nama, warna unik, topi, mata), emote, remote TV untuk pemandu room, dan tombol tambah/kurangi lawan AI. Kembali ke kursinya sendiri saat dimuat ulang.
 - Aplikasi TV-nya rilis terpisah: **Tahoe Arcade v2.0.0** di `fk0u/tahoe-arcade` (16 game, lawan AI, Android TV GLES2).
 
