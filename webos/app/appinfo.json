@@ -1,6 +1,6 @@
 {
   "id": "tech.kousozo.tahoetv.webos",
-  "version": "3.8.11",
+  "version": "3.8.12",
   "vendor": "Tahoe TV",
   "type": "web",
   "main": "index.html",

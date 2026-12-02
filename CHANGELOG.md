@@ -3,16 +3,21 @@
 Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis GitHub, dan tampil di aplikasi
 (TV: Pusat Kontrol → Tentang · HP: Setelan · Desktop: Setelan → Tentang & pembaruan).
 
-## Belum dirilis
+## 3.8.12
 
-Persiapan v3.8.12 (dari audit Desember 2026, `docs/id/AUDIT-2026-12.md` #1–#13).
+**Tahoe TV v3.8.12 (Stable)** · perbaikan dari audit Desember 2026 (`docs/id/AUDIT-2026-12.md` #1–#13): notifikasi saat offline tidak lagi hilang, mode streaming HP langsung berlaku, layar "internet terputus" lebih cepat, server dan Nginx diperkuat, kode mati dibersihkan. Plus **Tahoe Arcade 2.0**: main bareng di TV dengan HP sebagai stik lewat **tahoe.kousozo.tech/play**.
+
+### Tahoe Arcade
+- **Room party:** TV membuat kode 6 huruf, sampai 8 HP bergabung lewat server Tahoe (SSE, kunci host, dibatasi laju, tidak ada yang disimpan).
+- **Kontroler HP di `/play`:** mendatar, tampilan mengikuti layar TV (lobi, pilihan, tombol, stik, pad, kartu, papan catur), gaya kartun Tahoe Arcade, kartu karakter (nama, warna unik, topi, mata), emote, remote TV untuk pemandu room, dan tombol tambah/kurangi lawan AI. Kembali ke kursinya sendiri saat dimuat ulang.
+- Aplikasi TV-nya rilis terpisah: **Tahoe Arcade v2.0.0** di `fk0u/tahoe-arcade` (16 game, lawan AI, Android TV GLES2).
 
 ### Perbaikan
 - **Notifikasi yang dikirim saat perangkat offline kini muncul** di TV, HP, dan desktop, dan tercatat terkirim (#1). Sebelumnya semuanya dianggap sudah tampil dan hilang diam-diam.
 - **HP: ganti mode Realtime / Standar / Stabil langsung berlaku** pada ukuran buffer, tanpa menutup aplikasi (#6). Pemutar dibangun ulang dan tampilan serta kontrol media ikut pindah ke pemutar baru.
 - **HP: layar "Koneksi internet terputus" langsung muncul** saat Wi-Fi/data hilang, tanpa menunggu semua percobaan ulang dan sumber cadangan (#7).
-- **LG webOS:** manifest pembaruan otomatis kembali sesuai versi (3.8.11), dan CI kini menguji berkas yang di-commit sebelum paket dibuat, jadi manifest basi tertangkap (#5).
-- **Server:** batas percobaan login tidak bisa lagi diakali dengan `X-Forwarded-For` palsu dan memorinya terbatas (#2); rute akun menolak HTTP tanpa header HTTPS dari proxy (#3); menyimpan pengaturan dari Admin Web tidak lagi menghapus `blocked_urls`, `featured_notice`, dan `min_version` (#4); cookie rusak tidak lagi menyebabkan error 500, dan ganti password admin tidak lagi mengeluarkan sesi sendiri (#8); stream tunnel tidak lagi di-buffer Nginx, satu perangkat satu stream push, batas total stream, dan batas laju heartbeat per alamat (#9). **Perlu deploy server dan Nginx agar berlaku.**
+- **LG webOS:** manifest pembaruan otomatis kembali sesuai versi aplikasi, dan CI kini menguji berkas yang di-commit sebelum paket dibuat, jadi manifest basi tertangkap (#5).
+- **Server:** batas percobaan login tidak bisa lagi diakali dengan `X-Forwarded-For` palsu dan memorinya terbatas (#2); rute akun menolak HTTP tanpa header HTTPS dari proxy (#3); menyimpan pengaturan dari Admin Web tidak lagi menghapus `blocked_urls`, `featured_notice`, dan `min_version` (#4); cookie rusak tidak lagi menyebabkan error 500, dan ganti password admin tidak lagi mengeluarkan sesi sendiri (#8); stream tunnel tidak lagi di-buffer Nginx, satu perangkat satu stream push, batas total stream, dan batas laju heartbeat per alamat (#9). Sudah aktif di server produksi.
 - **Android TV:** tunnel remote dan thread pengirim ditutup saat Home dimulai ulang (#11).
 
 ### Pembersihan & CI
