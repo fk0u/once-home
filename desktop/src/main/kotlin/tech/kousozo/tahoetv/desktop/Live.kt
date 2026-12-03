@@ -515,7 +515,7 @@ private fun Detail(
 ) {
     val hm = remember(Settings.viewer.zone) { DateTimeFormatter.ofPattern("HH.mm").withZone(Settings.viewer.zone) }
     val lang = Settings.lang
-    Box(Modifier.width(400.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(Color(0xFF1C1613)).border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp))) {
+    Box(Modifier.width(400.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(Color(tech.kousozo.tahoetv.core.Brand.CANVAS)).border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp))) {
         if (e == null) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.select_channel"), Modifier.align(Alignment.Center), color = Tahoe.Dim); return@Box }
         val logoUrl by produceState(e.channel.logo, e.channel.url, e.name) {
             if (value.isNullOrBlank()) value = withContext(Dispatchers.IO) { MediaScraper.channelLogo(e.name, e.channel.logo) }

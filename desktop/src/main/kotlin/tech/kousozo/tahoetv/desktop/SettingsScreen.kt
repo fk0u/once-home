@@ -281,7 +281,7 @@ private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Text(
         .background(if (selected) Tahoe.Accent else Tahoe.Glass)
         .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.RadioButton)
         .padding(horizontal = 14.dp, vertical = 7.dp),
-    color = if (selected) androidx.compose.ui.graphics.Color(0xFF1A1411) else Tahoe.Text, fontSize = 13.sp)
+    color = if (selected) Tahoe.OnAccent else Tahoe.Text, fontSize = 13.sp)
 
 
 // ---------------------------------------------------------------------------------------------------------------

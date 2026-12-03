@@ -421,7 +421,7 @@ private fun HeroAurora() {
         fun glow(cx: Float, cy: Float, r: Float, c: Color) =
             drawCircle(Brush.radialGradient(listOf(c, Color.Transparent), androidx.compose.ui.geometry.Offset(cx, cy), r), r, androidx.compose.ui.geometry.Offset(cx, cy))
         glow(size.width * (0.72f + 0.12f * kotlin.math.cos(a)), size.height * (0.3f + 0.15f * kotlin.math.sin(a)), size.width * 0.5f, Tahoe.Accent.copy(alpha = 0.38f))
-        glow(size.width * (0.9f - 0.15f * kotlin.math.sin(a)), size.height * (0.85f - 0.12f * kotlin.math.cos(a)), size.width * 0.4f, Color(0xFFB4501E).copy(alpha = 0.25f))
+        glow(size.width * (0.9f - 0.15f * kotlin.math.sin(a)), size.height * (0.85f - 0.12f * kotlin.math.cos(a)), size.width * 0.4f, Color(tech.kousozo.tahoetv.core.Brand.LAKE).copy(alpha = 0.25f))
     }
 }
 
