@@ -100,8 +100,9 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
             m_grp = re.search(r'group-title="([^"]*)"', line)
             cur_group = m_grp.group(1).strip() if m_grp else ""
             cur_name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
-            if cur_extinf:  # an unfinished entry is replaced: drop its options; options before the first #EXTINF stay
+            if cur_extinf:  # an unfinished entry is replaced: drop its options and headers; ones before the first #EXTINF stay
                 cur_opts = []
+                cur_headers = {}
             cur_extinf = line
         elif line.startswith("#EXTHTTP:"):
             cur_opts.append(line)  # per-channel headers as JSON
