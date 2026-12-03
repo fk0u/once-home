@@ -28,11 +28,15 @@ final class Sheets {
 
     static final class Item {
         int icon; String title, sub; Runnable enter; Adjust adjust; boolean wide; float level = -1; boolean on;
+        boolean pill, round, big; // tvOS 26 Control Center shapes: capsule, icon-only circle, large square-ish tile
         Item(int icon, String title, String sub, Runnable enter) { this.icon = icon; this.title = title; this.sub = sub; this.enter = enter; }
         Item wide() { wide = true; return this; }
         Item adjust(Adjust a) { adjust = a; return this; }
         Item level(float l) { level = l; return this; }
         Item on(boolean b) { on = b; return this; }
+        Item pill() { pill = true; return this; }
+        Item round() { round = true; return this; }
+        Item big() { big = true; return this; }
     }
 
     /** Glass panel with rows of items (a row holds one wide item or up to two normal ones). */
@@ -43,6 +47,8 @@ final class Sheets {
         final List<List<Item>> rows = new ArrayList<>();
         final List<List<View>> views = new ArrayList<>();
         int r, c;
+        int base = 0x12FFFFFF; // unfocused tile fill
+        int roundSize; // > 0: icon-only tiles are circles of this size
         final float d;
         final float S; // Figma 1920 grid
         final boolean fromEnd; // docked right (Control Center): slides in from the edge instead of fading in
@@ -86,6 +92,7 @@ final class Sheets {
             for (int rIdx = 0; rIdx < rows.size(); rIdx++) {
                 List<Item> row = rows.get(rIdx);
                 LinearLayout line = new LinearLayout(getContext());
+                boolean rounds = roundSize > 0 && !row.isEmpty() && row.get(0).round;
                 List<View> vs = new ArrayList<>();
                 for (int i = 0; i < row.size(); i++) {
                     final Item it = row.get(i);
@@ -101,11 +108,12 @@ final class Sheets {
                         if (cur.enter != null) { cur.enter.run(); if (cur.adjust != null && isAttachedToWindow()) refresh(); } // steppers: OK changes the value too
                         else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
                     });
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-                    if (i > 0) lp.setMarginStart((int) (10 * d));
+                    LinearLayout.LayoutParams lp = it.round && roundSize > 0 ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -2, 1);
+                    if (i > 0) lp.setMarginStart(it.round && roundSize > 0 ? 0 : (int) (10 * d));
+                    if (rounds && i > 0) line.addView(new Space(getContext()), new LinearLayout.LayoutParams(0, 1, 1)); // circles spread across the row
                     line.addView(v, lp); vs.add(v);
                 }
-                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = (int) (8 * d);
+                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = (int) ((roundSize > 0 ? 12 : 8) * d);
                 panel.addView(line, ll);
                 views.add(vs);
             }
@@ -152,7 +160,22 @@ final class Sheets {
         /** Figma control tile: 28 radius, 24 padding; icon above title and caption, or (wide / slider) icon beside them. */
         View tile(Item it) {
             Context ctx = getContext();
-            boolean horizontal = it.wide || it.level >= 0;
+            if (it.round || it.big) {
+                LinearLayout t = new LinearLayout(ctx); t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER);
+                t.setContentDescription(it.title);
+                ImageView g = Ui.icon(ctx, it.icon, 20, Ui.TEXT); g.setTag("g");
+                int gs = Math.round((it.big ? 60 : 36) * S);
+                t.addView(g, new LinearLayout.LayoutParams(gs, gs));
+                if (it.big) {
+                    TextView ti = ptv(ctx, it.title, 22, 500, Ui.TEXT); ti.setTag("t");
+                    LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2); tl.topMargin = Math.round(10 * S);
+                    t.addView(ti, tl);
+                    if (it.sub != null && !cleanSub(it.sub).isEmpty()) { TextView sb = ptv(ctx, cleanSub(it.sub), 18, 500, Ui.TEXT_2); sb.setTag("s"); sb.setGravity(Gravity.CENTER); LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, -2); sbl.topMargin = Math.round(4 * S); t.addView(sb, sbl); }
+                    t.setMinimumHeight(Math.round(170 * S));
+                }
+                return styled(t, it);
+            }
+            boolean horizontal = it.wide || it.level >= 0 || it.pill;
             LinearLayout t = new LinearLayout(ctx);
             t.setOrientation(horizontal ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
             if (horizontal) t.setGravity(Gravity.CENTER_VERTICAL);
@@ -187,7 +210,8 @@ final class Sheets {
 
         private View styled(LinearLayout t, Item it) {
             Context ctx = getContext();
-            t.setBackground(new GlassDrawable(28 * S, Ui.cardFill(ctx, it.on ? 0x2E5CD1FF : 0x12FFFFFF), Ui.highContrast(ctx) ? 2 * d : 0));
+            float rad = it.round ? roundSize / 2f : it.pill || it.level >= 0 ? 60 * S : it.big ? 44 * S : 28 * S;
+            t.setBackground(new GlassDrawable(rad, Ui.cardFill(ctx, it.on ? 0x2E5CD1FF : base), Ui.highContrast(ctx) ? 2 * d : 0));
             return t;
         }
 
@@ -199,7 +223,7 @@ final class Sheets {
                 boolean f = i == r && j == c;
                 View v = views.get(i).get(j);
                 Item it = rows.get(i).get(j);
-                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : 0x12FFFFFF));
+                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : base));
                 int col = f ? Ui.INK : Ui.TEXT;
                 ImageView ic = v.findViewWithTag("g");
                 if (ic != null) ic.setImageTintList(Ui.tint(col));
@@ -209,7 +233,7 @@ final class Sheets {
                 }
                 Slider sl = v.findViewWithTag("sl");
                 if (sl != null) { sl.dark = f; sl.invalidate(); }
-                v.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.dur(v.getContext(), Ui.FAST)).start();
+                v.animate().scaleX(f ? (it.round ? 1.1f : 1.04f) : 1f).scaleY(f ? (it.round ? 1.1f : 1.04f) : 1f).setDuration(Ui.dur(v.getContext(), Ui.FAST)).start();
             }
             View line = (View) views.get(r).get(c).getParent();
             scroll.post(() -> scroll.smoothScrollTo(0, Math.max(0, line.getTop() - (int) (60 * d))));
@@ -256,53 +280,51 @@ final class Sheets {
     // ---------------------------------------------------------------- Control Center
 
     static final class Control extends Grid {
-        Control(Home h) { super(h, 440, Gravity.END | Gravity.TOP); rebuild(); }
+        Control(Home h) {
+            super(h, 440, Gravity.END | Gravity.TOP);
+            // tvOS 26: no sheet, just glass controls floating under the top bar on the right
+            base = 0x33FFFFFF;
+            scroll.setBackground(null); scroll.setClipToOutline(false);
+            panel.setPadding(Math.round(8 * S), Math.round(8 * S), Math.round(8 * S), Math.round(24 * S));
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) scroll.getLayoutParams();
+            lp.width = Math.round(600 * S); lp.topMargin = Math.round(140 * S); lp.rightMargin = Math.round(96 * S);
+            roundSize = Math.round(96 * S);
+            setBackgroundColor(0xA615100D);
+            rebuild();
+        }
 
         @Override void fill() {
             Home h = home;
             final String lang = TvViewer.get(h).getLanguage();
             addProfileHeader(h, lang);
-            Item switchProfile = new Item(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"),
-                    I18n.get(lang, h.kids() ? "tv.cc_need_pin" : "tv.cc_profiles_sub"), () -> { h.closeSheet(); h.showProfiles(); });
+            int left = h.sleepLeft();
+            Item sleep = new Item(R.drawable.ic_clock, I18n.get(lang, "tv.cc_sleep_timer"),
+                    (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
+                    () -> h.stepSleep(1)).adjust(h::stepSleep).big().on(left > 0);
+            Item power = new Item(R.drawable.ic_power, I18n.get(lang, "tv.cc_power_off"), "", () -> { h.closeSheet(); h.powerOff(); }).big();
+            Item wifi = new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.WIFI)); }).pill();
+            Item bt = new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"), remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }).pill();
+            add(power, sleep);
+            add(wifi, bt);
             addVolumeAndMediaRows(h, lang);
+            Item prayer = round(R.drawable.ic_moon_star, I18n.get(lang, "tv.home_chip_prayer"), () -> { h.closeSheet(); h.openPrayer(); });
+            Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
+            Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
+            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });
+            Item profiles = round(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"), () -> { h.closeSheet(); h.showProfiles(); });
             if (h.kids()) {
-                int left = h.sleepLeft();
-                add(new Item(R.drawable.ic_moon, I18n.get(lang, "tv.cc_sleep_timer"),
-                        (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
-                        () -> h.stepSleep(1)).adjust(h::stepSleep),
-                    new Item(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"),
-                        I18n.get(lang, "tv.cc_hourly_daily"), () -> { h.closeSheet(); h.openWeather(); }));
-                addShortcuts(h, lang);
-                add(switchProfile.wide());
+                add(prayer, guide, arcade, weather);
+                add(profiles);
                 return;
             }
-            addEssentials(h, lang, switchProfile);
+            add(prayer, guide, arcade, weather);
+            add(round(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), () -> { h.closeSheet(); h.openAssistant(); }),
+                round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
+                round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
+                round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
         }
 
-        /** The Control Center stays short: the things you reach for while watching. Everything else lives in Settings. */
-        private void addEssentials(Home h, String lang, Item switchProfile) {
-            add(new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.WIFI)); }),
-                new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"),
-                        remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }));
-            int left = h.sleepLeft();
-            add(new Item(R.drawable.ic_moon, I18n.get(lang, "tv.cc_sleep_timer"),
-                    (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
-                    () -> h.stepSleep(1)).adjust(h::stepSleep),
-                switchProfile);
-            addShortcuts(h, lang);
-            add(new Item(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), "", () -> { h.closeSheet(); h.openAssistant(); }),
-                new Item(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), "", () -> { h.closeSheet(); h.openPair(); }));
-            add(new Item(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), I18n.get(lang, "findremote.sub"), h::openFindRemote),
-                new Item(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), I18n.get(lang, "tv.cc_all_settings_sub"),
-                    () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
-        }
-
-        /** What used to be pills on the home top bar: prayer times, the TV guide and Arcade. */
-        private void addShortcuts(Home h, String lang) {
-            add(new Item(R.drawable.ic_moon_star, I18n.get(lang, "tv.home_chip_prayer"), h.prayerLine(), () -> { h.closeSheet(); h.openPrayer(); }),
-                new Item(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), "", () -> { h.closeSheet(); h.start(new android.content.Intent(h, Live.class)); }));
-            add(new Item(R.drawable.ic_star, "Arcade", "", () -> { h.closeSheet(); h.start(new android.content.Intent(h, ArcadeActivity.class)); }).wide());
-        }
+        private static Item round(int icon, String title, Runnable go) { return new Item(icon, title, "", go).round(); }
 
         /** The remote's name and battery (a warning when low), or the usual caption without a Bluetooth remote. */
         private static String remoteLine(Home h, String lang) {
@@ -312,11 +334,11 @@ final class Sheets {
 
         private void addProfileHeader(Home h, String lang) {
             LinearLayout who = new LinearLayout(h); who.setGravity(Gravity.CENTER_VERTICAL);
-            TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, Ui.TEXT); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
-            who.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            who.setContentDescription(I18n.get(lang, "tv.control_center")); // tvOS 26: no title, the controls speak for themselves
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.prayerLine();
-            who.addView(ptv(h, f.format(new java.util.Date()) + (prayer.isEmpty() ? "" : " · " + prayer), 24, 400, 0xCCFFF6EC));
+            if (prayer.isEmpty()) return;
+            who.addView(ptv(h, prayer, 20, 400, 0xCCFFF6EC));
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
             panel.addView(who, wl);
         }

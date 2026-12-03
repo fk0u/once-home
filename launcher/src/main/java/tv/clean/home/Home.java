@@ -601,17 +601,18 @@ public class Home extends Activity {
         }
         if (!kids() && updateAvailable()) // a newer release was found by the daily check: one tap opens About, where OK installs it
             addChip(R.drawable.ic_download, null, () -> openSheet(new About(this))).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_update"));
-        // Profile photo chip opens Control Center.
+        // tvOS 26 top bar: a Control Center button, then the profile photo, which switches profiles.
+        addChip(R.drawable.ic_toggles, null, this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.control_center"));
         LinearLayout av = new LinearLayout(this);
         av.setPadding((int) dp(3), (int) dp(3), (int) dp(3), (int) dp(3));
         av.setBackground(new GlassDrawable(dp(20), Ui.GLASS, dp(1)));
         av.addView(Avatar.view(this, 30, !guest() && !kids()));
-        av.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.control_center"));
+        av.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_switch_profile"));
         av.setClickable(true);
         av.setFocusable(false); av.setFocusableInTouchMode(false);
-        av.setOnClickListener(v -> openControl());
+        av.setOnClickListener(v -> showProfiles());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.leftMargin = (int) dp(8);
-        chips.addView(av, lp); chipViews.add(av); chipActions.add(this::openControl);
+        chips.addView(av, lp); chipViews.add(av); chipActions.add(this::showProfiles);
         updateChips();
         chipCol = Math.min(chipCol, chipViews.size() - 1);
     }
@@ -1582,6 +1583,12 @@ public class Home extends Activity {
 
     int sleepLeft() { return remote.sleepLeft(); }
     void stepSleep(int dir) { remote.stepSleep(dir); }
+
+    /** Sleeps the TV the way the sleep timer does (the ONCE accessibility service); without it, says how to turn it on. */
+    void powerOff() {
+        if (Keys.inst != null && android.os.Build.VERSION.SDK_INT >= 28) Keys.inst.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
+        else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.cc_power_off_need"));
+    }
     void pushState() { remote.pushState(); }
     void sendLog() { remote.sendLog(); }
     void phoneMediaCommand(String c) { remote.phoneMediaCommand(c); }
