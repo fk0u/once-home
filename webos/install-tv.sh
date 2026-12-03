@@ -14,4 +14,4 @@ if ! ares-install --device tahoe --list >/dev/null 2>&1; then ares-novacom --dev
 rm -rf dist
 ./package.sh
 ares-install --device tahoe dist/*.ipk
-ares-launch --device tahoe tech.kousozo.tahoetv.webos
+ares-launch --device tahoe tech.kousozo.once.webos
