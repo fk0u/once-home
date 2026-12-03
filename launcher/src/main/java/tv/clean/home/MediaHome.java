@@ -44,10 +44,11 @@ final class MediaHome extends FrameLayout {
     private TextView watchBtn;
     private int shown = -1;
     private final java.util.Map<String, Runnable> snapBinders = new java.util.HashMap<>();
+    private final java.util.function.Consumer<String> snapCb = key -> { Runnable r = snapBinders.get(key); if (r != null) r.run(); };
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        LivePreview.snapListener = key -> { Runnable r = snapBinders.get(key); if (r != null) r.run(); };
+        LivePreview.snapListener = snapCb;
     }
 
     MediaHome(Home home, int width) {
@@ -393,7 +394,7 @@ final class MediaHome extends FrameLayout {
             greeting.setAlpha(1f); greeting.setText(""); ui.postDelayed(greetTick, 120); }).start(), 5200);
     }
 
-    @Override protected void onDetachedFromWindow() { ui.removeCallbacks(clockTick); ui.removeCallbacks(greetTick); greeting.animate().cancel(); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { if (LivePreview.snapListener == snapCb) LivePreview.snapListener = null; ui.removeCallbacks(clockTick); ui.removeCallbacks(greetTick); greeting.animate().cancel(); super.onDetachedFromWindow(); }
 
     // ------------------------------------------------------------------ helpers
 

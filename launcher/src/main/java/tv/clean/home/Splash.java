@@ -101,4 +101,10 @@ final class Splash extends FrameLayout {
         if (ended) return; ended = true; active = false;
         animate().alpha(0f).setDuration(450).withEndAction(() -> { ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run(); }).start();
     }
+
+    @Override protected void onDetachedFromWindow() {
+        end();
+        animate().cancel();
+        super.onDetachedFromWindow();
+    }
 }

@@ -129,11 +129,26 @@ final class Acct {
         byte[] raw = a.downloadFile(id);
         if (avatar) { try (FileOutputStream f = new FileOutputStream(out)) { f.write(raw); } Avatar.cached = null; }
         else { // the darkness chosen on the phone is baked into the picture once, so showing it costs nothing at runtime
-            Bitmap bm = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+            int s = 1;
+            while (o.outWidth / s > 1920 || o.outHeight / s > 1080) s *= 2;
+            o.inJustDecodeBounds = false;
+            o.inSampleSize = s;
+            o.inMutable = true;
+            o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            Bitmap bm = BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
             if (bm == null) return;
-            Bitmap m = bm.copy(Bitmap.Config.ARGB_8888, true);
-            new Canvas(m).drawColor(android.graphics.Color.argb(Math.round(Math.max(0, Math.min(80, dim)) * 2.55f), 0, 0, 0));
-            try (FileOutputStream f = new FileOutputStream(out)) { m.compress(Bitmap.CompressFormat.JPEG, 90, f); }
+            Bitmap m = bm.isMutable() ? bm : bm.copy(Bitmap.Config.ARGB_8888, true);
+            if (m != bm) bm.recycle();
+            if (m == null) return;
+            try {
+                new Canvas(m).drawColor(android.graphics.Color.argb(Math.round(Math.max(0, Math.min(80, dim)) * 2.55f), 0, 0, 0));
+                try (FileOutputStream f = new FileOutputStream(out)) { m.compress(Bitmap.CompressFormat.JPEG, 90, f); }
+            } finally {
+                m.recycle();
+            }
         }
         p(c).edit().putString("have_" + kind, stamp).apply();
     }

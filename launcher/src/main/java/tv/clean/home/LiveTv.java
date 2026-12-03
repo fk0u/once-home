@@ -312,6 +312,7 @@ public class LiveTv extends Activity {
         });
 
         Live.fetch(this, all -> {
+            if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
@@ -323,7 +324,7 @@ public class LiveTv extends Activity {
             if (guide.getVisibility() == View.VISIBLE) buildRows();
             tune(i);
             recordWhenReady(getIntent());
-        }, e -> { epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")));
+        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
         ui.post(watchdog);
         if (Kids.on(this)) ui.postDelayed(kidsQuotaTick, 30_000L);
     }
@@ -477,6 +478,7 @@ public class LiveTv extends Activity {
     void play() { play(true); }
 
     void play(boolean resetLiveEdge) {
+        if (isFinishing() || isDestroyed() || player == null) return;
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
             behindLiveCount = 0;
@@ -1685,7 +1687,7 @@ public class LiveTv extends Activity {
         if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
     }
     @Override protected void onDestroy() {
-        Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
+        Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile
 

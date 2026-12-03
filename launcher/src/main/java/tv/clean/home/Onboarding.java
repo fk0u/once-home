@@ -381,7 +381,7 @@ public class Onboarding extends Activity {
                     for (tech.kousozo.tahoetv.core.M3u.Channel ch : loaded) names.add(ch.getName());
                     tech.kousozo.tahoetv.core.PopularityScraper.prefetchAsync(v.getCountries(), names, null);
                     l = LocalTv.INSTANCE.arrange(loaded, v.getNearRegion(), v.getCountries(), v.getSort(), v.getCity(), v.getCountry());
-                } catch (Exception e) { l = null; }
+                } catch (Exception e) { l = new ArrayList<>(); }
                 List<LocalTv.Entry> got = l;
                 ui.post(() -> { catalog = got; catalogFor = key; if (step == Step.FAVORITES) postRender(); });
             });
