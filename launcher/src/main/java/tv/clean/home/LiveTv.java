@@ -583,7 +583,7 @@ public class LiveTv extends Activity {
     int typed = 0;
     final Runnable tuneTyped = () -> {
         if (numOverlay != null) numOverlay.setVisibility(View.GONE);
-        if (ctrlFocus >= 0) setCtrlFocus(-1);
+        if (this.ctrlFocus >= 0) setCtrlFocus(-1);
         if (typed > 0) tune(typed - 1);
         typed = 0;
     };
