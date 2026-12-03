@@ -35,3 +35,4 @@ dist/
 # local test recordings (large, and screen recordings can show personal content)
 docs/test-recordings/
 packaging/out/
+!data/once/live.m3u

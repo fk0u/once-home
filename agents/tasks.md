@@ -100,9 +100,9 @@
 - [ ] H2 Room for a real ONCE stream later (same number)  ⟨SWE⟩ {S}
 
 **Phase I · One server**
-- [ ] I1 Sentinel writes `live.m3u` + `servers.json` (live-only, de-duplicated) to GitHub Pages  ⟨DevOps⟩ {M}
-- [ ] I2 `server-once.kousozo.tech` → Pages (DNS by Kou)  ⟨DevOps⟩ {S}
-- [ ] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
+- [x] I1 Sentinel writes `live.m3u` + `servers.json` (live-only, de-duplicated) to GitHub Pages  ⟨DevOps⟩ {M}
+- [ ] I2 `server-once.kousozo.tech` → Pages (DNS by Kou): Pages on (Actions deploy from the Sentinel) and custom domain set in the repo; waiting for the DNS record to go live  ⟨DevOps⟩ {S}
+- [x] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
 
 **Phase J · Native transitions**
 - [x] J1 Launch from the tile, timed to the real first frame: scope changed after device measurement to the system clip reveal from the focused (scaled) tile; the drawn spring zoom with colour + banner was measured slower on the 1 GB stick and dropped  ⟨UI/UX·SWE⟩ {M} · #211

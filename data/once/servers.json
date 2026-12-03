@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-03T13:59:21Z",
+  "playlist": "live.m3u",
+  "channels": 2718,
+  "left_out_not_live": 13,
+  "sources": [
+    {
+      "id": "iptv-org-id",
+      "name": "iptv-org Indonesia",
+      "url": "https://iptv-org.github.io/iptv/countries/id.m3u",
+      "status": "online"
+    },
+    {
+      "id": "dhanytv",
+      "name": "DhanyTV Free",
+      "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u",
+      "status": "online"
+    },
+    {
+      "id": "dhanytv-ott",
+      "name": "DhanyTV OTT",
+      "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
+      "status": "online"
+    },
+    {
+      "id": "windozalmi",
+      "name": "Windo Zalmi",
+      "url": "https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI",
+      "status": "online"
+    },
+    {
+      "id": "yositapjani",
+      "name": "Yositapjani ID",
+      "url": "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u",
+      "status": "online"
+    }
+  ],
+  "guides": [
+    "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
+    "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
+    "https://epg.pw/xmltv/epg_ID.xml"
+  ]
+}
