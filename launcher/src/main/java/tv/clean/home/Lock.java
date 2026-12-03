@@ -83,6 +83,8 @@ public class Lock extends DreamService {
         void start() { stopped = false; ui.removeCallbacksAndMessages(null); advanceSlide(); }
         void stop() { stopped = true; ui.removeCallbacksAndMessages(null); front.animate().cancel(); }
 
+        @Override protected void onDetachedFromWindow() { stop(); super.onDetachedFromWindow(); }
+
         void displayPhoto(String path, boolean fade) {
             Hero.decoder.execute(() -> {
                 BitmapFactory.Options o = new BitmapFactory.Options();

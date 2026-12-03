@@ -322,6 +322,7 @@ public class LiveTv extends Activity {
             if (i < 0) i = 0;
             guideDirty = true;
             if (guide.getVisibility() == View.VISIBLE) buildRows();
+            if (!started) { pendingTune = i; return; } // arrived while hidden: tune when the activity is visible again
             tune(i);
             recordWhenReady(getIntent());
         }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
@@ -1657,8 +1658,12 @@ public class LiveTv extends Activity {
 
     private android.net.ConnectivityManager.NetworkCallback netCallback;
 
+    boolean started;
+    int pendingTune = -1;
+
     @Override protected void onStop() {
         super.onStop();
+        started = false;
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -1667,7 +1672,9 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        started = true;
         live = this;
+        if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm != null && netCallback == null) {
