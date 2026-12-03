@@ -64,7 +64,7 @@
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M} · webOS splash done; desktop next
 - [x] C3b TV default wallpaper and profile picker still navy/violet/cyan → warm (found on the device pass)  ⟨UI/UX⟩ {S}
 - [x] C5 Default wallpapers: Kou's coast, lake and Bromo photos, one per day (1280×720, 680 KB in all)  ⟨Creative⟩ {S}
-- [ ] C4 ONCE Live artwork: `tahoe_live_banner/hero/logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
+- [ ] C4 ONCE Live artwork: `launcher/src/main/res/drawable-nodpi/tahoe_live_banner.jpg`, `tahoe_live_hero.jpg`, `tahoe_live_logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
 
 **Phase D · Calm Home**
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
@@ -75,7 +75,7 @@
 **Phase E · Release 3.5**
 - [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
 - [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
-  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (before the wallpaper change), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
+  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (before #209/#210, which only change colours and the wallpaper), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
     Home PSS 76 MB (3.8.12: 74 MB), 59 MB after a background trim; focus left/right 0 % janky frames, p99 10 ms; no crashes on trim levels. Known regression vs 3.8.12: ~+0.1 s cold start and ~+2 MB PSS (splash + Lean Engine caches), still inside the 1.5 s budget; to be profiled in E4.
   - With the photo wallpapers (#210 branch): Home PSS 74 MB on the same stick.
   - No Bluetooth remote paired on this stick: input is the TV's remote over HDMI-CEC. D4c (hot/cold meter) cannot work with CEC/IR remotes; D4b (phone as backup remote) is the useful part here.
