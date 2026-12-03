@@ -64,7 +64,7 @@
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M} · webOS splash done; desktop next
 - [x] C3b TV default wallpaper and profile picker still navy/violet/cyan → warm (found on the device pass)  ⟨UI/UX⟩ {S}
 - [x] C5 Default wallpapers: Kou's coast, lake and Bromo photos, one per day (1280×720, 680 KB in all)  ⟨Creative⟩ {S}
-- [ ] C4 ONCE Live artwork: `launcher/src/main/res/drawable-nodpi/tahoe_live_banner.jpg`, `tahoe_live_hero.jpg`, `tahoe_live_logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
+- [x] C4 ONCE Live artwork: banner, hero and logo replaced with Kou's "live." ensō art  ⟨Creative⟩ {S}
 
 **Phase D · Calm Home**
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
