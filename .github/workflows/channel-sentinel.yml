@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     timeout-minutes: 45 # the check (~30 s) plus waiting up to 31 minutes for the next slot
     steps:
       - name: Checkout repository
@@ -99,7 +100,7 @@ jobs:
 
       - name: Publish to GitHub Pages
         if: steps.gate.outputs.run == 'true'
-        continue-on-error: true # a Pages hiccup must not break the half-hour chain
+        id: deployment # a failure shows red; the wait step below runs anyway (!cancelled), so the chain goes on
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
       # Runs even when the check failed, so one bad run doesn't end the schedule.

@@ -103,9 +103,22 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
             if cur_extinf:  # an unfinished entry is replaced: drop its options; options before the first #EXTINF stay
                 cur_opts = []
             cur_extinf = line
+        elif line.startswith("#EXTHTTP:"):
+            cur_opts.append(line)  # per-channel headers as JSON
+            try:
+                cur_headers.update({k: str(v) for k, v in json.loads(line.split(":", 1)[1]).items()})
+            except Exception:
+                pass
+            continue
         elif line.startswith("#EXTVLCOPT:") or line.startswith("#KODIPROP:"):
             cur_opts.append(line)
             if line.startswith("#KODIPROP:"):
+                prop = line.split(":", 1)[1].strip()
+                if prop.lower().startswith("inputstream.adaptive.stream_headers="):  # probe with the stream's own headers
+                    for kv in prop.split("=", 1)[1].split("&"):
+                        k, _, v = kv.partition("=")
+                        if k and v:
+                            cur_headers[urllib.parse.unquote(k.strip())] = urllib.parse.unquote(v.strip())
                 continue
             opt = line.split(":", 1)[1].strip()
             low = opt.lower()
@@ -311,7 +324,9 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
     except Exception:
         probes = {}
     for c in probed:
-        probes[c["url"]] = {"status": c["status"], "at": ts}
+        prev = probes.get(c["url"], {})
+        n = prev.get("n", 1) + 1 if prev.get("status") == c["status"] else 1
+        probes[c["url"]] = {"status": c["status"], "at": ts, "n": n, "code": c.get("http_code", 0)}
     probes = {u: p for u, p in probes.items() if ts - p.get("at", 0) < 7 * 86400}  # forget week-old results
 
     online = {s["id"] for s in servers if s["status"] == "online" and s["kind"] == "m3u"}
@@ -326,7 +341,8 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
                 continue
             seen.add(url)
             p = probes.get(url)
-            if p and p["status"] in ("dead", "replay") and ts - p["at"] < DEAD_FOR_S:  # live-only
+            # live-only, without punishing one flaky probe: replay-only at once, dead after two runs in a row or a 404/410
+            if p and ts - p["at"] < DEAD_FOR_S and (p["status"] == "replay" or (p["status"] == "dead" and (p.get("n", 1) >= 2 or p.get("code") in (404, 410)))):
                 dropped += 1
                 continue
             lines.append(ch.get("extinf") or f'#EXTINF:-1 group-title="{ch["group"]}",{ch["name"]}')
@@ -334,7 +350,7 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
             lines.append(url)
             kept += 1
     PROBES_JSON.write_text(json.dumps(probes, indent=0, sort_keys=True) + "\n", encoding="utf-8")  # kept even if nothing is published
-    if kept == 0:
+    if not seen:  # every source failed this run: keep the last good playlist (an all-dead result is still written)
         print("[sentinel] one-server: no channels collected, keeping the previous live.m3u")
         return
     LIVE_M3U.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -398,7 +414,10 @@ def main() -> int:
         "channels": channel_results,
     }
 
-    write_one_server(server_results, collected_channels, channel_results, now_utc)
+    try:  # the playlist step must never stop status.json from being written
+        write_one_server(server_results, collected_channels, channel_results, now_utc)
+    except Exception as e:
+        print(f"[sentinel] one-server failed: {e!r}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     STATUS_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     STATUS_MD.write_text(render_markdown(payload), encoding="utf-8")

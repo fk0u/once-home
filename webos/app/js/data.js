@@ -40,10 +40,12 @@
   var generation = 0;
   /** The viewer's playlist first (shown as soon as it arrives), then the free sources of the chosen countries. */
   function channels(cfg, done) {
-    var mine = ++generation, urls = [cfg.playlist || DEFAULT_PLAYLIST];
+    // the viewer's own playlist leads; without one, the one-server playlist comes before the old default feed
+    var mine = ++generation, primary = cfg.playlist || DEFAULT_PLAYLIST, urls = cfg.playlist ? [cfg.playlist] : [];
     (cfg.countries.length ? cfg.countries : ['ID']).forEach(function (c) {
       if (c === 'ID') urls.push('ONE'); else urls.push('https://iptv-org.github.io/iptv/countries/' + c.toLowerCase() + '.m3u');
     });
+    if (!cfg.playlist) urls.push(DEFAULT_PLAYLIST);
     var got = [], left = urls.length;
     urls.forEach(function (url, i) {
       (url === 'ONE' ? getOne : function (cb) { get(url, cb); })(function (text) {
@@ -51,7 +53,7 @@
         left--;
         if (text && !/^\s*<(!doctype|html)/i.test(text)) {
           var list = L.parseM3u(text);
-          got[i] = i === 0 ? list.map(function (c) { c.primary = true; return c; }) : list.filter(L.isFree);
+          got[i] = url === primary ? list.map(function (c) { c.primary = true; return c; }) : list.filter(L.isFree);
         }
         if (i !== 0 && left !== 0) return;
         var all = [], seen = {};
