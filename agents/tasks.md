@@ -71,7 +71,7 @@
 
 **Phase E · Release 3.5**
 - [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
-- [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS  ⟨QA⟩ {S}
+- [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
 - [ ] E3 Release  ⟨DevOps⟩ {S}
 
 ## 🔵 ENGINEERING HEALTH (continuous)
