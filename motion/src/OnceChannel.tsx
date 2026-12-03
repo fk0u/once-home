@@ -1,9 +1,12 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender} from 'remotion';
 import {RING, DOT} from './enso';
 
 const font = new FontFace('Quicksand', `url(${staticFile('Quicksand.ttf')})`, {weight: '300 700'});
-if (typeof document !== 'undefined') { document.fonts.add(font); font.load(); }
+if (typeof document !== 'undefined') {
+  const wait = delayRender('Quicksand'); // hold every frame until the font is in
+  font.load().then(() => { document.fonts.add(font); continueRender(wait); });
+}
 
 const LINES = [
   ['ONCE', 'Rumah yang tenang untuk TV-mu'],

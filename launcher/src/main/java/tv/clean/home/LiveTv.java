@@ -320,7 +320,7 @@ public class LiveTv extends Activity {
         Live.fetch(this, all -> {
             if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
-            if (!l.isEmpty()) { l = new ArrayList<>(l); l.add(0, ONCE_CHANNEL); } // 000: ONCE's own channel; the rest keep their numbers
+            if (!Kids.on(this) || Kids.channelAllowed(this, ONCE_CHANNEL)) { l = new ArrayList<>(l); l.add(0, ONCE_CHANNEL); } // 000: ONCE's own channel; the rest keep their numbers
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
             String wantId = getIntent().getStringExtra("channelId");
@@ -393,7 +393,7 @@ public class LiveTv extends Activity {
         }
         if (index >= 0) previous = index;
         index = ((i % list.size()) + list.size()) % list.size();
-        { LocalTv.Entry now = list.get(index); Acct.publishNowPlaying(this, now.getChannel().getChannelId(), now.getChannel().getUrl(), now.getName()); }
+        { LocalTv.Entry now = list.get(index); if (now != ONCE_CHANNEL) Acct.publishNowPlaying(this, now.getChannel().getChannelId(), now.getChannel().getUrl(), now.getName()); }
         source = 0;
         sawRecording = false;
         videoW = 0; videoH = 0; videoPar = 1f;
@@ -929,7 +929,7 @@ public class LiveTv extends Activity {
             Ui.bindLogo(e.getChannel().getLogo(), lg, fb, e.getName());
             item.addView(th, new LinearLayout.LayoutParams(px(96), px(54)));
             LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(otv(String.format(java.util.Locale.ROOT, "%02d  %s", i, e.getName()), 21, 500, 0xFFFFFFFF));
+            col.addView(otv(String.format(java.util.Locale.ROOT, i == 0 ? "%03d  %s" : "%02d  %s", i, e.getName()), 21, 500, 0xFFFFFFFF));
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(2);
             col.addView(otv(I18n.get(lang, "tv.po_switch"), 19, 500, 0x80FFFFFF), hl);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.setMarginStart(px(12)); item.addView(col, cl);
@@ -1048,7 +1048,7 @@ public class LiveTv extends Activity {
         star.setTag("star");
         star.setVisibility(fav.contains(e.getChannel().getUrl()) ? View.VISIBLE : View.GONE);
         r.addView(star);
-        r.setContentDescription((k + 1) + ". " + e.getName() + ", " + sub.getText());
+        r.setContentDescription(k + ". " + e.getName() + ", " + sub.getText());
         r.setOnFocusChangeListener((v, f) -> {
             if (f && k + 20 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
             v.setBackground(f ? new GlassDrawable(dp(Ui.R_SMALL), Ui.GLASS_FOCUS, dp(1)) : null);
@@ -1138,10 +1138,11 @@ public class LiveTv extends Activity {
         if (open) return super.onKeyDown(code, e);
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) { digit(code - KeyEvent.KEYCODE_0); return true; }
         if (code == KeyEvent.KEYCODE_DEL) {
-            if (typed > 0) {
+            if (typedAny) {
                 ui.removeCallbacks(tuneTyped);
                 typed /= 10;
-                if (typed == 0) {
+                if (typed == 0) { // all digits gone (also "0", "00"): nothing pending any more
+                    typedAny = false;
                     if (numOverlay != null) numOverlay.setVisibility(View.GONE);
                 } else {
                     String txt = String.format(java.util.Locale.ROOT, "%03d", typed);

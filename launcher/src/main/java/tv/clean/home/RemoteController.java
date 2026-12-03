@@ -226,7 +226,7 @@ final class RemoteController implements Companion.Listener, Tools {
             LocalTv.Entry e = tv.list.get(tv.index);
             boolean playing = tv.player != null && tv.player.getPlayWhenReady();
             session = new Protocol.SessionState(
-                    ++stateRev, e.getChannel().getChannelId(), e.getName(), tv.index + 1, playing, !playing);
+                    ++stateRev, e.getChannel().getChannelId(), e.getName(), tv.index, playing, !playing);
         } else {
             session = new Protocol.SessionState(++stateRev, "", "", 0, false, false);
         }
