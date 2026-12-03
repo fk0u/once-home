@@ -1552,7 +1552,7 @@ public class LiveTv extends Activity {
                 android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
                 o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
                 try { slArt.setImageBitmap(android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.once_live_unavailable, o)); }
-                catch (Throwable t) { on = false; }
+                catch (OutOfMemoryError | RuntimeException t) { on = false; } // low RAM or a bad resource: fall back to the text slate
             }
         } else slArt.setImageDrawable(null);
         if (slArt.getDrawable() == null) on = false;
