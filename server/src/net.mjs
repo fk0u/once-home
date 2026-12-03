@@ -33,4 +33,5 @@ export class RateWindow {
     r.n += 1;
     return r.n <= this.max;
   }
+  clear(key) { this.m.delete(key); }
 }
