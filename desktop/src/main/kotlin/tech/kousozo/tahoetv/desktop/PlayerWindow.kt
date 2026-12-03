@@ -13,13 +13,10 @@ import javafx.scene.control.Button
 import javafx.scene.control.Label
 import javafx.scene.input.KeyCode
 import javafx.animation.FadeTransition
-import javafx.scene.Group
 import javafx.scene.image.Image
 import javafx.scene.image.ImageView
 import javafx.scene.input.KeyCombination
 import javafx.scene.paint.Color
-import javafx.scene.shape.Rectangle
-import javafx.scene.transform.Rotate
 import javafx.scene.input.MouseButton
 import javafx.scene.layout.BorderPane
 import javafx.scene.layout.HBox
@@ -219,18 +216,27 @@ object PlayerWindow {
     private var probedLiveInSession = false
     private var webFallbackTriedGen = -1
 
-    // ---- loading overlay: dark scrim, channel logo + name, 12-tick spinner (tvOS / Apple TV style)
+    // ---- loading overlay: dark scrim, channel logo + name, and the turning ensō loader (C3, same mark as the splash)
     private lateinit var loader: StackPane
     private lateinit var loaderName: Label
     private lateinit var loaderLogo: ImageView
     private lateinit var loaderTile: StackPane
     private var spinPhase = 0
     private var fade: FadeTransition? = null
-    private val ticks: List<Rectangle> by lazy { (0 until 12).map { i ->
-        Rectangle(-2.0, -30.0, 4.0, 12.0).apply { arcWidth = 4.0; arcHeight = 4.0; fill = Color.WHITE; transforms.add(Rotate(i * 30.0, 0.0, 0.0)) } } }
-    private val spinTimer by lazy { Timeline(KeyFrame(Duration.millis(85.0), {
-        spinPhase = (spinPhase + 1) % 12
-        ticks.forEachIndexed { i, r -> r.opacity = 0.18 + 0.82 * (((spinPhase - i) % 12 + 12) % 12) / 11.0 }
+    /** The ensō ring: an open brush circle (316° of arc, as in the brand mark) that turns, with the ember breathing inside. */
+    private val ensoRing by lazy {
+        javafx.scene.shape.Arc(0.0, 0.0, 26.0, 26.0, 28.0, 316.0).apply {
+            type = javafx.scene.shape.ArcType.OPEN; fill = Color.TRANSPARENT
+            stroke = Color.web("#FFB066"); strokeWidth = 7.0; strokeLineCap = javafx.scene.shape.StrokeLineCap.ROUND
+        }
+    }
+    private val ensoEmber by lazy { javafx.scene.shape.Circle(7.5, Color.web("#F07A45")).apply { translateX = -1.0; translateY = 3.0 } } // StackPane centres children: offset by translation
+    private val spinTimer by lazy { Timeline(KeyFrame(Duration.millis(16.0), {
+        if (ThemePrefs.reduceMotion) return@KeyFrame // reduced motion: the mark stays still
+        spinPhase = (spinPhase + 1) % 88 // one 1.4 s cycle (88 frames): a ring turn and an ember breath
+        ensoRing.rotate = spinPhase * 360.0 / 88.0
+        val b = 0.82 + 0.18 * (0.5 + 0.5 * kotlin.math.sin(spinPhase * 2 * Math.PI / 88.0))
+        ensoEmber.scaleX = b; ensoEmber.scaleY = b
     })).apply { cycleCount = Timeline.INDEFINITE } }
 
     private fun loading(on: Boolean) {
@@ -816,7 +822,7 @@ object PlayerWindow {
             style = "-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 18;"
         }
         loaderName = Label().apply { style = "-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold; -fx-letter-spacing: 1px;" }
-        val spinner = StackPane(Group().apply { children.addAll(ticks) }).apply { setPrefSize(72.0, 72.0); minWidth = 72.0; minHeight = 72.0 }
+        val spinner = StackPane(ensoRing, ensoEmber).apply { setPrefSize(72.0, 72.0); minWidth = 72.0; minHeight = 72.0 }
         loader = StackPane(VBox(26.0, loaderTile, loaderName, spinner).apply { alignment = Pos.CENTER; isPickOnBounds = false }).apply {
             style = "-fx-background-color: radial-gradient(center 50% 45%, radius 80%, rgba(20,24,34,0.92), rgba(4,5,8,0.97));"
             isVisible = false; isMouseTransparent = true

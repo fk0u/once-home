@@ -16,6 +16,16 @@ class Snapshots {
             File(out, "${s.name}.png").writeBytes(scene.render(t).encodeToData()!!.bytes)
             scene.close()
         }
+        // C3: the ensō splash mid-stroke, settled, and fading out
+        run {
+            val scene = ImageComposeScene(1280, 820, Density(1f)) { TahoeTheme { OnceSplash(onDone = {}) } }
+            var t = 0L
+            for (at in listOf(400L, 1300L, 1950L)) {
+                while (t < at * 1_000_000) { scene.render(t); t = minOf(t + 16_000_000, at * 1_000_000) }
+                File(out, "Splash-$at.png").writeBytes(scene.render(t).encodeToData()!!.bytes)
+            }
+            scene.close()
+        }
         // #41 / #71: the home and settings screens in the light theme and mirrored right-to-left
         val variants = listOf("light" to false, "rtl" to true)
         for ((tag, rtl) in variants) for (s in listOf(Screen.Home, Screen.Prefs)) {

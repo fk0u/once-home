@@ -106,6 +106,7 @@ private fun runHeadlessRecorder() {
 }
 
 private fun app() = application {
+    var splash by remember { mutableStateOf(true) }
     remember { Settings.applyAppearance() }
     LaunchedEffect(Unit) {
         Recordings.boot() // scheduled recordings start on time while the app is open
@@ -125,7 +126,8 @@ private fun app() = application {
             exitApplication()
         },
         onPreviewKeyEvent = { ev ->
-            if (ev.type == KeyEventType.KeyDown && (ev.isMetaPressed || ev.isCtrlPressed)) {
+            if (splash) true // the splash is modal: no shortcuts or screen keys underneath
+            else if (ev.type == KeyEventType.KeyDown && (ev.isMetaPressed || ev.isCtrlPressed)) {
                 when {
                     ev.isShiftPressed && ev.key == Key.A -> { DeskNav.screen = Screen.Admin; true }
                     !ev.isShiftPressed && ev.key == Key.One -> { DeskNav.screen = Screen.Home; true }
@@ -144,7 +146,12 @@ private fun app() = application {
         state = rememberWindowState(size = DpSize(1280.dp, 820.dp)),
     ) {
         window.minimumSize = java.awt.Dimension(980, 640)
-        TahoeTheme { App(initial = startScreen) }
+        TahoeTheme {
+            Box(Modifier.fillMaxSize()) {
+                App(initial = startScreen)
+                if (splash) OnceSplash(onDone = { splash = false })
+            }
+        }
     }
 }
 
