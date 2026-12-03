@@ -334,7 +334,7 @@ public class LiveTv extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         String cid = intent.getStringExtra("channelId"), u = intent.getStringExtra("url");
-        if ((cid != null && !cid.isEmpty()) || (u != null && !u.isEmpty())) tuneByChannel(cid, u);
+        if ((cid != null && !cid.isEmpty()) || (u != null && !u.isEmpty())) { pendingTune = -1; tuneByChannel(cid, u); }
         recordWhenReady(intent);
     }
 
