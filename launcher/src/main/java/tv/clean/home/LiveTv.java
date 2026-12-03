@@ -591,6 +591,7 @@ public class LiveTv extends Activity {
     int typed = 0; boolean typedAny; // typedAny: "000" is a real channel
     final Runnable tuneTyped = () -> {
         if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+        if (this.ctrlFocus >= 0) setCtrlFocus(-1);
         if (typedAny) tune(typed);
         typed = 0; typedAny = false;
     };
@@ -702,11 +703,12 @@ public class LiveTv extends Activity {
 
     // ------------------------------------------------------------------ banner + list
 
-    final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) osd.animate().alpha(0).setDuration(Ui.MED).start(); };
+    final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.MED).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
 
     void dismissBanner() {
         ui.removeCallbacks(hideBanner);
         if (osd != null) osd.animate().alpha(0).setDuration(Ui.MED).start();
+        if (ctrlFocus >= 0) setCtrlFocus(-1);
     }
 
     void showBanner() {
@@ -808,7 +810,26 @@ public class LiveTv extends Activity {
         t.setBackground(obox(primary ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
         t.setClickable(true); t.setFocusable(false); t.setFocusableInTouchMode(false);
         t.setOnClickListener(v -> action.run());
+        ctrlPills.add(t); ctrlActs.add(action);
         return t;
+    }
+
+    // Remote focus on the OSD pills (pause, subtitles, audio, record, favourite, info): ▶ enters, ◀ ▶ move, OK presses.
+    final List<TextView> ctrlPills = new ArrayList<>();
+    final List<Runnable> ctrlActs = new ArrayList<>();
+    int ctrlFocus = -1;
+
+    boolean osdShown() { return osd != null && osd.getAlpha() > 0.05f; }
+
+    void setCtrlFocus(int i) {
+        ctrlFocus = i;
+        for (int k = 0; k < ctrlPills.size(); k++) {
+            TextView t = ctrlPills.get(k);
+            boolean on = k == i, primary = k == 0;
+            t.setBackground(obox(on ? Ui.ACCENT : primary ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
+            t.setTextColor(on || primary ? Ui.INK : 0xFFFFFFFF);
+            t.animate().scaleX(on ? 1.08f : 1f).scaleY(on ? 1.08f : 1f).setDuration(Ui.FAST).start();
+        }
     }
 
     /** Figma "TV / Player (layar penuh)": channel chip + name + programme + LIVE top left, clock top right, and an OSD
@@ -1156,6 +1177,19 @@ public class LiveTv extends Activity {
             return true;
         }
         if (code == KeyEvent.KEYCODE_LAST_CHANNEL) { back(); return true; }
+        if (ctrlFocus >= 0 && !osdShown()) setCtrlFocus(-1);
+        if (ctrlFocus >= 0) switch (code) { // a pill on the OSD has the focus
+            case KeyEvent.KEYCODE_DPAD_RIGHT: setCtrlFocus(Math.min(ctrlPills.size() - 1, ctrlFocus + 1)); showBanner(); return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT: setCtrlFocus(ctrlFocus - 1); showBanner(); return true; // left of the first pill: back to zapping
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+                if (typedAny) { setCtrlFocus(-1); break; } // typed digits: OK tunes that channel
+                if (e.getRepeatCount() == 0) { int f = ctrlFocus; ctrlActs.get(f).run(); if (!techVisible) { showBanner(); setCtrlFocus(f); } }
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+                break; // zap as usual, dropping any half-typed number
+        }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: tune(index + 1); return true;
@@ -1176,7 +1210,7 @@ public class LiveTv extends Activity {
             case KeyEvent.KEYCODE_CAPTIONS: case KeyEvent.KEYCODE_C: cycleTrack(C.TRACK_TYPE_TEXT); return true;
             case KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK: case KeyEvent.KEYCODE_A: cycleTrack(C.TRACK_TYPE_AUDIO); return true;
             case KeyEvent.KEYCODE_INFO: case KeyEvent.KEYCODE_I: toggleTechPanel(); return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: showBanner(); return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: showBanner(); if (!ctrlPills.isEmpty()) setCtrlFocus(0); return true;
         }
         return super.onKeyDown(code, e);
     }
