@@ -6,7 +6,9 @@ import {AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame, useVideo
 const font = new FontFace('Quicksand', `url(${staticFile('Quicksand.ttf')})`, {weight: '300 700'});
 if (typeof document !== 'undefined') {
   const wait = delayRender('Quicksand');
-  font.load().then(() => { document.fonts.add(font); continueRender(wait); });
+  font.load().then(() => document.fonts.add(font))
+    .catch((e) => console.error('Quicksand failed to load, rendering with the fallback font', e))
+    .finally(() => continueRender(wait));
 }
 
 const START = -28, SWEEP = 316; // gap from -72° to -28°, the stroke runs clockwise
@@ -14,8 +16,9 @@ const rad = (d: number) => (d * Math.PI) / 180;
 // distance from C1 (128,128) to the inner edge C2 (138,120) r76 along angle a: the brush head fits the stroke
 const innerAt = (a: number) => { const dx = Math.cos(a), dy = Math.sin(a), b = dx * -10 + dy * 8; return -b + Math.sqrt(b * b + 76 * 76 - 164); };
 const pt = (deg: number, r: number) => [128 + Math.cos(rad(deg)) * r, 128 + Math.sin(rad(deg)) * r];
-const drawer = Easing.bezier(0.2, 0.7, 0.2, 1);
-const out = Easing.bezier(0.16, 1, 0.3, 1);
+// the launcher's curves (core Brand.EASE_DRAWER / EASE_OUT), so a native fallback moves the same way
+const drawer = Easing.bezier(0.32, 0.72, 0, 1);
+const out = Easing.bezier(0.23, 1, 0.32, 1);
 const overshoot = (t: number, s = 1.4) => { const x = t - 1; return x * x * ((s + 1) * x + s) + 1; };
 
 export const OnceSplash: React.FC = () => {

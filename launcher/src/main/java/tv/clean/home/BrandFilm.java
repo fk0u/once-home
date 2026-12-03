@@ -47,7 +47,7 @@ final class BrandFilm extends TextureView implements TextureView.SurfaceTextureL
             mp.setSurface(surface);
             mp.setVolume(0f, 0f);
             mp.setLooping(loop);
-            mp.setOnErrorListener((p, what, extra) -> { fail(); return true; });
+            mp.setOnErrorListener((p, what, extra) -> { android.util.Log.w("BrandFilm", "decoder error " + what + "/" + extra); fail(); return true; });
             mp.setOnInfoListener((p, what, extra) -> {
                 if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START && !shown) { shown = true; setAlpha(1f); if (!done) l.onFirstFrame(); }
                 return false;
@@ -55,7 +55,7 @@ final class BrandFilm extends TextureView implements TextureView.SurfaceTextureL
             mp.setOnCompletionListener(p -> { if (!loop && !done) { done = true; l.onEnd(); } });
             mp.setOnPreparedListener(MediaPlayer::start);
             mp.prepareAsync();
-        } catch (Exception e) { fail(); }
+        } catch (Exception e) { android.util.Log.w("BrandFilm", "film failed, native fallback", e); fail(); }
     }
 
     private void fail() { if (done) return; done = true; release(); setAlpha(0f); l.onFail(); }
