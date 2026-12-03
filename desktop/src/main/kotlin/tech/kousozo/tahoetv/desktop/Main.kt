@@ -144,7 +144,13 @@ private fun app() = application {
         state = rememberWindowState(size = DpSize(1280.dp, 820.dp)),
     ) {
         window.minimumSize = java.awt.Dimension(980, 640)
-        TahoeTheme { App(initial = startScreen) }
+        var splash by remember { mutableStateOf(true) }
+        TahoeTheme {
+            Box(Modifier.fillMaxSize()) {
+                App(initial = startScreen)
+                if (splash) OnceSplash(onDone = { splash = false })
+            }
+        }
     }
 }
 
