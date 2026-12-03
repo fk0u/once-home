@@ -67,6 +67,7 @@
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
 - [ ] D2 Control Center: tiles update in place (no full rebuild on ◀ ▶)  ⟨SWE⟩ {S}
 - [ ] D3 Remaining per-focus allocations (LiveStrip, chips, sheets) from the Gemini audit  ⟨SWE⟩ {M}
+- [ ] D4 Find the Remote: (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
 
 **Phase E · Release 3.5**
 - [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}

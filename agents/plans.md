@@ -36,7 +36,7 @@ Each phase ships as its own PR, green CI, then merges.
 | **A · Brand** ✅ | Ensō mark, warm palette, Quicksand, motion, splash, loader | #203 #205 #206 |
 | **B · Lean Engine** | Memory responses, background-app reaping on Home, predictive focus, performance budget in CI | launcher, CI |
 | **C · Visual completion** | README art, desktop player windows, webOS + desktop ensō splash/loader | tools, desktop, webOS |
-| **D · Calm Home** | Focus memory per row, calmer top shelf, one row of app cards, Control Center tile polish | launcher |
+| **D · Calm Home** | Focus memory per row, calmer top shelf, one row of app cards, Control Center tile polish, Find the Remote (status, battery, phone backup, hot/cold meter) | launcher, companion |
 | **E · Release 3.5** | CHANGELOG, Mi TV Stick device pass, screenshots, release | all |
 
 ## 2 · ONCE Connect (#88)
