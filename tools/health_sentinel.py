@@ -30,6 +30,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "health"
 STATUS_JSON = OUT_DIR / "status.json"
 STATUS_MD = OUT_DIR / "STATUS.md"
+# Phase I, one server: the merged playlist the apps fetch first (served from GitHub Pages / server-once.kousozo.tech)
+ONCE_DIR = ROOT / "data" / "once"
+LIVE_M3U = ONCE_DIR / "live.m3u"
+SERVERS_JSON = ONCE_DIR / "servers.json"
+PROBES_JSON = ONCE_DIR / "probes.json"  # last probe result per stream URL, kept across runs
+DEAD_FOR_S = 48 * 3600  # a stream probed dead is left out of live.m3u for two days, then gets another chance
 
 DEFAULT_UA = "TiviMate/4.7.0"
 BROWSER_UA = "TahoeTV-Sentinel/1.0"
@@ -84,6 +90,8 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
     cur_name = ""
     cur_group = ""
     cur_headers: dict[str, str] = {}
+    cur_extinf = ""
+    cur_opts: list[str] = []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
@@ -92,7 +100,12 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
             m_grp = re.search(r'group-title="([^"]*)"', line)
             cur_group = m_grp.group(1).strip() if m_grp else ""
             cur_name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
-        elif line.startswith("#EXTVLCOPT:"):
+            cur_extinf = line
+            cur_opts = []
+        elif line.startswith("#EXTVLCOPT:") or line.startswith("#KODIPROP:"):
+            cur_opts.append(line)
+            if line.startswith("#KODIPROP:"):
+                continue
             opt = line.split(":", 1)[1].strip()
             low = opt.lower()
             if low.startswith("http-user-agent="):
@@ -111,10 +124,14 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
                     "url": line,
                     "source": source_id,
                     "headers": dict(cur_headers),
+                    "extinf": cur_extinf,
+                    "opts": list(cur_opts),
                 })
             cur_name = ""
             cur_group = ""
             cur_headers = {}
+            cur_extinf = ""
+            cur_opts = []
     return channels
 
 
@@ -283,6 +300,55 @@ def render_markdown(payload: dict) -> str:
     return "\n".join(lines)
 
 
+def write_one_server(servers: list[dict], channels: list[dict], probed: list[dict], now: datetime.datetime) -> None:
+    """Phase I: one merged playlist from every online M3U server, de-duplicated by stream URL, leaving out streams
+    probed dead in the last two days. Only ~80 streams are probed per run, so liveness is remembered in probes.json."""
+    ONCE_DIR.mkdir(parents=True, exist_ok=True)
+    ts = int(now.timestamp())
+    try:
+        probes = json.loads(PROBES_JSON.read_text(encoding="utf-8"))
+    except Exception:
+        probes = {}
+    for c in probed:
+        probes[c["url"]] = {"status": c["status"], "at": ts}
+    probes = {u: p for u, p in probes.items() if ts - p.get("at", 0) < 7 * 86400}  # forget week-old results
+
+    online = {s["id"] for s in servers if s["status"] == "online" and s["kind"] == "m3u"}
+    order = [s["id"] for s in SERVERS if s["id"] in online]  # SERVERS order = preference
+    seen: set[str] = set()
+    lines = ["#EXTM3U"]
+    kept = dropped = 0
+    for sid in order:
+        for ch in (c for c in channels if c["source"] == sid):
+            url = ch["url"]
+            if url in seen:
+                continue
+            seen.add(url)
+            p = probes.get(url)
+            if p and p["status"] == "dead" and ts - p["at"] < DEAD_FOR_S:
+                dropped += 1
+                continue
+            lines.append(ch.get("extinf") or f'#EXTINF:-1 group-title="{ch["group"]}",{ch["name"]}')
+            lines.extend(ch.get("opts") or [])
+            lines.append(url)
+            kept += 1
+    if kept == 0:
+        print("[sentinel] one-server: no channels collected, keeping the previous live.m3u")
+        return
+    LIVE_M3U.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    PROBES_JSON.write_text(json.dumps(probes, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    SERVERS_JSON.write_text(json.dumps({
+        "schema_version": 1,
+        "updated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "playlist": "live.m3u",
+        "channels": kept,
+        "left_out_dead": dropped,
+        "sources": [{"id": s["id"], "name": s["name"], "url": s["url"], "status": s["status"]} for s in servers if s["kind"] == "m3u"],
+        "guides": [s["url"] for s in SERVERS if s["kind"] == "epg" and any(r["id"] == s["id"] and r["status"] == "online" for r in servers)],
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[sentinel] one-server: live.m3u {kept} channels ({dropped} recently dead left out)")
+
+
 def main() -> int:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     wib = datetime.timezone(datetime.timedelta(hours=7))
@@ -331,6 +397,7 @@ def main() -> int:
         "channels": channel_results,
     }
 
+    write_one_server(server_results, collected_channels, channel_results, now_utc)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     STATUS_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     STATUS_MD.write_text(render_markdown(payload), encoding="utf-8")

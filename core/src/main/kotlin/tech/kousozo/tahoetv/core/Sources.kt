@@ -18,6 +18,14 @@ object Sources {
         Source("yositapjani", "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u"),
     )
 
+    /** Phase I, one server: the hourly Sentinel's merged, live-only Indonesian playlist, tried in order.
+     *  [DEFAULT] is only fetched when none of these answers with channels. */
+    @JvmField
+    val ONE = listOf(
+        "https://server-once.kousozo.tech/live.m3u",
+        "https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u",
+    )
+
     /** Worldwide iptv-org index, warmed in background as non-priority cache so selected country lists stay focused. */
     @JvmField
     val GLOBAL_INDEX = Source("iptv-org-all", "https://iptv-org.github.io/iptv/index.m3u")
@@ -221,7 +229,12 @@ object Sources {
     /** A country's built-in channels tagged with [country]: Indonesia keeps all channels (including premium/DASH/DRM); other countries use [load]. */
     private fun builtIn(country: String): List<M3u.Channel> {
         val cc = country.uppercase()
-        val list = if (cc == Region.HOME) {
+        val one = if (cc == Region.HOME) ONE.firstNotNullOfOrNull { u ->
+            runCatching { loadSource(u) }.getOrDefault(emptyList()).takeIf { it.isNotEmpty() }
+        } else null
+        val list = if (one != null) {
+            one.filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) }.distinctBy { it.url }
+        } else if (cc == Region.HOME) {
             val sources = Region.sources(cc)
             val futures = sources.map { s ->
                 fetchPool.submit<List<M3u.Channel>> {

@@ -10,6 +10,20 @@
     'https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI',
     'https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u'
   ];
+  /** Phase I, one server: the hourly Sentinel's merged, live-only playlist. Tried in order; the old sources only if both fail. */
+  var ONE_URLS = ['https://server-once.kousozo.tech/live.m3u', 'https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u'];
+  function isM3u(t) { return !!t && /^\s*#EXTM3U/.test(t); }
+  function getOne(done) {
+    var i = 0;
+    (function next() {
+      if (i >= ONE_URLS.length) return getOld(done);
+      get(ONE_URLS[i++], function (t) { if (isM3u(t)) done(t); else next(); }, 12000);
+    })();
+  }
+  function getOld(done) { // fallback: every old Indonesian source, joined into one playlist
+    var texts = [], left = ID_SOURCES.length;
+    ID_SOURCES.forEach(function (u, k) { get(u, function (t) { texts[k] = isM3u(t) ? t : ''; if (--left === 0) done(texts.join('\n') || null); }); });
+  }
   var ID_GUIDES = ['https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml', 'https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml', 'https://epg.pw/xmltv/epg_ID.xml'];
   var COUNTRIES = { ID: 'Indonesia', MY: 'Malaysia', SG: 'Singapore', BN: 'Brunei', US: 'United States', GB: 'United Kingdom', AU: 'Australia', JP: 'Japan', KR: 'Korea', CN: 'China', TW: 'Taiwan', IN: 'India', SA: 'Saudi Arabia', AE: 'UAE', TR: 'Türkiye' };
 
@@ -28,11 +42,11 @@
   function channels(cfg, done) {
     var mine = ++generation, urls = [cfg.playlist || DEFAULT_PLAYLIST];
     (cfg.countries.length ? cfg.countries : ['ID']).forEach(function (c) {
-      if (c === 'ID') urls = urls.concat(ID_SOURCES); else urls.push('https://iptv-org.github.io/iptv/countries/' + c.toLowerCase() + '.m3u');
+      if (c === 'ID') urls.push('ONE'); else urls.push('https://iptv-org.github.io/iptv/countries/' + c.toLowerCase() + '.m3u');
     });
     var got = [], left = urls.length;
     urls.forEach(function (url, i) {
-      get(url, function (text) {
+      (url === 'ONE' ? getOne : function (cb) { get(url, cb); })(function (text) {
         if (mine !== generation) return;
         left--;
         if (text && !/^\s*<(!doctype|html)/i.test(text)) {

@@ -67,13 +67,13 @@ jobs:
           git config user.name "Al-Ghani Desta Setyawan"
           git config user.email "142812925+fk0u@users.noreply.github.com"
 
-          if [ -z "$(git status --porcelain data/health/)" ]; then
+          if [ -z "$(git status --porcelain data/health/ data/once/)" ]; then
             echo "No health changes to commit."
             exit 0
           fi
 
           LIVE=$(python3 -c "import json; d=json.load(open('data/health/status.json')); s=d['summary']; print(f\"{s['channels_live']}/{s['channels_probed']} live, {s['servers_online']}/{s['servers_total']} servers\")")
-          git add data/health/status.json data/health/STATUS.md
+          git add data/health/status.json data/health/STATUS.md data/once/
           git commit \
             --author="Al-Ghani Desta Setyawan <142812925+fk0u@users.noreply.github.com>" \
             -m "chore(health): update channel & server status (${LIVE}) [skip ci]" \
