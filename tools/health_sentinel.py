@@ -100,8 +100,9 @@ def parse_m3u(text: str, source_id: str) -> list[dict]:
             m_grp = re.search(r'group-title="([^"]*)"', line)
             cur_group = m_grp.group(1).strip() if m_grp else ""
             cur_name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
+            if cur_extinf:  # an unfinished entry is replaced: drop its options; options before the first #EXTINF stay
+                cur_opts = []
             cur_extinf = line
-            cur_opts = []
         elif line.startswith("#EXTVLCOPT:") or line.startswith("#KODIPROP:"):
             cur_opts.append(line)
             if line.startswith("#KODIPROP:"):
@@ -325,28 +326,28 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
                 continue
             seen.add(url)
             p = probes.get(url)
-            if p and p["status"] == "dead" and ts - p["at"] < DEAD_FOR_S:
+            if p and p["status"] in ("dead", "replay") and ts - p["at"] < DEAD_FOR_S:  # live-only
                 dropped += 1
                 continue
             lines.append(ch.get("extinf") or f'#EXTINF:-1 group-title="{ch["group"]}",{ch["name"]}')
             lines.extend(ch.get("opts") or [])
             lines.append(url)
             kept += 1
+    PROBES_JSON.write_text(json.dumps(probes, indent=0, sort_keys=True) + "\n", encoding="utf-8")  # kept even if nothing is published
     if kept == 0:
         print("[sentinel] one-server: no channels collected, keeping the previous live.m3u")
         return
     LIVE_M3U.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    PROBES_JSON.write_text(json.dumps(probes, indent=0, sort_keys=True) + "\n", encoding="utf-8")
     SERVERS_JSON.write_text(json.dumps({
         "schema_version": 1,
         "updated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "playlist": "live.m3u",
         "channels": kept,
-        "left_out_dead": dropped,
+        "left_out_not_live": dropped,
         "sources": [{"id": s["id"], "name": s["name"], "url": s["url"], "status": s["status"]} for s in servers if s["kind"] == "m3u"],
         "guides": [s["url"] for s in SERVERS if s["kind"] == "epg" and any(r["id"] == s["id"] and r["status"] == "online" for r in servers)],
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"[sentinel] one-server: live.m3u {kept} channels ({dropped} recently dead left out)")
+    print(f"[sentinel] one-server: live.m3u {kept} channels ({dropped} recently dead or replay-only left out)")
 
 
 def main() -> int:

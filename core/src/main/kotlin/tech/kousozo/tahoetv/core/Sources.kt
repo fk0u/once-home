@@ -18,8 +18,9 @@ object Sources {
         Source("yositapjani", "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u"),
     )
 
-    /** Phase I, one server: the hourly Sentinel's merged, live-only Indonesian playlist, tried in order.
-     *  [DEFAULT] is only fetched when none of these answers with channels. */
+    /** Phase I, one server: the Sentinel's merged, live-only Indonesian playlist, tried in order (short timeout,
+     *  30-minute cache, as the Sentinel republishes every half hour). Indonesia's channel list comes from [DEFAULT]
+     *  only when none of these answers with usable channels. */
     @JvmField
     val ONE = listOf(
         "https://server-once.kousozo.tech/live.m3u",
@@ -88,12 +89,15 @@ object Sources {
         }
     }
 
-    private fun refreshSourceAsync(url: String, cached: File) {
+    private const val ONE_MAX_AGE_MS = 30 * 60_000L
+    private const val ONE_TIMEOUT_MS = 8_000
+
+    private fun refreshSourceAsync(url: String, cached: File, timeoutMs: Int = 30_000) {
         if (!swrInFlight.add(url)) return
         fetchPool.execute {
             try {
-                val fetched = runCatching { Web.get(url, 30_000, headers = mapOf("User-Agent" to OttEngine.DEFAULT_OTT_UA)) }
-            .recoverCatching { Web.get(url, 30_000) }
+                val fetched = runCatching { Web.get(url, timeoutMs, headers = mapOf("User-Agent" to OttEngine.DEFAULT_OTT_UA)) }
+            .recoverCatching { Web.get(url, timeoutMs) }
             .onFailure { DiagLog.error("sources", "gagal memuat playlist $url", it) }
             .getOrNull()
                 if (!fetched.isNullOrBlank()) {
@@ -106,11 +110,11 @@ object Sources {
         }
     }
 
-    private fun loadSource(url: String, forceRefresh: Boolean = false): List<M3u.Channel> {
+    private fun loadSource(url: String, forceRefresh: Boolean = false, maxAgeMs: Long = DAILY_MS, timeoutMs: Int = 30_000): List<M3u.Channel> {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return M3u.load(url)
         val now = System.currentTimeMillis()
         if (!forceRefresh) {
-            memCache[url]?.takeIf { now - it.at < MEM_TTL_MS }?.let { return it.channels }
+            memCache[url]?.takeIf { now - it.at < minOf(MEM_TTL_MS, maxAgeMs) }?.let { return it.channels }
         }
         val dir = playlistCacheDir()
         val cached = dir?.let { cacheFileFor(it, url) }
@@ -119,12 +123,12 @@ object Sources {
             val parsed = runCatching { M3u.parse(cached.readText()) }.getOrNull()
             if (parsed != null && parsed.isNotEmpty()) {
                 memCache[url] = MemPlaylist(parsed, now)
-                if (age >= DAILY_MS) refreshSourceAsync(url, cached) // stale-while-revalidate in background
+                if (age >= maxAgeMs) refreshSourceAsync(url, cached, timeoutMs) // stale-while-revalidate in background
                 return parsed
             }
         }
-        val fetched = runCatching { Web.get(url, 30_000, headers = mapOf("User-Agent" to OttEngine.DEFAULT_OTT_UA)) }
-            .recoverCatching { Web.get(url, 30_000) }
+        val fetched = runCatching { Web.get(url, timeoutMs, headers = mapOf("User-Agent" to OttEngine.DEFAULT_OTT_UA)) }
+            .recoverCatching { Web.get(url, timeoutMs) }
             .onFailure { DiagLog.error("sources", "gagal memuat playlist $url", it) }
             .getOrNull()
         if (!fetched.isNullOrBlank()) {
@@ -144,7 +148,8 @@ object Sources {
         dailyTimer = exec
         exec.scheduleAtFixedRate({
             runCatching {
-                DEFAULT.forEach { loadSource(it.url, forceRefresh = true) }
+                ONE.forEach { loadSource(it, forceRefresh = true, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }
+                DEFAULT.forEach { loadSource(it.url, forceRefresh = true) } // kept warm for the fallback
                 onRefresh?.run()
             }
         }, 24, 24, TimeUnit.HOURS)
@@ -230,10 +235,12 @@ object Sources {
     private fun builtIn(country: String): List<M3u.Channel> {
         val cc = country.uppercase()
         val one = if (cc == Region.HOME) ONE.firstNotNullOfOrNull { u ->
-            runCatching { loadSource(u) }.getOrDefault(emptyList()).takeIf { it.isNotEmpty() }
+            runCatching { loadSource(u, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }.getOrDefault(emptyList())
+                .filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) } // usable channels only
+                .takeIf { it.isNotEmpty() }
         } else null
         val list = if (one != null) {
-            one.filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) }.distinctBy { it.url }
+            one.distinctBy { it.url }
         } else if (cc == Region.HOME) {
             val sources = Region.sources(cc)
             val futures = sources.map { s ->

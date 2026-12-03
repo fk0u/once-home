@@ -12,12 +12,12 @@
   ];
   /** Phase I, one server: the hourly Sentinel's merged, live-only playlist. Tried in order; the old sources only if both fail. */
   var ONE_URLS = ['https://server-once.kousozo.tech/live.m3u', 'https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u'];
-  function isM3u(t) { return !!t && /^\s*#EXTM3U/.test(t); }
+  function isM3u(t) { return !!t && (/^\s*#EXTM3U/.test(t) || (/^\s*\{/.test(t) && t.indexOf('"channels"') >= 0)); } // M3U or the OTT JSON lib.js reads
   function getOne(done) {
     var i = 0;
     (function next() {
       if (i >= ONE_URLS.length) return getOld(done);
-      get(ONE_URLS[i++], function (t) { if (isM3u(t)) done(t); else next(); }, 12000);
+      get(ONE_URLS[i++], function (t) { if (isM3u(t) && L.parseM3u(t).length) done(t); else next(); }, 6000); // needs real channels
     })();
   }
   function getOld(done) { // fallback: every old Indonesian source, joined into one playlist
