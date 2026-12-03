@@ -97,8 +97,9 @@ final class Sheets {
                     v.setOnClickListener(clicked -> {
                         r = rr; c = cc;
                         render();
-                        if (it.enter != null) it.enter.run();
-                        else if (it.adjust != null) { it.adjust.by(1); rebuild(); }
+                        Item cur = rows.get(rr).get(cc); // the current item: refresh() swaps them without new views
+                        if (cur.enter != null) cur.enter.run();
+                        else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
                     });
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
                     if (i > 0) lp.setMarginStart((int) (10 * d));
@@ -112,6 +113,33 @@ final class Sheets {
             r = Math.min(keepR, rows.size() - 1); c = Math.min(keepC, rows.get(r).size() - 1);
             render();
         }
+
+        static String cleanSub(String sub) { return sub.replace("  ·  ◀ ▶", "").replace("   ◀ ▶", "").replace("◀ ▶", "").trim(); }
+        static String pct(String sub) { return sub == null ? "" : sub.replace("◀ ▶", "").replace("%", "").trim(); }
+
+        /** ◀ ▶ on a slider or stepper: re-read the items and update the tiles' text and level in place, no relayout of
+         *  the sheet. Falls back to a full rebuild only if the grid's shape changed. */
+        void refresh() {
+            List<List<Item>> old = new ArrayList<>(rows);
+            int kids = panel.getChildCount();
+            rows.clear();
+            fill();
+            while (panel.getChildCount() > kids) panel.removeViewAt(kids); // fill() may add a header again: drop it
+            boolean same = rows.size() == old.size();
+            for (int i = 0; same && i < rows.size(); i++) same = rows.get(i).size() == old.get(i).size();
+            if (!same) { rows.clear(); rows.addAll(old); rebuild(); return; }
+            for (int i = 0; i < rows.size(); i++) for (int j = 0; j < rows.get(i).size(); j++) {
+                Item it = rows.get(i).get(j); View v = views.get(i).get(j);
+                Slider sl = v.findViewWithTag("sl");
+                TextView t = v.findViewWithTag("t"), sb = v.findViewWithTag("s");
+                if (sl != null) { if (sl.level != it.level) { sl.level = it.level; sl.invalidate(); } setIf(t, pct(it.sub)); }
+                else { setIf(t, it.title); if (sb != null && it.sub != null) setIf(sb, cleanSub(it.sub)); }
+                ImageView g = v.findViewWithTag("g"); if (g != null && it.icon != old.get(i).get(j).icon) g.setImageResource(it.icon);
+                v.setContentDescription(it.title + (it.sub != null && !it.sub.isEmpty() ? ", " + it.sub : ""));
+            }
+            render();
+        }
+        private static void setIf(TextView t, String s) { if (t != null && !s.contentEquals(t.getText())) t.setText(s); }
 
         TextView ptv(Context ctx, String text, float sizePx, int wght, int color) {
             TextView t = new TextView(ctx);
@@ -138,7 +166,7 @@ final class Sheets {
                 Slider sl = new Slider(ctx, it.level); sl.setTag("sl");
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, Math.max(6, Math.round(12 * S)), 1); sp.setMarginStart(Math.round(20 * S)); sp.setMarginEnd(Math.round(20 * S));
                 t.addView(sl, sp);
-                String pct = it.sub == null ? "" : it.sub.replace("◀ ▶", "").replace("%", "").trim();
+                String pct = pct(it.sub);
                 TextView num = ptv(ctx, pct, 30, 600, Ui.TEXT); num.setTag("t");
                 t.addView(num);
                 return styled(t, it);
@@ -147,7 +175,7 @@ final class Sheets {
             TextView ti = ptv(ctx, it.title, 24, 400, Ui.TEXT); ti.setTag("t");
             col.addView(ti);
             if (it.sub != null && !it.sub.isEmpty()) {
-                TextView sb = ptv(ctx, it.sub.replace("  ·  ◀ ▶", "").replace("   ◀ ▶", "").replace("◀ ▶", "").trim(), 19, 500, Ui.TEXT_2); sb.setTag("s");
+                TextView sb = ptv(ctx, cleanSub(it.sub), 19, 500, Ui.TEXT_2); sb.setTag("s");
                 LinearLayout.LayoutParams sl2 = new LinearLayout.LayoutParams(-2, -2); sl2.topMargin = Math.round(horizontal ? 4 * S : 14 * S);
                 col.addView(sb, sl2);
             }
@@ -196,14 +224,14 @@ final class Sheets {
                     Ui.click(panel);
                     int dir = e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
                     if (panel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) dir = -dir; // D-pad follows the mirrored grid
-                    if (it.adjust != null) { it.adjust.by(dir); rebuild(); }
+                    if (it.adjust != null) { it.adjust.by(dir); refresh(); }
                     else if (c + dir >= 0 && c + dir < rows.get(r).size()) { c += dir; render(); }
                     return true;
                 }
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (e.getRepeatCount() == 0) {
                         if (it.enter != null) it.enter.run();
-                        else if (it.adjust != null) { it.adjust.by(1); rebuild(); }
+                        else if (it.adjust != null) { it.adjust.by(1); refresh(); }
                     }
                     return true;
             }
@@ -214,7 +242,7 @@ final class Sheets {
     }
 
     static final class Slider extends View {
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); final float level; boolean dark;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float level; boolean dark;
         Slider(Context c, float level) { super(c); this.level = level; }
         @Override protected void onDraw(Canvas c) {
             float h = getHeight(), w = getWidth();
