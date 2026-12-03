@@ -286,6 +286,7 @@ final class RemoteController implements Companion.Listener, Tools {
         home.phoneMedia = media;
         if (had != (media != null)) home.buildChips(); else home.updateChips();
         home.renderHero();
+        if (home.sheetView instanceof Sheets.Grid && home.sheetView.isAttachedToWindow()) ((Sheets.Grid) home.sheetView).refresh(); // the phone answered: title, icon, play state
     }
 
     @Override public void onUploaded(String kind) {

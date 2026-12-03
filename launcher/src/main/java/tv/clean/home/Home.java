@@ -707,6 +707,9 @@ public class Home extends Activity {
     void markRunning() { HomeDock.markRunning(this); }
 
     void populate(List<App> d, List<App> everything, String keep) {
+        App was = focusedApp();
+        if (keep != null && (was == null || !was.pkg.equals(keep))) keep = null; // focus moved since loadApps took its snapshot
+        boolean keepWasDock = keep != null && find(keep, false) != null;
         for (Tile t : dockTiles) dockLayer.removeView(t);
         padRowsView.removeAllViews();
         dockTiles.clear(); padTiles.clear(); padRows.clear(); padRowTop.clear(); focused = null;
@@ -742,8 +745,10 @@ public class Home extends Activity {
         padRowsView.requestLayout();
 
         if (keep != null && (row == 0 || row >= 1)) { // focus follows the app a sheet just moved, pinned or unpinned
-            int[] at = find(keep, row >= 1);
-            if (at == null) at = find(keep, row < 1);
+            boolean pinned = !keepWasDock && find(keep, false) != null; // just pinned from the launchpad: follow it to the dock
+            boolean inPad = row >= 1 && !pinned;
+            int[] at = find(keep, inPad);
+            if (at == null) at = find(keep, !inPad);
             if (at != null) { row = at[0]; col = at[1]; }
         }
         clampFocus();
