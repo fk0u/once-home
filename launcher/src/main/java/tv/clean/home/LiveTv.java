@@ -699,6 +699,7 @@ public class LiveTv extends Activity {
     void dismissBanner() {
         ui.removeCallbacks(hideBanner);
         if (osd != null) osd.animate().alpha(0).setDuration(Ui.MED).start();
+        if (ctrlFocus >= 0) setCtrlFocus(-1);
     }
 
     void showBanner() {
@@ -1171,9 +1172,11 @@ public class LiveTv extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: setCtrlFocus(Math.min(ctrlPills.size() - 1, ctrlFocus + 1)); showBanner(); return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: setCtrlFocus(ctrlFocus - 1); showBanner(); return true; // left of the first pill: back to zapping
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+                if (typed > 0) { setCtrlFocus(-1); break; } // typed digits: OK tunes that channel
                 if (e.getRepeatCount() == 0) { int f = ctrlFocus; ctrlActs.get(f).run(); if (!techVisible) { showBanner(); setCtrlFocus(f); } }
                 return true;
-            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: setCtrlFocus(-1); break; // zap as usual
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN: setCtrlFocus(-1); break; // zap as usual
         }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;
