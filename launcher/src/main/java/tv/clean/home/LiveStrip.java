@@ -73,16 +73,21 @@ final class LiveStrip extends LinearLayout {
         focusIdx = idx;
     }
 
+    /** Per card: [glass, ring, high-contrast flag the ring was built with]. The glass is the one show() set. */
     private android.graphics.drawable.Drawable bg(android.view.View v, boolean focused) {
+        Context c = getContext();
+        boolean hc = Ui.highContrast(c);
         Object t = v.getTag(R.id.strip_bg);
-        android.graphics.drawable.Drawable[] d;
-        if (t instanceof android.graphics.drawable.Drawable[]) d = (android.graphics.drawable.Drawable[]) t;
+        Object[] d;
+        if (t instanceof Object[]) d = (Object[]) t;
         else {
-            Context c = getContext();
-            d = new android.graphics.drawable.Drawable[]{new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)), Ui.focusRing(c, Ui.dp(c, 16))};
+            android.graphics.drawable.Drawable glass = v.getBackground() instanceof GlassDrawable ? v.getBackground() : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1));
+            d = new Object[]{glass, null, hc};
             v.setTag(R.id.strip_bg, d);
         }
-        return d[focused ? 1 : 0];
+        if (!focused) return (android.graphics.drawable.Drawable) d[0];
+        if (d[1] == null || (Boolean) d[2] != hc) { d[1] = Ui.focusRing(c, Ui.dp(c, 16)); d[2] = hc; } // high contrast toggled: new ring colours
+        return (android.graphics.drawable.Drawable) d[1];
     }
 
     void hide() {
