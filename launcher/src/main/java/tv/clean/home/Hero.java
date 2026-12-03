@@ -108,10 +108,24 @@ final class Hero extends FrameLayout {
 
     static Bitmap defaultWall;
 
-    /** Built-in ONCE-style wallpaper: deep blue/violet light blobs, drawn once at half resolution. */
-    static Bitmap defaultWall(int w, int h) {
+    /** The ONCE default wallpapers (coast, lake, Bromo), one per day. */
+    private static final int[] WALLS = {R.drawable.once_wall_1, R.drawable.once_wall_2, R.drawable.once_wall_3};
+
+    /** Built-in wallpaper at half resolution (RGB_565, ~0.5 MB on a 1080p TV): today's ONCE photo, or the warm
+     *  glow gradient if it cannot be decoded. Decoded once and shared by Home and the profile screen. */
+    static Bitmap defaultWall(Context ctx, int w, int h) {
         if (defaultWall != null) return defaultWall;
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
+        try {
+            int day = (int) (System.currentTimeMillis() / 86_400_000L);
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), WALLS[day % WALLS.length], o);
+            if (src != null) {
+                Bitmap out = Bitmap.createScaledBitmap(src, w, Math.round(w * src.getHeight() / (float) src.getWidth()), true); // keep the aspect: the views CENTER_CROP it
+                if (out != src) src.recycle();
+                return defaultWall = out;
+            }
+        } catch (OutOfMemoryError | RuntimeException ignored) { } // fall back to the drawn gradient
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
         Canvas c = new Canvas(bm);
         c.drawColor(tech.kousozo.tahoetv.core.Brand.NIGHT); // the ONCE evening room: ember, lake and amber glows on cocoa
@@ -229,7 +243,7 @@ final class Hero extends FrameLayout {
         ui.removeCallbacks(rotate);
         if (walls.isEmpty()) {
             currentAttr = "";
-            wallBitmap = defaultWall(W, getResources().getDisplayMetrics().heightPixels);
+            wallBitmap = defaultWall(getContext(), W, getResources().getDisplayMetrics().heightPixels);
             if (contextual == null) {
                 crossfade(wallBitmap, "default", fade);
                 updateAttributionView();

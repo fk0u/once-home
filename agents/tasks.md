@@ -63,6 +63,7 @@
 - [x] C2 Desktop player + multi-view windows: old cyan leftovers  ⟨UI/UX⟩ {S} · #208
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M} · webOS splash done; desktop next
 - [x] C3b TV default wallpaper and profile picker still navy/violet/cyan → warm (found on the device pass)  ⟨UI/UX⟩ {S}
+- [x] C5 Default wallpapers: Kou's coast, lake and Bromo photos, one per day (1280×720, 680 KB in all)  ⟨Creative⟩ {S}
 - [ ] C4 ONCE Live artwork: `tahoe_live_banner/hero/logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
 
 **Phase D · Calm Home**
@@ -80,6 +81,29 @@
   - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E1) so new installs start fast.
   - Still to do: a Bluetooth-remote stick for D4c, Android phone, desktop (macOS/Windows/Linux), webOS TV.
 - [ ] E3 Release  ⟨DevOps⟩ {S}
+
+**Phase F · ONCE Settings** (diary 2026-12-03)
+- [ ] F1 Bluetooth: scan, pair, forget, battery, all inside ONCE  ⟨SWE⟩ {M}
+- [ ] F2 Wi-Fi: status, network list and signal in ONCE style; connect via the system panel where Android 10+ forbids it  ⟨SWE⟩ {M}
+- [ ] F3 Display, sound, date/time, storage: ONCE screens over the allowed APIs, deep links for the rest  ⟨UI/UX⟩ {M}
+
+**Phase G · Motion films**
+- [ ] G1 `motion/` Remotion project: ensō splash film (1.75 s) from the same geometry as Enso.java  ⟨Creative⟩ {M}
+- [ ] G2 "Siaran tidak dapat diakses" slate film (loop), replaces the static error card  ⟨Creative⟩ {S}
+- [ ] G3 Play the films on capable devices, keep native animation on 1 GB sticks if decoding costs too much  ⟨SWE⟩ {S}
+
+**Phase H · ONCE 000**
+- [ ] H1 Channel 000 "ONCE" first in every list: calm slate with clock, weather and guide  ⟨SWE⟩ {M}
+- [ ] H2 Room for a real ONCE stream later (same number)  ⟨SWE⟩ {S}
+
+**Phase I · One server**
+- [ ] I1 Sentinel writes `live.m3u` + `servers.json` (live-only, de-duplicated) to GitHub Pages  ⟨DevOps⟩ {M}
+- [ ] I2 `server-once.kousozo.tech` → Pages (DNS by Kou)  ⟨DevOps⟩ {S}
+- [ ] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
+
+**Phase J · Native transitions**
+- [ ] J1 Launch = zoom from the tile with a spring, app colour + banner, crossfade timed to the real first frame  ⟨UI/UX·SWE⟩ {M}
+- [ ] J2 Return to Home: the tile settles back in  ⟨UI/UX⟩ {S}
 
 ## 🔵 ENGINEERING HEALTH (continuous)
 

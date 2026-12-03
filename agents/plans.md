@@ -38,6 +38,11 @@ Each phase ships as its own PR, green CI, then merges.
 | **C · Visual completion** | README art, desktop player windows, webOS + desktop ensō splash/loader | tools, desktop, webOS |
 | **D · Calm Home** | Focus memory per row, calmer top shelf, one row of app cards, Control Center tile polish, Find the Remote (status, battery, phone backup, hot/cold meter) | launcher, companion |
 | **E · Release 3.5** | CHANGELOG, Mi TV Stick device pass, screenshots, release | all |
+| **F · ONCE Settings** | Our own Wi-Fi, Bluetooth, display, sound and date screens; system panels only where Android locks a step | launcher |
+| **G · Motion films** | Remotion project: ensō splash film and the "channel unavailable" slate, small MP4/WebM; native animation stays the low-end fallback | motion, launcher, webOS |
+| **H · ONCE 000** | ONCE's own channel at number 000: a calm slate (clock, weather, guide) until there is a real stream | launcher, data |
+| **I · One server** | The hourly Sentinel writes one merged, live-only playlist to GitHub Pages behind `server-once.kousozo.tech`; apps call one URL, old sources stay as fallback | CI, core |
+| **J · Native transitions** | App launch as a zoom from the tile: spring, the app's colour and banner fill the screen, crossfade timed to the real start | launcher |
 
 ## 2 · ONCE Connect (#88)
 
