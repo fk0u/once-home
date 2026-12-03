@@ -4,7 +4,7 @@ plugins {
     id "org.jetbrains.kotlin.plugin.compose"
 }
 
-// Release key (registered in Android Developer Console for tech.kousozo.tahoetv). Falls back to debug when absent.
+// Release key (registered in Android Developer Console for tech.kousozo.once.mobile). Falls back to debug when absent.
 def ksProps = new Properties()
 def ksFile = rootProject.file("keystore.properties")
 if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
