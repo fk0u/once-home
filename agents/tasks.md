@@ -86,9 +86,9 @@
 - [ ] E3 Release  ⟨DevOps⟩ {S}
 
 **Phase F · ONCE Settings** (diary 2026-12-03)
-- [ ] F1 Bluetooth: scan, pair, forget, battery, all inside ONCE  ⟨SWE⟩ {M}
-- [ ] F2 Wi-Fi: status, network list and signal in ONCE style; connect via the system panel where Android 10+ forbids it  ⟨SWE⟩ {M}
-- [ ] F3 Display, sound, date/time, storage: ONCE screens over the allowed APIs, deep links for the rest  ⟨UI/UX⟩ {M}
+- [x] F1 Bluetooth: scan, pair, forget, battery, all inside ONCE  ⟨SWE⟩ {M}
+- [x] F2 Wi-Fi: status, network list and signal in ONCE style; connect via the system panel where Android 10+ forbids it  ⟨SWE⟩ {M}
+- [x] F3 Display, sound, date/time, storage: ONCE screens over the allowed APIs, deep links for the rest  ⟨UI/UX⟩ {M}
 
 **Phase G · Motion films**
 - [ ] G1 `motion/` Remotion project: ensō splash film (1.75 s) from the same geometry as Enso.java  ⟨Creative⟩ {M}
