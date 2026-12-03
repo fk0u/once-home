@@ -58,6 +58,8 @@
   }
 
   function scripts() {
+    // js/shell.js rewrites document.body, so the splash moves to <html> (still on top, z-index 99) before the app runs
+    var splash = document.getElementById('once-splash'); if (splash) document.documentElement.appendChild(splash);
     if (meta) {
       meta.scripts.forEach(function (p) { var s = document.createElement('script'); s.text = get(PREFIX + p) + '\n//# sourceURL=ota/' + p; document.body.appendChild(s); });
     } else {

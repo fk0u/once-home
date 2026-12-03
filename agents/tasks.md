@@ -63,7 +63,7 @@
 - [x] C2 Desktop player + multi-view windows: old cyan leftovers  ⟨UI/UX⟩ {S} · #208
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M} · webOS splash done; desktop next
 - [x] C3b TV default wallpaper and profile picker still navy/violet/cyan → warm (found on the device pass)  ⟨UI/UX⟩ {S}
-- [ ] C4 ONCE Live artwork: `tahoe_live_banner/hero/logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
+- [ ] C4 ONCE Live artwork: `launcher/src/main/res/drawable-nodpi/tahoe_live_banner.jpg`, `tahoe_live_hero.jpg`, `tahoe_live_logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
 
 **Phase D · Calm Home**
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
@@ -74,12 +74,13 @@
 **Phase E · Release 3.5**
 - [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
 - [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
-  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main, speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
+  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (measured before this branch's colour change, which only swaps colours), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
     Home PSS 76 MB (3.8.12: 74 MB), 59 MB after a background trim; focus left/right 0 % janky frames, p99 10 ms; no crashes on trim levels.
   - No Bluetooth remote paired on this stick: input is the TV's remote over HDMI-CEC. D4c (hot/cold meter) cannot work with CEC/IR remotes; D4b (phone as backup remote) is the useful part here.
-  - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E1) so new installs start fast.
+  - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E4) so new installs start fast.
   - Still to do: a Bluetooth-remote stick for D4c, Android phone, desktop (macOS/Windows/Linux), webOS TV.
 - [ ] E3 Release  ⟨DevOps⟩ {S}
+- [ ] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M}
 
 ## 🔵 ENGINEERING HEALTH (continuous)
 

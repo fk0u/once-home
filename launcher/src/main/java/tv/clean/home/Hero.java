@@ -108,7 +108,7 @@ final class Hero extends FrameLayout {
 
     static Bitmap defaultWall;
 
-    /** Built-in ONCE-style wallpaper: deep blue/violet light blobs, drawn once at half resolution. */
+    /** Built-in ONCE-style wallpaper: ember, lake and amber glows on cocoa (Brand tokens), drawn once at half resolution. */
     static Bitmap defaultWall(int w, int h) {
         if (defaultWall != null) return defaultWall;
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
@@ -116,7 +116,7 @@ final class Hero extends FrameLayout {
         Canvas c = new Canvas(bm);
         c.drawColor(tech.kousozo.tahoetv.core.Brand.NIGHT); // the ONCE evening room: ember, lake and amber glows on cocoa
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        float[][] blobs = {{0.12f, 0.15f, 0.7f, 0x6B1F0A}, {0.9f, 0.2f, 0.6f, 0xB4501E}, {0.65f, 1.05f, 0.65f, 0xF07A45}, {0.35f, 0.65f, 0.35f, 0x8A3A14}};
+        float[][] blobs = {{0.12f, 0.15f, 0.7f, tech.kousozo.tahoetv.core.Brand.LAKE_DEEP & 0xFFFFFF}, {0.9f, 0.2f, 0.6f, tech.kousozo.tahoetv.core.Brand.LAKE & 0xFFFFFF}, {0.65f, 1.05f, 0.65f, tech.kousozo.tahoetv.core.Brand.WARM & 0xFFFFFF}, {0.35f, 0.65f, 0.35f, tech.kousozo.tahoetv.core.Brand.CYAN & 0xFFFFFF}};
         for (float[] b : blobs) {
             float r = b[2] * w;
             p.setShader(new RadialGradient(b[0] * w, b[1] * h, r, 0x8C000000 | (int) b[3], 0x00000000 | (int) b[3], Shader.TileMode.CLAMP));
