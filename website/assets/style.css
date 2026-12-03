@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body { margin: 0; background: var(--night); color: var(--text); font: 400 16px/1.6 Outfit, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 16px/1.6 Quicksand, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
@@ -36,7 +36,7 @@ h3 { font-size: 19px; font-weight: 600; }
 .nav .links a:hover { color: var(--text); }
 .nav-right { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; }
 .lang { display: flex; background: var(--glass); border: 1px solid var(--stroke); border-radius: 99px; padding: 3px; }
-.lang button { background: none; border: 0; color: var(--text2); font: 600 13px Outfit, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+.lang button { background: none; border: 0; color: var(--text2); font: 600 13px Quicksand, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
 .lang button.on { background: var(--text); color: var(--night); }
 .gh, .nav-pill { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: var(--glass); border: 1px solid var(--stroke); border-radius: 99px; padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
 .nav-pill:hover, .gh:hover { background: var(--glass-hi); }
@@ -146,7 +146,7 @@ h3 { font-size: 19px; font-weight: 600; }
 .card i { font-style: normal; font-size: 28px; display: block; margin-bottom: 14px; }
 .card p { color: var(--text2); margin: 8px 0 0; font-size: 15px; }
 .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
-.tabs button { background: var(--glass); border: 1px solid var(--stroke); color: var(--text2); padding: 10px 20px; border-radius: 99px; font: 600 15px Outfit, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; cursor: pointer; transition: all .25s; }
+.tabs button { background: var(--glass); border: 1px solid var(--stroke); color: var(--text2); padding: 10px 20px; border-radius: 99px; font: 600 15px Quicksand, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; cursor: pointer; transition: all .25s; }
 .tabs button.on { background: var(--text); color: var(--night); }
 
 /* screenshots */
@@ -157,7 +157,7 @@ h3 { font-size: 19px; font-weight: 600; }
 .tv-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.12), transparent 35%); pointer-events: none; }
 .tv-stand { width: 200px; height: 26px; margin: 0 auto; background: linear-gradient(#231B17, #17110E); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
 .carousel-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; }
-.round { width: 44px; height: 44px; border-radius: 50%; background: var(--glass); border: 1px solid var(--stroke); color: var(--text); font: 600 24px/1 Outfit, sans-serif; cursor: pointer; transition: background var(--motion-fast) var(--ease), transform 120ms var(--ease); }
+.round { width: 44px; height: 44px; border-radius: 50%; background: var(--glass); border: 1px solid var(--stroke); color: var(--text); font: 600 24px/1 Quicksand, sans-serif; cursor: pointer; transition: background var(--motion-fast) var(--ease), transform 120ms var(--ease); }
 .round:hover { background: var(--glass-hi); }
 .round:active { transform: scale(.97); }
 [dir="rtl"] .round span { display: inline-block; transform: scaleX(-1); }
@@ -289,7 +289,7 @@ details p { color: var(--text2); margin: 10px 0 0; }
 .now-meta h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; margin: 4px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now-meta p { margin: 0; color: var(--text3); font-size: 15px; }
 .now-actions { display: flex; gap: 10px; }
-.live-badge { display: inline-flex; align-items: center; gap: 6px; font: 700 12px Outfit, sans-serif; letter-spacing: .08em; color: var(--live); }
+.live-badge { display: inline-flex; align-items: center; gap: 6px; font: 700 12px Quicksand, sans-serif; letter-spacing: .08em; color: var(--live); }
 .live-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse-live 2s infinite; }
 @keyframes pulse-live { 50% { opacity: .35; } }
 .guide { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 96px); }

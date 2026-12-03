@@ -53,7 +53,7 @@ fun RecordingsScreen() {
                     Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(if (on) Tahoe.Text else Color.White.copy(alpha = 0.09f))
                         .border(1.dp, if (on) Color.Transparent else Tahoe.Stroke, androidx.compose.foundation.shape.RoundedCornerShape(50))
                         .clickable { filter = k }.padding(horizontal = 16.dp, vertical = 8.dp),
-                    fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (on) Color(0xFF0D0F14) else Tahoe.Dim)
+                    fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (on) Color(0xFF1C1613) else Tahoe.Dim)
             }
         }
         var bgInstalled by remember { mutableStateOf(BackgroundRecorder.isInstalled()) }
@@ -102,7 +102,7 @@ private fun RecordingRow(j: Recordings.Job, open: (File) -> Unit) {
     val hmFmt = remember(zone) { DateTimeFormatter.ofPattern("HH.mm").withZone(zone) }
     val (label, color) = when (j.state) {
         "recording" -> "● " + tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_rec") to Color(0xFFFF453B)
-        "scheduled" -> tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_sched") to Color(0xFF5CD1FF)
+        "scheduled" -> tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_sched") to Color(0xFFFFB066)
         "done" -> tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_done") to Color(0xFF30D159)
         "partial" -> tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_partial") to Color(0xFFFF8A5C)
         "cancelled" -> tech.kousozo.tahoetv.core.I18n.get(lang, "rec.state_cancelled") to Tahoe.Faint

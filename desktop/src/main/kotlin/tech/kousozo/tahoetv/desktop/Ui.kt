@@ -56,8 +56,8 @@ fun contrastOn(bg: Color): Color {
     }
     val l = lum(bg)
     val white = 1.05 / (l + 0.05)
-    val dark = (l + 0.05) / (lum(Color(0xFF0D0F14)) + 0.05)
-    return if (white >= dark) Color.White else Color(0xFF0D0F14)
+    val dark = (l + 0.05) / (lum(Color(0xFF1C1613)) + 0.05)
+    return if (white >= dark) Color.White else Color(0xFF1C1613)
 }
 
 object Tahoe {
@@ -83,9 +83,9 @@ object Tahoe {
     val Stage = Color(Brand.NIGHT)
 }
 
-/** Outfit (variable, OFL), the brand typeface, from resources/font. */
-val Outfit = FontFamily(listOf(300, 400, 500, 600, 700, 800).map { w ->
-    androidx.compose.ui.text.platform.Font("font/Outfit.ttf", FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+/** Quicksand (variable, OFL), the brand typeface, from resources/font. */
+val Quicksand = FontFamily(listOf(300, 400, 500, 600, 700).map { w ->
+    androidx.compose.ui.text.platform.Font("font/Quicksand.ttf", FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 })
 
 
@@ -132,8 +132,8 @@ private fun TahoeThemeInner(content: @Composable () -> Unit) = MaterialTheme(
         onBackground = Tahoe.Text, onSurface = Tahoe.Text, surfaceVariant = Tahoe.Glass, onSurfaceVariant = Tahoe.Dim,
         secondary = Tahoe.Accent, onSecondary = Tahoe.OnAccent, tertiary = Tahoe.Lake, outline = Tahoe.Stroke, error = Tahoe.Bad,
     ),
-    typography = Typography().withFont(Outfit),
-    content = { CompositionLocalProvider(LocalContentColor provides Tahoe.Text, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = Outfit),
+    typography = Typography().withFont(Quicksand),
+    content = { CompositionLocalProvider(LocalContentColor provides Tahoe.Text, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = Quicksand),
         androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection(), content = content) }, // text is light everywhere, not only inside Surfaces
 )
 
@@ -183,7 +183,7 @@ fun Section(text: String) = Text(text, fontSize = 18.sp, fontWeight = FontWeight
 @Composable
 fun PrimaryButton(text: String, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) = Button(
     onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF111114)),
+    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF1A1411)),
 ) {
     icon?.let { Icon(it, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
     Text(text, fontWeight = FontWeight.SemiBold)

@@ -352,6 +352,6 @@ private fun SwitchRow(label: String, on: Boolean, onToggle: () -> Unit) = Row(
     Text(label, Modifier.weight(1f), fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
     Box(Modifier.size(48.dp, 28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Accent else androidx.compose.ui.graphics.Color(0xFF4A4D57))) {
         Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).padding(3.dp).size(22.dp).clip(androidx.compose.foundation.shape.CircleShape)
-            .background(if (on) androidx.compose.ui.graphics.Color(0xFF0D0F14) else androidx.compose.ui.graphics.Color(0xFFE0E0E4)))
+            .background(if (on) androidx.compose.ui.graphics.Color(0xFF1C1613) else androidx.compose.ui.graphics.Color(0xFFE0E0E4)))
     }
 }

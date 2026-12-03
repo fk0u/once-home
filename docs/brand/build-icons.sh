@@ -1,58 +1,62 @@
 #!/bin/sh
-# Regenerates every app icon / banner from the one mark geometry below. Needs rsvg-convert + iconutil (macOS) + python3 PIL.
+# Regenerates every ONCE logo, app icon and banner from the one mark geometry below.
 # Run from the repo root: sh docs/brand/build-icons.sh
+# Vector files need nothing. Rasters need rsvg-convert (brew install librsvg) with Quicksand installed,
+# or set RENDER="python3 <logo-design skill>/scripts/render_png.py" to render with headless Chrome.
 set -e
 cd "$(dirname "$0")/../.."
 B=docs/brand
-# Mark on a 24-unit grid: screen (2,4)-(22,20), stand, two peaks, the lake wave, the live light.
-SCREEN="M6.5,4 h11 a4.5,4.5 0 0 1 4.5,4.5 v7 a4.5,4.5 0 0 1 -4.5,4.5 h-11 a4.5,4.5 0 0 1 -4.5,-4.5 v-7 a4.5,4.5 0 0 1 4.5,-4.5 z M9,22.5 h6"
-PEAKS="M5.8,13.6 L9.4,8.8 L11.9,11.6 L14.4,8.4 L18.2,13.6"
-WAVE="M6.2,16.6 q1.45,-1.1 2.9,0 t2.9,0 t2.9,0 t2.9,0"
-mark() { # $1 stroke, $2 dot, $3 transform
-  echo "<g transform=\"$3\" fill=\"none\" stroke=\"$1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"$SCREEN\"/><path d=\"$PEAKS\"/><path d=\"$WAVE\"/><circle cx=\"18\" cy=\"7.6\" r=\"1.4\" fill=\"$2\" stroke=\"none\"/></g>"; }
-GRAD='<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64D2FF"/><stop offset="0.55" stop-color="#1F3BD1"/><stop offset="1" stop-color="#0A1A7A"/></linearGradient>'
+# The ensō of ichi-go ichi-e, on a 256-unit grid (see docs/brand/once/brandkit.html#construction):
+# outer circle C1 (128,128) r100, inner circle C2 (138,120) r76, a 44° opening at the top right, ember (124,140) r26.
+ENSO="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"
+EMBER="M98,140 a26,26 0 1 0 52,0 a26,26 0 1 0 -52,0 Z"
+AMBER="#FFB066"; CORAL="#F07A45"; EMBERBG="#15100D"; COCOA="#2A211C"; CREAM="#FFF6EC"; CLAY="#B4501E"
+FONT="<style>@font-face{font-family:Quicksand;src:url(../../launcher/src/main/assets/Quicksand.ttf)}</style>"
+mark() { echo "<g transform=\"$3\"><path fill=\"$1\" d=\"$ENSO\"/><path fill=\"$2\" d=\"$EMBER\"/></g>"; }
+GRAD="<linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"$COCOA\"/><stop offset=\"0.7\" stop-color=\"$EMBERBG\"/></linearGradient>"
+
 cat > $B/logo-mark.svg <<EOF
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240"><title>ONCE mark</title>$(mark "#F5F5F7" "#64D2FF" "")</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>ONCE mark</title>$(mark $AMBER $CORAL "")</svg>
 EOF
 cat > $B/logo-mark-dark.svg <<EOF
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240"><title>ONCE mark (on light)</title>$(mark "#0E0F13" "#2EA8E0" "")</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>ONCE mark (on light)</title>$(mark $CLAY $CORAL "")</svg>
 EOF
 cat > $B/logo-app-icon.svg <<EOF
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>$GRAD</defs><rect x="64" y="64" width="896" height="896" rx="210" fill="url(#g)"/>$(mark "#FFFFFF" "#9BE3FF" "translate(212 200) scale(25)")</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>$GRAD</defs><rect x="64" y="64" width="896" height="896" rx="210" fill="url(#g)"/>$(mark $AMBER $CORAL "translate(212 212) scale(2.3125)")</svg>
 EOF
 cat > $B/logo-lockup.svg <<EOF
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 96" width="760" height="192"><rect width="380" height="96" rx="20" fill="#0E0F13"/>$(mark "#F5F5F7" "#64D2FF" "translate(18 12) scale(3)")<text x="104" y="61" fill="#F5F5F7" font-family="Outfit" font-size="40" font-weight="700" letter-spacing="-0.5">ONCE <tspan fill="#64D2FF">TV</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 96" width="760" height="192">$FONT<rect width="380" height="96" rx="20" fill="$EMBERBG"/>$(mark $AMBER $CORAL "translate(18 12) scale(0.28)")<text x="104" y="62" fill="$CREAM" font-family="Quicksand" font-size="42" font-weight="700" letter-spacing="5">ONCE</text></svg>
 EOF
 cat > $B/tv-banner.svg <<EOF
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="640" height="360"><defs>$GRAD</defs><rect width="320" height="180" fill="url(#g)"/>$(mark "#FFFFFF" "#9BE3FF" "translate(28 58) scale(2.7)")<text x="104" y="103" fill="#FFFFFF" font-family="Outfit" font-size="40" font-weight="700" letter-spacing="-0.5">ONCE</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="640" height="360">$FONT<defs>$GRAD</defs><rect width="320" height="180" fill="url(#g)"/>$(mark $AMBER $CORAL "translate(40 56) scale(0.266)")<text x="122" y="104" fill="$CREAM" font-family="Quicksand" font-size="40" font-weight="700" letter-spacing="5">ONCE</text></svg>
 EOF
-# Android vector drawables (adaptive icon 108dp canvas, mark inside the 66dp safe zone).
+
+# Android adaptive icons (108dp canvas, the mark inside the 66dp safe zone).
 for app in companion launcher; do
   D=$app/src/main/res/drawable; mkdir -p $D $app/src/main/res/mipmap-anydpi-v26
   vec() { cat <<EOF
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated by docs/brand/build-icons.sh: the ONCE mark. Edit the script, not this file. -->
+<!-- Generated by docs/brand/build-icons.sh: the ONCE ensō mark. Edit the script, not this file. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="25.2" android:translateY="24" android:scaleX="2.4" android:scaleY="2.4">
-        <path android:strokeColor="$1" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="$SCREEN $PEAKS"/>
-        <path android:strokeColor="$1" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M6.2,16.6 q1.45,-1.1 2.9,0 q1.45,1.1 2.9,0 q1.45,-1.1 2.9,0 q1.45,1.1 2.9,0"/>
-        <path android:fillColor="$2" android:pathData="M16.6,7.6 a1.4,1.4 0 1 0 2.8,0 a1.4,1.4 0 1 0 -2.8,0 z"/>
+    <group android:translateX="23" android:translateY="23" android:scaleX="0.2422" android:scaleY="0.2422">
+        <path android:fillColor="$1" android:pathData="$ENSO"/>
+        <path android:fillColor="$2" android:pathData="$EMBER"/>
     </group>
 </vector>
 EOF
   }
-  vec "#FFFFFFFF" "#FF9BE3FF" > $D/ic_launcher_fg.xml
+  vec "#FFFFB066" "#FFF07A45" > $D/ic_launcher_fg.xml
   vec "#FFFFFFFF" "#FFFFFFFF" > $D/ic_launcher_mono.xml
   cat > $D/ic_launcher_bg.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated by docs/brand/build-icons.sh: brand gradient Cyan → Lake → Lake Deep. -->
+<!-- Generated by docs/brand/build-icons.sh: Cocoa → Ember, the evening room behind the mark. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M0,0 h108 v108 h-108 z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
-                <item android:offset="0" android:color="#FF64D2FF"/>
-                <item android:offset="0.55" android:color="#FF1F3BD1"/>
-                <item android:offset="1" android:color="#FF0A1A7A"/>
+                <item android:offset="0" android:color="#FF2A211C"/>
+                <item android:offset="0.7" android:color="#FF15100D"/>
+                <item android:offset="1" android:color="#FF15100D"/>
             </gradient>
         </aapt:attr>
     </path>
@@ -67,13 +71,32 @@ EOF
 </adaptive-icon>
 EOF
 done
-# Rasters. Fonts: rsvg finds Outfit if installed; otherwise copy launcher/src/main/assets/Outfit.ttf to ~/Library/Fonts.
+
+# Rasters.
+png() { # svg out w h
+  if [ -n "$RENDER" ]; then # the renderer copies the SVG away, so inline the font
+    t=$(mktemp).svg; F=$(base64 < launcher/src/main/assets/Quicksand.ttf | tr -d '\n')
+    sed "s#url(../../launcher/src/main/assets/Quicksand.ttf)#url(data:font/ttf;base64,$F)#" "$1" > "$t"
+    $RENDER "$t" -o "$2" --width "$3" --height "$4" >/dev/null
+  else rsvg-convert -w "$3" -h "$4" "$1" -o "$2"; fi; }
 mkdir -p launcher/src/main/res/drawable-xhdpi
-rsvg-convert -w 640 -h 360 $B/tv-banner.svg -o launcher/src/main/res/drawable-xhdpi/banner.png
-rsvg-convert -w 1024 -h 1024 $B/logo-app-icon.svg -o $B/app-icon-1024.png
+png $B/tv-banner.svg launcher/src/main/res/drawable-xhdpi/banner.png 640 360
+png $B/logo-app-icon.svg $B/app-icon-1024.png 1024 1024
 cp $B/app-icon-1024.png desktop/src/main/resources/icon.png
-python3 -c "from PIL import Image; Image.open('$B/app-icon-1024.png').save('desktop/icons/tahoe.ico',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
-I=$(mktemp -d)/tahoe.iconset; mkdir -p $I
-for s in 16 32 128 256 512; do rsvg-convert -w $s -h $s $B/logo-app-icon.svg -o $I/icon_${s}x${s}.png; rsvg-convert -w $((s*2)) -h $((s*2)) $B/logo-app-icon.svg -o $I/icon_${s}x${s}@2x.png; done
+png $B/logo-app-icon.svg webos/app/icon.png 80 80
+png $B/logo-app-icon.svg webos/app/largeIcon.png 130 130
+I=$(mktemp -d)/once.iconset; mkdir -p $I
+for s in 16 32 128 256 512; do png $B/logo-app-icon.svg $I/icon_${s}x${s}.png $s $s; png $B/logo-app-icon.svg $I/icon_${s}x${s}@2x.png $((s*2)) $((s*2)); done
 iconutil -c icns $I -o desktop/icons/tahoe.icns
+# Windows .ico: PNG-compressed entries (Vista+), packed with the standard library only.
+python3 - "$I" desktop/icons/tahoe.ico <<'PY'
+import struct, sys, os
+d, out = sys.argv[1], sys.argv[2]
+files = [(16, "icon_16x16.png"), (32, "icon_32x32.png"), (64, "icon_32x32@2x.png"), (128, "icon_128x128.png"), (256, "icon_256x256.png")]
+blobs = [open(os.path.join(d, f), "rb").read() for _, f in files]
+hdr = struct.pack("<HHH", 0, 1, len(files)); off = 6 + 16 * len(files); ent = b""
+for (s, _), b in zip(files, blobs):
+    ent += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(b), off); off += len(b)
+open(out, "wb").write(hdr + ent + b"".join(blobs))
+PY
 echo "icons done"

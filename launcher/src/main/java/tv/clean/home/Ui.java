@@ -36,7 +36,7 @@ final class Ui {
     static Typeface font(Context c, int wght) {
         Typeface t = fonts.get(wght);
         if (t == null) {
-            try { t = new Typeface.Builder(c.getAssets(), "Outfit.ttf").setFontVariationSettings("'wght' " + wght).build(); }
+            try { t = new Typeface.Builder(c.getAssets(), "Quicksand.ttf").setFontVariationSettings("'wght' " + wght).build(); }
             catch (Exception e) { t = Typeface.DEFAULT; }
             fonts.put(wght, t);
         }
@@ -151,7 +151,7 @@ final class Ui {
     static android.view.animation.Interpolator drawer() { float[] e = tech.kousozo.tahoetv.core.Brand.EASE_DRAWER; return new android.view.animation.PathInterpolator(e[0], e[1], e[2], e[3]); }
 
     /** Text colour that reads on top of `bg`. */
-    static int onColor(int bg) { return Color.luminance(bg) > 0.55f ? 0xFF111114 : TEXT; }
+    static int onColor(int bg) { return Color.luminance(bg) > 0.55f ? 0xFF1A1411 : TEXT; }
 
     /** Saturated, bright version of a colour, for glows. */
     static int vivid(int c) {

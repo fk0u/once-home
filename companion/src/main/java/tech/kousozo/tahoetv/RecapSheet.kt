@@ -67,7 +67,7 @@ fun RecapPage() {
             Modifier.fillMaxWidth().heightIn(min = 420.dp).clip(RoundedCornerShape(32.dp))
                 .background(Brush.linearGradient(listOf(
                     Color(tech.kousozo.tahoetv.core.Brand.LAKE),
-                    Color(0xFF5CD1FF),
+                    Color(0xFFFFB066),
                     Color(tech.kousozo.tahoetv.core.Brand.WARM),
                 )))
                 .padding(24.dp),
@@ -225,7 +225,7 @@ private fun shareRecapStoryImage(ctx: Context, s: WatchRecap.Summary, lang: Stri
     cv.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bg)
 
     val pEyebrow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF64D2FF.toInt()
+        color = 0xFFFFB066.toInt()
         textSize = 30f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }

@@ -508,8 +508,8 @@ final class Prayer {
                 float cx = getWidth() / 2f, cy = getHeight() / 2f, d = getResources().getDisplayMetrics().density;
                 p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF);
                 cv.drawRect(cx - d / 2, -d * 6, cx + d / 2, getHeight() + d * 6, p);
-                p.setColor(0xFF0A0B10); cv.drawCircle(cx, cy, 7 * d, p);
-                if (next) { p.setColor(Color.WHITE); cv.drawCircle(cx, cy, 6 * d, p); p.setColor(0xFF0A0B10); cv.drawCircle(cx, cy, 2.5f * d, p); }
+                p.setColor(0xFF17110E); cv.drawCircle(cx, cy, 7 * d, p);
+                if (next) { p.setColor(Color.WHITE); cv.drawCircle(cx, cy, 6 * d, p); p.setColor(0xFF17110E); cv.drawCircle(cx, cy, 2.5f * d, p); }
                 else { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * d); p.setColor(past ? 0x4DFFFFFF : 0xB3FFFFFF); cv.drawCircle(cx, cy, 5 * d, p); }
             }
         }

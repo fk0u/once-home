@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONCE Brand Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ember:#15100D; --cocoa:#2A211C; --cocoa-hi:#362A23; --amber:#FFB066; --coral:#F07A45; --cream:#FFF6EC;
+  --clay:#B4501E; --sand:#C9B8A8; --on-amber:#2A1204;
+  --line:rgba(255,246,236,.12); --muted:rgba(255,246,236,.72);
+  --display:"Quicksand",system-ui,sans-serif; --body:"Noto Sans","Noto Sans Arabic","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ember);color:var(--cream);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,44px);font-weight:700;margin-bottom:10px}
+h3{font-size:20px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.eyebrow{font:600 12px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;display:block}
+.lead{font-size:18px;max-width:720px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--cocoa);border:1px solid var(--line);border-radius:22px;padding:24px}
+.cap{font-size:13px;color:var(--muted);margin-top:10px}
+.mk{display:block}
+.mono-dark{--r:var(--ember);--e:var(--ember)}.mono-light{--r:var(--cream);--e:var(--cream)}.mono-black{--r:#000;--e:#000}
+.on-light{--r:var(--clay);--e:var(--coral)}
+.word{font:700 1em/1 var(--display);letter-spacing:.14em}
+.sub{font:400 .32em/1 var(--display);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(21,16,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;padding-top:12px;padding-bottom:12px;white-space:nowrap}
+nav.toc a{color:var(--muted);text-decoration:none;font:500 14px var(--display)}nav.toc a:hover{color:var(--cream)}
+nav.toc .b{display:flex;align-items:center;gap:8px;color:var(--cream);font-weight:700;margin-right:10px}
+
+/* hero */
+.hero{padding:96px 0 80px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto;height:120%;background:radial-gradient(closest-side,rgba(240,122,69,.22),transparent 70%);pointer-events:none}
+.hero .lock{display:inline-flex;flex-direction:column;align-items:center;gap:22px;position:relative}
+.hero .word{font-size:clamp(56px,10vw,112px)}
+.hero .sub{font-size:clamp(13px,1.6vw,17px)}
+.hero .kanji{font:400 15px var(--body);color:var(--sand);margin-top:26px;letter-spacing:.2em}
+
+/* philosophy */
+.layer svg{width:100%;height:auto;max-width:170px;margin:0 auto 14px;display:block}
+.layer h3{color:var(--amber)}
+.quote{font:300 clamp(22px,3vw,32px)/1.35 var(--display);color:var(--cream);max-width:860px;margin:0 0 28px}
+.quote b{color:var(--amber);font-weight:600}
+
+/* construction */
+.constr{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+@media(max-width:800px){.constr{grid-template-columns:1fr}}
+.constr svg{width:100%;max-width:460px;background:var(--cocoa);border-radius:22px}
+dl.spec{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dl.spec dt{font:600 14px var(--display);color:var(--amber)}dl.spec dd{margin:0;color:var(--muted);font-size:15px}
+
+/* versions */
+.tile{border-radius:18px;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border:1px solid var(--line)}
+.tile.wide{aspect-ratio:2/1}
+.lockh{display:flex;align-items:center;gap:.32em}
+.locks{display:flex;flex-direction:column;align-items:center;gap:.25em}
+.sizes{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.sizes span{display:block;font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+/* color */
+.sw{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--cocoa)}
+.sw .c{height:120px;display:flex;align-items:flex-end;padding:12px;font:600 13px var(--display)}
+.sw .i{padding:14px 16px;font-size:13px;color:var(--muted)}.sw .i b{display:block;color:var(--cream);font:600 16px var(--display);margin-bottom:2px}
+.ratio{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ratio div{border-radius:12px;padding:10px 14px;font:600 14px var(--display)}
+
+/* type */
+.specimen{font-family:var(--display)}
+.scale div{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding:10px 0}
+.scale small{width:110px;flex:none;color:var(--muted);font:500 12px var(--body)}
+.glyphs{font:500 34px/1.4 var(--display);letter-spacing:.04em;color:var(--cream);word-break:break-all}
+
+/* devices */
+.dev{display:flex;justify-content:center}
+.phone{width:240px;height:490px;border-radius:38px;background:#0b0907;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #3a2e27}
+.screen{width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative}
+.wall{background:radial-gradient(120% 80% at 70% 10%,#7a3618 0%,#2A211C 45%,#15100D 100%)}
+.status{display:flex;justify-content:space-between;padding:10px 18px 0;font:600 11px var(--display);color:var(--cream)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:26px 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 9.5px var(--body);color:var(--cream)}
+.ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ico.ph{background:rgba(255,246,236,.14)}
+.ico.once{background:var(--ember);box-shadow:0 0 0 1px rgba(255,176,102,.25),0 6px 16px rgba(240,122,69,.35)}
+.squircle{border-radius:28%}
+.tablet{width:100%;max-width:520px;aspect-ratio:4/3;border-radius:28px;background:#0b0907;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #3a2e27}
+.tablet .apps{grid-template-columns:repeat(6,1fr);gap:22px 10px;padding:40px 26px}
+.tablet .ico{width:52px;height:52px}
+.dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:14px;padding:10px 16px;border-radius:24px;background:rgba(255,246,236,.12);backdrop-filter:blur(10px)}
+.dock .ico{width:46px;height:46px}
+
+.tv{width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b0907;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #2a2420;position:relative}
+.tv .screen{border-radius:6px}
+.tvstand{width:22%;height:10px;margin:0 auto;background:#2a2420;border-radius:0 0 10px 10px}
+.atv{background:#111418;color:#e8eaed;font-family:"Noto Sans",system-ui,sans-serif;height:100%;padding:4% 4.5%}
+.atv .row{display:flex;gap:2.2%;margin-top:2.5%}
+.banner{flex:none;width:21%;aspect-ratio:16/9;border-radius:6px;background:#2b2f36;display:flex;align-items:center;justify-content:center;font:600 clamp(8px,1vw,12px) "Noto Sans",system-ui,sans-serif;color:#9aa0a6}
+.banner.once{background:linear-gradient(135deg,#2A211C,#15100D 70%);gap:6%;color:var(--cream);outline:3px solid #fff;outline-offset:2px;transform:scale(1.08)}
+.banner.once .word{font-size:clamp(10px,1.6vw,20px)}
+.lbl{font:500 clamp(9px,1.1vw,13px) "Noto Sans",system-ui,sans-serif;color:#bdc1c6}
+.gtv{background:linear-gradient(180deg,#1f1b2e,#101014);}
+.gtv .hero2{height:46%;border-radius:10px;background:radial-gradient(90% 120% at 80% 30%,#7a3618,#2A211C 55%,#15100D);display:flex;align-items:flex-end;padding:3%;gap:3%}
+.gtv .hero2 h4{font:700 clamp(12px,2.2vw,28px) var(--display);color:var(--cream)}
+.gtv .hero2 p{font-size:clamp(8px,1vw,12px);margin:0}
+.pill{display:inline-flex;align-items:center;border-radius:99px;padding:.45em 1.1em;font:600 clamp(8px,1vw,13px) var(--display);background:var(--amber);color:var(--on-amber)}
+.webos{background:radial-gradient(100% 90% at 50% 0%,#3a2e27,#15100D);}
+.ribbon{position:absolute;left:0;right:0;bottom:0;padding:1.5% 3%;display:flex;gap:1.2%;align-items:flex-end;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+.wcard{flex:none;width:9.5%;aspect-ratio:1/1.1;border-radius:6px;background:#3d3d44;display:flex;align-items:center;justify-content:center;font:600 clamp(6px,.75vw,10px) "Noto Sans",system-ui,sans-serif;color:#ccc}
+.wcard.once{width:13%;background:linear-gradient(160deg,#2A211C,#15100D);outline:2px solid var(--amber);transform:translateY(-14%);flex-direction:column;gap:6%;color:var(--cream)}
+
+/* thumbnails */
+.thumb{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.yt{aspect-ratio:16/9;background:radial-gradient(80% 120% at 85% 50%,#B4501E 0%,#2A211C 45%,#15100D 80%);display:flex;align-items:center;padding:6%;gap:5%}
+.yt h4{font:800 clamp(18px,3vw,38px)/1.02 var(--display);text-transform:uppercase}
+.yt h4 em{font-style:normal;color:var(--amber)}
+.sq{aspect-ratio:1/1;background:var(--cream);color:var(--ember);display:flex;flex-direction:column;justify-content:space-between;padding:9%}
+.sq h4{font:700 clamp(18px,2.6vw,30px)/1.08 var(--display)}
+.feat{aspect-ratio:1024/500;background:linear-gradient(115deg,#15100D 35%,#7a3618);display:flex;align-items:center;justify-content:space-between;padding:0 6%}
+
+/* in-app */
+.ui-tv{background:radial-gradient(70% 90% at 85% 0%,rgba(240,122,69,.35),transparent 60%),var(--ember);height:100%;padding:3.2% 4%;color:var(--cream);display:flex;flex-direction:column;gap:3%}
+.ui-top{display:flex;justify-content:space-between;align-items:center;font:500 clamp(8px,1.1vw,14px) var(--display)}
+.ui-clock{font:200 clamp(26px,6.5vw,84px)/1 var(--display);letter-spacing:-.02em}
+.ui-greet{font:400 clamp(9px,1.3vw,16px) var(--display);color:var(--muted)}
+.ui-row{display:flex;gap:1.6%}
+.ui-tile{flex:1;aspect-ratio:16/10;border-radius:10px;background:var(--cocoa);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:3%;font:600 clamp(7px,.95vw,12px) var(--display)}
+.ui-tile.f{outline:3px solid var(--cream);outline-offset:2px;box-shadow:0 0 0 7px rgba(255,176,102,.25)}
+.ui-tile .live{position:absolute;top:8%;left:6%;background:#FF453A;color:#fff;border-radius:4px;padding:1px 5px;font-size:.8em}
+.t1{background:linear-gradient(160deg,#B4501E,#2A211C)}.t2{background:linear-gradient(160deg,#5b3a2a,#2A211C)}.t3{background:linear-gradient(160deg,#8a5a2b,#2A211C)}.t4{background:linear-gradient(160deg,#4a3b33,#15100D)}
+.chip{display:inline-block;border-radius:99px;padding:.3em .9em;border:1px solid var(--line);font:500 clamp(7px,.9vw,12px) var(--display);color:var(--muted);margin-right:.5em}
+.chip.on{background:var(--amber);color:var(--on-amber);border-color:transparent}
+.ph-ui{background:var(--ember);height:100%;color:var(--cream);padding:34px 14px 14px;font-size:11px}
+.ph-ui h4{font:700 20px var(--display);margin:6px 0 10px}
+.ph-hero{border-radius:16px;height:120px;background:radial-gradient(90% 120% at 85% 20%,#B4501E,#2A211C 60%);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;margin-bottom:12px}
+.ph-hero b{font:700 15px var(--display)}
+.li{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px}
+.li.on{background:var(--cocoa)}
+.li i{width:34px;height:34px;border-radius:10px;background:var(--cocoa-hi);flex:none;display:flex;align-items:center;justify-content:center;font:700 10px var(--display);font-style:normal;color:var(--amber)}
+.li span{flex:1}.li small{color:var(--muted);display:block;font-size:10px}
+.tabbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-around;padding:10px;border-radius:20px;background:rgba(42,33,28,.92);font:600 9px var(--display);color:var(--muted)}
+.tabbar .on{color:var(--amber)}
+.player{background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%),radial-gradient(90% 90% at 30% 30%,#6b4a35,#1c1613);height:100%;position:relative}
+.osd{position:absolute;left:4%;right:4%;bottom:6%;display:flex;flex-direction:column;gap:2.5%}
+.osd h4{font:700 clamp(12px,2.4vw,30px) var(--display)}
+.bar{height:5px;border-radius:5px;background:rgba(255,246,236,.2);overflow:hidden}.bar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--amber),var(--coral))}
+.toast{position:absolute;top:6%;right:4%;background:rgba(42,33,28,.92);border:1px solid var(--line);border-radius:14px;padding:1.4% 2%;display:flex;gap:10px;align-items:center;font:500 clamp(8px,1vw,13px) var(--display)}
+
+.do{border-left:3px solid #30D158}.dont{border-left:3px solid #FF453A}
+.misuse{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:800px){.misuse{grid-template-columns:repeat(2,1fr)}}
+.misuse .tile{position:relative}
+.misuse .tile::after{content:"";position:absolute;inset:12%;background:linear-gradient(45deg,transparent 48.5%,#FF453A 48.5%,#FF453A 51.5%,transparent 51.5%);opacity:.8}
+
+/* tvOS-clean home + control center */
+.atvh{height:100%;position:relative;overflow:hidden;color:var(--cream);font-family:var(--display)}
+.shelf{position:absolute;inset:0;background:radial-gradient(60% 80% at 75% 35%,#B4501E 0%,#5a2a14 35%,#15100D 75%)}
+.shelf::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,16,13,.95) 0%,rgba(21,16,13,.4) 38%,transparent 60%)}
+.shelf-t{position:absolute;left:5%;top:14%;z-index:1}
+.shelf-t small{font:600 clamp(7px,.9vw,11px) var(--display);letter-spacing:.16em;color:var(--amber)}
+.shelf-t h4{font:700 clamp(16px,3.2vw,40px)/1.05 var(--display);margin:.2em 0}
+.shelf-t p{font-size:clamp(8px,1vw,13px);margin:0;color:var(--muted)}
+.dots{display:flex;gap:6px;margin-top:10px}.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,246,236,.35)}.dots i:first-child{background:var(--cream);width:16px;border-radius:3px}
+.appsrow{position:absolute;left:5%;right:5%;bottom:9%;display:flex;gap:2.2%;z-index:1;align-items:flex-end}
+.aicon{flex:1;aspect-ratio:16/10;border-radius:10px;background:rgba(255,246,236,.1);display:flex;align-items:center;justify-content:center;font:600 clamp(7px,.9vw,11px) var(--display);color:var(--muted)}
+.aicon.f{background:linear-gradient(160deg,#2A211C,#15100D);transform:scale(1.14) translateY(-6%);box-shadow:0 18px 30px rgba(0,0,0,.55);outline:1px solid rgba(255,246,236,.25);position:relative;overflow:hidden}
+.aicon.f::before{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,246,236,.18) 50%,transparent 60%)}
+.aname{position:absolute;left:5%;bottom:3%;font:600 clamp(7px,.95vw,12px) var(--display);z-index:1}
+.ccwrap{position:absolute;inset:0;background:rgba(10,8,6,.45);backdrop-filter:blur(6px)}
+.cc{position:absolute;top:5%;right:3%;bottom:5%;width:34%;border-radius:18px;background:rgba(42,33,28,.82);backdrop-filter:blur(30px);border:1px solid rgba(255,246,236,.12);padding:2.4%;display:flex;flex-direction:column;gap:clamp(4px,.9vw,12px);overflow:hidden;font-family:var(--display);color:var(--cream)}
+.cc-top{display:flex;align-items:center;gap:8px;font:600 clamp(8px,1.1vw,14px) var(--display)}
+.av{width:clamp(18px,2.6vw,34px);aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--coral))}
+.cc-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.8vw,10px)}
+.cct{aspect-ratio:2.1/1;border-radius:12px;background:rgba(255,246,236,.1);padding:8%;display:flex;flex-direction:column;justify-content:space-between;font:600 clamp(6px,.85vw,11px) var(--display)}
+.cct b{font-size:1.35em;font-weight:600}
+.cct.on{background:var(--cream);color:var(--ember)}
+.cct.f{outline:2px solid var(--amber);outline-offset:2px;transform:scale(1.05)}
+.ccbar{height:clamp(14px,2vw,26px);border-radius:99px;background:rgba(255,246,236,.12);position:relative;overflow:hidden;font:600 clamp(6px,.8vw,10px) var(--display);display:flex;align-items:center;padding-left:6%}
+.ccbar i{position:absolute;inset:0 45% 0 0;background:rgba(255,246,236,.85)}.ccbar span{position:relative;color:var(--ember)}
+.perf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:800px){.perf{grid-template-columns:1fr}}
+footer{padding:48px 0 80px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+code{font:500 13px ui-monospace,Menlo,monospace;background:var(--cocoa-hi);padding:2px 6px;border-radius:6px;color:var(--cream)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m" viewBox="0 0 256 256">
+    <path style="fill:var(--r,#FFB066)" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/>
+    <circle style="fill:var(--e,#F07A45)" cx="124" cy="140" r="26"/>
+  </symbol>
+</svg>
+
+<nav class="toc"><div class="wrap">
+  <span class="b"><svg class="mk" width="22" height="22"><use href="#m"/></svg>ONCE</span>
+  <a href="#philosophy">Philosophy</a><a href="#construction">Construction</a><a href="#logo">Logo</a><a href="#color">Colour</a><a href="#type">Type</a><a href="#icons">App icons</a><a href="#thumbs">Thumbnails</a><a href="#app">In the app</a><a href="#tvos">Home 4.0</a><a href="#rules">Rules</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="lock">
+    <svg class="mk" width="168" height="168"><use href="#m"/></svg>
+    <div class="word">ONCE</div>
+    <div class="sub">One Calm Experience</div>
+  </div>
+  <div class="kanji">一期一会 · ICHI-GO ICHI-E · ONE TIME, ONE MEETING</div>
+</div></header>
+
+<main>
+<section id="philosophy"><div class="wrap">
+  <span class="eyebrow">01 · Philosophy</span>
+  <p class="quote">Every evening in front of the TV happens <b>once</b>. The same family, the same sofa, but never the same moment again. ONCE exists to make that moment <b>calm</b>, and then get out of the way.</p>
+  <p class="lead">The mark is built from four layers of meaning. Each one is visible on its own and they hold together as one sign.</p>
+  <div class="grid g4" style="margin-top:32px">
+    <div class="card layer">
+      <svg viewBox="0 0 256 256"><path fill="#FFB066" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/></svg>
+      <h3>The ensō: one breath</h3><p>In Zen practice an ensō is a circle drawn in a single brushstroke; it cannot be corrected. Its uneven weight, heavy at the lower left and thin at the top right, keeps the human hand in it. Real family life is not perfect, and the brand does not pretend it is.</p>
+    </div>
+    <div class="card layer">
+      <svg viewBox="0 0 256 256"><path fill="#FFB066" opacity=".25" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/><path d="M160,40 L210,82" stroke="#FFF6EC" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/></svg>
+      <h3>The opening: an open door</h3><p>The circle is left open at the top right, the direction we read toward. It is the door left ajar for whoever comes home late, and it is the code left open for anyone to read: ONCE is open source.</p>
+    </div>
+    <div class="card layer">
+      <svg viewBox="0 0 256 256"><circle fill="#F07A45" cx="124" cy="140" r="26"/><circle fill="none" stroke="#F07A45" stroke-opacity=".35" stroke-width="3" cx="124" cy="140" r="46"/><circle fill="none" stroke="#F07A45" stroke-opacity=".15" stroke-width="3" cx="124" cy="140" r="66"/></svg>
+      <h3>The ember: the shared light</h3><p>At the centre sits one warm light: the glow of the screen, the old hearth people used to gather around. It sits slightly low and to the left, where the stroke is heaviest, like a light held safely in the palm of a hand.</p>
+    </div>
+    <div class="card layer">
+      <svg viewBox="0 0 256 256"><text x="128" y="170" text-anchor="middle" font-family="Quicksand" font-weight="800" font-size="130" fill="#FFB066" opacity=".9">O</text><circle fill="#F07A45" cx="196" cy="74" r="14"/><text x="196" y="232" text-anchor="middle" font-family="Quicksand" font-weight="600" font-size="30" fill="#FFF6EC">= 1</text></svg>
+      <h3>O + one = ONCE</h3><p>Read literally, the circle is the O of ONCE and the ember is a single point, the number one. Together they spell the promise in the name: <b style="color:var(--cream)">one</b> calm experience, made for <b style="color:var(--cream)">one</b> moment that will not come twice.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="construction"><div class="wrap">
+  <span class="eyebrow">02 · Construction</span>
+  <h2>Two circles, one gap, one light</h2>
+  <p class="lead">The brush weight is not drawn freehand. It comes from two circles whose centres are offset, so the stroke thickens and thins in a single smooth curve. It can be rebuilt exactly at any size.</p>
+  <div class="constr" style="margin-top:30px">
+    <svg viewBox="0 0 256 256">
+      <g fill="none" stroke="rgba(255,246,236,.18)" stroke-width=".8">
+        <path d="M0,32 H256 M0,64 H256 M0,96 H256 M0,128 H256 M0,160 H256 M0,192 H256 M0,224 H256 M32,0 V256 M64,0 V256 M96,0 V256 M128,0 V256 M160,0 V256 M192,0 V256 M224,0 V256"/>
+      </g>
+      <path fill="#FFB066" fill-opacity=".85" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/>
+      <circle fill="#F07A45" cx="124" cy="140" r="26"/>
+      <circle cx="128" cy="128" r="100" fill="none" stroke="#FFF6EC" stroke-width="1" stroke-dasharray="4 4"/>
+      <circle cx="138" cy="120" r="76" fill="none" stroke="#9BE3FF" stroke-width="1" stroke-dasharray="4 4"/>
+      <circle cx="128" cy="128" r="2.5" fill="#FFF6EC"/><circle cx="138" cy="120" r="2.5" fill="#9BE3FF"/>
+      <path d="M128,128 L216.3,81.1 M128,128 L158.9,32.9" stroke="#FFF6EC" stroke-width=".8"/>
+      <text x="196" y="58" fill="#FFF6EC" font-family="Quicksand" font-size="10">44°</text>
+      <text x="10" y="248" fill="#FFF6EC" font-family="Quicksand" font-size="9">C1 r100 · C2 r76 offset (+10,−8) · ember r26</text>
+    </svg>
+    <dl class="spec">
+      <dt>Grid</dt><dd>256 × 256 units; the mark fills a 200-unit circle, leaving 28 units of built-in air.</dd>
+      <dt>Outer circle C1</dt><dd>Centre (128,128), radius 100.</dd>
+      <dt>Inner circle C2</dt><dd>Centre (138,120), radius 76. The offset gives a stroke of 32 units at the lower left and 12 units at the top right, a 2.7 : 1 brush ratio.</dd>
+      <dt>Opening</dt><dd>44°, from −72° to −28° (top right). Both ends are closed with radius-12 rounds, like a lifted brush.</dd>
+      <dt>Ember</dt><dd>Centre (124,140), radius 26. It sits 12 units below and 4 left of centre, optically anchored by the heavy part of the stroke.</dd>
+      <dt>Minimum size</dt><dd>16 px for the full mark. Below 20 px, use the small-size cut (ember r30, opening 50°).</dd>
+    </dl>
+  </div>
+</div></section>
+
+<section id="logo"><div class="wrap">
+  <span class="eyebrow">03 · Logo</span>
+  <h2>Versions and lockups</h2>
+  <p class="lead">Amber ring with a coral ember on Ember is the primary version. On light backgrounds the ring turns Clay. Single-colour versions keep every shape; nothing is ever drawn as an outline.</p>
+  <div class="grid g4" style="margin-top:28px">
+    <div><div class="tile" style="background:var(--ember)"><svg class="mk" width="45%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">Primary · on Ember</div></div>
+    <div><div class="tile on-light" style="background:var(--cream)"><svg class="mk" width="45%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">On light · Clay + Coral</div></div>
+    <div><div class="tile mono-light" style="background:var(--coral)"><svg class="mk" width="45%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">Reversed · Cream on Coral</div></div>
+    <div><div class="tile mono-black" style="background:#fff"><svg class="mk" width="45%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">One colour · black (print, engraving)</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:20px">
+    <div><div class="tile wide" style="background:var(--cocoa);font-size:clamp(34px,5vw,60px)"><div class="lockh"><svg class="mk" width="1.15em" height="1.15em" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span></div></div><div class="cap">Horizontal lockup · mark height = 1.15 × cap height, gap = 0.32 em</div></div>
+    <div><div class="tile wide" style="background:var(--cream);color:var(--ember);font-size:clamp(28px,4vw,46px)"><div class="locks on-light"><svg class="mk" width="1.6em" height="1.6em" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span><span class="sub" style="color:#6b5a4d">One Calm Experience</span></div></div><div class="cap">Stacked lockup with descriptor</div></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Size ladder</h3>
+    <div class="sizes" style="margin-top:14px">
+      <div><svg class="mk" width="128" height="128"><use href="#m"/></svg><span>128</span></div>
+      <div><svg class="mk" width="64" height="64"><use href="#m"/></svg><span>64</span></div>
+      <div><svg class="mk" width="48" height="48"><use href="#m"/></svg><span>48</span></div>
+      <div><svg class="mk" width="32" height="32"><use href="#m"/></svg><span>32</span></div>
+      <div><svg class="mk" width="24" height="24"><use href="#m"/></svg><span>24</span></div>
+      <div><svg class="mk" width="16" height="16"><use href="#m"/></svg><span>16</span></div>
+    </div>
+    <p class="cap" style="margin-top:16px">Clear space: keep free space equal to the ember's diameter (52 units) on every side of the mark.</p>
+  </div>
+</div></section>
+
+<section id="color"><div class="wrap">
+  <span class="eyebrow">04 · Colour</span>
+  <h2>Evening light</h2>
+  <p class="lead">The palette is the inside of a home at dusk: the dark of the room, a warm lamp, and the glow of one screen. Every colour has one job.</p>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="sw"><div class="c" style="background:#15100D;color:var(--cream)">Ember</div><div class="i"><b>#15100D</b>RGB 21 16 13 · Backgrounds, TV canvas, video stage</div></div>
+    <div class="sw"><div class="c" style="background:#2A211C;color:var(--cream)">Cocoa</div><div class="i"><b>#2A211C</b>RGB 42 33 28 · Cards, sheets, raised surfaces</div></div>
+    <div class="sw"><div class="c" style="background:#FFB066;color:var(--on-amber)">Amber</div><div class="i"><b>#FFB066</b>RGB 255 176 102 · The mark, primary buttons, focus glow</div></div>
+    <div class="sw"><div class="c" style="background:#F07A45;color:var(--on-amber)">Coral</div><div class="i"><b>#F07A45</b>RGB 240 122 69 · The ember, live and "now" moments, progress</div></div>
+    <div class="sw"><div class="c" style="background:#FFF6EC;color:var(--ember)">Cream</div><div class="i"><b>#FFF6EC</b>RGB 255 246 236 · Text and icons on dark, light-mode canvas</div></div>
+    <div class="sw"><div class="c" style="background:#B4501E;color:var(--cream)">Clay</div><div class="i"><b>#B4501E</b>RGB 180 80 30 · Amber's role on light backgrounds (links, mark)</div></div>
+  </div>
+  <div class="ratio">
+    <div style="background:#15100D;color:#FFF6EC;border:1px solid var(--line)">Cream on Ember 17.7 : 1</div>
+    <div style="background:#15100D;color:#FFB066;border:1px solid var(--line)">Amber on Ember 10.5 : 1</div>
+    <div style="background:#15100D;color:#F07A45;border:1px solid var(--line)">Coral on Ember 6.8 : 1</div>
+    <div style="background:#FFB066;color:#2A1204">Ink on Amber 9.8 : 1</div>
+    <div style="background:#FFF6EC;color:#B4501E">Clay on Cream 4.8 : 1</div>
+  </div>
+  <p class="cap">All body-text pairs pass WCAG AA (4.5 : 1). Never place Coral text on Cream: it fails contrast. Red <code>#FF453A</code> stays reserved for the LIVE badge only.</p>
+</div></section>
+
+<section id="type"><div class="wrap">
+  <span class="eyebrow">05 · Typography</span>
+  <h2>Quicksand for the voice, Noto for every language</h2>
+  <p class="lead">Two families, both free under the SIL Open Font License. Quicksand's rounded terminals echo the soft ends of the ensō stroke; Noto Sans covers Latin, Arabic and Chinese, so the four app languages look like one family.</p>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card specimen"><span class="eyebrow">Display · Quicksand 300–700</span><div style="font:700 64px/1 var(--display)">Aa</div><div class="glyphs" style="margin-top:12px">ABCDEFGHIJKLMN<br>OPQRSTUVWXYZ<br>0123456789</div><p class="cap">Clock, titles, buttons, the wordmark (Quicksand 700, tracking +14 %). The clock uses Quicksand 300.</p></div>
+    <div class="card"><span class="eyebrow">Text · Noto Sans 400–600</span><div style="font:500 64px/1 var(--body)">Aa</div><p style="font-size:18px;color:var(--cream);margin-top:12px">Calm, simple TV for the whole family.</p><p style="font-size:18px;color:var(--cream)">TV yang tenang dan mudah, untuk seisi rumah.</p><p style="font-size:18px;color:var(--cream)">安静、简单，全家都会用的电视。</p><p style="font-size:18px;color:var(--cream)" dir="rtl">تلفاز هادئ وبسيط لكل العائلة.</p></div>
+  </div>
+  <div class="card scale" style="margin-top:20px">
+    <h3>Scale · ratio 1.25 (phone sp / TV dp on a 960 × 540 canvas)</h3>
+    <div><small>Display 40 / 96</small><span style="font:200 40px/1 var(--display)">20:45</span></div>
+    <div><small>Title 32 / 38</small><span style="font:700 32px/1 var(--display)">Good evening</span></div>
+    <div><small>Headline 20 / 24</small><span style="font:600 20px var(--display)">Continue watching</span></div>
+    <div><small>Body 15 / 15</small><span style="font:400 15px var(--body)">Tonight's news starts in 10 minutes.</span></div>
+    <div><small>Label 13</small><span style="font:600 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)">Live now</span></div>
+  </div>
+</div></section>
+
+<section id="icons"><div class="wrap">
+  <span class="eyebrow">06 · App icons on every screen</span>
+  <h2>Phone, tablet, Android TV, Google TV, webOS</h2>
+  <p class="lead">One icon everywhere: the mark centred on Ember in the Android adaptive-icon safe zone (66 % of the canvas), so any mask, whether circle, squircle or rounded square, keeps it whole.</p>
+
+  <div class="grid g3" style="margin-top:30px;align-items:end">
+    <div><div class="dev"><div class="phone"><div class="screen wall">
+      <div class="status"><span>20:45</span><span>5G ▮▮▮</span></div>
+      <div style="text-align:center;margin-top:24px;font:200 46px/1 var(--display)">20:45</div>
+      <div style="text-align:center;font:400 11px var(--display);color:var(--muted)">Wednesday, 3 December</div>
+      <div class="apps" style="margin-top:40px">
+        <div class="app"><div class="ico ph"></div>Photos</div><div class="app"><div class="ico ph"></div>Maps</div><div class="app"><div class="ico ph"></div>Mail</div><div class="app"><div class="ico ph"></div>Music</div>
+        <div class="app"><div class="ico ph"></div>Clock</div><div class="app"><div class="ico once"><svg class="mk" width="30" height="30"><use href="#m"/></svg></div>ONCE</div><div class="app"><div class="ico ph"></div>Files</div><div class="app"><div class="ico ph"></div>Notes</div>
+      </div>
+    </div></div></div><div class="cap" style="text-align:center">Android phone · circle mask</div></div>
+
+    <div style="grid-column:span 2"><div class="dev"><div class="tablet"><div class="screen wall">
+      <div class="status"><span>20:45</span><span>Wi-Fi ▮▮▮</span></div>
+      <div class="apps">
+        <div class="app"><div class="ico ph squircle"></div>Calendar</div><div class="app"><div class="ico ph squircle"></div>Photos</div><div class="app"><div class="ico ph squircle"></div>Books</div><div class="app"><div class="ico once squircle"><svg class="mk" width="36" height="36"><use href="#m"/></svg></div>ONCE</div><div class="app"><div class="ico ph squircle"></div>Weather</div><div class="app"><div class="ico ph squircle"></div>Notes</div>
+      </div>
+      <div class="dock"><div class="ico ph squircle"></div><div class="ico ph squircle"></div><div class="ico once squircle"><svg class="mk" width="32" height="32"><use href="#m"/></svg></div><div class="ico ph squircle"></div></div>
+    </div></div></div><div class="cap" style="text-align:center">Tablet · squircle mask, in the grid and in the dock</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:36px">
+    <div><div class="tv"><div class="screen atv">
+      <div class="lbl">Apps</div>
+      <div class="row">
+        <div class="banner">YouTube</div>
+        <div class="banner once"><svg class="mk" width="26%" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span></div>
+        <div class="banner">Play Store</div><div class="banner">Settings</div>
+      </div>
+      <div class="lbl" style="margin-top:4%">ONCE · Live now</div>
+      <div class="row"><div class="banner" style="background:linear-gradient(160deg,#B4501E,#2A211C)"></div><div class="banner" style="background:linear-gradient(160deg,#5b3a2a,#2A211C)"></div><div class="banner" style="background:linear-gradient(160deg,#8a5a2b,#2A211C)"></div><div class="banner"></div></div>
+    </div></div><div class="tvstand"></div><div class="cap">Android TV · 320 × 180 leanback banner (mark + wordmark on a Cocoa-to-Ember gradient)</div></div>
+
+    <div><div class="tv"><div class="screen gtv atv">
+      <div class="hero2"><svg class="mk" width="12%" viewBox="0 0 256 256"><use href="#m"/></svg><div><h4>Tonight, together.</h4><p>Free live TV from 80+ countries · ONCE</p><div style="margin-top:6px"><span class="pill">Open ONCE</span></div></div></div>
+      <div class="lbl" style="margin-top:3%">Your apps</div>
+      <div class="row"><div class="banner once" style="transform:none;outline:none"><svg class="mk" width="26%" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span></div><div class="banner">Netflix</div><div class="banner">Prime</div><div class="banner">Spotify</div></div>
+    </div></div><div class="tvstand"></div><div class="cap">Google TV · featured hero and "Your apps" row</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:36px">
+    <div><div class="tv"><div class="screen webos">
+      <div style="position:absolute;top:8%;left:5%;font:200 clamp(20px,4vw,48px) var(--display);color:var(--cream)">20:45</div>
+      <div class="ribbon">
+        <div class="wcard">Live TV</div><div class="wcard">HDMI 1</div>
+        <div class="wcard once"><svg class="mk" width="52%" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word" style="font-size:clamp(6px,.9vw,11px)">ONCE</span></div>
+        <div class="wcard">YouTube</div><div class="wcard">Browser</div><div class="wcard">Apps</div><div class="wcard">Settings</div>
+      </div>
+    </div></div><div class="tvstand"></div><div class="cap">LG webOS · launcher ribbon card (icon 130 × 130 on Ember, Amber focus outline)</div></div>
+    <div class="card">
+      <h3>Icon specs</h3>
+      <dl class="spec" style="margin-top:12px">
+        <dt>Android adaptive</dt><dd>108 dp foreground (mark at 66 %) + Ember background layer; monochrome layer = Cream mark for themed icons.</dd>
+        <dt>Android TV banner</dt><dd>320 × 180 px, xhdpi. Mark 26 % of the width + wordmark, Cocoa→Ember 135° gradient.</dd>
+        <dt>Google TV</dt><dd>Same banner. The hero card uses the mark at 12 % of the height, never cropped.</dd>
+        <dt>webOS</dt><dd><code>icon.png</code> 80 × 80, <code>largeIcon.png</code> 130 × 130, splash 1920 × 1080 Ember with the centred mark at 18 %.</dd>
+        <dt>Desktop</dt><dd>macOS 1024 squircle, Windows ICO 16–256, Linux 512 PNG. All share the Ember tile.</dd>
+        <dt>Favicon</dt><dd>Small-size cut, 16 / 32 / 48 ICO plus an SVG favicon.</dd>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<section id="thumbs"><div class="wrap">
+  <span class="eyebrow">07 · Thumbnails & marketing</span>
+  <h2>One idea, many formats</h2>
+  <div class="grid g2" style="margin-top:24px">
+    <div><div class="thumb yt"><svg class="mk" width="28%" viewBox="0 0 256 256"><use href="#m"/></svg><div><h4>Free live TV<br><em>for every home</em></h4><p style="margin-top:10px;color:var(--cream)">ONCE · Android TV · Phone · Desktop</p></div></div><div class="cap">Video thumbnail · 1280 × 720. The ember always sits on the warm side of the glow.</div></div>
+    <div class="grid g2">
+      <div><div class="thumb sq on-light"><svg class="mk" width="34%" viewBox="0 0 256 256"><use href="#m"/></svg><h4>The TV home screen your parents will actually like.</h4><span style="font:700 13px var(--display);letter-spacing:.14em">ONCE</span></div><div class="cap">Social post · 1080 × 1080 (light)</div></div>
+      <div><div class="thumb sq" style="background:var(--ember);color:var(--cream)"><span style="font:600 12px var(--display);letter-spacing:.16em;color:var(--amber)">v4.0 · NOW</span><h4>One calm<br>experience.</h4><svg class="mk" width="30%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">Release card · 1080 × 1080 (dark)</div></div>
+    </div>
+  </div>
+  <div class="thumb feat" style="margin-top:20px"><div><div style="font-size:clamp(30px,5vw,64px)" class="lockh"><svg class="mk" width="1.15em" height="1.15em" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span></div><p style="margin-top:10px;color:var(--cream);font-size:clamp(12px,1.5vw,18px)">Calm TV for the whole family. Free and open source.</p></div><span class="pill" style="font-size:clamp(10px,1.3vw,16px)">Get it free</span></div>
+  <div class="cap">Store feature graphic · 1024 × 500</div>
+</div></section>
+
+<section id="app"><div class="wrap">
+  <span class="eyebrow">08 · In the app</span>
+  <h2>How the brand feels inside ONCE</h2>
+  <p class="lead">Ember canvas, Cocoa cards, one warm glow from the top right (where the ensō opens), and Amber only for what has focus. Content stays the hero.</p>
+
+  <div class="tv" style="margin-top:28px"><div class="screen ui-tv">
+    <div class="ui-top"><span class="lockh" style="font-size:1.2em"><svg class="mk" width="1.3em" height="1.3em" viewBox="0 0 256 256"><use href="#m"/></svg><span class="word">ONCE</span></span><span>☀ 27° · Jakarta</span></div>
+    <div><div class="ui-clock">20:45</div><div class="ui-greet">Good evening. The news starts in 10 minutes.</div></div>
+    <div><span class="chip on">For you</span><span class="chip">Live TV</span><span class="chip">Movies</span><span class="chip">Kids</span><span class="chip">Apps</span></div>
+    <div class="ui-row">
+      <div class="ui-tile t1 f"><span class="live">LIVE</span>World News · 20:00</div>
+      <div class="ui-tile t2"><span class="live">LIVE</span>Football</div>
+      <div class="ui-tile t3">Nature · Doc</div>
+      <div class="ui-tile t4">Kids · Cartoons</div>
+    </div>
+    <div class="ui-row" style="margin-top:-1%">
+      <div class="ui-tile" style="aspect-ratio:1/1;flex:0 0 9%;justify-content:center;align-items:center"><svg class="mk" width="55%" viewBox="0 0 256 256"><use href="#m"/></svg></div>
+      <div class="ui-tile" style="aspect-ratio:1/1;flex:0 0 9%"></div><div class="ui-tile" style="aspect-ratio:1/1;flex:0 0 9%"></div><div class="ui-tile" style="aspect-ratio:1/1;flex:0 0 9%"></div><div class="ui-tile" style="aspect-ratio:1/1;flex:0 0 9%"></div>
+    </div>
+  </div></div><div class="tvstand"></div>
+  <div class="cap">Android TV launcher home: focus = Cream outline + Amber glow, LIVE badge in red, wordmark top left.</div>
+
+  <div class="grid g3" style="margin-top:36px;align-items:end">
+    <div><div class="dev"><div class="phone"><div class="screen ph-ui" style="position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="lockh" style="font-size:14px"><svg class="mk" width="18" height="18"><use href="#m"/></svg><span class="word">ONCE</span></span><span style="color:var(--muted)">⌕</span></div>
+      <h4>Tonight</h4>
+      <div class="ph-hero"><span style="font:600 9px var(--display);letter-spacing:.14em;color:var(--amber)">LIVE NOW</span><b>World News at 8</b><span class="pill" style="align-self:flex-start;font-size:10px">Watch on TV</span></div>
+      <div class="li on"><i>01</i><span>News 24<small>Headlines · ends 21:00</small></span><span style="color:var(--coral)">●</span></div>
+      <div class="li"><i>02</i><span>Sport One<small>Football · 2nd half</small></span></div>
+      <div class="li"><i>03</i><span>Kids Club<small>Cartoons</small></span></div>
+      <div class="li"><i>04</i><span>Docu<small>Ocean worlds</small></span></div>
+      <div class="tabbar"><span class="on">● Home</span><span>Live</span><span>Remote</span><span>Me</span></div>
+    </div></div></div><div class="cap" style="text-align:center">Phone app · live list and "watch on TV"</div></div>
+    <div style="grid-column:span 2"><div class="tv"><div class="screen player">
+      <div class="toast"><svg class="mk" width="22" height="22"><use href="#m"/></svg>Grandma's phone joined as a remote</div>
+      <div class="osd">
+        <span style="font:600 clamp(8px,.9vw,12px) var(--display);letter-spacing:.14em;color:var(--amber)">LIVE · CH 01</span>
+        <h4>World News at 8</h4>
+        <div class="bar"><i></i></div>
+        <div style="display:flex;justify-content:space-between;font:500 clamp(8px,1vw,12px) var(--display);color:var(--muted)"><span>20:00</span><span>Next: Weather · 21:00</span></div>
+      </div>
+    </div></div><div class="tvstand"></div><div class="cap">Player on TV / webOS: Amber→Coral progress (the ember's light moving), a Cocoa toast with the mark.</div></div>
+  </div>
+</div></section>
+
+
+<section id="tvos"><div class="wrap">
+  <span class="eyebrow">08b · ONCE Home 4.0 · tvOS-clean</span>
+  <h2>Nothing on screen that you didn't ask for</h2>
+  <p class="lead">The TV home follows the calm of Apple TV: one full-bleed top shelf that changes with the focused app, one row of big app cards, no clutter, no ads. The remote needs only four directions, OK and one long-press.</p>
+  <div class="tv" style="margin-top:26px"><div class="screen atvh">
+    <div class="shelf"></div>
+    <div class="shelf-t"><small>LIVE NOW · ONCE</small><h4>World News at 8</h4><p>Press OK to watch · long-press Home for Control Center</p><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+    <div class="appsrow">
+      <div class="aicon f"><svg class="mk" width="34%" viewBox="0 0 256 256"><use href="#m"/></svg></div>
+      <div class="aicon">YouTube</div><div class="aicon">Netflix</div><div class="aicon">Photos</div><div class="aicon">Music</div><div class="aicon">Settings</div>
+    </div>
+    <div class="aname">ONCE Live</div>
+  </div></div><div class="tvstand"></div>
+  <div class="cap">Focus = lift (scale 1.14, 300 ms spring) + a soft light sweep across the card, like the tvOS parallax. The top shelf crossfades to the focused app's content.</div>
+
+  <div class="tv" style="margin-top:36px"><div class="screen atvh">
+    <div class="shelf"></div>
+    <div class="appsrow"><div class="aicon"></div><div class="aicon"></div><div class="aicon"></div><div class="aicon"></div><div class="aicon"></div><div class="aicon"></div></div>
+    <div class="ccwrap"></div>
+    <div class="cc">
+      <div class="cc-top"><span class="av"></span><span>Family<br><span style="font-weight:400;color:var(--muted);font-size:.85em">Switch profile</span></span><span style="margin-left:auto;font:300 1.6em var(--display)">20:45</span></div>
+      <div class="cc-g">
+        <div class="cct on"><span>◐</span><span><b>Sleep</b><br>Off</span></div>
+        <div class="cct f"><span>♪</span><span><b>Sound</b><br>TV speakers</span></div>
+        <div class="cct"><span>⌔</span><span><b>Wi-Fi</b><br>Home 5G</span></div>
+        <div class="cct"><span>☺</span><span><b>Kids</b><br>Off</span></div>
+        <div class="cct"><span>⌕</span><span><b>Search</b><br>Voice or type</span></div>
+        <div class="cct"><span>⚙</span><span><b>Settings</b><br>&nbsp;</span></div>
+      </div>
+      <div class="ccbar"><i></i><span>Volume 55</span></div>
+      <div class="ccbar" style="background:rgba(255,246,236,.12)"><i style="right:30%"></i><span>Brightness</span></div>
+    </div>
+  </div></div><div class="tvstand"></div>
+  <div class="cap">Control Center: long-press Home (or the remote's menu key) from anywhere. One panel slides in from the right over a blurred home; six tiles in a 2 × 3 grid, so every action is at most three presses away. Back closes it.</div>
+
+  <h3 style="margin-top:40px">Motion budget for a 1 GB TV stick</h3>
+  <p class="lead">Smoothness comes from doing less, not from more power. These rules are what make transitions feel like tvOS on cheap hardware.</p>
+  <div class="perf" style="margin-top:16px">
+    <div class="card"><h3>Only transform & opacity</h3><p>Every animation moves, scales or fades a pre-rendered layer (<code>setLayerType(HARDWARE)</code> during the animation). Nothing re-lays out or re-draws mid-motion.</p></div>
+    <div class="card"><h3>Blur once, not live</h3><p>Control Center's frosted glass is a single downscaled (1/8) snapshot blurred once when it opens; live blur is too heavy for a Mali-G31.</p></div>
+    <div class="card"><h3>60 fps or skip</h3><p>Durations 220–340 ms with ease-out springs. Under 3 % jank on a Mi TV Stick or the effect is removed; reduced-motion users get crossfades only.</p></div>
+    <div class="card"><h3>Preload the next frame</h3><p>The top-shelf image for the neighbouring card is decoded (RGB_565, screen size) before focus arrives, so the crossfade never waits on disk.</p></div>
+    <div class="card"><h3>One row, few views</h3><p>The home is one RecyclerView row and one shelf: about 40 views in total, against ~300 in the current launcher. Fewer views mean less memory and faster frames.</p></div>
+    <div class="card"><h3>Honest target</h3><p>Apple TV 4K has roughly 4× the GPU and 3–4 GB RAM, so identical numbers are impossible on a 1 GB stick. The goal is the same <i>feel</i>: steady 60 fps focus motion and app start under 1.5 s.</p></div>
+  </div>
+</div></section>
+<section id="rules"><div class="wrap">
+  <span class="eyebrow">09 · Rules</span>
+  <h2>Do and don't</h2>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card do"><h3>Do</h3><p>Keep the opening at the top right. It is the direction of reading and of "forward".</p><p>Use Amber for one thing per screen: what has focus or the main action.</p><p>Let the ember be the only Coral object near the mark.</p><p>Animate by drawing the ensō in one stroke (700 ms, ease-out), then light the ember.</p></div>
+    <div class="card dont"><h3>Don't</h3><p>Close the circle, rotate the mark, or move the ember to the centre.</p><p>Outline the mark, add drop shadows, or fill it with gradients.</p><p>Put the Amber mark on Cream: use the Clay version.</p><p>Use cool blues or neon cyan. That was the old Tahoe identity.</p></div>
+  </div>
+  <div class="misuse" style="margin-top:20px">
+    <div><div class="tile" style="background:var(--ember)"><svg class="mk" width="45%" viewBox="0 0 256 256" style="transform:rotate(180deg)"><use href="#m"/></svg></div><div class="cap">Rotated</div></div>
+    <div><div class="tile" style="background:var(--cream)"><svg class="mk" width="45%" viewBox="0 0 256 256"><use href="#m"/></svg></div><div class="cap">Amber on Cream</div></div>
+    <div><div class="tile" style="background:var(--ember)"><svg class="mk" width="45%" viewBox="0 0 256 256" style="--r:#5CD0FF;--e:#1F3BD1"><use href="#m"/></svg></div><div class="cap">Off-palette colours</div></div>
+    <div><div class="tile" style="background:var(--ember)"><svg class="mk" width="45%" viewBox="0 0 256 256" style="transform:scaleX(1.4)"><use href="#m"/></svg></div><div class="cap">Stretched</div></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  ONCE Brand Kit v1 · December 2026 · Fonts: Quicksand and Noto Sans (SIL OFL 1.1). The wordmark here is set in Quicksand 700; final artwork must use outlined paths. Run a trademark search before registration.
+</div></footer>
+</body>
+</html>

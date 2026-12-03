@@ -168,8 +168,8 @@ final class Sheets {
                 boolean f = i == r && j == c;
                 View v = views.get(i).get(j);
                 Item it = rows.get(i).get(j);
-                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2F5F5F7) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : 0x12FFFFFF));
-                int col = f ? 0xFF111114 : Ui.TEXT;
+                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : 0x12FFFFFF));
+                int col = f ? 0xFF1A1411 : Ui.TEXT;
                 ImageView ic = v.findViewWithTag("g");
                 if (ic != null) ic.setImageTintList(android.content.res.ColorStateList.valueOf(col));
                 for (String tag : new String[]{"t", "s"}) {
@@ -218,7 +218,7 @@ final class Sheets {
         @Override protected void onDraw(Canvas c) {
             float h = getHeight(), w = getWidth();
             p.setColor(dark ? 0x26000000 : 0x33FFFFFF); c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
-            p.setColor(dark ? 0xFF111114 : 0xFFF5F5F7); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
+            p.setColor(dark ? 0xFF1A1411 : 0xFFFFF6EC); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
         }
     }
 
@@ -263,11 +263,11 @@ final class Sheets {
 
         private void addProfileHeader(Home h, String lang) {
             LinearLayout who = new LinearLayout(h); who.setGravity(Gravity.CENTER_VERTICAL);
-            TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, 0xFFF7F8FA); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
+            TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, 0xFFFFF6EC); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
             who.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.chipViews.size() > 1 && h.chipViews.get(1).findViewWithTag("t") != null ? ((TextView) h.chipViews.get(1).findViewWithTag("t")).getText().toString() : "";
-            who.addView(ptv(h, f.format(new java.util.Date()) + (prayer.isEmpty() ? "" : " · " + prayer), 24, 400, 0xCCF7F8FA));
+            who.addView(ptv(h, f.format(new java.util.Date()) + (prayer.isEmpty() ? "" : " · " + prayer), 24, 400, 0xCCFFF6EC));
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
             panel.addView(who, wl);
         }

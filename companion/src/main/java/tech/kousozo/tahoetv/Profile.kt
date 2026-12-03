@@ -1255,7 +1255,7 @@ fun ContributorsPage() {
     val lang = PhoneRegion.language
     val contributors = remember {
         listOf(
-            Triple("FK", Color(0xFF63D1FF), "@fk0u"),
+            Triple("FK", Color(0xFFFFB066), "@fk0u"),
             Triple("RI", Color(0xFF4DE6B3), "@rina"),
             Triple("AD", Color(0xFFD973FF), "@adit"),
             Triple("ME", Color(0xFFFFCC4D), "@mei"),
@@ -1296,7 +1296,7 @@ fun ContributorsPage() {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Box(Modifier.size(60.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                                Text(initials, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0D0F14))
+                                Text(initials, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1C1613))
                             }
                             Text(handle, fontSize = 12.sp, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }

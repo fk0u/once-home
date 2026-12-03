@@ -32,17 +32,17 @@ final class Pengaturan extends FrameLayout implements Sheet {
     Pengaturan(Home h) {
         super(h);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage(); cfg = Cfg.p(h);
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF0D1429, 0xFF08080D}));
+        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
         setClickable(true);
 
         panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL); // before the nav: its click handlers reach for it
         nav = new LinearLayout(h); nav.setOrientation(LinearLayout.VERTICAL);
-        TextView title = tv(I18n.get(lang, "tv.st_title"), 46, 600, 0xFFF7F8FA); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.st_title"), 46, 600, 0xFFFFF6EC); title.setLetterSpacing(-0.02f);
         nav.addView(title);
         String[] keys = {"tv.st_display", "tv.st_sound", "tv.st_channels", "tv.st_profiles", "tv.st_network", "tv.st_about"};
         for (int i = 0; i < keys.length; i++) {
             final int idx = i;
-            TextView t = tv(I18n.get(lang, keys[i]), 30, 600, 0xCCF7F8FA);
+            TextView t = tv(I18n.get(lang, keys[i]), 30, 600, 0xCCFFF6EC);
             t.setPadding(px(28), px(22), px(28), px(22));
             t.setFocusable(true); t.setFocusableInTouchMode(true); t.setClickable(true);
             t.setOnFocusChangeListener((v, f) -> { if (f) show(idx); styleNav(); });
@@ -77,9 +77,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
             boolean sel = i == section;
             GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24));
             g.setColor(sel ? 0x24FFFFFF : Color.TRANSPARENT);
-            if (navItems[i].isFocused()) g.setStroke(px(3), 0xFF5CD0FF);
+            if (navItems[i].isFocused()) g.setStroke(px(3), 0xFFFFB066);
             navItems[i].setBackground(g);
-            navItems[i].setTextColor(sel ? 0xFFF7F8FA : 0xCCF7F8FA);
+            navItems[i].setTextColor(sel ? 0xFFFFF6EC : 0xCCFFF6EC);
         }
     }
 
@@ -87,7 +87,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         View keep = null;
         panel.removeAllViews();
         String[] keys = {"tv.st_display", "tv.st_sound", "tv.st_channels", "tv.st_profiles", "tv.st_network", "tv.st_about"};
-        TextView head = tv(I18n.get(lang, keys[section]), 46, 600, 0xFFF7F8FA); head.setLetterSpacing(-0.02f);
+        TextView head = tv(I18n.get(lang, keys[section]), 46, 600, 0xFFFFF6EC); head.setLetterSpacing(-0.02f);
         panel.addView(head);
         switch (section) {
             case 0: display(); break;
@@ -131,8 +131,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
             boolean sel = id.equals(cur);
             LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
             c.setPadding(px(8), px(28), px(8), px(28));
-            TextView a = tv("Aa", aa[i], 600, sel ? 0xFF0D0F14 : 0xFFF7F8FA);
-            TextView n = tv(I18n.get(lang, names[i]), 24, 400, sel ? 0xFF0D0F14 : 0xFFF7F8FA);
+            TextView a = tv("Aa", aa[i], 600, sel ? 0xFF1C1613 : 0xFFFFF6EC);
+            TextView n = tv(I18n.get(lang, names[i]), 24, 400, sel ? 0xFF1C1613 : 0xFFFFF6EC);
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); c.addView(a, al); LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = px(12); c.addView(n, nl);
             c.setBackground(card(sel, false));
             c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
@@ -167,7 +167,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private GradientDrawable card(boolean selected, boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28));
         g.setColor(selected ? 0xFFFFFFFF : 0x14FFFFFF);
-        if (focused) g.setStroke(px(5), selected ? 0xFF5CD0FF : 0xFFFFFFFF);
+        if (focused) g.setStroke(px(5), selected ? 0xFFFFB066 : 0xFFFFFFFF);
         return g;
     }
 
@@ -177,8 +177,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
         boolean on = key == null ? TvViewer.simpleMode(home) : tunnel ? (home.companion == null || home.companion.tunnelOn()) : "clock24".equals(key) ? Acct.clock24(home) : cfg.getBoolean(key, dflt);
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
-        text.addView(tv(title, 30, 600, 0xFFF7F8FA));
-        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCF7F8FA), sl); }
+        text.addView(tv(title, 30, 600, 0xFFFFF6EC));
+        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCFFF6EC), sl); }
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(sw(on), new LinearLayout.LayoutParams(px(96), px(56)));
         row.setOnClickListener(v -> {
@@ -211,10 +211,10 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private void linkRow(String title, String sub, Runnable go) {
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
-        text.addView(tv(title, 30, 600, 0xFFF7F8FA));
-        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCF7F8FA), sl); }
+        text.addView(tv(title, 30, 600, 0xFFFFF6EC));
+        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCFFF6EC), sl); }
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(tv("›", 40, 400, 0xCCF7F8FA));
+        row.addView(tv("›", 40, 400, 0xCCFFF6EC));
         row.setOnClickListener(v -> go.run());
     }
 
@@ -231,16 +231,16 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private GradientDrawable rowBg(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x26FFFFFF : 0x0DFFFFFF);
-        if (focused) g.setStroke(px(3), 0xFF5CD0FF);
+        if (focused) g.setStroke(px(3), 0xFFFFB066);
         return g;
     }
 
     private View sw(boolean on) {
         FrameLayout f = new FrameLayout(home);
-        GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(28)); track.setColor(on ? 0xFF5CD0FF : 0xFF4A4D57);
+        GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(28)); track.setColor(on ? 0xFFFFB066 : 0xFF4A4D57);
         f.setBackground(track);
         View knob = new View(home);
-        GradientDrawable kd = new GradientDrawable(); kd.setShape(GradientDrawable.OVAL); kd.setColor(on ? 0xFF0D0F14 : 0xFFE0E0E4);
+        GradientDrawable kd = new GradientDrawable(); kd.setShape(GradientDrawable.OVAL); kd.setColor(on ? 0xFF1C1613 : 0xFFE0E0E4);
         knob.setBackground(kd);
         FrameLayout.LayoutParams kl = new FrameLayout.LayoutParams(px(44), px(44), on ? Gravity.END | Gravity.CENTER_VERTICAL : Gravity.START | Gravity.CENTER_VERTICAL);
         kl.setMargins(px(6), 0, px(6), 0);

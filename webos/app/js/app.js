@@ -377,7 +377,7 @@
   }
 
   function init() {
-    // Outfit is a variable font: old engines (webOS 4 = Chromium 53) would draw it hair-thin, so they keep the TV's font
+    // Quicksand is a variable font: old engines (webOS 4 = Chromium 53) would draw it hair-thin, so they keep the TV's font
     if (window.CSS && CSS.supports && CSS.supports('font-variation-settings', 'normal')) document.documentElement.className = 'vf';
     var saved = store.get('cfg', {}), k;
     app.cfg = {};
