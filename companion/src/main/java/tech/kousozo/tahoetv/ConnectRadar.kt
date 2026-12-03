@@ -150,6 +150,6 @@ private fun RadarNodeView(n: RadarNode, index: Int, modifier: Modifier) {
             Modifier.size(48.dp).clip(CircleShape).background(col.copy(alpha = if (n.connected) 1f else 0.2f)).border(1.5.dp, col, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.Tv, null, tint = if (n.connected) Color(tech.kousozo.tahoetv.core.Brand.CANVAS) else Tahoe.Text, modifier = Modifier.size(24.dp)) }
-        Text(n.name, fontSize = TypeScale.Caption, color = Tahoe.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(n.name, fontSize = TypeScale.Label, color = Tahoe.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

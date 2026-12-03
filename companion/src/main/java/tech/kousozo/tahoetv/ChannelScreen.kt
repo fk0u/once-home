@@ -97,7 +97,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                         tech.kousozo.tahoetv.core.I18n.get(lang, "preview.live_label"),
                         color = Color.White,
                         fontSize = TypeScale.Caption,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50))
                             .background(Color.Black.copy(alpha = 0.62f))
                             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
@@ -116,7 +116,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                     if (scrapedBmp != null) Image(scrapedBmp, null, Modifier.padding(12.dp).fillMaxSize(), contentScale = ContentScale.Fit)
                     else Text(e.name.take(4).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
                 }
-                Text(e.name, fontSize = TypeScale.Display, lineHeight = 37.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.64).sp,
+                Text(e.name, fontSize = TypeScale.Title, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.64).sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.a11yHeading())
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (live > 0 || checked.not()) LiveBadge()
@@ -157,11 +157,11 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(tech.kousozo.tahoetv.core.I18n.get(lang, if (cur != null) "ch.now_playing" else "player.status_live").uppercase(),
-                        color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp,
+                        color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp,
                         modifier = Modifier.a11yHeading())
                     Text(cur?.title ?: tech.kousozo.tahoetv.core.I18n.get(lang, "ch.no_schedule_now"),
-                        fontSize = TypeScale.Headline, lineHeight = 25.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    cur?.desc?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                        fontSize = TypeScale.Headline, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    cur?.desc?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                     cur?.let { pr ->
                         KeepLtr { ProgressBar(progress(pr, now), Modifier.fillMaxWidth()) }
                         val left = java.time.Duration.between(now, pr.stop).toMinutes().coerceAtLeast(0)
@@ -171,7 +171,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                     if (later.isNotEmpty()) {
                         HorizontalDivider(color = Tahoe.Stroke)
                         Text(tech.kousozo.tahoetv.core.I18n.get(lang, "ch.up_next").uppercase(),
-                            color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp,
+                            color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp,
                             modifier = Modifier.a11yHeading())
                         later.forEach { p ->
                             Row(
@@ -195,7 +195,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                         else -> tech.kousozo.tahoetv.core.I18n.get(langCh, "ch.multi_streams", sources.size)
                     }, fontSize = TypeScale.Body, color = Tahoe.Dim)
                     if (checked)
-                        Text(tech.kousozo.tahoetv.core.I18n.get(langCh, "ch.live_count", live, sources.size), fontSize = TypeScale.Caption, color = Tahoe.Faint)
+                        Text(tech.kousozo.tahoetv.core.I18n.get(langCh, "ch.live_count", live, sources.size), fontSize = TypeScale.Label, color = Tahoe.Faint)
                 }
             }
         }

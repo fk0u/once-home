@@ -39,7 +39,7 @@ fun CategoriesScreen() {
     var picked by remember { mutableStateOf(Nav.liveCategory) }
     Box(Modifier.fillMaxSize().systemBarsPadding()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_kicker"), Modifier.padding(top = 12.dp), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_kicker"), Modifier.padding(top = 12.dp), color = Tahoe.Faint, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
             Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.pick_category"), fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, modifier = Modifier.a11yHeading())
             Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_desc"), color = Tahoe.Dim, fontSize = TypeScale.Body, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
             if (all == null) { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass); return@Column }
@@ -67,8 +67,8 @@ fun CategoriesScreen() {
                             Icon(categoryIcon(k), null, tint = if (on) Tahoe.Bg else Tahoe.Text, modifier = Modifier.size(20.dp))
                         }
                         Column {
-                            Text(k?.label(lang) ?: tech.kousozo.tahoetv.core.I18n.get(lang, "home.all_channels"), fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.channel_count", n), fontSize = TypeScale.Caption, color = if (on) Tahoe.Text else Tahoe.Faint)
+                            Text(k?.label(lang) ?: tech.kousozo.tahoetv.core.I18n.get(lang, "home.all_channels"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.channel_count", n), fontSize = TypeScale.Label, color = if (on) Tahoe.Text else Tahoe.Faint)
                         }
                     }
                 }
@@ -79,7 +79,7 @@ fun CategoriesScreen() {
             .background(Brush.radialGradient(listOf(Tahoe.Accent.copy(alpha = 0.35f), Color.Transparent)), RoundedCornerShape(50)).padding(12.dp)) {
             Button({ Nav.category(picked) }, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 34.dp, vertical = 14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(Brand.INK))) {
-                Text(if (picked == null) tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_all") else tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_category", picked!!.label(lang)), fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)
+                Text(if (picked == null) tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_all") else tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_category", picked!!.label(lang)), fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic)
             }
         }
     }

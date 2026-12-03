@@ -353,7 +353,7 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(n.title, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(n.body, fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(n.body, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (n.actionLabel.isNotBlank() || n.kind == "update") {
                         TextButton({
@@ -362,7 +362,7 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
                             else if (n.actionUrl.isNotBlank()) PushHelper.openSafeUrl(c, n.actionUrl)
                             else onOpenInbox()
                         }) {
-                            Text(n.actionLabel.ifBlank { tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.view") }, color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold)
+                            Text(n.actionLabel.ifBlank { tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.view") }, color = Tahoe.Accent, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     IconButton({ PushHelper.dismissBanner(c) }) {
@@ -413,9 +413,9 @@ fun NotificationInboxSheet(onDismiss: () -> Unit) {
                                     Text(fmt.format(Date(n.createdAt)), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontFamily = Mono)
                                 }
                             }
-                            Text(n.body, fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                            Text(n.body, fontSize = TypeScale.Label, color = Tahoe.Dim)
                             if (n.actionLabel.isNotBlank()) {
-                                Text(n.actionLabel, fontSize = TypeScale.Caption, color = Tahoe.Accent, fontWeight = FontWeight.Bold)
+                                Text(n.actionLabel, fontSize = TypeScale.Label, color = Tahoe.Accent, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

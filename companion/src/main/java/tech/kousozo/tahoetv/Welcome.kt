@@ -215,7 +215,7 @@ fun WelcomeScreen() {
                     }
                     if (advanced) {
                         BrandTile(32.dp)
-                        Text(t("step").replace("%s", "${flow.indexOf(step) + 1}/${flow.size}"), color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                        Text(t("step").replace("%s", "${flow.indexOf(step) + 1}/${flow.size}"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     }
                 }
             }
@@ -257,7 +257,7 @@ fun WelcomeScreen() {
                 Step.Summary -> if (!advanced) t("ready_channels_fmt").replace("%s", "$channelTotal") to t("summary.sub")
                     else t("summary.title") to t("summary.sub")
             }
-            Text(titleText, color = Tahoe.Text, fontSize = if (step == Step.Language || step == Step.Summary) 36.sp else 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
+            Text(titleText, color = Tahoe.Text, fontSize = if (step == Step.Language || step == Step.Summary) TypeScale.Display else TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
             if (!(step == Step.Summary && !advanced)) {
                 Text(subText, color = Tahoe.Dim, fontSize = TypeScale.Body, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
             } else {
@@ -304,9 +304,9 @@ fun WelcomeScreen() {
                     Step.TimeZone -> TimeZoneStep(v, t) { v = v.copy(timeZone = it) }
                     Step.Prayer -> Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                         SwitchRow(t("prayer.on"), v.prayer) { v = v.copy(prayer = it) }
-                        if (v.prayer && v.lat == null) Text(t("prayer.needcity"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+                        if (v.prayer && v.lat == null) Text(t("prayer.needcity"), color = Tahoe.Faint, fontSize = TypeScale.Label)
                         if (v.prayer) {
-                            Text(t("prayer.method"), color = Tahoe.Dim, fontSize = TypeScale.Caption, modifier = Modifier.padding(top = 8.dp))
+                            Text(t("prayer.method"), color = Tahoe.Dim, fontSize = TypeScale.Label, modifier = Modifier.padding(top = 8.dp))
                             Prayer.METHODS.forEach { m -> Option(m.name, null, m.id == v.prayerMethod) { v = v.copy(prayerMethod = m.id) } }
                         }
                     }
@@ -502,7 +502,7 @@ private fun CountryList(lang: String, chosen: List<String>, suggested: String, m
     if (!multi && chosen.isNotEmpty()) {
         val cc = chosen.first()
         Text(OnboardingText.get(lang, if (cc == Region.HOME) "note.home" else "note.other").replace("%s", Region.name(cc, lang)),
-            color = Tahoe.Faint, fontSize = TypeScale.Caption, modifier = Modifier.padding(top = 8.dp))
+            color = Tahoe.Faint, fontSize = TypeScale.Label, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -524,14 +524,14 @@ private fun CityStep(v: Viewer, t: (String) -> String, onChange: (Viewer) -> Uni
             query = ""
         }
     } else if (results == null) {
-        Text(t("city.none"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+        Text(t("city.none"), color = Tahoe.Faint, fontSize = TypeScale.Label)
         if (suggested.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             Text(
                 tech.kousozo.tahoetv.core.I18n.get(v.language, "city.suggested", Region.name(v.country, v.language)),
                 color = Tahoe.Dim,
-                fontSize = TypeScale.Caption,
-                fontWeight = FontWeight.Bold,
+                fontSize = TypeScale.Label,
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             suggested.forEach { opt ->
@@ -543,7 +543,7 @@ private fun CityStep(v: Viewer, t: (String) -> String, onChange: (Viewer) -> Uni
         }
     }
     results?.let { list ->
-        if (list.isEmpty()) Text(t("city.empty"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+        if (list.isEmpty()) Text(t("city.empty"), color = Tahoe.Faint, fontSize = TypeScale.Label)
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list) { city ->
                 Option(city.label, null, false, icon = Icons.Rounded.Place) {
@@ -598,8 +598,8 @@ private fun FavoritesStep(v: Viewer, t: (String) -> String, onLoaded: (List<Loca
     Field(query, { query = it }, t("search"))
     Spacer(Modifier.height(8.dp))
     when {
-        list == null && !failed -> Column { Text(t("favs.loading"), color = Tahoe.Dim, fontSize = TypeScale.Caption); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = Tahoe.Text, trackColor = Tahoe.Glass) }
-        failed -> Text(t("favs.failed"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+        list == null && !failed -> Column { Text(t("favs.loading"), color = Tahoe.Dim, fontSize = TypeScale.Label); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = Tahoe.Text, trackColor = Tahoe.Glass) }
+        failed -> Text(t("favs.failed"), color = Tahoe.Faint, fontSize = TypeScale.Label)
         else -> LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val q = query.trim().lowercase()
             items(list!!.filter { q.isEmpty() || it.name.lowercase().contains(q) }.take(300), key = { it.channel.url }) { e ->
@@ -626,13 +626,13 @@ private fun ChannelRow(e: LocalTv.Entry, fav: Boolean, onClick: () -> Unit) = Ro
 
 @Composable
 private fun OrderStep(v: Viewer, t: (String) -> String, catalog: List<LocalTv.Entry>?, onChange: (List<String>) -> Unit) {
-    if (v.favorites.isEmpty()) { Text(t("order.empty"), color = Tahoe.Faint, fontSize = TypeScale.Caption); return }
+    if (v.favorites.isEmpty()) { Text(t("order.empty"), color = Tahoe.Faint, fontSize = TypeScale.Label); return }
     val names = remember(catalog) { (catalog ?: Channels.entries).orEmpty().associate { it.channel.url to it.name } }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(v.favorites, key = { _, u -> u }) { i, url ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Tahoe.Glass).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}", color = Tahoe.Dim, fontSize = TypeScale.Caption, modifier = Modifier.width(28.dp))
+                Text("${i + 1}", color = Tahoe.Dim, fontSize = TypeScale.Label, modifier = Modifier.width(28.dp))
                 val chName = names[url] ?: url.substringAfterLast('/').substringBefore('.')
                 Text(chName, color = Tahoe.Text, fontSize = TypeScale.Body, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -669,7 +669,7 @@ private fun Summary(v: Viewer, t: (String) -> String, showMore: Boolean = false,
         Text(t("ready.channels").replace("%s", v.countries.joinToString(", ") { Region.name(it, v.language) }), color = Tahoe.Text, fontSize = TypeScale.Body)
     }
     SwitchRow(t("prayer.on"), v.prayer) { onPrayer(it) }
-    if (v.prayer && v.lat == null) Text(t("prayer.needcity"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+    if (v.prayer && v.lat == null) Text(t("prayer.needcity"), color = Tahoe.Faint, fontSize = TypeScale.Label)
     if (showMore) IconRow { RoundGlass(Icons.Rounded.Tune, t("more")) { onMore() } }
     fun row(k: String, value: String) = k to value
     listOf(
@@ -683,7 +683,7 @@ private fun Summary(v: Viewer, t: (String) -> String, showMore: Boolean = false,
         row("sum.favs", if (v.favorites.isEmpty()) t("sum.none") else v.favorites.size.toString()),
     ).forEach { (k, value) ->
         GlassCard {
-            Text(t(k), color = Tahoe.Dim, fontSize = TypeScale.Caption)
+            Text(t(k), color = Tahoe.Dim, fontSize = TypeScale.Label)
             Text(value, color = Tahoe.Text, fontSize = TypeScale.Body)
         }
     }
@@ -703,7 +703,7 @@ private fun Option(text: String, flag: String?, selected: Boolean, sub: String? 
     flag?.let { Text(it, fontSize = TypeScale.Headline, modifier = Modifier.padding(end = 12.dp)) }
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(text, color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
-        sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
     Box(
         Modifier.size(26.dp).clip(CircleShape)

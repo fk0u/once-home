@@ -293,7 +293,7 @@ fun AccountPage() {
                         PillButton(t("pick_wall"), Icons.Rounded.Wallpaper) { pickWall.launch("image/*") }
                         if (p.wallpaperId.isNotBlank()) Text(t("remove"), color = Tahoe.Bad, fontSize = TypeScale.Body, modifier = Modifier.clickable { run { Account.removePicture(c, "wallpaper") } }.padding(4.dp))
                     }
-                    Text("${t("dim")}: ${p.wallpaperDim}%", color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                    Text("${t("dim")}: ${p.wallpaperDim}%", color = Tahoe.Dim, fontSize = TypeScale.Label)
                     var dim by remember(p.wallpaperDim) { mutableFloatStateOf(p.wallpaperDim.toFloat()) }
                     Slider(dim, { dim = it }, valueRange = 0f..80f, onValueChangeFinished = { save(p.copy(wallpaperDim = dim.toInt())) },
                         colors = SliderDefaults.colors(thumbColor = Tahoe.Accent, activeTrackColor = Tahoe.Accent))
@@ -304,11 +304,11 @@ fun AccountPage() {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     var name by remember(p.displayName) { mutableStateOf(p.displayName) }
                     Field(name, { name = it.take(40) }, t("name"), trailing = { if (name != p.displayName) TextButton({ save(p.copy(displayName = name.trim())) }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.save"), color = Tahoe.Accent) } })
-                    Text(t("theme") + " — " + t("on_phone"), color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                    Text(t("theme") + " — " + t("on_phone"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("system" to "t_system", "light" to "t_light", "dark" to "t_dark").forEach { (v, k) -> Chip(t(k), p.theme == v) { save(p.copy(theme = v)) } }
                     }
-                    Text("${t("text_size")} — ${t("on_phone")}: ${(p.textScale * 100).toInt()}%", color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                    Text("${t("text_size")} — ${t("on_phone")}: ${(p.textScale * 100).toInt()}%", color = Tahoe.Dim, fontSize = TypeScale.Label)
                     var scale by remember(p.textScale) { mutableFloatStateOf(p.textScale) }
                     Slider(scale, { scale = it }, valueRange = 0.85f..1.3f, onValueChangeFinished = { save(p.copy(textScale = scale)) },
                         colors = SliderDefaults.colors(thumbColor = Tahoe.Accent, activeTrackColor = Tahoe.Accent))
@@ -319,7 +319,7 @@ fun AccountPage() {
             }
             MenuGroup(t("on_tv")) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t("clock_size"), color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                    Text(t("clock_size"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("s", "m", "l").forEach { Chip(t(it), p.clockSize == it) { save(p.copy(clockSize = it)) } } }
                 }
                 SwitchMenuRow(Icons.Rounded.Schedule, t("clock24"), p.clock24) { save(p.copy(clock24 = it)) }
@@ -335,7 +335,7 @@ fun AccountPage() {
                 MenuRow(Icons.Rounded.Logout, t("signout")) { Account.signOut(c) }
                 MenuRow(Icons.Rounded.DeleteOutline, t("delete"), tint = Tahoe.Bad) { delDialog = true }
             }
-            Text(t("storage"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+            Text(t("storage"), color = Tahoe.Faint, fontSize = TypeScale.Label)
         }
         if (msg.isNotEmpty()) Text(msg, color = if (msg == t("saved") || msg == t("tv_sent")) Tahoe.Dim else Tahoe.Bad, fontSize = TypeScale.Body,
             modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
@@ -360,8 +360,8 @@ fun HandoffCard() {
             Icon(Icons.Rounded.PlayArrow, null, tint = Tahoe.OnAccent, modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(AccountText.get(lang, "continue_here", entry.name), fontSize = TypeScale.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (h.device.isNotBlank()) Text(AccountText.get(lang, "continue_from", h.device), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+            Text(AccountText.get(lang, "continue_here", entry.name), fontSize = TypeScale.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (h.device.isNotBlank()) Text(AccountText.get(lang, "continue_from", h.device), fontSize = TypeScale.Label, color = Tahoe.Dim)
         }
     }
 }

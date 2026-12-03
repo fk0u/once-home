@@ -90,15 +90,16 @@ fun contrastOn(bg: Color): Color {
     return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(Brand.CANVAS)) + 0.05)) Color.White else Color(Brand.CANVAS)
 }
 
-/** The phone type scale: five sizes, two weights (Medium for reading, Bold for emphasis), on Quicksand.
- *  Follows the mobile UI guideline (docs/brand/once/brandkit.html#type): hierarchy from size and opacity, not from
- *  a new size per screen. Numbers keep [Mono] for steady columns. */
+/** The phone type scale, straight from the brand tokens (core Brand.TYPE_*, docs/brand/BRAND.md): one font
+ *  (Quicksand), six roles, each with its own weight in the brand table. Hierarchy comes from these roles and from
+ *  opacity, not from a new size per screen (mobile UI guideline). Numbers keep [Mono] for steady columns. */
 object TypeScale {
-    val Caption = 12.sp   // labels, timestamps, tab captions
-    val Body = 15.sp      // reading text, list rows, buttons
-    val Headline = 18.sp  // card titles, section heads
-    val Title = 24.sp     // sheet titles, big numbers in cards
-    val Display = 34.sp   // the one large title per screen
+    val Display = Brand.TYPE_DISPLAY.sp    // 40 · the clock, big numbers, the one hero line
+    val Title = Brand.TYPE_TITLE.sp        // 32 · screen titles
+    val Headline = Brand.TYPE_HEADLINE.sp  // 20 · section heads, sheet titles, card titles
+    val Body = Brand.TYPE_BODY.sp          // 15 · reading text, list rows
+    val Label = Brand.TYPE_LABEL.sp        // 13 · buttons, pills, secondary lines
+    val Caption = Brand.TYPE_CAPTION.sp    // 11 · timestamps, tiny captions
 }
 
 object Tahoe {
@@ -482,7 +483,7 @@ fun LiveBadge(modifier: Modifier = Modifier) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Color.White)); Spacer(Modifier.width(6.dp))
-    Text("LIVE", color = Color.White, fontSize = TypeScale.Caption, lineHeight = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+    Text("LIVE", color = Color.White, fontSize = TypeScale.Caption, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
 }
 
 /** Figma "Progress Bar": 4 dp track (20 % white) with an accent fill. */
@@ -513,7 +514,7 @@ fun Page(eyebrow: String?, title: String, sub: String? = null, bottomInset: Dp =
                 Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(on))
             }
         }
-        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp) }
         Text(title, color = Tahoe.Text, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
         sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Body, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 8.dp)) }
         content()
@@ -539,7 +540,7 @@ fun Note(text: String, icon: ImageVector? = null) = GlassCard {
 }
 
 @Composable
-fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp).a11yHeading())
+fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 16.dp).a11yHeading())
 
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) = Button(
@@ -547,7 +548,7 @@ fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = nu
     colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(Brand.INK)),
 ) {
     icon?.let { Icon(it, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-    Text(text, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold)
+    Text(text, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -585,10 +586,10 @@ fun CheckRow(title: String, sub: String?, checked: Boolean, badge: String? = nul
     Spacer(Modifier.width(10.dp))
     Column(Modifier.weight(1f)) {
         Text(title, color = if (enabled) Tahoe.Text else Tahoe.Faint, fontSize = TypeScale.Body)
-        sub?.let { Text(it, color = Tahoe.Faint, fontSize = TypeScale.Caption) }
+        sub?.let { Text(it, color = Tahoe.Faint, fontSize = TypeScale.Label) }
     }
     badge?.let {
-        Text(it, color = Tahoe.Bg, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold,
+        Text(it, color = Tahoe.Bg, fontSize = TypeScale.Label, fontWeight = FontWeight.Bold,
             modifier = Modifier.background(Tahoe.Accent, RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 2.dp))
     }
 }
@@ -631,7 +632,7 @@ fun TabBar(tabs: List<Pair<String, ImageVector>>, selected: Int, onSelect: (Int)
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(icon, label, tint = if (on) Tahoe.Text else Tahoe.Faint, modifier = Modifier.size(22.dp))
-                    if (on && labels) { Spacer(Modifier.width(8.dp)); Text(label, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, maxLines = 1) }
+                    if (on && labels) { Spacer(Modifier.width(8.dp)); Text(label, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                 }
             }
         }

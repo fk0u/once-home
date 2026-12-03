@@ -62,7 +62,7 @@ fun UpdateModalDialog() {
                 Text(
                     if (r != null) tech.kousozo.tahoetv.core.I18n.get(lang, "update.installed_latest", current, r.version)
                     else tech.kousozo.tahoetv.core.I18n.get(lang, "update.installed_only", current),
-                    fontSize = TypeScale.Caption,
+                    fontSize = TypeScale.Label,
                     color = Tahoe.Dim,
                     fontFamily = Mono,
                 )
@@ -70,9 +70,9 @@ fun UpdateModalDialog() {
                     Text(pol.modalMessage, fontSize = TypeScale.Body, color = Tahoe.Text)
                 }
                 if (r != null && r.notes.isNotBlank()) {
-                    Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes).take(600).trimEnd('•', ' ', '\n'), fontSize = TypeScale.Caption, color = Tahoe.Dim) // the notes are Markdown: show plain text
+                    Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes).take(600).trimEnd('•', ' ', '\n'), fontSize = TypeScale.Label, color = Tahoe.Dim) // the notes are Markdown: show plain text
                 } else if (r == null) {
-                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.checking_server"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.checking_server"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 }
                 if (progress != null) {
                     LinearProgressIndicator(
@@ -83,7 +83,7 @@ fun UpdateModalDialog() {
                     )
                 }
                 if (status.isNotBlank()) {
-                    Text(status, fontSize = TypeScale.Caption, color = Tahoe.Accent)
+                    Text(status, fontSize = TypeScale.Label, color = Tahoe.Accent)
                 }
             }
         },
@@ -163,8 +163,8 @@ fun WhatsNewDialog() {
         title = { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_updated", r.version), fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (r.date.isNotBlank()) Text(r.date, fontSize = TypeScale.Caption, color = Tahoe.Dim, fontFamily = Mono)
-                Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                if (r.date.isNotBlank()) Text(r.date, fontSize = TypeScale.Label, color = Tahoe.Dim, fontFamily = Mono)
+                Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes), fontSize = TypeScale.Label, color = Tahoe.Dim)
             }
         },
         confirmButton = {
@@ -198,8 +198,8 @@ fun UpdateCard() {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Icon(Icons.Rounded.SystemUpdate, null, tint = Tahoe.Accent); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("ONCE $current", fontWeight = FontWeight.Bold, fontSize = TypeScale.Body)
-                Text(state, color = Tahoe.Dim, fontSize = TypeScale.Caption)
+                Text("ONCE $current", fontWeight = FontWeight.SemiBold, fontSize = TypeScale.Body)
+                Text(state, color = Tahoe.Dim, fontSize = TypeScale.Label)
             }
             val r = latest
             if (r != null && Updates.newer(r.version, current) && r.hasAnyAsset(APK_CANDIDATES)) Button({
@@ -220,7 +220,7 @@ fun UpdateCard() {
             }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.btn")) }
         }
         latest?.let { r -> TextButton({ showNotes = !showNotes }) { Text(if (showNotes) tech.kousozo.tahoetv.core.I18n.get(lang, "update.hide_notes") else tech.kousozo.tahoetv.core.I18n.get(lang, "update.whats_new", r.version)) } }
-        if (showNotes) latest?.let { Text(it.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", ""), fontSize = TypeScale.Caption, color = Tahoe.Dim) }
+        if (showNotes) latest?.let { Text(it.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", ""), fontSize = TypeScale.Label, color = Tahoe.Dim) }
     }
 }
 

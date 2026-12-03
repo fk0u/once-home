@@ -50,7 +50,7 @@ fun FilmsPage() {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { BackCircle(I18n.get(lang, "common.back")) { Nav.page = null } }
-        item { Text(I18n.get(lang, "tv.mh_tab_film"), fontSize = TypeScale.Display, color = Tahoe.Text, modifier = Modifier.padding(start = 4.dp)) }
+        item { Text(I18n.get(lang, "tv.mh_tab_film"), fontSize = TypeScale.Title, color = Tahoe.Text, modifier = Modifier.padding(start = 4.dp)) }
         if (lib.isEmpty()) item { Note(I18n.get(lang, "tv.film_empty"), Icons.Rounded.Movie) }
         for ((label, kind) in listOf(I18n.get(lang, "tv.film_movies") to FilmLibrary.Kind.Movie, I18n.get(lang, "tv.film_series") to FilmLibrary.Kind.Series)) {
             val rows = lib.filter { it.kind == kind }.chunked(3)
@@ -93,6 +93,6 @@ private fun PosterCard(t: FilmLibrary.Title, modifier: Modifier, onClick: () -> 
             if (img != null) Image(img, t.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Text(t.title, color = Tahoe.Text, fontSize = TypeScale.Body, textAlign = TextAlign.Center, modifier = Modifier.padding(12.dp), maxLines = 5, overflow = TextOverflow.Ellipsis)
         }
-        Text(t.title, color = Tahoe.Text, fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(t.title, color = Tahoe.Text, fontSize = TypeScale.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

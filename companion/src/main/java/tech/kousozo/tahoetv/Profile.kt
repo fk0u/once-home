@@ -121,7 +121,7 @@ fun Dock(tabs: List<Pair<String, ImageVector>>, selected: Int, onSelect: (Int) -
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(icon, null, tint = if (on) Tahoe.Text else Tahoe.Faint, modifier = Modifier.size(22.dp))
-                    Text(label, fontSize = TypeScale.Caption, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    Text(label, fontSize = TypeScale.Caption, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (on) Tahoe.Text else Tahoe.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -166,10 +166,10 @@ private fun ChannelListRow(e: LocalTv.Entry, now: Instant, trailing: @Composable
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(e.name, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(e.name, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val on = nowOn(Channels.epg, e, now)
             Text(on?.let { I18n.get(lang, "watchlist.live_now") + " · " + it.title } ?: e.category.label(lang),
-                fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing()
     }
@@ -177,7 +177,7 @@ private fun ChannelListRow(e: LocalTv.Entry, now: Instant, trailing: @Composable
 
 @Composable
 internal fun MenuGroup(label: String?, content: @Composable ColumnScope.() -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    if (label != null) Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
+    if (label != null) Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
         modifier = Modifier.padding(start = 4.dp).a11yHeading())
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Tahoe.Surface).border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke.copy(alpha = 0.3f), RoundedCornerShape(26.dp))
         .padding(vertical = 8.dp), content = content)
@@ -267,9 +267,9 @@ fun WatchlistScreen() {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             LiveBadge(); Spacer(Modifier.width(8.dp))
-                            Text(I18n.get(lang, "watchlist.live_now").uppercase(), color = Color.White.copy(alpha = 0.8f), fontSize = TypeScale.Caption, letterSpacing = 1.32.sp, fontWeight = FontWeight.Bold)
+                            Text(I18n.get(lang, "watchlist.live_now").uppercase(), color = Color.White.copy(alpha = 0.8f), fontSize = TypeScale.Caption, letterSpacing = 1.32.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Text(prog?.title ?: featured.name, color = Color.White, fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.Bold,
+                        Text(prog?.title ?: featured.name, color = Color.White, fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(featured.name + (prog?.let { " · " + HM.format(it.start) + "–" + HM.format(it.stop) } ?: ""), color = Color.White.copy(alpha = 0.8f),
                             fontSize = TypeScale.Body, letterSpacing = 0.14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -313,14 +313,14 @@ private fun WatchRow(e: LocalTv.Entry, now: Instant, trailing: @Composable () ->
             Box(Modifier.size(90.dp, 52.dp).clip(RoundedCornerShape(12.dp))) {
                 ChannelArt(e, Modifier.fillMaxSize(), logoScale = 0.3f)
                 if (on != null) Text("● LIVE", Modifier.padding(4.dp).clip(RoundedCornerShape(50)).background(LiveFill).padding(horizontal = 8.dp, vertical = 2.dp),
-                    color = Color.White, fontSize = TypeScale.Caption, lineHeight = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp)
+                    color = Color.White, fontSize = TypeScale.Caption, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.9.sp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(e.name, fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = if (isPlaying) Tahoe.Accent else Tahoe.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (isPlaying) NowPlayingIndicator(playing = !Playback.paused)
                 }
-                Text(I18n.get(lang, "watchlist.channel") + " · " + (on?.title ?: e.category.label(lang)), fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(I18n.get(lang, "watchlist.channel") + " · " + (on?.title ?: e.category.label(lang)), fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         trailing()
@@ -366,7 +366,7 @@ fun ProfileScreen() {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${I18n.get(lang, "profile.version_label")}: $versionName", color = Tahoe.Dim, fontSize = TypeScale.Body)
-                Text(I18n.get(lang, "settings.updates_url_note"), color = Tahoe.Faint, fontSize = TypeScale.Caption)
+                Text(I18n.get(lang, "settings.updates_url_note"), color = Tahoe.Faint, fontSize = TypeScale.Label)
             }
         },
         confirmButton = { TextButton({ aboutOpen = false }) { Text(I18n.get(lang, "common.close"), color = Tahoe.Accent) } },
@@ -381,7 +381,7 @@ fun ProfileScreen() {
             Text(
                 "TAHOE",
                 color = Tahoe.Text.copy(alpha = 0.04f),
-                fontSize = TypeScale.Display,
+                fontSize = 112.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-2).sp,
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = 80.dp).rotate(90f),
@@ -403,16 +403,16 @@ fun ProfileScreen() {
                         val photo = Account.avatar
                         if (photo != null) Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Text(
                             name.trim().split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "T" },
-                            fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, color = Color.White,
+                            fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, color = Color.White,
                         )
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(I18n.get(lang, "profile.id_eyebrow"), fontSize = TypeScale.Caption, fontFamily = Mono, letterSpacing = 1.sp, color = Tahoe.Dim)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(name.ifBlank { I18n.get(lang, "profile.main") }, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Text(name.ifBlank { I18n.get(lang, "profile.main") }, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             Icon(Icons.Rounded.Edit, I18n.get(lang, "profile.edit_name"), tint = Tahoe.Faint, modifier = Modifier.size(14.dp))
                         }
-                        Text(I18n.get(lang, "profile.devices", tvCount), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "profile.devices", tvCount), fontSize = TypeScale.Label, color = Tahoe.Dim)
                     }
                 }
             }
@@ -430,7 +430,7 @@ fun ProfileScreen() {
                         Text(I18n.get(lang, "profile.unit_min"), fontSize = TypeScale.Headline, color = Tahoe.Dim, modifier = Modifier.padding(start = 2.dp, bottom = 4.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    Text(I18n.get(lang, "profile.watch_month"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                    Text(I18n.get(lang, "profile.watch_month"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 }
                 HorizontalDivider(color = Tahoe.Stroke.copy(alpha = 0.25f), modifier = Modifier.padding(vertical = 4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -467,7 +467,7 @@ fun ProfileScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(I18n.get(lang, "profile.version_label"), fontSize = TypeScale.Body, color = Tahoe.Dim)
-                        Text(versionName, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-0.64).sp)
+                        Text(versionName, fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.64).sp)
                     }
                     RoundGlass(Icons.Rounded.Info, I18n.get(lang, "profile.about_btn")) { aboutOpen = true }
                 }
@@ -538,7 +538,7 @@ fun HistoryPage() {
             groups.forEach { (label, day) ->
                 val group = shown.filter { tech.kousozo.tahoetv.core.WatchHistory.dayOf(it.second, now) == day }
                 if (group.isEmpty()) return@forEach
-                Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp, modifier = Modifier.padding(start = 4.dp))
+                Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, modifier = Modifier.padding(start = 4.dp))
                 group.forEach { (e, item) ->
                     val deviceLabel = I18n.get(lang, if (item.device == tech.kousozo.tahoetv.core.WatchHistory.TV) "history.filter_tv" else "history.filter_phone")
                     val whenText = hm.format(java.util.Date(item.atMs)) + if (day == tech.kousozo.tahoetv.core.WatchHistory.Day.EARLIER) " · " + dayFmt.format(java.util.Date(item.atMs)) else ""
@@ -552,7 +552,7 @@ fun HistoryPage() {
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(e.name, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("$whenText · $deviceLabel", fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("$whenText · $deviceLabel", fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -702,7 +702,7 @@ fun SettingsPage() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         I18n.get(lang, "tvset.playlist_help"),
-                        fontSize = TypeScale.Caption,
+                        fontSize = TypeScale.Label,
                         color = Tahoe.Dim
                     )
                     OutlinedTextField(
@@ -759,7 +759,7 @@ fun SettingsPage() {
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(I18n.get(lang, "settings.add_ch_lang"), fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
-                        Text(I18n.get(lang, "settings.add_ch_lang_sub"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "settings.add_ch_lang_sub"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                     }
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint, modifier = Modifier.size(18.dp))
                 }
@@ -847,7 +847,7 @@ fun NotificationsPage() {
         val (today, earlier) = items.partition { it.createdAt >= startOfDay }
         for ((label, list) in listOf(I18n.get(lang, "push.today") to today, I18n.get(lang, "push.earlier") to earlier)) {
             if (list.isEmpty()) continue
-            Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 4.dp))
+            Text(label.uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 4.dp))
             list.forEach { n ->
                 val (icon, tint) = when (n.kind) { "update" -> Icons.Rounded.Download to Tahoe.Accent; "reminder" -> Icons.Rounded.NotificationsActive to Tahoe.Warm; else -> Icons.Rounded.Campaign to Tahoe.Accent }
                 val src = remember { MutableInteractionSource() }
@@ -860,11 +860,11 @@ fun NotificationsPage() {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp)) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(n.title, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (n.createdAt > 0L) Text((if (n.createdAt >= startOfDay) fmt else day).format(java.util.Date(n.createdAt)), fontSize = TypeScale.Caption, color = Tahoe.Faint)
+                            Text(n.title, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            if (n.createdAt > 0L) Text((if (n.createdAt >= startOfDay) fmt else day).format(java.util.Date(n.createdAt)), fontSize = TypeScale.Label, color = Tahoe.Faint)
                         }
                         Text(n.body, fontSize = TypeScale.Body, color = Tahoe.Dim)
-                        if (n.actionLabel.isNotBlank()) Text(n.actionLabel, fontSize = TypeScale.Caption, color = Tahoe.Accent, fontWeight = FontWeight.Bold)
+                        if (n.actionLabel.isNotBlank()) Text(n.actionLabel, fontSize = TypeScale.Label, color = Tahoe.Accent, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -885,7 +885,7 @@ fun OfflineState(modifier: Modifier = Modifier) {
             }
             Icon(Icons.Rounded.WifiOff, null, tint = Tahoe.Warm, modifier = Modifier.size(56.dp))
         }
-        Text(I18n.get(lang, "offline.no_internet"), fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-0.56).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(I18n.get(lang, "offline.no_internet"), fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.56).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(I18n.get(lang, "home.channels_failed"), fontSize = TypeScale.Body, color = Tahoe.Dim, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             PillButton(I18n.get(lang, "common.retry"), Icons.Rounded.Refresh) { Channels.reload(c); scope.launch { Channels.load(c) } }
@@ -931,7 +931,7 @@ fun SearchPage() {
             if (topHit == null) {
                 Note(I18n.get(lang, "search.empty"), Icons.Rounded.SearchOff)
             } else {
-                Text(I18n.get(lang, "ch.now_playing").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+                Text(I18n.get(lang, "ch.now_playing").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
                 val topShow = nowOn(Channels.epg, topHit, now)?.title
                 Box(
                     Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)).clickable { Nav.play(topHit) },
@@ -940,13 +940,13 @@ fun SearchPage() {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.25f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
                     LiveBadge(Modifier.align(Alignment.TopStart).padding(16.dp))
                     Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(topShow ?: topHit.name, color = Color.White, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(topShow ?: topHit.name, color = Color.White, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${topHit.name} · ${topHit.category.label(lang)}", color = Color.White.copy(alpha = 0.72f), fontSize = TypeScale.Body, maxLines = 1)
                     }
                 }
                 val restCh = chMatches.filter { it.channel.url != topHit.channel.url }
                 if (restCh.isNotEmpty() || showMatches.isNotEmpty()) {
-                    Text(I18n.get(lang, "search.other_results").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+                    Text(I18n.get(lang, "search.other_results").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
                     restCh.forEach { e ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { Nav.play(e) }.padding(vertical = 4.dp),
@@ -955,7 +955,7 @@ fun SearchPage() {
                             ChannelArt(e, Modifier.size(88.dp, 52.dp).clip(RoundedCornerShape(12.dp)), logoScale = 0.78f)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(e.name, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(nowOn(Channels.epg, e, now)?.title ?: e.category.label(lang), fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(nowOn(Channels.epg, e, now)?.title ?: e.category.label(lang), fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -967,14 +967,14 @@ fun SearchPage() {
                             ChannelArt(e, Modifier.size(88.dp, 52.dp).clip(RoundedCornerShape(12.dp)), logoScale = 0.78f)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(prog.title, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${e.name} · ${HM.format(prog.start)}", fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${e.name} · ${HM.format(prog.start)}", fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                 }
             }
         }
-        Text(I18n.get(lang, "search.recent").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp, modifier = Modifier.a11yHeading())
+        Text(I18n.get(lang, "search.recent").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, modifier = Modifier.a11yHeading())
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             all.take(5).map { it.name }.forEach { label ->
                 Row(
@@ -1059,7 +1059,7 @@ fun ConnectTvPage() {
         }
         Text(
             I18n.get(lang, "connect.diff_wifi_note"),
-            color = Tahoe.Faint, fontSize = TypeScale.Caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            color = Tahoe.Faint, fontSize = TypeScale.Label, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -1104,13 +1104,13 @@ fun ReportPage() {
     )
 
     PageScaffold(I18n.get(lang, "profile.report"), I18n.get(lang, "report.page_sub")) {
-        Text(I18n.get(lang, "report.issue_type").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+        Text(I18n.get(lang, "report.issue_type").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             types.forEachIndexed { idx, label ->
                 Chip(label, idx == selectedType) { selectedType = idx }
             }
         }
-        Text(I18n.get(lang, "report.channel_label").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+        Text(I18n.get(lang, "report.channel_label").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).background(Tahoe.Surface)
                 .border(1.dp, Tahoe.Stroke.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
@@ -1129,7 +1129,7 @@ fun ReportPage() {
             )
             Icon(Icons.Rounded.ExpandMore, null, tint = Tahoe.Faint, modifier = Modifier.size(18.dp))
         }
-        Text(I18n.get(lang, "report.detail_label").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+        Text(I18n.get(lang, "report.detail_label").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
         OutlinedTextField(
             detail,
             { detail = it },
@@ -1205,7 +1205,7 @@ fun HelpCenterPage() {
                 }
             }
         }
-        Text(I18n.get(lang, "help.faq_eyebrow").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp, modifier = Modifier.a11yHeading())
+        Text(I18n.get(lang, "help.faq_eyebrow").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, modifier = Modifier.a11yHeading())
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Tahoe.Surface)
                 .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke.copy(alpha = 0.3f), RoundedCornerShape(26.dp))
@@ -1279,11 +1279,11 @@ fun ContributorsPage() {
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(num, fontSize = TypeScale.Title, fontWeight = FontWeight.Bold, color = Tahoe.Text)
-                    Text(label, fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-        Text(I18n.get(lang, "contrib.top_eyebrow").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
+        Text(I18n.get(lang, "contrib.top_eyebrow").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             contributors.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1296,9 +1296,9 @@ fun ContributorsPage() {
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Box(Modifier.size(60.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                                Text(initials, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, color = Color(Brand.CANVAS))
+                                Text(initials, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = Color(Brand.CANVAS))
                             }
-                            Text(handle, fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(handle, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

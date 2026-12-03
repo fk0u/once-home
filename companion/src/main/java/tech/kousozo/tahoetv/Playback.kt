@@ -605,7 +605,7 @@ fun MiniPlayer(visible: Boolean, modifier: Modifier = Modifier) {
                             )
                             Text(
                                 statusLine,
-                                fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
