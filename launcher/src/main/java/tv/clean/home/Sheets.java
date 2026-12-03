@@ -191,6 +191,8 @@ final class Sheets {
             return t;
         }
 
+        private static final String[] TEXT_TAGS = {"t", "s"}; // allocated once, not per tile per focus move
+
         void render() {
             if (views.isEmpty() || r < 0 || r >= views.size() || c < 0 || c >= views.get(r).size()) return;
             for (int i = 0; i < views.size(); i++) for (int j = 0; j < views.get(i).size(); j++) {
@@ -200,8 +202,8 @@ final class Sheets {
                 ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : 0x12FFFFFF));
                 int col = f ? Ui.INK : Ui.TEXT;
                 ImageView ic = v.findViewWithTag("g");
-                if (ic != null) ic.setImageTintList(android.content.res.ColorStateList.valueOf(col));
-                for (String tag : new String[]{"t", "s"}) {
+                if (ic != null) ic.setImageTintList(Ui.tint(col));
+                for (String tag : TEXT_TAGS) {
                     TextView tv = v.findViewWithTag(tag);
                     if (tv != null) { tv.setTextColor(tag.equals("s") ? (f ? 0xB31A1411 : Ui.TEXT_2) : col); tv.setShadowLayer(0, 0, 0, 0); }
                 }
