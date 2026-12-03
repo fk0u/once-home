@@ -98,7 +98,7 @@ final class Sheets {
                         r = rr; c = cc;
                         render();
                         Item cur = rows.get(rr).get(cc); // the current item: refresh() swaps them without new views
-                        if (cur.enter != null) cur.enter.run();
+                        if (cur.enter != null) { cur.enter.run(); if (cur.adjust != null && isAttachedToWindow()) refresh(); } // steppers: OK changes the value too
                         else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
                     });
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -230,7 +230,7 @@ final class Sheets {
                 }
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (e.getRepeatCount() == 0) {
-                        if (it.enter != null) it.enter.run();
+                        if (it.enter != null) { it.enter.run(); if (it.adjust != null && isAttachedToWindow()) refresh(); }
                         else if (it.adjust != null) { it.adjust.by(1); refresh(); }
                     }
                     return true;
