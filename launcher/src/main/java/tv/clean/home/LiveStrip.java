@@ -58,14 +58,36 @@ final class LiveStrip extends LinearLayout {
     }
 
     /** Rings the focused card ([idx] < 0 = none) and lifts it a little. */
+    private int focusIdx = Integer.MIN_VALUE; private Object focusFor;
+    /** Only the card that lost focus and the one that gained it change; each card keeps its two backgrounds, built once. */
     void setFocusIndex(int idx, int ms) {
-        Context c = getContext();
+        if (getTag() != focusFor) { focusFor = getTag(); focusIdx = Integer.MIN_VALUE; } // new cards: paint them all once
+        if (idx == focusIdx) return;
         for (int i = 0; i < getChildCount(); i++) {
+            if (focusIdx != Integer.MIN_VALUE && i != idx && i != focusIdx) continue;
             android.view.View v = getChildAt(i);
             boolean f = i == idx;
-            v.setBackground(f ? Ui.focusRing(c, Ui.dp(c, 16)) : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)));
+            v.setBackground(bg(v, f));
             v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(ms).start();
         }
+        focusIdx = idx;
+    }
+
+    /** Per card: [glass, ring, high-contrast flag the ring was built with]. The glass is the one show() set. */
+    private android.graphics.drawable.Drawable bg(android.view.View v, boolean focused) {
+        Context c = getContext();
+        boolean hc = Ui.highContrast(c);
+        Object t = v.getTag(R.id.strip_bg);
+        Object[] d;
+        if (t instanceof Object[]) d = (Object[]) t;
+        else {
+            android.graphics.drawable.Drawable glass = v.getBackground() instanceof GlassDrawable ? v.getBackground() : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1));
+            d = new Object[]{glass, null, hc};
+            v.setTag(R.id.strip_bg, d);
+        }
+        if (!focused) return (android.graphics.drawable.Drawable) d[0];
+        if (d[1] == null || (Boolean) d[2] != hc) { d[1] = Ui.focusRing(c, Ui.dp(c, 16)); d[2] = hc; } // high contrast toggled: new ring colours
+        return (android.graphics.drawable.Drawable) d[1];
     }
 
     void hide() {
