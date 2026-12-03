@@ -83,6 +83,12 @@ public class LiveTv extends Activity {
     View progress;
     FrameLayout progressTrack;
     List<LocalTv.Entry> list = new ArrayList<>();
+
+    /** Channel 000: ONCE's own calm loop (made with Remotion in motion/), served from the ONCE website. Numbers = list index. */
+    static final String ONCE_URL = "https://once.kousozo.tech/channel/once-000.mp4";
+    static final LocalTv.Entry ONCE_CHANNEL = new LocalTv.Entry(
+            new M3u.Channel("ONCE", ONCE_URL, null, "ONCE", java.util.Collections.emptyMap(), false, "once.000", null, null, null, "ID", null, null),
+            "ONCE", LocalTv.Category.National, false, false, false, -1, java.util.Collections.emptyList());
     Epg epg;
     int index = -1, source = 0;
     boolean sawRecording = false, pendingCenterKey = false, techVisible = false;
@@ -314,6 +320,7 @@ public class LiveTv extends Activity {
         Live.fetch(this, all -> {
             if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
+            if (!Kids.on(this) || Kids.channelAllowed(this, ONCE_CHANNEL)) { l = new ArrayList<>(l); l.add(0, ONCE_CHANNEL); } // 000: ONCE's own channel; the rest keep their numbers
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
             String wantId = getIntent().getStringExtra("channelId");
@@ -386,7 +393,7 @@ public class LiveTv extends Activity {
         }
         if (index >= 0) previous = index;
         index = ((i % list.size()) + list.size()) % list.size();
-        { LocalTv.Entry now = list.get(index); Acct.publishNowPlaying(this, now.getChannel().getChannelId(), now.getChannel().getUrl(), now.getName()); }
+        { LocalTv.Entry now = list.get(index); if (now != ONCE_CHANNEL) Acct.publishNowPlaying(this, now.getChannel().getChannelId(), now.getChannel().getUrl(), now.getName()); }
         source = 0;
         sawRecording = false;
         videoW = 0; videoH = 0; videoPar = 1f;
@@ -433,7 +440,7 @@ public class LiveTv extends Activity {
             }, "tahoe-rank").start();
         }
         showBanner();
-        if (osd != null) osd.announceForAccessibility(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_channel_num_named", String.valueOf(index + 1), e.getName()));
+        if (osd != null) osd.announceForAccessibility(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_channel_num_named", String.valueOf(index), e.getName()));
     }
 
     /** This channel's streams, known-live first (SourceHealth), as ordered when it was tuned. */
@@ -573,6 +580,7 @@ public class LiveTv extends Activity {
         targetOffsetMs = tuning.getTargetOffsetMs();
         rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L;
         statsVideoDecoder = ""; statsAudioDecoder = "";
+        player.setRepeatMode(ONCE_URL.equals(order.get(source).getUrl()) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF); // 000 loops
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         sourceStarted = System.currentTimeMillis(); everReady = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
@@ -580,15 +588,15 @@ public class LiveTv extends Activity {
     }
 
     /** Number keys (TV remote or phone): type 1–3 digits, it tunes 1.5 s after the last one. */
-    int typed = 0;
+    int typed = 0; boolean typedAny; // typedAny: "000" is a real channel
     final Runnable tuneTyped = () -> {
         if (numOverlay != null) numOverlay.setVisibility(View.GONE);
         if (this.ctrlFocus >= 0) setCtrlFocus(-1);
-        if (typed > 0) tune(typed - 1);
-        typed = 0;
+        if (typedAny) tune(typed);
+        typed = 0; typedAny = false;
     };
     void digit(int n) {
-        typed = typed >= 100 ? n : typed * 10 + n;
+        typed = typed >= 100 ? n : typed * 10 + n; typedAny = true;
         String txt = String.format(java.util.Locale.ROOT, "%03d", typed);
         bNum.setText(txt); osd.animate().alpha(1).setDuration(Ui.FAST).start();
         if (numOverlay != null) {
@@ -707,7 +715,7 @@ public class LiveTv extends Activity {
         if (index < 0) return;
         String lang = TvViewer.get(this).getLanguage();
         LocalTv.Entry e = list.get(index);
-        bNum.setText(String.format(java.util.Locale.ROOT, "%02d", index + 1));
+        bNum.setText(String.format(java.util.Locale.ROOT, index == 0 ? "%03d" : "%02d", index));
         bName.setText(e.getName());
         // the box was staying as narrow as the previous, shorter name ("The In…"): give it the width this name needs
         bName.setMinWidth(Math.min(px(1100), (int) Math.ceil(bName.getPaint().measureText(e.getName())) + px(8)));
@@ -942,7 +950,7 @@ public class LiveTv extends Activity {
             Ui.bindLogo(e.getChannel().getLogo(), lg, fb, e.getName());
             item.addView(th, new LinearLayout.LayoutParams(px(96), px(54)));
             LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(otv(String.format(java.util.Locale.ROOT, "%02d  %s", i + 1, e.getName()), 21, 500, 0xFFFFFFFF));
+            col.addView(otv(String.format(java.util.Locale.ROOT, i == 0 ? "%03d  %s" : "%02d  %s", i, e.getName()), 21, 500, 0xFFFFFFFF));
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(2);
             col.addView(otv(I18n.get(lang, "tv.po_switch"), 19, 500, 0x80FFFFFF), hl);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.setMarginStart(px(12)); item.addView(col, cl);
@@ -1031,7 +1039,7 @@ public class LiveTv extends Activity {
         dg.setColor(live == null ? 0x55FFFFFF : live ? Ui.GOOD : Ui.LIVE); dot.setBackground(dg);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams((int) dp(7), (int) dp(7)); dl.rightMargin = (int) dp(8);
         r.addView(dot, dl);
-        TextView num = Ui.text(this, TvViewer.simpleMode(this) ? 16 : Ui.CAPTION, 600, Ui.TEXT_3); num.setText(String.format(java.util.Locale.ROOT, "%03d", k + 1));
+        TextView num = Ui.text(this, TvViewer.simpleMode(this) ? 16 : Ui.CAPTION, 600, Ui.TEXT_3); num.setText(String.format(java.util.Locale.ROOT, "%03d", k));
         r.addView(num, new LinearLayout.LayoutParams((int) dp(34), -2));
         FrameLayout tile = new FrameLayout(this);
         android.graphics.drawable.GradientDrawable tg = new android.graphics.drawable.GradientDrawable(); tg.setColor(0xF5FFFFFF); tg.setCornerRadius(dp(8));
@@ -1061,7 +1069,7 @@ public class LiveTv extends Activity {
         star.setTag("star");
         star.setVisibility(fav.contains(e.getChannel().getUrl()) ? View.VISIBLE : View.GONE);
         r.addView(star);
-        r.setContentDescription((k + 1) + ". " + e.getName() + ", " + sub.getText());
+        r.setContentDescription(k + ". " + e.getName() + ", " + sub.getText());
         r.setOnFocusChangeListener((v, f) -> {
             if (f && k + 20 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
             v.setBackground(f ? new GlassDrawable(dp(Ui.R_SMALL), Ui.GLASS_FOCUS, dp(1)) : null);
@@ -1140,9 +1148,9 @@ public class LiveTv extends Activity {
             return true;
         }
         if (code == KeyEvent.KEYCODE_BACK) {
-            if (typed > 0) {
+            if (typedAny) {
                 ui.removeCallbacks(tuneTyped);
-                typed = 0;
+                typed = 0; typedAny = false;
                 if (numOverlay != null) numOverlay.setVisibility(View.GONE);
                 return true;
             }
@@ -1151,10 +1159,11 @@ public class LiveTv extends Activity {
         if (open) return super.onKeyDown(code, e);
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) { digit(code - KeyEvent.KEYCODE_0); return true; }
         if (code == KeyEvent.KEYCODE_DEL) {
-            if (typed > 0) {
+            if (typedAny) {
                 ui.removeCallbacks(tuneTyped);
                 typed /= 10;
-                if (typed == 0) {
+                if (typed == 0) { // all digits gone (also "0", "00"): nothing pending any more
+                    typedAny = false;
                     if (numOverlay != null) numOverlay.setVisibility(View.GONE);
                 } else {
                     String txt = String.format(java.util.Locale.ROOT, "%03d", typed);
@@ -1173,13 +1182,16 @@ public class LiveTv extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: setCtrlFocus(Math.min(ctrlPills.size() - 1, ctrlFocus + 1)); showBanner(); return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: setCtrlFocus(ctrlFocus - 1); showBanner(); return true; // left of the first pill: back to zapping
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
-                if (typed > 0) { setCtrlFocus(-1); break; } // typed digits: OK tunes that channel
+                if (typedAny) { setCtrlFocus(-1); break; } // typed digits: OK tunes that channel
                 if (e.getRepeatCount() == 0) { int f = ctrlFocus; ctrlActs.get(f).run(); if (!techVisible) { showBanner(); setCtrlFocus(f); } }
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
             case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN:
-                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
-                break; // zap as usual, dropping any half-typed number
+                setCtrlFocus(-1); break; // zap as usual
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                || code == KeyEvent.KEYCODE_CHANNEL_UP || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { // every zap drops a half-typed number
+            ui.removeCallbacks(tuneTyped); typed = 0; typedAny = false; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
         }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;
@@ -1187,7 +1199,7 @@ public class LiveTv extends Activity {
             case KeyEvent.KEYCODE_CHANNEL_UP: tune(index + 1); return true;
             case KeyEvent.KEYCODE_CHANNEL_DOWN: tune(index - 1); return true;
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
-                if (typed > 0) { ui.removeCallbacks(tuneTyped); tuneTyped.run(); return true; }
+                if (typedAny) { ui.removeCallbacks(tuneTyped); tuneTyped.run(); return true; }
                 if (e.getRepeatCount() == 0) { pendingCenterKey = true; e.startTracking(); }
                 return true; // tap = list, hold = "not live"
             case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_MENU: openGuide(); return true;

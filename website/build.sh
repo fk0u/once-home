@@ -12,5 +12,6 @@ cp -R docs/screenshots/v2 docs/screenshots/mobile-v4 website/_site/assets/shots/
 if [ -d docs/screenshots/v3 ]; then
   cp -R docs/screenshots/v3 website/_site/assets/shots/
 fi
+mkdir -p website/_site/channel && cp website/channel/*.mp4 website/_site/channel/   # channel 000, made in motion/
 cp docs/readme/hero.svg docs/brand/logo-mark.svg docs/brand/app-icon-1024.png website/_site/assets/
 echo "website/_site ready"
