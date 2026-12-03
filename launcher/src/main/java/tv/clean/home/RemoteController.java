@@ -59,6 +59,13 @@ final class RemoteController implements Companion.Listener, Tools {
     }
 
     @Override public void onKey(String key) {
+        if (key.equals("find_remote")) { // the phone's "Lost your remote?": bring Home forward and open the search screen
+            home.ui.post(() -> {
+                home.startActivity(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                home.openFindRemote();
+            });
+            return;
+        }
         if (globalKey(key)) return;
         int code;
         switch (key) {
