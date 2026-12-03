@@ -33,6 +33,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - ONCE Lean Engine: pemangkasan memori, penutupan aplikasi latar, fokus prediktif, anggaran CI.
 - Tanpa alokasi baru di setiap gerakan fokus (deret saluran, chip, lembar), perbaikan crash dan kebocoran memori dari audit.
 - Server: batas memori rate-limiter akun, notifikasi per negara melewati perangkat tanpa negara.
+- Layar Aplikasi jauh lebih mulus di stik 1 GB: wallpaper di belakangnya tidak lagi digambar ulang (frame tersendat 95 % → 8 %, median 29 → 12 ms).
+- Profil awal (baseline profile) ikut di APK, jadi pemasangan baru langsung cepat setelah Android mengompilasinya.
 - Mi TV Stick (Android 9, 1 GB): buka dingin ke Home 1,2–1,4 detik.
 
 ## 3.8.12
