@@ -81,8 +81,8 @@
   - No Bluetooth remote paired on this stick: input is the TV's remote over HDMI-CEC. D4c (hot/cold meter) cannot work with CEC/IR remotes; D4b (phone as backup remote) is the useful part here.
   - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E4) so new installs start fast.
   - Still to do: a Bluetooth-remote stick for D4c, Android phone, desktop (macOS/Windows/Linux), webOS TV.
-- [ ] E3 Release  ⟨DevOps⟩ {S}
 - [ ] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M}
+- [ ] E3 Release  ⟨DevOps⟩ {S}
 
 **Phase F · ONCE Settings** (diary 2026-12-03)
 - [ ] F1 Bluetooth: scan, pair, forget, battery, all inside ONCE  ⟨SWE⟩ {M}
