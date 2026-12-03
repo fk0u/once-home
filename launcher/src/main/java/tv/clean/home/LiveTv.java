@@ -1603,7 +1603,26 @@ public class LiveTv extends Activity {
         } else slArt.setImageDrawable(null);
         if (slArt.getDrawable() == null) on = false;
         slArt.setVisibility(on ? View.VISIBLE : View.GONE);
+        slateFilm(on);
         slCol.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    /** Capable devices loop the slate film (motion/OnceSlate) over the jpg, which stays as its poster and fallback. */
+    private BrandFilm slFilm;
+    private void slateFilm(boolean on) {
+        if (on && slFilm == null && BrandFilm.capable(this) && Ui.dur(this, 1000) > 0 && slArt.getParent() instanceof ViewGroup) {
+            ViewGroup f = (ViewGroup) slArt.getParent();
+            slFilm = new BrandFilm(this, R.raw.once_slate, true, new BrandFilm.Listener() {
+                public void onFirstFrame() { }
+                public void onEnd() { }
+                public void onFail() { slateFilm(false); }
+            });
+            f.addView(slFilm, f.indexOfChild(slArt) + 1, new FrameLayout.LayoutParams(-1, -1));
+        } else if (!on && slFilm != null) {
+            BrandFilm v = slFilm; slFilm = null;
+            v.release();
+            if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        }
     }
 
     /** Every source of this channel again, best first (OK on the slate, or the background retry). */
