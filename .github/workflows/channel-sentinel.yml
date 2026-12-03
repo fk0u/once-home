@@ -22,6 +22,8 @@ on:
 permissions:
   contents: write # commit the snapshot
   actions: write # start the next run
+  pages: write # publish data/once to GitHub Pages (server-once.kousozo.tech)
+  id-token: write # required by deploy-pages
 
 concurrency:
   group: channel-health-sentinel
@@ -30,6 +32,8 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
     timeout-minutes: 45 # the check (~30 s) plus waiting up to 31 minutes for the next slot
     steps:
       - name: Checkout repository
@@ -84,6 +88,19 @@ jobs:
             sleep $((i * 10))
           done
           exit 1
+
+      # Phase I: the merged playlist is served from GitHub Pages at server-once.kousozo.tech (custom domain set in the
+      # repo's Pages settings). Pushes made with GITHUB_TOKEN don't trigger other workflows, so the deploy lives here.
+      - name: Package the one-server playlist for Pages
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: data/once
+
+      - name: Publish to GitHub Pages
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true # a Pages hiccup must not break the half-hour chain
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
       # Runs even when the check failed, so one bad run doesn't end the schedule.
       - name: Wait for the next half-hour slot, then start the next run

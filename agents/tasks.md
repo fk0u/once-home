@@ -101,7 +101,7 @@
 
 **Phase I · One server**
 - [x] I1 Sentinel writes `live.m3u` + `servers.json` (live-only, de-duplicated) to GitHub Pages  ⟨DevOps⟩ {M}
-- [ ] I2 `server-once.kousozo.tech` → Pages (DNS by Kou)  ⟨DevOps⟩ {S}
+- [x] I2 `server-once.kousozo.tech` → Pages (DNS by Kou): Pages on (Actions deploy from the Sentinel), custom domain set  ⟨DevOps⟩ {S}
 - [x] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
 
 **Phase J · Native transitions**
