@@ -28,6 +28,7 @@ final class Splash extends FrameLayout {
     private final Runnable onDone;
     private boolean ended;
     private ValueAnimator stroke, ember;
+    private BrandFilm film;
     private final Runnable endTask = this::end;
 
     static void show(Home h, ViewGroup root, Runnable onDone) {
@@ -66,6 +67,32 @@ final class Splash extends FrameLayout {
     private int px(float v) { return Math.round(v * S); }
 
     private void play(boolean motion) {
+        if (motion && BrandFilm.capable(getContext())) { playFilm(); return; }
+        playNative(motion);
+    }
+
+    /** Capable devices: the rendered film (motion/OnceSplash, same beats). The native views stay hidden underneath and
+     *  take over if the film fails; a timeout guarantees the splash always ends. */
+    private void playFilm() {
+        stack.setVisibility(INVISIBLE);
+        film = new BrandFilm(getContext(), R.raw.once_splash, false, new BrandFilm.Listener() {
+            public void onFirstFrame() { removeCallbacks(stall); removeCallbacks(endTask); postDelayed(endTask, 2300); } // the film runs 1.77 s
+            public void onEnd() { end(); }
+            public void onFail() { fallBack(); }
+        });
+        addView(film, 0, new FrameLayout.LayoutParams(-1, -1));
+        postDelayed(stall, 1200); // a slow decoder start: don't leave an empty card, paint it natively instead
+    }
+
+    private final Runnable stall = this::fallBack;
+    private void fallBack() {
+        if (ended || film == null) return;
+        removeCallbacks(stall); removeCallbacks(endTask);
+        BrandFilm f = film; film = null; f.release(); removeView(f);
+        stack.setVisibility(VISIBLE); playNative(true);
+    }
+
+    private void playNative(boolean motion) {
         if (!motion) { // reduced motion: the finished frame, held briefly
             mark.set(1f, 1f);
             for (TextView t : letters) { t.setAlpha(1f); t.setTranslationY(0f); }
@@ -93,6 +120,7 @@ final class Splash extends FrameLayout {
     private void end() {
         if (ended) return; ended = true; active = false;
         long d = Ui.dur(getContext(), 380); // Reduce motion: no zoom, an instant cut
+        if (d > 0 && film != null) film.animate().scaleX(1.06f).scaleY(1.06f).setDuration(d).setInterpolator(Ui.out()).start();
         if (d > 0) stack.animate().scaleX(1.06f).scaleY(1.06f).setDuration(d).setInterpolator(Ui.out()).start();
         animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).withEndAction(() -> {
             ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run();
@@ -100,10 +128,11 @@ final class Splash extends FrameLayout {
     }
 
     @Override protected void onDetachedFromWindow() {
-        removeCallbacks(endTask);
+        removeCallbacks(endTask); removeCallbacks(stall);
         if (stroke != null) stroke.cancel();
         if (ember != null) ember.cancel();
         stack.animate().cancel();
+        if (film != null) { film.animate().cancel(); film.release(); }
         for (TextView t : letters) t.animate().cancel();
         end();
         animate().cancel();
