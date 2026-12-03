@@ -87,7 +87,7 @@ fun contrastOn(bg: Color): Color {
         return 0.2126 * f(c.red) + 0.7152 * f(c.green) + 0.0722 * f(c.blue)
     }
     val l = lum(bg)
-    return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(0xFF0D0F14)) + 0.05)) Color.White else Color(0xFF0D0F14)
+    return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(0xFF1C1613)) + 0.05)) Color.White else Color(0xFF1C1613)
 }
 
 object Tahoe {
@@ -110,10 +110,10 @@ object Tahoe {
     val Stage = Color(Brand.NIGHT)
 }
 
-/** Outfit (variable, OFL), the brand typeface: one file, real weights through the wght axis. */
+/** Quicksand (variable, OFL), the brand typeface: one file, real weights through the wght axis. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-val Outfit = FontFamily(listOf(300, 400, 500, 600, 700, 800).map { w ->
-    Font(R.font.outfit, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+val Quicksand = FontFamily(listOf(300, 400, 500, 600, 700).map { w ->
+    Font(R.font.quicksand, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 })
 
 
@@ -163,8 +163,8 @@ private fun TahoeThemeInner(content: @Composable () -> Unit) = MaterialTheme(
         onBackground = Tahoe.Text, onSurface = Tahoe.Text, surfaceVariant = Tahoe.Glass, onSurfaceVariant = Tahoe.Dim,
         secondary = Tahoe.Accent, onSecondary = Tahoe.OnAccent, tertiary = Tahoe.Lake, outline = Tahoe.Stroke, error = Tahoe.Bad,
     ),
-    typography = Typography().withFont(Outfit),
-    content = { CompositionLocalProvider(LocalContentColor provides Tahoe.Text, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = Outfit),
+    typography = Typography().withFont(Quicksand),
+    content = { CompositionLocalProvider(LocalContentColor provides Tahoe.Text, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = Quicksand),
         androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection(), content = content) }, // light text outside Surfaces too
 )
 
@@ -423,7 +423,7 @@ fun SearchPill(
             modifier = Modifier.fillMaxWidth().semantics {
                 contentDescription = placeholder
             },
-            textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 16.sp, fontFamily = Outfit),
+            textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 16.sp, fontFamily = Quicksand),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Tahoe.Accent),
         )
     }
@@ -533,7 +533,7 @@ fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = 17.sp, fon
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) = Button(
     onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
-    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF111114)),
+    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF1A1411)),
 ) {
     icon?.let { Icon(it, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
     Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

@@ -5,8 +5,8 @@ package tech.kousozo.tahoetv.core
  * Java: `Brand.ACCENT`) and the desktop app (Compose Desktop). Designers get the same values in
  * `docs/brand/tokens.json`; `BrandTokensTest` fails if the two drift apart.
  *
- * Brand idea — "Danau di malam hari" (a lake at night): a calm dark surface (Night), lit by one clear light
- * (ONCE Cyan), with deep water underneath (Lake). Everything else is quiet so content stays the hero.
+ * Brand idea — ONCE, "evening light" (ichi-go ichi-e): a warm dark room (Night), one lamp (Amber, kept in the
+ * CYAN slot so call sites stay unchanged) and one ember of shared light (Coral). Content stays the hero.
  * Colours are ARGB ints so every platform can use them without a UI dependency.
  */
 object Brand {
@@ -15,43 +15,43 @@ object Brand {
 
     // ----------------------------------------------------------------- core palette
     /** Primary accent: focus, links, progress, the "light" of the brand. */
-    const val CYAN = 0xFF5CD0FF.toInt()
-    const val CYAN_LIGHT = 0xFF9BE3FF.toInt()
-    const val CYAN_DEEP = 0xFF2EA8E0.toInt()
+    const val CYAN = 0xFFFFB066.toInt()
+    const val CYAN_LIGHT = 0xFFFFD1A3.toInt()
+    const val CYAN_DEEP = 0xFFF07A45.toInt()
     /** Text/icons placed ON cyan (never white on cyan: contrast). */
-    const val ON_CYAN = 0xFF04202D.toInt()
+    const val ON_CYAN = 0xFF2A1204.toInt()
 
     /** Secondary: deep lake blue, for gradients and depth. */
-    const val LAKE = 0xFF1F3BD1.toInt()
-    const val LAKE_DEEP = 0xFF0A1A7A.toInt()
+    const val LAKE = 0xFFB4501E.toInt()
+    const val LAKE_DEEP = 0xFF6B1F0A.toInt()
 
     /** Surfaces, darkest → lightest. */
-    const val NIGHT = 0xFF07080D.toInt()        // TV / full-bleed video backgrounds
-    const val CANVAS = 0xFF0D0F14.toInt()       // app background
-    const val SURFACE = 0xFF191C23.toInt()      // cards
-    const val SURFACE_HI = 0xFF242833.toInt()   // raised / hovered cards
-    const val SNOW = 0xFFF7F8FA.toInt()         // primary text & icons
+    const val NIGHT = 0xFF15100D.toInt()        // TV / full-bleed video backgrounds
+    const val CANVAS = 0xFF1C1613.toInt()       // app background
+    const val SURFACE = 0xFF2A211C.toInt()      // cards
+    const val SURFACE_HI = 0xFF362A23.toInt()   // raised / hovered cards
+    const val SNOW = 0xFFFFF6EC.toInt()         // primary text & icons
 
     // ----------------------------------------------------------------- semantic
     const val LIVE = 0xFFFF453A.toInt()         // LIVE badge, errors, destructive
     const val PINE = 0xFF30D158.toInt()         // connected, success, switches on
     const val SUN = 0xFFFFD60A.toInt()          // favourites, warnings
-    const val TEXT_2 = 0xCCF7F8FA.toInt()       // secondary text (80 %: readable for older viewers, #184)
-    const val TEXT_3 = 0x9EF7F8FA.toInt()       // tertiary text / captions (62 %)
+    const val TEXT_2 = 0xCCFFF6EC.toInt()       // secondary text (80 %: readable for older viewers, #184)
+    const val TEXT_3 = 0x9EFFF6EC.toInt()       // tertiary text / captions (62 %)
     const val STROKE = 0x33FFFFFF.toInt()       // hairlines and card borders (20 %)
     const val GLASS = 0x17FFFFFF.toInt()        // translucent fill over images (9 %)
 
     // ----------------------------------------------------------------- light & high-contrast palettes (#41)
     /** Light mode: "lake by day". Video stages stay [NIGHT] in every theme. */
-    const val LIGHT_CANVAS = 0xFFF6F7F9.toInt()
+    const val LIGHT_CANVAS = 0xFFFFF6EC.toInt()
     const val LIGHT_SURFACE = 0xFFFFFFFF.toInt()
-    const val LIGHT_SURFACE_HI = 0xFFECEFF4.toInt()
-    const val LIGHT_TEXT = 0xFF0B0C10.toInt()
-    const val LIGHT_TEXT_2 = 0xCC0B0C10.toInt()
-    const val LIGHT_TEXT_3 = 0x9E0B0C10.toInt()
-    const val LIGHT_STROKE = 0x290B0C10.toInt()
+    const val LIGHT_SURFACE_HI = 0xFFF3E6D8.toInt()
+    const val LIGHT_TEXT = 0xFF15100D.toInt()
+    const val LIGHT_TEXT_2 = 0xCC15100D.toInt()
+    const val LIGHT_TEXT_3 = 0x9E15100D.toInt()
+    const val LIGHT_STROKE = 0x2915100D.toInt()
     /** Accent on light surfaces (cyan is too pale on white). */
-    const val LIGHT_ACCENT = 0xFF0062A3.toInt()
+    const val LIGHT_ACCENT = 0xFF9E4318.toInt()
 
     /** High contrast: pure black/white surfaces, solid borders, yellow focus ring. */
     const val HC_CANVAS = 0xFF000000.toInt()
@@ -62,19 +62,19 @@ object Brand {
 
     // ----------------------------------------------------------------- redesign 4.0 (#184)
     /** Warm accent (sunset coral): highlights, notifications, recap. Pairs with cyan for a fresher, younger feel. */
-    const val WARM = 0xFFFF8A5C.toInt()
+    const val WARM = 0xFFF07A45.toInt()
     const val ON_WARM = 0xFF2A0E03.toInt()
-    const val LIGHT_WARM = 0xFFC2410C.toInt()
+    const val LIGHT_WARM = 0xFFB4501E.toInt()
     const val HC_WARM = 0xFFFFB000.toInt()
     /** TV focus ring: 6 dp white outline plus a soft cyan glow (yellow in high contrast). */
     const val FOCUS_RING = 0xFFFFFFFF.toInt()
     const val FOCUS_RING_DP = 3f
 
     /** Category tints: all shades around cyan/lake so grids stay one family. */
-    val CATEGORY_TINTS = intArrayOf(CYAN, 0xFF5E8BFF.toInt(), 0xFF4FE3C1.toInt(), 0xFF9FB4FF.toInt())
+    val CATEGORY_TINTS = intArrayOf(CYAN, 0xFFF07A45.toInt(), 0xFFE0A15C.toInt(), 0xFFD98B6A.toInt())
 
-    // ----------------------------------------------------------------- type (Outfit, variable)
-    const val FONT = "Outfit"
+    // ----------------------------------------------------------------- type (Quicksand, variable 300–700)
+    const val FONT = "Quicksand"
     /** Phone/desktop sizes in sp. TV uses the same names at 10-foot sizes (TV_*, in dp on a 960×540 canvas). */
     const val TYPE_DISPLAY = 40f
     const val TYPE_TITLE = 32f

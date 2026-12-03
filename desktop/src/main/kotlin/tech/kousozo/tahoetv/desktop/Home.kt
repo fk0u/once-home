@@ -190,7 +190,7 @@ fun HomeScreen(onLive: () -> Unit) {
                     ) {
                         Text("%02d".format(i + 1), Modifier.width(34.dp), fontSize = 13.sp, color = if (isSelected) Tahoe.Accent else Tahoe.Faint, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                            Text(short(name), color = Color(0xFF111114), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(short(name), color = Color(0xFF1A1411), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
@@ -278,9 +278,9 @@ private fun HeroCarousel(heroes: List<Web.Hero>, modifier: Modifier, onLive: () 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(Modifier.height(48.dp).clip(RoundedCornerShape(50)).background(Color.White).clickable { if (cur != null) browse(cur.url) else onLive() }
                             .padding(start = 20.dp, end = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (cur != null) tech.kousozo.tahoetv.core.I18n.get(lang, "home.watch_now") else tech.kousozo.tahoetv.core.I18n.get(lang, "home.open_live_tv"), color = Color(0xFF111114), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(if (cur != null) tech.kousozo.tahoetv.core.I18n.get(lang, "home.watch_now") else tech.kousozo.tahoetv.core.I18n.get(lang, "home.open_live_tv"), color = Color(0xFF1A1411), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Spacer(Modifier.width(14.dp))
-                            Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF111114)), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF1A1411)), contentAlignment = Alignment.Center) {
                                 Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             }
                         }
@@ -348,7 +348,7 @@ private fun LiveCard(modifier: Modifier, onLive: () -> Unit) = Box(
     Row(Modifier.align(Alignment.BottomStart), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         chips.forEach {
             Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White).border(2.dp, Tahoe.Accent, CircleShape), contentAlignment = Alignment.Center) {
-                Text(short(it).take(5), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF111114))
+                Text(short(it).take(5), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1411))
             }
         }
     }
@@ -477,8 +477,8 @@ private fun FigmaHome(onLive: () -> Unit, weather: Web.Weather?, next: Pair<Stri
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.clip(RoundedCornerShape(50)).background(Tahoe.Text).clickable { cur?.let { DeskNav.query = it.entry.name }; onLive() }.padding(start = 20.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF0D0F14), modifier = Modifier.size(18.dp))
-                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.watch"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0D0F14))
+                    Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF1C1613), modifier = Modifier.size(18.dp))
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.watch"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color(0xFF1C1613))
                 }
                 GlassPill(tech.kousozo.tahoetv.core.I18n.get(lang, "desk.hm_multi")) { onLive() }
                 GlassPill(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.live_record_btn")) { cur?.let { DeskNav.query = it.entry.name }; onLive() }
@@ -494,7 +494,7 @@ private fun FigmaHome(onLive: () -> Unit, weather: Web.Weather?, next: Pair<Stri
                     listOf("desk.hm_list", "desk.hm_grid", "desk.hm_timeline").forEachIndexed { i, k ->
                         Text(tech.kousozo.tahoetv.core.I18n.get(lang, k),
                             Modifier.clip(RoundedCornerShape(50)).background(if (i == 0) Tahoe.Text else Color.Transparent).clickable { if (i > 0) onLive() }.padding(horizontal = 14.dp, vertical = 6.dp),
-                            fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (i == 0) Color(0xFF0D0F14) else Tahoe.Dim)
+                            fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (i == 0) Color(0xFF1C1613) else Tahoe.Dim)
                     }
                 }
             }

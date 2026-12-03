@@ -319,7 +319,7 @@ public class Home extends Activity {
         padTitle = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         padTitle.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_apps_title"));
         pad.addView(padTitle, at(112 * (W / 1920f), 64 * (W / 1920f), -1, -1));
-        padSub = Ui.text(this, 19, 500, 0x9EF7F8FA); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
+        padSub = Ui.text(this, 19, 500, 0x9EFFF6EC); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
         padSub.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.apps_hint"));
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
         padRowsView = new FrameLayout(this); padRowsView.setClipChildren(false);
@@ -727,11 +727,11 @@ public class Home extends Activity {
             padRowsView.addView(t, at(padLeft + i * (padTileW + padGap), y, padTileW, padTileH + 60 * (W / 1920f)));
             boolean inDock = false;
             for (App dk : dock) if (dk.pkg.equals(appItem.pkg)) { inDock = true; break; }
-            TextView label = Ui.text(this, 21, 500, 0xCCF7F8FA);
+            TextView label = Ui.text(this, 21, 500, 0xCCFFF6EC);
             label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 21 * (W / 1920f) * 1.15f); label.setShadowLayer(0, 0, 0, 0);
             label.setSingleLine(); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             // the app's real name (banners are not always lettered); a pin icon marks the ones in the Dock
-            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, 0xCCF7F8FA, appItem.label) : appItem.label);
+            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, 0xCCFFF6EC, appItem.label) : appItem.label);
             label.setGravity(Gravity.CENTER); label.setTag("label");
             FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams((int) padTileW, -2); ll.topMargin = (int) (padTileH + 16 * (W / 1920f));
             t.addView(label, ll);
@@ -910,10 +910,10 @@ public class Home extends Activity {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
             GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
-            g.fill(f ? 0xF2F5F5F7 : Ui.GLASS);
+            g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
             p.setBackground(g);
         }
-        int c = f && !Ui.highContrast(this) ? 0xFF111114 : Ui.TEXT;
+        int c = f && !Ui.highContrast(this) ? 0xFF1A1411 : Ui.TEXT;
         for (int k = 0; k < p.getChildCount(); k++) {
             View v = p.getChildAt(k);
             if (v instanceof TextView) { ((TextView) v).setTextColor(c); ((TextView) v).setShadowLayer(0, 0, 0, 0); }

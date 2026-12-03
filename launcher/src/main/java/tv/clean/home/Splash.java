@@ -40,16 +40,16 @@ final class Splash extends FrameLayout {
         this.onDone = onDone;
         S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
         setClickable(true); setFocusable(false);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF05060B, 0xFF0B0F24, 0xFF140B2B});
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF15100D, 0xFF2A1A12, 0xFF2A211C});
         setBackground(bg);
 
         ring = new View(c);
-        GradientDrawable rg = new GradientDrawable(); rg.setShape(GradientDrawable.OVAL); rg.setColor(Color.TRANSPARENT); rg.setStroke(px(3), 0x8863D1FF);
+        GradientDrawable rg = new GradientDrawable(); rg.setShape(GradientDrawable.OVAL); rg.setColor(Color.TRANSPARENT); rg.setStroke(px(3), 0x88FFB066);
         ring.setBackground(rg); ring.setAlpha(0f);
         addView(ring, lp(px(220), px(220), -px(70)));
 
         logo = new View(c);
-        GradientDrawable lg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF1F3BD1, 0xFF63D1FF});
+        GradientDrawable lg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFB4501E, 0xFFFFB066});
         lg.setCornerRadius(px(40)); logo.setBackground(lg);
         logo.setScaleX(0f); logo.setScaleY(0f);
         addView(logo, lp(px(160), px(160), -px(70)));
@@ -65,7 +65,7 @@ final class Splash extends FrameLayout {
         addView(word, lp(-2, -2, px(120)));
 
         bar = new View(c);
-        GradientDrawable bg2 = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x0063D1FF, 0xFF63D1FF, 0x0063D1FF});
+        GradientDrawable bg2 = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x00FFB066, 0xFFFFB066, 0x00FFB066});
         bg2.setCornerRadius(px(2)); bar.setBackground(bg2); bar.setAlpha(0f);
         addView(bar, lp(px(420), px(4), px(240)));
     }

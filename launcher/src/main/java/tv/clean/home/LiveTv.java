@@ -795,7 +795,7 @@ public class LiveTv extends Activity {
 
     /** Control pill under the progress bar: white when [primary], otherwise glass. Touch works; the remote keeps its own keys. */
     TextView controlPill(String label, boolean primary, Runnable action) {
-        TextView t = otv(label, 21, 500, primary ? 0xFF0D0D12 : 0xFFFFFFFF);
+        TextView t = otv(label, 21, 500, primary ? 0xFF1A1411 : 0xFFFFFFFF);
         t.setPadding(px(24), px(14), px(24), px(14));
         t.setBackground(obox(primary ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
         t.setClickable(true); t.setFocusable(false); t.setFocusableInTouchMode(false);
@@ -861,7 +861,7 @@ public class LiveTv extends Activity {
         progressTrack = new FrameLayout(this);
         progressTrack.setBackground(obox(0x33FFFFFF, 2));
         progress = new View(this);
-        progress.setBackground(obox(0xFF5CD0FF, 2));
+        progress.setBackground(obox(0xFFFFB066, 2));
         progressTrack.addView(progress, new FrameLayout.LayoutParams(0, -1));
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, Math.max(3, px(4))); pl.topMargin = px(22);
         band.addView(progressTrack, pl);
@@ -891,7 +891,7 @@ public class LiveTv extends Activity {
         hidden.addView(scheduleRow(bNowTime, bNow)); hidden.addView(scheduleRow(bNextTime, bNext));
         bCat = otv("", 21, 500, 0xFFFFFFFF); tTemp = otv("", 21, 500, 0xFFFFFFFF); tCond = otv("", 21, 500, 0xFFFFFFFF); tDay = otv("", 21, 500, 0xFFFFFFFF);
         hidden.addView(bCat); hidden.addView(tTemp); hidden.addView(tCond); hidden.addView(tDay);
-        logo = new android.widget.ImageView(this); logoText = otv("", 21, 700, 0xFF111114);
+        logo = new android.widget.ImageView(this); logoText = otv("", 21, 700, 0xFF1A1411);
         hidden.addView(logo, new LinearLayout.LayoutParams(px(10), px(10))); hidden.addView(logoText);
         o.addView(hidden, new FrameLayout.LayoutParams(-2, -2));
         tick();
@@ -912,7 +912,7 @@ public class LiveTv extends Activity {
             FrameLayout th = new FrameLayout(this);
             int c1 = 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{Tile.blend(c1, 0xFF0A0B10, 0.55f), Tile.blend(c1, 0xFFFFFFFF, 0.15f)});
+                    new int[]{Tile.blend(c1, 0xFF17110E, 0.55f), Tile.blend(c1, 0xFFFFFFFF, 0.15f)});
             g.setCornerRadius(px(10)); th.setBackground(g); Ui.clip(th, px(10));
             android.widget.ImageView lg = new android.widget.ImageView(this); lg.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             TextView fb = otv("", 21, 700, 0xCCFFFFFF); fb.setGravity(Gravity.CENTER);
@@ -1017,7 +1017,7 @@ public class LiveTv extends Activity {
         tile.setBackground(tg);
         android.widget.ImageView iv = new android.widget.ImageView(this); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         iv.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
-        TextView it = Ui.text(this, Ui.CAPTION, 800, 0xFF111114); it.setShadowLayer(0, 0, 0, 0); it.setGravity(Gravity.CENTER);
+        TextView it = Ui.text(this, Ui.CAPTION, 800, 0xFF1A1411); it.setShadowLayer(0, 0, 0, 0); it.setGravity(Gravity.CENTER);
         tile.addView(it, new FrameLayout.LayoutParams(-1, -1)); tile.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         Ui.bindLogo(e.getChannel().getLogo(), iv, it, e.getName());
         r.addView(tile, new LinearLayout.LayoutParams((int) dp(54), (int) dp(36)));
@@ -1262,7 +1262,7 @@ public class LiveTv extends Activity {
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        techCopyBtn = Ui.text(this, Ui.CAPTION, 700, 0xFF111114);
+        techCopyBtn = Ui.text(this, Ui.CAPTION, 700, 0xFF1A1411);
         techCopyBtn.setText(I18n.get(lang, "stats.copy"));
         techCopyBtn.setGravity(Gravity.CENTER);
         techCopyBtn.setPadding((int) dp(14), (int) dp(9), (int) dp(14), (int) dp(9));
@@ -1292,10 +1292,10 @@ public class LiveTv extends Activity {
 
     void updateTechButtons() {
         if (techCopyBtn == null || techLogBtn == null) return;
-        techCopyBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 0 ? 0xF2F5F5F7 : 0x26FFFFFF, dp(1)));
-        techCopyBtn.setTextColor(techFocusBtn == 0 ? 0xFF111114 : Ui.TEXT);
-        techLogBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 1 ? 0xF2F5F5F7 : 0x26FFFFFF, dp(1)));
-        techLogBtn.setTextColor(techFocusBtn == 1 ? 0xFF111114 : Ui.TEXT);
+        techCopyBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 0 ? 0xF2FFF6EC : 0x26FFFFFF, dp(1)));
+        techCopyBtn.setTextColor(techFocusBtn == 0 ? 0xFF1A1411 : Ui.TEXT);
+        techLogBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 1 ? 0xF2FFF6EC : 0x26FFFFFF, dp(1)));
+        techLogBtn.setTextColor(techFocusBtn == 1 ? 0xFF1A1411 : Ui.TEXT);
     }
 
     void toggleTechPanel() {

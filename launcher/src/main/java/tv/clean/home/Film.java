@@ -31,11 +31,11 @@ final class Film extends FrameLayout implements Sheet {
         super(h);
         MediaScraper.setTmdbKey(Cfg.key("tmdb_key", BuildConfig.TMDB_API_KEY));
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF0D1429, 0xFF08080D}));
+        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
         setClickable(true);
-        TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, 0xFFF7F8FA); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, 0xFFFFF6EC); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        addAt(tv(I18n.get(lang, "tv.film_hint"), 19, 500, 0x9EF7F8FA), 112, 128, -2, -2);
+        addAt(tv(I18n.get(lang, "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
         body = new LinearLayout(h); body.setOrientation(LinearLayout.VERTICAL);
         sv.addView(body, new ScrollView.LayoutParams(-1, -2));
@@ -48,7 +48,7 @@ final class Film extends FrameLayout implements Sheet {
         List<FilmLibrary.Title> movies = new ArrayList<>(), series = new ArrayList<>();
         for (FilmLibrary.Title t : Live.library) (t.getKind() == FilmLibrary.Kind.Series ? series : movies).add(t);
         if (movies.isEmpty() && series.isEmpty()) {
-            TextView empty = tv(I18n.get(lang, "tv.film_empty"), 30, 600, 0xCCF7F8FA);
+            TextView empty = tv(I18n.get(lang, "tv.film_empty"), 30, 600, 0xCCFFF6EC);
             empty.setSingleLine(false); empty.setMaxLines(4); empty.setPadding(px(8), px(24), px(8), 0);
             body.addView(empty, new LinearLayout.LayoutParams(px(1400), -2));
             return;
@@ -58,7 +58,7 @@ final class Film extends FrameLayout implements Sheet {
     }
 
     private void addRow(String label, List<FilmLibrary.Title> titles) {
-        body.addView(tv(label, 30, 600, 0xFFF7F8FA));
+        body.addView(tv(label, 30, 600, 0xFFFFF6EC));
         HorizontalScrollView hs = new HorizontalScrollView(home);
         hs.setHorizontalScrollBarEnabled(false); hs.setClipChildren(false); hs.setClipToPadding(false);
         hs.setPadding(px(10), px(24), px(10), px(24));
@@ -85,10 +85,10 @@ final class Film extends FrameLayout implements Sheet {
         col.addView(box, new LinearLayout.LayoutParams(w, h));
         boolean series = t.getKind() == FilmLibrary.Kind.Series;
         String sub = series ? I18n.get(lang, "tv.film_episodes", String.valueOf(t.getItems().size())) : (t.getYear() == null ? "" : String.valueOf(t.getYear()));
-        TextView name = tv(t.getTitle(), 20, 600, 0xFFF7F8FA);
+        TextView name = tv(t.getTitle(), 20, 600, 0xFFFFF6EC);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2); nl.topMargin = px(10);
         col.addView(name, nl);
-        col.addView(tv(sub, 16, 500, 0x99F7F8FA), new LinearLayout.LayoutParams(w, -2));
+        col.addView(tv(sub, 16, 500, 0x99FFF6EC), new LinearLayout.LayoutParams(w, -2));
         col.setPadding(px(8), px(8), px(8), px(8));
         col.setFocusable(true); col.setFocusableInTouchMode(true); col.setClickable(true);
         col.setOnFocusChangeListener((v, fo) -> { if (fo) warm(col); col.setBackground(frame(fo)); col.animate().scaleX(fo ? 1.06f : 1f).scaleY(fo ? 1.06f : 1f).setDuration(Ui.dur(home, Ui.FAST)).start(); });
@@ -120,7 +120,7 @@ final class Film extends FrameLayout implements Sheet {
 
     private GradientDrawable frame(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x26FFFFFF : 0);
-        if (focused) g.setStroke(px(4), 0xFF5CD0FF);
+        if (focused) g.setStroke(px(4), 0xFFFFB066);
         return g;
     }
 

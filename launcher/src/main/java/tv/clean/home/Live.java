@@ -80,13 +80,13 @@ public class Live extends Activity {
 
     /** Pill button of the detail panel: [primary] = white, others glass with a hairline border; cyan ring while focused. */
     TextView panelButton(String label, boolean primary, Runnable action) {
-        TextView b = t(label, 21, 500, primary ? 0xFF0D0F14 : 0xFFF7F8FA); // 21 x the TV boost = the design's 24, and all three buttons fit the panel
+        TextView b = t(label, 21, 500, primary ? 0xFF1C1613 : 0xFFFFF6EC); // 21 x the TV boost = the design's 24, and all three buttons fit the panel
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(24), px(18), px(24), px(18));
-        b.setBackground(box(primary ? 0xFFF7F8FA : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f));
+        b.setBackground(box(primary ? 0xFFFFF6EC : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f));
         b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? 0xFFF7F8FA : 0x40FFFFFF, 999, 0xFF63D1FF, 4)
-                : box(primary ? 0xFFF7F8FA : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f)));
+        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? 0xFFFFF6EC : 0x40FFFFFF, 999, 0xFFFFB066, 4)
+                : box(primary ? 0xFFFFF6EC : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f)));
         b.setOnClickListener(v -> action.run());
         return b;
     }
@@ -160,7 +160,7 @@ public class Live extends Activity {
         d.setPadding(px(32), px(32), px(32), px(32));
         dCat = t("", 21, 600, 0x99FFFFFF); dCat.setLetterSpacing(0.1f);
         dName = t("", 46, 600, 0xFFFFFFFF); dName.setLetterSpacing(-0.02f);
-        dNow = t("", 30, 600, 0xFF5CD0FF);
+        dNow = t("", 30, 600, 0xFFFFB066);
         dDesc = t("", 24, 400, 0xB3FFFFFF); dDesc.setSingleLine(false); dDesc.setMaxLines(2); dDesc.setLineSpacing(0, 1.1f);
         dNext = t("", 24, 400, 0xFFFFFFFF); dNext.setSingleLine(false); dNext.setMaxLines(3); dNext.setLineSpacing(px(6), 1);
         dHint = t("", 1, 400, 0); dHint.setVisibility(View.GONE);
@@ -184,7 +184,7 @@ public class Live extends Activity {
         TextView recB = panelButton(I18n.get(lang, "tv.live_record_btn"), false, () -> { if (cur != null) { if (preview != null) preview.stop();
             startActivity(new Intent(this, LiveTv.class).putExtra("url", cur.getChannel().getUrl()).putExtra("record", true)); } });
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2); rl.setMarginStart(px(12)); btns.addView(recB, rl);
-        TextView favB = panelButton(I18n.get(lang, "tv.fav_short"), false, () -> { if (cur != null) { toggleFav(cur); detail(cur); } }); favB.setText(Ui.iconText(favB, R.drawable.ic_star, 0xFFF7F8FA, favB.getText()));
+        TextView favB = panelButton(I18n.get(lang, "tv.fav_short"), false, () -> { if (cur != null) { toggleFav(cur); detail(cur); } }); favB.setText(Ui.iconText(favB, R.drawable.ic_star, 0xFFFFF6EC, favB.getText()));
         favB.setTag("fav");
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-2, -2); fl.setMarginStart(px(12)); btns.addView(favB, fl);
         favBtn = favB;
@@ -382,7 +382,7 @@ public class Live extends Activity {
         for (Map.Entry<LocalTv.Category, String> item : items) {
             final LocalTv.Category target = item.getKey();
             boolean sel = target == cat;
-            TextView t = t(item.getValue(), 24, 400, sel ? 0xFF5CD0FF : 0xA6FFFFFF);
+            TextView t = t(item.getValue(), 24, 400, sel ? 0xFFFFB066 : 0xA6FFFFFF);
             t.setPadding(px(20), px(14), px(20), px(14));
             t.setFocusable(true); t.setFocusableInTouchMode(true);
             t.setBackground(sel ? box(0x1AFFFFFF, 16, 0, 0) : null);
@@ -409,7 +409,7 @@ public class Live extends Activity {
             FrameLayout lb = new FrameLayout(this);
             int c1 = 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF);
             android.graphics.drawable.GradientDrawable lg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    new int[]{Tile.blend(c1, 0xFF0A0B10, 0.55f), Tile.blend(c1, 0xFFFFFFFF, 0.15f)});
+                    new int[]{Tile.blend(c1, 0xFF17110E, 0.55f), Tile.blend(c1, 0xFFFFFFFF, 0.15f)});
             lg.setCornerRadius(px(10)); lb.setBackground(lg); Ui.clip(lb, px(10));
             android.widget.ImageView lgo = new android.widget.ImageView(this); lgo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
             TextView lfb = t("", 21, 700, 0xCCFFFFFF); lfb.setGravity(Gravity.CENTER);
@@ -429,14 +429,14 @@ public class Live extends Activity {
                 long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
                 float f = Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
                 bar = new FrameLayout(this); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
-                View fill = new View(this); fill.setBackground(box(0xFF5CD0FF, 2, 0, 0));
+                View fill = new View(this); fill.setBackground(box(0xFFFFB066, 2, 0, 0));
                 bar.addView(fill, new FrameLayout.LayoutParams(Math.max(px(4), (int) (px(160) * f)), px(4)));
                 r.addView(bar, new LinearLayout.LayoutParams(px(160), px(4)));
             }
             final TextView fnm = nm, fpr = pr, fnum = num;
             r.setOnFocusChangeListener((v, f) -> {
                 r.setBackground(f ? box(0xFFFFFFFF, 18, 0, 0) : box(0x0AFFFFFF, 18, 0, 0));
-                fnm.setTextColor(f ? 0xFF0D0D12 : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA60D0D12 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x800D0D12 : 0x80FFFFFF);
+                fnm.setTextColor(f ? 0xFF1A1411 : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA61A1411 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x801A1411 : 0x80FFFFFF);
                 if (f) { detail(e); preview.focus(previewSources(e)); }
             });
             r.setOnClickListener(v -> watch(e));
@@ -461,7 +461,7 @@ public class Live extends Activity {
         cur = e;
         if (favBtn != null) {
             boolean isFav0 = prefs.getStringSet("fav", new java.util.HashSet<>()).contains(e.getChannel().getUrl());
-            favBtn.setText(Ui.iconText(favBtn, isFav0 ? R.drawable.ic_star_filled : R.drawable.ic_star, isFav0 ? Ui.SUN : 0xFFF7F8FA, I18n.get(lang, "tv.fav_short")));
+            favBtn.setText(Ui.iconText(favBtn, isFav0 ? R.drawable.ic_star_filled : R.drawable.ic_star, isFav0 ? Ui.SUN : 0xFFFFF6EC, I18n.get(lang, "tv.fav_short")));
         }
         List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = onAir(e, now);
@@ -520,25 +520,25 @@ public class Live extends Activity {
         logoBox.setBackground(box(0xFFFFFFFF, 36, 0, 0));
         Ui.clip(logoBox, px(36));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        TextView fb = t("", 30, 600, 0xFF0D0F14); fb.setGravity(Gravity.CENTER);
+        TextView fb = t("", 30, 600, 0xFF1C1613); fb.setGravity(Gravity.CENTER);
         logoBox.addView(fb, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-1, -1); ll.setMargins(px(18), px(18), px(18), px(18));
         logoBox.addView(logo, ll);
         Ui.bindLogo(e.getChannel().getLogo(), logo, fb, e.getName());
         p.addView(logoBox, new LinearLayout.LayoutParams(px(140), px(140)));
-        TextView name = t(e.getName(), 96, 700, 0xFFF7F8FA); name.setLetterSpacing(-0.02f);
+        TextView name = t(e.getName(), 96, 700, 0xFFFFF6EC); name.setLetterSpacing(-0.02f);
         p.addView(name, lp(24));
         LinearLayout meta = new LinearLayout(this); meta.setGravity(Gravity.CENTER_VERTICAL);
         TextView liveB = t("LIVE", 21, 600, 0xFFFFFFFF); liveB.setLetterSpacing(0.12f);
         liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(0xFFD92D20, 999, 0, 0));
         meta.addView(liveB);
         int sources = 1 + e.getAlternates().size();
-        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCF7F8FA);
+        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCFFF6EC);
         LinearLayout.LayoutParams mtl = new LinearLayout.LayoutParams(-2, -2); mtl.setMarginStart(px(16)); meta.addView(mt, mtl);
         p.addView(meta, lp(24));
-        TextView now = t(dNow.getText().toString().replace("   ", " · ").replace("–", "–"), 30, 600, 0xFF5CD0FF);
+        TextView now = t(dNow.getText().toString().replace("   ", " · ").replace("–", "–"), 30, 600, 0xFFFFB066);
         p.addView(now, lp(24));
-        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, 0xCCF7F8FA); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
+        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, 0xCCFFF6EC); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
         // up next: label, then time + title per line
         Instant nowT = Instant.now();
         List<Epg.Programme> sch = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), nowT, e.getChannel().getTvgId());
@@ -549,12 +549,12 @@ public class Live extends Activity {
             if (q == onAirNow) continue;
             if (nextP == null) {
                 nextP = q;
-                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, 0x9EF7F8FA); lbl.setLetterSpacing(0.1f);
+                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, 0x9EFFF6EC); lbl.setLetterSpacing(0.1f);
                 p.addView(lbl, lp(24));
             }
             LinearLayout line = new LinearLayout(this);
-            line.addView(t(hm.format(q.getStart()), 24, 400, 0xCCF7F8FA));
-            TextView ti = t(q.getTitle(), 24, 400, 0xFFF7F8FA);
+            line.addView(t(hm.format(q.getStart()), 24, 400, 0xCCFFF6EC));
+            TextView ti = t(q.getTitle(), 24, 400, 0xFFFFF6EC);
             LinearLayout.LayoutParams til = new LinearLayout.LayoutParams(-2, -2); til.setMarginStart(px(24)); line.addView(ti, til);
             p.addView(line, lp(12));
             if (++shownNext >= 2) break;
@@ -596,15 +596,15 @@ public class Live extends Activity {
 
     /** Figma "TV Button": pill, 36 x 22 padding, icon + label; white when primary, glass otherwise, cyan ring when focused. */
     TextView detailButton(String label, boolean primary, int icon, Runnable action) {
-        TextView b = t(label, 24, 600, primary ? 0xFF0D0F14 : 0xFFF7F8FA);
+        TextView b = t(label, 24, 600, primary ? 0xFF1C1613 : 0xFFFFF6EC);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(36), px(22), px(36), px(22));
         android.graphics.drawable.Drawable d = getResources().getDrawable(icon, null).mutate();
-        d.setTint(primary ? 0xFF0D0F14 : 0xFFF7F8FA); d.setBounds(0, 0, px(28), px(28));
+        d.setTint(primary ? 0xFF1C1613 : 0xFFFFF6EC); d.setBounds(0, 0, px(28), px(28));
         b.setCompoundDrawables(d, null, null, null); b.setCompoundDrawablePadding(px(14));
         b.setBackground(box(primary ? 0xFFFFFFFF : 0x24FFFFFF, 999, 0, 0));
         b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? 0xFFFFFFFF : 0x47FFFFFF, 999, Ui.highContrast(this) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : 0xFF5CD0FF, 5)
+        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? 0xFFFFFFFF : 0x47FFFFFF, 999, Ui.highContrast(this) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : 0xFFFFB066, 5)
                 : box(primary ? 0xFFFFFFFF : 0x24FFFFFF, 999, 0, 0)));
         b.setOnClickListener(v -> action.run());
         return b;
@@ -612,16 +612,16 @@ public class Live extends Activity {
 
     /** A big rounded button for the detail sheet: white when it is the main action, glass otherwise. */
     TextView sheetButton(String label, boolean primary, Runnable onClick) {
-        TextView b = Ui.text(this, Ui.BODY, 600, primary ? 0xFF111114 : Ui.TEXT);
+        TextView b = Ui.text(this, Ui.BODY, 600, primary ? 0xFF1A1411 : Ui.TEXT);
         b.setShadowLayer(0, 0, 0, 0); b.setText(label); b.setGravity(Gravity.CENTER);
         b.setPadding((int) dp(22), (int) dp(14), (int) dp(22), (int) dp(14));
         b.setFocusable(true); b.setFocusableInTouchMode(true);
         android.graphics.drawable.GradientDrawable base = new android.graphics.drawable.GradientDrawable();
-        base.setCornerRadius(dp(26)); base.setColor(primary ? 0xFFF7F8FA : 0x24FFFFFF);
+        base.setCornerRadius(dp(26)); base.setColor(primary ? 0xFFFFF6EC : 0x24FFFFFF);
         b.setBackground(base);
         b.setOnFocusChangeListener((v, f) -> {
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setCornerRadius(dp(26)); g.setColor(primary ? 0xFFF7F8FA : (f ? 0x47FFFFFF : 0x24FFFFFF));
+            g.setCornerRadius(dp(26)); g.setColor(primary ? 0xFFFFF6EC : (f ? 0x47FFFFFF : 0x24FFFFFF));
             if (f) g.setStroke((int) dp(tech.kousozo.tahoetv.core.Brand.FOCUS_RING_DP), Ui.highContrast(this) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : tech.kousozo.tahoetv.core.Brand.CYAN);
             v.setBackground(g);
             v.animate().scaleX(f ? 1.04f : 1f).scaleY(f ? 1.04f : 1f).setDuration(Ui.dur(this, Ui.FAST)).start();

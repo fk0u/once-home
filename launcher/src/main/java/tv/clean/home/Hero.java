@@ -299,12 +299,12 @@ final class Hero extends FrameLayout {
             int ow = 1280, oh = 720;
             Bitmap out = Bitmap.createBitmap(ow, oh, Bitmap.Config.RGB_565);
             android.graphics.Canvas c = new android.graphics.Canvas(out);
-            c.drawColor(0xFF08080D);
+            c.drawColor(0xFF15100D);
             int aw = art.getWidth() * oh / art.getHeight();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
             c.drawBitmap(art, null, new android.graphics.Rect(ow - aw, 0, ow, oh), p);
             android.graphics.Paint fade = new android.graphics.Paint();
-            fade.setShader(new android.graphics.LinearGradient(ow - aw, 0, ow - aw + aw * 0.55f, 0, 0xFF08080D, 0x0008080D, android.graphics.Shader.TileMode.CLAMP));
+            fade.setShader(new android.graphics.LinearGradient(ow - aw, 0, ow - aw + aw * 0.55f, 0, 0xFF15100D, 0x0015100D, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(ow - aw, 0, ow, oh, fade);
             c.drawColor(0x26000000);
             art.recycle();

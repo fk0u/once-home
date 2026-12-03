@@ -62,8 +62,8 @@ final class MediaHome extends FrameLayout {
         // scrim: exactly the two gradients of the design
         View scrim = new View(c);
         scrim.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                grad(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x8008080D, 0x0008080D, 0x1A08080D, 0xFF08080D}, new float[]{0f, 0.18f, 0.5f, 0.75f}),
-                grad(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF208080D, 0xB308080D, 0x0008080D}, new float[]{0f, 0.38f, 0.7f})}));
+                grad(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x8008080D, 0x0015100D, 0x1A08080D, 0xFF15100D}, new float[]{0f, 0.18f, 0.5f, 0.75f}),
+                grad(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF208080D, 0xB308080D, 0x0015100D}, new float[]{0f, 0.38f, 0.7f})}));
         addView(scrim, new LayoutParams(-1, -1));
 
         // ---- top bar (x112 y56 w1696 h64)
@@ -206,7 +206,7 @@ final class MediaHome extends FrameLayout {
         col.setAlpha(0.72f);
         FrameLayout thumb = new FrameLayout(c);
         int bg = Tile.blend(0xFF1B2440, 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF), 0.35f);
-        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, Tile.blend(bg, 0xFF0A0B10, 0.7f)});
+        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, Tile.blend(bg, 0xFF17110E, 0.7f)});
         gd.setCornerRadius(px(20));
         thumb.setBackground(gd);
         Ui.clip(thumb, px(20));
@@ -240,7 +240,7 @@ final class MediaHome extends FrameLayout {
             View track = new View(c); track.setBackground(pill(0x33FFFFFF, 0, 0));
             LayoutParams tp = new LayoutParams(px(320), px(4)); tp.leftMargin = px(20); tp.topMargin = px(184);
             thumb.addView(track, tp);
-            View fill = new View(c); fill.setBackground(pill(0xFF5CD0FF, 0, 0));
+            View fill = new View(c); fill.setBackground(pill(0xFFFFB066, 0, 0));
             LayoutParams fp = new LayoutParams(Math.max(px(4), (int) (px(320) * f)), px(4)); fp.leftMargin = px(20); fp.topMargin = px(184);
             thumb.addView(fill, fp);
         }
@@ -248,7 +248,7 @@ final class MediaHome extends FrameLayout {
         FrameLayout wrap = new FrameLayout(c); wrap.setClipChildren(false);
         View glow = new View(c);
         GradientDrawable gg = new GradientDrawable(); gg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x665CD1FF, 0x005CD1FF}); // radius = the glow view's half height, so no hard edge
+        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x66FFB066, 0x00FFB066}); // radius = the glow view's half height, so no hard edge
         glow.setBackground(gg); glow.setAlpha(0f);
         LayoutParams glp = new LayoutParams(px(560), px(330)); glp.leftMargin = -px(100); glp.topMargin = -px(64);
         wrap.addView(glow, glp);
@@ -301,14 +301,14 @@ final class MediaHome extends FrameLayout {
     }
 
     private void addTab(LinearLayout nav, String label, boolean active, Runnable action) {
-        TextView t = tv(label, 21, 500, active ? 0xFF0D0D12 : 0xBFFFFFFF);
+        TextView t = tv(label, 21, 500, active ? 0xFF1A1411 : 0xBFFFFFFF);
         t.setPadding(px(20), px(13), px(20), px(13));
         t.setBackground(pill(active ? 0xFFFFFFFF : 0, 0, 0));
         t.setFocusable(true); t.setClickable(true);
         t.setOnFocusChangeListener((v, f) -> {
             GradientDrawable g = pill(active ? 0xFFFFFFFF : f ? 0x33FFFFFF : 0, f ? 0xFFFFFFFF : 0, f ? px(3) : 0);
             t.setBackground(g);
-            t.setTextColor(active ? 0xFF0D0D12 : f ? Color.WHITE : 0xBFFFFFFF);
+            t.setTextColor(active ? 0xFF1A1411 : f ? Color.WHITE : 0xBFFFFFFF);
         });
         if (action != null) t.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); if (nav.getChildCount() > 0) lp.setMarginStart(px(6));
@@ -333,18 +333,18 @@ final class MediaHome extends FrameLayout {
     }
 
     private TextView button(String label, boolean primary, int icon, Runnable action) {
-        TextView b = tv(label, primary ? 25.3f : 24.2f, 500, primary ? 0xFF0D0F14 : 0xFFF7F8FA);
+        TextView b = tv(label, primary ? 25.3f : 24.2f, 500, primary ? 0xFF1C1613 : 0xFFFFF6EC);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(primary ? 32 : 30), px(primary ? 19 : 18), px(primary ? 38 : 36), px(primary ? 19 : 18));
         if (icon != 0) {
             android.graphics.drawable.Drawable d = getResources().getDrawable(icon, null).mutate();
-            d.setTint(0xFF0D0F14); d.setBounds(0, 0, px(28), px(28));
+            d.setTint(0xFF1C1613); d.setBounds(0, 0, px(28), px(28));
             b.setCompoundDrawables(d, null, null, null); b.setCompoundDrawablePadding(px(16));
         }
-        b.setBackground(pill(primary ? 0xFFF7F8FA : 0x17FFFFFF, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2)));
+        b.setBackground(pill(primary ? 0xFFFFF6EC : 0x17FFFFFF, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2)));
         b.setFocusable(true); b.setClickable(true);
         b.setOnFocusChangeListener((v, f) -> {
-            b.setBackground(pill(primary ? 0xFFF7F8FA : f ? 0x40FFFFFF : 0x17FFFFFF, f ? 0xFF63D1FF : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2)));
+            b.setBackground(pill(primary ? 0xFFFFF6EC : f ? 0x40FFFFFF : 0x17FFFFFF, f ? 0xFFFFB066 : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2)));
         });
         b.setOnClickListener(v -> action.run());
         return b;

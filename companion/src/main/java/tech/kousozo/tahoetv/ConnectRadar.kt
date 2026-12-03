@@ -149,7 +149,7 @@ private fun RadarNodeView(n: RadarNode, index: Int, modifier: Modifier) {
         Box(
             Modifier.size(48.dp).clip(CircleShape).background(col.copy(alpha = if (n.connected) 1f else 0.2f)).border(1.5.dp, col, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Tv, null, tint = if (n.connected) Color(0xFF0D0F14) else Tahoe.Text, modifier = Modifier.size(24.dp)) }
+        ) { Icon(Icons.Rounded.Tv, null, tint = if (n.connected) Color(0xFF1C1613) else Tahoe.Text, modifier = Modifier.size(24.dp)) }
         Text(n.name, fontSize = 12.sp, color = Tahoe.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }

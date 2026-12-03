@@ -199,7 +199,7 @@ public class Lock extends DreamService {
             S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
             String lang2 = TvViewer.get(c).getLanguage();
             LinearLayout col = new LinearLayout(c); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView title = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_who_title"), 72, 700, 0xFFF7F8FA);
+            TextView title = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_who_title"), 72, 700, 0xFFFFF6EC);
             title.setLetterSpacing(-0.02f); title.setGravity(Gravity.CENTER);
             // a fixed wide box (wrapping to two lines if a language needs it): the column is only as wide as the three cards, which cut the title off
             title.setSingleLine(false); title.setMaxLines(2);
@@ -207,7 +207,7 @@ public class Lock extends DreamService {
             LinearLayout row = new LinearLayout(c); row.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL); row.setClipChildren(false);
             String name = Cfg.s(c, "user_name", R.string.user_name);
             String me = name.isEmpty() ? tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_me") : name;
-            cards[0] = card(c, initials(me), 0xFF5CD1FF, me, null);
+            cards[0] = card(c, initials(me), 0xFFFFB066, me, null);
             String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
             cards[1] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), 0xFF4DE599, kidsLbl,
                     tech.kousozo.tahoetv.core.I18n.get(lang2, Kids.hasPin(c) ? "tv.lock_pin_locked" : "tv.lock_kids_badge"));
@@ -227,7 +227,7 @@ public class Lock extends DreamService {
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2); rl.topMargin = Math.round(118 * S);
             col.addView(row, rl);
             addView(col, new LayoutParams(-2, -2, Gravity.CENTER));
-            TextView hint = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.pick_hint"), 19, 500, 0x9EF7F8FA);
+            TextView hint = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.pick_hint"), 19, 500, 0x9EFFF6EC);
             LayoutParams hl = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); hl.bottomMargin = Math.round(130 * S);
             addView(hint, hl);
             render();
@@ -257,13 +257,13 @@ public class Lock extends DreamService {
             tile.setBackground(bg);
             GradientDrawable ring = new GradientDrawable(); ring.setCornerRadius(56 * S); ring.setColor(Color.TRANSPARENT); ring.setStroke(Math.round(6 * S), Color.WHITE);
             tile.setForeground(ring);
-            TextView l = txt(c, letters, 72, 700, 0xFF0D0F14); l.setLetterSpacing(-0.02f);
+            TextView l = txt(c, letters, 72, 700, 0xFF1C1613); l.setLetterSpacing(-0.02f);
             tile.addView(l, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             card.addView(tile, new LinearLayout.LayoutParams(Math.round(200 * S), Math.round(200 * S)));
-            TextView n = txt(c, name, 30, 600, 0xFFF7F8FA);
+            TextView n = txt(c, name, 30, 600, 0xFFFFF6EC);
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = Math.round(20 * S);
             card.addView(n, nl);
-            TextView cap = txt(c, caption == null ? "" : caption, 19, 500, 0xCCF7F8FA);
+            TextView cap = txt(c, caption == null ? "" : caption, 19, 500, 0xCCFFF6EC);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.topMargin = Math.round(20 * S);
             cap.setVisibility(caption == null ? View.INVISIBLE : View.VISIBLE); // keeps the three columns level
             card.addView(cap, cl);

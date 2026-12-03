@@ -50,15 +50,15 @@
   --radius-m: 18px;
   --frame-radius: 44px;                       /* device frame only */
 
-  /* type styles (font: Outfit) */
-  --display-l: 700 40px/110% Outfit;    /* letter-spacing -0.02em */
-  --title: 600 32px/115% Outfit;        /* letter-spacing -0.02em */
-  --headline: 600 20px/125% Outfit;     /* letter-spacing -0.01em */
-  --body: 400 16px/145% Outfit;
-  --body-strong: 500 16px/145% Outfit;
-  --label: 500 14px/130% Outfit;        /* letter-spacing 0.01em */
-  --caption: 400 12px/130% Outfit;      /* letter-spacing 0.01em */
-  --eyebrow: 600 11px/120% Outfit;      /* letter-spacing 0.12em; text-transform: uppercase */
+  /* type styles (font: Quicksand) */
+  --display-l: 700 40px/110% Quicksand;    /* letter-spacing -0.02em */
+  --title: 600 32px/115% Quicksand;        /* letter-spacing -0.02em */
+  --headline: 600 20px/125% Quicksand;     /* letter-spacing -0.01em */
+  --body: 400 16px/145% Quicksand;
+  --body-strong: 500 16px/145% Quicksand;
+  --label: 500 14px/130% Quicksand;        /* letter-spacing 0.01em */
+  --caption: 400 12px/130% Quicksand;      /* letter-spacing 0.01em */
+  --eyebrow: 600 11px/120% Quicksand;      /* letter-spacing 0.12em; text-transform: uppercase */
 }
 
 /* light theme (only "Beranda (tema terang)" uses it) */
@@ -356,14 +356,14 @@
 /* ---------------- Mobile / Profil (19:384) · 390 × 1335 · bg #07080D */
 .profile .header { position: absolute; left: 0; top: 0; width: 390px; height: 360px;
   background: linear-gradient(156.04deg, #0F1F66 7.69%, #0D0F14 84.62%); border-radius: 0 0 40px 40px; }
-.profile .watermark { position: absolute; left: 150px; top: 360px; font: 700 150px/100% Outfit; letter-spacing: -2px;
+.profile .watermark { position: absolute; left: 150px; top: 360px; font: 700 150px/100% Quicksand; letter-spacing: -2px;
   color: rgba(255,255,255,0.04); transform: rotate(90deg); }   /* "TAHOE" */
 .profile .hello { position: absolute; left: 20px; top: 64px; font: var(--display-l); }   /* "Halo lagi 👋" */
 .profile .id-card { box-sizing: border-box; position: absolute; left: 20px; top: 140px; width: 350px; height: 122px;
   display: flex; align-items: center; gap: 16px; padding: 18px; background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.14); border-radius: 26px; backdrop-filter: blur(15px); }
 /*   avatar 84 round, linear-gradient(135deg, #63D1FF 0%, #1F3BD1 50%), initials "RT" Title #F7F8FA
-     column gap 4: "PROFIL UTAMA · TAHOE ID" 500 10px/12px (Inter in Figma; use Outfit) letter-spacing 0.1em rgba(255,255,255,0.55)
+     column gap 4: "PROFIL UTAMA · TAHOE ID" 500 10px/12px (Inter in Figma; use Quicksand) letter-spacing 0.1em rgba(255,255,255,0.55)
        row gap 6: "Rumah ONCE" Headline + pencil 14 tertiary; "Bergabung 7 Nov 2026 · 2 TV · 3 HP" Caption secondary */
 .profile .stats { box-sizing: border-box; position: absolute; left: 16px; top: 300px; width: 358px; height: 130px;
   display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #191C23;

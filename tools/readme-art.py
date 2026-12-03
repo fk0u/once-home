@@ -24,7 +24,7 @@ CAPTIONS = {
            "phone": ["主页", "电视直播", "频道页", "迷你播放器"]},
 }
 
-FONT = "font-family=\"Outfit, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif\""
+FONT = "font-family=\"Quicksand, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif\""
 
 
 def jpeg(rel, width, quality=62):
