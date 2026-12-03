@@ -24,6 +24,8 @@ import tech.kousozo.tahoetv.core.Updates;
 
 /** Pusat Kontrol → Tentang: version, the latest release's changelog, OTA installer, and pop-up update modal. */
 final class About extends FrameLayout implements Sheet {
+    /** ONCE Live must never pick the Home APK (a different package). */
+    private static final java.util.List<String> ASSETS = BuildConfig.STANDALONE_MODE ? Updates.LIVE_ASSETS : Updates.LAUNCHER_ASSETS;
     final Home home;
     final TextView status, notes;
     final ScrollView scroll;
@@ -46,7 +48,7 @@ final class About extends FrameLayout implements Sheet {
         status.setClickable(true);
         status.setOnClickListener(v -> {
             if (busy) return;
-            if (latest != null && Updates.newer(latest.getVersion(), version(home)) && latest.hasAnyAsset(Updates.LAUNCHER_ASSETS)) installLatest();
+            if (latest != null && Updates.newer(latest.getVersion(), version(home)) && latest.hasAnyAsset(ASSETS)) installLatest();
             else check();
         });
         notes = Ui.text(h, Ui.BODY, 400, Ui.TEXT_2); notes.setSingleLine(false); notes.setLineSpacing(0, 1.35f);
@@ -96,7 +98,7 @@ final class About extends FrameLayout implements Sheet {
                 post(() -> {
                     if (fixed) return;
                     latest = r; busy = false;
-                    boolean nu = Updates.newer(r.getVersion(), version(home)) && r.hasAnyAsset(Updates.LAUNCHER_ASSETS);
+                    boolean nu = Updates.newer(r.getVersion(), version(home)) && r.hasAnyAsset(ASSETS);
                     status.setText(nu ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_status_new", r.getVersion())
                             : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_latest"));
                     notes.setText((nu ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_whats_new")
@@ -116,7 +118,7 @@ final class About extends FrameLayout implements Sheet {
         Updates.Release rel = latest;
         Net.bg.execute(() -> {
             try {
-                kotlin.Triple<String, String, String> picked = rel.resolveDownload(Updates.LAUNCHER_ASSETS);
+                kotlin.Triple<String, String, String> picked = rel.resolveDownload(ASSETS);
                 String safeVer = rel.getVersion().replaceAll("[^a-zA-Z0-9._-]+", "_");
                 File apk = new File(home.getCacheDir(), "update-" + safeVer + ".apk");
                 Updates.download(picked.getSecond(), apk, picked.getThird(), p -> {
@@ -202,7 +204,7 @@ final class About extends FrameLayout implements Sheet {
             try {
                 Updates.Release r = Updates.latest();
                 p.edit().putLong("checked", System.currentTimeMillis()).apply();
-                if (r.hasAnyAsset(Updates.LAUNCHER_ASSETS) && ControlPlane.shouldShowUpdateModal(h.getFilesDir(), now, TahoeVersion.VERSION_CODE, r)) {
+                if (r.hasAnyAsset(ASSETS) && ControlPlane.shouldShowUpdateModal(h.getFilesDir(), now, TahoeVersion.VERSION_CODE, r)) {
                     boolean mandatory = ControlPlane.isMandatory(now, TahoeVersion.VERSION_CODE, r); // incl. fix releases (3.8.0 → 3.8.1)
                     h.runOnUiThread(() -> {
                         if (!h.isFinishing() && h.sheet == null) {
@@ -219,7 +221,7 @@ final class About extends FrameLayout implements Sheet {
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                 if (busy) return true;
-                if (latest != null && Updates.newer(latest.getVersion(), version(home)) && latest.hasAnyAsset(Updates.LAUNCHER_ASSETS)) installLatest(); else check();
+                if (latest != null && Updates.newer(latest.getVersion(), version(home)) && latest.hasAnyAsset(ASSETS)) installLatest(); else check();
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: scroll.smoothScrollBy(0, (int) Ui.dp(home, 120)); return true;
             case KeyEvent.KEYCODE_DPAD_UP: scroll.smoothScrollBy(0, -(int) Ui.dp(home, 120)); return true;
@@ -357,7 +359,7 @@ final class About extends FrameLayout implements Sheet {
             statusView.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_verifying_sha"));
             Net.bg.execute(() -> {
                 try {
-                    kotlin.Triple<String, String, String> picked = release.resolveDownload(Updates.LAUNCHER_ASSETS);
+                    kotlin.Triple<String, String, String> picked = release.resolveDownload(ASSETS);
                     String safeVer = release.getVersion().replaceAll("[^a-zA-Z0-9._-]+", "_");
                     File apk = new File(home.getCacheDir(), "update-" + safeVer + ".apk");
                     Updates.download(picked.getSecond(), apk, picked.getThird(), p -> {

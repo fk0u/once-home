@@ -38,7 +38,7 @@ The address is never in the repository:
 * Phone: `account.url=https://your-server` in `secrets.properties` (gitignored; see `secrets.example.properties`), or leave
   it empty and type the address into the Account screen of a public build.
 * TV: the phone hands over the address and the sign-in with *Account → Use this account on my TV* (over the paired,
-  authenticated link). For setup from a computer: `adb shell am broadcast -n tech.kousozo.tahoetv.launcher/tv.clean.home.Config --es account_url … --es account_token … --es account_email …`
+  authenticated link). For setup from a computer: `adb shell am broadcast -n tech.kousozo.once.home/tv.clean.home.Config --es account_url … --es account_token … --es account_email …`
   (only the ADB shell may send it).
 
 Release APKs built with `-PpublicBuild` contain no address at all.

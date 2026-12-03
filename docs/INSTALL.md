@@ -23,7 +23,7 @@ The recommended way. You need an Android phone on the same Wi-Fi as the TV.
 Change settings any time by turning debugging back on and opening the app. **Restore TV** puts everything back to stock.
 
 Under the hood: ADB over Wi-Fi ([dadb](https://github.com/mobile-dev-inc/dadb)) with the phone's own key. Settings go to the
-receiver `tech.kousozo.tahoetv.launcher/tv.clean.home.Config`, which only the ADB shell can call.
+receiver `tech.kousozo.once.home/tv.clean.home.Config`, which only the ADB shell can call.
 
 > TV box without a debugging option? See [#26](https://github.com/fk0u/once-home/issues/26) (ONCE as a standalone app) and
 > [#36](https://github.com/fk0u/once-home/issues/36) (first setup through a local web page / QR).
@@ -45,13 +45,13 @@ One-time permissions:
 
 ```bash
 T=".venv/bin/python tools/tv.py"
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.ACCESS_FINE_LOCATION'    # Wi-Fi name
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.WRITE_SECURE_SETTINGS'   # Apps key keeps working after reboot
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.RECORD_AUDIO'            # mic for the assistant
-$T 'appops set tech.kousozo.tahoetv.launcher SYSTEM_ALERT_WINDOW allow'                # prayer banner & phone notifications
-$T 'appops set tech.kousozo.tahoetv.launcher GET_USAGE_STATS allow'                    # "recently used" dot, last app
-$T 'cmd package set-home-activity tech.kousozo.tahoetv.launcher/tv.clean.home.Home'
-$T 'settings put secure screensaver_components tech.kousozo.tahoetv.launcher/tv.clean.home.Lock'
+$T 'pm grant tech.kousozo.once.home android.permission.ACCESS_FINE_LOCATION'    # Wi-Fi name
+$T 'pm grant tech.kousozo.once.home android.permission.WRITE_SECURE_SETTINGS'   # Apps key keeps working after reboot
+$T 'pm grant tech.kousozo.once.home android.permission.RECORD_AUDIO'            # mic for the assistant
+$T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'                # prayer banner & phone notifications
+$T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'                    # "recently used" dot, last app
+$T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
+$T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
 tools/disable.sh com.google.android.tvlauncher                         # turn off the stock launcher (reversible)
 ```
 
@@ -135,7 +135,7 @@ Gemini's Google Search grounding has its own quota. When it runs out (429), the 
 - From a computer:
   ```bash
   sips -s format jpeg -z 1080 1920 photo.jpg --out wallpapers/01.jpg
-  .venv/bin/python tools/tv.py --push /sdcard/Android/data/tech.kousozo.tahoetv.launcher/files/wallpapers wallpapers/01.jpg
+  .venv/bin/python tools/tv.py --push /sdcard/Android/data/tech.kousozo.once.home/files/wallpapers wallpapers/01.jpg
   ```
 - Built-in wallpapers from a free photo API are planned in [#39](https://github.com/fk0u/once-home/issues/39).
 
@@ -174,6 +174,6 @@ From the phone app: **Restore TV**. From a computer:
 ```bash
 ./restore.sh
 .venv/bin/python tools/tv.py 'pm enable com.google.android.tvlauncher'
-.venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.tahoetv.launcher'
+.venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.once.home'
 .venv/bin/python tools/tv.py 'settings put secure screensaver_components com.mitv.dream/com.mitv.dream.MiDream'
 ```

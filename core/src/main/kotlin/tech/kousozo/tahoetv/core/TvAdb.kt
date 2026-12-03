@@ -27,13 +27,13 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
     fun disabled() = pkgList("-d")
 
     fun installedVersion(): String? =
-        listOf(PKG, OLD_PKG).firstNotNullOfOrNull { p -> sh("dumpsys package $p | grep versionName").lines().firstOrNull { "versionName=" in it }?.substringAfter('=')?.trim() }
+        (listOf(PKG) + OLD_PKGS).firstNotNullOfOrNull { p -> sh("dumpsys package $p | grep versionName").lines().firstOrNull { "versionName=" in it }?.substringAfter('=')?.trim() }
 
     /** Launchable TV apps (package names) from the LEANBACK_LAUNCHER intent. */
     fun tvApps(): List<String> =
         sh("cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER")
             .lines().map { it.trim() }.filter { it.startsWith("packageName=") }.map { it.substring(12) }
-            .filter { it != PKG && it != OLD_PKG }.distinct()
+            .filter { it != PKG && it !in OLD_PKGS }.distinct()
 
     /** App labels as shown on the TV (best effort; falls back to the package name). */
     fun label(pkg: String): String = KNOWN[pkg] ?: pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
@@ -45,7 +45,7 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
         log("Memasang…")
         val r = sh("pm install -r -g /data/local/tmp/tahoe.apk; rm -f /data/local/tmp/tahoe.apk")
         if ("Success" !in r) error("Pasang gagal: ${r.trim()}")
-        if (OLD_PKG in packages()) { sh("pm uninstall $OLD_PKG"); log("Versi lama ($OLD_PKG) diganti") }
+        packages().let { have -> OLD_PKGS.filter { it in have }.forEach { sh("pm uninstall $it"); log("Versi lama ($it) diganti") } }
     }
 
     /** Grants, Home, stock launcher, screensaver. Returns the package that now answers Home. */
@@ -101,10 +101,10 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
     companion object {
         /** Launcher app ID (registered in Android Developer Console). Its classes keep the `tv.clean.home` namespace,
          *  so components are written in full: "$PKG/$CLS.Home". */
-        const val PKG = "tech.kousozo.tahoetv.launcher"
+        const val PKG = "tech.kousozo.once.home"
         const val CLS = "tv.clean.home"
-        /** App ID of launcher builds up to 2.6.0; replaced (uninstalled) when the new one is installed. */
-        const val OLD_PKG = "tv.clean.home"
+        /** Earlier launcher app IDs (tv.clean.home up to 2.6.0, then Tahoe TV); replaced (uninstalled) when the new one is installed. */
+        val OLD_PKGS = listOf("tv.clean.home", "tech.kousozo.tahoetv.launcher")
         val STOCK_LAUNCHERS = listOf("com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx")
 
         /** Blocking. Waits up to ~60 s so there is time to accept the prompt on the TV. */
@@ -126,7 +126,7 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
             if (p in setOf("android", "com.android.systemui", "com.android.shell", "com.android.phone", "com.android.settings",
                     "com.android.tv.settings", "com.android.vending", "com.google.android.gms", "com.google.android.gsf",
                     "com.google.android.inputmethod.latin", "com.google.android.tv.remote.service",
-                    "com.google.android.tungsten.setupwraith", PKG, OLD_PKG)) return true
+                    "com.google.android.tungsten.setupwraith", PKG) + OLD_PKGS) return true
             if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata").any { it in p }
                 || p.startsWith("com.google.android.overlay.modules")) return true
             if (p.startsWith("com.android.providers."))

@@ -5,5 +5,5 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "tahoe-tv"
+rootProject.name = "once-ecosystem"
 include ":launcher", ":companion", ":core", ":desktop"

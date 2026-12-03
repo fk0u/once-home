@@ -81,8 +81,8 @@ jobs:
           disable-animations: true
           script: |
             adb install -r companion/build/outputs/apk/debug/companion-debug.apk
-            adb shell pm clear tech.kousozo.tahoetv.dev
+            adb shell pm clear tech.kousozo.once.mobile.dev
             adb logcat -c
-            adb shell monkey -p tech.kousozo.tahoetv.dev -c android.intent.category.LAUNCHER --throttle 400 -s 7 --pct-syskeys 0 --pct-appswitch 0 --pct-motion 40 --pct-touch 50 600 | tail -5
+            adb shell monkey -p tech.kousozo.once.mobile.dev -c android.intent.category.LAUNCHER --throttle 400 -s 7 --pct-syskeys 0 --pct-appswitch 0 --pct-motion 40 --pct-touch 50 600 | tail -5
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -60; echo "::error::the app crashed on a fresh install"; exit 1; fi
             echo "no crash"
