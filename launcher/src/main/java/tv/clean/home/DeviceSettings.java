@@ -91,13 +91,14 @@ final class DeviceSettings {
     void stop() {
         if (receiver != null) { try { h.unregisterReceiver(receiver); } catch (RuntimeException ignored) {} receiver = null; }
         if (bt != null && scanningBt) { try { bt.cancelDiscovery(); } catch (SecurityException ignored) {} }
+        stopped = true;
         if (bt != null && a2dp != null) { try { bt.closeProfileProxy(BluetoothProfile.A2DP, a2dp); } catch (RuntimeException ignored) {} a2dp = null; }
     }
 
     // ------------------------------------------------------------------ audio output
 
     private BluetoothA2dp a2dp;
-    private boolean a2dpAsked;
+    private boolean a2dpAsked, stopped;
 
     /** Where the sound goes: the TV over HDMI, a cable in the AUX jack, or a paired Bluetooth speaker. Android routes to
      *  the newest output by itself, so choosing one connects that speaker or disconnects the Bluetooth ones. */
@@ -111,23 +112,27 @@ final class DeviceSettings {
             if (ty == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || ty == AudioDeviceInfo.TYPE_WIRED_HEADSET || ty == AudioDeviceInfo.TYPE_LINE_ANALOG
                     || ty == AudioDeviceInfo.TYPE_LINE_DIGITAL || ty == AudioDeviceInfo.TYPE_AUX_LINE) aux = true;
         }
-        if (bt != null && a2dp == null && !a2dpAsked) {
+        boolean btOk = bt != null && (Build.VERSION.SDK_INT < 31 || has(Manifest.permission.BLUETOOTH_CONNECT)); // isEnabled() and the proxy need it on 12+
+        if (btOk && a2dp == null && !a2dpAsked) {
             a2dpAsked = true;
             try {
-                bt.getProfileProxy(h, new BluetoothProfile.ServiceListener() {
-                    @Override public void onServiceConnected(int profile, BluetoothProfile proxy) { a2dp = (BluetoothA2dp) proxy; p.refresh(); }
+                a2dpAsked = bt.getProfileProxy(h, new BluetoothProfile.ServiceListener() {
+                    @Override public void onServiceConnected(int profile, BluetoothProfile proxy) {
+                        if (stopped) { try { bt.closeProfileProxy(BluetoothProfile.A2DP, proxy); } catch (RuntimeException ignored) {} return; } // the sheet closed first
+                        a2dp = (BluetoothA2dp) proxy; p.refresh();
+                    }
                     @Override public void onServiceDisconnected(int profile) { a2dp = null; }
                 }, BluetoothProfile.A2DP);
-            } catch (SecurityException ignored) {}
+            } catch (SecurityException e) { a2dpAsked = false; }
         }
         List<BluetoothDevice> on = new ArrayList<>();
         if (a2dp != null) try { on.addAll(a2dp.getConnectedDevices()); } catch (SecurityException ignored) {}
         boolean btOn = !on.isEmpty();
         p.link(t("audio.tv"), aux ? t("audio.aux_first") : !btOn ? t("audio.active") : t("audio.choose"), () -> { disconnect(on); p.refresh(); });
         if (aux) p.link(t("audio.aux"), !btOn ? t("audio.active") : t("audio.choose"), () -> { disconnect(on); p.refresh(); });
-        if (bt != null && bt.isEnabled()) {
+        if (btOk) {
             try {
-                for (BluetoothDevice d : bt.getBondedDevices()) {
+                if (bt.isEnabled()) for (BluetoothDevice d : bt.getBondedDevices()) {
                     if (!isAudio(d)) continue;
                     boolean c = on.contains(d);
                     p.link(nameOr(d), c ? t("audio.active") : t("audio.choose"), () -> { if (!c) { disconnect(on); connect(d); } p.refresh(); });
