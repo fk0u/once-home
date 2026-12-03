@@ -1187,7 +1187,7 @@ public class LiveTv extends Activity {
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
             case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN:
-                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; typedAny = false; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
                 break; // zap as usual, dropping any half-typed number
         }
         switch (code) {
