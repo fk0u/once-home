@@ -41,7 +41,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali", tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
-                Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Body)
+                Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
                 Text("Segera Hadir · fk0u/tahoe-arcade", color = Color(0xFFA8FF1A), fontSize = TypeScale.Label)
             }
         }

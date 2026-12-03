@@ -514,7 +514,7 @@ fun Page(eyebrow: String?, title: String, sub: String? = null, bottomInset: Dp =
                 Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(on))
             }
         }
-        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp) }
+        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp) }
         Text(title, color = Tahoe.Text, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
         sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Body, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 8.dp)) }
         content()
@@ -540,7 +540,7 @@ fun Note(text: String, icon: ImageVector? = null) = GlassCard {
 }
 
 @Composable
-fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 16.dp).a11yHeading())
+fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 16.dp).a11yHeading())
 
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) = Button(
