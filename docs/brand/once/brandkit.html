@@ -163,7 +163,7 @@ dl.spec dt{font:600 14px var(--display);color:var(--amber)}dl.spec dd{margin:0;c
 .misuse .tile{position:relative}
 .misuse .tile::after{content:"";position:absolute;inset:12%;background:linear-gradient(45deg,transparent 48.5%,#FF453A 48.5%,#FF453A 51.5%,transparent 51.5%);opacity:.8}
 
-/* tvOS-clean home + control center */
+/* calm home + control center */
 .atvh{height:100%;position:relative;overflow:hidden;color:var(--cream);font-family:var(--display)}
 .shelf{position:absolute;inset:0;background:radial-gradient(60% 80% at 75% 35%,#B4501E 0%,#5a2a14 35%,#15100D 75%)}
 .shelf::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,16,13,.95) 0%,rgba(21,16,13,.4) 38%,transparent 60%)}
@@ -466,9 +466,9 @@ code{font:500 13px ui-monospace,Menlo,monospace;background:var(--cocoa-hi);paddi
 
 
 <section id="tvos"><div class="wrap">
-  <span class="eyebrow">08b · ONCE Home 4.0 · tvOS-clean</span>
+  <span class="eyebrow">08b · ONCE Home 4.0 · Calm Home</span>
   <h2>Nothing on screen that you didn't ask for</h2>
-  <p class="lead">The TV home follows the calm of Apple TV: one full-bleed top shelf that changes with the focused app, one row of big app cards, no clutter, no ads. The remote needs only four directions, OK and one long-press.</p>
+  <p class="lead">The TV home is calm: one full-bleed top shelf that changes with the focused app, one row of big app cards, no clutter, no ads. The remote needs only four directions, OK and one long-press.</p>
   <div class="tv" style="margin-top:26px"><div class="screen atvh">
     <div class="shelf"></div>
     <div class="shelf-t"><small>LIVE NOW · ONCE</small><h4>World News at 8</h4><p>Press OK to watch · long-press Home for Control Center</p><div class="dots"><i></i><i></i><i></i><i></i></div></div>
@@ -478,7 +478,7 @@ code{font:500 13px ui-monospace,Menlo,monospace;background:var(--cocoa-hi);paddi
     </div>
     <div class="aname">ONCE Live</div>
   </div></div><div class="tvstand"></div>
-  <div class="cap">Focus = lift (scale 1.14, 300 ms spring) + a soft light sweep across the card, like the tvOS parallax. The top shelf crossfades to the focused app's content.</div>
+  <div class="cap">Focus = lift (scale 1.14, 300 ms spring) + a soft light sweep across the card, a gentle parallax. The top shelf crossfades to the focused app's content.</div>
 
   <div class="tv" style="margin-top:36px"><div class="screen atvh">
     <div class="shelf"></div>
@@ -501,14 +501,14 @@ code{font:500 13px ui-monospace,Menlo,monospace;background:var(--cocoa-hi);paddi
   <div class="cap">Control Center: long-press Home (or the remote's menu key) from anywhere. One panel slides in from the right over a blurred home; six tiles in a 2 × 3 grid, so every action is at most three presses away. Back closes it.</div>
 
   <h3 style="margin-top:40px">Motion budget for a 1 GB TV stick</h3>
-  <p class="lead">Smoothness comes from doing less, not from more power. These rules are what make transitions feel like tvOS on cheap hardware.</p>
+  <p class="lead">Smoothness comes from doing less, not from more power. These rules are what make transitions feel premium on cheap hardware.</p>
   <div class="perf" style="margin-top:16px">
     <div class="card"><h3>Only transform & opacity</h3><p>Every animation moves, scales or fades a pre-rendered layer (<code>setLayerType(HARDWARE)</code> during the animation). Nothing re-lays out or re-draws mid-motion.</p></div>
     <div class="card"><h3>Blur once, not live</h3><p>Control Center's frosted glass is a single downscaled (1/8) snapshot blurred once when it opens; live blur is too heavy for a Mali-G31.</p></div>
     <div class="card"><h3>60 fps or skip</h3><p>Durations 220–340 ms with ease-out springs. Under 3 % jank on a Mi TV Stick or the effect is removed; reduced-motion users get crossfades only.</p></div>
     <div class="card"><h3>Preload the next frame</h3><p>The top-shelf image for the neighbouring card is decoded (RGB_565, screen size) before focus arrives, so the crossfade never waits on disk.</p></div>
     <div class="card"><h3>One row, few views</h3><p>The home is one RecyclerView row and one shelf: about 40 views in total, against ~300 in the current launcher. Fewer views mean less memory and faster frames.</p></div>
-    <div class="card"><h3>Honest target</h3><p>Apple TV 4K has roughly 4× the GPU and 3–4 GB RAM, so identical numbers are impossible on a 1 GB stick. The goal is the same <i>feel</i>: steady 60 fps focus motion and app start under 1.5 s.</p></div>
+    <div class="card"><h3>Honest target</h3><p>A premium streaming box has roughly 4× the GPU and 3–4 GB RAM, so identical numbers are impossible on a 1 GB stick. The goal is the same <i>feel</i>: steady 60 fps focus motion and app start under 1.5 s.</p></div>
   </div>
 </div></section>
 <section id="rules"><div class="wrap">

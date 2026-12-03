@@ -249,7 +249,7 @@ final class Hero extends FrameLayout {
         });
     }
 
-    String contextual;
+    volatile String contextual; // read on the decoder thread to drop stale work
 
     /** Show a contextual image (null = back to the wallpaper). */
     void context(File f) {
@@ -265,9 +265,50 @@ final class Hero extends FrameLayout {
         if (art == null) { context(null); return; }
         String k = "app:" + key;
         contextual = k;
+        prefetching = null; // focus landed: any queued prefetch is now stale
         updateAttributionView();
         if (LiveTv.PKG.equals(key)) { sharpTahoeLive(k); return; } // its own artwork is meant to be seen, not blurred
+        Bitmap hit = artCache.get(k);
+        if (hit != null) { crossfade(hit, k, DeviceProfiler.current(getContext()).getHeroAnimMs() > 0); return; } // been here before: no decode
+        render(art, k, true);
+    }
+
+    private volatile String prefetching; // only the newest prefetch is worth doing
+
+    /** Predictive focus (Lean Engine B3): prepare the next tile's background in the direction the viewer is moving,
+     *  so the crossfade starts the moment focus lands there. Only fills the cache; never shows anything. */
+    void prefetch(android.graphics.drawable.Drawable art, String key) {
+        if (art == null || key == null || LiveTv.PKG.equals(key)) return;
+        String k = "app:" + key;
+        if (artCache.get(k) == null) { prefetching = k; render(art, k, false); }
+    }
+
+    /** Finished backgrounds per app, sized for the device: a few full-quality blurs, or many small flat ones. */
+    final android.util.LruCache<String, Bitmap> artCache = new android.util.LruCache<String, Bitmap>(artBudget(getContext())) {
+        @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
+    };
+
+    /** 3 MB on low-RAM or ≤ 1.5 GB devices (the Mi TV Stick), 10 MB otherwise. */
+    static int artBudget(Context c) {
+        android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return 3 * 1024 * 1024;
+        android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
+        return am.isLowRamDevice() || mi.totalMem <= 1536L * 1024 * 1024 ? 3 * 1024 * 1024 : 10 * 1024 * 1024;
+    }
+
+    private void render(android.graphics.drawable.Drawable source, String k, boolean show) {
+        // A private, mutated copy: drawing the dock tile's own banner on this thread while the UI thread draws it races.
+        android.graphics.drawable.Drawable.ConstantState cs = source.getConstantState();
+        if (cs == null) return; // cannot copy it safely off the UI thread: keep the current backdrop
+        final android.graphics.drawable.Drawable art = cs.newDrawable(getResources()).mutate();
         decoder.execute(() -> {
+            if (show && !k.equals(contextual)) return;    // focus moved on while this waited: skip stale work
+            if (!show && !k.equals(prefetching)) return;  // a newer prefetch replaced this one
+            Bitmap ready = artCache.get(k);
+            if (ready != null) { // a prefetch finished it first
+                if (show) ui.post(() -> { if (k.equals(contextual)) crossfade(ready, k, DeviceProfiler.current(getContext()).getHeroAnimMs() > 0); });
+                return;
+            }
             tech.kousozo.tahoetv.core.DeviceProfile.Profile prof = DeviceProfiler.current(getContext());
             int sw = prof.getEnableHeroBlur() ? 160 : 240;
             int sh = prof.getEnableHeroBlur() ? 90 : 135;
@@ -278,7 +319,8 @@ final class Hero extends FrameLayout {
             if (!prof.getEnableHeroBlur()) {
                 c.drawColor(0x40000000);
                 final Bitmap flat = b;
-                ui.post(() -> { if (k.equals(contextual)) crossfade(flat, k, prof.getHeroAnimMs() > 0); });
+                artCache.put(k, flat);
+                if (show) ui.post(() -> { if (k.equals(contextual)) crossfade(flat, k, prof.getHeroAnimMs() > 0); });
                 return;
             }
             for (int w = sw / 2; w >= 20; w /= 2) b = Bitmap.createScaledBitmap(b, w, w * 9 / 16, true);
@@ -286,7 +328,8 @@ final class Hero extends FrameLayout {
             for (int w = b.getWidth() * 2; w <= target; w *= 2) b = Bitmap.createScaledBitmap(b, w, w * 9 / 16, true);
             Bitmap out = Bitmap.createScaledBitmap(b, target, target * H / Math.max(1, W), true);
             new android.graphics.Canvas(out).drawColor(0x40000000);
-            ui.post(() -> { if (k.equals(contextual)) crossfade(out, k, true); });
+            artCache.put(k, out);
+            if (show) ui.post(() -> { if (k.equals(contextual)) crossfade(out, k, true); });
         });
     }
 

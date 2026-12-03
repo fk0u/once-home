@@ -45,6 +45,35 @@
 - [x] #96 Thread-safety in link/players · #107 Sync reconnect loop · #106 SourceHealth save race (#142, #143)
 - [x] #108 TV guide performance (windowed inflate + single-row refresh) · #109 phone/desktop recomposition + image caches (#144)
 
+## 🟣 NOW — `3.5 ONCE Calm` (plans.md §1b)
+
+**Phase A · Brand** ✅
+- [x] Ensō mark, warm palette, Quicksand everywhere, icons from one script  ⟨Creative⟩ {L} · merged in #203
+- [x] Motion spec, ensō splash + loader, Control Center slide, jank fixes  ⟨UI/UX·SWE⟩ {M} · merged in #205
+- [x] Companion type scale + 4-pt grid, warm webOS palette  ⟨UI/UX⟩ {M} · #206
+
+**Phase B · Lean Engine** (launcher)
+- [x] B1 `onTrimMemory`: drop image caches, hero art and live preview by level  ⟨SWE⟩ {S} · #207
+- [x] B2 Back on Home: close cached processes of apps left behind (not the one playing audio)  ⟨SWE⟩ {S} · #207
+- [x] B3 Predictive focus: hero art cache, stale decodes skipped, next tile prefetched in the direction of travel (focus memory per row → D1)  ⟨UI/UX·SWE⟩ {M} · #207
+- [x] B4 Performance budget in CI: launcher APK size + no heavy deps (ads, analytics, recommendation SDKs)  ⟨DevOps⟩ {S} · #207
+
+**Phase C · Visual completion**
+- [ ] C1 README art regenerated in the ONCE brand (`tools/readme-art.py`)  ⟨Creative⟩ {S}
+- [ ] C2 Desktop player + multi-view windows: old cyan leftovers  ⟨UI/UX⟩ {S}
+- [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M}
+
+**Phase D · Calm Home**
+- [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
+- [ ] D2 Control Center: tiles update in place (no full rebuild on ◀ ▶)  ⟨SWE⟩ {S}
+- [ ] D3 Remaining per-focus allocations (LiveStrip, chips, sheets) from the Gemini audit  ⟨SWE⟩ {M}
+- [ ] D4 Find the Remote: (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
+
+**Phase E · Release 3.5**
+- [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
+- [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
+- [ ] E3 Release  ⟨DevOps⟩ {S}
+
 ## 🔵 ENGINEERING HEALTH (continuous)
 
 - [x] #100 Release pipeline: one version source, tests before publish, Dependabot (#146)  ⟨DevOps·QA⟩
