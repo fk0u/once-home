@@ -14,4 +14,6 @@ if ! ares-install --device tahoe --list >/dev/null 2>&1; then ares-novacom --dev
 rm -rf dist
 ./package.sh
 ares-install --device tahoe dist/*.ipk
+# Earlier builds were tech.kousozo.tahoetv.webos: remove it so the TV doesn't show two ONCE apps
+if ares-install --device tahoe --list | grep -qx tech.kousozo.tahoetv.webos; then ares-install --device tahoe --remove tech.kousozo.tahoetv.webos; fi
 ares-launch --device tahoe tech.kousozo.once.webos
