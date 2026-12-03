@@ -188,7 +188,7 @@ public class Home extends Activity {
             dockLayer.animate().translationY(0).alpha(1).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
         }
         refreshData(false);
-        Lean.reap(this); // the app the viewer just left: suspend it like tvOS would
+        Lean.reap(this); // the app the viewer just left: suspend it
         if (mediaHome != null && mediaHome.getVisibility() == View.VISIBLE) mediaHome.onOpened(); // clock + greeting are for now
         if (previewAllowed()) renderHero(); // back from onboarding or an app: the live picture starts again
     }
@@ -1101,7 +1101,7 @@ public class Home extends Activity {
         if (dock.isEmpty()) return;
         int i = Math.min(lastDockCol, dock.size() - 1);
         App a = dock.get(i);
-        if (a.pkg.equals(Trending.YT) && !trending.isEmpty()) { start(Trending.watch(trending.get(trendIndex % trending.size()).id)); return; }
+        if (a.pkg.equals(Trending.YT) && !trending.isEmpty()) { start(Trending.watch(trending.get(trendIndex % trending.size()).id), Trending.YT); return; }
         launch(a.launch, a, dockTiles.get(i));
     }
 
@@ -1124,8 +1124,8 @@ public class Home extends Activity {
             }
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
-        if (!LiveTv.PKG.equals(a.pkg)) Lean.opened(a.pkg); // past the kids check: a real launch (reaped later only under memory pressure)
-        if (from == null || Ui.motion(this) == 0) { start(intent); return; }
+        String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started
+        if (from == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
         int[] xy = new int[2]; from.image.getLocationInWindow(xy);
         float sw = from.w * from.scale, sh = from.h * from.scale;
         FrameLayout t = new FrameLayout(this);
@@ -1139,13 +1139,16 @@ public class Home extends Activity {
         img.animate().alpha(0.15f).setDuration(Ui.MED).start();
         transition = t;
         ui.postDelayed(() -> {
-            try { startActivity(intent, ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle()); }
+            try { startActivity(intent, ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle()); Lean.opened(reapable); }
             catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); root.removeView(t); transition = null; }
         }, Ui.MED - 40);
     }
 
-    void start(Intent i) {
-        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); overridePendingTransition(R.anim.page_in, R.anim.page_hold); } catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
+    void start(Intent i) { start(i, null); }
+
+    /** [pkg] non-null: tell the Lean Engine which app was opened, only after startActivity succeeded. */
+    void start(Intent i, String pkg) {
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); overridePendingTransition(R.anim.page_in, R.anim.page_hold); Lean.opened(pkg); } catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
     }
 
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

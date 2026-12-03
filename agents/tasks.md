@@ -53,17 +53,17 @@
 - [x] Companion type scale + 4-pt grid, warm webOS palette  ⟨UI/UX⟩ {M} · #206
 
 **Phase B · Lean Engine** (launcher)
-- [x] B1 `onTrimMemory`: drop image caches, hero art and live preview by level  ⟨SWE⟩ {S} · this PR
-- [x] B2 Back on Home: close cached processes of apps left behind (not the one playing audio)  ⟨SWE⟩ {S} · this PR
-- [x] B3 Predictive focus: hero art cache, stale decodes skipped, next tile prefetched in the direction of travel (focus memory per row → D1)  ⟨UI/UX·SWE⟩ {M} · this PR
-- [x] B4 Performance budget in CI: launcher APK size + no heavy deps (ads, analytics, recommendation SDKs)  ⟨DevOps⟩ {S} · this PR
+- [x] B1 `onTrimMemory`: drop image caches, hero art and live preview by level  ⟨SWE⟩ {S} · #207
+- [x] B2 Back on Home: close cached processes of apps left behind (not the one playing audio)  ⟨SWE⟩ {S} · #207
+- [x] B3 Predictive focus: hero art cache, stale decodes skipped, next tile prefetched in the direction of travel (focus memory per row → D1)  ⟨UI/UX·SWE⟩ {M} · #207
+- [x] B4 Performance budget in CI: launcher APK size + no heavy deps (ads, analytics, recommendation SDKs)  ⟨DevOps⟩ {S} · #207
 
 **Phase C · Visual completion**
 - [ ] C1 README art regenerated in the ONCE brand (`tools/readme-art.py`)  ⟨Creative⟩ {S}
 - [ ] C2 Desktop player + multi-view windows: old cyan leftovers  ⟨UI/UX⟩ {S}
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M}
 
-**Phase D · tvOS-clean Home**
+**Phase D · Calm Home**
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
 - [ ] D2 Control Center: tiles update in place (no full rebuild on ◀ ▶)  ⟨SWE⟩ {S}
 - [ ] D3 Remaining per-focus allocations (LiveStrip, chips, sheets) from the Gemini audit  ⟨SWE⟩ {M}

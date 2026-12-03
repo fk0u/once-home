@@ -298,8 +298,8 @@ final class Hero extends FrameLayout {
     private void render(android.graphics.drawable.Drawable source, String k, boolean show) {
         // A private, mutated copy: drawing the dock tile's own banner on this thread while the UI thread draws it races.
         android.graphics.drawable.Drawable.ConstantState cs = source.getConstantState();
-        if (cs == null && !show) return; // cannot copy it safely: no prefetch
-        final android.graphics.drawable.Drawable art = cs != null ? cs.newDrawable(getResources()).mutate() : source;
+        if (cs == null) return; // cannot copy it safely off the UI thread: keep the current backdrop
+        final android.graphics.drawable.Drawable art = cs.newDrawable(getResources()).mutate();
         decoder.execute(() -> {
             if (show && !k.equals(contextual)) return;    // focus moved on while this waited: skip stale work
             if (!show && !k.equals(prefetching)) return;  // a newer prefetch replaced this one

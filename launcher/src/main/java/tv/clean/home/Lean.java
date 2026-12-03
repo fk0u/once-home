@@ -9,7 +9,7 @@ import android.media.AudioManager;
  *  ONCE is a launcher, not the OS: it fully controls its own memory but can only ask the system about other apps.
  *  - [trim]: answers onTrimMemory by dropping what ONCE can rebuild (hero art, logos, the live preview player).
  *  - [reap]: back on Home, and only when the system is short of memory, closes the background processes of the app
- *    the viewer just left, a little like tvOS suspending apps you are not using. It waits a few seconds (the app must
+ *    the viewer just left, suspending apps you are not using. It waits a few seconds (the app must
  *    finish going to the background), skips any app still playing audio, and can be turned off ("lean_close_apps").
  *    killBackgroundProcesses never touches what is on screen or a foreground service (playback, a download with its
  *    notification); it can end a plain background service, which is why it only runs under real memory pressure. */
@@ -18,17 +18,19 @@ final class Lean {
 
     private static volatile String left; // package of the last app really opened from Home
     private static final long SETTLE_MS = 3000;
+    private static int gen; // UI thread only: a newer return to Home cancels an older pending reap
 
     /** Called when Home has decided to open an app (after the kids check). */
-    static void opened(String pkg) { left = pkg; }
+    static void opened(String pkg) { if (pkg != null) left = pkg; }
 
     /** Back on Home: if memory is tight, close what the viewer left behind. */
     static void reap(Home h) {
         final String pkg = left; left = null;
         if (pkg == null || pkg.equals(h.getPackageName()) || !Cfg.p(h).getBoolean("lean_close_apps", true)) return;
         final Context app = h.getApplicationContext();
+        final int mine = ++gen;
         h.ui.postDelayed(() -> {
-            if (!h.isResumedNow()) return; // the viewer went straight back into an app
+            if (mine != gen || !h.isResumedNow()) return; // the viewer went straight back into an app
             Net.bg.execute(() -> {
                 ActivityManager am = (ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
                 AudioManager au = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);

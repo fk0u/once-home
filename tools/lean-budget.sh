@@ -14,7 +14,7 @@ for cfg in debugRuntimeClasspath releaseRuntimeClasspath; do
 $out"
 done
 # Maven groups/artifacts of ad, analytics, tracking and recommendation SDKs.
-banned='play-services-ads|com\.google\.android\.gms:play-services-measurement|firebase-analytics|firebase-perf|google-analytics|com\.facebook\.|com\.appsflyer|com\.adjust\.sdk|com\.mixpanel|com\.amplitude|com\.segment\.analytics|io\.branch\.sdk|com\.onesignal|com\.unity3d\.ads|com\.applovin|com\.ironsource|androidx\.recommendation|androidx\.tvprovider'
+banned='play-services-ads|com\.google\.android\.gms:play-services-measurement|play-services-analytics|firebase-analytics|firebase-measurement|firebase-perf|firebase-crashlytics|google-analytics|com\.facebook\.|com\.appsflyer|com\.adjust\.sdk|com\.mixpanel|com\.amplitude|com\.segment\.analytics|io\.branch\.sdk|com\.onesignal|com\.unity3d\.ads|com\.applovin|com\.ironsource|androidx\.recommendation|androidx\.tvprovider'
 hits=$(printf '%s\n' "$deps" | grep -Ei "$banned" | sort -u || true)
 if [ -n "$hits" ]; then
   echo "Lean budget: banned SDK in the launcher's runtime classpath:"; printf '%s\n' "$hits"
