@@ -265,6 +265,7 @@ final class Hero extends FrameLayout {
         if (art == null) { context(null); return; }
         String k = "app:" + key;
         contextual = k;
+        prefetching = null; // focus landed: any queued prefetch is now stale
         updateAttributionView();
         if (LiveTv.PKG.equals(key)) { sharpTahoeLive(k); return; } // its own artwork is meant to be seen, not blurred
         Bitmap hit = artCache.get(k);
