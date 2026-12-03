@@ -80,6 +80,12 @@ final class Loader extends LinearLayout {
 
     void stop() { if (spin != null) { spin.cancel(); spin = null; } }
 
+    @Override protected void onDetachedFromWindow() {
+        stop();
+        animate().cancel();
+        super.onDetachedFromWindow();
+    }
+
     /** 12 rounded ticks around a circle; the brightest moves clockwise and the others fade behind it. */
     static final class Ticks extends View {
         int phase;

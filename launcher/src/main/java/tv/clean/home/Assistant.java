@@ -62,7 +62,7 @@ final class Assistant extends FrameLayout implements Sheet {
         bl.leftMargin = bl.rightMargin = (int) (56 * d); bl.bottomMargin = (int) (40 * d);
         addView(bar, bl);
         String lang = TvViewer.get(c).getLanguage();
-        tts = new TextToSpeech(c, s -> { if (s == TextToSpeech.SUCCESS) tts.setLanguage(Locale.forLanguageTag(lang)); });
+        tts = new TextToSpeech(c, s -> { TextToSpeech t = tts; if (s == TextToSpeech.SUCCESS && t != null) t.setLanguage(Locale.forLanguageTag(lang)); });
         if (!enabled()) {
             state.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_inactive"));
             heard.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_add_key"));
@@ -189,6 +189,7 @@ final class Assistant extends FrameLayout implements Sheet {
                 if (results.length() == 0) { String a = text.toString().trim(); main.post(() -> say(a)); return; }
                 history.add(msg("user", results));
             }
+            main.post(() -> { sources = ""; while (history.size() > 12) history.remove(0); state.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_fail")); orb.mode(0); busy = false; });
         } catch (Exception e) {
             android.util.Log.w("ONCE", "assistant failed", e);
             main.post(() -> { state.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_fail")); answer.setText(String.valueOf(e.getMessage())); orb.mode(0); busy = false; });

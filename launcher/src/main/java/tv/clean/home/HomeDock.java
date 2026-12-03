@@ -51,6 +51,7 @@ final class HomeDock {
     static void loadApps(Home h) {
         final String keep = h.focusedApp() == null ? null : h.focusedApp().pkg;
         Net.local.execute(() -> {
+            if (h.isDestroyed()) return;
             PackageManager pm = h.getPackageManager();
             Map<String, Home.App> found = new LinkedHashMap<>();
             for (String cat : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
@@ -81,7 +82,7 @@ final class HomeDock {
             for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && d.size() < cap) d.add(a); }
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
-            h.ui.post(() -> h.populate(d, everything, keep));
+            h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });
         });
     }
 

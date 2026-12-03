@@ -72,6 +72,8 @@ public class Home extends Activity {
     boolean gamepad, pendingCenterKey;
     AutoCloseable pushStream;
     long bootStartMs;
+    BroadcastReceiver timeTickReceiver, packageReceiver;
+    InputManager.InputDeviceListener inputListener;
 
     // ---------------------------------------------------------------- lifecycle
 
@@ -131,15 +133,19 @@ public class Home extends Activity {
             companion = new Companion(this, remote);
             companion.startAll();
         });
-        registerReceiver(new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); } }, new IntentFilter(Intent.ACTION_TIME_TICK));
+        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); } };
+        registerReceiver(timeTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
         IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED); pf.addAction(Intent.ACTION_PACKAGE_CHANGED); pf.addDataScheme("package");
-        registerReceiver(new BroadcastReceiver() { public void onReceive(Context c, Intent i) { ui.removeCallbacks(reload); ui.postDelayed(reload, 2000); } }, pf);
-        ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(new InputManager.InputDeviceListener() {
+        packageReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { ui.removeCallbacks(reload); ui.postDelayed(reload, 2000); } };
+        registerReceiver(packageReceiver, pf);
+        inputListener = new InputManager.InputDeviceListener() {
             public void onInputDeviceAdded(int id) { checkGamepad(); }
             public void onInputDeviceRemoved(int id) { checkGamepad(); }
             public void onInputDeviceChanged(int id) {}
-        }, ui);
+        };
+        InputManager im = (InputManager) getSystemService(INPUT_SERVICE);
+        if (im != null) im.registerInputDeviceListener(inputListener, ui);
     }
 
     final Runnable reload = () -> HomeDock.loadApps(this);
@@ -191,6 +197,14 @@ public class Home extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (timeTickReceiver != null) { try { unregisterReceiver(timeTickReceiver); } catch (IllegalArgumentException ignored) {} timeTickReceiver = null; }
+        if (packageReceiver != null) { try { unregisterReceiver(packageReceiver); } catch (IllegalArgumentException ignored) {} packageReceiver = null; }
+        if (inputListener != null) {
+            InputManager im = (InputManager) getSystemService(INPUT_SERVICE);
+            if (im != null) { try { im.unregisterInputDeviceListener(inputListener); } catch (IllegalArgumentException ignored) {} }
+            inputListener = null;
+        }
+        ui.removeCallbacksAndMessages(null);
         if (hero != null) hero.releasePreview();
         remote.cancelSleep();
         if (companion != null) companion.stopAll();

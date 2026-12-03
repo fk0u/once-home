@@ -312,6 +312,7 @@ public class LiveTv extends Activity {
         });
 
         Live.fetch(this, all -> {
+            if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
@@ -321,9 +322,10 @@ public class LiveTv extends Activity {
             if (i < 0) i = 0;
             guideDirty = true;
             if (guide.getVisibility() == View.VISIBLE) buildRows();
+            if (!started) { pendingTune = i; return; } // arrived while hidden: tune when the activity is visible again
             tune(i);
             recordWhenReady(getIntent());
-        }, e -> { epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")));
+        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
         ui.post(watchdog);
         if (Kids.on(this)) ui.postDelayed(kidsQuotaTick, 30_000L);
     }
@@ -332,7 +334,7 @@ public class LiveTv extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         String cid = intent.getStringExtra("channelId"), u = intent.getStringExtra("url");
-        if ((cid != null && !cid.isEmpty()) || (u != null && !u.isEmpty())) tuneByChannel(cid, u);
+        if ((cid != null && !cid.isEmpty()) || (u != null && !u.isEmpty())) { pendingTune = -1; tuneByChannel(cid, u); }
         recordWhenReady(intent);
     }
 
@@ -477,6 +479,7 @@ public class LiveTv extends Activity {
     void play() { play(true); }
 
     void play(boolean resetLiveEdge) {
+        if (isFinishing() || isDestroyed() || player == null) return;
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
             behindLiveCount = 0;
@@ -1655,8 +1658,12 @@ public class LiveTv extends Activity {
 
     private android.net.ConnectivityManager.NetworkCallback netCallback;
 
+    boolean started;
+    int pendingTune = -1;
+
     @Override protected void onStop() {
         super.onStop();
+        started = false;
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -1665,7 +1672,9 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        started = true;
         live = this;
+        if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm != null && netCallback == null) {
@@ -1685,7 +1694,7 @@ public class LiveTv extends Activity {
         if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
     }
     @Override protected void onDestroy() {
-        Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
+        Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile
 

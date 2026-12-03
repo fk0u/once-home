@@ -78,16 +78,27 @@ public class Lock extends DreamService {
             ui.postDelayed(slide, interval);
         }
 
-        void start() { ui.removeCallbacksAndMessages(null); advanceSlide(); }
-        void stop() { ui.removeCallbacksAndMessages(null); }
+        boolean stopped;
+
+        void start() { stopped = false; ui.removeCallbacksAndMessages(null); advanceSlide(); }
+        void stop() { stopped = true; ui.removeCallbacksAndMessages(null); front.animate().cancel(); }
+
+        @Override protected void onDetachedFromWindow() { stop(); super.onDetachedFromWindow(); }
 
         void displayPhoto(String path, boolean fade) {
             Hero.decoder.execute(() -> {
                 BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(path, o);
+                int s = 1;
+                while (o.outWidth / s > 1920 || o.outHeight / s > 1080) s *= 2;
+                o.inJustDecodeBounds = false;
+                o.inSampleSize = s;
                 o.inPreferredConfig = Bitmap.Config.RGB_565;
                 Bitmap bm = BitmapFactory.decodeFile(path, o);
                 if (bm == null) return;
                 ui.post(() -> {
+                    if (stopped || !isAttachedToWindow()) return;
                     if (!fade) { back.setImageBitmap(bm); return; }
                     front.setImageBitmap(bm); front.setAlpha(0f);
                     front.animate().alpha(1).setDuration(fadeMs).withEndAction(() -> { back.setImageBitmap(bm); front.setAlpha(0f); front.setImageDrawable(null); }).start();

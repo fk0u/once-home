@@ -75,30 +75,44 @@ final class Splash extends FrameLayout {
     }
     private int px(float v) { return Math.round(v * S); }
 
+    private ValueAnimator pulse, sweep;
+    private final Runnable endTask = this::end;
+
     private void play(boolean motion) {
         if (!motion) { // reduced motion: the finished frame, held briefly
             logo.setScaleX(1f); logo.setScaleY(1f);
             for (TextView t : letters) { t.setAlpha(1f); t.setTranslationY(0f); }
-            postDelayed(this::end, 700);
+            postDelayed(endTask, 700);
             return;
         }
         logo.animate().scaleX(1f).scaleY(1f).setDuration(650).setInterpolator(new OvershootInterpolator(1.6f)).start();
         // soft pulse ring: grows and fades, twice
-        ValueAnimator pulse = ValueAnimator.ofFloat(0f, 1f); pulse.setDuration(1100); pulse.setRepeatCount(1); pulse.setStartDelay(350);
+        pulse = ValueAnimator.ofFloat(0f, 1f); pulse.setDuration(1100); pulse.setRepeatCount(1); pulse.setStartDelay(350);
         pulse.addUpdateListener(a -> { float f = (float) a.getAnimatedValue(); ring.setScaleX(0.7f + f * 1.1f); ring.setScaleY(0.7f + f * 1.1f); ring.setAlpha(0.7f * (1f - f)); });
         pulse.start();
         for (int i = 0; i < letters.length; i++) {
             letters[i].animate().alpha(1f).translationY(0f).setStartDelay(500 + i * 70L).setDuration(380).setInterpolator(new DecelerateInterpolator(2f)).start();
         }
         bar.animate().alpha(1f).setStartDelay(1000).setDuration(250).start();
-        ValueAnimator sweep = ValueAnimator.ofFloat(-1f, 1f); sweep.setDuration(900); sweep.setStartDelay(1050);
+        sweep = ValueAnimator.ofFloat(-1f, 1f); sweep.setDuration(900); sweep.setStartDelay(1050);
         sweep.addUpdateListener(a -> bar.setTranslationX((float) a.getAnimatedValue() * px(260)));
         sweep.start();
-        postDelayed(this::end, 2500);
+        postDelayed(endTask, 2500);
     }
 
     private void end() {
         if (ended) return; ended = true; active = false;
         animate().alpha(0f).setDuration(450).withEndAction(() -> { ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run(); }).start();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        removeCallbacks(endTask);
+        if (pulse != null) pulse.cancel();
+        if (sweep != null) sweep.cancel();
+        logo.animate().cancel(); bar.animate().cancel(); ring.animate().cancel();
+        for (TextView t : letters) t.animate().cancel();
+        end();
+        animate().cancel();
+        super.onDetachedFromWindow();
     }
 }
