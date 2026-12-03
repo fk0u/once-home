@@ -583,6 +583,7 @@ public class LiveTv extends Activity {
     int typed = 0;
     final Runnable tuneTyped = () -> {
         if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+        if (ctrlFocus >= 0) setCtrlFocus(-1);
         if (typed > 0) tune(typed - 1);
         typed = 0;
     };
@@ -1176,7 +1177,9 @@ public class LiveTv extends Activity {
                 if (e.getRepeatCount() == 0) { int f = ctrlFocus; ctrlActs.get(f).run(); if (!techVisible) { showBanner(); setCtrlFocus(f); } }
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
-            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN: setCtrlFocus(-1); break; // zap as usual
+            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+                break; // zap as usual, dropping any half-typed number
         }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;
