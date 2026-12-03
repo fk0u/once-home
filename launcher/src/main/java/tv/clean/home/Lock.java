@@ -209,9 +209,9 @@ public class Lock extends DreamService {
             String me = name.isEmpty() ? tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_me") : name;
             cards[0] = card(c, initials(me), Ui.ACCENT, me, null);
             String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
-            cards[1] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), 0xFF4DE599, kidsLbl,
+            cards[1] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), tech.kousozo.tahoetv.core.Brand.PINE, kidsLbl,
                     tech.kousozo.tahoetv.core.I18n.get(lang2, Kids.hasPin(c) ? "tv.lock_pin_locked" : "tv.lock_kids_badge"));
-            cards[2] = card(c, "+", 0xFF9999B2, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_guest"), null);
+            cards[2] = card(c, "+", 0xFFB8A99C, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_guest"), null);
             Ui.direction(this);
             for (int i = 0; i < KEYS.length; i++) if (KEYS[i].equals(current)) sel = i;
             for (int i = 0; i < 3; i++) {
