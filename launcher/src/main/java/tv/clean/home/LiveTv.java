@@ -1187,8 +1187,11 @@ public class LiveTv extends Activity {
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN:
             case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_CHANNEL_DOWN:
-                setCtrlFocus(-1); ui.removeCallbacks(tuneTyped); typed = 0; typedAny = false; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
-                break; // zap as usual, dropping any half-typed number
+                setCtrlFocus(-1); break; // zap as usual
+        }
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                || code == KeyEvent.KEYCODE_CHANNEL_UP || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { // every zap drops a half-typed number
+            ui.removeCallbacks(tuneTyped); typed = 0; typedAny = false; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
         }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;
