@@ -67,7 +67,8 @@ final class Tile extends FrameLayout {
                 .setDuration(d).setInterpolator(Ui.out()).start();
         glow.animate().alpha(focused ? 1f : 0f).setDuration(d).setInterpolator(Ui.out()).start();
         if (focused) {
-            ring.setBackground(Ui.focusRing(getContext(), radius));
+            boolean hc = Ui.highContrast(getContext()); // rebuilt only when the high-contrast setting flips
+            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusRing(getContext(), radius)); ring.setTag(hc); }
             ring.animate().alpha(1f).setDuration(d).setInterpolator(Ui.out()).start();
         } else {
             ring.animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).start();
@@ -80,6 +81,8 @@ final class Tile extends FrameLayout {
     /** A diagonal band of light that crosses the tile once. */
     static final class Shine extends View {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final android.graphics.Matrix m = new android.graphics.Matrix();
+        LinearGradient band; float bandW = -1;
         float t = -1;
         Shine(Context c) { super(c); setWillNotDraw(false); }
 
@@ -96,7 +99,11 @@ final class Tile extends FrameLayout {
         @Override protected void onDraw(Canvas c) {
             if (t < 0) return;
             float w = getWidth(), x = -w * 0.6f + t * w * 2.2f;
-            p.setShader(new LinearGradient(x, 0, x + w * 0.35f, getHeight(), new int[]{0x00FFFFFF, 0x40FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            if (band == null || bandW != w) { // built once per size, then only moved
+                band = new LinearGradient(0, 0, w * 0.35f, getHeight(), new int[]{0x00FFFFFF, 0x40FFFFFF, 0x00FFFFFF}, null, Shader.TileMode.CLAMP);
+                bandW = w; p.setShader(band);
+            }
+            m.setTranslate(x, 0); band.setLocalMatrix(m);
             c.drawRect(0, 0, w, getHeight(), p);
         }
     }

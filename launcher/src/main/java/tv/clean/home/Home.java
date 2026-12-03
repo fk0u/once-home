@@ -913,7 +913,7 @@ public class Home extends Activity {
             g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
             p.setBackground(g);
         }
-        int c = f && !Ui.highContrast(this) ? 0xFF1A1411 : Ui.TEXT;
+        int c = f && !Ui.highContrast(this) ? Ui.INK : Ui.TEXT;
         for (int k = 0; k < p.getChildCount(); k++) {
             View v = p.getChildAt(k);
             if (v instanceof TextView) { ((TextView) v).setTextColor(c); ((TextView) v).setShadowLayer(0, 0, 0, 0); }
@@ -1006,8 +1006,10 @@ public class Home extends Activity {
         if (onLive) {
             float cw = Math.min(dp(170), (W - 2 * M - 4 * dp(14)) / 5f), ch = H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
-            sp.leftMargin = (int) M; sp.topMargin = (int) (H * 0.575f);
-            liveStrip.setLayoutParams(sp);
+            if (sp.leftMargin != (int) M || sp.topMargin != (int) (H * 0.575f)) { // no requestLayout on every D-pad move
+                sp.leftMargin = (int) M; sp.topMargin = (int) (H * 0.575f);
+                liveStrip.setLayoutParams(sp);
+            }
             liveStrip.show(Live.cached, 5, cw, ch, dp(14));
             liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
         } else liveStrip.hide();
@@ -1147,6 +1149,13 @@ public class Home extends Activity {
             v.setAlpha(1f); v.setScaleX(1f); v.setScaleY(1f);
             return;
         }
+        if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) { // Control Center: scrim fades, the panel slides in from the right
+            View p = ((Sheets.Grid) v).scroll;
+            v.setAlpha(0); p.setTranslationX(W * 0.5f);
+            v.animate().alpha(1).setDuration(Ui.dur(this, Ui.MED)).setInterpolator(Ui.out()).start();
+            p.animate().translationX(0).setDuration(d).setInterpolator(Ui.drawer()).start();
+            return;
+        }
         v.setAlpha(0); v.setScaleX(1.03f); v.setScaleY(1.03f);
         v.animate().alpha(1).scaleX(1).scaleY(1).setDuration(d).setInterpolator(Ui.drawer()).start();
     }
@@ -1163,6 +1172,7 @@ public class Home extends Activity {
         if (d <= 0) {
             root.removeView(v);
         } else {
+            if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) ((Sheets.Grid) v).scroll.animate().translationX(W * 0.25f).setDuration(d).setInterpolator(Ui.out()).start();
             v.animate().alpha(0).setDuration(d).setInterpolator(Ui.out()).withEndAction(() -> root.removeView(v)).start();
         }
     }

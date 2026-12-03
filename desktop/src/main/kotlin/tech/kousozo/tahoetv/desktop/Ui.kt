@@ -56,8 +56,8 @@ fun contrastOn(bg: Color): Color {
     }
     val l = lum(bg)
     val white = 1.05 / (l + 0.05)
-    val dark = (l + 0.05) / (lum(Color(0xFF1C1613)) + 0.05)
-    return if (white >= dark) Color.White else Color(0xFF1C1613)
+    val dark = (l + 0.05) / (lum(Color(Brand.CANVAS)) + 0.05)
+    return if (white >= dark) Color.White else Color(Brand.CANVAS)
 }
 
 object Tahoe {

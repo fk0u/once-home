@@ -20,6 +20,8 @@ object Brand {
     const val CYAN_DEEP = 0xFFF07A45.toInt()
     /** Text/icons placed ON cyan (never white on cyan: contrast). */
     const val ON_CYAN = 0xFF2A1204.toInt()
+    /** Warm ink: text on cream, focused cards and the amber accent where ON_CYAN is too brown. */
+    const val INK = 0xFF1A1411.toInt()
 
     /** Secondary: deep lake blue, for gradients and depth. */
     const val LAKE = 0xFFB4501E.toInt()
@@ -144,7 +146,7 @@ object Brand {
 
     /** Every token as name → value, for docs and the tokens.json sync test. */
     fun tokens(): Map<String, Any> = linkedMapOf(
-        "color.cyan" to hex(CYAN), "color.cyanLight" to hex(CYAN_LIGHT), "color.cyanDeep" to hex(CYAN_DEEP), "color.onCyan" to hex(ON_CYAN),
+        "color.cyan" to hex(CYAN), "color.cyanLight" to hex(CYAN_LIGHT), "color.cyanDeep" to hex(CYAN_DEEP), "color.onCyan" to hex(ON_CYAN), "color.ink" to hex(INK),
         "color.lake" to hex(LAKE), "color.lakeDeep" to hex(LAKE_DEEP),
         "color.night" to hex(NIGHT), "color.canvas" to hex(CANVAS), "color.surface" to hex(SURFACE), "color.surfaceHi" to hex(SURFACE_HI), "color.snow" to hex(SNOW),
         "color.live" to hex(LIVE), "color.pine" to hex(PINE), "color.sun" to hex(SUN),

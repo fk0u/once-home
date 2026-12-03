@@ -33,7 +33,7 @@ final class Film extends FrameLayout implements Sheet {
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
         setClickable(true);
-        TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, 0xFFFFF6EC); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
         addAt(tv(I18n.get(lang, "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
@@ -58,7 +58,7 @@ final class Film extends FrameLayout implements Sheet {
     }
 
     private void addRow(String label, List<FilmLibrary.Title> titles) {
-        body.addView(tv(label, 30, 600, 0xFFFFF6EC));
+        body.addView(tv(label, 30, 600, Ui.TEXT));
         HorizontalScrollView hs = new HorizontalScrollView(home);
         hs.setHorizontalScrollBarEnabled(false); hs.setClipChildren(false); hs.setClipToPadding(false);
         hs.setPadding(px(10), px(24), px(10), px(24));
@@ -85,7 +85,7 @@ final class Film extends FrameLayout implements Sheet {
         col.addView(box, new LinearLayout.LayoutParams(w, h));
         boolean series = t.getKind() == FilmLibrary.Kind.Series;
         String sub = series ? I18n.get(lang, "tv.film_episodes", String.valueOf(t.getItems().size())) : (t.getYear() == null ? "" : String.valueOf(t.getYear()));
-        TextView name = tv(t.getTitle(), 20, 600, 0xFFFFF6EC);
+        TextView name = tv(t.getTitle(), 20, 600, Ui.TEXT);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2); nl.topMargin = px(10);
         col.addView(name, nl);
         col.addView(tv(sub, 16, 500, 0x99FFF6EC), new LinearLayout.LayoutParams(w, -2));
@@ -120,7 +120,7 @@ final class Film extends FrameLayout implements Sheet {
 
     private GradientDrawable frame(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x26FFFFFF : 0);
-        if (focused) g.setStroke(px(4), 0xFFFFB066);
+        if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
         return g;
     }
 

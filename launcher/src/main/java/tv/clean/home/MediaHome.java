@@ -240,7 +240,7 @@ final class MediaHome extends FrameLayout {
             View track = new View(c); track.setBackground(pill(0x33FFFFFF, 0, 0));
             LayoutParams tp = new LayoutParams(px(320), px(4)); tp.leftMargin = px(20); tp.topMargin = px(184);
             thumb.addView(track, tp);
-            View fill = new View(c); fill.setBackground(pill(0xFFFFB066, 0, 0));
+            View fill = new View(c); fill.setBackground(pill(Ui.ACCENT, 0, 0));
             LayoutParams fp = new LayoutParams(Math.max(px(4), (int) (px(320) * f)), px(4)); fp.leftMargin = px(20); fp.topMargin = px(184);
             thumb.addView(fill, fp);
         }
@@ -301,14 +301,14 @@ final class MediaHome extends FrameLayout {
     }
 
     private void addTab(LinearLayout nav, String label, boolean active, Runnable action) {
-        TextView t = tv(label, 21, 500, active ? 0xFF1A1411 : 0xBFFFFFFF);
+        TextView t = tv(label, 21, 500, active ? Ui.INK : 0xBFFFFFFF);
         t.setPadding(px(20), px(13), px(20), px(13));
         t.setBackground(pill(active ? 0xFFFFFFFF : 0, 0, 0));
         t.setFocusable(true); t.setClickable(true);
         t.setOnFocusChangeListener((v, f) -> {
             GradientDrawable g = pill(active ? 0xFFFFFFFF : f ? 0x33FFFFFF : 0, f ? 0xFFFFFFFF : 0, f ? px(3) : 0);
             t.setBackground(g);
-            t.setTextColor(active ? 0xFF1A1411 : f ? Color.WHITE : 0xBFFFFFFF);
+            t.setTextColor(active ? Ui.INK : f ? Color.WHITE : 0xBFFFFFFF);
         });
         if (action != null) t.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); if (nav.getChildCount() > 0) lp.setMarginStart(px(6));
@@ -333,7 +333,7 @@ final class MediaHome extends FrameLayout {
     }
 
     private TextView button(String label, boolean primary, int icon, Runnable action) {
-        TextView b = tv(label, primary ? 25.3f : 24.2f, 500, primary ? 0xFF1C1613 : 0xFFFFF6EC);
+        TextView b = tv(label, primary ? 25.3f : 24.2f, 500, primary ? 0xFF1C1613 : Ui.TEXT);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(primary ? 32 : 30), px(primary ? 19 : 18), px(primary ? 38 : 36), px(primary ? 19 : 18));
         if (icon != 0) {
@@ -341,10 +341,10 @@ final class MediaHome extends FrameLayout {
             d.setTint(0xFF1C1613); d.setBounds(0, 0, px(28), px(28));
             b.setCompoundDrawables(d, null, null, null); b.setCompoundDrawablePadding(px(16));
         }
-        b.setBackground(pill(primary ? 0xFFFFF6EC : 0x17FFFFFF, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2)));
+        b.setBackground(pill(primary ? Ui.TEXT : 0x17FFFFFF, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2)));
         b.setFocusable(true); b.setClickable(true);
         b.setOnFocusChangeListener((v, f) -> {
-            b.setBackground(pill(primary ? 0xFFFFF6EC : f ? 0x40FFFFFF : 0x17FFFFFF, f ? 0xFFFFB066 : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2)));
+            b.setBackground(pill(primary ? Ui.TEXT : f ? 0x40FFFFFF : 0x17FFFFFF, f ? Ui.ACCENT : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2)));
         });
         b.setOnClickListener(v -> action.run());
         return b;
@@ -355,6 +355,7 @@ final class MediaHome extends FrameLayout {
     private final Runnable clockTick = this::tickClock;
 
     private void tickClock() {
+        if (getVisibility() != VISIBLE) return; // hidden behind the launcher: no ticking (onOpened restarts it)
         SimpleDateFormat f = new SimpleDateFormat(Acct.clockPattern(home), Locale.US);
         f.setTimeZone(Prayer.tz(home));
         clock.setText(f.format(new Date()));
@@ -372,6 +373,12 @@ final class MediaHome extends FrameLayout {
     /** Called each time ONCE Live is opened: the greeting and the clock are for now, not for when the app started. */
     void onOpened() { startGreeting(); tickClock(); }
 
+    /** The clock and greeting only run while ONCE Live is on screen; showing it again (also back from the launchpad) restarts them. */
+    @Override protected void onVisibilityChanged(View changed, int vis) {
+        super.onVisibilityChanged(changed, vis);
+        if (changed == this && vis == VISIBLE && ui != null && clock != null && greeting != null) { startGreeting(); tickClock(); }
+    }
+
     private void startGreeting() {
         if (!Acct.greeting(home)) { greeting.setText(""); return; }
         java.util.Calendar cal = java.util.Calendar.getInstance(Prayer.tz(home));
@@ -385,6 +392,7 @@ final class MediaHome extends FrameLayout {
     }
 
     private void greetStep() {
+        if (getVisibility() != VISIBLE) return; // no typewriter layouts every 75 ms while nobody sees it
         String full = greetLines[greetLine];
         greeting.setText(full.substring(0, greetChar));
         if (greetChar < full.length()) { greetChar++; ui.postDelayed(greetTick, 75); return; }

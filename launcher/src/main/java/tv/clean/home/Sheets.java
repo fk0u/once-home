@@ -45,11 +45,12 @@ final class Sheets {
         int r, c;
         final float d;
         final float S; // Figma 1920 grid
+        final boolean fromEnd; // docked right (Control Center): slides in from the edge instead of fading in
 
         Grid(Home h, int widthDp, int gravity) {
             super(h);
-            home = h; d = Ui.dp(h, 1); S = h.W / 1920f;
-            setBackgroundColor(0x80000000);
+            home = h; d = Ui.dp(h, 1); S = h.W / 1920f; fromEnd = (gravity & Gravity.END) != 0;
+            setBackgroundColor(0x9915100D); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
             panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding(Math.round(48 * S), Math.round(48 * S), Math.round(48 * S), Math.round(48 * S));
             setClickable(true);
@@ -57,7 +58,7 @@ final class Sheets {
             scroll = new ScrollView(h);
             scroll.setClickable(true);
             scroll.setVerticalScrollBarEnabled(false); scroll.setFillViewport(false);
-            scroll.setBackground(new GlassDrawable(44 * S, 0xEB14171F, Math.max(1f, S)));
+            scroll.setBackground(new GlassDrawable(44 * S, 0xF02A211C, Math.max(1f, S)));
             Ui.clip(scroll, 44 * S);
             scroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
             float want = (gravity & Gravity.END) != 0 ? Math.max(widthDp * d, 860 * S) : widthDp * d; // the Control Center is the Figma 860-wide sheet
@@ -169,7 +170,7 @@ final class Sheets {
                 View v = views.get(i).get(j);
                 Item it = rows.get(i).get(j);
                 ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : 0x12FFFFFF));
-                int col = f ? 0xFF1A1411 : Ui.TEXT;
+                int col = f ? Ui.INK : Ui.TEXT;
                 ImageView ic = v.findViewWithTag("g");
                 if (ic != null) ic.setImageTintList(android.content.res.ColorStateList.valueOf(col));
                 for (String tag : new String[]{"t", "s"}) {
@@ -218,7 +219,7 @@ final class Sheets {
         @Override protected void onDraw(Canvas c) {
             float h = getHeight(), w = getWidth();
             p.setColor(dark ? 0x26000000 : 0x33FFFFFF); c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
-            p.setColor(dark ? 0xFF1A1411 : 0xFFFFF6EC); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
+            p.setColor(dark ? Ui.INK : Ui.TEXT); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
         }
     }
 
@@ -263,7 +264,7 @@ final class Sheets {
 
         private void addProfileHeader(Home h, String lang) {
             LinearLayout who = new LinearLayout(h); who.setGravity(Gravity.CENTER_VERTICAL);
-            TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, 0xFFFFF6EC); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
+            TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, Ui.TEXT); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
             who.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.chipViews.size() > 1 && h.chipViews.get(1).findViewWithTag("t") != null ? ((TextView) h.chipViews.get(1).findViewWithTag("t")).getText().toString() : "";

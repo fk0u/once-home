@@ -199,7 +199,7 @@ public class Lock extends DreamService {
             S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
             String lang2 = TvViewer.get(c).getLanguage();
             LinearLayout col = new LinearLayout(c); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView title = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_who_title"), 72, 700, 0xFFFFF6EC);
+            TextView title = txt(c, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_who_title"), 72, 700, Ui.TEXT);
             title.setLetterSpacing(-0.02f); title.setGravity(Gravity.CENTER);
             // a fixed wide box (wrapping to two lines if a language needs it): the column is only as wide as the three cards, which cut the title off
             title.setSingleLine(false); title.setMaxLines(2);
@@ -207,7 +207,7 @@ public class Lock extends DreamService {
             LinearLayout row = new LinearLayout(c); row.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL); row.setClipChildren(false);
             String name = Cfg.s(c, "user_name", R.string.user_name);
             String me = name.isEmpty() ? tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_me") : name;
-            cards[0] = card(c, initials(me), 0xFFFFB066, me, null);
+            cards[0] = card(c, initials(me), Ui.ACCENT, me, null);
             String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
             cards[1] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), 0xFF4DE599, kidsLbl,
                     tech.kousozo.tahoetv.core.I18n.get(lang2, Kids.hasPin(c) ? "tv.lock_pin_locked" : "tv.lock_kids_badge"));
@@ -260,7 +260,7 @@ public class Lock extends DreamService {
             TextView l = txt(c, letters, 72, 700, 0xFF1C1613); l.setLetterSpacing(-0.02f);
             tile.addView(l, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             card.addView(tile, new LinearLayout.LayoutParams(Math.round(200 * S), Math.round(200 * S)));
-            TextView n = txt(c, name, 30, 600, 0xFFFFF6EC);
+            TextView n = txt(c, name, 30, 600, Ui.TEXT);
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = Math.round(20 * S);
             card.addView(n, nl);
             TextView cap = txt(c, caption == null ? "" : caption, 19, 500, 0xCCFFF6EC);

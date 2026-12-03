@@ -323,7 +323,7 @@ fun LiveScreen() {
                     val act = viewMode == mode
                     Text(tech.kousozo.tahoetv.core.I18n.get(lang, key),
                         Modifier.clip(RoundedCornerShape(50)).background(if (act) Tahoe.Text else Color.Transparent).clickable { viewMode = mode }.padding(horizontal = 14.dp, vertical = 7.dp),
-                        fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (act) Color(0xFF1C1613) else Tahoe.Dim)
+                        fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (act) Color(tech.kousozo.tahoetv.core.Brand.CANVAS) else Tahoe.Dim)
                 }
             }
         }
@@ -336,7 +336,7 @@ fun LiveScreen() {
             @Composable fun chip(label: String, on: Boolean, onClick: () -> Unit) = Text(label,
                 Modifier.clip(RoundedCornerShape(50)).background(if (on) Tahoe.Text else Color.White.copy(alpha = 0.09f))
                     .border(1.dp, if (on) Color.Transparent else Tahoe.Stroke, RoundedCornerShape(50)).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
-                fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (on) Color(0xFF1C1613) else Tahoe.Dim, maxLines = 1)
+                fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (on) Color(tech.kousozo.tahoetv.core.Brand.CANVAS) else Tahoe.Dim, maxLines = 1)
             chip(tech.kousozo.tahoetv.core.I18n.get(lang, "live.all"), group == null) { group = null }
             chip(tech.kousozo.tahoetv.core.I18n.get(lang, "live.favorites_star"), group == "★") { group = "★" }
             cats.forEach { c -> chip(c.label(lang), group == c.name) { group = c.name } }

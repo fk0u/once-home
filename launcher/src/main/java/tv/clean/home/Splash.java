@@ -2,30 +2,33 @@ package tv.clean.home;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The start-up animation shown once each time the launcher process starts (TV switched on, or ONCE restarted):
- *  the logo pops in with a soft cyan pulse, the name types in letter by letter, a light bar sweeps, then it fades away.
- *  Plain Views and property animators only (no blur, no extra layers) so it stays smooth on 1 GB TVs. */
+/** The start-up animation, once per launcher process. Motion spec: docs/brand/once/motion.html#splash.
+ *    0 –  900 ms  the ensō is painted in one brush stroke (ease drawer)
+ *  700 – 1150 ms  the ember lights inside it (soft overshoot) and breathes once
+ *  850 – 1300 ms  O N C E rise 18 px and fade in, 60 ms apart
+ *  1750 ms        everything zooms 1 → 1.06 and fades (380 ms), revealing Home
+ *  One custom View + four TextViews and property animators: no bitmaps, no blur, smooth on 1 GB sticks. */
 final class Splash extends FrameLayout {
     static boolean shown;                    // once per process
     static volatile boolean active;          // keys are ignored while it plays
     private static final String NAME = "ONCE";
     private final float S;
+    private final Enso mark;
+    private final LinearLayout stack;
     private final TextView[] letters = new TextView[NAME.length()];
-    private final View logo, ring, bar;
     private final Runnable onDone;
     private boolean ended;
+    private ValueAnimator stroke, ember;
+    private final Runnable endTask = this::end;
 
     static void show(Home h, ViewGroup root, Runnable onDone) {
         if (shown) { onDone.run(); return; }
@@ -40,76 +43,66 @@ final class Splash extends FrameLayout {
         this.onDone = onDone;
         S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
         setClickable(true); setFocusable(false);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF15100D, 0xFF2A1A12, 0xFF2A211C});
+        // Cocoa → Ember, the same evening room as the app icon
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A211C, 0xFF15100D, 0xFF15100D});
         setBackground(bg);
 
-        ring = new View(c);
-        GradientDrawable rg = new GradientDrawable(); rg.setShape(GradientDrawable.OVAL); rg.setColor(Color.TRANSPARENT); rg.setStroke(px(3), 0x88FFB066);
-        ring.setBackground(rg); ring.setAlpha(0f);
-        addView(ring, lp(px(220), px(220), -px(70)));
-
-        logo = new View(c);
-        GradientDrawable lg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFB4501E, 0xFFFFB066});
-        lg.setCornerRadius(px(40)); logo.setBackground(lg);
-        logo.setScaleX(0f); logo.setScaleY(0f);
-        addView(logo, lp(px(160), px(160), -px(70)));
-
+        stack = new LinearLayout(c); stack.setOrientation(LinearLayout.VERTICAL); stack.setGravity(Gravity.CENTER_HORIZONTAL);
+        mark = new Enso(c); mark.set(0f, 0f);
+        stack.addView(mark, new LinearLayout.LayoutParams(px(230), px(230)));
         LinearLayout word = new LinearLayout(c); word.setGravity(Gravity.CENTER);
-        Typeface tf = Ui.font(c, 700);
         for (int i = 0; i < NAME.length(); i++) {
-            TextView t = new TextView(c); t.setText(String.valueOf(NAME.charAt(i)).replace(' ', ' '));
-            t.setTextColor(Color.WHITE); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(84)); t.setTypeface(tf); t.setIncludeFontPadding(false);
-            t.setAlpha(0f); t.setTranslationY(px(26));
+            TextView t = new TextView(c); t.setText(String.valueOf(NAME.charAt(i)));
+            t.setTextColor(Ui.TEXT); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(76));
+            t.setTypeface(Ui.font(c, 700)); t.setIncludeFontPadding(false); t.setPadding(px(10), 0, px(10), 0);
+            t.setAlpha(0f); t.setTranslationY(px(18));
             letters[i] = t; word.addView(t);
         }
-        addView(word, lp(-2, -2, px(120)));
-
-        bar = new View(c);
-        GradientDrawable bg2 = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x00FFB066, 0xFFFFB066, 0x00FFB066});
-        bg2.setCornerRadius(px(2)); bar.setBackground(bg2); bar.setAlpha(0f);
-        addView(bar, lp(px(420), px(4), px(240)));
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2); wl.topMargin = px(44);
+        stack.addView(word, wl);
+        addView(stack, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
     }
 
-    private FrameLayout.LayoutParams lp(int w, int h, int dy) {
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, h, Gravity.CENTER); p.topMargin = dy + px(0); return p;
-    }
     private int px(float v) { return Math.round(v * S); }
-
-    private ValueAnimator pulse, sweep;
-    private final Runnable endTask = this::end;
 
     private void play(boolean motion) {
         if (!motion) { // reduced motion: the finished frame, held briefly
-            logo.setScaleX(1f); logo.setScaleY(1f);
+            mark.set(1f, 1f);
             for (TextView t : letters) { t.setAlpha(1f); t.setTranslationY(0f); }
             postDelayed(endTask, 700);
             return;
         }
-        logo.animate().scaleX(1f).scaleY(1f).setDuration(650).setInterpolator(new OvershootInterpolator(1.6f)).start();
-        // soft pulse ring: grows and fades, twice
-        pulse = ValueAnimator.ofFloat(0f, 1f); pulse.setDuration(1100); pulse.setRepeatCount(1); pulse.setStartDelay(350);
-        pulse.addUpdateListener(a -> { float f = (float) a.getAnimatedValue(); ring.setScaleX(0.7f + f * 1.1f); ring.setScaleY(0.7f + f * 1.1f); ring.setAlpha(0.7f * (1f - f)); });
-        pulse.start();
+        stroke = ValueAnimator.ofFloat(0f, 1f); stroke.setDuration(900); stroke.setInterpolator(Ui.drawer());
+        stroke.addUpdateListener(a -> { mark.reveal = (float) a.getAnimatedValue(); mark.invalidate(); });
+        stroke.start();
+        ember = ValueAnimator.ofFloat(0f, 1f); ember.setDuration(1000); ember.setStartDelay(700);
+        OvershootInterpolator pop = new OvershootInterpolator(1.4f);
+        ember.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            mark.ember = pop.getInterpolation(Math.min(1f, f / 0.45f));   // lights in the first 450 ms
+            mark.glow = (float) Math.sin(Math.PI * f);                   // then one slow breath
+            mark.invalidate();
+        });
+        ember.start();
         for (int i = 0; i < letters.length; i++) {
-            letters[i].animate().alpha(1f).translationY(0f).setStartDelay(500 + i * 70L).setDuration(380).setInterpolator(new DecelerateInterpolator(2f)).start();
+            letters[i].animate().alpha(1f).translationY(0f).setStartDelay(850 + i * 60L).setDuration(450).setInterpolator(Ui.out()).start();
         }
-        bar.animate().alpha(1f).setStartDelay(1000).setDuration(250).start();
-        sweep = ValueAnimator.ofFloat(-1f, 1f); sweep.setDuration(900); sweep.setStartDelay(1050);
-        sweep.addUpdateListener(a -> bar.setTranslationX((float) a.getAnimatedValue() * px(260)));
-        sweep.start();
-        postDelayed(endTask, 2500);
+        postDelayed(endTask, 1750);
     }
 
     private void end() {
         if (ended) return; ended = true; active = false;
-        animate().alpha(0f).setDuration(450).withEndAction(() -> { ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run(); }).start();
+        stack.animate().scaleX(1.06f).scaleY(1.06f).setDuration(380).setInterpolator(Ui.out()).start();
+        animate().alpha(0f).setDuration(380).setInterpolator(Ui.out()).withEndAction(() -> {
+            ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run();
+        }).start();
     }
 
     @Override protected void onDetachedFromWindow() {
         removeCallbacks(endTask);
-        if (pulse != null) pulse.cancel();
-        if (sweep != null) sweep.cancel();
-        logo.animate().cancel(); bar.animate().cancel(); ring.animate().cancel();
+        if (stroke != null) stroke.cancel();
+        if (ember != null) ember.cancel();
+        stack.animate().cancel();
         for (TextView t : letters) t.animate().cancel();
         end();
         animate().cancel();

@@ -1253,7 +1253,7 @@ fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) = Box(
 ) {
     val img = rememberChannelLogo(e)
     if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(6.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-    else Text(e.name.take(3).uppercase(), color = Color(0xFF1A1411), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = 13.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -1273,7 +1273,7 @@ private fun ChannelLoader(name: String, modifier: Modifier = Modifier) {
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin").value
     Column(modifier.background(Color(0xCC07080D)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(80.dp, 54.dp).background(Color.White, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Text(name.take(3).uppercase(), color = Color(0xFF1A1411), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Text(name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
         }
         Spacer(Modifier.height(10.dp))
         Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
@@ -1426,7 +1426,7 @@ private fun SlateButton(text: String, icon: androidx.compose.ui.graphics.vector.
         .padding(horizontal = if (big) 16.dp else 12.dp, vertical = if (big) 10.dp else 6.dp),
     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
-    val fg = if (primary) Color(0xFF1A1411) else Color.White
+    val fg = if (primary) Color(tech.kousozo.tahoetv.core.Brand.INK) else Color.White
     Icon(icon, null, tint = fg, modifier = Modifier.size(if (big) 18.dp else 14.dp))
     Text(text, color = fg, fontSize = if (big) 14.sp else 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
 }

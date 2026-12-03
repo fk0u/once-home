@@ -87,7 +87,7 @@ fun contrastOn(bg: Color): Color {
         return 0.2126 * f(c.red) + 0.7152 * f(c.green) + 0.0722 * f(c.blue)
     }
     val l = lum(bg)
-    return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(0xFF1C1613)) + 0.05)) Color.White else Color(0xFF1C1613)
+    return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(Brand.CANVAS)) + 0.05)) Color.White else Color(Brand.CANVAS)
 }
 
 object Tahoe {
@@ -533,7 +533,7 @@ fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = 17.sp, fon
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) = Button(
     onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp),
-    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF1A1411)),
+    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(Brand.INK)),
 ) {
     icon?.let { Icon(it, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
     Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
