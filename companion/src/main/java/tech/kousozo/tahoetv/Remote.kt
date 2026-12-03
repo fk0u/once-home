@@ -113,11 +113,11 @@ fun RemoteScreen() {
         // Figma "Mobile / Remote": title, Wi-Fi line, "+" to add a TV
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(L("nav.remote"), fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp,
+                Text(L("nav.remote"), fontSize = TypeScale.Display, lineHeight = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp,
                     modifier = Modifier.a11yHeading())
                 Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Wifi, null, tint = Tahoe.Good, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.found_fmt", devState.devices.size + found.size), fontSize = 14.sp, color = Tahoe.Dim,
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.found_fmt", devState.devices.size + found.size), fontSize = TypeScale.Body, color = Tahoe.Dim,
                         letterSpacing = 0.14.sp, fontWeight = FontWeight.Medium)
                 }
             }
@@ -142,15 +142,15 @@ fun RemoteScreen() {
         }
         // the promise, in green
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tahoe.Good.copy(alpha = 0.12f)).border(1.dp, Tahoe.Good.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Check, null, tint = Tahoe.Good, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp))
-            Text(L("remote.nocode_note"), fontSize = 14.sp, lineHeight = 19.sp)
+            Text(L("remote.nocode_note"), fontSize = TypeScale.Body, lineHeight = 19.sp)
         }
 
         // remote panel
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Tahoe.Surface)
             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(28.dp))
-            .padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            .padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape).background(Tahoe.Bad.copy(alpha = 0.18f))
@@ -173,8 +173,8 @@ fun RemoteScreen() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(L("remote.controlling"), fontSize = 13.sp, color = Tahoe.Dim)
-                    Text(tvName, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(L("remote.controlling"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                    Text(tvName, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 RoundKey(Icons.Rounded.Mic, L("remote.speak"), 48.dp) {
                     runCatching { speech.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -188,7 +188,7 @@ fun RemoteScreen() {
                 LabeledKey(Icons.Rounded.Menu, L("remote.menu")) { key("menu") }
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
                 PillRocker("CH", Icons.Rounded.KeyboardArrowDown, Icons.Rounded.KeyboardArrowUp, { key("ch_down") }, { key("ch_up") }, Modifier.weight(1f))
@@ -205,10 +205,10 @@ fun RemoteScreen() {
         // TV on another network: QR or 6-digit code; install ONCE on a TV
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Tahoe.Surface)
             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp))
-            .padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(L("remote.other_net_title"), fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold,
+            .padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(L("remote.other_net_title"), fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.a11yHeading())
-            Text(L("remote.other_net_desc"), fontSize = 14.sp, lineHeight = 19.sp, color = Tahoe.Dim)
+            Text(L("remote.other_net_desc"), fontSize = TypeScale.Body, lineHeight = 19.sp, color = Tahoe.Dim)
             IconRow {
                 RoundGlass(Icons.Rounded.QrCodeScanner, L("remote.qr_short"), size = 56.dp, filled = true) { qr = true }
                 RoundGlass(Icons.Rounded.Dialpad, L("remote.enter_pin"), size = 56.dp) { pinFor = host }
@@ -217,15 +217,15 @@ fun RemoteScreen() {
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button) { Nav.page = "setup" }
                     .semantics(mergeDescendants = true) {}
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color(tech.kousozo.tahoetv.core.Brand.SUN).copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Download, null, tint = Color(tech.kousozo.tahoetv.core.Brand.SUN), modifier = Modifier.size(20.dp))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(L("tv.install_on_tv"), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    Text(L("remote.install_sub"), fontSize = 13.sp, color = Tahoe.Dim)
+                    Text(L("tv.install_on_tv"), fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
+                    Text(L("remote.install_sub"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 }
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint)
             }
@@ -244,9 +244,9 @@ fun RemoteScreen() {
             RoundGlass(Icons.Rounded.Dialpad, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, if (pad) "remote.numpad_hide" else "remote.numpad_show"),
                 tint = if (pad) Tahoe.Accent else Tahoe.Text) { pad = !pad }
         }
-        if (pad) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (pad) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⟲", "0", "")).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     row.forEach { d ->
                         if (d.isEmpty()) Spacer(Modifier.size(62.dp))
                         else {
@@ -255,7 +255,7 @@ fun RemoteScreen() {
                                 .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, CircleShape)
                                 .semantics { contentDescription = desc }
                                 .clickable(role = Role.Button) { key(if (d == "⟲") "prev" else d) }, // ⟲ = previous channel
-                                contentAlignment = Alignment.Center) { Text(d, fontSize = 22.sp, fontWeight = FontWeight.SemiBold) }
+                                contentAlignment = Alignment.Center) { Text(d, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold) }
                         }
                     }
                 }
@@ -264,7 +264,7 @@ fun RemoteScreen() {
 
         // media row
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Tahoe.Glass).border(1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp))
-            .padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            .padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(
                 Triple(Icons.Rounded.FastRewind, "rewind", tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.rewind")),
                 Triple(Icons.Rounded.PlayArrow, "play_pause", tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.play_pause")),
@@ -305,11 +305,11 @@ private fun KidsPinDialog(host: String, token: String, close: () -> Unit) {
     val lang = PhoneRegion.language
     AlertDialog(onDismissRequest = close, title = { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.pin_reset_title")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.pin_reset_desc"), fontSize = 13.sp, color = Tahoe.Dim)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.pin_reset_desc"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 Field(a, { a = it.filter(Char::isDigit).take(4) }, tech.kousozo.tahoetv.core.I18n.get(lang, "remote.pin_new_hint"), keyboard = androidx.compose.ui.text.input.KeyboardType.NumberPassword, secret = true)
                 Field(b, { b = it.filter(Char::isDigit).take(4) }, tech.kousozo.tahoetv.core.I18n.get(lang, "remote.pin_repeat_hint"), keyboard = androidx.compose.ui.text.input.KeyboardType.NumberPassword, secret = true)
-                error?.let { Text(it, color = Tahoe.Bad, fontSize = 13.sp) }
+                error?.let { Text(it, color = Tahoe.Bad, fontSize = TypeScale.Label) }
             }
         },
         confirmButton = {
@@ -401,7 +401,7 @@ private fun DPad(onKey: (String) -> Unit) {
                     .semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(lang, "a11y.dpad_ok") },
                 contentAlignment = Alignment.Center,
             ) {
-                Text("OK", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Tahoe.OnAccent)
+                Text("OK", fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, color = Tahoe.OnAccent)
             }
         }
     }
@@ -419,16 +419,16 @@ private fun TvCardTile(name: String, status: String, dot: Color, on: Boolean, on
             .semantics(mergeDescendants = true) {
                 stateDescription = tech.kousozo.tahoetv.core.I18n.get(lang, if (on) "a11y.selected" else "a11y.not_selected")
             }
-            .padding(10.dp),
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(74.dp).clip(RoundedCornerShape(14.dp))
             .background(Brush.linearGradient(listOf(Color(tech.kousozo.tahoetv.core.Brand.LAKE), Color(tech.kousozo.tahoetv.core.Brand.LAKE_DEEP), Tahoe.Stage))),
             contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Tv, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(30.dp)) }
-        Text(name, Modifier.padding(horizontal = 4.dp), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, Modifier.padding(horizontal = 4.dp), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(dot)); Spacer(Modifier.width(6.dp))
-            Text(status, fontSize = 12.sp, color = fg.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(status, fontSize = TypeScale.Label, color = fg.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -447,16 +447,16 @@ private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
         Modifier.clip(RoundedCornerShape(16.dp))
             .clickable(src, null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             Modifier.size(52.dp).scale(s).clip(CircleShape).background(Tahoe.Glass)
                 .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, tint = Tahoe.Text) }
-        Text(label, fontSize = 12.sp, color = Tahoe.Dim, maxLines = 1)
+        Text(label, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1)
     }
 }
 
@@ -467,7 +467,7 @@ private fun PillRocker(label: String, downIcon: ImageVector, upIcon: ImageVector
     verticalAlignment = Alignment.CenterVertically,
 ) {
     IconButton(down) { Icon(downIcon, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.rocker_down", label), tint = Tahoe.Text) }
-    Text(label, Modifier.weight(1f), fontSize = 11.sp, color = Tahoe.Dim, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    Text(label, Modifier.weight(1f), fontSize = TypeScale.Caption, color = Tahoe.Dim, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     IconButton(up) { Icon(upIcon, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.rocker_up", label), tint = Tahoe.Text) }
 }
 
@@ -482,8 +482,8 @@ internal fun PinPairDialog(host0: String, close: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = close, title = { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.enter_pin")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.pair_hint"), fontSize = 13.sp, color = Tahoe.Dim)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.pair_hint"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 Field(host, { host = it }, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.host_hint"), androidx.compose.ui.text.input.KeyboardType.Uri)
                 Field(code, { code = it.filter(Char::isDigit).take(6) }, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.code_hint"), androidx.compose.ui.text.input.KeyboardType.NumberPassword)
             }
@@ -511,7 +511,7 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, up
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     IconButton(up, Modifier.weight(1f).fillMaxWidth()) { Icon(upIcon, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.rocker_up", label), tint = Tahoe.Text, modifier = Modifier.size(28.dp)) }
-    Text(label, fontSize = 12.sp, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+    Text(label, fontSize = TypeScale.Label, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
     IconButton(down, Modifier.weight(1f).fillMaxWidth()) { Icon(downIcon, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.rocker_down", label), tint = Tahoe.Text, modifier = Modifier.size(28.dp)) }
 }
 

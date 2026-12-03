@@ -47,17 +47,17 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
                 GlassCard(onClick = {
                     if (f.adb) m.connect(f.ip) else Toast.makeText(c, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.adb_toast"), Toast.LENGTH_SHORT).show()
                 }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Icon(Icons.Rounded.Tv, null, tint = if (f.adb) Tahoe.Accent else Tahoe.Faint)
                         Column(Modifier.weight(1f)) {
                             Text(f.label, fontWeight = FontWeight.SemiBold)
-                            Text(f.status, color = Tahoe.Dim, fontSize = 13.sp)
+                            Text(f.status, color = Tahoe.Dim, fontSize = TypeScale.Label)
                         }
                         Icon(Icons.Rounded.ChevronRight, null, tint = Tahoe.Faint)
                     }
                 }
             }
-            if (!m.scanning && m.found.isEmpty() && !m.noWifi) Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.type_ip_hint"), color = Tahoe.Dim, fontSize = 14.sp)
+            if (!m.scanning && m.found.isEmpty() && !m.noWifi) Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.type_ip_hint"), color = Tahoe.Dim, fontSize = TypeScale.Body)
             Section(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.or_ip"))
             Field(m.host, { m.host = it }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.ip_field"), KeyboardType.Uri)
             PrimaryButton(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.connect_btn"), enabled = m.host.isNotBlank()) { m.connect() }
@@ -71,7 +71,7 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
             tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.connect_step_sub")) {
             val err = m.error
             if (err == null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 12.dp)) {
                     CircularProgressIndicator(color = Tahoe.Accent, modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
                     Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.connecting_to", m.host), color = Tahoe.Dim)
                 }
@@ -91,12 +91,12 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
                 if (tv.sdk < 26) Note(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.sdk_low"), Icons.Rounded.Info)
                 if (m.version != null) IconRow { RoundGlass(Icons.Rounded.Restore, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.restore_btn"), tint = Tahoe.Bad) { confirm = true } }
                 Section(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_title"))
-                Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_sub"), color = Tahoe.Dim, fontSize = 13.sp)
+                Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_sub"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                 val items = TvAdb.CATALOG.filter { it.pkg in m.debloat }
                 if (items.isEmpty()) Note(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_none"))
                 items.forEach { b -> CheckRow(b.what, b.pkg, m.debloat[b.pkg] == true) { m.debloat[b.pkg] = m.debloat[b.pkg] != true } }
                 val off = TvAdb.CATALOG.count { it.pkg in m.alreadyOff }
-                if (off > 0) Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_off", off), color = Tahoe.Faint, fontSize = 13.sp)
+                if (off > 0) Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_off", off), color = Tahoe.Faint, fontSize = TypeScale.Label)
                 Spacer(Modifier.height(8.dp))
                 PrimaryButton(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "common.next"), icon = Icons.AutoMirrored.Rounded.ArrowForward) { m.next() }
             }
@@ -115,14 +115,14 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
             Field(m.city, { m.city = it }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.city_hint"), trailing = {
                 IconButton({ m.geocode() }) { Icon(Icons.Rounded.Search, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.city_search"), tint = Tahoe.Accent) }
             })
-            if (m.place.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (m.place.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.Place, null, tint = Tahoe.Accent, modifier = Modifier.size(16.dp))
-                Text(m.place, color = Tahoe.Dim, fontSize = 13.sp)
+                Text(m.place, color = Tahoe.Dim, fontSize = TypeScale.Label)
             }
             Field(m.avatar, { m.avatar = it }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.avatar_hint"), KeyboardType.Uri)
 
             Section(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.dock_title"))
-            Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.dock_note"), color = Tahoe.Dim, fontSize = 13.sp)
+            Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.dock_note"), color = Tahoe.Dim, fontSize = TypeScale.Label)
             m.dockChoices.forEach { pkg ->
                 val i = m.dock.indexOf(pkg)
                 CheckRow(m.tv!!.label(pkg), pkg, i >= 0, badge = if (i >= 0) "${i + 1}" else null) {
@@ -131,7 +131,7 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
             }
 
             Section(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_optional"))
-            Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_note"), color = Tahoe.Dim, fontSize = 13.sp)
+            Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_note"), color = Tahoe.Dim, fontSize = TypeScale.Label)
             Field(m.gemini, { m.gemini = it.trim() }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_gemini"), secret = true)
             Field(m.youtube, { m.youtube = it.trim() }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_yt"), secret = true)
             Field(m.tmdb, { m.tmdb = it.trim() }, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.api_tmdb"), secret = true)
@@ -154,7 +154,7 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
             ) {
                 if (m.busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass)
                 GlassCard {
-                    m.log.forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = if (it.startsWith("✗")) Tahoe.Bad else Tahoe.Text) }
+                    m.log.forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = TypeScale.Label, color = if (it.startsWith("✗")) Tahoe.Bad else Tahoe.Text) }
                 }
                 if (done) {
                     Note(tech.kousozo.tahoetv.core.I18n.get(langS, "setup.usb_off_note"), Icons.Rounded.Shield)

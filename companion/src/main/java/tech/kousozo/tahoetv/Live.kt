@@ -142,7 +142,7 @@ fun LiveScreen() {
     if (theaterTwoPane && playing != null && !fullOrPip && !Channels.debugOffline) {
         // Tablet & Smartboard Theater Two-Pane Layout: large 16:9 player + EPG on the left, glass channel browser sidebar on the right
         Row(
-            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Column(
@@ -168,7 +168,7 @@ fun LiveScreen() {
                 color = Tahoe.Surface.copy(alpha = 0.72f),
                 border = androidx.compose.foundation.BorderStroke(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke),
             ) {
-                Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Tahoe.SurfaceHi)
                             .border(1.dp, Tahoe.Stroke, RoundedCornerShape(14.dp)).padding(start = 14.dp, end = if (query.isNotEmpty()) 4.dp else 14.dp),
@@ -176,11 +176,11 @@ fun LiveScreen() {
                     ) {
                         Icon(Icons.Rounded.Search, null, tint = Tahoe.Dim, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                         Box(Modifier.weight(1f)) {
-                            if (query.isEmpty()) Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint"), color = Tahoe.Faint, fontSize = 15.sp)
+                            if (query.isEmpty()) Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint"), color = Tahoe.Faint, fontSize = TypeScale.Body)
                             androidx.compose.foundation.text.BasicTextField(
                                 query, { query = it }, singleLine = true,
                                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint") },
-                                textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 15.sp, fontFamily = Quicksand),
+                                textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = TypeScale.Body, fontFamily = Quicksand),
                                 cursorBrush = androidx.compose.ui.graphics.SolidColor(Tahoe.Text),
                             )
                         }
@@ -242,7 +242,7 @@ fun LiveScreen() {
         Column(Modifier.padding(horizontal = 20.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(if (playing == null || Channels.debugOffline) 20.dp else 12.dp)) {
             if (playing == null || Channels.debugOffline) {
                 // Figma "Mobile / Live TV": Title 32 SemiBold
-                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "nav.live_short"), fontSize = 32.sp, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold,
+                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "nav.live_short"), fontSize = TypeScale.Title, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.64).sp, modifier = Modifier.padding(top = 16.dp).a11yHeading())
             } else {
                 NowPlayingInfo(playing, epg, now)
@@ -261,10 +261,10 @@ fun LiveScreen() {
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, tint = Tahoe.Dim, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint"), color = Tahoe.Faint, fontSize = 16.sp, lineHeight = 23.sp)
+                    if (query.isEmpty()) Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint"), color = Tahoe.Faint, fontSize = TypeScale.Body, lineHeight = 23.sp)
                     androidx.compose.foundation.text.BasicTextField(query, { query = it }, singleLine = true,
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(lang, "home.search_hint") },
-                        textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 16.sp, fontFamily = Quicksand),
+                        textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = TypeScale.Body, fontFamily = Quicksand),
                         cursorBrush = androidx.compose.ui.graphics.SolidColor(Tahoe.Text))
                 }
                 if (query.isNotEmpty()) IconButton({ query = "" }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, tech.kousozo.tahoetv.core.I18n.get(lang, "live.clear_search"), tint = Tahoe.Dim) }
@@ -279,7 +279,7 @@ fun LiveScreen() {
         }
         val sortRow: @Composable () -> Unit = {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "sort.label"), color = Tahoe.Dim, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "sort.label"), color = Tahoe.Dim, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
                 val activeSort = PhoneRegion.viewer.sort
                 LocalTv.SortMode.entries.forEach { m -> Chip(m.label(lang), m == activeSort) { PhoneRegion.setSortMode(c, m) } }
             }
@@ -294,7 +294,7 @@ fun LiveScreen() {
                     columns = GridCells.Adaptive(320.dp),
                     modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                     contentPadding = PaddingValues(top = 4.dp, bottom = TabInset),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     gridItems(rows, key = { it.entry.channel.url }) { h -> ChannelRow(h.entry, h.programme, epg, now, on = h.entry == playing) }
@@ -307,8 +307,8 @@ fun LiveScreen() {
                             item(key = "other-hdr") {
                                 Text(
                                     tech.kousozo.tahoetv.core.I18n.get(lang, "player.other_channels_swipe").uppercase(),
-                                    fontSize = 11.sp, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).a11yHeading(),
+                                    fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp).a11yHeading(),
                                 )
                             }
                             items(others, key = { "other:${it.channel.url}" }) { ch ->
@@ -317,14 +317,14 @@ fun LiveScreen() {
                                     Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
                                         .clickable(role = Role.Button) { Playback.play(c, ch) }
                                         .semantics(mergeDescendants = true) {}
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                                        .padding(horizontal = 8.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     ChannelArt(ch, Modifier.size(110.dp, 62.dp).clip(RoundedCornerShape(14.dp)), logoScale = 0.8f)
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(ch.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(chShow?.title ?: ch.category.label(lang), fontSize = 13.sp, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(ch.name, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(chShow?.title ?: ch.category.label(lang), fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -347,7 +347,7 @@ private fun BrowseSections(list: List<LocalTv.Entry>, now: Instant, onCategory: 
     Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(L("live.for_you"), Modifier.weight(1f).a11yHeading(), fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold)
+                Text(L("live.for_you"), Modifier.weight(1f).a11yHeading(), fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold)
             }
             LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(list.take(10), key = { "p" + it.channel.url }) { e ->
@@ -360,17 +360,17 @@ private fun BrowseSections(list: List<LocalTv.Entry>, now: Instant, onCategory: 
                         Box(Modifier.size(150.dp, 220.dp).clip(RoundedCornerShape(16.dp))) {
                             ChannelArt(e, Modifier.fillMaxSize(), logoScale = 0.7f, programme = nowOn(Channels.epg, e, now)?.title)
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
-                            Text(e.category.label(lang).uppercase(), Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White, fontSize = 11.sp,
+                            Text(e.category.label(lang).uppercase(), Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White, fontSize = TypeScale.Caption,
                                 lineHeight = 13.sp, letterSpacing = 1.32.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
-                        Text(nowOn(Channels.epg, e, now)?.title ?: e.name, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(nowOn(Channels.epg, e, now)?.title ?: e.name, fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
         }
         val cats = LocalTv.Category.entries.filter { k -> list.any { LocalTv.inCategory(it, k) } }
         if (cats.isNotEmpty()) Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(L("home.categories"), fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.a11yHeading())
+            Text(L("home.categories"), fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.a11yHeading())
             cats.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { k ->
@@ -388,15 +388,15 @@ private fun BrowseSections(list: List<LocalTv.Entry>, now: Instant, onCategory: 
                                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.1f to Color.Black.copy(alpha = if (snap != null) 0.15f else 0f), 1f to Color.Black.copy(alpha = 0.7f))))
                             }
                             Icon(categoryIcon(k), null, tint = Color.White.copy(alpha = 0.55f), modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).size(30.dp))
-                            Text(k.label(lang), Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 14.dp, end = 14.dp), color = Color.White,
-                                fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(k.label(lang), Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp, end = 16.dp), color = Color.White,
+                                fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
-        Text(L("home.all_channels"), Modifier.padding(horizontal = 8.dp).a11yHeading(), fontSize = 20.sp, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold)
+        Text(L("home.all_channels"), Modifier.padding(horizontal = 8.dp).a11yHeading(), fontSize = TypeScale.Headline, lineHeight = 25.sp, letterSpacing = (-0.2).sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -428,7 +428,7 @@ private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
         else -> null
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -436,14 +436,14 @@ private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
                     if (Playback.message == null) NowPlayingIndicator(playing = !Playback.paused)
                     Text(
                         listOfNotNull(e.name, streamStateLabel, show?.let { "${HM.format(it.start)}–${HM.format(it.stop)}" }).joinToString(" · "),
-                        color = Tahoe.Dim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = Tahoe.Dim, fontSize = TypeScale.Body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Playback.format?.let { FormatBadge(it, lang = lang, onClick = { statsSheetOpen = true }) }
                 }
                 Text(
                     show?.title ?: e.name,
-                    fontSize = 30.sp, lineHeight = 35.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp,
+                    fontSize = TypeScale.Title, lineHeight = 35.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.a11yHeading(),
                 )
@@ -457,7 +457,7 @@ private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
                 }
             }
         }
-        if (show != null || nextShow != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (show != null || nextShow != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (show != null) {
                 KeepLtr { ProgressBar(progress(show, now), Modifier.fillMaxWidth()) }
             }
@@ -466,9 +466,9 @@ private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
                 left?.let { tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_min_left", it.toString()) },
                 nextShow?.let { "${tech.kousozo.tahoetv.core.I18n.get(lang, "ch.up_next")}: ${it.title} (${HM.format(it.start)})" },
             ).joinToString(" · ")
-            if (metaLine.isNotBlank()) Text(metaLine, color = Tahoe.Dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (metaLine.isNotBlank()) Text(metaLine, color = Tahoe.Dim, fontSize = TypeScale.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RoundGlass(
                 if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, tech.kousozo.tahoetv.core.I18n.get(lang, "home.favorites"),
                 tint = if (fav) Tahoe.Bad else Tahoe.Text,
@@ -497,8 +497,8 @@ private fun TvConnectBar(state: org.json.JSONObject, link: tech.kousozo.tahoetv.
         Icon(Icons.Rounded.Tv, null, tint = Tahoe.Text, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, color = Tahoe.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (number > 0) Text("#$number", color = Tahoe.Dim, fontSize = 12.sp, fontFamily = Mono)
+            Text(label, color = Tahoe.Text, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (number > 0) Text("#$number", color = Tahoe.Dim, fontSize = TypeScale.Label, fontFamily = Mono)
         }
         IconButton({
             val match = Channels.entries?.firstOrNull {
@@ -536,8 +536,8 @@ fun FormatBadge(text: String, lang: String = PhoneRegion.language, onClick: (() 
         Text(
             text,
             Modifier.clip(RoundedCornerShape(5.dp))
-                .border(1.dp, Tahoe.Faint, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
-            color = Tahoe.Dim, fontSize = 11.sp, fontFamily = Mono,
+                .border(1.dp, Tahoe.Faint, RoundedCornerShape(5.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
+            color = Tahoe.Dim, fontSize = TypeScale.Caption, fontFamily = Mono,
         )
     }
     if (onClick == null) pill()
@@ -574,14 +574,14 @@ private fun ChannelRow(e: LocalTv.Entry, match: Epg.Programme?, epg: Epg?, now: 
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(e.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(e.name, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (on) NowPlayingIndicator(playing = !Playback.paused && Playback.message == null)
                 }
                 Text(prog?.let { pr -> if (pr.start > now) tech.kousozo.tahoetv.core.I18n.get(lang, "live.at_time_title", HM.format(pr.start), pr.title) else pr.title } ?: e.category.label(lang),
-                    color = if (match != null) Tahoe.Text else Tahoe.Dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = if (match != null) Tahoe.Text else Tahoe.Dim, fontSize = TypeScale.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 prog?.takeIf { it.start <= now }?.let { pr ->
                     KeepLtr {
-                        LinearProgressIndicator({ progress(pr, now) }, Modifier.padding(top = 6.dp).fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp)),
+                        LinearProgressIndicator({ progress(pr, now) }, Modifier.padding(top = 8.dp).fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp)),
                             color = if (on) Tahoe.Text else Tahoe.Dim, trackColor = Tahoe.Stroke)
                     }
                 }
@@ -757,20 +757,20 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                         .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(14.dp))
                         .clickable(role = Role.Button) { poke(); zap(stepDir) }
                         .semantics(mergeDescendants = true) {}
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     ChannelArt(nextEntry, Modifier.size(56.dp, 32.dp).clip(RoundedCornerShape(8.dp)), logoScale = 0.78f)
                     Column {
                         Text(
                             tech.kousozo.tahoetv.core.I18n.get(lang0, if (stepDir > 0) "player.next_channel" else "player.prev_channel"),
-                            color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.7f), fontSize = TypeScale.Caption,
                         )
                         val nextShow = nowOn(Channels.epg, nextEntry, nowInstant)?.title
                         Text(
                             listOfNotNull(nextEntry.name, nextShow).joinToString(" · "),
-                            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -784,9 +784,9 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                     .background(Color.Black.copy(alpha = 0.74f))
                     .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(50))
                     .semantics { liveRegion = LiveRegionMode.Polite }
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 color = Color.White,
-                fontSize = 12.sp,
+                fontSize = TypeScale.Label,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -806,7 +806,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
         if (slate != null) ChannelSlate(e, slate, full, zap)
         else Playback.message?.let {
             if (it.isNotEmpty()) Text(it, Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite }
-                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(12.dp), color = Color.White, fontSize = 14.sp)
+                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(12.dp), color = Color.White, fontSize = TypeScale.Body)
             else ChannelLoader(e.name, Modifier.fillMaxSize().semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "${tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "player.loading")} ${e.name}" })
         }
         // the slate brings its own actions: the player controls would sit on top of it
@@ -824,7 +824,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 Row(
                     Modifier.align(Alignment.TopCenter).fillMaxWidth()
                         .let { if (full) it.statusBarsPadding().displayCutoutPadding() else it }
-                        .padding(start = 10.dp, end = 6.dp, top = 6.dp),
+                        .padding(start = 12.dp, end = 8.dp, top = 8.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     if (full) {
@@ -835,16 +835,16 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 LiveBadge()
                                 Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.on_now_fmt", e.name).uppercase(),
-                                    color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, maxLines = 1)
+                                    color = Color.White.copy(alpha = 0.8f), fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, maxLines = 1)
                             }
-                            Text(showNow?.title ?: e.name, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(showNow?.title ?: e.name, color = Color.White, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(showNow?.let { "${HM.format(it.start)} – ${HM.format(it.stop)} · ${e.category.label(lang)}" } ?: e.category.label(lang),
-                                color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                color = Color.White.copy(alpha = 0.7f), fontSize = TypeScale.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
-                        Row(Modifier.weight(1f).padding(top = 10.dp, start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f).padding(top = 12.dp, start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             LiveBadge(); Spacer(Modifier.width(8.dp))
-                            Text(e.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(e.name, color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -949,7 +949,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                             Text(
                                 scrubLabel ?: if (!atLiveEdge && isLiveStream) tech.kousozo.tahoetv.core.LiveSeek.formatBehind(maxOf(0L, liveOffMs)) else HM.format(nowInstant),
                                 color = if (scrubLabel != null) Tahoe.Accent else Color.White,
-                                fontSize = 13.sp,
+                                fontSize = TypeScale.Label,
                                 fontWeight = if (scrubLabel != null) FontWeight.Bold else FontWeight.Normal,
                                 fontFamily = Mono,
                             )
@@ -967,17 +967,17 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                                         .padding(horizontal = 12.dp, vertical = 4.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.back_to_live"), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.back_to_live"), color = Color.White, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold)
                                 }
                             } else if (full && isSeekable) {
                                 Text(
                                     tech.kousozo.tahoetv.core.I18n.get(lang, "player.hold_slide_rewind").uppercase(),
-                                    color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
+                                    color = Color.White.copy(alpha = 0.6f), fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             if (full) {
-                                Text(Playback.format ?: "LIVE", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFamily = Mono)
+                                Text(Playback.format ?: "LIVE", color = Color.White.copy(alpha = 0.85f), fontSize = TypeScale.Label, fontWeight = FontWeight.Medium, fontFamily = Mono)
                             }
                         }
                     }
@@ -1252,14 +1252,14 @@ fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) = Box(
     modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.92f)), contentAlignment = Alignment.Center,
 ) {
     val img = rememberChannelLogo(e)
-    if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(6.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-    else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(8.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+    else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = TypeScale.Label, fontWeight = FontWeight.Bold)
 }
 
 @Composable
 fun Pill(text: String, color: Color, filled: Boolean = false) = Text(text,
-    Modifier.clip(RoundedCornerShape(6.dp)).background(if (filled) color else color.copy(alpha = 0.18f)).padding(horizontal = 6.dp, vertical = 1.dp),
-    color = if (filled) contrastOn(color) else color, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+    Modifier.clip(RoundedCornerShape(6.dp)).background(if (filled) color else color.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 1.dp),
+    color = if (filled) contrastOn(color) else color, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
 
 fun progress(p: Epg.Programme, now: Instant) =
     ((now.epochSecond - p.start.epochSecond).toFloat() / (p.stop.epochSecond - p.start.epochSecond).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -1273,10 +1273,10 @@ private fun ChannelLoader(name: String, modifier: Modifier = Modifier) {
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin").value
     Column(modifier.background(Color(0xCC07080D)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(80.dp, 54.dp).background(Color.White, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Text(name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Text(name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.Bold, fontSize = TypeScale.Body)
         }
         Spacer(Modifier.height(10.dp))
-        Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = TypeScale.Body)
         Spacer(Modifier.height(14.dp))
         androidx.compose.foundation.Canvas(Modifier.size(34.dp)) {
             val phase = t.toInt() % 12
@@ -1302,21 +1302,21 @@ fun PlayerSettingsSheet(onDismiss: () -> Unit) {
     val lang = PhoneRegion.language
     ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.settings"), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.a11yHeading())
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.quality"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.settings"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.a11yHeading())
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.quality"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tech.kousozo.tahoetv.core.PlayPrefs.Quality.entries.forEach { q -> Chip(q.label(lang), Playback.quality == q) { Playback.setQuality(c, q) } }
             }
             Text(if (Playback.quality.maxHeight > 0) tech.kousozo.tahoetv.core.I18n.get(lang, "player.quality_cap", Playback.quality.label(lang))
-                else tech.kousozo.tahoetv.core.I18n.get(lang, "player.quality_auto_note"), fontSize = 13.sp, color = Tahoe.Dim)
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.latency"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                else tech.kousozo.tahoetv.core.I18n.get(lang, "player.quality_auto_note"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "player.latency"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tech.kousozo.tahoetv.core.PlayPrefs.Latency.entries.forEach { l -> Chip(l.label(lang), Playback.latency == l) { Playback.setLatency(c, l) } }
             }
             Text(if (Playback.latency == tech.kousozo.tahoetv.core.PlayPrefs.Latency.Low) tech.kousozo.tahoetv.core.I18n.get(lang, "player.latency_low_warn", Playback.latency.note(lang))
                 else tech.kousozo.tahoetv.core.I18n.get(lang, "player.latency_note_dot", Playback.latency.note(lang)),
-                fontSize = 13.sp, color = Tahoe.Dim)
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "sub.size_label"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                fontSize = TypeScale.Label, color = Tahoe.Dim)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "sub.size_label"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 tech.kousozo.tahoetv.core.PlayPrefs.SubtitleSize.entries.forEach { sz ->
                     Chip(sz.label(lang), Playback.subtitleSize == sz) { Playback.setSubtitleSize(c, sz) }
@@ -1341,16 +1341,16 @@ fun PlayerStatsSheet(onDismiss: () -> Unit) {
     }
     ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "stats.title"), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.a11yHeading())
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "stats.title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.a11yHeading())
             snap?.let { s ->
                 tech.kousozo.tahoetv.core.PlayerStats.rows(s, lang).forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(k, color = Tahoe.Dim, fontSize = 13.sp)
+                        Text(k, color = Tahoe.Dim, fontSize = TypeScale.Label)
                         Spacer(Modifier.width(12.dp))
-                        Text(v, color = Tahoe.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Mono)
+                        Text(v, color = Tahoe.Text, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, fontFamily = Mono)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button({
                         val txt = tech.kousozo.tahoetv.core.PlayerStats.formatText(s, lang)
                         val cm = c.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
@@ -1390,21 +1390,21 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
                     if (logo != null) androidx.compose.foundation.Image(logo, null, Modifier.fillMaxSize().padding(3.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                     else BrandMark(if (full) 28.dp else 16.dp)
                 }
-                Text(e.name, color = Color.White, fontSize = if (full) 20.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.name, color = Color.White, fontSize = if (full) TypeScale.Headline else TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
                 if (reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet)
                     (if (lang == "id") "Koneksi internet terputus. Periksa Wi-Fi atau jaringan Anda." else "Internet connection lost. Check your Wi-Fi or network.")
                 else tech.kousozo.tahoetv.core.Slate.headline(lang, wording),
-                color = Color.White, fontSize = if (full) 16.sp else 12.sp,
+                color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis,
             )
-            if (full) Text(tech.kousozo.tahoetv.core.Slate.follow(lang), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp,
+            if (full) Text(tech.kousozo.tahoetv.core.Slate.follow(lang), color = Color.White.copy(alpha = 0.7f), fontSize = TypeScale.Label,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.clickable(role = Role.Button) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL))) } }.padding(vertical = 8.dp))
             val whenText = if (Playback.retryIn > 0) tech.kousozo.tahoetv.core.Slate.label(lang, "trying") else tech.kousozo.tahoetv.core.Slate.label(lang, "waiting")
             Text(tech.kousozo.tahoetv.core.Slate.reason(lang, reason) + "  ·  " + whenText,
-                color = Color.White.copy(alpha = 0.62f), fontSize = if (full) 13.sp else 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                color = Color.White.copy(alpha = 0.62f), fontSize = if (full) TypeScale.Label else TypeScale.Caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = if (full) 6.dp else 2.dp)) {
                 SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "retry"), Icons.Rounded.Refresh, full, primary = true) { Playback.retry(c) }
                 SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "check_net"), Icons.Rounded.Wifi, full) {
@@ -1424,9 +1424,9 @@ private fun SlateButton(text: String, icon: androidx.compose.ui.graphics.vector.
         .clickable(role = Role.Button, onClick = onClick)
         .semantics(mergeDescendants = true) {}
         .padding(horizontal = if (big) 16.dp else 12.dp, vertical = if (big) 10.dp else 6.dp),
-    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     val fg = if (primary) Color(tech.kousozo.tahoetv.core.Brand.INK) else Color.White
     Icon(icon, null, tint = fg, modifier = Modifier.size(if (big) 18.dp else 14.dp))
-    Text(text, color = fg, fontSize = if (big) 14.sp else 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    Text(text, color = fg, fontSize = if (big) TypeScale.Body else TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1)
 }

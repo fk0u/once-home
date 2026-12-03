@@ -241,14 +241,14 @@ fun AccountPage() {
     if (pwDialog) {
         var old by remember { mutableStateOf("") }; var new by remember { mutableStateOf("") }
         AlertDialog(onDismissRequest = { pwDialog = false }, containerColor = Tahoe.Surface, title = { Text(t("change_pw")) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { Field(old, { old = it }, t("old_pw"), secret = true); Field(new, { new = it }, t("new_pw"), secret = true) } },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Field(old, { old = it }, t("old_pw"), secret = true); Field(new, { new = it }, t("new_pw"), secret = true) } },
             confirmButton = { TextButton({ pwDialog = false; run { Account.api(c)?.changePassword(old, new); msg = t("saved") } }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.save"), color = Tahoe.Accent) } },
             dismissButton = { TextButton({ pwDialog = false }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.cancel"), color = Tahoe.Dim) } })
     }
     if (delDialog) {
         var pw by remember { mutableStateOf("") }
         AlertDialog(onDismissRequest = { delDialog = false }, containerColor = Tahoe.Surface, title = { Text(t("delete")) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { Text(t("delete_note"), color = Tahoe.Dim, fontSize = 14.sp); Field(pw, { pw = it }, t("password"), secret = true) } },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(t("delete_note"), color = Tahoe.Dim, fontSize = TypeScale.Body); Field(pw, { pw = it }, t("password"), secret = true) } },
             confirmButton = { TextButton({ delDialog = false; run { Account.api(c)?.deleteAccount(pw); Account.signOut(c, remote = false) } }) { Text(t("confirm_delete"), color = Tahoe.Bad) } },
             dismissButton = { TextButton({ delDialog = false }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.cancel"), color = Tahoe.Dim) } })
     }
@@ -266,24 +266,24 @@ fun AccountPage() {
                     Account.signedInAs(c, s); pass = ""; Account.pull(c)
                 }
             }
-            Text(if (registerMode) t("to_signin") else t("to_register"), color = Tahoe.Accent, fontSize = 15.sp, modifier = Modifier.clickable { registerMode = !registerMode; msg = "" }.padding(vertical = 8.dp))
+            Text(if (registerMode) t("to_signin") else t("to_register"), color = Tahoe.Accent, fontSize = TypeScale.Body, modifier = Modifier.clickable { registerMode = !registerMode; msg = "" }.padding(vertical = 8.dp))
         } else {
             val p = Account.profile
             // photo + wallpaper
             MenuGroup(t("photo")) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.size(72.dp).clip(CircleShape).background(Tahoe.Glass), contentAlignment = Alignment.Center) {
                         val img = Account.avatar
                         if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Icon(Icons.Rounded.Person, null, tint = Tahoe.Faint, modifier = Modifier.size(34.dp))
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillButton(t("pick_photo"), Icons.Rounded.PhotoCamera) { pickAvatar.launch("image/*") }
-                        if (p.avatarId.isNotBlank()) Text(t("remove"), color = Tahoe.Bad, fontSize = 14.sp, modifier = Modifier.clickable { run { Account.removePicture(c, "avatar") } }.padding(4.dp))
+                        if (p.avatarId.isNotBlank()) Text(t("remove"), color = Tahoe.Bad, fontSize = TypeScale.Body, modifier = Modifier.clickable { run { Account.removePicture(c, "avatar") } }.padding(4.dp))
                     }
                 }
             }
             MenuGroup(t("wallpaper")) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).background(Tahoe.Glass), contentAlignment = Alignment.Center) {
                         val img = Account.wallpaper
                         if (img != null) { Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop); Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = p.wallpaperDim / 100f))) }
@@ -291,9 +291,9 @@ fun AccountPage() {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         PillButton(t("pick_wall"), Icons.Rounded.Wallpaper) { pickWall.launch("image/*") }
-                        if (p.wallpaperId.isNotBlank()) Text(t("remove"), color = Tahoe.Bad, fontSize = 14.sp, modifier = Modifier.clickable { run { Account.removePicture(c, "wallpaper") } }.padding(4.dp))
+                        if (p.wallpaperId.isNotBlank()) Text(t("remove"), color = Tahoe.Bad, fontSize = TypeScale.Body, modifier = Modifier.clickable { run { Account.removePicture(c, "wallpaper") } }.padding(4.dp))
                     }
-                    Text("${t("dim")}: ${p.wallpaperDim}%", color = Tahoe.Dim, fontSize = 13.sp)
+                    Text("${t("dim")}: ${p.wallpaperDim}%", color = Tahoe.Dim, fontSize = TypeScale.Label)
                     var dim by remember(p.wallpaperDim) { mutableFloatStateOf(p.wallpaperDim.toFloat()) }
                     Slider(dim, { dim = it }, valueRange = 0f..80f, onValueChangeFinished = { save(p.copy(wallpaperDim = dim.toInt())) },
                         colors = SliderDefaults.colors(thumbColor = Tahoe.Accent, activeTrackColor = Tahoe.Accent))
@@ -301,14 +301,14 @@ fun AccountPage() {
             }
             // display
             MenuGroup(t("display")) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     var name by remember(p.displayName) { mutableStateOf(p.displayName) }
                     Field(name, { name = it.take(40) }, t("name"), trailing = { if (name != p.displayName) TextButton({ save(p.copy(displayName = name.trim())) }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.save"), color = Tahoe.Accent) } })
-                    Text(t("theme") + " — " + t("on_phone"), color = Tahoe.Dim, fontSize = 13.sp)
+                    Text(t("theme") + " — " + t("on_phone"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("system" to "t_system", "light" to "t_light", "dark" to "t_dark").forEach { (v, k) -> Chip(t(k), p.theme == v) { save(p.copy(theme = v)) } }
                     }
-                    Text("${t("text_size")} — ${t("on_phone")}: ${(p.textScale * 100).toInt()}%", color = Tahoe.Dim, fontSize = 13.sp)
+                    Text("${t("text_size")} — ${t("on_phone")}: ${(p.textScale * 100).toInt()}%", color = Tahoe.Dim, fontSize = TypeScale.Label)
                     var scale by remember(p.textScale) { mutableFloatStateOf(p.textScale) }
                     Slider(scale, { scale = it }, valueRange = 0.85f..1.3f, onValueChangeFinished = { save(p.copy(textScale = scale)) },
                         colors = SliderDefaults.colors(thumbColor = Tahoe.Accent, activeTrackColor = Tahoe.Accent))
@@ -318,8 +318,8 @@ fun AccountPage() {
                 SwitchMenuRow(Icons.Rounded.Devices, t("handoff_on"), handoff) { handoff = it; Account.setHandoffOn(c, it) }
             }
             MenuGroup(t("on_tv")) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t("clock_size"), color = Tahoe.Dim, fontSize = 13.sp)
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(t("clock_size"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("s", "m", "l").forEach { Chip(t(it), p.clockSize == it) { save(p.copy(clockSize = it)) } } }
                 }
                 SwitchMenuRow(Icons.Rounded.Schedule, t("clock24"), p.clock24) { save(p.copy(clock24 = it)) }
@@ -335,9 +335,9 @@ fun AccountPage() {
                 MenuRow(Icons.Rounded.Logout, t("signout")) { Account.signOut(c) }
                 MenuRow(Icons.Rounded.DeleteOutline, t("delete"), tint = Tahoe.Bad) { delDialog = true }
             }
-            Text(t("storage"), color = Tahoe.Faint, fontSize = 12.sp)
+            Text(t("storage"), color = Tahoe.Faint, fontSize = TypeScale.Label)
         }
-        if (msg.isNotEmpty()) Text(msg, color = if (msg == t("saved") || msg == t("tv_sent")) Tahoe.Dim else Tahoe.Bad, fontSize = 14.sp,
+        if (msg.isNotEmpty()) Text(msg, color = if (msg == t("saved") || msg == t("tv_sent")) Tahoe.Dim else Tahoe.Bad, fontSize = TypeScale.Body,
             modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
     }
 }
@@ -353,15 +353,15 @@ fun HandoffCard() {
     Row(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Tahoe.Surface)
             .clickable(role = androidx.compose.ui.semantics.Role.Button) { Playback.play(c, entry); Account.incoming = null }
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(Tahoe.Accent), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.PlayArrow, null, tint = Tahoe.OnAccent, modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(AccountText.get(lang, "continue_here", entry.name), fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (h.device.isNotBlank()) Text(AccountText.get(lang, "continue_from", h.device), fontSize = 13.sp, color = Tahoe.Dim)
+            Text(AccountText.get(lang, "continue_here", entry.name), fontSize = TypeScale.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (h.device.isNotBlank()) Text(AccountText.get(lang, "continue_from", h.device), fontSize = TypeScale.Label, color = Tahoe.Dim)
         }
     }
 }

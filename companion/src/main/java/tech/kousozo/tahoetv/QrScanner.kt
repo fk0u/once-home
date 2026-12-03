@@ -85,10 +85,10 @@ fun QrCodeScannerDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.QrCodeScanner, null, tint = Tahoe.Accent)
                 Spacer(Modifier.width(10.dp))
-                Text(I18n.get(lang, "qr.scan_title"), fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(I18n.get(lang, "qr.scan_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onDismiss) { Icon(Icons.Rounded.Close, I18n.get(lang, "common.cancel"), tint = Tahoe.Dim) }
             }
-            Text(I18n.get(lang, "qr.scan_hint"), fontSize = 13.sp, color = Tahoe.Dim)
+            Text(I18n.get(lang, "qr.scan_hint"), fontSize = TypeScale.Label, color = Tahoe.Dim)
 
             if (hasCamera) {
                 Box(
@@ -99,7 +99,7 @@ fun QrCodeScannerDialog(
                 }
             } else {
                 GlassCard {
-                    Text(I18n.get(lang, "qr.need_camera"), fontSize = 13.sp, color = Tahoe.Dim)
+                    Text(I18n.get(lang, "qr.need_camera"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                     TextButton({ reqPerm.launch(Manifest.permission.CAMERA) }) {
                         Text(I18n.get(lang, "tv.allow"), color = Tahoe.Accent)
                     }
@@ -115,7 +115,7 @@ fun QrCodeScannerDialog(
                 },
                 label = "http://<ip-tv>:8765/?code=123456",
             )
-            if (invalidHint) Text(I18n.get(lang, "pair.invalid_code"), fontSize = 12.sp, color = Tahoe.Bad)
+            if (invalidHint) Text(I18n.get(lang, "pair.invalid_code"), fontSize = TypeScale.Label, color = Tahoe.Bad)
             PrimaryButton(I18n.get(lang, "tv.connect"), enabled = manual.isNotBlank()) {
                 val parsed = TvLink.parseQrPayload(manual)
                 if (parsed != null) onScanned(parsed) else invalidHint = true

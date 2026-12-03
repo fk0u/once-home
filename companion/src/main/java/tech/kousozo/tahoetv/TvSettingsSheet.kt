@@ -187,15 +187,15 @@ fun TvSettingsSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Tune, null, tint = Tahoe.Accent)
                 Spacer(Modifier.width(10.dp))
-                Text(I18n.get(lang, "tvset.title"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(I18n.get(lang, "tvset.title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onDismiss) { Icon(Icons.Rounded.Close, I18n.get(lang, "tv.close"), tint = Tahoe.Dim) }
             }
 
             if (loading) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(color = Tahoe.Accent)
-                        Text(I18n.get(lang, "tvset.loading"), color = Tahoe.Dim, fontSize = 13.sp)
+                        Text(I18n.get(lang, "tvset.loading"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                     }
                 }
                 return@ModalBottomSheet
@@ -232,49 +232,49 @@ fun TvSettingsSheet(
                         SwitchRow(I18n.get(lang, "tv.cc_simple_mode"), simpleMode) { simpleMode = it }
                         SwitchRow(I18n.get(lang, "tvset.screensaver"), screensaverEnabled) { screensaverEnabled = it }
 
-                        Text(I18n.get(lang, "tvset.wall_mode"), fontSize = 13.sp, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "tvset.wall_mode"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ChoicePill(I18n.get(lang, "tvset.wall_personal"), wallMode == "personal", Modifier.weight(1f)) { wallMode = "personal" }
                             ChoicePill(I18n.get(lang, "tvset.wall_default"), wallMode == "default", Modifier.weight(1f)) { wallMode = "default" }
                         }
 
-                        Text(I18n.get(lang, "wall.source_label"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "wall.source_label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             WallpaperProvider.Source.entries.forEach { ws ->
                                 ChoicePill(I18n.get(lang, "wall.source_${ws.key}"), wallSource == ws.key, Modifier.weight(1f)) { wallSource = ws.key }
                             }
                         }
 
-                        Text(I18n.get(lang, "wall.theme_label"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "wall.theme_label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             WallpaperProvider.Theme.entries.forEach { wt ->
                                 ChoicePill(I18n.get(lang, "wall.theme_${wt.key}"), wallTheme == wt.key, Modifier.weight(1f)) { wallTheme = wt.key }
                             }
                         }
 
-                        Text(I18n.get(lang, "tvset.sleep_timer"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "tvset.sleep_timer"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(0, 15, 30, 60, 90).forEach { m ->
                                 val lbl = if (m == 0) I18n.get(lang, "tvset.sleep_off") else I18n.get(lang, "tvset.sleep_min", m)
                                 ChoicePill(lbl, sleepMinutes == m, Modifier.weight(1f)) { sleepMinutes = m }
                             }
                         }
 
-                        Text(I18n.get(lang, "sub.size_label"), fontSize = 13.sp, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "sub.size_label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PlayPrefs.SubtitleSize.entries.forEach { sz ->
                                 ChoicePill(sz.label(lang), subSize == sz.key, Modifier.weight(1f)) { subSize = sz.key }
                             }
                         }
 
-                        Text(I18n.get(lang, "device.tier_label"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "device.tier_label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("auto" to "Auto", "light" to I18n.get(lang, "device.tier_light"), "standard" to I18n.get(lang, "device.tier_standard"), "full" to I18n.get(lang, "device.tier_full"))
                                 .forEach { (k, lbl) -> ChoicePill(lbl, perfTier == k, Modifier.weight(1f)) { perfTier = k } }
                         }
 
-                        Text(I18n.get(lang, "sort.label"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "sort.label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             LocalTv.SortMode.entries.forEach { m ->
                                 ChoicePill(m.label(lang), sortMode == m.key, Modifier.weight(1f)) { sortMode = m.key }
                             }
@@ -285,7 +285,7 @@ fun TvSettingsSheet(
                     }
 
                     1 -> {
-                        Text(I18n.get(lang, "tvset.dock_hint"), fontSize = 13.sp, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "tvset.dock_hint"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(I18n.get(lang, "tvset.dock_slots", dockSlots), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             Slider(dockSlots.toFloat(), { dockSlots = it.toInt() }, valueRange = 3f..12f, steps = 8, modifier = Modifier.width(180.dp))
@@ -293,7 +293,7 @@ fun TvSettingsSheet(
                         appItems.forEachIndexed { idx, app ->
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Tahoe.Glass)
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Checkbox(app.dock, { checked -> appItems[idx] = app.copy(dock = checked) })
@@ -325,7 +325,7 @@ fun TvSettingsSheet(
                                 Text(
                                     if (lim > 0) I18n.get(lang, "kids.report_today", usedMin, lim)
                                     else I18n.get(lang, "kids.report_no_limit", usedMin),
-                                    color = Tahoe.Accent, fontSize = 14.sp,
+                                    color = Tahoe.Accent, fontSize = TypeScale.Body,
                                 )
                                 val chs = rep.optJSONArray("channels")
                                 if (chs != null && chs.length() > 0) {
@@ -333,7 +333,7 @@ fun TvSettingsSheet(
                                         val o = chs.getJSONObject(i)
                                         "${o.optString("name")} (${o.optInt("minutes")}m)"
                                     }
-                                    Text(summary, color = Tahoe.Dim, fontSize = 12.sp)
+                                    Text(summary, color = Tahoe.Dim, fontSize = TypeScale.Label)
                                 }
                                 TextButton({
                                     scope.launch {
@@ -349,15 +349,15 @@ fun TvSettingsSheet(
                             }
                         }
 
-                        Text(I18n.get(lang, "kids.daily_limit"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "kids.daily_limit"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(0, 30, 60, 90, 120).forEach { m ->
                                 ChoicePill(if (m == 0) I18n.get(lang, "kids.limit_off") else "${m}m", dailyLimit == m, Modifier.weight(1f)) { dailyLimit = m }
                             }
                         }
 
-                        Text(I18n.get(lang, "kids.schedule_label"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "kids.schedule_label"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ChoicePill(I18n.get(lang, "kids.schedule_off"), !scheduleEnabled, Modifier.weight(1f)) { scheduleEnabled = false }
                             ChoicePill("06–19", scheduleEnabled && startMin == 360 && endMin == 1140, Modifier.weight(1f)) {
                                 scheduleEnabled = true; startMin = 360; endMin = 1140
@@ -370,8 +370,8 @@ fun TvSettingsSheet(
                             }
                         }
 
-                        Text(I18n.get(lang, "kids.gate_mode"), fontSize = 13.sp, color = Tahoe.Dim)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(I18n.get(lang, "kids.gate_mode"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             MathGate.Mode.entries.forEach { gm ->
                                 ChoicePill(gm.label(lang), kidsGateMode == gm.key, Modifier.weight(1f)) { kidsGateMode = gm.key }
                             }
@@ -394,8 +394,8 @@ fun TvSettingsSheet(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(d.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                        Text("${d.ip} · ${d.role}", color = Tahoe.Dim, fontSize = 12.sp)
+                                        Text(d.name, fontWeight = FontWeight.SemiBold, fontSize = TypeScale.Body)
+                                        Text("${d.ip} · ${d.role}", color = Tahoe.Dim, fontSize = TypeScale.Label)
                                     }
                                     TextButton({
                                         scope.launch {
@@ -414,7 +414,7 @@ fun TvSettingsSheet(
                             }
                         }
 
-                        Text(I18n.get(lang, "tvset.keys_hint"), fontSize = 12.sp, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "tvset.keys_hint"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                         Field(geminiKey, { geminiKey = it }, "Gemini API Key" + if (hasGemini) " (${I18n.get(lang, "tvset.key_set")})" else "", secret = true)
                         Field(youtubeKey, { youtubeKey = it }, "YouTube API Key" + if (hasYoutube) " (${I18n.get(lang, "tvset.key_set")})" else "", secret = true)
                         Field(tmdbKey, { tmdbKey = it }, "TMDB API Key" + if (hasTmdb) " (${I18n.get(lang, "tvset.key_set")})" else "", secret = true)
@@ -487,12 +487,12 @@ private fun ChoicePill(label: String, selected: Boolean, modifier: Modifier = Mo
             .background(if (selected) Tahoe.Accent.copy(alpha = 0.24f) else Tahoe.Glass)
             .border(1.dp, if (selected) Tahoe.Accent else Tahoe.Stroke, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
+            .padding(vertical = 8.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
-            fontSize = 12.sp,
+            fontSize = TypeScale.Label,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = if (selected) Tahoe.Accent else Tahoe.Text,
             maxLines = 1,

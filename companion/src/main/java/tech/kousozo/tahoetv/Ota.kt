@@ -55,24 +55,24 @@ fun UpdateModalDialog() {
                 if (r != null && newerAvailable) tech.kousozo.tahoetv.core.I18n.get(lang, "update.modal_title", r.version)
                 else tech.kousozo.tahoetv.core.I18n.get(lang, "update.info_title")
             }
-            Text(titleText, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 18.sp)
+            Text(titleText, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = TypeScale.Headline)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     if (r != null) tech.kousozo.tahoetv.core.I18n.get(lang, "update.installed_latest", current, r.version)
                     else tech.kousozo.tahoetv.core.I18n.get(lang, "update.installed_only", current),
-                    fontSize = 12.sp,
+                    fontSize = TypeScale.Label,
                     color = Tahoe.Dim,
                     fontFamily = Mono,
                 )
                 if (pol.modalMessage.isNotBlank()) {
-                    Text(pol.modalMessage, fontSize = 14.sp, color = Tahoe.Text)
+                    Text(pol.modalMessage, fontSize = TypeScale.Body, color = Tahoe.Text)
                 }
                 if (r != null && r.notes.isNotBlank()) {
-                    Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes).take(600).trimEnd('•', ' ', '\n'), fontSize = 13.sp, color = Tahoe.Dim) // the notes are Markdown: show plain text
+                    Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes).take(600).trimEnd('•', ' ', '\n'), fontSize = TypeScale.Label, color = Tahoe.Dim) // the notes are Markdown: show plain text
                 } else if (r == null) {
-                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.checking_server"), fontSize = 13.sp, color = Tahoe.Dim)
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.checking_server"), fontSize = TypeScale.Label, color = Tahoe.Dim)
                 }
                 if (progress != null) {
                     LinearProgressIndicator(
@@ -83,7 +83,7 @@ fun UpdateModalDialog() {
                     )
                 }
                 if (status.isNotBlank()) {
-                    Text(status, fontSize = 12.sp, color = Tahoe.Accent)
+                    Text(status, fontSize = TypeScale.Label, color = Tahoe.Accent)
                 }
             }
         },
@@ -160,11 +160,11 @@ fun WhatsNewDialog() {
         containerColor = Tahoe.Surface,
         titleContentColor = Tahoe.Text,
         textContentColor = Tahoe.Text,
-        title = { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_updated", r.version), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) },
+        title = { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_updated", r.version), fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (r.date.isNotBlank()) Text(r.date, fontSize = 12.sp, color = Tahoe.Dim, fontFamily = Mono)
-                Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes), fontSize = 13.sp, color = Tahoe.Dim)
+                if (r.date.isNotBlank()) Text(r.date, fontSize = TypeScale.Label, color = Tahoe.Dim, fontFamily = Mono)
+                Text(tech.kousozo.tahoetv.core.WhatsNew.plainNotes(r.notes), fontSize = TypeScale.Label, color = Tahoe.Dim)
             }
         },
         confirmButton = {
@@ -194,12 +194,12 @@ fun UpdateCard() {
             }
             .onFailure { state = tech.kousozo.tahoetv.core.I18n.get(lang, "update.check_failed") }
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Icon(Icons.Rounded.SystemUpdate, null, tint = Tahoe.Accent); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("ONCE $current", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                Text(state, color = Tahoe.Dim, fontSize = 12.sp)
+                Text("ONCE $current", fontWeight = FontWeight.SemiBold, fontSize = TypeScale.Body)
+                Text(state, color = Tahoe.Dim, fontSize = TypeScale.Label)
             }
             val r = latest
             if (r != null && Updates.newer(r.version, current) && r.hasAnyAsset(APK_CANDIDATES)) Button({
@@ -220,7 +220,7 @@ fun UpdateCard() {
             }) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "update.btn")) }
         }
         latest?.let { r -> TextButton({ showNotes = !showNotes }) { Text(if (showNotes) tech.kousozo.tahoetv.core.I18n.get(lang, "update.hide_notes") else tech.kousozo.tahoetv.core.I18n.get(lang, "update.whats_new", r.version)) } }
-        if (showNotes) latest?.let { Text(it.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", ""), fontSize = 13.sp, color = Tahoe.Dim) }
+        if (showNotes) latest?.let { Text(it.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", ""), fontSize = TypeScale.Label, color = Tahoe.Dim) }
     }
 }
 
