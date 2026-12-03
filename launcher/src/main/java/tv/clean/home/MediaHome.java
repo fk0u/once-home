@@ -370,8 +370,11 @@ final class MediaHome extends FrameLayout {
     private int greetLine, greetChar;
     private final Runnable greetTick = this::greetStep;
     /** Hold the typed line, then fade it out and type the next one. Kept as a field so a restart can cancel it. */
-    private final Runnable greetHold = () -> this.greeting.animate().alpha(0f).setDuration(260).withEndAction(() -> {
-        this.greeting.setAlpha(1f); this.greeting.setText(""); ui.postDelayed(greetTick, 120); }).start();
+    private final Runnable greetHold = this::greetFade;
+    private void greetFade() {
+        greeting.animate().alpha(0f).setDuration(260).withEndAction(() -> {
+            greeting.setAlpha(1f); greeting.setText(""); ui.postDelayed(greetTick, 120); }).start();
+    }
 
     /** Stop all ticking (Home paused or the view hidden); onOpened / becoming visible starts it again. */
     void pause() { ui.removeCallbacks(clockTick); ui.removeCallbacks(greetTick); ui.removeCallbacks(greetHold); greeting.animate().cancel(); greeting.setAlpha(1f); }
