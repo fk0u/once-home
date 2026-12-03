@@ -958,7 +958,16 @@ public class Home extends Activity {
     }
 
     /** Toggles Launchpad visibility so hidden overlay tiles never intercept home touches. */
+    private final Runnable heroHide = () -> { if (row >= 1 && hero != null) hero.setVisibility(View.INVISIBLE); };
+
     void setPadVisible(boolean show, int ms) {
+        // E4: the scrim is 98 % opaque, but the full-screen hero art under it was still drawn every frame (GPU fill on
+        // the stick: ~28 ms frames in the Apps screen). Hide it once the scrim is up, show it before the scrim fades.
+        if (!show && hero != null) hero.setVisibility(View.VISIBLE);
+        if (show && hero != null) {
+            if (ms <= 0) hero.setVisibility(View.INVISIBLE);
+            else padScrim.postDelayed(heroHide, ms);
+        } else padScrim.removeCallbacks(heroHide);
         for (View v : new View[]{padScrim, pad}) {
             v.animate().cancel();
             if (show) {
