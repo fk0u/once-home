@@ -181,11 +181,40 @@ public class Home extends Activity {
         tick(); checkGamepad(); markRunning();
         warmChannels();
         if (kids()) HomeSettingsBridge.enforceKidsAllowance(this);
-        if (transition != null) { // coming back from an app: dissolve the launch overlay
+        if (transition != null) { // coming back from an app: shrink launch overlay back to its tile, or fade if gone
             View t = transition; transition = null;
-            t.animate().alpha(0).setDuration(Ui.MED).withEndAction(() -> root.removeView(t)).start();
-            dockLayer.setTranslationY(Ui.dp(this, 24)); dockLayer.setAlpha(0);
-            dockLayer.animate().translationY(0).alpha(1).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
+            LaunchOverlay ov = launchOverlay; launchOverlay = null;
+            if (Ui.motion(this) == 0 || t.getAlpha() == 0f) { // reduced motion, or Home never stopped (a dialog-style app): nothing to shrink
+                if (ov != null) ov.cancelAnim();
+                t.setLayerType(View.LAYER_TYPE_NONE, null);
+                root.removeView(t);
+            } else {
+                Tile from = ov != null ? ov.tileRef.get() : null;
+                boolean tileAlive = from != null && from.image != null
+                        && from.image.isAttachedToWindow() && from.image.isShown()
+                        && from.image.getWidth() > 0 && from.image.getHeight() > 0;
+                if (tileAlive) {
+                    from.image.getLocationInWindow(launchLoc);
+                    if (launchLoc[0] + ov.tileW > 0f && launchLoc[0] < W
+                            && launchLoc[1] + ov.tileH > 0f && launchLoc[1] < H) {
+                        ov.setTileLocation(launchLoc[0], launchLoc[1]);
+                    } else {
+                        tileAlive = false;
+                    }
+                }
+                if (tileAlive) {
+                    ov.startReturn(Ui.dur(this, RETURN_MS), () -> root.removeView(t));
+                } else {
+                    if (ov != null) ov.cancelAnim();
+                    t.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                    t.animate().alpha(0f).setDuration(Ui.MED).withEndAction(() -> {
+                        t.setLayerType(View.LAYER_TYPE_NONE, null);
+                        root.removeView(t);
+                    }).start();
+                    dockLayer.setTranslationY(Ui.dp(this, 24)); dockLayer.setAlpha(0f);
+                    dockLayer.animate().translationY(0f).alpha(1f).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
+                }
+            }
         }
         refreshData(false);
         Lean.reap(this); // the app the viewer just left: suspend it
@@ -196,6 +225,12 @@ public class Home extends Activity {
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Lean.trim(this, level);
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        // Home is hidden now: the launch overlay becomes the app's card, ready to shrink back into its tile on return
+        if (launchOverlay != null && transition != null) transition.setAlpha(1f);
     }
 
     @Override protected void onPause() {
@@ -1109,7 +1144,135 @@ public class Home extends Activity {
 
     void launch(App a) { launch(a.launch, a, focusedTile()); }
 
-    /** Tile grows to fill the screen in the app's colour, then the app fades in over it. */
+    // J1/J2 launch + return (draft by Gemini 4 Neon, reviewed and reworked: the launch itself is the system clip reveal)
+    private static final long RETURN_MS = 300L;
+    private static final float BANNER_SCALE_DELTA = 0.22f;
+
+    private final int[] launchLoc = new int[2];
+    private LaunchOverlay launchOverlay;
+
+    private void clearLaunchTransition() {
+        if (launchOverlay != null) { launchOverlay.cancelAnim(); launchOverlay = null; }
+        if (transition != null) {
+            transition.animate().cancel();
+            transition.setLayerType(View.LAYER_TYPE_NONE, null);
+            root.removeView(transition);
+            transition = null;
+        }
+    }
+
+    private static final class LaunchOverlay extends android.view.ViewOutlineProvider
+            implements android.animation.ValueAnimator.AnimatorUpdateListener, android.animation.Animator.AnimatorListener {
+        final FrameLayout overlay;
+        final ImageView banner;
+        final java.lang.ref.WeakReference<Tile> tileRef;
+        final float tileW, tileH, startRadius, screenW, screenH;
+        float tileX, tileY, tileR, tileB, imgStartTx, imgStartTy;
+        int clipL, clipT, clipR, clipB;
+        float clipRadius, lastOpen, startOpen = 1f;
+        android.animation.ValueAnimator anim;
+        Runnable onEnd;
+        boolean cancelled;
+
+        LaunchOverlay(FrameLayout overlay, ImageView banner, Tile from,
+                      float x, float y, float w, float h, float radius, float sw, float sh) {
+            this.overlay = overlay;
+            this.banner = banner;
+            this.tileRef = new java.lang.ref.WeakReference<>(from);
+            this.tileW = w;
+            this.tileH = h;
+            this.startRadius = radius;
+            this.screenW = sw;
+            this.screenH = sh;
+            setTileLocation(x, y);
+        }
+
+        void setTileLocation(float x, float y) {
+            tileX = x; tileY = y;
+            tileR = x + tileW; tileB = y + tileH;
+            imgStartTx = (x + tileW * 0.5f) - screenW * 0.5f;
+            imgStartTy = (y + tileH * 0.5f) - screenH * 0.5f;
+        }
+
+        void setHardwareLayers(boolean on) {
+            int type = on ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE;
+            overlay.setLayerType(type, null);
+            banner.setLayerType(type, null);
+        }
+
+        void apply(float open, float springOpen, float overlayAlpha) {
+            float inv = 1f - open;
+            clipL = Math.round(tileX * inv);
+            clipT = Math.round(tileY * inv);
+            clipR = Math.round(tileR + (screenW - tileR) * open);
+            clipB = Math.round(tileB + (screenH - tileB) * open);
+            clipRadius = startRadius * inv;
+            overlay.invalidateOutline();
+
+            float sInv = 1f - springOpen;
+            banner.setTranslationX(imgStartTx * sInv);
+            banner.setTranslationY(imgStartTy * sInv);
+            float sc = 1f + BANNER_SCALE_DELTA * springOpen;
+            banner.setScaleX(sc);
+            banner.setScaleY(sc);
+            banner.setAlpha(1f - 0.85f * open);
+            overlay.setAlpha(overlayAlpha);
+            lastOpen = open;
+        }
+
+        void startReturn(long durationMs, Runnable finish) {
+            cancelAnim();
+            cancelled = false;
+            startOpen = lastOpen > 0f ? lastOpen : 1f;
+            onEnd = finish;
+            setHardwareLayers(true);
+            anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            anim.setDuration(durationMs);
+            anim.setInterpolator(Ui.out());
+            anim.addUpdateListener(this);
+            anim.addListener(this);
+            anim.start();
+        }
+
+        void cancelAnim() {
+            cancelled = true;
+            android.animation.ValueAnimator a = anim;
+            anim = null;
+            if (a != null) {
+                a.removeAllListeners();
+                a.removeAllUpdateListeners();
+                a.cancel();
+            }
+            setHardwareLayers(false);
+        }
+
+        @Override public void getOutline(View view, android.graphics.Outline outline) {
+            outline.setRoundRect(clipL, clipT, clipR, clipB, clipRadius);
+        }
+
+        @Override public void onAnimationUpdate(android.animation.ValueAnimator va) {
+            float p = va.getAnimatedFraction();
+            float bp = p < 0f ? 0f : (p > 1f ? 1f : p);
+            float open = startOpen * (1f - bp);
+            apply(open, open, 1f - bp);
+        }
+
+        @Override public void onAnimationStart(android.animation.Animator a) {}
+        @Override public void onAnimationRepeat(android.animation.Animator a) {}
+        @Override public void onAnimationCancel(android.animation.Animator a) { cancelled = true; }
+
+        @Override public void onAnimationEnd(android.animation.Animator a) {
+            anim = null;
+            setHardwareLayers(false);
+            if (onEnd != null) {
+                Runnable r = onEnd;
+                onEnd = null;
+                r.run();
+            }
+        }
+    }
+
+    /** The system reveals the app out of its tile; the waiting overlay lets Home shrink it back on return. */
     void launch(Intent intent, App a, Tile from) {
         if (hero != null) hero.stopPreview();
         if (kids()) {
@@ -1125,23 +1288,47 @@ public class Home extends Activity {
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
         String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started
-        if (from == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
-        int[] xy = new int[2]; from.image.getLocationInWindow(xy);
+        if (from == null || from.image == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
+        from.image.getLocationInWindow(launchLoc);
         float sw = from.w * from.scale, sh = from.h * from.scale;
+        if (sw <= 0f || sh <= 0f) { start(intent, reapable); return; }
+        clearLaunchTransition();
+
         FrameLayout t = new FrameLayout(this);
         t.setBackgroundColor(a.color | 0xFF000000);
-        ImageView img = new ImageView(this); img.setScaleType(ImageView.ScaleType.CENTER_CROP); img.setImageDrawable(a.banner.getConstantState() == null ? a.banner : a.banner.getConstantState().newDrawable());
-        t.addView(img, new FrameLayout.LayoutParams(-1, -1));
-        Ui.clip(t, dp(Ui.R_SMALL));
-        root.addView(t, at(xy[0], xy[1], sw, sh));
-        t.setPivotX(0); t.setPivotY(0);
-        t.animate().scaleX(W / sw).scaleY(H / sh).translationX(-xy[0]).translationY(-xy[1]).setDuration(Ui.MED).setInterpolator(Ui.out()).start();
-        img.animate().alpha(0.15f).setDuration(Ui.MED).start();
+        ImageView img = new ImageView(this);
+        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (a.banner != null) {
+            img.setImageDrawable(a.banner.getConstantState() == null ? a.banner : a.banner.getConstantState().newDrawable());
+        }
+        int iw = Math.round(sw), ih = Math.round(sh);
+        img.setPivotX(iw * 0.5f);
+        img.setPivotY(ih * 0.5f);
+        float radius = dp(Ui.R_SMALL) * from.scale;
+        Ui.clip(img, radius);
+        t.addView(img, new FrameLayout.LayoutParams(iw, ih, android.view.Gravity.CENTER));
+
+        LaunchOverlay ov = new LaunchOverlay(t, img, from, launchLoc[0], launchLoc[1], sw, sh, radius, W, H);
+        t.setOutlineProvider(ov);
+        t.setClipToOutline(true);
+        ov.apply(0f, 0f, 1f);
+        root.addView(t, at(0, 0, W, H));
         transition = t;
-        ui.postDelayed(() -> {
-            try { startActivity(intent, ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle()); Lean.opened(reapable); }
-            catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); root.removeView(t); transition = null; }
-        }, Ui.MED - 40);
+        launchOverlay = ov;
+
+        // Opening: the window manager reveals the app's window out of the tile on its own thread (as native launchers do),
+        // so the animation never competes with the app starting on a 1 GB stick (measured: ~0.7 s sooner to the first
+        // frame than drawing it here). The overlay waits, invisible, and becomes the app's "card" once Home is hidden
+        // (onStop), so returning can shrink it back into the tile (J2).
+        ov.apply(1f, 1f, 1f);
+        t.setAlpha(0f);
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), ActivityOptions.makeClipRevealAnimation(from.image, 0, 0, iw, ih).toBundle());
+            Lean.opened(reapable);
+        } catch (Exception e) {
+            toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open"));
+            clearLaunchTransition();
+        }
     }
 
     void start(Intent i) { start(i, null); }
