@@ -1,7 +1,12 @@
 /* 1920x1080 stage. webOS 4 is Chromium 53: flexbox without gap, no CSS grid. */
 @font-face { font-family: Quicksand; src: url(Quicksand.ttf); font-weight: 300 700; }
+/* Static cuts for engines without variable fonts (webOS 4 = Chromium 53), which would draw the variable file hair-thin */
+@font-face { font-family: QuicksandStatic; src: url(Quicksand-Regular.ttf); font-weight: 400; }
+@font-face { font-family: QuicksandStatic; src: url(Quicksand-Medium.ttf); font-weight: 500; }
+@font-face { font-family: QuicksandStatic; src: url(Quicksand-Bold.ttf); font-weight: 700; }
+@font-face { font-family: QuicksandStatic; src: url(Quicksand-Bold.ttf); font-weight: 600; } /* one weight per rule: Chromium 53 has no ranges */
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1920px; height: 1080px; overflow: hidden; background: #15100d; color: #fff6ec; font-family: 'LG Smart UI', 'LG Display', Roboto, Arial, sans-serif; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #15100d; color: #fff6ec; font-family: QuicksandStatic, 'LG Smart UI', 'LG Display', Roboto, Arial, sans-serif; }
 html.vf, html.vf body { font-family: Quicksand, sans-serif; }
 [hidden] { display: none !important; }
 #video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; display: none; }
