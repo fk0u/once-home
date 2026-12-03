@@ -107,17 +107,19 @@ final class Hero extends FrameLayout {
     }
 
     static Bitmap defaultWall;
+    private static int defaultWallDay = -1; // the day the cached photo was picked for
 
     /** The ONCE default wallpapers (coast, lake, Bromo), one per day. */
     private static final int[] WALLS = {R.drawable.once_wall_1, R.drawable.once_wall_2, R.drawable.once_wall_3};
 
-    /** Built-in wallpaper at half resolution (RGB_565, ~0.5 MB on a 1080p TV): today's ONCE photo, or the warm
+    /** Built-in wallpaper at half resolution (960×540 RGB_565, about 1 MB on a 1080p TV): today's ONCE photo, or the warm
      *  glow gradient if it cannot be decoded. Decoded once and shared by Home and the profile screen. */
     static Bitmap defaultWall(Context ctx, int w, int h) {
-        if (defaultWall != null) return defaultWall;
+        int day = (int) (System.currentTimeMillis() / 86_400_000L);
+        if (defaultWall != null && defaultWallDay == day) return defaultWall; // a new day picks the next photo
+        defaultWallDay = day; defaultWall = null; // the old one stays alive in its views until they swap it
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
         try {
-            int day = (int) (System.currentTimeMillis() / 86_400_000L);
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565;
             Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), WALLS[day % WALLS.length], o);
             if (src != null) {

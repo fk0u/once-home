@@ -21,6 +21,7 @@ serves three promises:
 | **3.3 International** | A viewer in Taipei, Lagos or Lima gets a fully local first run | #71 #77 #56 (EN/ID/中文 strings) #80 #79 #94 #105 #81 #101 #99 done; website in 3 languages |
 | **3.4 Simple & Connect** | "Works like a real TV" + "control it from your phone" | #90 Simple Mode + numbers; #93 protocol v2; #88 ONCE Connect P0–P2; elderly test passes |
 | **3.5 ONCE Calm** | One brand, calm motion, lean on a 1 GB stick | Phases A–E in tasks.md done; Mi TV Stick pass: cold start < 1.5 s, 60 fps focus, Home PSS within budget |
+| **3.6 ONCE Home OS** | ONCE runs the whole TV: own settings, channel 000, one server, native transitions, motion films | Phases F–J in tasks.md done; same Mi TV Stick budgets as 3.5 |
 | **Later** | Nice-to-haves | parked list in tasks.md |
 
 Release cadence: monthly, gated on green CI (#100, #57).
