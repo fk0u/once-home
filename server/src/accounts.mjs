@@ -4,7 +4,7 @@
 //  - at rest: profile JSON and every uploaded file are sealed with AES-256-GCM under TAHOE_DATA_KEY (the server refuses to run accounts without it)
 //  - in transit: HTTPS only (X-Forwarded-Proto from the reverse proxy), no CORS, never cached
 //  - private by default: registration is closed unless an invite code (or TAHOE_REGISTRATION=open) is set
-import { clientIp } from "./net.mjs";
+import { clientIp, RateWindow } from "./net.mjs";
 import {
   createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual,
 } from "node:crypto";
@@ -85,19 +85,6 @@ export function sniffImage(buf) {
   return null;
 }
 
-/** Fixed-window counter per key. */
-class Window {
-  constructor(max, ms) { this.max = max; this.ms = ms; this.m = new Map(); }
-  hit(key, now = Date.now()) {
-    if (this.m.size > 5000) for (const [k, v] of this.m) if (now - v.at >= this.ms) this.m.delete(k); // forget old keys: no unbounded growth
-    const r = this.m.get(key);
-    if (!r || now - r.at >= this.ms) { this.m.set(key, { at: now, n: 1 }); return true; }
-    r.n += 1;
-    return r.n <= this.max;
-  }
-  clear(key) { this.m.delete(key); }
-}
-
 // ------------------------------------------------------------------------------------------------ the service
 
 function ensureSchema(db) {
@@ -139,9 +126,9 @@ export function createAccounts({ db, dataDir, dataKey, inviteCode = "", registra
   const mode = registration || (inviteCode ? "invite" : "closed");
   const key = enabled ? Buffer.from(dataKey, "hex") : null;
   if (enabled) { ensureSchema(db); mkdirSync(join(dataDir, "accounts"), { recursive: true }); }
-  const loginIp = new Window(20, 15 * 60_000);
-  const loginMail = new Window(8, 15 * 60_000);
-  const registerIp = new Window(5, 3600_000);
+  const loginIp = new RateWindow(20, 15 * 60_000);
+  const loginMail = new RateWindow(8, 15 * 60_000);
+  const registerIp = new RateWindow(5, 3600_000);
   const dummyHash = enabled ? hashPassword("dummy-password-for-timing") : null;
 
   const json = (res, status, data) => {
