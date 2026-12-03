@@ -71,7 +71,7 @@
 - [x] D2 Control Center: tiles update in place (no full rebuild on ◀ ▶)  ⟨SWE⟩ {S} · #225, #226
 - [x] D3a Home live preview on a SurfaceView: idle Home went from 132 redraws / 5 s to 0; focus frames 0 slow-UI / 0 slow-draw (TextureView redrew the whole UI per video frame)  ⟨SWE⟩ {S}  (now a TextureView under the fading art: SurfaceView video never showed on Amlogic, so the SurfaceView numbers above are historical; preview waits 900 ms of rest)
 - [x] D3 Remaining per-focus allocations (LiveStrip, chips, sheets) from the Gemini audit  ⟨SWE⟩ {M} (frame times unchanged on the stick: the hero preview dominates; the gain is GC churn)
-- [ ] D4 Find the Remote: (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
+- [~] D4 Find the Remote (a + b shipped; c held: no RSSI for a connected LE remote without scanning): (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
 
 **Phase E · Release 3.5**
 - [x] E1 CHANGELOG + version bump to 4.0.0 (versionCode 52)  ⟨DevOps⟩ {S}

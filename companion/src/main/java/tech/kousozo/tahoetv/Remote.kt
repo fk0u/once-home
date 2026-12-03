@@ -188,6 +188,13 @@ fun RemoteScreen() {
                 LabeledKey(Icons.Rounded.Menu, L("remote.menu")) { key("menu") }
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
+            // D4b: the remote has no buzzer, so the phone takes over: the TV opens its search screen, this stays a full remote
+            androidx.compose.material3.TextButton(onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                runCatching { val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80); tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); main.postDelayed({ tg.release() }, 600) }
+                link?.key("find_remote")
+                android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
+            }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
