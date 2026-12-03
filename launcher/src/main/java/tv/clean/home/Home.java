@@ -60,6 +60,7 @@ public class Home extends Activity {
     final List<Float> padRowTop = new ArrayList<>();
     // Focus rows: -2 top bar chips, -1 hero action button, 0 dock, >= 1 Launchpad rows.
     int row = 0, col = 0, lastDockCol = 0, chipCol = 0, firstPadRow = 1;
+    int lastPadRow = 1, lastPadCol = 0, lastStripCol = 0; // D1: where focus was in the launchpad and the "on now" strip
     Tile focused;
     Sheet sheet; View sheetView;
     Lock.Profiles profiles; // boot "who's watching" screen
@@ -740,8 +741,10 @@ public class Home extends Activity {
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();
 
-        if (keep != null) {
-            for (int i = 0; i < dock.size(); i++) if (dock.get(i).pkg.equals(keep) && row == 0) col = i;
+        if (keep != null && (row == 0 || row >= 1)) { // focus follows the app a sheet just moved, pinned or unpinned
+            int[] at = find(keep, row >= 1);
+            if (at == null) at = find(keep, row < 1);
+            if (at != null) { row = at[0]; col = at[1]; }
         }
         clampFocus();
         HomeDock.markRunning(this);
@@ -813,6 +816,13 @@ public class Home extends Activity {
         col = DockGrid.clampCol(col, rowLen(row));
     }
 
+    /** Where an app sits: the launchpad first when pad, else the dock first; null if it's gone. */
+    int[] find(String pkg, boolean pad) {
+        if (!pad) { for (int i = 0; i < dock.size(); i++) if (dock.get(i).pkg.equals(pkg)) return new int[]{0, i}; return null; }
+        for (int r = 0; r < padRows.size(); r++) { List<App> l = padRows.get(r); for (int c = 0; c < l.size(); c++) if (l.get(c).pkg.equals(pkg)) return new int[]{r + 1, c}; }
+        return null;
+    }
+
     /** The app at a dock (row 0) or launchpad (row >= 1) position, or null off the grid. */
     App appAt(int r, int c) {
         if (c < 0) return null;
@@ -840,10 +850,10 @@ public class Home extends Activity {
         travel = dc;
         if (row == STRIP || (dc == 0 && stripAvailable() && ((row == -1 && dr > 0) || (row == 0 && dr < 0)))) {
             if (row == STRIP) {
-                if (dc != 0) { int n = DockGrid.moveHorizontal(col, dc, rowLen(STRIP)); if (n == col) return; col = n; }
+                if (dc != 0) { int n = DockGrid.moveHorizontal(col, dc, rowLen(STRIP)); if (n == col) return; col = n; lastStripCol = n; }
                 else if (dr < 0) { row = -1; col = 0; }
                 else { row = 0; col = Math.min(lastDockCol, dock.size() - 1); }
-            } else { if (row == 0) lastDockCol = col; row = STRIP; col = 0; }
+            } else { if (row == 0) lastDockCol = col; row = STRIP; col = Math.min(lastStripCol, Math.max(0, rowLen(STRIP) - 1)); }
             render(true);
             return;
         }
@@ -856,6 +866,7 @@ public class Home extends Activity {
             if (target == row || rowLen(target) == 0) return;
             if (row == -2) chipCol = col;
             if (row == 0) lastDockCol = col;
+            if (row >= 1 && target < 1) { lastPadRow = row; lastPadCol = col; }
             col = DockGrid.targetColForRow(target, col, chipCol, lastDockCol, rowLen(target));
             row = target;
         }
@@ -871,8 +882,8 @@ public class Home extends Activity {
         }
     }
 
-    void openPad() { if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = 1; col = 0; firstPadRow = 1; render(true); }
-    void toDock() { if (dock.isEmpty()) return; row = 0; col = Math.min(lastDockCol, dock.size() - 1); render(true); }
+    void openPad() { if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = Math.min(lastPadRow, rows()); col = DockGrid.clampCol(lastPadCol, rowLen(row)); firstPadRow = 1; render(true); }
+    void toDock() { if (dock.isEmpty()) return; if (row >= 1) { lastPadRow = row; lastPadCol = col; } row = 0; col = Math.min(lastDockCol, dock.size() - 1); render(true); }
 
     void render(boolean animate) {
         if (hero == null) return;
