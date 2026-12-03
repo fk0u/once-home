@@ -1381,6 +1381,7 @@ public class LiveTv extends Activity {
     // ------------------------------------------------------------------ slate (#76)
 
     FrameLayout slate; TextView slName, slStatus; LinearLayout slMessages, slPills;
+    android.widget.ImageView slArt; View slCol; // the designed ONCE Live card (with the support QR) for a channel that can't play
     int slateRetries, slateGen, slateLeft;
     tech.kousozo.tahoetv.core.Slate.Reason lastSlateReason = tech.kousozo.tahoetv.core.Slate.Reason.Offline;
 
@@ -1409,6 +1410,14 @@ public class LiveTv extends Activity {
         col.addView(slPills);
 
         f.addView(col, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+        slCol = col;
+        if (!compact) {
+            slArt = new android.widget.ImageView(this);
+            slArt.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            slArt.setContentDescription("ONCE Live");
+            slArt.setVisibility(View.GONE);
+            f.addView(slArt, new FrameLayout.LayoutParams(-1, -1));
+        }
         f.setVisibility(View.GONE);
         return f;
     }
@@ -1509,6 +1518,7 @@ public class LiveTv extends Activity {
             slPills.addView(pill("▼", tech.kousozo.tahoetv.core.Slate.label(lang, "next"), () -> tune(index + 1)));
         }
 
+        showSlateArt(reason != tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
         boolean fresh = slate.getVisibility() != View.VISIBLE;
         slate.setVisibility(View.VISIBLE);
         if (fresh) Chime.noSignal(index >= 0 && index < list.size() ? list.get(index).getName() : ""); // once when the slate appears, not on every background retry
@@ -1532,7 +1542,23 @@ public class LiveTv extends Activity {
 
     void hideSlate() { Chime.stop(); hideSlateKeepSound(); }
     /** A background retry: the picture isn't back yet, so the tone keeps going. */
-    void hideSlateKeepSound() { slateGen++; if (slate != null) slate.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); }
+    void hideSlateKeepSound() { slateGen++; if (slate != null) slate.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); showSlateArt(false); }
+
+    /** The designed card replaces the text slate on a TV; decoded only while shown (RGB_565, ~1.8 MB) so the 1 GB stick keeps its RAM. */
+    void showSlateArt(boolean on) {
+        if (slArt == null) return;
+        if (on) {
+            if (slArt.getDrawable() == null) {
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
+                try { slArt.setImageBitmap(android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.once_live_unavailable, o)); }
+                catch (OutOfMemoryError | RuntimeException t) { on = false; } // low RAM or a bad resource: fall back to the text slate
+            }
+        } else slArt.setImageDrawable(null);
+        if (slArt.getDrawable() == null) on = false;
+        slArt.setVisibility(on ? View.VISIBLE : View.GONE);
+        slCol.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+    }
 
     /** Every source of this channel again, best first (OK on the slate, or the background retry). */
     void retryChannel() {
