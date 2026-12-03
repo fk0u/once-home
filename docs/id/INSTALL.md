@@ -20,7 +20,7 @@ Cara yang disarankan. Butuh HP Android di Wi-Fi yang sama dengan TV.
 Ubah setelan kapan saja dengan menyalakan debugging lagi, lalu buka app. **Pulihkan TV** mengembalikan semuanya ke bawaan.
 
 Di balik layar: ADB lewat Wi-Fi ([dadb](https://github.com/mobile-dev-inc/dadb)) dengan kunci milik HP. Setelan dikirim ke receiver
-`tech.kousozo.tahoetv.launcher/tv.clean.home.Config`, yang hanya bisa dipanggil shell ADB.
+`tech.kousozo.once.home/tv.clean.home.Config`, yang hanya bisa dipanggil shell ADB.
 
 > TV box tanpa opsi debugging? Lihat [#26](https://github.com/fk0u/once-home/issues/26) (ONCE sebagai app mandiri) dan
 > [#36](https://github.com/fk0u/once-home/issues/36) (setup awal lewat web lokal/QR).
@@ -42,13 +42,13 @@ Izin satu kali:
 
 ```bash
 T=".venv/bin/python tools/tv.py"
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.ACCESS_FINE_LOCATION'    # nama Wi-Fi
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.WRITE_SECURE_SETTINGS'   # tombol Apps tetap aktif setelah reboot
-$T 'pm grant tech.kousozo.tahoetv.launcher android.permission.RECORD_AUDIO'            # mic untuk asisten
-$T 'appops set tech.kousozo.tahoetv.launcher SYSTEM_ALERT_WINDOW allow'                # banner shalat & notifikasi HP
-$T 'appops set tech.kousozo.tahoetv.launcher GET_USAGE_STATS allow'                    # titik "baru dipakai", aplikasi terakhir
-$T 'cmd package set-home-activity tech.kousozo.tahoetv.launcher/tv.clean.home.Home'
-$T 'settings put secure screensaver_components tech.kousozo.tahoetv.launcher/tv.clean.home.Lock'
+$T 'pm grant tech.kousozo.once.home android.permission.ACCESS_FINE_LOCATION'    # nama Wi-Fi
+$T 'pm grant tech.kousozo.once.home android.permission.WRITE_SECURE_SETTINGS'   # tombol Apps tetap aktif setelah reboot
+$T 'pm grant tech.kousozo.once.home android.permission.RECORD_AUDIO'            # mic untuk asisten
+$T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'                # banner shalat & notifikasi HP
+$T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'                    # titik "baru dipakai", aplikasi terakhir
+$T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
+$T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
 tools/disable.sh com.google.android.tvlauncher                         # matikan launcher bawaan (bisa dikembalikan)
 ```
 
@@ -129,7 +129,7 @@ Pencarian Google (grounding) Gemini memakai kuota tersendiri. Kalau habis (429),
 - Dari komputer:
   ```bash
   sips -s format jpeg -z 1080 1920 foto.jpg --out wallpapers/01.jpg
-  .venv/bin/python tools/tv.py --push /sdcard/Android/data/tech.kousozo.tahoetv.launcher/files/wallpapers wallpapers/01.jpg
+  .venv/bin/python tools/tv.py --push /sdcard/Android/data/tech.kousozo.once.home/files/wallpapers wallpapers/01.jpg
   ```
 - Wallpaper bawaan dari API foto gratis direncanakan di [#39](https://github.com/fk0u/once-home/issues/39).
 
@@ -168,6 +168,6 @@ Dari app HP: **Pulihkan TV**. Dari komputer:
 ```bash
 ./restore.sh
 .venv/bin/python tools/tv.py 'pm enable com.google.android.tvlauncher'
-.venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.tahoetv.launcher'
+.venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.once.home'
 .venv/bin/python tools/tv.py 'settings put secure screensaver_components com.mitv.dream/com.mitv.dream.MiDream'
 ```

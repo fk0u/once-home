@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private const val ARCADE_PKG = "tech.kousozo.tahoe.arcade"
+private const val ARCADE_PKG = "tech.kousozo.once.arcade"
 
 /**
  * ONCE Arcade "Coming Soon" screen for Phone / Tablet / Smartboard Companion App.

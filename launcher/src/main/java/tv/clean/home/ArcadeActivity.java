@@ -19,7 +19,7 @@ import java.util.List;
  * ONCE Arcade is developed independently at fk0u/tahoe-arcade so ONCE stays slim and stable.
  */
 public class ArcadeActivity extends Activity {
-    public static final String ARCADE_PKG = "tech.kousozo.tahoe.arcade";
+    public static final String ARCADE_PKG = "tech.kousozo.once.arcade";
 
     private final List<TextView> buttons = new ArrayList<>();
     private int focusIdx = 0;

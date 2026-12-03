@@ -16,7 +16,7 @@ android {
     namespace "tv.clean.home"
     compileSdk 36
     defaultConfig {
-        applicationId "tech.kousozo.tahoetv.launcher" // registered in Android Developer Console; classes stay in tv.clean.home
+        applicationId "tech.kousozo.once.home" // ONCE Home; classes stay in tv.clean.home
         minSdk 26
         targetSdk 34
         versionCode project.property("tahoe.versionCode").toString().toInteger()
@@ -55,7 +55,6 @@ android {
         }
         standalone {
             initWith release
-            applicationIdSuffix ".standalone"
             buildConfigField "boolean", "STANDALONE_MODE", "true"
             matchingFallbacks = ["release"]
         }
@@ -63,6 +62,11 @@ android {
     lint { abortOnError false }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
+}
+
+// The standalone build is ONCE Live, its own app for people who keep their own launcher (GitHub releases).
+androidComponents {
+    onVariants(selector().withBuildType("standalone")) { it.applicationId.set("tech.kousozo.once.live") }
 }
 
 dependencies {

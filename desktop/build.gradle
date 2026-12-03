@@ -55,7 +55,7 @@ compose.desktop {
             vendor = "kousozo"
             modules("java.net.http", "jdk.httpserver", "jdk.unsupported", "jdk.unsupported.desktop", "java.naming", "jdk.crypto.ec", "jdk.localedata", "jdk.charsets", "jdk.naming.dns", "jdk.zipfs") // unsupported.desktop: FX-in-Swing; localedata/charsets/dns for i18n, encodings, DNS in packaged installers
             macOS {
-                bundleID = "tech.kousozo.tahoetv.desktop"
+                bundleID = "tech.kousozo.once.desktop"
                 minimumSystemVersion = "13.0"
                 iconFile.set(project.file("icons/tahoe.icns"))
                 // Developer ID signing + notarization (#55): only when the release job provides the identity, so local and

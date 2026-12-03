@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ApkTrustTest {
-    private val pkg = "tech.kousozo.tahoetv.launcher"
+    private val pkg = "tech.kousozo.once.home"
     private val mine = setOf("aa11")
     private fun v(candPkg: String? = pkg, inst: Set<String> = mine, cand: Set<String> = mine, hist: Set<String> = emptySet()) =
         ApkTrust.verdict(pkg, candPkg, inst, cand, hist)

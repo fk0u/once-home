@@ -101,7 +101,7 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
     companion object {
         /** Launcher app ID (registered in Android Developer Console). Its classes keep the `tv.clean.home` namespace,
          *  so components are written in full: "$PKG/$CLS.Home". */
-        const val PKG = "tech.kousozo.tahoetv.launcher"
+        const val PKG = "tech.kousozo.once.home"
         const val CLS = "tv.clean.home"
         /** App ID of launcher builds up to 2.6.0; replaced (uninstalled) when the new one is installed. */
         const val OLD_PKG = "tv.clean.home"
