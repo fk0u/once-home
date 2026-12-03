@@ -648,6 +648,12 @@ public class Home extends Activity {
         }
     }
 
+    /** New prayer times: the hero's next-prayer line and an open Control Center pick them up. */
+    void prayerLoaded() {
+        updateChips(); renderHero();
+        if (sheet instanceof Sheets.Control) ((Sheets.Control) sheet).refresh();
+    }
+
     /** "Maghrib 17.58", or "" before the times are known. */
     String prayerLine() {
         String lang = TvViewer.get(this).getLanguage();
@@ -663,7 +669,7 @@ public class Home extends Activity {
     void refreshData(boolean force) {
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
-        Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); updateChips(); renderHero(); }, ui);
+        Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
         trending = Trending.cached(this);
         Trending.refresh(this, () -> { trending = Trending.cached(this); renderHero(); }, ui);
         netflix = Netflix.cached(this);
@@ -694,7 +700,7 @@ public class Home extends Activity {
         greeting.setText(!Acct.greeting(this) ? "" : name.isEmpty() ? g : g + ", " + name);
         updateChips();
         if (row != 0 || focusedApp() == null) renderHero();
-        if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::updateChips, ui);
+        if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::prayerLoaded, ui);
     }
 
     // ---------------------------------------------------------------- apps (delegated to HomeDock)
@@ -1586,8 +1592,10 @@ public class Home extends Activity {
 
     /** Sleeps the TV the way the sleep timer does (the ONCE accessibility service); without it, says how to turn it on. */
     void powerOff() {
-        if (Keys.inst != null && android.os.Build.VERSION.SDK_INT >= 28) Keys.inst.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-        else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.cc_power_off_need"));
+        String lang = TvViewer.get(this).getLanguage();
+        if (android.os.Build.VERSION.SDK_INT < 28) { toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_unsupported")); return; }
+        boolean done = Keys.inst != null && Keys.inst.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
+        if (!done) toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_need"));
     }
     void pushState() { remote.pushState(); }
     void sendLog() { remote.sendLog(); }

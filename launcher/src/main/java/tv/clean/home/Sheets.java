@@ -277,20 +277,72 @@ final class Sheets {
         }
     }
 
+    // ---------------------------------------------------------------- Control Center pop-ups
+
+    /** tvOS-style pop-up from a Control Center tile: Wi-Fi networks, Bluetooth devices, or audio outputs. Back returns
+     *  to Control Center. The lists come from [DeviceSettings], the same ones Settings shows. */
+    static final class Popup extends Grid {
+        static final int WIFI = 0, BT = 1, AUDIO = 2;
+        private final int mode;
+        private final DeviceSettings dev;
+
+        Popup(Home h, int mode) {
+            super(h, 440, Gravity.END | Gravity.TOP);
+            this.mode = mode;
+            final String lang = TvViewer.get(h).getLanguage();
+            dev = new DeviceSettings(new DeviceSettings.Rows() {
+                @Override public void link(String title, String sub, Runnable go) {
+                    boolean active = sub != null && sub.equals(I18n.get(lang, "audio.active"));
+                    add(new Item(icon(), title, sub, go).pill().on(active));
+                }
+                @Override public void refresh() { post(Popup.this::refresh); }
+                @Override public Home home() { return h; }
+                @Override public String lang() { return lang; }
+            });
+            Control.dock(this);
+            rebuild();
+        }
+
+        private int icon() { return mode == WIFI ? R.drawable.ic_wifi : mode == BT ? R.drawable.ic_bluetooth : R.drawable.ic_volume_2; }
+
+        @Override void fill() {
+            String lang = TvViewer.get(home).getLanguage();
+            TextView t = ptv(home, I18n.get(lang, mode == WIFI ? "tv.cc_wifi" : mode == BT ? "tv.cc_bluetooth" : "audio.title"), 30, 600, Ui.TEXT);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.bottomMargin = Math.round(8 * S);
+            panel.addView(t, tl);
+            if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else dev.audioOutputs();
+        }
+
+        @Override public boolean key(KeyEvent e) {
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { home.closeSheet(); home.openControl(); }
+                return true;
+            }
+            return super.key(e);
+        }
+
+        @Override public void onClose() { dev.stop(); }
+    }
+
     // ---------------------------------------------------------------- Control Center
 
     static final class Control extends Grid {
         Control(Home h) {
             super(h, 440, Gravity.END | Gravity.TOP);
-            // tvOS 26: no sheet, just glass controls floating under the top bar on the right
-            base = 0x33FFFFFF;
-            scroll.setBackground(null); scroll.setClipToOutline(false);
-            panel.setPadding(Math.round(8 * S), Math.round(8 * S), Math.round(8 * S), Math.round(24 * S));
-            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) scroll.getLayoutParams();
-            lp.width = Math.round(600 * S); lp.topMargin = Math.round(140 * S); lp.rightMargin = Math.round(96 * S);
-            roundSize = Math.round(96 * S);
-            setBackgroundColor(0xA615100D);
+            dock(this);
             rebuild();
+        }
+
+        /** tvOS 26: no sheet, just glass controls floating under the top bar on the right. */
+        static void dock(Grid g) {
+            float S = g.S;
+            g.base = 0x33FFFFFF;
+            g.scroll.setBackground(null); g.scroll.setClipToOutline(false);
+            g.panel.setPadding(Math.round(8 * S), Math.round(8 * S), Math.round(8 * S), Math.round(24 * S));
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) g.scroll.getLayoutParams();
+            lp.width = Math.round(600 * S); lp.topMargin = Math.round(140 * S); lp.rightMargin = Math.round(96 * S);
+            g.roundSize = Math.round(96 * S);
+            g.setBackgroundColor(0xA615100D);
         }
 
         @Override void fill() {
@@ -302,10 +354,10 @@ final class Sheets {
                     (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
                     () -> h.stepSleep(1)).adjust(h::stepSleep).big().on(left > 0);
             Item power = new Item(R.drawable.ic_power, I18n.get(lang, "tv.cc_power_off"), "", () -> { h.closeSheet(); h.powerOff(); }).big();
-            Item wifi = new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.WIFI)); }).pill();
-            Item bt = new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"), remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }).pill();
-            add(power, sleep);
-            add(wifi, bt);
+            Item wifi = new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.WIFI)); }).pill();
+            Item bt = new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"), remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.BT)); }).pill();
+            if (h.kids()) add(sleep.wide()); // kids keep the sleep timer, never power, Wi-Fi or Bluetooth
+            else { add(power, sleep); add(wifi, bt); }
             addVolumeAndMediaRows(h, lang);
             Item prayer = round(R.drawable.ic_moon_star, I18n.get(lang, "tv.home_chip_prayer"), () -> { h.closeSheet(); h.openPrayer(); });
             Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
@@ -346,7 +398,8 @@ final class Sheets {
         private void addVolumeAndMediaRows(Home h, String lang) {
             AudioManager am = (AudioManager) h.getSystemService(Context.AUDIO_SERVICE);
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC), max = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-            add(new Item(R.drawable.ic_volume_2, I18n.get(lang, "tv.cc_volume"), Math.round(100f * v / max) + "%   ◀ ▶", null).wide().level((float) v / max)
+            Runnable outputs = h.kids() ? null : () -> { h.closeSheet(); h.openSheet(new Popup(h, Popup.AUDIO)); }; // OK: where the sound goes
+            add(new Item(R.drawable.ic_volume_2, I18n.get(lang, "tv.cc_volume"), Math.round(100f * v / max) + "%   ◀ ▶", outputs).wide().level((float) v / max)
                     .adjust(dir -> am.adjustSuggestedStreamVolume(dir > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.STREAM_MUSIC, 0)));
             if (h.phoneMedia != null) {
                 boolean playing = h.phoneMedia.optBoolean("playing");
