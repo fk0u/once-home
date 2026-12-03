@@ -74,7 +74,7 @@
 - [ ] D4 Find the Remote: (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
 
 **Phase E · Release 3.5**
-- [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
+- [x] E1 CHANGELOG + version bump to 4.0.0 (versionCode 52)  ⟨DevOps⟩ {S}
 - [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
   - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (before #209/#210, which only change colours and the wallpaper), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
     Home PSS 76 MB (3.8.12: 74 MB), 59 MB after a background trim; focus left/right 0 % janky frames, p99 10 ms; no crashes on trim levels. Known regression vs 3.8.12: ~+0.1 s cold start and ~+2 MB PSS (splash + Lean Engine caches), still inside the 1.5 s budget; to be profiled in E4.
@@ -82,6 +82,11 @@
   - No Bluetooth remote paired on this stick: input is the TV's remote over HDMI-CEC. D4c (hot/cold meter) cannot work with CEC/IR remotes; D4b (phone as backup remote) is the useful part here.
   - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E4) so new installs start fast.
   - Still to do: a Bluetooth-remote stick for D4c, Android phone, desktop (macOS/Windows/Linux), webOS TV.
+  - 2026-12-03, second pass, main + D4 (#228), speed-profile compiled: cold start to Home 1.21–1.36 s (system "Displayed", 3 runs; first pass 1.38–1.42 s). Home PSS 85 MB settled
+    (Java 20 MB, native 30 MB, code 22 MB; first pass 76 MB, before the Home live preview #212/#214 and the films); a RUNNING_LOW trim did not lower it. Dock left/right with the
+    live preview playing behind it: 71 % janky, p90 28 ms, p99 48 ms (not comparable with the first pass, which had no preview). Profile E4: PSS +9 MB and the preview's frame cost.
+  - The stick now has a **Xiaomi RC** paired over BLE: it shows as an external input device and a bonded LE device, but reports no battery (getBatteryLevel -1) and
+    no RSSI while connected, so D4c stays held; D4a shows its connection and last press.
 - [ ] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M}
 - [ ] E3 Release  ⟨DevOps⟩ {S}
 

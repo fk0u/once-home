@@ -5,7 +5,35 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
-- **Tahoe TV kini bernama ONCE (One Calm Experience).** Nama baru di semua aplikasi, dokumentasi, dan website, yang pindah ke **once.kousozo.tech** (alamat lama dialihkan otomatis) dengan tampilan lebih hangat. Repositori kini `fk0u/once-home`. ID aplikasi dan nama file pembaruan tidak berubah, jadi aplikasi yang sudah terpasang tetap bisa update seperti biasa.
+## 4.0.0
+
+**ONCE v4.0.0 (Stable)** · Tahoe TV kini bernama **ONCE (One Calm Experience)**: identitas baru yang hangat (ensō, Quicksand), Home yang lebih tenang, satu server saluran, Pengaturan Wi-Fi/Bluetooth langsung di ONCE, dan **Cari remote**.
+
+### Penting: pasang ulang sekali
+- ID aplikasi berganti ke `tech.kousozo.once.*` (TV `once.home`, ONCE Live `once.live`, HP `once.mobile`, desktop `once.desktop`, webOS `once.webos`). **Aplikasi Tahoe TV lama tidak bisa update otomatis ke ONCE:** pasang ONCE, lalu hapus Tahoe TV. Di TV, memasang ONCE ikut membersihkan launcher lama.
+- Website pindah ke **once.kousozo.tech** (alamat lama dialihkan otomatis), repositori kini `fk0u/once-home`.
+
+### Tampilan dan gerak
+- Identitas ONCE: tanda ensō, palet hangat, huruf Quicksand, skala huruf dan jarak 4 pt di TV, HP, desktop, dan webOS.
+- Splash ensō di TV, desktop, dan webOS; di perangkat yang lebih kuat (RAM ≥ 1,5 GB) splash dan layar "saluran tidak tersedia" diputar sebagai film, stik 1 GB tetap memakai animasi ringan.
+- Transisi buka dan kembali dari aplikasi, wallpaper bawaan ONCE, dan artwork ONCE Live baru.
+- Kartu "saluran tidak tersedia" yang dirancang ulang dengan QR dukungan; Saluran 000, putaran tenang milik ONCE.
+
+### Home yang tenang
+- Fokus diingat: Launchpad kembali ke ubin terakhir, deret "sedang tayang" ingat salurannya, dan fokus mengikuti aplikasi yang baru dipindah atau disematkan.
+- Pusat Kontrol memperbarui ubin di tempat (volume, timer tidur, media HP) tanpa membangun ulang lembar.
+- **Cari remote:** status remote Bluetooth, baterai (bila remote melaporkannya), dan tekanan tombol terakhir; peringatan baterai lemah di Pusat Kontrol. Dari HP, ketuk **Remote hilang?** untuk membuka layar ini di TV sambil memakai HP sebagai remote.
+- Wi-Fi, Bluetooth (pasangkan, lupakan dengan dua kali OK), dan Perangkat kini ada di Pengaturan ONCE.
+- Pratinjau siaran langsung di Home, tombol pemutar yang bisa dijangkau remote.
+
+### Saluran
+- **Satu server:** Sentinel menerbitkan satu playlist gabungan yang hanya berisi siaran hidup di **server-once.kousozo.tech**; TV, HP, dan webOS mengambilnya lebih dulu, dengan cadangan GitHub dan sumber lama.
+
+### Lebih ringan dan stabil
+- ONCE Lean Engine: pemangkasan memori, penutupan aplikasi latar, fokus prediktif, anggaran CI.
+- Tanpa alokasi baru di setiap gerakan fokus (deret saluran, chip, lembar), perbaikan crash dan kebocoran memori dari audit.
+- Server: batas memori rate-limiter akun, notifikasi per negara melewati perangkat tanpa negara.
+- Mi TV Stick (Android 9, 1 GB): buka dingin ke Home 1,2–1,4 detik.
 
 ## 3.8.12
 
