@@ -71,7 +71,7 @@ public class Lock extends DreamService {
 
         void advanceSlide() {
             if (walls.isEmpty()) {
-                back.setImageBitmap(Hero.defaultWall(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels));
+                back.setImageBitmap(Hero.defaultWall(getContext(), getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels));
                 return;
             }
             displayPhoto(walls.get(index++ % walls.size()), back.getDrawable() != null);

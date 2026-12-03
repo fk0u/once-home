@@ -1,6 +1,6 @@
 # tasks.md — ONCE
 
-> `[STATE] 0x06 · release=v3.3.1 (code 27) · updated=2026-11-15`
+> `[STATE] 0x07 · release=v3.8.12 (code 51) · updated=2026-12-03`
 > One list, ordered by what unblocks the most. Every line links to its issue; tick it when the issue closes.
 > Format: `[ ] #N  title  ⟨roles⟩  {size: S/M/L}`
 
@@ -63,6 +63,7 @@
 - [x] C2 Desktop player + multi-view windows: old cyan leftovers  ⟨UI/UX⟩ {S} · #208
 - [ ] C3 Ensō splash + loader on webOS and desktop  ⟨Frontend⟩ {M} · webOS splash done; desktop next
 - [x] C3b TV default wallpaper and profile picker still navy/violet/cyan → warm (found on the device pass)  ⟨UI/UX⟩ {S}
+- [x] C5 Default wallpapers: Kou's coast, lake and Bromo photos, one per day (1280×720, 680 KB in all)  ⟨Creative⟩ {S}
 - [ ] C4 ONCE Live artwork: `launcher/src/main/res/drawable-nodpi/tahoe_live_banner.jpg`, `tahoe_live_hero.jpg`, `tahoe_live_logo.jpg` still say "Tahoe Live"  ⟨Creative⟩ {S}
 
 **Phase D · Calm Home**
@@ -74,13 +75,37 @@
 **Phase E · Release 3.5**
 - [ ] E1 CHANGELOG + version bump  ⟨DevOps⟩ {S}
 - [ ] E2 Mi TV Stick pass: cold start, focus fps, PSS, and whether the connected remote exposes RSSI and battery (gates D4c)  ⟨QA⟩ {S}
-  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (measured before this branch's colour change, which only swaps colours), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
-    Home PSS 76 MB (3.8.12: 74 MB), 59 MB after a background trim; focus left/right 0 % janky frames, p99 10 ms; no crashes on trim levels.
+  - 2026-12-03, aquaman (Android 9, 1 GB), release build of main after #208 (before #209/#210, which only change colours and the wallpaper), speed-profile compiled: cold start to Home 1.38–1.42 s (3.8.12: 1.27–1.32 s);
+    Home PSS 76 MB (3.8.12: 74 MB), 59 MB after a background trim; focus left/right 0 % janky frames, p99 10 ms; no crashes on trim levels. Known regression vs 3.8.12: ~+0.1 s cold start and ~+2 MB PSS (splash + Lean Engine caches), still inside the 1.5 s budget; to be profiled in E4.
+  - With the photo wallpapers (#210 branch): Home PSS 74 MB on the same stick.
   - No Bluetooth remote paired on this stick: input is the TV's remote over HDMI-CEC. D4c (hot/cold meter) cannot work with CEC/IR remotes; D4b (phone as backup remote) is the useful part here.
   - A fresh install is interpreted until Android compiles it in the background: first cold start ~5 s. Ship a baseline profile (E4) so new installs start fast.
   - Still to do: a Bluetooth-remote stick for D4c, Android phone, desktop (macOS/Windows/Linux), webOS TV.
-- [ ] E3 Release  ⟨DevOps⟩ {S}
 - [ ] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M}
+- [ ] E3 Release  ⟨DevOps⟩ {S}
+
+**Phase F · ONCE Settings** (diary 2026-12-03)
+- [ ] F1 Bluetooth: scan, pair, forget, battery, all inside ONCE  ⟨SWE⟩ {M}
+- [ ] F2 Wi-Fi: status, network list and signal in ONCE style; connect via the system panel where Android 10+ forbids it  ⟨SWE⟩ {M}
+- [ ] F3 Display, sound, date/time, storage: ONCE screens over the allowed APIs, deep links for the rest  ⟨UI/UX⟩ {M}
+
+**Phase G · Motion films**
+- [ ] G1 `motion/` Remotion project: ensō splash film (1.75 s) from the same geometry as Enso.java  ⟨Creative⟩ {M}
+- [ ] G2 "Siaran tidak dapat diakses" slate film (loop), replaces the static error card  ⟨Creative⟩ {S}
+- [ ] G3 Play the films on capable devices, keep native animation on 1 GB sticks if decoding costs too much  ⟨SWE⟩ {S}
+
+**Phase H · ONCE 000**
+- [ ] H1 Channel 000 "ONCE" first in every list: calm slate with clock, weather and guide  ⟨SWE⟩ {M}
+- [ ] H2 Room for a real ONCE stream later (same number)  ⟨SWE⟩ {S}
+
+**Phase I · One server**
+- [ ] I1 Sentinel writes `live.m3u` + `servers.json` (live-only, de-duplicated) to GitHub Pages  ⟨DevOps⟩ {M}
+- [ ] I2 `server-once.kousozo.tech` → Pages (DNS by Kou)  ⟨DevOps⟩ {S}
+- [ ] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
+
+**Phase J · Native transitions**
+- [ ] J1 Launch = zoom from the tile with a spring, app colour + banner, crossfade timed to the real first frame  ⟨UI/UX·SWE⟩ {M}
+- [ ] J2 Return to Home: the tile settles back in  ⟨UI/UX⟩ {S}
 
 ## 🔵 ENGINEERING HEALTH (continuous)
 
