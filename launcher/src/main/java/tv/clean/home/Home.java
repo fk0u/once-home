@@ -1323,7 +1323,7 @@ public class Home extends Activity {
         ov.apply(1f, 1f, 1f);
         t.setAlpha(0f);
         try {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), ActivityOptions.makeClipRevealAnimation(from.image, 0, 0, from.image.getWidth(), from.image.getHeight()).toBundle());
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), ActivityOptions.makeClipRevealAnimation(from.image, 0, 0, iw, ih).toBundle());
             Lean.opened(reapable);
         } catch (Exception e) {
             toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open"));

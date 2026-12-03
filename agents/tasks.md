@@ -104,7 +104,7 @@
 - [ ] I3 Apps call the one URL; the old sources become fallback only  ⟨SWE⟩ {S}
 
 **Phase J · Native transitions**
-- [x] J1 Launch = zoom from the tile with a spring, app colour + banner, crossfade timed to the real first frame  ⟨UI/UX·SWE⟩ {M} · system clip reveal (WindowManager), measured 2.7–3.5 s key→first frame vs 4.4–5.3 s before
+- [x] J1 Launch from the tile, timed to the real first frame: scope changed after device measurement to the system clip reveal from the focused (scaled) tile; the drawn spring zoom with colour + banner was measured slower on the 1 GB stick and dropped  ⟨UI/UX·SWE⟩ {M} · #211
 - [x] J2 Return to Home: the tile settles back in  ⟨UI/UX⟩ {S} · overlay shrinks back into the tile, 21 % janky p90 32 ms on the stick
 
 ## 🔵 ENGINEERING HEALTH (continuous)
