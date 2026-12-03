@@ -34,6 +34,9 @@ def main(src, out):
         ps = ''.join(desc(p) for p in params.split(',') if p.strip())
         key = f"{desc(cls)}->{name}({ps}){desc(ret)}"
         methods.setdefault(key, set()).add(FLAG[section]); classes.add(cls)
+    if not methods:
+        sys.exit('no methods parsed: expected the `cmd package dump-profiles` text format '
+                 '(tab-indented "hot methods:" / "classes:" sections), not profman rule output')
     order = 'HSP'
     lines = [''.join(f for f in order if f in fl) + k for k, fl in sorted(methods.items())]
     lines += [desc(c) for c in sorted(classes)]

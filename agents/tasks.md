@@ -87,10 +87,11 @@
     live preview playing behind it: 71 % janky, p90 28 ms, p99 48 ms (not comparable with the first pass, which had no preview). Profile E4: PSS +9 MB and the preview's frame cost.
   - The stick now has a **Xiaomi RC** paired over BLE: it shows as an external input device and a bonded LE device, but reports no battery (getBatteryLevel -1) and
     no RSSI while connected, so D4c stays held; D4a shows its connection and last press.
-- [x] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M} · #230
+- [~] E4 Baseline profile for the launcher + profile the +0.1 s / +2 MB vs 3.8.12  ⟨SWE⟩ {M} · #230 (open: a fresh-install cold-start timing; the +0.1 s is gone, warm-profile cold start 1.21–1.36 s in E2)
   - Baseline profile: 1,741 methods / 723 classes from the stick's real ART profile (tools/art_profile_to_baseline.py), shipped as assets/dexopt/baseline.prof with
     profileinstaller 1.3.1; the install broadcast returns result=1 on the stick. A true fresh-install timing needs an uninstall (or root for `compile --reset`), not done on the user's launcher.
-  - PSS: the +9 MB is the Home live preview (97.5 MB playing vs 75.8 MB in the Apps screen with it stopped, the same as the first pass); its player is already 360p / 1.2 Mbit/s / short buffers.
+  - PSS: Home settles at 85 MB (E2) vs 76 MB in the first pass; the difference is the Home live preview. Same session: Home with the preview playing 97.5 MB peak,
+    75.8 MB once it stopped (the first-pass level). Its player is already 360p / 1.2 Mbit/s / short buffers.
   - Apps screen: frames were GPU-fill bound (UI thread < 2 ms, ~48 ms to frame complete) because the full-screen hero art kept drawing under the 98 % opaque scrim.
     Hiding the hero once the scrim is up: left/right 95 % → 8 % janky, p50 29 → 12 ms, p90 38 → 16 ms. Tile elevation was not the cause (no change without it).
 - [ ] E3 Release  ⟨DevOps⟩ {S}
