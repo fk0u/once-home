@@ -55,7 +55,7 @@
 **Phase B · Lean Engine** (launcher)
 - [x] B1 `onTrimMemory`: drop image caches, hero art and live preview by level  ⟨SWE⟩ {S} · this PR
 - [x] B2 Back on Home: close cached processes of apps left behind (not the one playing audio)  ⟨SWE⟩ {S} · this PR
-- [x] B3 Predictive focus: remember focus per row, prefetch the next tile's art in the direction of travel, calm key-repeat  ⟨UI/UX·SWE⟩ {M} · this PR
+- [x] B3 Predictive focus: hero art cache, stale decodes skipped, next tile prefetched in the direction of travel (focus memory per row → D1)  ⟨UI/UX·SWE⟩ {M} · this PR
 - [x] B4 Performance budget in CI: launcher APK size + no heavy deps (ads, analytics, recommendation SDKs)  ⟨DevOps⟩ {S} · this PR
 
 **Phase C · Visual completion**
