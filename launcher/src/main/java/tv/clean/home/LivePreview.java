@@ -45,7 +45,7 @@ import tech.kousozo.tahoetv.core.SourceHealth;
  * stretched), and background stream probing waits while it runs.
  */
 final class LivePreview {
-    static final long DWELL_MS = 350;
+    static final long DWELL_MS = 900; // only once focus rests, so moving across the strip stays light
     private static final long SOURCE_TIMEOUT_MS = 7_000;
     private static final float VOLUME = 0.25f;
 

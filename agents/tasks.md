@@ -69,7 +69,7 @@
 **Phase D · Calm Home**
 - [ ] D1 Focus memory across rows and after closing sheets  ⟨UI/UX⟩ {S}
 - [ ] D2 Control Center: tiles update in place (no full rebuild on ◀ ▶)  ⟨SWE⟩ {S}
-- [x] D3a Home live preview on a SurfaceView: idle Home went from 132 redraws / 5 s to 0; focus frames 0 slow-UI / 0 slow-draw (TextureView redrew the whole UI per video frame)  ⟨SWE⟩ {S}
+- [x] D3a Home live preview on a SurfaceView: idle Home went from 132 redraws / 5 s to 0; focus frames 0 slow-UI / 0 slow-draw (TextureView redrew the whole UI per video frame)  ⟨SWE⟩ {S}  (reverted to TextureView: SurfaceView video never shows on Amlogic; preview now waits 900 ms of rest)
 - [ ] D3 Remaining per-focus allocations (LiveStrip, chips, sheets) from the Gemini audit  ⟨SWE⟩ {M}
 - [ ] D4 Find the Remote: (a) connection + last key press, remote battery, low-battery hint in Control Center; (b) companion "Lost your remote?" turns the phone into a full remote and opens the search screen on TV (the phone vibrates and rings, the remote has no buzzer); (c) hot/cold signal meter only while the search screen is open, no background service. Ships only if the device pass (E2) confirms the stick exposes the remote RSSI  ⟨UI/UX·SWE⟩ {M}
 

@@ -7,7 +7,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.SurfaceView;
 import android.view.View;
 import android.widget.*;
 import java.io.File;
@@ -20,7 +19,7 @@ import tech.kousozo.tahoetv.core.WallpaperProvider;
  *  The backdrop is the rotating wallpaper/photo (personal uploads or free API photos), or a contextual image. */
 final class Hero extends FrameLayout {
     final ImageView back, front;
-    final SurfaceView previewView; // the video is composited by the hardware, below the art (no UI redraw per frame)
+    final android.view.TextureView previewView; // below the art. Not a SurfaceView: Amlogic sticks never show the hardware video layer behind Home
     final FrameLayout artCover;     // the art above it; fades out to reveal the preview
     final TextView previewBadge;
     final LivePreview livePreview;
@@ -43,8 +42,7 @@ final class Hero extends FrameLayout {
         int customMin = c.getSharedPreferences("home", Context.MODE_PRIVATE).getInt("hero_rotate_min", 0);
         this.rotateMinutes = Math.max(1, customMin > 0 ? customMin : rotateMinutes);
         setBackgroundColor(Color.BLACK);
-        previewView = new SurfaceView(c);
-        previewView.setZOrderMediaOverlay(false);
+        previewView = new android.view.TextureView(c);
         previewView.setVisibility(GONE);
         addView(previewView, new LayoutParams(-1, -1));
         artCover = new FrameLayout(c);
