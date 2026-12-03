@@ -286,8 +286,7 @@ export function notificationMatchesDevice(notif, dev) {
   }
   if (
     notif.target_country &&
-    dev.country &&
-    notif.target_country.toUpperCase() !== dev.country.toUpperCase()
+    notif.target_country.toUpperCase() !== String(dev.country || "").toUpperCase()
   ) {
     return false;
   }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDb } from "../src/db.mjs";
+import { openDb, notificationMatchesDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
 import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog } from "../src/app.mjs";
@@ -576,4 +576,13 @@ test("a device reconnecting its push stream replaces the old stream", async () =
     assert.equal((await (await fetch(`${srv.base}/api/health`)).json()).online_sse, 1);
     await rb.cancel(); await ra.cancel().catch(() => {});
   } finally { await srv.close(); }
+});
+
+test("country-targeted notifications skip devices with an unknown country", () => {
+  const n = { target_country: "id" };
+  assert.equal(notificationMatchesDevice(n, { country: "ID" }), true);
+  assert.equal(notificationMatchesDevice(n, { country: "US" }), false);
+  assert.equal(notificationMatchesDevice(n, { country: "" }), false);
+  assert.equal(notificationMatchesDevice(n, {}), false);
+  assert.equal(notificationMatchesDevice({}, { country: "" }), true);
 });
