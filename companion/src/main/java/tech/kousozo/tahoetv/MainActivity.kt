@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     Text("T", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (board) 22.sp else 20.sp)
                                 }
-                                Text("Tahoe", color = Tahoe.Dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
+                                Text("ONCE", color = Tahoe.Dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
                             }
                         },
                     ) {
@@ -632,7 +632,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
             }
         }
 
-        // Tahoe Arcade entertainment banner (built-in WebView games + Phone web controller/camera)
+        // ONCE Arcade entertainment banner (built-in WebView games + Phone web controller/camera)
         Surface(
             Modifier.padding(horizontal = 20.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
@@ -656,9 +656,9 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                     Icon(Icons.Rounded.SportsEsports, null, tint = Color.White, modifier = Modifier.size(30.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Tahoe Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(
-                        "Tahoe Dance (Kamera HP) · Lucky Grab · Reflex Party — hubungkan HP lewat web Wi-Fi!",
+                        "ONCE Dance (Kamera HP) · Lucky Grab · Reflex Party — hubungkan HP lewat web Wi-Fi!",
                         color = Color.White.copy(alpha = 0.78f),
                         fontSize = 13.sp,
                         maxLines = 2,
@@ -1016,11 +1016,11 @@ fun TvDevicesSheet(onDismiss: () -> Unit, onScanQr: (() -> Unit)? = null, onPick
             if (extra.isNotEmpty()) {
                 Text(tech.kousozo.tahoetv.core.I18n.get(lang, "connect.discovered"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Tahoe.Dim, modifier = Modifier.padding(top = 6.dp))
                 extra.forEach { f ->
-                    GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "Tahoe TV") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
+                    GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "ONCE") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(Icons.Rounded.WifiFind, null, tint = Tahoe.Accent, modifier = Modifier.size(20.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(f.name ?: "Tahoe TV", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Text(f.name ?: "ONCE", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                                 Text(f.ip, color = Tahoe.Dim, fontSize = 12.sp, fontFamily = Mono)
                             }
                             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Dim)

@@ -4,7 +4,7 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
-/** Tahoe TV's own "no signal" sound, made from code (no audio file to ship). One cycle is the Tahoe motif (three bell
+/** ONCE's own "no signal" sound, made from code (no audio file to ship). One cycle is the ONCE motif (three bell
  *  notes, A5, E5, A4) followed by a long, warm test tone that swells and breathes, like a TV test card but softer; players
  *  play [REPEATS] cycles and stop as soon as the channel comes back. Clearly audible, never a harsh beep. */
 object SlateTone {

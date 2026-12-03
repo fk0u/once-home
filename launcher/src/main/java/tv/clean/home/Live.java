@@ -33,7 +33,7 @@ import tech.kousozo.tahoetv.core.Viewer;
 import tech.kousozo.tahoetv.core.Web;
 
 /** "Jadwal TV": what's on now and next on channels from the viewer's configured regions, local TV first when applicable.
- *  Choosing a channel plays it in Tahoe's built-in Live TV player. */
+ *  Choosing a channel plays it in ONCE's built-in Live TV player. */
 public class Live extends Activity {
     static final String TV_APP = "com.live_streaming_tv.online_tv"; // BitTV
     static List<tech.kousozo.tahoetv.core.FilmLibrary.Title> library = new ArrayList<>(); // movies & series: never part of `cached` (Live TV)
@@ -667,7 +667,7 @@ public class Live extends Activity {
 
     // ------------------------------------------------------------------ watch in BitTV
 
-    /** Watch in Tahoe's own Live TV player, starting at this channel. */
+    /** Watch in ONCE's own Live TV player, starting at this channel. */
     void watch(LocalTv.Entry e) {
         if (preview != null) preview.stop(); // one player at a time on small TV sticks
         startActivity(new Intent(this, LiveTv.class).putExtra("url", e.getChannel().getUrl()));

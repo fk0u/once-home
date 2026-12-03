@@ -20,7 +20,7 @@ import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.AccountApi;
 import tech.kousozo.tahoetv.core.DisplayProfile;
 
-/** The Tahoe account on this TV. The phone (or the ADB shell during setup) hands over the server address and a sign-in
+/** The ONCE account on this TV. The phone (or the ADB shell during setup) hands over the server address and a sign-in
  *  token; the token is sealed by an Android Keystore key. The profile's display choices land in the same prefs the TV's own
  *  settings use ([Cfg]), the profile photo in [Avatar]'s file and the wallpaper in the personal wallpapers folder, so every
  *  screen already reads them. Changes made on the TV are pushed back, so the phone and TV stay in step. */

@@ -5,17 +5,17 @@ cask "tahoe-tv" do
   sha256 arm:   "@SHA_ARM@",
          intel: "@SHA_INTEL@"
 
-  url "https://github.com/fk0u/tahoe-tv/releases/download/v#{version}/TahoeTV-macos-#{arch}.dmg"
-  name "Tahoe TV"
-  desc "Live TV, remote and recordings for Tahoe TV on your Mac"
-  homepage "https://tahoe.kousozo.tech"
+  url "https://github.com/fk0u/once-home/releases/download/v#{version}/TahoeTV-macos-#{arch}.dmg"
+  name "ONCE"
+  desc "Live TV, remote and recordings for ONCE on your Mac"
+  homepage "https://once.kousozo.tech"
 
   depends_on macos: ">= :ventura"
 
-  app "Tahoe TV.app"
+  app "ONCE.app"
 
   zap trash: [
-    "~/Library/Application Support/Tahoe TV",
+    "~/Library/Application Support/ONCE",
     "~/Library/Preferences/tech.kousozo.tahoetv.desktop.plist",
   ]
 end

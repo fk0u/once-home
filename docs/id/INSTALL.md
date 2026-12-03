@@ -11,8 +11,8 @@ Daftar isi: [Pasang dari HP](#pasang-dari-hp-tanpa-laptop) · [Pasang dari kompu
 Cara yang disarankan. Butuh HP Android di Wi-Fi yang sama dengan TV.
 
 1. Di TV: **Settings → Device Preferences → About → tekan "Build" 7×**, lalu **Developer options → USB debugging: ON**.
-2. Di HP atau Tablet Android: pasang [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/tahoe-tv/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) (**Tahoe TV**), buka tab **Pasang**.
-3. App memindai Wi-Fi dan menampilkan TV yang ditemukan (port ADB 5555, dan TV yang sudah memakai Tahoe lewat `/info`). Bisa juga ketik IP.
+2. Di HP atau Tablet Android: pasang [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) (**ONCE**), buka tab **Pasang**.
+3. App memindai Wi-Fi dan menampilkan TV yang ditemukan (port ADB 5555, dan TV yang sudah memakai ONCE lewat `/info`). Bisa juga ketik IP.
 4. Di TV muncul **"Izinkan debugging USB?"**: centang *Selalu izinkan*, lalu **OKE**.
 5. Pilih aplikasi bawaan yang dimatikan, isi nama, kota (dicari otomatis), foto, dock, dan API key (opsional), lalu **Pasang ke TV**.
 6. Selesai: launcher terpasang dan jadi Home, screensaver aktif, HP otomatis tersambung. Tekan **Matikan debugging di TV**.
@@ -22,8 +22,8 @@ Ubah setelan kapan saja dengan menyalakan debugging lagi, lalu buka app. **Pulih
 Di balik layar: ADB lewat Wi-Fi ([dadb](https://github.com/mobile-dev-inc/dadb)) dengan kunci milik HP. Setelan dikirim ke receiver
 `tech.kousozo.tahoetv.launcher/tv.clean.home.Config`, yang hanya bisa dipanggil shell ADB.
 
-> TV box tanpa opsi debugging? Lihat [#26](https://github.com/fk0u/tahoe-tv/issues/26) (Tahoe sebagai app mandiri) dan
-> [#36](https://github.com/fk0u/tahoe-tv/issues/36) (setup awal lewat web lokal/QR).
+> TV box tanpa opsi debugging? Lihat [#26](https://github.com/fk0u/once-home/issues/26) (ONCE sebagai app mandiri) dan
+> [#36](https://github.com/fk0u/once-home/issues/36) (setup awal lewat web lokal/QR).
 
 ## Pasang dari komputer (ADB)
 
@@ -31,7 +31,7 @@ Butuh: Python 3, JDK 17, Android SDK (platform 36, build-tools 34+). Gradle diun
 Di TV nyalakan USB debugging seperti di atas.
 
 ```bash
-git clone https://github.com/fk0u/tahoe-tv.git && cd tahoe-tv
+git clone https://github.com/fk0u/once-home.git && cd tahoe-tv
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp secrets.example.properties secrets.properties     # opsional: isi API key
 export TV_HOST=192.168.1.50                           # IP TV kamu
@@ -56,13 +56,13 @@ Build publik tanpa key: `./gradlew -PpublicBuild assembleRelease` (key lalu diis
 
 ## App desktop
 
-Unduh dari [Releases](https://github.com/fk0u/tahoe-tv/releases/latest): `TahoeTV-macos-arm64.dmg` (Apple Silicon),
+Unduh dari [Releases](https://github.com/fk0u/once-home/releases/latest): `TahoeTV-macos-arm64.dmg` (Apple Silicon),
 `TahoeTV-macos-intel.dmg`, `TahoeTV-windows.msi`, atau `TahoeTV-linux-amd64.deb` (Debian / Ubuntu amd64).
 
 - **macOS:** app belum dinotarisasi Apple. Saat pertama dibuka: klik kanan app → **Buka** → **Buka**.
 - **Windows:** SmartScreen bisa memperingatkan; pilih **More info → Run anyway**.
 - **Debian / Ubuntu:** pasang lewat terminal dengan `sudo apt install ./TahoeTV-linux-amd64.deb` (dependensi ikut dipasang otomatis), atau buka lewat penginstal paket. TV Live terbuka di mode app Chromium/Chrome jika terpasang, atau browser default.
-- Data app: `~/.tahoetv/` (playlist kustom di `~/.tahoetv/playlists/`, log diagnostik `diag.log`, jadwal rekaman). Rekaman di `~/Movies/Tahoe TV` (macOS) atau `~/Videos/Tahoe TV`.
+- Data app: `~/.tahoetv/` (playlist kustom di `~/.tahoetv/playlists/`, log diagnostik `diag.log`, jadwal rekaman). Rekaman di `~/Movies/ONCE` (macOS) atau `~/Videos/ONCE`.
 - Server IPTV LAN aktif otomatis bersama aplikasi (Setelan → Server IPTV).
 
 Build sendiri: `./gradlew -PpublicBuild :desktop:packageDmg` (`packageMsi` di Windows, `packageDeb` di Debian/Ubuntu dengan `fakeroot dpkg-dev binutils`). Jalankan langsung: `./gradlew :desktop:run`.
@@ -85,7 +85,7 @@ Di **Live TV**: ▲▼ ganti saluran, angka 0–9 nomor saluran, ⏪⏩ tunda/ma
 
 ## HP ↔ TV
 
-- **App HP & Tablet** (`TahoeTV-Phone-and-Tablet.apk`, nama **Tahoe TV**): pairing lewat **QR** di TV (Pusat Kontrol → HP) atau kode 6 digit. Isinya Live TV HP/tablet (dengan layar penuh lanskap), remote, pasang/atur TV, kotak masuk notifikasi, Kirim log, dan PIN Anak. (**Khusus Android TV:** pasang [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/tahoe-tv/releases/latest/download/TahoeTV-Android-TV.apk) — nama **Tahoe TV Launcher** — langsung di Android TV/Box lewat USB atau ADB.)
+- **App HP & Tablet** (`TahoeTV-Phone-and-Tablet.apk`, nama **ONCE**): pairing lewat **QR** di TV (Pusat Kontrol → HP) atau kode 6 digit. Isinya Live TV HP/tablet (dengan layar penuh lanskap), remote, pasang/atur TV, kotak masuk notifikasi, Kirim log, dan PIN Anak. (**Khusus Android TV:** pasang [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) — nama **ONCE Home** — langsung di Android TV/Box lewat USB atau ADB.)
 - **Web (HP apa pun, tanpa install):** buka alamat yang tampil di TV untuk remote, gamepad, daftar aplikasi, kirim link, tanya asisten, kirim foto, dan unggah suara adzan.
 - **Notifikasi & musik HP di TV:** di app HP, izinkan akses notifikasi. TV menampilkan notifikasi dan musik yang diputar, dan bisa play/pause/next dari Pusat Kontrol.
 - **Keamanan:** hanya di LAN (port 8765). Setiap HP butuh token dari kode yang hanya bisa dipakai sekali. **Menu** di layar "Hubungkan HP" di TV melupakan semua HP.
@@ -99,7 +99,7 @@ Sebagian besar diatur dari app HP. Default build ada di [`launcher/src/main/res/
 | `dock_size` | `6` | Slot dock (4–7) |
 | `columns` | `5` | Kolom Launchpad |
 | `dock_apps` | YouTube, Netflix, BitTV, Spotify, TikTok, Vidio | Isi dock awal (nama paket); yang tidak terpasang dilewati |
-| `user_name` | `Tahoe` | Nama di sapaan, profil, dan layar kunci |
+| `user_name` | `ONCE` | Nama di sapaan, profil, dan layar kunci |
 | `avatar_url` | (kosong) | Foto profil (di-cache di TV) |
 | `city`, `latitude`, `longitude` | (kosong) | Cuaca & jadwal shalat (diatur via onboarding) |
 | `wallpaper_minutes` | `10` | Interval ganti wallpaper |
@@ -124,14 +124,14 @@ Pencarian Google (grounding) Gemini memakai kuota tersendiri. Kalau habis (429),
 
 ## Wallpaper & foto
 
-- **Pribadi** (pemilik): `files/wallpapers` + `files/photos` (foto kiriman HP). **Default**: gradien Tahoe bawaan. Profil Tamu selalu Default.
+- **Pribadi** (pemilik): `files/wallpapers` + `files/photos` (foto kiriman HP). **Default**: gradien ONCE bawaan. Profil Tamu selalu Default.
 - Ganti mode: Pusat Kontrol → Wallpaper → ◀ ▶. OK = wallpaper berikutnya.
 - Dari komputer:
   ```bash
   sips -s format jpeg -z 1080 1920 foto.jpg --out wallpapers/01.jpg
   .venv/bin/python tools/tv.py --push /sdcard/Android/data/tech.kousozo.tahoetv.launcher/files/wallpapers wallpapers/01.jpg
   ```
-- Wallpaper bawaan dari API foto gratis direncanakan di [#39](https://github.com/fk0u/tahoe-tv/issues/39).
+- Wallpaper bawaan dari API foto gratis direncanakan di [#39](https://github.com/fk0u/once-home/issues/39).
 
 ## Profil Anak
 

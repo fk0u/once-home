@@ -129,7 +129,7 @@ public class Lock extends DreamService {
             GradientDrawable ring = new GradientDrawable(); ring.setShape(GradientDrawable.OVAL); ring.setStroke((int) (2 * d), 0xB3FFFFFF);
             photo.setForeground(ring);
             user.addView(photo);
-            TextView who = Ui.text(c, 20, 600, Color.WHITE); who.setText(name.isEmpty() ? "Tahoe TV" : name);
+            TextView who = Ui.text(c, 20, 600, Color.WHITE); who.setText(name.isEmpty() ? "ONCE" : name);
             who.setPadding(0, (int) (12 * d), 0, (int) (8 * d));
             user.addView(who, new LinearLayout.LayoutParams(-2, -2));
             hint = Ui.text(c, 14, 500, 0xE6FFFFFF);

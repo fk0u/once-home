@@ -53,7 +53,7 @@ import tech.kousozo.tahoetv.core.Updates
 
 /**
  * Desktop telemetry, real-time SSE + periodic push notifications, native OS alerts,
- * and release update modal backed by https://tahoe.kousozo.tech.
+ * and release update modal backed by https://once.kousozo.tech.
  */
 object DesktopPush {
     private val storageDir = File(System.getProperty("user.home"), ".tahoetv").apply { mkdirs() }
@@ -232,7 +232,7 @@ object DesktopPush {
                         "-e",
                         "on run argv\ndisplay notification (item 1 of argv) with title (item 2 of argv)\nend run",
                         n.body.take(220),
-                        "Tahoe TV — ${n.title.take(80)}",
+                        "ONCE — ${n.title.take(80)}",
                     ).start()
                     return@runCatching
                 }
@@ -241,12 +241,12 @@ object DesktopPush {
                     val icon = trayIcon ?: run {
                         val img = DesktopPush::class.java.getResourceAsStream("/icon.png")?.use(ImageIO::read)
                             ?: BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
-                        TrayIcon(img, "Tahoe TV").apply { isImageAutoSize = true }.also {
+                        TrayIcon(img, "ONCE").apply { isImageAutoSize = true }.also {
                             tray.add(it)
                             trayIcon = it
                         }
                     }
-                    icon.displayMessage("Tahoe TV — ${n.title}", n.body, TrayIcon.MessageType.INFO)
+                    icon.displayMessage("ONCE — ${n.title}", n.body, TrayIcon.MessageType.INFO)
                 }
             }.onFailure { DiagLog.error("desktop-push", "OS notification failed", it) }
         }, "tahoe-os-notif").apply {
@@ -288,7 +288,7 @@ fun DesktopPushBanner(modifier: Modifier = Modifier) {
                         else if (n.actionUrl.isNotBlank()) DesktopPush.openSafeUrl(n.actionUrl)
                         else DesktopPush.showInbox = true
                     }
-                    .semantics { contentDescription = "Tahoe TV: ${n.title}" },
+                    .semantics { contentDescription = "ONCE: ${n.title}" },
                 shape = RoundedCornerShape(18.dp),
                 color = Tahoe.Surface.copy(alpha = 0.96f),
                 border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),

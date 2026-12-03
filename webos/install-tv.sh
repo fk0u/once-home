@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs Tahoe TV on an LG TV in Developer Mode:  webos/install-tv.sh <TV IP address>
+# Installs ONCE on an LG TV in Developer Mode:  webos/install-tv.sh <TV IP address>
 # On the TV: open the "Developer Mode" app, switch Dev Mode Status and Key Server on. The first run asks for the
 # passphrase shown in that app; type it at the prompt (it is never stored in this repository).
 set -e

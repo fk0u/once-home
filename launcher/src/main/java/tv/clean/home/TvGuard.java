@@ -17,7 +17,7 @@ import tech.kousozo.tahoetv.core.I18n;
 import tech.kousozo.tahoetv.core.Region;
 
 /**
- * Runtime device-role guard ensuring Tahoe TV Launcher runs strictly on Android TV / Google TV
+ * Runtime device-role guard ensuring ONCE Home runs strictly on Android TV / Google TV
  * devices and blocks accidental sideload usage on phones or tablets.
  */
 final class TvGuard {

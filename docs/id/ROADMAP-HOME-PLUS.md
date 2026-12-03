@@ -1,13 +1,13 @@
-# Home+ — ekosistem Tahoe di rumah (gratis, open source)
+# Home+ — ekosistem ONCE di rumah (gratis, open source)
 
-Tujuan: TV, HP, dan Mac terasa satu keluarga, seperti ekosistem Apple, tanpa akun wajib. Fitur yang memakai akun Tahoe (opsional, server sendiri) memakai akun itu; sisanya jalan lewat jaringan rumah.
+Tujuan: TV, HP, dan Mac terasa satu keluarga, seperti ekosistem Apple, tanpa akun wajib. Fitur yang memakai akun ONCE (opsional, server sendiri) memakai akun itu; sisanya jalan lewat jaringan rumah.
 
 | Fitur | Seperti apa di Apple | Status | Catatan |
 |---|---|---|---|
 | **Lanjutkan di perangkat lain (Handoff)** | Handoff | **TV: ada** · HP: mengirim | Tiap perangkat mengabarkan apa yang sedang ditonton; perangkat lain menawarkan "Lanjutkan: RCTI". Server menyimpan tersegel, kedaluwarsa 6 jam. Sudah dicek di TV; HP baru dikompilasi. |
-| Lempar dari HP ke TV (Tahoe Connect) | AirPlay | ada | `sessionLoad`, kartu TV di layar Remote |
+| Lempar dari HP ke TV (ONCE Connect) | AirPlay | ada | `sessionLoad`, kartu TV di layar Remote |
 | Notifikasi dan musik HP di TV | Continuity | ada | |
-| Profil, foto, wallpaper, tampilan sinkron | iCloud | ada | akun Tahoe |
+| Profil, foto, wallpaper, tampilan sinkron | iCloud | ada | akun ONCE |
 | Remote dari mana saja | | ada | tunnel terenkripsi |
 | **Lanjutkan di Mac / HP** (sisi menerima) | Handoff | berikutnya | kartu "Lanjutkan dari TV" di Beranda HP dan desktop |
 | **Cari perangkatku** | Find My | rencana | bunyikan TV atau HP dari perangkat lain |

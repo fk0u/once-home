@@ -1,4 +1,4 @@
-/* Tahoe TV for webOS: state, menu, profiles, timers and the remote. ES5. */
+/* ONCE for webOS: state, menu, profiles, timers and the remote. ES5. */
 (function () {
   'use strict';
   var Resume = window.TahoeResume, U = window.TahoeUi, D = window.TahoeData, E = window.TahoeEpg, Text = window.TahoeText, Setup = window.TahoeSetup, Screens = window.TahoeScreens, Player = window.TahoePlayer, Update = window.TahoeUpdate, Preview = window.TahoePreview;
@@ -185,7 +185,7 @@
 
   var updating = false;
   /** Looks for a newer release. Manual: always answers. Otherwise once in a while, never over the player or in the Kids profile;
-   *  with automatic updates on, it downloads quietly and the new version starts the next time Tahoe TV opens. */
+   *  with automatic updates on, it downloads quietly and the new version starts the next time ONCE opens. */
   app.checkUpdate = function (manual) {
     if (updating) return manual && app.toast(app.S.updating);
     Update.check(function (error, info) {

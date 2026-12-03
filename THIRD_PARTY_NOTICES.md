@@ -2,7 +2,7 @@
 
 ## GTA Times Square (MIT)
 
-The tilt steering in `website/assets/play.js` (the `tilt` object used by the `drive` layout of the Tahoe Arcade
+The tilt steering in `website/assets/play.js` (the `tilt` object used by the `drive` layout of the ONCE Arcade
 phone controller) is ported from `phone/tilt.js` of [GTA Times Square](https://github.com/pattssun/GTA-Times-Square)
 by Patrick Sun. Only the code is used, under the licence below; none of that project's names or assets.
 

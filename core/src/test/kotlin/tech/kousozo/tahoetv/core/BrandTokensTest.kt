@@ -28,9 +28,9 @@ class BrandTokensTest {
     }
 
     @Test fun taglineLocalizesAcrossLanguages() {
-        assertEquals("Tahoe TV: calm, simple TV for the whole family.", Brand.tagline("en"))
-        assertEquals("Tahoe TV: TV yang tenang dan mudah, untuk seisi rumah.", Brand.tagline("id"))
-        assertEquals("Tahoe TV：安静、简单，全家都会用的电视。", Brand.tagline("zh"))
+        assertEquals("ONCE: calm, simple TV for the whole family.", Brand.tagline("en"))
+        assertEquals("ONCE: TV yang tenang dan mudah, untuk seisi rumah.", Brand.tagline("id"))
+        assertEquals("ONCE：安静、简单，全家都会用的电视。", Brand.tagline("zh"))
     }
 
     @Test fun webStylesheetUsesBrandTokens() {

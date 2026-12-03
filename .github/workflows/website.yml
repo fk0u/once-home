@@ -1,11 +1,11 @@
 name: Website
 
-# Builds website/ (+ screenshots from docs/) and uploads it to the web server behind tahoe.kousozo.tech over SSH.
+# Builds website/ (+ screenshots from docs/) and uploads it to the web server behind once.kousozo.tech over SSH.
 # Needs repository secrets (Settings → Secrets and variables → Actions):
 #   DEPLOY_HOST     server address (IP or hostname)
 #   DEPLOY_USER     SSH user allowed to write DEPLOY_PATH
 #   DEPLOY_SSH_KEY  private key for that user (its public key in ~/.ssh/authorized_keys on the server)
-#   DEPLOY_PATH     optional, default /var/www/tahoe.kousozo.tech
+#   DEPLOY_PATH     optional, default /var/www/once.kousozo.tech
 #   DEPLOY_PORT     optional, default 22
 #   DEPLOY_KNOWN_HOSTS  recommended: the server's host key line(s) from `ssh-keyscan <host>`
 # Without them the job only builds and uploads the site as an artifact.
@@ -50,10 +50,10 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          DEST="${DEST:-/var/www/tahoe.kousozo.tech}"; PORT="${PORT:-22}"
+          DEST="${DEST:-/var/www/once.kousozo.tech}"; PORT="${PORT:-22}"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           # pin the server key when DEPLOY_KNOWN_HOSTS is set (output of `ssh-keyscan <host>`), else trust on first use
           if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
           rsync -az --delete -e "ssh -i ~/.ssh/deploy -p $PORT" website/_site/ "$USER@$HOST:$DEST/"
-          echo "Deployed to https://tahoe.kousozo.tech"
+          echo "Deployed to https://once.kousozo.tech"

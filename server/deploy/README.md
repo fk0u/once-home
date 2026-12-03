@@ -1,4 +1,4 @@
-# Deploying the Tahoe server
+# Deploying the ONCE server
 
 Needs Node 22+. No npm install (no dependencies).
 

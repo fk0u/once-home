@@ -1,17 +1,17 @@
-# Tahoe TV — Brand & Design System
+# ONCE — Brand & Design System
 
-> **Tahoe TV: TV yang tenang dan mudah, untuk seisi rumah.**
-> - EN: *Tahoe TV: calm, simple TV for the whole family.*
-> - ZH: *Tahoe TV：安静、简单，全家都会用的电视。*
+> **ONCE: TV yang tenang dan mudah, untuk seisi rumah.**
+> - EN: *ONCE: calm, simple TV for the whole family.*
+> - ZH: *ONCE：安静、简单，全家都会用的电视。*
 
-![Tahoe TV](logo-lockup.svg)
+![ONCE](logo-lockup.svg)
 
 ## 1. Ide brand: "Danau di malam hari"
 
-Nama **Tahoe** berasal dari danau pegunungan (Danau Tahoe) — bukan mengacu pada nama OS pihak ketiga. Sebelum listing di toko aplikasi publik (Play Store / App Store), lakukan pengecekan cepat merek dagang & nama untuk wilayah distribusi target.
+Nama **ONCE** berasal dari danau pegunungan (Danau ONCE) — bukan mengacu pada nama OS pihak ketiga. Sebelum listing di toko aplikasi publik (Play Store / App Store), lakukan pengecekan cepat merek dagang & nama untuk wilayah distribusi target.
 
 Seluruh identitas dibangun dari satu gambaran:
-**permukaan danau yang gelap dan tenang (Night), diterangi satu cahaya yang jernih (Tahoe Cyan),
+**permukaan danau yang gelap dan tenang (Night), diterangi satu cahaya yang jernih (ONCE Cyan),
 dengan kedalaman air di bawahnya (Lake).**
 
 Artinya untuk desain:
@@ -37,7 +37,7 @@ Artinya untuk desain:
 Digambar di grid 24 unit dengan garis 2 unit, ujung membulat. Geometrinya didefinisikan sekali di
 `Brand.MARK_PATH` (kode) dan di [`build-icons.sh`](build-icons.sh) (semua ikon), jadi semua platform menampilkan bentuk yang sama.
 
-**Wordmark:** "Tahoe TV" dalam Outfit Bold, tracking −0,5. Di atas latar gelap, "TV" boleh berwarna Cyan.
+**Wordmark:** "ONCE" dalam Outfit Bold, tracking −0,5. Di atas latar gelap, "TV" boleh berwarna Cyan.
 
 Di dalam aplikasi, logo tampil sebagai `BrandTile` (ikon aplikasi versi mini): di header Beranda pada ponsel dan di atas rail pada desktop.
 Mark saja tersedia sebagai `BrandMark`.
@@ -46,7 +46,7 @@ Mark saja tersedia sebagai `BrandMark`.
 - Ruang kosong di sekeliling logo minimal setinggi titik cahaya × 2.
 - Ukuran minimum: mark 16 px, lockup 96 px lebar.
 - ✗ Jangan ubah warna titik cahaya selain Cyan / Cyan Light. ✗ Jangan beri bayangan, outline, atau efek 3D.
-- ✗ Jangan putar, renggangkan, atau ganti font wordmark. ✗ Jangan tulis "TahoeTV" atau "TAHOE TV" di teks biasa: selalu **Tahoe TV**.
+- ✗ Jangan putar, renggangkan, atau ganti font wordmark. ✗ Jangan tulis "TahoeTV" atau "ONCE" di teks biasa: selalu **ONCE**.
 
 Ubah logo? Edit `build-icons.sh` dan `Brand.MARK_PATH`, lalu jalankan `sh docs/brand/build-icons.sh`.
 Skrip ini membuat ulang ikon adaptif Android (ponsel + launcher), banner TV, serta `icon.png`, `.icns`, dan `.ico` desktop.
@@ -59,7 +59,7 @@ Sumber kebenaran: [`core/.../Brand.kt`](../../core/src/main/kotlin/tech/kousozo/
 ### Inti
 | Token | Hex | Peran |
 |---|---|---|
-| `CYAN` — Tahoe Cyan | `#64D2FF` | Aksen tunggal: fokus, tombol utama, progres, tautan |
+| `CYAN` — ONCE Cyan | `#64D2FF` | Aksen tunggal: fokus, tombol utama, progres, tautan |
 | `CYAN_LIGHT` | `#9BE3FF` | Titik cahaya pada latar gradien, highlight |
 | `CYAN_DEEP` | `#2EA8E0` | Ujung bawah gradien tombol, aksen di latar terang |
 | `ON_CYAN` | `#06222F` | Teks/ikon **di atas** Cyan (kontras ≥ 7:1). Jangan pakai putih di atas Cyan. |
@@ -143,7 +143,7 @@ Sumber kebenaran: [`core/.../Brand.kt`](../../core/src/main/kotlin/tech/kousozo/
 | Platform | File | Cara |
 |---|---|---|
 | Inti (bersama) | `core/.../Brand.kt` | `const val` ARGB, tanpa dependensi UI |
-| Ponsel (Compose) | `companion/.../Ui.kt` | `object Tahoe` → `Color(Brand.X)`, `Outfit`, `BrandMark`, `BrandTile` |
+| Ponsel (Compose) | `companion/.../Ui.kt` | `object ONCE` → `Color(Brand.X)`, `Outfit`, `BrandMark`, `BrandTile` |
 | Desktop (Compose) | `desktop/.../Ui.kt` | Sama seperti ponsel, latar `CANVAS` |
 | Launcher TV (Java) | `launcher/.../Ui.java` | `Ui.ACCENT = Brand.CYAN`, `Ui.TITLE = Brand.TV_TITLE`, dst. |
 | Desainer | `docs/brand/tokens.json` | Impor ke Figma Variables / Stitch |

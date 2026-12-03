@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var L = root.TahoeLib, E = root.TahoeEpg, U = root.TahoeUi, store = U.store;
-  var DEFAULT_PLAYLIST = 'https://plsemar.pages.dev'; // same default as the other Tahoe TV apps (OttEngine)
+  var DEFAULT_PLAYLIST = 'https://plsemar.pages.dev'; // same default as the other ONCE apps (OttEngine)
   var ID_SOURCES = [
     'https://iptv-org.github.io/iptv/countries/id.m3u',
     'https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u',
@@ -156,7 +156,7 @@
   }
   /** The latest stable release: { version, notes } (notes as plain text), or null when offline. */
   function latest(done) {
-    json('https://api.github.com/repos/fk0u/tahoe-tv/releases/latest', function (j) {
+    json('https://api.github.com/repos/fk0u/once-home/releases/latest', function (j) {
       if (!j || !j.tag_name) return done(null);
       var notes = String(j.body || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*|`/g, '').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n{3,}/g, '\n\n').trim();
       done({ version: String(j.tag_name).replace(/^v/, ''), notes: notes });

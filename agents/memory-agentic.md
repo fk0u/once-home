@@ -2,7 +2,7 @@
 
 ```
 01010100 01000001 01001000 01001111 01000101   ; "TAHOE"
-⟦MEM v1 · scope=repo:fk0u/tahoe-tv · ts=2026-11-13 · ttl=∞ · trust=verified-in-code⟧
+⟦MEM v1 · scope=repo:fk0u/once-home · ts=2026-11-13 · ttl=∞ · trust=verified-in-code⟧
 ```
 
 > Dense, agent-readable memory. One fact per line. `⊢` = verified fact, `⚑` = rule, `△` = open risk, `→` = pointer.
@@ -10,10 +10,10 @@
 
 ## ⟦IDENTITY⟧
 ```
-⊢ product      = Tahoe TV · MIT · open to PRs worldwide · langs{en,id,zh}
+⊢ product      = ONCE · MIT · open to PRs worldwide · langs{en,id,zh}
 ⊢ origin       = owner's side project from boredom + frustration: boring stock TV UI, hard for elderly; live TV must feel native
 ⊢ north_star   = "TV anyone can use, on a $20 stick, controlled like a real TV"
-⊢ owner        = @fk0u  · site = tahoe.kousozo.tech (deploy kit ready, secrets not set)
+⊢ owner        = @fk0u  · site = once.kousozo.tech (deploy kit ready, secrets not set)
 ⊢ release      = v3.2.0 (2026-11-13) · next = 3.2.x trust patch → 3.3 international → 3.4 simple & connect
 ```
 
@@ -45,7 +45,7 @@ website/    static      → index.html · assets/{app,i18n,style} · build.sh ·
 ⊢ D3  slate = apology in id+en+zh, viewer lang first, retry 30s × 20
 ⊢ D4  desktop HLS streams without headers play direct (proxying all broke 17 FAST channels)
 ⊢ D5  HlsProbe.DEAD = HTML-200 or all variants dead
-⊢ D6  Tahoe Connect (#88) = receiver/controller model, protocol v2 (#93), stable channel ids (#94) first
+⊢ D6  ONCE Connect (#88) = receiver/controller model, protocol v2 (#93), stable channel ids (#94) first
 ```
 
 ## ⟦OPEN RISKS⟧

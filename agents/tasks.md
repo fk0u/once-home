@@ -1,4 +1,4 @@
-# tasks.md — Tahoe TV
+# tasks.md — ONCE
 
 > `[STATE] 0x06 · release=v3.3.1 (code 27) · updated=2026-11-15`
 > One list, ordered by what unblocks the most. Every line links to its issue; tick it when the issue closes.
@@ -38,7 +38,7 @@
 - [x] #64 Accessibility (TalkBack, focus ring, 48 dp, font scale) · merged in #156
 - [x] #65 Plain-language UI pass (glossary + desktop/TV/phone jargon removal, #145)
 - [x] #93 Phone↔TV protocol v2 (typed, versioned, acks, keep-alive)  ⟨CTO⟩ {M} · merged in #155
-- [x] #88 **Tahoe Connect** — control the TV/desktop from the phone (Spotify Connect / AirPlay style)  ⟨CTO·CEO⟩ {L} · P0–P1 merged in #155; P2–P3 (mDNS discovery, multi-TV #37, Continue-on-Phone handoff #63, desktop `/info` & `/api/connect` receiver) merged in #158, #159, #160
+- [x] #88 **ONCE Connect** — control the TV/desktop from the phone (Spotify Connect / AirPlay style)  ⟨CTO·CEO⟩ {L} · P0–P1 merged in #155; P2–P3 (mDNS discovery, multi-TV #37, Continue-on-Phone handoff #63, desktop `/info` & `/api/connect` receiver) merged in #158, #159, #160
 - [x] #37 Multi-TV management (`PairedDevices`, TV `/devices` & `/devices/revoke`, `NsdManager` mDNS discovery, `TvDevicesSheet`) · merged in #158
 - [x] #63 Mobile PiP, double-tap seek/zoom gestures, system channel sharing & Continue-on-Phone handoff · merged in #159
 - [x] #111 Phone→TV onboarding sync: merge, not overwrite (#143)  ⟨QA⟩ {S}

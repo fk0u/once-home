@@ -121,14 +121,14 @@ def hero():
     mark = ('<g transform="translate(110 30) scale(1.4)" fill="none" stroke="#F5F5F7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'
             '<path d="M6.5,4 h11 a4.5,4.5 0 0 1 4.5,4.5 v7 a4.5,4.5 0 0 1 -4.5,4.5 h-11 a4.5,4.5 0 0 1 -4.5,-4.5 v-7 a4.5,4.5 0 0 1 4.5,-4.5 z M9,22.5 h6"/>'
             '<path d="M5.8,13.6 L9.4,8.8 L11.9,11.6 L14.4,8.4 L18.2,13.6"/><circle cx="18" cy="7.6" r="1.4" fill="#64D2FF" stroke="none"/></g>'
-            f'<text x="152" y="58" {FONT} font-size="26" font-weight="700" fill="#F5F5F7">Tahoe TV</text>')
+            f'<text x="152" y="58" {FONT} font-size="26" font-weight="700" fill="#F5F5F7">ONCE</text>')
     body = (mark + tv_svg + f'<g class="float2">{ph_svg}</g>'
             + chip(820, 40, "LIVE · 1,000+ channels", "#FF453A")
             + chip(40, 600, "Android TV · Phone · macOS · Windows", None, "float2")
             + chip(640, 646, "Open source · MIT", "#30D158"))
     css = crossfade("t", len(tv_imgs), 3.2) + crossfade("p", len(ph_imgs), 4)
     clips = clip("ctv", tv_rect, 8) + clip("cph", ph_rect, 30)
-    return svg(1280, 720, css, clips, body, "Tahoe TV on a TV and a phone")
+    return svg(1280, 720, css, clips, body, "ONCE on a TV and a phone")
 
 
 def showcase_tv(lang):
@@ -147,7 +147,7 @@ def showcase_tv(lang):
         css += f".i{i}{{animation-delay:{i * 0.12:.2f}s}}"
     # the shorthand first, so the per-panel delays after it win (staggered fade-in)
     css = ".in{opacity:0;animation:in .8s ease-out forwards}@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" + css
-    return svg(1280, 660, css, clips, body, "Tahoe TV screens")
+    return svg(1280, 660, css, clips, body, "ONCE screens")
 
 
 def showcase_phone(lang):
@@ -167,7 +167,7 @@ def showcase_phone(lang):
         css += f".i{i}{{animation-delay:{i * 0.15:.2f}s}}"
     # the shorthand first, so the per-panel delays after it win (staggered fade-in)
     css = ".in{opacity:0;animation:in .8s ease-out forwards}@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}" + css
-    return svg(1280, 720, css, clips, body, "Tahoe TV phone app")
+    return svg(1280, 720, css, clips, body, "ONCE phone app")
 
 
 def write(name, text):

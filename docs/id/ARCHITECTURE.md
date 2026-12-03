@@ -7,11 +7,11 @@
 | Modul | Bahasa / UI | Isi |
 |---|---|---|
 | `core/` | Kotlin (JVM murni) | Logika bersama: playlist M3U (`Sources`), EPG, susunan saluran (`LocalTv`), pengecekan sumber & seleksi fuzzy multi-tahap (`HlsProbe`, `StreamSelector`, `SourceHealth`), pemutaran DASH/DRM (`Drm`, `DashToHls`, `CencDecrypt`), scraping logo/thumbnail (`MediaScraper`), perekam HLS (`HlsRecorder`), pencarian, log diagnostik (`DiagLog`), penemuan TV, ADB (`TvAdb`), link HP ↔ TV (`TvLink`), OTA (`Updates`) |
-| `launcher/` | Java, Android Views | Launcher Khusus Android TV (`tv.clean.home`, paket `tech.kousozo.tahoetv.launcher`, nama `Tahoe TV Launcher`, rilis `TahoeTV-Android-TV.apk`, mewajibkan `android.software.leanback`). Tanpa Compose agar ringan di RAM 1 GB |
-| `companion/` | Kotlin, Jetpack Compose | Aplikasi HP & Tablet Android (`tech.kousozo.tahoetv`, nama `Tahoe TV`, rilis `TahoeTV-Phone-and-Tablet.apk`): Live TV HP/tablet, remote, pasang/atur TV lewat ADB, kotak masuk notifikasi. Membawa `TahoeTV-Android-TV.apk` di `assets/` |
+| `launcher/` | Java, Android Views | Launcher Khusus Android TV (`tv.clean.home`, paket `tech.kousozo.tahoetv.launcher`, nama `ONCE Home`, rilis `TahoeTV-Android-TV.apk`, mewajibkan `android.software.leanback`). Tanpa Compose agar ringan di RAM 1 GB |
+| `companion/` | Kotlin, Jetpack Compose | Aplikasi HP & Tablet Android (`tech.kousozo.tahoetv`, nama `ONCE`, rilis `TahoeTV-Phone-and-Tablet.apk`): Live TV HP/tablet, remote, pasang/atur TV lewat ADB, kotak masuk notifikasi. Membawa `TahoeTV-Android-TV.apk` di `assets/` |
 | `desktop/` | Kotlin, Compose Multiplatform + JavaFX | App macOS/Windows/Linux: Live TV, DVR, server IPTV, TV Rumah, remote + cermin, serta notifikasi update & push |
-| `server/` | Node.js + SQLite | Control Plane Tahoe (`https://tahoe.kousozo.tech`): statistik perangkat anonim, push notification SSE & polling, kebijakan modal pembaruan, override saluran |
-| `website/` | HTML/CSS/JS Statis | [tahoe.kousozo.tech](https://tahoe.kousozo.tech): situs produk, direktori saluran publik, dan tautan unduhan dinamis |
+| `server/` | Node.js + SQLite | Control Plane ONCE (`https://once.kousozo.tech`): statistik perangkat anonim, push notification SSE & polling, kebijakan modal pembaruan, override saluran |
+| `website/` | HTML/CSS/JS Statis | [once.kousozo.tech](https://once.kousozo.tech): situs produk, direktori saluran publik, dan tautan unduhan dinamis |
 | `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (debloat aman), `lucide.py` (ikon) |
 
 Ketiga aplikasi memakai `:core` yang sama, jadi perbaikan pemutaran (misalnya deteksi siaran rekaman) berlaku di semua platform.

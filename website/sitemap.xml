@@ -1,24 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://tahoe.kousozo.tech/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tahoe.kousozo.tech/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://tahoe.kousozo.tech/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tahoe.kousozo.tech/"/>
+    <loc>https://once.kousozo.tech/</loc>
+    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://once.kousozo.tech/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://once.kousozo.tech/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://once.kousozo.tech/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://once.kousozo.tech/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://once.kousozo.tech/"/>
   </url>
   <url>
-    <loc>https://tahoe.kousozo.tech/?lang=en</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tahoe.kousozo.tech/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://tahoe.kousozo.tech/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tahoe.kousozo.tech/"/>
+    <loc>https://once.kousozo.tech/?lang=en</loc>
+    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://once.kousozo.tech/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://once.kousozo.tech/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://once.kousozo.tech/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://once.kousozo.tech/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://once.kousozo.tech/"/>
   </url>
   <url>
-    <loc>https://tahoe.kousozo.tech/?lang=id</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tahoe.kousozo.tech/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://tahoe.kousozo.tech/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tahoe.kousozo.tech/"/>
+    <loc>https://once.kousozo.tech/?lang=id</loc>
+    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://once.kousozo.tech/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://once.kousozo.tech/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://once.kousozo.tech/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://once.kousozo.tech/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://once.kousozo.tech/"/>
   </url>
   <url>
-    <loc>https://tahoe.kousozo.tech/watch</loc>
+    <loc>https://once.kousozo.tech/?lang=zh</loc>
+    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://once.kousozo.tech/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://once.kousozo.tech/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://once.kousozo.tech/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://once.kousozo.tech/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://once.kousozo.tech/"/>
+  </url>
+  <url>
+    <loc>https://once.kousozo.tech/?lang=ar</loc>
+    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://once.kousozo.tech/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://once.kousozo.tech/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://once.kousozo.tech/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://once.kousozo.tech/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://once.kousozo.tech/"/>
+  </url>
+  <url>
+    <loc>https://once.kousozo.tech/watch</loc>
+    <changefreq>daily</changefreq>
   </url>
 </urlset>

@@ -4,7 +4,7 @@ import java.io.File
 import tech.kousozo.tahoetv.core.DiagLog
 
 /**
- * Installs or removes a user-level background daemon launching `Tahoe TV --recorder` (#53),
+ * Installs or removes a user-level background daemon launching `ONCE --recorder` (#53),
  * so scheduled DVR recordings run automatically even when the Desktop GUI window is closed.
  */
 object BackgroundRecorder {
@@ -45,7 +45,7 @@ object BackgroundRecorder {
     }
 
     fun install(): Result<String> = runCatching {
-        val cmd = detectExecutable() ?: error("Tidak dapat mendeteksi jalur executable Tahoe TV.")
+        val cmd = detectExecutable() ?: error("Tidak dapat mendeteksi jalur executable ONCE.")
         val os = osName()
         when {
             "mac" in os || "darwin" in os -> {

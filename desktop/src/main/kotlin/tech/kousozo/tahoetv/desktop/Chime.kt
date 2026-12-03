@@ -5,7 +5,7 @@ import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.Clip
 import tech.kousozo.tahoetv.core.SlateTone
 
-/** Tahoe's own "no signal" sound ([SlateTone]): the motif and a long soft tone, three rounds, once per channel every ten minutes. */
+/** ONCE's own "no signal" sound ([SlateTone]): the motif and a long soft tone, three rounds, once per channel every ten minutes. */
 object Chime {
     private var clip: Clip? = null
     private var lastKey = ""

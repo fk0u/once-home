@@ -34,7 +34,7 @@ import kotlinx.coroutines.withContext
 /** Same palette as the TV launcher and the phone app. */
 /** Colours come from core [Brand] (the one source shared with the TV launcher and desktop); see docs/brand/BRAND.md. */
 /** Appearance preferences (#41). Default DARK keeps the classic look; SYSTEM follows the OS. Read in composition,
- *  so changing them recomposes everything that uses [Tahoe]. */
+ *  so changing them recomposes everything that uses [ONCE]. */
 object ThemePrefs {
     var mode by androidx.compose.runtime.mutableStateOf(tech.kousozo.tahoetv.core.Theme.Mode.DARK)
     var highContrast by androidx.compose.runtime.mutableStateOf(false)
@@ -98,7 +98,7 @@ private fun Typography.withFont(f: FontFamily) = Typography(
     labelLarge.copy(fontFamily = f), labelMedium.copy(fontFamily = f), labelSmall.copy(fontFamily = f),
 )
 
-/** The Tahoe TV mark (core [Brand.MARK_PATH]): a screen with two peaks over a lake, and the live light. */
+/** The ONCE mark (core [Brand.MARK_PATH]): a screen with two peaks over a lake, and the live light. */
 @Composable
 fun BrandMark(size: Dp, modifier: Modifier = Modifier, tint: Color = Tahoe.Text, light: Color = Tahoe.Accent) {
     val path = remember { androidx.compose.ui.graphics.vector.PathParser().parsePathString(Brand.MARK_PATH).toPath() }

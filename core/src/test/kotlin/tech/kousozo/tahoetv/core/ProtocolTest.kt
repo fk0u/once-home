@@ -30,7 +30,7 @@ class ProtocolTest {
         assertEquals("Pixel", msg.name)
 
         val welcomeRaw = Protocol.encode(
-            Protocol.Welcome(proto = 2, deviceId = "tv-uuid", name = "Tahoe TV", ver = "3.4.0", caps = listOf("hls", "hevc")),
+            Protocol.Welcome(proto = 2, deviceId = "tv-uuid", name = "ONCE", ver = "3.4.0", caps = listOf("hls", "hevc")),
             id = "s-1",
         ).toString()
         val w = assertIs<Protocol.Welcome>(Protocol.decode(welcomeRaw)!!.message)

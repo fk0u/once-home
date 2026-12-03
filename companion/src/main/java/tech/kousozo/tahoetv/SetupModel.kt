@@ -144,11 +144,11 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
 
                 if (t.sdk >= 26) {
                     t.installLauncher(bundledLauncher(ctx), ::say)
-                    say("✓ Tahoe TV terpasang")
+                    say("✓ ONCE terpasang")
                     val home = t.makeHome(::say, disableStock)
                     if (disableStock && home == TvAdb.PKG) record += TvAdb.STOCK_LAUNCHERS
                     prefs.edit().putStringSet(key, record).apply()
-                    say(if (home == TvAdb.PKG) "✓ Tahoe jadi Home" else "! Home masih $home (cek manual)")
+                    say(if (home == TvAdb.PKG) "✓ ONCE jadi Home" else "! Home masih $home (cek manual)")
 
                     val cfg = buildMap {
                         name.trim().takeIf { it.isNotEmpty() }?.let { put("user_name", it) }
@@ -168,7 +168,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                         Sync.inst?.connect()
                         say("✓ HP ini tersambung ke TV (notifikasi & musik)")
                     }
-                } else say("! Android TV ini terlalu lama untuk launcher Tahoe (butuh 8.0+). Hanya debloat.")
+                } else say("! Android TV ini terlalu lama untuk launcher ONCE (butuh 8.0+). Hanya debloat.")
                 if (adguard) {
                     t.sh("settings put global private_dns_specifier dns.adguard-dns.com")
                     t.sh("settings put global private_dns_mode hostname")
@@ -201,7 +201,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                 record.filter { it in installed }.forEach { t.sh("pm enable $it"); say("✓ dinyalakan ${t.label(it)}") }
                 t.sh("settings put global private_dns_mode opportunistic")
                 t.sh("settings delete secure screensaver_components")
-                say(t.sh("pm uninstall ${TvAdb.PKG}; pm uninstall ${TvAdb.OLD_PKG}").trim() + " (uninstall Tahoe)")
+                say(t.sh("pm uninstall ${TvAdb.PKG}; pm uninstall ${TvAdb.OLD_PKG}").trim() + " (uninstall ONCE)")
                 t.sh("input keyevent KEYCODE_HOME")
                 prefs.edit().remove(key).apply()
                 say("✓ Selesai")

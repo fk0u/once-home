@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tahoe Arcade "Coming Soon" screen inside Tahoe TV.
- * Tahoe Arcade is developed independently at fk0u/tahoe-arcade so Tahoe TV stays slim and stable.
+ * ONCE Arcade "Coming Soon" screen inside ONCE.
+ * ONCE Arcade is developed independently at fk0u/tahoe-arcade so ONCE stays slim and stable.
  */
 public class ArcadeActivity extends Activity {
     public static final String ARCADE_PKG = "tech.kousozo.tahoe.arcade";
@@ -46,11 +46,11 @@ public class ArcadeActivity extends Activity {
         card.setBackground(pillBg(0xD8111728, 0x33FFFFFF, dp(24)));
 
         TextView badge = makeText("TAHOE ARCADE  ·  SEGERA HADIR", 11, 0xFFA8FF1A, true);
-        TextView title = makeText("Tahoe Arcade Segera Hadir", 32, 0xFFFFFFFF, true);
+        TextView title = makeText("ONCE Arcade Segera Hadir", 32, 0xFFFFFFFF, true);
         title.setPadding(0, dp(8), 0, dp(12));
         TextView desc = makeText(
-                "Pusat game interaktif Tahoe sedang disiapkan secara terpisah di repositori publik fk0u/tahoe-arcade "
-                        + "agar hadir dengan pengalaman konsol 60 FPS yang benar-benar matang, sekaligus menjaga Tahoe TV tetap ringan dan stabil.",
+                "Pusat game interaktif ONCE sedang disiapkan secara terpisah di repositori publik fk0u/tahoe-arcade "
+                        + "agar hadir dengan pengalaman konsol 60 FPS yang benar-benar matang, sekaligus menjaga ONCE tetap ringan dan stabil.",
                 14, 0xFFCBD5E1, false);
         desc.setPadding(0, 0, 0, dp(24));
 
@@ -58,9 +58,9 @@ public class ArcadeActivity extends Activity {
         card.addView(title);
         card.addView(desc);
 
-        addBtn(card, "Kembali ke Tahoe TV", this::finish);
+        addBtn(card, "Kembali ke ONCE", this::finish);
         if (installedPreview != null) {
-            addBtn(card, "Buka Tahoe Arcade Preview (Terpasang)", () -> {
+            addBtn(card, "Buka ONCE Arcade Preview (Terpasang)", () -> {
                 try {
                     startActivity(installedPreview.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     finish();

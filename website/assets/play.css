@@ -70,7 +70,7 @@ body.joined #tools{display:flex}
 .card input{width:100%;font-size:18px;padding:10px 14px}
 .logo{width:48px;height:48px;color:var(--me)}
 .end{justify-content:flex-end}
-/* ---- Tahoe Arcade look: the TV's cartoon style (thick ink outlines, chunky drop shadows, heavy type, yellow accents) */
+/* ---- ONCE Arcade look: the TV's cartoon style (thick ink outlines, chunky drop shadows, heavy type, yellow accents) */
 :root{--ink:#0b1220;--card:#1b2540;--line:#0b1220;--sun:#facc15;--dim:#a9b8d6}
 html,body{background:radial-gradient(120% 90% at 50% 0%,#2a2470 0%,#141a3a 45%,#0b1220 100%) fixed;font-family:"Roboto","Arial Rounded MT Bold",system-ui,sans-serif}
 h1,.btn,.chip,.tb,.g b,.opt,.big,.pb,.lab{font-weight:900}

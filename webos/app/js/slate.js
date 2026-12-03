@@ -1,11 +1,11 @@
-/* The "no signal" slate of the other Tahoe TV apps (:core Slate and SlateTone): the apology in Indonesian, English and Chinese,
- * a headline that changes between tries, and Tahoe's own test tone made from code. ES5. */
+/* The "no signal" slate of the other ONCE apps (:core Slate and SlateTone): the apology in Indonesian, English and Chinese,
+ * a headline that changes between tries, and ONCE's own test tone made from code. ES5. */
 (function (root) {
   'use strict';
   var HEADLINES = {
-    id: ['Siaran ini sedang istirahat sebentar. Kami mencoba sumber lain untukmu.', 'Belum ada sinyal. Tahoe TV terus mencari sumber yang berfungsi.', 'Siaran ini belum bisa dijangkau. Tunggu sebentar, kami sambungkan otomatis.', 'Mohon maaf, saluran ini sedang tidak tersedia. Kami mencoba lagi di latar belakang.'],
-    en: ["This channel is taking a break. We're trying other sources for you.", 'No signal right now. Tahoe TV keeps searching for a working source.', "This broadcast can't be reached at the moment. Hang tight, we'll reconnect automatically.", "Sorry, this channel isn't available. We're retrying in the background."],
-    zh: ['该频道暂时休息，我们正在为你尝试其他信号源。', '目前没有信号，Tahoe TV 会持续寻找可用的信号源。', '暂时无法连接此直播，请稍候，我们会自动重新连接。', '抱歉，该频道暂时不可用，我们正在后台重试。']
+    id: ['Siaran ini sedang istirahat sebentar. Kami mencoba sumber lain untukmu.', 'Belum ada sinyal. ONCE terus mencari sumber yang berfungsi.', 'Siaran ini belum bisa dijangkau. Tunggu sebentar, kami sambungkan otomatis.', 'Mohon maaf, saluran ini sedang tidak tersedia. Kami mencoba lagi di latar belakang.'],
+    en: ["This channel is taking a break. We're trying other sources for you.", 'No signal right now. ONCE keeps searching for a working source.', "This broadcast can't be reached at the moment. Hang tight, we'll reconnect automatically.", "Sorry, this channel isn't available. We're retrying in the background."],
+    zh: ['该频道暂时休息，我们正在为你尝试其他信号源。', '目前没有信号，ONCE 会持续寻找可用的信号源。', '暂时无法连接此直播，请稍候，我们会自动重新连接。', '抱歉，该频道暂时不可用，我们正在后台重试。']
   };
   var MESSAGE = {
     id: 'Mohon maaf, siaran ini sedang tidak tersedia. Kami terus mencoba sumber lain secara otomatis.',

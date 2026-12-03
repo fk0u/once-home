@@ -1,4 +1,4 @@
-# Redesign Tahoe TV 4.0: rencana desain
+# Redesign ONCE 4.0: rencana desain
 
 > Status: **desain selesai di Figma, belum diimplementasikan.**
 > Epic: #184 · Figma: [tahoeApp](https://www.figma.com/design/W3FBycV5KKVCD5RWHDk3kV/tahoeApp) · Lanjutan dari #41 (UI/UX lanjutan) dan #71 (internasional & RTL).
@@ -24,7 +24,7 @@
 
 ## 3. Fondasi
 
-### 3.1 Warna (variabel `Tahoe / Color`)
+### 3.1 Warna (variabel `ONCE / Color`)
 
 | Token | Gelap | Terang | Kontras tinggi | Catatan |
 | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ Aksi yang sering (navigasi fokus, ganti tab) dibuat cepat atau tanpa animasi. Ti
 | HP | Player | Usap kiri/kanan ganti saluran; cubit = Pas ↔ Zoom |
 
 ### Remote multi-TV (HP)
-- Aplikasi HP mencari TV ber-Tahoe di Wi-Fi yang sama (mDNS/NSD) dan menampilkannya sebagai kartu: **Terhubung**, **Ketuk untuk kontrol**, **Belum ada Tahoe → Pasang**.
+- Aplikasi HP mencari TV ber-ONCE di Wi-Fi yang sama (mDNS/NSD) dan menampilkannya sebagai kartu: **Terhubung**, **Ketuk untuk kontrol**, **Belum ada ONCE → Pasang**.
 - Satu HP menyimpan banyak TV dan bisa berpindah dengan satu ketukan, **tanpa kode** di jaringan yang sama.
 - Kalau TV ada di jaringan lain: **Scan QR** atau **PIN 6 digit** dari TV (Pusat Kontrol → HP).
 - Remote: power, mic, D-pad + OK, Kembali/Beranda/Menu/Ketik, VOL/CH, mute.

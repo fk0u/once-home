@@ -124,7 +124,7 @@ fun RecapPage() {
 }
 
 /**
- * Local privacy-first Monthly Recap ("Rekap Tahoe ala Wrapped", #62) with vertical Story image export.
+ * Local privacy-first Monthly Recap ("Rekap ONCE ala Wrapped", #62) with vertical Story image export.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,7 +158,7 @@ fun RecapSheet(onDismiss: () -> Unit) {
                     .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("TAHOE TV · ${summary.month}", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.8f))
+                Text("ONCE · ${summary.month}", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.8f))
                 Text(summary.totalHoursDecimal, fontSize = 52.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp, color = Color.White)
                 Text(summary.tagline, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp, color = Color.White)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -242,7 +242,7 @@ private fun shareRecapStoryImage(ctx: Context, s: WatchRecap.Summary, lang: Stri
         color = 0x1EFFFFFF.toInt()
     }
 
-    cv.drawText("TAHOE TV · ${s.month}", 72f, 150f, pEyebrow)
+    cv.drawText("ONCE · ${s.month}", 72f, 150f, pEyebrow)
     var y = 240f
     // Wrap tagline cleanly in two chunks if needed
     val words = s.tagline.split(' ')
@@ -280,7 +280,7 @@ private fun shareRecapStoryImage(ctx: Context, s: WatchRecap.Summary, lang: Stri
         color = 0x88FFFFFF.toInt()
         textSize = 26f
     }
-    cv.drawText("Tahoe TV · github.com/fk0u/tahoe-tv", 72f, h - 90f, pFoot)
+    cv.drawText("ONCE · github.com/fk0u/once-home", 72f, h - 90f, pFoot)
 
     val outDir = File(ctx.cacheDir, "recap").apply { mkdirs() }
     val outFile = File(outDir, "tahoe-recap.png")
@@ -291,7 +291,7 @@ private fun shareRecapStoryImage(ctx: Context, s: WatchRecap.Summary, lang: Stri
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_TEXT, "${s.tagline}\nhttps://github.com/fk0u/tahoe-tv")
+        putExtra(Intent.EXTRA_TEXT, "${s.tagline}\nhttps://github.com/fk0u/once-home")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     runCatching {

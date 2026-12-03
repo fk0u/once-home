@@ -114,7 +114,7 @@ object IptvServer {
                 id = "$clean-$idx"
             }
             existingIds.add(id)
-            val sc = ServerChannel(id, ch, "Tahoe", ch.drmType, ch.drmKey)
+            val sc = ServerChannel(id, ch, "ONCE", ch.drmType, ch.drmKey)
             nextChannels.add(sc)
             nextById[id] = sc
             nextIdByUrl[ch.url] = id
@@ -140,7 +140,7 @@ object IptvServer {
         if (list.isEmpty()) return
         val key = loadKey()
         if (loadedFor == key && channels.isNotEmpty()) return
-        applyLoadedGroups(listOf("Tahoe" to list))
+        applyLoadedGroups(listOf("ONCE" to list))
         loadedFor = key
     }
 
@@ -335,7 +335,7 @@ object IptvServer {
                 val key = loadKey()
                 val loaded = runCatching { Sources.loadCountriesPriority(Settings.playlist, Settings.viewer.countries) }.getOrDefault(emptyList())
                 if (loaded.isNotEmpty()) loadedFor = key
-                listOf("Tahoe" to loaded)
+                listOf("ONCE" to loaded)
             }
         applyLoadedGroups(groups)
     }
@@ -470,11 +470,11 @@ object IptvServer {
         ex.responseBody.use { it.write(body) }
     }
 
-    /** Device identity and Tahoe Connect capability advertisement (`GET /info`), matching TV Companion's handshake shape. */
+    /** Device identity and ONCE Connect capability advertisement (`GET /info`), matching TV Companion's handshake shape. */
     private fun serveInfo(ex: HttpExchange) {
         val info = JSONObject()
             .put("id", "desktop-${lanIp()}")
-            .put("name", "Tahoe Desktop")
+            .put("name", "ONCE Desktop")
             .put("role", "desktop")
             .put("proto", Protocol.VERSION)
             .put("ver", TahoeVersion.VERSION)
@@ -493,7 +493,7 @@ object IptvServer {
         sendJson(ex, 200, JSONObject().put("token", connectToken))
     }
 
-    /** Tahoe Connect LAN receiver endpoint: GET returns device + playback session state; POST accepts Protocol v2 messages. */
+    /** ONCE Connect LAN receiver endpoint: GET returns device + playback session state; POST accepts Protocol v2 messages. */
     private fun serveConnect(ex: HttpExchange) {
         when (ex.requestMethod.uppercase()) {
             "GET" -> {
@@ -537,7 +537,7 @@ object IptvServer {
                                 it.channel.name.equals(msg.name.ifBlank { msg.channelId }, ignoreCase = true)
                         }
                         val stream = match?.channel ?: if (msg.url.isNotBlank()) {
-                            M3u.Channel(name = msg.name.ifBlank { msg.channelId.ifBlank { "Tahoe TV" } }, url = msg.url, logo = null, group = null)
+                            M3u.Channel(name = msg.name.ifBlank { msg.channelId.ifBlank { "ONCE" } }, url = msg.url, logo = null, group = null)
                         } else null
                         if (stream == null) {
                             return sendJson(ex, 404, Protocol.error(decoded.envelope.id, "not_found", "channel not found"))
@@ -639,7 +639,7 @@ object IptvServer {
      *  relay of each source in turn, moving on when one fails or doesn't start in 20 s; follows the app's session. */
     private fun serveWatch(ex: HttpExchange, query: Map<String, String>) {
         val ids = query["ids"].orEmpty().split(",").map { it.trim() }.filter { byId.containsKey(it) }
-        val title = query["t"].orEmpty().ifBlank { ids.firstOrNull()?.let { byId[it]?.channel?.name } ?: "Tahoe TV" }
+        val title = query["t"].orEmpty().ifBlank { ids.firstOrNull()?.let { byId[it]?.channel?.name } ?: "ONCE" }
         val nonce = newToken()
         val html = ServerPages.renderWatch(title, ids, query["s"]?.toIntOrNull() ?: -1, slateJson(), nonce)
         val body = html.toByteArray(Charsets.UTF_8)

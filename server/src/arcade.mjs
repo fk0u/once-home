@@ -1,4 +1,4 @@
-// Tahoe Arcade party rooms: a TV opens a room with a short code, phones join it with that code (or its QR) from any
+// ONCE Arcade party rooms: a TV opens a room with a short code, phones join it with that code (or its QR) from any
 // network, and this server relays messages between the TV ("host") and the phones ("players"). Nothing is stored:
 // a room lives in memory while its TV is connected (and two minutes after, so a TV that reconnects keeps its room).
 import { randomBytes, timingSafeEqual } from "node:crypto";

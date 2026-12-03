@@ -1,6 +1,6 @@
-# CLAUDE.md — Tahoe TV
+# CLAUDE.md — ONCE
 
-Tahoe TV: calm glass-style Android TV launcher + free live TV, with companion apps
+ONCE: calm glass-style Android TV launcher + free live TV, with companion apps
 (Android phone, macOS, Windows, Debian/Ubuntu). Target device: Xiaomi Mi TV Stick
 (Android 9, 1 GB RAM) — keep everything light.
 

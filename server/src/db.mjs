@@ -19,7 +19,7 @@ const DEFAULT_CHANNEL_OVERRIDES = {
 };
 
 /**
- * Embedded SQLite data store for Tahoe TV devices, notifications, configs, and admin users.
+ * Embedded SQLite data store for ONCE devices, notifications, configs, and admin users.
  */
 export function openDb(dbPath) {
   if (dbPath !== ":memory:") {

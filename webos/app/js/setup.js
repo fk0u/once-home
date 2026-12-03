@@ -157,7 +157,7 @@
         [S.setAuto, onoff(c.autoUpdate), function () { c.autoUpdate = !c.autoUpdate; changed(); }]
       ].concat(window.TahoeBoot && window.TahoeBoot.source === 'ota' ? [[S.setRollback, window.TahoeBoot.bundled, function () { app.rollback(); }]] : []).concat([
         [S.setSetup, null, function () { onboarding(app); }],
-        [S.setAbout, null, function () { ask(app, 'Tahoe TV', Text.fill(S.about, app.version), [[S.done]]); }]
+        [S.setAbout, null, function () { ask(app, 'ONCE', Text.fill(S.about, app.version), [[S.done]]); }]
       ]);
     }
     return {

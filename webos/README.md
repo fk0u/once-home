@@ -1,4 +1,4 @@
-# Tahoe TV untuk LG webOS
+# ONCE untuk LG webOS
 
 Aplikasi web (HTML/JS tanpa dependensi, ES5) yang mengutamakan TV langsung. Aturan saluran sama dengan `:core`
 (parser M3U/OTT, penggabungan sumber, filter siaran gratis untuk sumber bawaan, pemisahan Film & Series).
@@ -7,7 +7,7 @@ Aplikasi web (HTML/JS tanpa dependensi, ES5) yang mengutamakan TV langsung. Atur
 - **Beranda**: sorotan saluran terakhir, lanjutkan menonton, favorit, sedang tayang, film; jam, cuaca, waktu salat.
 - **TV Langsung** per kategori, favorit, sumber cadangan otomatis; **Jadwal** (EPG) dengan pengingat; **Cari** saluran,
   acara, dan film.
-- **Pemutar**: layar "siaran tidak tersedia" dengan nada Tahoe, daftar saluran, pilihan sumber, saluran sebelumnya,
+- **Pemutar**: layar "siaran tidak tersedia" dengan nada ONCE, daftar saluran, pilihan sumber, saluran sebelumnya,
   pengatur tidur.
 - **Film & Series** (pixeldrain dan file di grup film/series): poster, episode, lanjutkan posisi.
 - **Profil** Saya, Anak (PIN, batas waktu), Tamu; onboarding; pengaturan; Indonesia, Inggris, Mandarin.

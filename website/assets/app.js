@@ -1,5 +1,5 @@
 (function () {
-  const REPO = "fk0u/tahoe-tv";
+  const REPO = "fk0u/once-home";
   const BLOB = "https://github.com/" + REPO + "/blob/main/";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -50,7 +50,7 @@
     });
     const inst = $("#install-link");
     if (inst) inst.href = BLOB + (t._docs || "docs/INSTALL.md");
-    document.title = t._title || "Tahoe TV";
+    document.title = t._title || "ONCE";
     $$("button", $("#dots")).forEach((d, k) => d.setAttribute("aria-label", (t["dot.label"] || "Screenshot ") + (k + 1)));
     caption();
   }
@@ -160,7 +160,7 @@
 
   // ---------------------------------------------------------------- update modal
   const modal = $("#update-modal");
-  function openModal({ tag = "Release", title = "Tahoe TV Update", body = "", href = "#start" }) {
+  function openModal({ tag = "Release", title = "ONCE Update", body = "", href = "#start" }) {
     if (!modal) return;
     $("#modal-tag").textContent = tag;
     $("#modal-title").textContent = title;
@@ -178,7 +178,7 @@
     if (!latestData) return;
     openModal({
       tag: "v" + latestData.version + (latestData.date ? " · " + latestData.date : ""),
-      title: "Tahoe TV " + latestData.version,
+      title: "ONCE " + latestData.version,
       body: latestData.notes || "Latest multi-platform build with SHA-256 verification.",
       href: "#start",
     });
@@ -186,8 +186,8 @@
 
   // ---------------------------------------------------------------- asset roles table
   const ROLE_DESC = {
-    "TahoeTV-Android-TV.apk": "Android TV Only · Tahoe TV Launcher (Smart TV / TV Stick)",
-    "TahoeTV-Phone-and-Tablet.apk": "Android Phone & Tablet · Tahoe TV (Watch + Remote + TV Setup)",
+    "TahoeTV-Android-TV.apk": "Android TV Only · ONCE Home (Smart TV / TV Stick)",
+    "TahoeTV-Phone-and-Tablet.apk": "Android Phone & Tablet · ONCE (Watch + Remote + TV Setup)",
     "TahoeTV-App-for-TV-and-Phone.apk": "Legacy TV APK filename",
     "TahoeTV-Phone-Remote-and-Setup.apk": "Legacy Phone APK filename",
     "TahoeTV-macos-intel.dmg": "macOS Intel",
@@ -253,12 +253,12 @@
     if (s.announcement || (s.update_policy && s.update_policy.force_modal)) {
       const bar = $("#live-notice");
       bar.hidden = false;
-      $("#live-notice-text").textContent = s.announcement || s.update_policy.modal_title || ("Tahoe TV v" + (s.latest_release?.version || "") + " available");
+      $("#live-notice-text").textContent = s.announcement || s.update_policy.modal_title || ("ONCE v" + (s.latest_release?.version || "") + " available");
       const btn = $("#btn-open-update-modal");
       btn.hidden = false;
       btn.onclick = () => openModal({
         tag: s.update_policy?.force_modal ? "Important Update" : "Announcement",
-        title: s.update_policy?.modal_title || ("Tahoe TV " + (s.latest_release?.version || "")),
+        title: s.update_policy?.modal_title || ("ONCE " + (s.latest_release?.version || "")),
         body: s.update_policy?.modal_message || s.announcement || s.latest_release?.notes || "",
       });
     }
@@ -302,7 +302,7 @@
       }).join("");
     }).catch(() => {
       const grid = $("#ch-grid");
-      if (grid) grid.innerHTML = '<p class="dl-sub">Channel preview available when connected to tahoe.kousozo.tech.</p>';
+      if (grid) grid.innerHTML = '<p class="dl-sub">Channel preview available when connected to once.kousozo.tech.</p>';
     });
   }
   $("#ch-search")?.addEventListener("input", () => loadChannels());

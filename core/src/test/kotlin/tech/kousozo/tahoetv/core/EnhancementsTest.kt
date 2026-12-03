@@ -136,7 +136,7 @@ class EnhancementsTest {
                     "version": "3.5.0",
                     "notes": "New UI",
                     "date": "2026-11-15",
-                    "page": "https://tahoe.kousozo.tech",
+                    "page": "https://once.kousozo.tech",
                     "assets": [{"name": "TahoeTV-App-for-TV-and-Phone.apk", "url": "https://example.com/a.apk", "sha256": "${"b".repeat(64)}"}]
                   }
                 }

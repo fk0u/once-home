@@ -230,7 +230,7 @@ final class About extends FrameLayout implements Sheet {
 
     @Override public void onClose() { if (shownVersion != null) home.prefs.edit().putString("whatsnew_seen", About.version(home)).apply(); }
 
-    /** Glass pop-up modal shown when a new Tahoe TV update is available or mandated by the admin server. */
+    /** Glass pop-up modal shown when a new ONCE update is available or mandated by the admin server. */
     static final class UpdateModal extends FrameLayout implements Sheet {
         final Home home;
         final Updates.Release release;

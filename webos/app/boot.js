@@ -1,4 +1,4 @@
-/* Starts Tahoe TV. Runs the newest code downloaded over the air (js/update.js) when there is a complete, working copy of it,
+/* Starts ONCE. Runs the newest code downloaded over the air (js/update.js) when there is a complete, working copy of it,
  * otherwise the code inside this package. This file is never replaced over the air, so the app can always fall back: an
  * update that does not finish starting within 20 seconds, or crashed the last time, is dropped. ES5. */
 (function () {

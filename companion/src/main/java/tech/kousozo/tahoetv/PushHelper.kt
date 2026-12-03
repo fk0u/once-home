@@ -60,7 +60,7 @@ import tech.kousozo.tahoetv.core.Updates
 
 /**
  * Push notifications (SSE + periodic JobScheduler fallback), device registry telemetry,
- * and remote update modal state for Tahoe TV Remote (phone).
+ * and remote update modal state for ONCE Remote (phone).
  */
 object PushHelper {
     private const val CHANNEL_ID = "tahoe_push"
@@ -299,7 +299,7 @@ class PushJobService : JobService() {
     override fun onStopJob(params: JobParameters?): Boolean = false
 }
 
-/** Floating translucent banner when a push notification arrives while using Tahoe TV Remote. */
+/** Floating translucent banner when a push notification arrives while using ONCE Remote. */
 @Composable
 fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalContext.current

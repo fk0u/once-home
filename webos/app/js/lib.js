@@ -1,4 +1,4 @@
-/* Tahoe TV for webOS: playlist parsing and channel rules, the same ones as :core (M3u, LocalTv, Sources.free, FilmLibrary).
+/* ONCE for webOS: playlist parsing and channel rules, the same ones as :core (M3u, LocalTv, Sources.free, FilmLibrary).
  * Plain ES5 so older webOS browsers run it; also loadable from Node for the tests. */
 (function (root) {
   'use strict';

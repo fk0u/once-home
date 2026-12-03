@@ -198,7 +198,7 @@ fun UpdateCard() {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Icon(Icons.Rounded.SystemUpdate, null, tint = Tahoe.Accent); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Tahoe TV $current", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("ONCE $current", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Text(state, color = Tahoe.Dim, fontSize = 12.sp)
             }
             val r = latest
@@ -252,7 +252,7 @@ private fun requireGenuineUpdate(c: Context, apk: File) {
 /** Whether this app may hand an APK to the installer (Android 8+: "Install unknown apps" for this app). */
 fun canInstallPackages(c: Context): Boolean = android.os.Build.VERSION.SDK_INT < 26 || c.packageManager.canRequestPackageInstalls()
 
-/** Opens the system page where the viewer allows Tahoe TV to install updates. */
+/** Opens the system page where the viewer allows ONCE to install updates. */
 fun openInstallPermission(c: Context) {
     runCatching {
         c.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${c.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

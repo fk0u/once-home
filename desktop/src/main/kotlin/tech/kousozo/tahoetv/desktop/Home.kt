@@ -269,7 +269,7 @@ private fun HeroCarousel(heroes: List<Web.Hero>, modifier: Modifier, onLive: () 
                     ?: HeroAurora()
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Tahoe.Card, 0.38f to Tahoe.Card.copy(alpha = 0.92f), 0.7f to Color.Transparent)))
                 Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, end = 24.dp).widthIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (cur != null) tech.kousozo.tahoetv.core.I18n.get(lang, "home.trending_on", cur.source) else "Tahoe TV", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Text(if (cur != null) tech.kousozo.tahoetv.core.I18n.get(lang, "home.trending_on", cur.source) else "ONCE", fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     Text(if (cur != null) tech.kousozo.tahoetv.core.I18n.get(lang, "home.today_num", i % heroes.size + 1) else tech.kousozo.tahoetv.core.I18n.get(lang, "home.tagline"), fontSize = 12.sp, color = Tahoe.Faint)
                     Spacer(Modifier.height(8.dp))
                     Text(cur?.title ?: tech.kousozo.tahoetv.core.I18n.get(lang, "home.hero_default"), fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -465,7 +465,7 @@ private fun FigmaHome(onLive: () -> Unit, weather: Web.Weather?, next: Pair<Stri
     Row(Modifier.fillMaxWidth().height(700.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.weight(1f)) {
             // hero
-            Text(cur?.programme?.title ?: cur?.entry?.name ?: "Tahoe TV", fontSize = 56.sp, fontWeight = FontWeight.Bold, lineHeight = 59.sp, letterSpacing = (-1.1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(cur?.programme?.title ?: cur?.entry?.name ?: "ONCE", fontSize = 56.sp, fontWeight = FontWeight.Bold, lineHeight = 59.sp, letterSpacing = (-1.1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LivePill()
@@ -574,7 +574,7 @@ private fun OverviewPanel(cur: OnAir?, weather: Web.Weather?, next: Pair<String,
             ((java.time.Instant.now().epochSecond - p.start.epochSecond).toFloat() / span).coerceIn(0f, 1f)
         }
         Box(Modifier.fillMaxWidth().height(189.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onLive)
-            .background(Brush.linearGradient(listOf(tint(cur?.entry?.name ?: "Tahoe", 0.5f), tint(cur?.entry?.name ?: "Tahoe", 1f))))) {
+            .background(Brush.linearGradient(listOf(tint(cur?.entry?.name ?: "ONCE", 0.5f), tint(cur?.entry?.name ?: "ONCE", 1f))))) {
             if (shot != null) {
                 Image(shot, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))

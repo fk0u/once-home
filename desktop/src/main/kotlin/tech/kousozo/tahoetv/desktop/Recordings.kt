@@ -17,7 +17,7 @@ import tech.kousozo.tahoetv.core.HlsRecorder
 import tech.kousozo.tahoetv.core.M3u
 import tech.kousozo.tahoetv.core.SourceHealth
 
-/** Recordings (DVR): a show from the guide, or "now for an hour", saved to ~/Movies/Tahoe TV (Videos on Windows/Linux).
+/** Recordings (DVR): a show from the guide, or "now for an hour", saved to ~/Movies/ONCE (Videos on Windows/Linux).
  *  Jobs are kept in ~/.tahoetv/recordings.json, so scheduled ones survive a restart; a checker starts them on time and
  *  tries the channel's backup streams when one gives nothing. Recording needs the app (or its IPTV server) to be running. */
 object Recordings {
@@ -43,10 +43,10 @@ object Recordings {
     @Volatile private var lastStoreModified = 0L
     @Volatile var onFinished: ((Job) -> Unit)? = null
 
-    /** Where recordings go: ~/Movies/Tahoe TV on macOS, ~/Videos/Tahoe TV on Windows/Linux. */
+    /** Where recordings go: ~/Movies/ONCE on macOS, ~/Videos/ONCE on Windows/Linux. */
     val dir: File by lazy {
         val mac = System.getProperty("os.name").orEmpty().startsWith("Mac", true)
-        File(File(System.getProperty("user.home"), if (mac) "Movies" else "Videos"), "Tahoe TV").also { it.mkdirs() }
+        File(File(System.getProperty("user.home"), if (mac) "Movies" else "Videos"), "ONCE").also { it.mkdirs() }
     }
 
     /** What [HlsRecorder] can record: not DRM and not DASH. ([M3u] sets `drm` for real licences; a `drmType` copied onto a

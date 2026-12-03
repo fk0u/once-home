@@ -7,7 +7,7 @@
     '<video id="video" autoplay></video>',
     '<div id="app">',
     '  <div id="side">',
-    '    <div id="brand"><img src="icon.png" alt=""><span>Tahoe TV</span></div>',
+    '    <div id="brand"><img src="icon.png" alt=""><span>ONCE</span></div>',
     '    <div id="menu"></div>',
     '    <div id="sideClock"><div id="sideTime"></div><div id="sideDate"></div><div id="sideWeather"></div></div>',
     '  </div>',

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tahoe TV Automated IPTV & EPG Health Sentinel.
+ONCE Automated IPTV & EPG Health Sentinel.
 
 Probes all configured IPTV playlist servers, EPG servers, and a prioritized +
 rotating batch of live TV streams, then writes structured telemetry to:
@@ -238,7 +238,7 @@ def select_probe_batch(all_channels: list[dict], slot: int, max_total: int = 80)
 def render_markdown(payload: dict) -> str:
     s = payload["summary"]
     lines = [
-        "# Tahoe TV — Live Server & Stream Health Status",
+        "# ONCE — Live Server & Stream Health Status",
         "",
         f"- **Last Checked (UTC):** `{payload['checked_at_utc']}`",
         f"- **Last Checked (WIB):** `{payload['checked_at_wib']}`",

@@ -1,5 +1,5 @@
 /*
- * Tahoe TV redesign 4.0 · Figma "📱 Mobile" page (node 7:48) · CSS from Figma Dev Mode
+ * ONCE redesign 4.0 · Figma "📱 Mobile" page (node 7:48) · CSS from Figma Dev Mode
  * File: https://www.figma.com/design/W3FBycV5KKVCD5RWHDk3kV/tahoeApp · exported 2026-11-18
  *
  * How this file is laid out
@@ -87,7 +87,7 @@
   background: rgba(255, 255, 255, 0.10); border-radius: 999px; }
 .back > .icon { width: 20px; height: 20px; /* chevron-left, stroke 2px #F7F8FA */ }
 
-/* Button · "Primary CTA (white), Accent (Tahoe cyan) and Glass (secondary over imagery)" */
+/* Button · "Primary CTA (white), Accent (ONCE cyan) and Glass (secondary over imagery)" */
 .button { display: flex; flex-direction: row; align-items: center; gap: 10px;
   padding: 12px 24px 12px 20px; height: 47px; border-radius: 999px; font: var(--body-strong); }
 .button > .icon { width: 18px; height: 18px; }          /* hidden (display:none) when there is no icon */
@@ -310,7 +310,7 @@
 .remote .tv-card.idle { box-sizing: border-box; height: 155px; background: #191C23; border: 1px solid rgba(255,255,255,0.08); }
 /*   picture 126 × 70 r12 (url .jpg); name Body/Strong; status row gap 6: dot 7px + Caption
      "Kamar Tidur" · dot rgba(247,248,250,0.62) · "Ketuk untuk kontrol" secondary
-     "Mi Box Dapur" · dot #FFD60A · "Belum ada Tahoe" secondary; cards in a row, gap 10 */
+     "Mi Box Dapur" · dot #FFD60A · "Belum ada ONCE" secondary; cards in a row, gap 10 */
 .remote .note { display: flex; align-items: center; gap: 12px; padding: 12px 14px; height: 60px;
   background: rgba(48,209,89,0.12); border-radius: 18px; }
 /*   check 18px stroke #30D158; "Satu HP bisa mengontrol semua TV di Wi-Fi yang sama, tanpa kode." Label #F7F8FA */
@@ -330,7 +330,7 @@
 /*   "TV di jaringan lain?" Headline; "Kalau beda Wi-Fi, sambungkan sekali dengan QR atau PIN 6 digit dari TV." Label secondary
      row gap 10: 2 × pill (flex 1, padding 14px 0, gap 8, bg rgba(255,255,255,0.08), r999, icon 18 + Body/Strong):
        "Scan QR" (qr icon), "Masukkan PIN" (keyboard icon)
-     install row (padding-top 6, gap 12): disc 40 bg rgba(255,214,10,0.16) icon 18 stroke #FFD60A; column ["Pasang Tahoe ke TV"
+     install row (padding-top 6, gap 12): disc 40 bg rgba(255,214,10,0.16) icon 18 stroke #FFD60A; column ["Pasang ONCE ke TV"
        Body/Strong; "Lewat Wi-Fi, tanpa kabel atau laptop" Caption secondary]; chevron 18 tertiary */
 /* → Dock top 1126, no tab active (remote button shadow 0.65) */
 
@@ -364,7 +364,7 @@
   border: 1px solid rgba(255,255,255,0.14); border-radius: 26px; backdrop-filter: blur(15px); }
 /*   avatar 84 round, linear-gradient(135deg, #63D1FF 0%, #1F3BD1 50%), initials "RT" Title #F7F8FA
      column gap 4: "PROFIL UTAMA · TAHOE ID" 500 10px/12px (Inter in Figma; use Outfit) letter-spacing 0.1em rgba(255,255,255,0.55)
-       row gap 6: "Rumah Tahoe" Headline + pencil 14 tertiary; "Bergabung 7 Nov 2026 · 2 TV · 3 HP" Caption secondary */
+       row gap 6: "Rumah ONCE" Headline + pencil 14 tertiary; "Bergabung 7 Nov 2026 · 2 TV · 3 HP" Caption secondary */
 .profile .stats { box-sizing: border-box; position: absolute; left: 16px; top: 300px; width: 358px; height: 130px;
   display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #191C23;
   border: 1px solid rgba(255,255,255,0.06); border-radius: 28px; }
@@ -396,7 +396,7 @@
 .onb1 .art { position: absolute; left: 0; top: 0; width: 390px; height: 330px; background: url(.jpg); }
 .onb1 .art::after { background: linear-gradient(180deg, rgba(8,8,13,0) 40%, #08080D 100%); }
 .onb1 .body { position: absolute; left: 20px; top: 250px; width: 350px; display: flex; flex-direction: column; gap: 16px; }
-/*   → Steps (current, idle, idle); "Selamat datang di Tahoe TV" Display/L (285 wide, 2 lines);
+/*   → Steps (current, idle, idle); "Selamat datang di ONCE" Display/L (285 wide, 2 lines);
      "Pilih bahasa yang kamu pakai sehari-hari." Body secondary;
      → Option.selected "Bahasa Indonesia"; → Option "English"; "中文（简体）"; "العربية" */
 .onb .footer { position: absolute; left: 20px; top: 758px; width: 350px; }  /* → Button.accent.full "Lanjut"† */
@@ -457,7 +457,7 @@
 
 /* ---------------- Mobile / Hubungkan ke TV (23:515) · bg #07080D */
 .connect .body { position: absolute; left: 20px; top: 56px; width: 350px; display: flex; flex-direction: column; gap: 16px; }
-/*   → Back; "Hubungkan ke TV" Display/L (204 wide, 2 lines); "Mencari TV dengan Tahoe di Wi-Fi “Rumah”…" Body secondary
+/*   → Back; "Hubungkan ke TV" Display/L (204 wide, 2 lines); "Mencari TV dengan ONCE di Wi-Fi “Rumah”…" Body secondary
      radar 350 × 220: rings 200 / 140 / 80 (border 1.5px rgba(99,209,255, 0.15 / 0.27 / 0.39)) centred at 175,110;
        centre disc 56 #5CD0FF (phone icon 24 stroke #04202D); TV dots 40: one #30D158 (tv icon #0D0F14) at 40,30,
        two rgba(255,255,255,0.12) (tv icon #F7F8FA) at 270,60 and 230,170
@@ -466,7 +466,7 @@
        [name Body/Strong; status Caption] + trailing:
        "Ruang Keluarga" / "Android TV · Terhubung" #30D158 + check 20 #30D158
        "Kamar Tidur" / "Google TV · Ketuk untuk sambungkan" secondary + chevron 18
-       "Mi Box Dapur" / "Belum ada Tahoe · Pasang sekarang" #FFD60A + chevron 18
+       "Mi Box Dapur" / "Belum ada ONCE · Pasang sekarang" #FFD60A + chevron 18
      row gap 10: 2 × pill (flex 1, padding 14px 0, bg 0.08): "Scan QR", "PIN 6 digit"
      "Beda Wi-Fi? Pakai QR atau PIN dari TV: Pusat Kontrol → HP." Caption tertiary */
 
@@ -491,15 +491,15 @@
      "PERTANYAAN UMUM" Eyebrow
      FAQ card (box, padding 4px 16px, #191C23, border 0.06, r26): items padding 14px 0, gap 8, divider border-top 1px
        rgba(255,255,255,0.06); question Body/Strong + chevron-down 18; first one open with answer Label secondary:
-       "Bagaimana memasang Tahoe di TV tanpa kabel?" → "Buka tab Remote, pilih TV yang belum ada Tahoe, lalu ketuk Pasang.
-       HP mengirim aplikasinya lewat Wi-Fi."; "Kenapa ada saluran yang tidak bisa diputar?"; "Apakah Tahoe gratis dan tanpa
+       "Bagaimana memasang ONCE di TV tanpa kabel?" → "Buka tab Remote, pilih TV yang belum ada ONCE, lalu ketuk Pasang.
+       HP mengirim aplikasinya lewat Wi-Fi."; "Kenapa ada saluran yang tidak bisa diputar?"; "Apakah ONCE gratis dan tanpa
        iklan?"; "Bisakah satu HP mengontrol beberapa TV?"
      community row (padding 16, gap 12, bg rgba(255,255,255,0.06), r22): github 20 + "Masih bingung? Tanya komunitas di GitHub"
        Body/Strong + chevron 18 */
 
 /* ---------------- Mobile / Kontributor (23:683) · bg #07080D */
 .contributors .body { position: absolute; left: 20px; top: 56px; width: 350px; display: flex; flex-direction: column; gap: 16px; }
-/*   → Back; "Kontributor kami" Display/L (2 lines); "Tahoe TV dibuat bersama komunitas open source (MIT)." Body secondary
+/*   → Back; "Kontributor kami" Display/L (2 lines); "ONCE dibuat bersama komunitas open source (MIT)." Body secondary
      3 stat tiles (flex 1, gap 10, box, padding 14px 18px, gap 2, h 85, #191C23, border 0.06, r26, centred):
        Title + Caption secondary: "42" kontributor, "1,2k" bintang, "4" bahasa
      "KONTRIBUTOR TERATAS" Eyebrow
@@ -515,7 +515,7 @@
    → Back; "Notifikasi" Display/L
    "HARI INI": bell warm (bg rgba(255,138,92,0.16), #FF8A5C) "Dimulai 5 menit lagi" · "5 mnt" · "Liga 1: Persib vs Persija di SCTV"
                record green (bg rgba(48,209,89,0.16), #30D158) "Rekaman selesai" · "1 j" · "Dunia Dalam Berita · 58 menit tersimpan"
-   "SEBELUMNYA": download cyan (bg rgba(92,209,255,0.16), #5CD0FF) "Tahoe TV 3.4.1 tersedia" · "Kemarin" · "Bahasa Arab lengkap dan tampilan baru"
+   "SEBELUMNYA": download cyan (bg rgba(92,209,255,0.16), #5CD0FF) "ONCE 3.4.1 tersedia" · "Kemarin" · "Bahasa Arab lengkap dan tampilan baru"
                  tv cyan "TV Kamar terhubung" · "Senin" · "Sekarang bisa dikontrol dari HP ini" */
 
 /* ---------------- Mobile / Rekap bulanan (30:761) · bg #07080D */
@@ -523,7 +523,7 @@
 .recap .story { position: relative; width: 350px; height: 460px; border-radius: 32px;
   background: linear-gradient(143.13deg, #1F3BD1 14.29%, #5CD1FF 57.14%, #FF8A5C 85.71%); }
 /*   copy at 24,28 gap 8: "REKAP NOVEMBER" Eyebrow rgba(255,255,255,0.8); "12 jam 40 menit" 700 60px/105% letter-spacing −0.02em #FFFFFF
-       (2 lines, 239 wide); "menonton di Tahoe bulan ini" Body rgba(255,255,255,0.85)
+       (2 lines, 239 wide); "menonton di ONCE bulan ini" Body rgba(255,255,255,0.85)
      at 24,250 gap 10: "SALURAN FAVORIT" Eyebrow; 3 rows gap 12: rank Title rgba(255,255,255,0.6) + channel Headline #FFFFFF +
        time Label rgba(255,255,255,0.8): 1 TVRI 4 j 12 m · 2 SCTV 3 j 05 m · 3 Kompas TV 1 j 48 m
      at 24,410: "Penonton setia Liga Nusantara ⚽" Body/Strong #FFFFFF */

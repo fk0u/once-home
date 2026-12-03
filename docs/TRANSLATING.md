@@ -1,6 +1,6 @@
-# Translating Tahoe TV
+# Translating ONCE
 
-Tahoe TV speaks English, Indonesian, Chinese and Arabic (right-to-left) in full; Arabic is the first language kept
+ONCE speaks English, Indonesian, Chinese and Arabic (right-to-left) in full; Arabic is the first language kept
 as a community JSON file. Adding or improving a language never requires editing the 3 000-line `I18n.kt`.
 
 ## Improve an existing community language (e.g. Arabic)
@@ -29,7 +29,7 @@ transport controls, which always run left to right.
 ## Style
 
 - Short and calm, like the English copy. Say "channel", not "stream", in your language's everyday word.
-- Product name stays **Tahoe TV**; never translate or split it.
+- Product name stays **ONCE**; never translate or split it.
 - Numbers use Western digits (`%d` is formatted with `Locale.US`) so channel numbers and times read the same everywhere.
 
 ## Channels in your language

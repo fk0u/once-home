@@ -26,8 +26,8 @@ class DiagLogTest {
 
     @Test fun reportHasHeaderAndLog() {
         DiagLog.clear(); DiagLog.add("live", "hello")
-        val r = DiagLog.report("Tahoe TV", "3.0.0", mapOf("Perangkat" to "Test"))
-        assertTrue(r.startsWith("== Tahoe TV 3.0.0 =="))
+        val r = DiagLog.report("ONCE", "3.0.0", mapOf("Perangkat" to "Test"))
+        assertTrue(r.startsWith("== ONCE 3.0.0 =="))
         assertTrue("Perangkat: Test" in r && "[live] hello" in r)
     }
 

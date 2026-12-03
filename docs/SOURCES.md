@@ -10,7 +10,7 @@
 
 ### 1. Zero hosted streams
 
-Tahoe TV is strictly an open-source launcher, remote, and media player frontend. **The Tahoe TV repository, releases, and website host, store, proxy externally, or redistribute zero video or audio streams.** All live TV playback connects directly from the user's device (or local home LAN relay) to publicly listed broadcaster or playlist endpoints.
+ONCE is strictly an open-source launcher, remote, and media player frontend. **The ONCE repository, releases, and website host, store, proxy externally, or redistribute zero video or audio streams.** All live TV playback connects directly from the user's device (or local home LAN relay) to publicly listed broadcaster or playlist endpoints.
 
 ### 2. Built-in public sources
 
@@ -23,28 +23,28 @@ Out of the box, `:core` reads only public, community-maintained playlists and XM
 - **XMLTV guides (schedules only, no media streams):** [epg.pw](https://epg.pw) and `dhanytv/epg.xml`.
 - **Automatic updates & media enrichment:** Built-in playlists refresh automatically every 24 hours (`Sources.scheduleDailyRefresh`), and `MediaScraper` fetches channel logos and live programme thumbnails from public metadata.
 
-Users can also supply their own local `.m3u`/`.m3u8` files or playlist URLs on their own device; those custom playlists are never uploaded or shared. For streams carrying standard `#KODIPROP` / license URLs (such as DASH `.mpd`, `ClearKey`, `Widevine`, or `PlayReady`), Tahoe TV supports direct in-app playback via `Drm`, `DashToHls`, and `CencDecrypt`.
+Users can also supply their own local `.m3u`/`.m3u8` files or playlist URLs on their own device; those custom playlists are never uploaded or shared. For streams carrying standard `#KODIPROP` / license URLs (such as DASH `.mpd`, `ClearKey`, `Widevine`, or `PlayReady`), ONCE supports direct in-app playback via `Drm`, `DashToHls`, and `CencDecrypt`.
 
 ### 3. Free-to-air only & no DRM circumvention
 
 Every public source passes through [`Sources.free()`](../core/src/main/kotlin/tech/kousozo/tahoetv/core/Sources.kt) before appearing in the TV, phone, or desktop channel list:
 
-- **No DRM playback:** Channels with encryption license keys or DRM metadata are filtered out by default (`!c.drm`). Tahoe TV never strips, cracks, or circumvents DRM.
+- **No DRM playback:** Channels with encryption license keys or DRM metadata are filtered out by default (`!c.drm`). ONCE never strips, cracks, or circumvents DRM.
 - **No pay-TV brands:** Paid cable/satellite brands (e.g., HBO, beIN, SPOTV, Disney, AXN, Fox) are filtered out regardless of playlist group labels.
 - **No unauthorized restream proxies:** Known pay-TV restream domains and pirate relay hosts are excluded by filter rules.
 - **No static VOD files:** Plain `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`, `.mp3`, `.m4a` entries are excluded from live sources.
 
 ### 4. Takedown & exclusion policy (7-day response)
 
-If you are a broadcaster, rights holder, or authorized representative and believe a public stream URL included via any built-in source should not be reachable through Tahoe TV:
+If you are a broadcaster, rights holder, or authorized representative and believe a public stream URL included via any built-in source should not be reachable through ONCE:
 
-1. **Report here:** Open a [GitHub issue](https://github.com/fk0u/tahoe-tv/issues/new/choose) (or email/contact the maintainer listed in [MAINTAINERS.md](../MAINTAINERS.md)) with the **channel name**, **stream URL / host**, and **proof of authority**.
+1. **Report here:** Open a [GitHub issue](https://github.com/fk0u/once-home/issues/new/choose) (or email/contact the maintainer listed in [MAINTAINERS.md](../MAINTAINERS.md)) with the **channel name**, **stream URL / host**, and **proof of authority**.
 2. **Removal within 7 days:** Verified exclusion requests (blocking a host/channel or updating source group filters) are applied and merged within **7 calendar days**.
 3. **Upstream removal:** Because built-in lists originate from community indexers (`iptv-org`, etc.), please also file a removal request upstream (for instance at [iptv-org/iptv](https://github.com/iptv-org/iptv/issues)) so the link is removed across all players that read those public indexes.
 
 ### 5. App store & F-Droid stance
 
-Tahoe TV releases contain **no embedded streams, no scraped API keys, no proprietary blobs for DRM circumvention, and no ad SDKs**. Every build is reproducible from source under the MIT License (`gradlew :launcher:assembleRelease`, `:companion:assembleRelease`, `:desktop:packageDistributionForCurrentOS`), with end-users able to inspect, disable, or replace every playlist source.
+ONCE releases contain **no embedded streams, no scraped API keys, no proprietary blobs for DRM circumvention, and no ad SDKs**. Every build is reproducible from source under the MIT License (`gradlew :launcher:assembleRelease`, `:companion:assembleRelease`, `:desktop:packageDistributionForCurrentOS`), with end-users able to inspect, disable, or replace every playlist source.
 
 ---
 
@@ -52,7 +52,7 @@ Tahoe TV releases contain **no embedded streams, no scraped API keys, no proprie
 
 ### 1. Tidak ada siaran yang di-host
 
-Tahoe TV murni berfungsi sebagai launcher, remote, dan pemutar media open-source. **Repositori, rilis, dan situs web Tahoe TV tidak meng-host, menyimpan, me-relay ke publik, atau mendistribusikan ulang stream video maupun audio apa pun.** Pemutaran Live TV langsung terhubung dari perangkat pengguna ke endpoint publik yang sudah tersedia di daftar putar komunitas.
+ONCE murni berfungsi sebagai launcher, remote, dan pemutar media open-source. **Repositori, rilis, dan situs web ONCE tidak meng-host, menyimpan, me-relay ke publik, atau mendistribusikan ulang stream video maupun audio apa pun.** Pemutaran Live TV langsung terhubung dari perangkat pengguna ke endpoint publik yang sudah tersedia di daftar putar komunitas.
 
 ### 2. Sumber publik bawaan
 
@@ -71,15 +71,15 @@ Pengguna juga dapat menambahkan file `.m3u`/`.m3u8` atau URL playlist pribadi di
 
 Setiap sumber publik disaring oleh [`Sources.free()`](../core/src/main/kotlin/tech/kousozo/tahoetv/core/Sources.kt):
 
-- Saluran berenkripsi/DRM ditolak (`!c.drm`). Tahoe TV tidak pernah melewati atau membobol DRM.
+- Saluran berenkripsi/DRM ditolak (`!c.drm`). ONCE tidak pernah melewati atau membobol DRM.
 - Merek TV berbayar dan host restream tidak sah diblokir oleh filter otomatis.
 - File video/audio statis (`.mp4`, `.mkv`, dll.) tidak dimasukkan ke siaran langsung.
 
 ### 4. Kebijakan penghapusan (takedown maksimal 7 hari)
 
-Apabila Anda pemegang hak siar atau pihak resmi stasiun TV dan menemukan tautan siaran yang perlu diblokir atau dihapus dari konfigurasi bawaan Tahoe TV:
+Apabila Anda pemegang hak siar atau pihak resmi stasiun TV dan menemukan tautan siaran yang perlu diblokir atau dihapus dari konfigurasi bawaan ONCE:
 
-1. Buka [GitHub issue baru](https://github.com/fk0u/tahoe-tv/issues/new/choose) (atau hubungi maintainer di [MAINTAINERS.md](../MAINTAINERS.md)) dengan menyertakan **nama saluran**, **URL/domain sumber**, dan **bukti kewenangan**.
+1. Buka [GitHub issue baru](https://github.com/fk0u/once-home/issues/new/choose) (atau hubungi maintainer di [MAINTAINERS.md](../MAINTAINERS.md)) dengan menyertakan **nama saluran**, **URL/domain sumber**, dan **bukti kewenangan**.
 2. Permintaan yang terverifikasi akan ditindaklanjuti (penambahan aturan filter/penghapusan sumber) dalam **7 hari kalender**.
 3. Silakan laporkan juga ke repositori hulu seperti [iptv-org/iptv](https://github.com/iptv-org/iptv/issues) agar tautan terhapus di sumber asalnya.
 
@@ -89,7 +89,7 @@ Apabila Anda pemegang hak siar atau pihak resmi stasiun TV dan menemukan tautan 
 
 ### 1. 不托管任何视频流
 
-Tahoe TV 仅是一个开源的 Android TV 桌面、遥控器与播放器前端。**本项目的代码库、发行版安装包和官方网站不托管、不存储、不对外分发任何音视频直播流。** 所有直播播放均由用户设备直连公开的广播流或社区播放列表地址。
+ONCE 仅是一个开源的 Android TV 桌面、遥控器与播放器前端。**本项目的代码库、发行版安装包和官方网站不托管、不存储、不对外分发任何音视频直播流。** 所有直播播放均由用户设备直连公开的广播流或社区播放列表地址。
 
 ### 2. 内置公开数据源
 
@@ -107,8 +107,8 @@ Tahoe TV 仅是一个开源的 Android TV 桌面、遥控器与播放器前端�
 
 ### 4. 版权下架与屏蔽政策（7 日内响应）
 
-如果您是广播机构或版权方代表，希望从 Tahoe TV 的默认公开源过滤列表中添加屏蔽或移除特定频道/域名：
+如果您是广播机构或版权方代表，希望从 ONCE 的默认公开源过滤列表中添加屏蔽或移除特定频道/域名：
 
-1. 请提交 [GitHub Issue](https://github.com/fk0u/tahoe-tv/issues/new/choose) 或联系 [MAINTAINERS.md](../MAINTAINERS.md) 中的维护者，附带**频道名称**、**流媒体域名或 URL** 以及**权属证明**。
+1. 请提交 [GitHub Issue](https://github.com/fk0u/once-home/issues/new/choose) 或联系 [MAINTAINERS.md](../MAINTAINERS.md) 中的维护者，附带**频道名称**、**流媒体域名或 URL** 以及**权属证明**。
 2. 核实后的下架请求将在 **7 个自然日**内完成屏蔽更新。
 3. 同时建议向上游社区清单（例如 [iptv-org/iptv](https://github.com/iptv-org/iptv/issues)）提交移除请求，以便从源头索引中删除。

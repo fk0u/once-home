@@ -79,7 +79,7 @@ internal object ServerPages {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tahoe IPTV Server</title>
+<title>ONCE IPTV Server</title>
 <script nonce="$nonceEsc" src="/assets/shaka-player.compiled.js"></script>
 <style>
   :root { --bg: #07080d; --surface: rgba(255,255,255,0.06); --hover: rgba(255,255,255,0.12); --border: rgba(255,255,255,0.1); --text: #f5f5f7; --dim: #86868b; --accent: #0a84ff; }
@@ -121,7 +121,7 @@ internal object ServerPages {
 <body>
 <header>
   <div>
-    <h1>Tahoe IPTV Server <span class="badge">ONLINE</span></h1>
+    <h1>ONCE IPTV Server <span class="badge">ONLINE</span></h1>
     <div style="font-size: 13px; color: var(--dim); margin-top: 4px;">$total saluran siap ditonton · Sumber: ${IptvServer.esc(sources.joinToString(", "))}</div>
   </div>
   <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -272,7 +272,7 @@ internal object ServerPages {
 
     private const val WATCH_HTML = """<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__ — Tahoe TV</title>
+<title>__TITLE__ — ONCE</title>
 <script nonce="__NONCE__" src="/assets/hls.min.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:"Segoe UI",-apple-system,system-ui,sans-serif;overflow:hidden}
@@ -374,7 +374,7 @@ async function startShaka(info){
   } catch (e) { if (mine === i && mineSeq === seq) next(); }
 }
 function load(s){ clearInterval(slateTimer); slateTries = 0; session = true; seq = s.seq; ids = s.ids; srcs = s.src || []; maxH = s.q || 0; lat = Math.min(60, Math.max(4, s.lat || 20)); i = 0;
-  document.getElementById('name').textContent = s.title; document.title = s.title + ' — Tahoe TV'; start(); }
+  document.getElementById('name').textContent = s.title; document.title = s.title + ' — ONCE'; start(); }
 // follow the app: a new channel replaces this one; Stop stops and closes the window
 async function poll(){
   try {

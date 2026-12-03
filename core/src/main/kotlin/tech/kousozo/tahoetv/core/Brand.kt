@@ -1,12 +1,12 @@
 package tech.kousozo.tahoetv.core
 
 /**
- * Tahoe TV design tokens — the single source of truth for the phone app (Compose), the TV launcher (Android Views,
+ * ONCE design tokens — the single source of truth for the phone app (Compose), the TV launcher (Android Views,
  * Java: `Brand.ACCENT`) and the desktop app (Compose Desktop). Designers get the same values in
  * `docs/brand/tokens.json`; `BrandTokensTest` fails if the two drift apart.
  *
  * Brand idea — "Danau di malam hari" (a lake at night): a calm dark surface (Night), lit by one clear light
- * (Tahoe Cyan), with deep water underneath (Lake). Everything else is quiet so content stays the hero.
+ * (ONCE Cyan), with deep water underneath (Lake). Everything else is quiet so content stays the hero.
  * Colours are ARGB ints so every platform can use them without a UI dependency.
  */
 object Brand {
@@ -130,15 +130,15 @@ object Brand {
     const val MARK_LIGHT_R = 1.4f
 
     // ----------------------------------------------------------------- voice
-    /** Product name as written everywhere (never "TahoeTV" or "TAHOE TV" in body copy). */
-    const val NAME = "Tahoe TV"
-    const val TAGLINE = "Tahoe TV: TV yang tenang dan mudah, untuk seisi rumah."
+    /** Product name as written everywhere (never "TahoeTV" or "ONCE" in body copy). */
+    const val NAME = "ONCE"
+    const val TAGLINE = "ONCE: TV yang tenang dan mudah, untuk seisi rumah."
 
     @JvmStatic
     fun tagline(lang: String): String = when (lang.lowercase()) {
-        "en" -> "Tahoe TV: calm, simple TV for the whole family."
-        "zh" -> "Tahoe TV：安静、简单，全家都会用的电视。"
-        "ar" -> "Tahoe TV: تلفاز هادئ وبسيط لكل العائلة."
+        "en" -> "ONCE: calm, simple TV for the whole family."
+        "zh" -> "ONCE：安静、简单，全家都会用的电视。"
+        "ar" -> "ONCE: تلفاز هادئ وبسيط لكل العائلة."
         else -> TAGLINE
     }
 

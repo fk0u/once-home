@@ -108,7 +108,7 @@ final class Hero extends FrameLayout {
 
     static Bitmap defaultWall;
 
-    /** Built-in Tahoe-style wallpaper: deep blue/violet light blobs, drawn once at half resolution. */
+    /** Built-in ONCE-style wallpaper: deep blue/violet light blobs, drawn once at half resolution. */
     static Bitmap defaultWall(int w, int h) {
         if (defaultWall != null) return defaultWall;
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
@@ -290,7 +290,7 @@ final class Hero extends FrameLayout {
         });
     }
 
-    /** Tahoe Live's picture, sharp: the artwork (mountains and glass screens) on the right, fading into the launcher's dark on the left
+    /** ONCE Live's picture, sharp: the artwork (mountains and glass screens) on the right, fading into the launcher's dark on the left
      *  where the hero text sits. Drawn once at 1280x720 in RGB_565, so it costs under 2 MB. */
     private void sharpTahoeLive(String k) {
         decoder.execute(() -> {

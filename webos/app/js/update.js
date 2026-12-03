@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   var D = root.TahoeData;
-  var RAW = 'https://raw.githubusercontent.com/fk0u/tahoe-tv/';
+  var RAW = 'https://raw.githubusercontent.com/fk0u/once-home/';
   var PREFIX = 'tahoe.ota.f.';
 
   // ---------------------------------------------------------------- SHA-256 of a string's UTF-8 bytes

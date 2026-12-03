@@ -12,7 +12,7 @@ class PairedDevicesTest {
         val active = st.active()
         assertEquals("192.168.1.50", active?.host)
         assertEquals("tok-1", active?.token)
-        assertEquals("Tahoe TV", active?.name)
+        assertEquals("ONCE", active?.name)
         assertEquals("owner", active?.role)
     }
 

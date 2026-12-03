@@ -23,7 +23,7 @@ class NoCodePairProtocolTest {
         srv.createContext("/pair/status") { ex ->
             val id = ex.requestURI.query.substringAfter("id=")
             val o = when (val st = reqs.status(id)) {
-                is PairRequests.Status.Approved -> """{"state":"approved","token":"${st.token}","id":"tv-1","name":"Tahoe TV","role":"owner"}"""
+                is PairRequests.Status.Approved -> """{"state":"approved","token":"${st.token}","id":"tv-1","name":"ONCE","role":"owner"}"""
                 PairRequests.Status.Pending -> """{"state":"pending"}"""
                 PairRequests.Status.Denied -> """{"state":"denied"}"""
                 else -> """{"state":"expired"}"""

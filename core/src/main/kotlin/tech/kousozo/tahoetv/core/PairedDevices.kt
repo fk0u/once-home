@@ -3,7 +3,7 @@ package tech.kousozo.tahoetv.core
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Persistent store for multiple paired Tahoe receivers (TV / desktop) on the companion app (#37, #88). */
+/** Persistent store for multiple paired ONCE receivers (TV / desktop) on the companion app (#37, #88). */
 object PairedDevices {
     data class Device(
         val id: String,
@@ -97,7 +97,7 @@ object PairedDevices {
                         id = id,
                         host = host,
                         token = token,
-                        name = item.optString("name").ifBlank { "Tahoe TV" },
+                        name = item.optString("name").ifBlank { "ONCE" },
                         role = item.optString("role").ifBlank { "owner" },
                         lastSeen = item.optLong("lastSeen", 0L),
                     ))
@@ -109,7 +109,7 @@ object PairedDevices {
         if (parsed != null && parsed.devices.isNotEmpty()) return parsed
         val h = legacyHost.trim()
         return if (h.isNotEmpty() && legacyToken.isNotBlank()) {
-            val d = Device(id = h, host = h, token = legacyToken, name = "Tahoe TV", role = "owner")
+            val d = Device(id = h, host = h, token = legacyToken, name = "ONCE", role = "owner")
             State(devices = listOf(d), activeId = h)
         } else {
             State()

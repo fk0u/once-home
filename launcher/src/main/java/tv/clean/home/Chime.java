@@ -5,7 +5,7 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 import tech.kousozo.tahoetv.core.SlateTone;
 
-/** Plays Tahoe's own "no signal" chime ([SlateTone]) once; short, soft, made from code. */
+/** Plays ONCE's own "no signal" chime ([SlateTone]) once; short, soft, made from code. */
 final class Chime {
     private static AudioTrack track;
     private Chime() {}

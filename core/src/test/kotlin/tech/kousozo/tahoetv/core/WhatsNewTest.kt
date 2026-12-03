@@ -27,6 +27,6 @@ class WhatsNewTest {
     }
 
     @Test fun markdownBecomesPlainText() {
-        assertEquals("Tahoe TV v3.7.0\n•  Fast\n•  Safe", WhatsNew.plainNotes("## Tahoe TV **v3.7.0**\n- Fast\n* Safe\n"))
+        assertEquals("ONCE v3.7.0\n•  Fast\n•  Safe", WhatsNew.plainNotes("## ONCE **v3.7.0**\n- Fast\n* Safe\n"))
     }
 }

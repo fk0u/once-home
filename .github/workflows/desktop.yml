@@ -113,7 +113,7 @@ jobs:
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_B64))
           $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
           Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | ForEach-Object {
-            & $signtool sign /f $pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "Tahoe TV" $_.FullName
+            & $signtool sign /f $pfx /p $env:PFX_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 /d "ONCE" $_.FullName
             if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
             & $signtool verify /pa $_.FullName
           }
@@ -128,7 +128,7 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          name: ${{ contains(github.ref_name, '-') && format('Tahoe TV {0} (Beta)', github.ref_name) || github.ref_name }}
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: ${{ matrix.out }}
           prerelease: ${{ contains(github.ref_name, '-') }}
 
@@ -153,7 +153,7 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          name: ${{ contains(github.ref_name, '-') && format('Tahoe TV {0} (Beta)', github.ref_name) || github.ref_name }}
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
           prerelease: ${{ contains(github.ref_name, '-') }}
 
@@ -200,16 +200,16 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           vb="${v%%-*}"
           awk -v v="$v" -v vb="$vb" '$0 ~ "^## " {p = ($2 == v || $2 == vb)} p && !/^## /' CHANGELOG.md > release-notes.md
-          test -s release-notes.md || echo "Tahoe TV $v" > release-notes.md
+          test -s release-notes.md || echo "ONCE $v" > release-notes.md
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          name: ${{ contains(github.ref_name, '-') && format('Tahoe TV {0} (Beta)', github.ref_name) || github.ref_name }}
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
           body_path: release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
 
-  # Cross-repo Official Suite Bundle: Tahoe TV + latest Tahoe Arcade Native APK (from fk0u/tahoe-arcade)
+  # Cross-repo Official Suite Bundle: ONCE + latest ONCE Arcade Native APK (from fk0u/tahoe-arcade)
   suite-bundle:
     needs: android
     runs-on: ubuntu-latest
@@ -218,7 +218,7 @@ jobs:
         with:
           name: TahoeTV-android-apks
           path: bundle
-      - name: Fetch latest Tahoe Arcade Native APK from fk0u/tahoe-arcade & package Suite Bundle
+      - name: Fetch latest ONCE Arcade Native APK from fk0u/tahoe-arcade & package Suite Bundle
         shell: bash
         run: |
           set -e
@@ -228,34 +228,34 @@ jobs:
           if [ -n "$ARCADE_URL" ]; then
             curl -fsSL "$ARCADE_URL" -o bundle/TahoeArcade-Android-TV.apk
             if [ -n "$ARCADE_SHA" ]; then
-              echo "$ARCADE_SHA  bundle/TahoeArcade-Android-TV.apk" | sha256sum -c - || { echo "::error::Tahoe Arcade APK does not match its published SHA-256"; exit 1; }
+              echo "$ARCADE_SHA  bundle/TahoeArcade-Android-TV.apk" | sha256sum -c - || { echo "::error::ONCE Arcade APK does not match its published SHA-256"; exit 1; }
             else
               echo "::warning::fk0u/tahoe-arcade gives no SHA-256 for its APK; bundled unchecked."
             fi
           else
-            echo "Note: fk0u/tahoe-arcade latest release APK not published yet; bundling Tahoe TV APKs only."
+            echo "Note: fk0u/tahoe-arcade latest release APK not published yet; bundling ONCE APKs only."
           fi
           cat > bundle/README-BUNDLE.txt <<'EOF'
-          Tahoe TV + Tahoe Arcade Official Suite Bundle
+          ONCE + ONCE Arcade Official Suite Bundle
           =============================================
-          1. TahoeTV-Android-TV.apk        -> Aplikasi utama Tahoe TV (Android TV)
-          2. TahoeArcade-Android-TV.apk    -> Aplikasi Native 60 FPS Tahoe Arcade (Disarankan)
+          1. TahoeTV-Android-TV.apk        -> Aplikasi utama ONCE (Android TV)
+          2. TahoeArcade-Android-TV.apk    -> Aplikasi Native 60 FPS ONCE Arcade (Disarankan)
           3. TahoeTV-Phone-and-Tablet.apk  -> Aplikasi Companion untuk HP / Tablet / Smartboard
 
           Repositori Terpisah & Tersinkron:
-          - Tahoe TV     : https://github.com/fk0u/tahoe-tv
-          - Tahoe Arcade : https://github.com/fk0u/tahoe-arcade
+          - ONCE     : https://github.com/fk0u/once-home
+          - ONCE Arcade : https://github.com/fk0u/tahoe-arcade
           - Web Client   : https://fk0u.github.io/tahoe-arcade/
           EOF
           mkdir -p out
-          (cd bundle && sha256sum *.apk > SHA256SUMS && zip -r ../out/Tahoe-TV-Suite-Bundle.zip .)
+          (cd bundle && sha256sum *.apk > SHA256SUMS && zip -r ../out/ONCE-TV-Suite-Bundle.zip .)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Tahoe-TV-Suite-Bundle
-          path: out/Tahoe-TV-Suite-Bundle.zip
+          name: ONCE-TV-Suite-Bundle
+          path: out/ONCE-TV-Suite-Bundle.zip
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          name: ${{ contains(github.ref_name, '-') && format('Tahoe TV {0} (Beta)', github.ref_name) || github.ref_name }}
-          files: out/Tahoe-TV-Suite-Bundle.zip
+          name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
+          files: out/ONCE-TV-Suite-Bundle.zip
           prerelease: ${{ contains(github.ref_name, '-') }}

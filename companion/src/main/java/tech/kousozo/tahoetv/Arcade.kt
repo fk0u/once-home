@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.sp
 private const val ARCADE_PKG = "tech.kousozo.tahoe.arcade"
 
 /**
- * Tahoe Arcade "Coming Soon" screen for Phone / Tablet / Smartboard Companion App.
- * Tahoe Arcade is developed separately at fk0u/tahoe-arcade.
+ * ONCE Arcade "Coming Soon" screen for Phone / Tablet / Smartboard Companion App.
+ * ONCE Arcade is developed separately at fk0u/tahoe-arcade.
  */
 @Composable
 fun ArcadeScreen(onClose: () -> Unit) {
@@ -41,7 +41,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali", tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
-                Text("Tahoe Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text("Segera Hadir · fk0u/tahoe-arcade", color = Color(0xFFA8FF1A), fontSize = 12.sp)
             }
         }
@@ -59,9 +59,9 @@ fun ArcadeScreen(onClose: () -> Unit) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = Color(0xFFA8FF1A), modifier = Modifier.size(40.dp))
                     Text("SEGERA HADIR", color = Color(0xFFA8FF1A), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
-                    Text("Tahoe Arcade", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("ONCE Arcade", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
-                        "Pusat game interaktif Tahoe sedang dikembangkan secara terpisah di repositori publik fk0u/tahoe-arcade agar hadir dengan kualitas konsol 60 FPS yang matang.",
+                        "Pusat game interaktif ONCE sedang dikembangkan secara terpisah di repositori publik fk0u/tahoe-arcade agar hadir dengan kualitas konsol 60 FPS yang matang.",
                         color = Color(0xFFCBD5E1),
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
@@ -72,7 +72,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF090D16)),
                         shape = RoundedCornerShape(14.dp),
                     ) {
-                        Text("Kembali ke Tahoe TV", fontWeight = FontWeight.Bold)
+                        Text("Kembali ke ONCE", fontWeight = FontWeight.Bold)
                     }
                     if (previewIntent != null) {
                         OutlinedButton(

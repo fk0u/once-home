@@ -59,7 +59,7 @@ import tech.kousozo.tahoetv.core.LocalTv;
 import tech.kousozo.tahoetv.core.M3u;
 import tech.kousozo.tahoetv.core.OnboardingText;
 
-/** Tahoe's built-in Live TV: full-screen player for the free channels (national priority first, then near you).
+/** ONCE's built-in Live TV: full-screen player for the free channels (national priority first, then near you).
  *
  *  Remote: ▲/▼ (or CH+/CH−) zap · OK or ◀ opens the channel list · ▶ shows the info banner · Back closes the list, then exits.
  *  Each channel tries its streams in order (main, then backups); a source that errors, never starts, or freezes is
@@ -176,7 +176,7 @@ public class LiveTv extends Activity {
         guide = new LinearLayout(this); guide.setOrientation(LinearLayout.VERTICAL);
         guide.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF20A0B10, 0xE60A0B10, 0x000A0B10}));
         guide.setPadding((int) dp(Ui.SAFE_SIDE), (int) dp(Ui.SAFE_TOP), (int) dp(20), (int) dp(Ui.SAFE_TOP));
-        TextView gt = Ui.text(this, Ui.HEADLINE, 700, Ui.TEXT); gt.setText("Tahoe Live");
+        TextView gt = Ui.text(this, Ui.HEADLINE, 700, Ui.TEXT); gt.setText("ONCE Live");
         guide.addView(gt);
         TextView gh = Ui.text(this, Ui.CAPTION, 500, Ui.TEXT_3); gh.setText(I18n.get(initLang, "tv.live_guide_hint"));
         guide.addView(gh);
@@ -1320,7 +1320,7 @@ public class LiveTv extends Activity {
         float fps = vf != null && vf.frameRate > 0 ? vf.frameRate : 0f;
         String dec = !statsVideoDecoder.isEmpty() ? statsVideoDecoder : statsAudioDecoder;
         return new tech.kousozo.tahoetv.core.PlayerStats.Snapshot(
-                e != null ? e.getName() : "Tahoe Live",
+                e != null ? e.getName() : "ONCE Live",
                 source + 1,
                 Math.max(1, order.size()),
                 cur != null ? cur.getUrl() : "",
@@ -1364,7 +1364,7 @@ public class LiveTv extends Activity {
         String lang = TvViewer.get(this).getLanguage();
         String text = tech.kousozo.tahoetv.core.PlayerStats.formatText(buildStatsSnapshot(), lang);
         android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Tahoe TV Stats", text));
+        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("ONCE Stats", text));
         Toast.makeText(this, I18n.get(lang, "stats.copied"), Toast.LENGTH_SHORT).show();
     }
 
@@ -1381,7 +1381,7 @@ public class LiveTv extends Activity {
     int slateRetries, slateGen, slateLeft;
     tech.kousozo.tahoetv.core.Slate.Reason lastSlateReason = tech.kousozo.tahoetv.core.Slate.Reason.Offline;
 
-    /** The Tahoe slate: the apology in Indonesian, English and Chinese (the viewer's language first), the reason, and
+    /** The ONCE slate: the apology in Indonesian, English and Chinese (the viewer's language first), the reason, and
      *  what to press. Big and calm, readable from the sofa. */
     FrameLayout buildSlate() {
         boolean compact = getResources().getConfiguration().screenWidthDp < 600;
@@ -1392,7 +1392,7 @@ public class LiveTv extends Activity {
         int slateSide = (int) dp(compact ? 24 : Ui.SAFE_SIDE * 3);
         col.setPadding(slateSide, (int) dp(24), slateSide, (int) dp(24));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setImageResource(R.mipmap.ic_launcher);
-        logo.setContentDescription("Tahoe TV");
+        logo.setContentDescription("ONCE");
         col.addView(logo, new LinearLayout.LayoutParams((int) dp(compact ? 72 : 110), (int) dp(compact ? 72 : 110)));
         slName = Ui.text(this, compact ? Ui.HEADLINE : Ui.TITLE, 700, Ui.TEXT); slName.setSingleLine(false); slName.setGravity(Gravity.CENTER); slName.setPadding(0, (int) dp(8), 0, (int) dp(14)); col.addView(slName);
         slMessages = new LinearLayout(this); slMessages.setOrientation(LinearLayout.VERTICAL); slMessages.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1648,7 +1648,7 @@ public class LiveTv extends Activity {
             ui.post(() -> {
                 String msg = I18n.get(lang, ok ? "rec.done_notif" : "rec.done_partial", e.getName());
                 Toast.makeText(LiveTv.this, msg, Toast.LENGTH_LONG).show();
-                Notif.banner(LiveTv.this, null, "Tahoe TV", msg, out.getName());
+                Notif.banner(LiveTv.this, null, "ONCE", msg, out.getName());
             });
         });
     }
@@ -1691,7 +1691,7 @@ public class LiveTv extends Activity {
 
     static final String PKG = "tv.clean.home.livetv"; // pseudo package: the dock/grid identify apps by package
 
-    /** The Tahoe Live banner (artwork in res/drawable-nodpi), decoded once at tile size. */
+    /** The ONCE Live banner (artwork in res/drawable-nodpi), decoded once at tile size. */
     static Drawable banner(Context c) {
         android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
         o.inSampleSize = 1; // 960 px wide already: no more than a 1080p tile ever needs

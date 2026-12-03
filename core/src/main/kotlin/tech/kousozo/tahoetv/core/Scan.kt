@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** Finds TVs on the phone's Wi-Fi: every host in the /24 is probed on 5555 (network ADB, needed for setup) and
- *  8765 (Tahoe already installed, confirmed via its public /info). ~254 hosts × 2 ports, 48 at a time, ~3 s. */
+ *  8765 (ONCE already installed, confirmed via its public /info). ~254 hosts × 2 ports, 48 at a time, ~3 s. */
 object Scan {
     data class Found(val ip: String, val name: String?, val version: String?, val adb: Boolean, val tahoe: Boolean) {
         val label get() = label("id")

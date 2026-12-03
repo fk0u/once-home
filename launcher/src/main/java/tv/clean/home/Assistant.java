@@ -121,13 +121,13 @@ final class Assistant extends FrameLayout implements Sheet {
         String lang = TvViewer.get(getContext()).getLanguage();
         try {
             for (int round = 0; round < 4; round++) {
-                android.util.Log.i("Tahoe", "assistant round " + round + " model=" + Cfg.key("gemini_model", BuildConfig.GEMINI_MODEL) + " search=" + search);
+                android.util.Log.i("ONCE", "assistant round " + round + " model=" + Cfg.key("gemini_model", BuildConfig.GEMINI_MODEL) + " search=" + search);
                 JSONArray toolList = new JSONArray().put(new JSONObject().put("functionDeclarations", declarations()));
                 if (search) toolList.put(new JSONObject().put("google_search", new JSONObject()));
                 String sysLang = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_sys_lang");
                 JSONObject body = new JSONObject()
                         .put("systemInstruction", new JSONObject().put("parts", new JSONArray().put(part("text",
-                                "You are Tahoe, the home TV assistant. Reply briefly (max 3 sentences), natural and friendly, strictly in " + sysLang + ". "
+                                "You are ONCE, the home TV assistant. Reply briefly (max 3 sentences), natural and friendly, strictly in " + sysLang + ". "
                                         + "Use tools to open apps, search YouTube, weather, prayer times, volume, wallpaper, and home devices. "
                                         + "For recent facts (news, scores, schedules, prices), use Google search. "
                                         + "City: " + Cfg.s(getContext(), "city", R.string.city) + "."))))
@@ -190,7 +190,7 @@ final class Assistant extends FrameLayout implements Sheet {
                 history.add(msg("user", results));
             }
         } catch (Exception e) {
-            android.util.Log.w("Tahoe", "assistant failed", e);
+            android.util.Log.w("ONCE", "assistant failed", e);
             main.post(() -> { state.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_fail")); answer.setText(String.valueOf(e.getMessage())); orb.mode(0); busy = false; });
         }
     }
@@ -198,7 +198,7 @@ final class Assistant extends FrameLayout implements Sheet {
     void say(String a) {
         String lang = TvViewer.get(getContext()).getLanguage();
         busy = false;
-        state.setText(search ? (sources.isEmpty() ? "Tahoe" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_google"))
+        state.setText(search ? (sources.isEmpty() ? "ONCE" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_google"))
                 : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.ast_plain"));
         answer.setText(sources.isEmpty() ? a : a + "\n" + sources); orb.mode(3);
         sources = "";

@@ -15,10 +15,10 @@ import org.json.JSONObject
 
 /**
  * Anonymous device registry, live push notifications (SSE + polling), update policy,
- * remote channel overrides, and authenticated admin client backed by https://tahoe.kousozo.tech.
+ * remote channel overrides, and authenticated admin client backed by https://once.kousozo.tech.
  */
 object ControlPlane {
-    const val DEFAULT_BASE_URL = "https://tahoe.kousozo.tech"
+    const val DEFAULT_BASE_URL = "https://once.kousozo.tech"
 
     @Volatile
     var baseUrl: String = System.getProperty("tahoe.server.url")?.takeIf { it.isNotBlank() } ?: DEFAULT_BASE_URL

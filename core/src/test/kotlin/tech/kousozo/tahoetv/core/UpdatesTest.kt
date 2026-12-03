@@ -73,7 +73,7 @@ class UpdatesTest {
     }
 
     @Test fun verifiesSha256Checksum() {
-        val content = "Tahoe TV verified content".toByteArray()
+        val content = "ONCE verified content".toByteArray()
         val server = HttpServer.create(InetSocketAddress(0), 0)
         server.createContext("/download") { ex ->
             ex.sendResponseHeaders(200, content.size.toLong())

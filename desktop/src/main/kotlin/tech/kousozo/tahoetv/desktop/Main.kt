@@ -65,7 +65,7 @@ object Session {
     var tv by mutableStateOf<TvAdb?>(null)
 }
 
-/** `Tahoe TV --screen=live`: open on that screen (support and screenshots); anything else starts on Home. */
+/** `ONCE --screen=live`: open on that screen (support and screenshots); anything else starts on Home. */
 private var startScreen = Screen.Home
 
 fun main(args: Array<String>) {
@@ -78,7 +78,7 @@ fun main(args: Array<String>) {
     args.firstOrNull { it.startsWith("--whatsnew-from=") }?.substringAfter('=')?.let { DeskNav.whatsNewFrom = it }
     args.firstOrNull { it.startsWith("--screen=") }?.substringAfter('=')?.let { n -> Screen.entries.firstOrNull { it.name.equals(n, true) }?.let { startScreen = it } }
     tech.kousozo.tahoetv.core.DiagLog.install(java.io.File(System.getProperty("user.home"), ".tahoetv/diag.log"))
-    // `Tahoe TV --selftest [report]`: check the core paths without a window (CI on Windows/macOS, support)
+    // `ONCE --selftest [report]`: check the core paths without a window (CI on Windows/macOS, support)
     if (args.firstOrNull() == "--selftest") kotlin.system.exitProcess(if (SelfTest.run(args.getOrNull(1)) == 0) 0 else 1)
     Recordings.onFinished = { j ->
         val msg = tech.kousozo.tahoetv.core.I18n.get(
@@ -88,7 +88,7 @@ fun main(args: Array<String>) {
         )
         DesktopPush.postLocalNotification(tech.kousozo.tahoetv.core.I18n.get(Settings.lang, "rec.title"), msg, kind = "recording")
     }
-    // `Tahoe TV --recorder`: headless scheduled DVR daemon + LAN relay without opening the GUI window (#53)
+    // `ONCE --recorder`: headless scheduled DVR daemon + LAN relay without opening the GUI window (#53)
     if (args.firstOrNull() == "--recorder") {
         runHeadlessRecorder()
         return
@@ -97,7 +97,7 @@ fun main(args: Array<String>) {
 }
 
 private fun runHeadlessRecorder() {
-    tech.kousozo.tahoetv.core.DiagLog.add("recorder", "Tahoe headless recorder dimulai")
+    tech.kousozo.tahoetv.core.DiagLog.add("recorder", "ONCE headless recorder dimulai")
     Recordings.boot()
     Thread({ runCatching { IptvServer.ensureRunning() } }, "tahoe-rec-httpd").apply { isDaemon = true }.start()
     while (true) {
@@ -140,7 +140,7 @@ private fun app() = application {
                 }
             } else false
         },
-        title = "Tahoe TV", icon = icon,
+        title = "ONCE", icon = icon,
         state = rememberWindowState(size = DpSize(1280.dp, 820.dp)),
     ) {
         window.minimumSize = java.awt.Dimension(980, 640)
@@ -272,7 +272,7 @@ private fun TopBar(screen: Screen) {
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 28.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // the greeting belongs to Home; every other screen has its own title, so the bar keeps only the tools (one header, not two)
         if (screen == Screen.Home) Column(Modifier.weight(1f)) {
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "greet.hello", Settings.name.ifBlank { "Tahoe" }), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "greet.hello", Settings.name.ifBlank { "ONCE" }), fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(tech.kousozo.tahoetv.core.I18n.get(lang, "greet.subtitle", hello), fontSize = 13.sp, color = Tahoe.Dim)
         } else Spacer(Modifier.weight(1f))
         // TV Live has its own search box: no second, identical one above it

@@ -14,7 +14,7 @@
         <item>com.tiktok.tv</item>
         <item>com.vidio.android.tv</item>
     </string-array>
-    <string name="user_name">Tahoe</string>
+    <string name="user_name">ONCE</string>
     <!-- Profile photo (any https image), cached on the TV after the first download. -->
     <string name="avatar_url"></string>
     <!-- Weather (Open-Meteo) and prayer times (Aladhan, method 20 = Kemenag RI). -->

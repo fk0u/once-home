@@ -1,4 +1,4 @@
-// Private accounts for Tahoe TV: e-mail + password sign-in, a synced display profile, and uploaded photos / wallpapers.
+// Private accounts for ONCE: e-mail + password sign-in, a synced display profile, and uploaded photos / wallpapers.
 //  - passwords: scrypt (per-user salt, parameters stored with the hash), checked in constant time; unknown e-mails cost the same time
 //  - sessions: random bearer tokens, only their SHA-256 is stored, 30-day sliding expiry, revocable
 //  - at rest: profile JSON and every uploaded file are sealed with AES-256-GCM under TAHOE_DATA_KEY (the server refuses to run accounts without it)

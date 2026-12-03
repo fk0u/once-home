@@ -58,7 +58,7 @@ fun TvSettingsSheet(
 
     // General & display
     var userName by remember { mutableStateOf("") }
-    var tvName by remember { mutableStateOf("Tahoe TV") }
+    var tvName by remember { mutableStateOf("ONCE") }
     var simpleMode by remember { mutableStateOf(false) }
     var subSize by remember { mutableStateOf("normal") }
     var perfTier by remember { mutableStateOf("auto") }
@@ -435,7 +435,7 @@ fun TvSettingsSheet(
                             val kp = KidsPolicy.Config(dailyLimit, scheduleEnabled, startMin, endMin, extra, emptySet())
                             val patch = JSONObject().apply {
                                 put("userName", userName.trim())
-                                put("tvName", tvName.trim().ifBlank { "Tahoe TV" })
+                                put("tvName", tvName.trim().ifBlank { "ONCE" })
                                 put("simpleMode", simpleMode)
                                 put("subtitleSize", subSize)
                                 put("performanceTier", perfTier)

@@ -13,7 +13,7 @@ Diperbarui 28 November 2026. "Sudah" berarti ada di `webos/`; kolom terakhir men
 | Pengingat acara | Sudah | pasang/hapus di TV, notifikasi di browser; hanya saat aplikasi terbuka |
 | Cari saluran, acara, film (papan ketik di layar) | Sudah | TV |
 | Pemutar: daftar saluran, pilihan sumber, saluran sebelumnya, pengatur tidur | Sudah | TV (daftar, pilihan, saluran sebelumnya); pengatur tidur belum ditunggu sampai habis |
-| Layar siaran gagal + nada Tahoe + hitung mundur coba lagi | Sudah | tampilan dan nada berjalan di TV; bunyinya belum didengar orang |
+| Layar siaran gagal + nada ONCE + hitung mundur coba lagi | Sudah | tampilan dan nada berjalan di TV; bunyinya belum didengar orang |
 | Film & Series: poster, episode, lanjutkan posisi, tanda selesai | Sudah | TV: film pixeldrain diputar, dimajukan, dan dilanjutkan; episode serial baru di browser |
 | Profil Saya / Anak / Tamu, PIN, batas waktu Anak | Sudah | profil dan PIN di TV; batas waktu Anak baru di browser |
 | Onboarding dan Pengaturan (nama, bahasa, kota, negara, kategori, urutan, playlist) | Sudah | TV |
@@ -27,11 +27,11 @@ Diperbarui 28 November 2026. "Sudah" berarti ada di `webos/`; kolom terakhir men
 | Rekaman siaran | Tidak bisa | aplikasi web tidak boleh menulis berkas video |
 | Header Referer/User-Agent per siaran, siaran DRM | Belum | pemutar bawaan tidak menerima header dari aplikasi web |
 | Remote dari HP, pasangkan lewat QR, setup ADB | Belum | perlu layanan JS webOS (server di TV) |
-| Akun Tahoe dan Handoff | Belum | server akun sengaja tanpa CORS; perlu uji di TV apakah aplikasi webOS tetap bisa memanggilnya, kalau tidak server harus diubah |
+| Akun ONCE dan Handoff | Belum | server akun sengaja tanpa CORS; perlu uji di TV apakah aplikasi webOS tetap bisa memanggilnya, kalau tidak server harus diubah |
 | Notifikasi dari server, kontrol admin | Belum | |
 | Asisten suara, Home Assistant, screensaver foto | Belum | webOS punya screensaver sendiri |
 | Berkas unduhan di rilis GitHub (`.ipk`) | Sudah di CI | muncul mulai rilis berikutnya; pasang tetap dari komputer |
 
 ## Urutan yang disarankan berikutnya
 1. Coba dengan remote fisik, dengarkan nada, dan pakai beberapa hari.
-2. Akun Tahoe dan Handoff, lalu remote dari HP lewat layanan JS.
+2. Akun ONCE dan Handoff, lalu remote dari HP lewat layanan JS.
