@@ -7,7 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.TextureView;
+import android.view.SurfaceView;
 import android.view.View;
 import android.widget.*;
 import java.io.File;
@@ -20,7 +20,8 @@ import tech.kousozo.tahoetv.core.WallpaperProvider;
  *  The backdrop is the rotating wallpaper/photo (personal uploads or free API photos), or a contextual image. */
 final class Hero extends FrameLayout {
     final ImageView back, front;
-    final TextureView previewView;
+    final SurfaceView previewView; // the video is composited by the hardware, below the art (no UI redraw per frame)
+    final FrameLayout artCover;     // the art above it; fades out to reveal the preview
     final TextView previewBadge;
     final LivePreview livePreview;
     final TextView eyebrow, title, meta, attribution;
@@ -42,11 +43,15 @@ final class Hero extends FrameLayout {
         int customMin = c.getSharedPreferences("home", Context.MODE_PRIVATE).getInt("hero_rotate_min", 0);
         this.rotateMinutes = Math.max(1, customMin > 0 ? customMin : rotateMinutes);
         setBackgroundColor(Color.BLACK);
-        back = img(c); front = img(c); front.setAlpha(0f);
-        addView(back, new LayoutParams(-1, -1)); addView(front, new LayoutParams(-1, -1));
-        previewView = new TextureView(c);
-        previewView.setAlpha(0f);
+        previewView = new SurfaceView(c);
+        previewView.setZOrderMediaOverlay(false);
+        previewView.setVisibility(GONE);
         addView(previewView, new LayoutParams(-1, -1));
+        artCover = new FrameLayout(c);
+        artCover.setBackgroundColor(tech.kousozo.tahoetv.core.Brand.NIGHT);
+        back = img(c); front = img(c); front.setAlpha(0f);
+        artCover.addView(back, new LayoutParams(-1, -1)); artCover.addView(front, new LayoutParams(-1, -1));
+        addView(artCover, new LayoutParams(-1, -1));
         View left = new View(c);
         left.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xE6000000, 0x99000000, 0x00000000}));
         addView(left, new LayoutParams((int) (width * 0.62f), -1)); scrims.add(left);
@@ -66,7 +71,7 @@ final class Hero extends FrameLayout {
         pbl.rightMargin = (int) Ui.dp(c, Ui.SAFE_SIDE);
         pbl.topMargin = (int) Ui.dp(c, Ui.SAFE_TOP + 54);
         addView(previewBadge, pbl);
-        livePreview = new LivePreview(c, previewView, previewBadge);
+        livePreview = new LivePreview(c, previewView, previewBadge, artCover);
 
         block = new LinearLayout(c); block.setOrientation(LinearLayout.VERTICAL);
         eyebrow = Ui.eyebrow(c, Ui.TEXT_2);

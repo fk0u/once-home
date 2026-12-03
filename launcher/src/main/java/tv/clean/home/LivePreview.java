@@ -1,13 +1,19 @@
 package tv.clean.home;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.PixelCopy;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewPropertyAnimator;
 import android.widget.FrameLayout;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
@@ -44,16 +50,19 @@ final class LivePreview {
     private static final float VOLUME = 0.25f;
 
     private final Context c;
-    private final TextureView view;
+    private final View view;
     private final View badge;
+    private final View cover;
+    private final boolean isSurface;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private ExoPlayer player;
     private List<M3u.Channel> cands = Collections.emptyList();
     private int idx;
     private int gen;
+    private int activeGen;
     private String currentKey;
     private boolean shown;
-    private Runnable pending, timeout, snapJob;
+    private Runnable pending, timeout, snapJob, hideSurfaceJob;
 
     /** A picture of [channelUrl] was just saved (UI thread): Home refreshes that card. */
     static volatile java.util.function.Consumer<String> snapListener;
@@ -77,29 +86,74 @@ final class LivePreview {
         if (snapJob != null) ui.removeCallbacks(snapJob);
         snapJob = () -> {
             try {
-                if (!shown || !key.equals(currentKey) || !view.isAvailable()) return;
-                android.graphics.Bitmap full = view.getBitmap();
-                if (full == null || full.getWidth() < 2) return;
-                int w = 480, h = Math.max(2, Math.round(480f * full.getHeight() / full.getWidth()));
-                android.graphics.Bitmap bm = android.graphics.Bitmap.createScaledBitmap(full, w, h, true);
-                full.recycle();
-                long sum = 0; int n = 0;
-                for (int y = 0; y < h; y += 12) for (int x = 0; x < w; x += 12) { int p = bm.getPixel(x, y); sum += ((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255); n++; }
-                if (n == 0 || sum / (3.0 * n) < 18) { bm.recycle(); return; } // near black: a fade or a slate
-                java.io.File dir = new java.io.File(c.getCacheDir(), "snaps"); dir.mkdirs();
-                java.io.File out = new java.io.File(dir, sha1(key) + ".jpg");
-                try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) { bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 72, os); }
-                bm.recycle();
-                java.util.function.Consumer<String> l = snapListener;
-                if (l != null) l.accept(key);
+                if (!shown || !key.equals(currentKey)) return;
+                if (isSurface) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return;
+                    SurfaceView sv = (SurfaceView) view;
+                    if (sv.getVisibility() != View.VISIBLE) return;
+                    SurfaceHolder holder = sv.getHolder();
+                    if (holder == null || holder.getSurface() == null || !holder.getSurface().isValid()) return;
+                    int vw = sv.getWidth(), vh = sv.getHeight();
+                    if (vw < 2 || vh < 2) return;
+                    int w = 480, h = Math.max(2, Math.round(480f * vh / vw));
+                    Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    try {
+                        PixelCopy.request(sv, bm, result -> {
+                            if (result != PixelCopy.SUCCESS || !shown || !key.equals(currentKey)) {
+                                bm.recycle();
+                                return;
+                            }
+                            try { saveSnapshot(key, bm); } catch (Throwable ignored) { if (!bm.isRecycled()) bm.recycle(); }
+                        }, ui);
+                    } catch (Throwable ignored) {
+                        bm.recycle();
+                    }
+                } else if (view instanceof TextureView) {
+                    TextureView tv = (TextureView) view;
+                    if (!tv.isAvailable()) return;
+                    Bitmap full = tv.getBitmap();
+                    if (full == null || full.getWidth() < 2) return;
+                    int w = 480, h = Math.max(2, Math.round(480f * full.getHeight() / full.getWidth()));
+                    Bitmap bm = Bitmap.createScaledBitmap(full, w, h, true);
+                    full.recycle();
+                    saveSnapshot(key, bm);
+                }
             } catch (Throwable ignored) { }
         };
         ui.postDelayed(snapJob, 1500);
     }
 
-    LivePreview(Context c, TextureView view, View badge) {
-        this.c = c; this.view = view; this.badge = badge;
-        view.setAlpha(0f); if (badge != null) badge.setAlpha(0f);
+    private void saveSnapshot(String key, Bitmap bm) throws java.io.IOException {
+        try {
+            int w = bm.getWidth(), h = bm.getHeight();
+            long sum = 0; int n = 0;
+            for (int y = 0; y < h; y += 12) for (int x = 0; x < w; x += 12) { int p = bm.getPixel(x, y); sum += ((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255); n++; }
+            if (n == 0 || sum / (3.0 * n) < 18) return; // near black: a fade or a slate
+            java.io.File dir = new java.io.File(c.getCacheDir(), "snaps"); dir.mkdirs();
+            java.io.File out = new java.io.File(dir, sha1(key) + ".jpg");
+            try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) { bm.compress(Bitmap.CompressFormat.JPEG, 72, os); }
+            java.util.function.Consumer<String> l = snapListener;
+            if (l != null) l.accept(key);
+        } finally {
+            if (!bm.isRecycled()) bm.recycle();
+        }
+    }
+
+    LivePreview(Context c, View view, View badge) {
+        this(c, view, badge, null);
+    }
+
+    LivePreview(Context c, View view, View badge, View cover) {
+        this.c = c; this.view = view; this.badge = badge; this.cover = cover;
+        this.isSurface = view instanceof SurfaceView;
+        if (isSurface) {
+            ((SurfaceView) view).setZOrderMediaOverlay(false);
+            view.setVisibility(View.GONE);
+            if (cover != null) { cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); }
+        } else {
+            view.setAlpha(0f);
+        }
+        if (badge != null) badge.setAlpha(0f);
     }
 
     /** On by default everywhere (the viewer can turn it off in Control Center). Light 1 GB sticks get a smaller picture instead of none. */
@@ -108,6 +162,12 @@ final class LivePreview {
     }
 
     private boolean light() { return DeviceProfiler.current(c).getActiveTier() == DeviceProfile.Tier.LIGHT; }
+
+    private long motionMs() { return (long) (Brand.MOTION_MED * Math.min(1f, Ui.motion(c))); }
+
+    private void cancelHideSurface() {
+        if (hideSurfaceJob != null) { ui.removeCallbacks(hideSurfaceJob); hideSurfaceJob = null; }
+    }
 
     /** Focus moved to [ch]: stop what plays now and start [ch] after the dwell, if allowed. */
     void focus(M3u.Channel ch) { focus(ch == null ? Collections.<M3u.Channel>emptyList() : Collections.singletonList(ch)); }
@@ -124,7 +184,8 @@ final class LivePreview {
         if (key.equals(currentKey) && player != null && shown) return;
         final int my = ++gen;
         cands = ok; idx = 0; currentKey = key; shown = false;
-        hide();
+        if (player != null) player.stop();
+        hide(false);
         SourceHealth.yieldToPlayback = true; // probes wait: the picture comes first
         pending = () -> start(my);
         ui.postDelayed(pending, DWELL_MS);
@@ -133,6 +194,10 @@ final class LivePreview {
     private void start(int my) {
         if (my != gen) return;
         if (idx >= cands.size()) { stop(); return; }
+        cancelHideSurface();
+        activeGen = my;
+        shown = false;
+        if (isSurface && view.getVisibility() != View.VISIBLE) view.setVisibility(View.VISIBLE);
         M3u.Channel ch = cands.get(idx);
         if (player == null) {
             boolean light = light();
@@ -140,11 +205,15 @@ final class LivePreview {
             player = new ExoPlayer.Builder(c).setLoadControl(lc).build();
             player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
                     .setMaxVideoSize(light ? 640 : 854, light ? 360 : 480).setMaxVideoBitrate(light ? 1_200_000 : 2_500_000).build());
-            player.setVideoTextureView(view);
+            if (isSurface) player.setVideoSurfaceView((SurfaceView) view);
+            else if (view instanceof TextureView) player.setVideoTextureView((TextureView) view);
             player.setVolume(VOLUME);
             player.addListener(new Player.Listener() {
                 @Override public void onPlaybackStateChanged(int state) {
-                    if (state == Player.STATE_READY) show();
+                    if (!isSurface && state == Player.STATE_READY && activeGen == gen && !shown) show();
+                }
+                @Override public void onRenderedFirstFrame() {
+                    if (activeGen == gen && !shown) show();
                 }
                 @Override public void onPlayerError(PlaybackException error) { next(gen); }
                 @Override public void onVideoSizeChanged(VideoSize vs) { fit(vs); }
@@ -183,6 +252,8 @@ final class LivePreview {
             int w, h;
             if ((float) pw / ph > ar) { h = ph; w = Math.round(ph * ar); } else { w = pw; h = Math.round(pw / ar); }
             ViewGroup.LayoutParams lp = view.getLayoutParams();
+            boolean gravityOk = !(lp instanceof FrameLayout.LayoutParams) || ((FrameLayout.LayoutParams) lp).gravity == Gravity.CENTER;
+            if (lp.width == w && lp.height == h && gravityOk) return;
             if (lp instanceof FrameLayout.LayoutParams) { ((FrameLayout.LayoutParams) lp).gravity = Gravity.CENTER; }
             lp.width = w; lp.height = h;
             view.setLayoutParams(lp);
@@ -192,16 +263,67 @@ final class LivePreview {
 
     private void show() {
         shown = true;
+        final int myGen = gen;
+        cancelHideSurface();
         if (currentKey != null) scheduleSnapshot(currentKey);
         if (timeout != null) { ui.removeCallbacks(timeout); timeout = null; }
-        long d = (long) (Brand.MOTION_MED * Math.min(1f, Ui.motion(c)));
-        view.animate().alpha(1f).setDuration(d).start();
+        long d = motionMs();
+        if (isSurface) {
+            if (cover != null) {
+                cover.animate().cancel();
+                cover.setVisibility(View.VISIBLE);
+                if (d > 0) {
+                    cover.animate().alpha(0f).setDuration(d).withEndAction(() -> {
+                        if (myGen == gen && shown) cover.setVisibility(View.INVISIBLE);
+                    }).start();
+                } else {
+                    cover.setAlpha(0f);
+                    cover.setVisibility(View.INVISIBLE);
+                }
+            }
+        } else {
+            view.animate().alpha(1f).setDuration(d).start();
+        }
         if (badge != null) badge.animate().alpha(1f).setDuration(d).start();
     }
 
-    private void hide() {
-        view.animate().cancel(); view.setAlpha(0f);
+    private void hide(boolean hideSurfaceAfter) {
+        cancelHideSurface();
         if (badge != null) { badge.animate().cancel(); badge.setAlpha(0f); }
+        if (isSurface) {
+            final int stopGen = gen;
+            long d = motionMs();
+            if (cover != null) {
+                cover.animate().cancel();
+                cover.setVisibility(View.VISIBLE);
+                if (d > 0 && cover.getAlpha() < 1f && view.isAttachedToWindow() && view.getWindowVisibility() == View.VISIBLE) {
+                    Runnable finish = hideSurfaceAfter ? () -> {
+                        cancelHideSurface();
+                        if (stopGen == gen && !shown) view.setVisibility(View.GONE);
+                    } : null;
+                    if (finish != null) {
+                        hideSurfaceJob = () -> {
+                            hideSurfaceJob = null;
+                            if (stopGen == gen && !shown) {
+                                cover.animate().cancel();
+                                cover.setAlpha(1f);
+                                view.setVisibility(View.GONE);
+                            }
+                        };
+                        ui.postDelayed(hideSurfaceJob, d + 50);
+                    }
+                    ViewPropertyAnimator anim = cover.animate().alpha(1f).setDuration(d);
+                    if (finish != null) anim.withEndAction(finish);
+                    anim.start();
+                    return;
+                }
+                cover.setAlpha(1f);
+            }
+            if (hideSurfaceAfter) view.setVisibility(View.GONE);
+        } else {
+            view.animate().cancel();
+            view.setAlpha(0f);
+        }
     }
 
     /** Stop playback (screen left, or a full-screen player is about to open). */
@@ -210,13 +332,23 @@ final class LivePreview {
         if (pending != null) ui.removeCallbacks(pending);
         if (timeout != null) ui.removeCallbacks(timeout);
         if (snapJob != null) { ui.removeCallbacks(snapJob); snapJob = null; }
-        pending = null; timeout = null; currentKey = null; shown = false; hide();
+        pending = null; timeout = null; currentKey = null; shown = false;
         if (player != null) player.stop();
+        hide(true);
         SourceHealth.yieldToPlayback = false;
     }
 
     void release() {
         stop();
-        if (player != null) { player.release(); player = null; }
+        cancelHideSurface();
+        if (isSurface) {
+            if (cover != null) { cover.animate().cancel(); cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); }
+            view.setVisibility(View.GONE);
+        }
+        if (player != null) {
+            if (isSurface) player.clearVideoSurfaceView((SurfaceView) view);
+            else if (view instanceof TextureView) player.clearVideoTextureView((TextureView) view);
+            player.release(); player = null;
+        }
     }
 }
