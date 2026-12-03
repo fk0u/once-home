@@ -54,6 +54,7 @@ final class LivePreview {
     private final View badge;
     private final View cover;
     private final boolean isSurface;
+    private final boolean covered; // the art sits above the video and fades away (SurfaceView or TextureView)
     private final Handler ui = new Handler(Looper.getMainLooper());
     private ExoPlayer player;
     private List<M3u.Channel> cands = Collections.emptyList();
@@ -146,8 +147,9 @@ final class LivePreview {
     LivePreview(Context c, View view, View badge, View cover) {
         this.c = c; this.view = view; this.badge = badge; this.cover = cover;
         this.isSurface = view instanceof SurfaceView;
-        if (isSurface) {
-            ((SurfaceView) view).setZOrderMediaOverlay(false);
+        this.covered = isSurface || cover != null;
+        if (covered) {
+            if (isSurface) ((SurfaceView) view).setZOrderMediaOverlay(false);
             view.setVisibility(View.GONE);
             if (cover != null) { cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); }
         } else {
@@ -197,8 +199,8 @@ final class LivePreview {
         cancelHideSurface();
         activeGen = my;
         shown = false;
-        if (isSurface && cover != null) { cover.animate().cancel(); cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); } // a fallback source buffers behind the art, not on a stale frame
-        if (isSurface && view.getVisibility() != View.VISIBLE) view.setVisibility(View.VISIBLE);
+        if (covered && cover != null) { cover.animate().cancel(); cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); } // a fallback source buffers behind the art, not on a stale frame
+        if (covered && view.getVisibility() != View.VISIBLE) view.setVisibility(View.VISIBLE);
         M3u.Channel ch = cands.get(idx);
         if (player == null) {
             boolean light = light();
@@ -269,7 +271,7 @@ final class LivePreview {
         if (currentKey != null) scheduleSnapshot(currentKey);
         if (timeout != null) { ui.removeCallbacks(timeout); timeout = null; }
         long d = motionMs();
-        if (isSurface) {
+        if (covered) {
             if (cover != null) {
                 cover.animate().cancel();
                 cover.setVisibility(View.VISIBLE);
@@ -291,7 +293,7 @@ final class LivePreview {
     private void hide(boolean hideSurfaceAfter) {
         cancelHideSurface();
         if (badge != null) { badge.animate().cancel(); badge.setAlpha(0f); }
-        if (isSurface) {
+        if (covered) {
             final int stopGen = gen;
             long d = motionMs();
             if (cover != null) {
@@ -342,7 +344,7 @@ final class LivePreview {
     void release() {
         stop();
         cancelHideSurface();
-        if (isSurface) {
+        if (covered) {
             if (cover != null) { cover.animate().cancel(); cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); }
             view.setVisibility(View.GONE);
         }
