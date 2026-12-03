@@ -4,8 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920, height=1080">
 <title>ONCE</title>
-<style>html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #08080d; }</style>
+<style>html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #15100d; }
+/* The ensō splash (docs/brand/once/motion.html#splash): brush stroke 900 ms, ember 700 ms in, letters 850 ms in.
+   Plain SVG + CSS, no images; boot.js removes it once the app has started. */
+#once-splash { position: absolute; z-index: 99; left: 0; top: 0; width: 1920px; height: 1080px; background: linear-gradient(135deg, #2a211c, #15100d 65%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .38s ease-out, transform .38s ease-out; }
+#once-splash.out { opacity: 0; transform: scale(1.06); }
+#once-splash svg { width: 230px; height: 230px; }
+#once-splash .ring { fill: none; stroke: #ffb066; stroke-width: 24; stroke-linecap: round; stroke-dasharray: 486; stroke-dashoffset: 486; animation: once-brush .9s cubic-bezier(.2,.7,.2,1) forwards; }
+#once-splash .ember { fill: #f07a45; transform-origin: 124px 140px; transform: scale(0); animation: once-ember .45s cubic-bezier(.3,1.6,.5,1) .7s forwards; }
+#once-splash .word { margin-top: 44px; font: 700 76px Quicksand, sans-serif; color: #fff6ec; letter-spacing: 20px; opacity: 0; transform: translateY(18px); animation: once-rise .45s ease-out .85s forwards; }
+@keyframes once-brush { to { stroke-dashoffset: 0; } }
+@keyframes once-ember { to { transform: scale(1); } }
+@keyframes once-rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #once-splash .ring, #once-splash .ember, #once-splash .word { animation-duration: 0s; animation-delay: 0s; } }
+</style>
 <script src="boot.js"></script>
 </head>
-<body></body>
+<body><div id="once-splash"><svg viewBox="0 0 256 256" aria-hidden="true"><path class="ring" d="M205.7 86.7 A88 88 0 1 1 155.2 44.3"/><circle class="ember" cx="124" cy="140" r="26"/></svg><div class="word">ONCE</div></div></body>
 </html>

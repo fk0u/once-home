@@ -32,11 +32,17 @@
     for (var i = 0; i < files.length; i++) if (get(PREFIX + files[i]) === null) { drop(); meta = null; break; }
   }
 
-  var guard = 0;
+  var guard = 0, shownAt = Date.now();
+  /** Fades the ensō splash out once it has played (at least 1.75 s, like the TV launcher). */
+  function unsplash() {
+    var el = document.getElementById('once-splash'); if (!el) return;
+    setTimeout(function () { el.className = 'out'; setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400); }, Math.max(0, 1750 - (Date.now() - shownAt)));
+  }
+  setTimeout(unsplash, 8000); // never hold the viewer behind the splash
   window.TahoeBoot = {
     boot: BOOT, bundled: BUNDLED, version: meta ? meta.version : BUNDLED, source: meta ? 'ota' : 'package',
     /** Called by the app once it has started: the update in use is good. */
-    ready: function () { clearTimeout(guard); put('tahoe.ota.pending', null); },
+    ready: function () { clearTimeout(guard); put('tahoe.ota.pending', null); unsplash(); },
     /** Back to the packaged version. */
     reset: function () { drop(); location.reload(); },
     newer: newer
@@ -52,6 +58,8 @@
   }
 
   function scripts() {
+    // js/shell.js rewrites document.body, so the splash moves to <html> (still on top, z-index 99) before the app runs
+    var splash = document.getElementById('once-splash'); if (splash) document.documentElement.appendChild(splash);
     if (meta) {
       meta.scripts.forEach(function (p) { var s = document.createElement('script'); s.text = get(PREFIX + p) + '\n//# sourceURL=ota/' + p; document.body.appendChild(s); });
     } else {
