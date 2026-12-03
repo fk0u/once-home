@@ -436,7 +436,7 @@ public class Live extends Activity {
             final TextView fnm = nm, fpr = pr, fnum = num;
             r.setOnFocusChangeListener((v, f) -> {
                 r.setBackground(f ? box(0xFFFFFFFF, 18, 0, 0) : box(0x0AFFFFFF, 18, 0, 0));
-                fnm.setTextColor(f ? 0xFF1A1411 : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA60D0D12 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x800D0D12 : 0x80FFFFFF);
+                fnm.setTextColor(f ? 0xFF1A1411 : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA61A1411 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x801A1411 : 0x80FFFFFF);
                 if (f) { detail(e); preview.focus(previewSources(e)); }
             });
             r.setOnClickListener(v -> watch(e));

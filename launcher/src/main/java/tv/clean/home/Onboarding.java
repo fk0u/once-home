@@ -475,7 +475,7 @@ public class Onboarding extends Activity {
         r.setPadding(px(36), px(28), px(36), px(28));
         r.setFocusable(true); r.setClickable(true); r.setTag(selected);
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(28));
-        bg.setColor(selected ? 0x2664D2FF : 0x14FFFFFF);
+        bg.setColor(selected ? 0x26FFB066 : 0x14FFFFFF);
         r.setBackground(bg);
         r.setOnFocusChangeListener((v, f) -> {
             if (f && Ui.highContrast(this)) {
@@ -484,7 +484,7 @@ public class Onboarding extends Activity {
                 r.setText(build.apply(0xFFFFF6EC));
             } else {
                 GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28));
-                g.setColor(f ? 0xFFFFFFFF : selected ? 0x2664D2FF : 0x14FFFFFF);
+                g.setColor(f ? 0xFFFFFFFF : selected ? 0x26FFB066 : 0x14FFFFFF);
                 if (f) g.setStroke(Math.max(2, px(5)), 0xFFFFB066);
                 r.setBackground(g);
                 r.setTextColor(f ? 0xFF1C1613 : 0xFFFFF6EC);

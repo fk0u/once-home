@@ -183,7 +183,7 @@ fun Section(text: String) = Text(text, fontSize = 18.sp, fontWeight = FontWeight
 @Composable
 fun PrimaryButton(text: String, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) = Button(
     onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(0xFF1A1411)),
+    colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Tahoe.Bg),
 ) {
     icon?.let { Icon(it, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
     Text(text, fontWeight = FontWeight.SemiBold)

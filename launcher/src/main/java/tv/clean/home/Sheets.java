@@ -174,7 +174,7 @@ final class Sheets {
                 if (ic != null) ic.setImageTintList(android.content.res.ColorStateList.valueOf(col));
                 for (String tag : new String[]{"t", "s"}) {
                     TextView tv = v.findViewWithTag(tag);
-                    if (tv != null) { tv.setTextColor(tag.equals("s") ? (f ? 0xB3111114 : Ui.TEXT_2) : col); tv.setShadowLayer(0, 0, 0, 0); }
+                    if (tv != null) { tv.setTextColor(tag.equals("s") ? (f ? 0xB31A1411 : Ui.TEXT_2) : col); tv.setShadowLayer(0, 0, 0, 0); }
                 }
                 Slider sl = v.findViewWithTag("sl");
                 if (sl != null) { sl.dark = f; sl.invalidate(); }

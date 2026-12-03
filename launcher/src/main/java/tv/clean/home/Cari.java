@@ -96,7 +96,7 @@ final class Cari extends FrameLayout implements Sheet {
     private void update() {
         String q = query.toString().trim().toLowerCase(Locale.ROOT);
         field.setText(query.length() == 0 ? "|" : query + "|");
-        field.setTextColor(query.length() == 0 ? 0x66F7F8FA : 0xFFFFF6EC);
+        field.setTextColor(query.length() == 0 ? 0x66FFF6EC : 0xFFFFF6EC);
         results.removeAllViews();
         if (q.isEmpty()) { header.setText(I18n.get(lang, "tv.cari_empty").toUpperCase(Locale.ROOT)); return; }
         header.setText(I18n.get(lang, "tv.cari_results", query.toString().trim().toUpperCase(Locale.ROOT)));

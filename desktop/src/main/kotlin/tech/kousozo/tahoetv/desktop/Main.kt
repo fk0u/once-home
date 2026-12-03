@@ -234,7 +234,7 @@ private fun Rail(selected: Screen, onSelect: (Screen) -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Text else if (hover) Tahoe.CardHi else Color.Transparent), contentAlignment = Alignment.Center) {
-                            Icon(s.icon, null, tint = if (on) Color(0xFF1C1613) else Tahoe.Dim, modifier = Modifier.size(22.dp))
+                            Icon(s.icon, null, tint = if (on) Tahoe.Bg else Tahoe.Dim, modifier = Modifier.size(22.dp))
                         }
                         // the name under the icon: nobody has to hover to learn what a button does
                         Text(s.label, fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

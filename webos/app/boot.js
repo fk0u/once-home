@@ -3,7 +3,7 @@
  * update that does not finish starting within 20 seconds, or crashed the last time, is dropped. ES5. */
 (function () {
   'use strict';
-  var BOOT = 1;
+  var BOOT = 2;
   // Written by webos/tools/manifest.js from gradle.properties and the file list; do not edit by hand.
   var BUNDLED = '3.8.12';
   var BUNDLE = {"styles":["style.css"],"scripts":["js/lib.js","js/epg.js","js/slate.js","js/resume.js","js/i18n.js","js/ui.js","js/shell.js","js/data.js","js/update.js","js/preview.js","js/player.js","js/screens.js","js/setup.js","js/app.js"]};

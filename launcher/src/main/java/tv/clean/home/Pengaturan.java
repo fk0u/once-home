@@ -32,7 +32,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     Pengaturan(Home h) {
         super(h);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage(); cfg = Cfg.p(h);
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
+        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A211C, 0xFF15100D}));
         setClickable(true);
 
         panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL); // before the nav: its click handlers reach for it

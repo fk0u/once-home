@@ -417,7 +417,7 @@ final class Prayer {
             String lang = TvViewer.get(c).getLanguage();
             Locale loc = Locale.forLanguageTag(lang);
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF50A0B10);
+            setBackgroundColor(0xF517110E);
             Ui.crumb(this, R.drawable.ic_moon_star, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_title"));
 
             Object[] n = next(c);

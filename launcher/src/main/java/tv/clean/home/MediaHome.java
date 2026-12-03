@@ -248,7 +248,7 @@ final class MediaHome extends FrameLayout {
         FrameLayout wrap = new FrameLayout(c); wrap.setClipChildren(false);
         View glow = new View(c);
         GradientDrawable gg = new GradientDrawable(); gg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x665CD1FF, 0x005CD1FF}); // radius = the glow view's half height, so no hard edge
+        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x66FFB066, 0x00FFB066}); // radius = the glow view's half height, so no hard edge
         glow.setBackground(gg); glow.setAlpha(0f);
         LayoutParams glp = new LayoutParams(px(560), px(330)); glp.leftMargin = -px(100); glp.topMargin = -px(64);
         wrap.addView(glow, glp);

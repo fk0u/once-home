@@ -51,7 +51,7 @@ object Brand {
     const val LIGHT_TEXT_3 = 0x9E15100D.toInt()
     const val LIGHT_STROKE = 0x2915100D.toInt()
     /** Accent on light surfaces (cyan is too pale on white). */
-    const val LIGHT_ACCENT = 0xFFB4501E.toInt()
+    const val LIGHT_ACCENT = 0xFF9E4318.toInt()
 
     /** High contrast: pure black/white surfaces, solid borders, yellow focus ring. */
     const val HC_CANVAS = 0xFF000000.toInt()
