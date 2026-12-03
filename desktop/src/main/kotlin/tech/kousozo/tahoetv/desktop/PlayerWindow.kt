@@ -230,12 +230,12 @@ object PlayerWindow {
             stroke = Color.web("#FFB066"); strokeWidth = 7.0; strokeLineCap = javafx.scene.shape.StrokeLineCap.ROUND
         }
     }
-    private val ensoEmber by lazy { javafx.scene.shape.Circle(-1.0, 3.0, 7.5, Color.web("#F07A45")) }
+    private val ensoEmber by lazy { javafx.scene.shape.Circle(7.5, Color.web("#F07A45")).apply { translateX = -1.0; translateY = 3.0 } } // StackPane centres children: offset by translation
     private val spinTimer by lazy { Timeline(KeyFrame(Duration.millis(16.0), {
         if (ThemePrefs.reduceMotion) return@KeyFrame // reduced motion: the mark stays still
-        spinPhase = (spinPhase + 1) % 1050 // one ring turn every 70 frames (~1.1 s), one ember breath every 75 (~1.2 s)
-        ensoRing.rotate = (spinPhase * 360.0 / 70.0) % 360.0
-        val b = 0.82 + 0.18 * (0.5 + 0.5 * kotlin.math.sin(spinPhase * 2 * Math.PI / 75.0))
+        spinPhase = (spinPhase + 1) % 88 // one 1.4 s cycle (88 frames): a ring turn and an ember breath
+        ensoRing.rotate = spinPhase * 360.0 / 88.0
+        val b = 0.82 + 0.18 * (0.5 + 0.5 * kotlin.math.sin(spinPhase * 2 * Math.PI / 88.0))
         ensoEmber.scaleX = b; ensoEmber.scaleY = b
     })).apply { cycleCount = Timeline.INDEFINITE } }
 
