@@ -62,7 +62,7 @@ fun RemoteScreen() {
     val activeDev = devState.active()
     val host = activeDev?.host ?: p.getString("host", "").orEmpty()
     val token = activeDev?.token ?: p.getString("token", "").orEmpty()
-    val tvName = activeDev?.name?.ifBlank { "Tahoe TV" } ?: "Tahoe TV"
+    val tvName = activeDev?.name?.ifBlank { "ONCE" } ?: "ONCE"
     var showDevices by remember { mutableStateOf(false) }
     var showTvSettings by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(false) }
@@ -130,13 +130,13 @@ fun RemoteScreen() {
         ) {
             devState.devices.forEach { d ->
                 val on = d.id == activeDev?.id
-                TvCardTile(d.name.ifBlank { "Tahoe TV" }, if (on) L("remote.connected") else L("remote.tap_control"), if (on) Tahoe.Good else Tahoe.Faint, on) {
+                TvCardTile(d.name.ifBlank { "ONCE" }, if (on) L("remote.connected") else L("remote.tap_control"), if (on) Tahoe.Good else Tahoe.Faint, on) {
                     if (!on) { Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++ }
                 }
             }
             found.forEach { f ->
-                TvCardTile(f.name ?: "Tahoe TV", L("remote.tap_connect"), Color(tech.kousozo.tahoetv.core.Brand.SUN), false) {
-                    NoCodePair.start(c, f.ip, f.name ?: "Tahoe TV") { pinFor = f.ip }
+                TvCardTile(f.name ?: "ONCE", L("remote.tap_connect"), Color(tech.kousozo.tahoetv.core.Brand.SUN), false) {
+                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = f.ip }
                 }
             }
         }
@@ -202,7 +202,7 @@ fun RemoteScreen() {
             }
         }
 
-        // TV on another network: QR or 6-digit code; install Tahoe on a TV
+        // TV on another network: QR or 6-digit code; install ONCE on a TV
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Tahoe.Surface)
             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp))
             .padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

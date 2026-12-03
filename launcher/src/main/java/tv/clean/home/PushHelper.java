@@ -22,7 +22,7 @@ import java.util.Locale;
 import tech.kousozo.tahoetv.core.ControlPlane;
 import tech.kousozo.tahoetv.core.TahoeVersion;
 
-/** Connects Tahoe TV (TV & Phone) to the Control Plane for telemetry, SSE/background push, and in-app banners. */
+/** Connects ONCE (TV & Phone) to the Control Plane for telemetry, SSE/background push, and in-app banners. */
 final class PushHelper {
     private static final String CHANNEL_ID = "tahoe_push";
     private static final int JOB_ID = 4401;

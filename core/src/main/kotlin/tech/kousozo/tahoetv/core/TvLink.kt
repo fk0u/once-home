@@ -7,8 +7,8 @@ import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
 import org.json.JSONObject
 
-/** Remote control of a TV running Tahoe over its paired WebSocket (port 8765). Works without ADB, e.g. on TV boxes
- *  where Tahoe was installed from a USB stick. Uses protocol v2 envelopes ([Protocol]) with v1 compatibility. */
+/** Remote control of a TV running ONCE over its paired WebSocket (port 8765). Works without ADB, e.g. on TV boxes
+ *  where ONCE was installed from a USB stick. Uses protocol v2 envelopes ([Protocol]) with v1 compatibility. */
 class TvLink(
     val host: String,
     private val token: String,
@@ -197,7 +197,7 @@ class TvLink(
     /** Sleep timer in minutes, 0 = off. */
     fun sleep(minutes: Int) = sendProtocol(Protocol.Sleep(minutes))
 
-    /** Tahoe Connect (#88): tune a specific channel on the TV by stable channelId (fallback url). */
+    /** ONCE Connect (#88): tune a specific channel on the TV by stable channelId (fallback url). */
     @JvmOverloads
     fun sessionLoad(channelId: String, url: String = "", name: String = "", startAt: Long = 0L) =
         sendProtocol(Protocol.SessionLoad(channelId = channelId, url = url, name = name, startAt = startAt), withLegacy = false)
@@ -252,7 +252,7 @@ class TvLink(
             return PairResult(
                 token = token,
                 id = res.optString("id").ifBlank { host.trim() },
-                name = res.optString("name").ifBlank { "Tahoe TV" },
+                name = res.optString("name").ifBlank { "ONCE" },
                 role = res.optString("role").ifBlank { "owner" },
             )
         }
@@ -272,7 +272,7 @@ class TvLink(
         fun pairStatus(host: String, id: String): Any {
             val res = JSONObject(Web.request("GET", "${httpBase(host)}/pair/status?id=" + java.net.URLEncoder.encode(id, "UTF-8"), null, 5000))
             return when (val st = res.optString("state")) {
-                "approved" -> PairResult(res.optString("token"), res.optString("id").ifBlank { host.trim() }, res.optString("name").ifBlank { "Tahoe TV" }, res.optString("role").ifBlank { "owner" })
+                "approved" -> PairResult(res.optString("token"), res.optString("id").ifBlank { host.trim() }, res.optString("name").ifBlank { "ONCE" }, res.optString("role").ifBlank { "owner" })
                 else -> st.ifBlank { "expired" }
             }
         }

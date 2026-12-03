@@ -42,7 +42,7 @@
 - **3.4 Simple & Connect (Batch 2) & Hardening:**
   - #153 (Dependabot & build dependencies sync across workflows and Gradle/Compose versions): merged in #153.
   - #43, #46 (Standby Adzan today/tomorrow cache, midnight Subuh rollover, `00:05` refresh + backoff retry, `goAsync()` + wake lock; persistent exponential Kids PIN lockout `2s -> 30s -> 300s` + `android:allowBackup="false"` on launcher & companion): merged in #154.
-  - #93, #88 (Phone↔TV `Protocol` v2 with typed envelopes, acks & keep-alive; Tahoe Connect P0–P1 device picker sheet, active target pill, handoff `watch`/`stop`, now-playing mirror): merged in #155.
+  - #93, #88 (Phone↔TV `Protocol` v2 with typed envelopes, acks & keep-alive; ONCE Connect P0–P1 device picker sheet, active target pill, handoff `watch`/`stop`, now-playing mirror): merged in #155.
   - #90, #64, #34 (Simple Mode `Viewer.simpleMode` toggle & larger TV layout/font scale, TalkBack `contentDescription` & touch-exploration player controls, native TV `numOverlay` pill with OK confirm & `KEYCODE_DEL`/`KEYCODE_LAST_CHANNEL`): merged in #156.
   - #157 (Docs & task sync after #153–#156): merged in #157.
   - #37, #88 (Multi-TV `PairedDevices` store & unit tests, `TvLink.pairWithInfo`, launcher `Companion` `/devices` & `/devices/revoke`, `NsdManager` `TvDiscovery`, `TvDevicesSheet`, `Remote.kt` multi-TV selector): merged in #158.
@@ -60,7 +60,7 @@
 1. **Attribution:** commits end with `Co-Authored-By: bensoncloud <bensoncloud@bot.cue.im>`. Never credit Claude in commits, PR bodies or merge commits. Squash-merge with a custom body.
 2. **No release unless the owner asks.** Merges need the owner's explicit "merge #N".
 3. **Security goes to private advisories** (SECURITY.md), never public issues.
-4. **Mochy Music (GPL-3.0) is design inspiration only.** Don't copy its code or assets (Tahoe is MIT).
+4. **Mochy Music (GPL-3.0) is design inspiration only.** Don't copy its code or assets (ONCE is MIT).
 5. **Users' personal data stays private.** No owner name, city or photos in public builds (#78).
 6. **No force-push** unless the owner says so explicitly (the history rewrite was a one-off, approved).
 

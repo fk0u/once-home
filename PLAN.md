@@ -1,8 +1,8 @@
 > Arsip rencana v2. Rencana terbaru: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-# Rencana v2: Tahoe TV (gaya tvOS 26)
+# Rencana v2: ONCE (gaya tvOS 26)
 
-Arah baru: **modern minimalis tapi editorial**. Tetap bahasa desain "Tahoe"/Liquid Glass, tapi mengikuti **tvOS 26**,
+Arah baru: **modern minimalis tapi editorial**. Tetap bahasa desain "ONCE"/Liquid Glass, tapi mengikuti **tvOS 26**,
 bukan macOS. Foto/artwork besar sebagai hero, tipografi besar dan tenang, sedikit kaca, banyak ruang kosong.
 Setiap fitur punya issue sendiri. Status dan diskusi ada di sana.
 

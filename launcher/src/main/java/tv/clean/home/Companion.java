@@ -98,7 +98,7 @@ final class Companion extends NanoWSD {
         try { start(NanoHTTPD.SOCKET_READ_TIMEOUT, true); } catch (IOException e) { return; }
         String id = deviceId();
         NsdServiceInfo si = new NsdServiceInfo();
-        si.setServiceName("Tahoe TV (" + id.substring(0, 4).toUpperCase(Locale.ROOT) + ")");
+        si.setServiceName("ONCE (" + id.substring(0, 4).toUpperCase(Locale.ROOT) + ")");
         si.setServiceType("_tahoetv._tcp");
         si.setPort(PORT);
         si.setAttribute("id", id);
@@ -267,7 +267,7 @@ final class Companion extends NanoWSD {
         Response resp = json(Response.Status.OK, new JSONObject()
                 .put("token", token)
                 .put("id", deviceId())
-                .put("name", "Tahoe TV")
+                .put("name", "ONCE")
                 .put("role", "owner"));
         resp.addHeader("Set-Cookie", "tahoe_session=" + token + "; Path=/; HttpOnly; SameSite=Strict");
         return resp;
@@ -317,7 +317,7 @@ final class Companion extends NanoWSD {
         JSONObject o = new JSONObject();
         if (st instanceof tech.kousozo.tahoetv.core.PairRequests.Status.Approved) {
             o.put("state", "approved").put("token", ((tech.kousozo.tahoetv.core.PairRequests.Status.Approved) st).getToken())
-                    .put("id", deviceId()).put("name", "Tahoe TV").put("role", "owner");
+                    .put("id", deviceId()).put("name", "ONCE").put("role", "owner");
         } else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Pending.INSTANCE) o.put("state", "pending");
         else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Denied.INSTANCE) o.put("state", "denied");
         else o.put("state", "expired");
@@ -409,7 +409,7 @@ final class Companion extends NanoWSD {
 
     private String welcomePayload() {
         Protocol.Welcome w = new Protocol.Welcome(
-                Protocol.VERSION, deviceId(), "Tahoe TV", appVersion(),
+                Protocol.VERSION, deviceId(), "ONCE", appVersion(),
                 Arrays.asList("hls", "dash", "ac3", "hevc"));
         return Protocol.encode(w, "s-" + serverSeq.incrementAndGet(), System.currentTimeMillis(), deviceId(), false).toString();
     }

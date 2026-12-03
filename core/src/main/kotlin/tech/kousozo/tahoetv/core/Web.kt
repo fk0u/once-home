@@ -339,7 +339,7 @@ object Web {
     fun ask(key: String, model: String, question: String, city: String, history: List<Pair<String, String>> = emptyList(), lang: String = "id"): String {
         val sys = when (lang) {
             "en" -> "You are an assistant named Tahoe. Answer concisely and warmly in English. Use Google Search for recent facts. User's city: $city."
-            "zh" -> "你是名叫 Tahoe 的助手。请用简洁友好的简体中文回答。需要最新信息时使用 Google 搜索。用户城市：$city。"
+            "zh" -> "你是名叫 ONCE 的助手。请用简洁友好的简体中文回答。需要最新信息时使用 Google 搜索。用户城市：$city。"
             else -> "Kamu asisten bernama Tahoe. Jawab singkat dan santai dalam Bahasa Indonesia. Untuk fakta terbaru gunakan pencarian Google. Kota pengguna: $city."
         }
         fun body(search: Boolean) = JSONObject()

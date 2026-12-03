@@ -229,7 +229,7 @@ private fun open(c: android.content.Context, url: String) {
     runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
-private const val REPO = "https://github.com/fk0u/tahoe-tv"
+private const val REPO = "https://github.com/fk0u/once-home"
 
 // ============================================================================ Watchlist
 
@@ -362,7 +362,7 @@ fun ProfileScreen() {
     )
     if (aboutOpen) AlertDialog(
         onDismissRequest = { aboutOpen = false },
-        title = { Text("Tahoe TV") },
+        title = { Text("ONCE") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${I18n.get(lang, "profile.version_label")}: $versionName", color = Tahoe.Dim, fontSize = 14.sp)
@@ -1025,13 +1025,13 @@ fun ConnectTvPage() {
         // living radar: ripples, sweep, drifting dust; each TV pops in with a beam to it (tap = switch / connect without a code)
         val nodes = buildList {
             devState.devices.forEach { d ->
-                add(RadarNode("d" + d.id, d.name.ifBlank { "Tahoe TV" }, true, I18n.get(lang, "connect.active")) {
+                add(RadarNode("d" + d.id, d.name.ifBlank { "ONCE" }, true, I18n.get(lang, "connect.active")) {
                     Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
                 })
             }
             discovered.forEach { f ->
-                add(RadarNode("f" + f.ip, f.name ?: "Tahoe TV", false, I18n.get(lang, "remote.tap_connect")) {
-                    NoCodePair.start(c, f.ip, f.name ?: "Tahoe TV") { pinFor = it }
+                add(RadarNode("f" + f.ip, f.name ?: "ONCE", false, I18n.get(lang, "remote.tap_connect")) {
+                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 })
             }
         }
@@ -1039,13 +1039,13 @@ fun ConnectTvPage() {
 
         MenuGroup(I18n.get(lang, "connect.found_eyebrow")) {
             devState.devices.forEach { d ->
-                MenuRow(Icons.Rounded.Tv, d.name.ifBlank { "Tahoe TV" }, I18n.get(lang, "connect.active"), Tahoe.Good) {
+                MenuRow(Icons.Rounded.Tv, d.name.ifBlank { "ONCE" }, I18n.get(lang, "connect.active"), Tahoe.Good) {
                     Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
                 }
             }
             discovered.forEach { f ->
-                MenuRow(Icons.Rounded.Tv, f.name ?: "Tahoe TV", I18n.get(lang, "remote.tap_connect"), Tahoe.Accent) {
-                    NoCodePair.start(c, f.ip, f.name ?: "Tahoe TV") { pinFor = it }
+                MenuRow(Icons.Rounded.Tv, f.name ?: "ONCE", I18n.get(lang, "remote.tap_connect"), Tahoe.Accent) {
+                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 }
             }
             MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {

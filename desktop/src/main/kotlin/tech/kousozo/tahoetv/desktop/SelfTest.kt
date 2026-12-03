@@ -14,7 +14,7 @@ import tech.kousozo.tahoetv.core.LocalTv
 import tech.kousozo.tahoetv.core.Sources
 import tech.kousozo.tahoetv.core.Web
 
-/** `Tahoe TV --selftest [report-file]`: runs the core paths of the desktop app one by one, without a window, and writes
+/** `ONCE --selftest [report-file]`: runs the core paths of the desktop app one by one, without a window, and writes
  *  a plain report (also to ~/.tahoetv/selftest.txt). Used by CI on Windows/macOS against the packaged app, and for
  *  support ("Kirim log") when something fails on one OS only. Every step is timed and its error kept, nothing stops it. */
 object SelfTest {
@@ -38,7 +38,7 @@ object SelfTest {
     }
 
     fun run(reportPath: String?): Int {
-        line("Tahoe TV selftest · ${System.getProperty("jpackage.app-version") ?: "dev"}")
+        line("ONCE selftest · ${System.getProperty("jpackage.app-version") ?: "dev"}")
         line("os=${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} · java=${System.getProperty("java.version")} (${System.getProperty("java.vendor")})")
         line("java.home=${System.getProperty("java.home")}")
         line("user.home=${System.getProperty("user.home")} · user.dir=${System.getProperty("user.dir")} · charset=${java.nio.charset.Charset.defaultCharset()} · file.encoding=${System.getProperty("file.encoding")}")

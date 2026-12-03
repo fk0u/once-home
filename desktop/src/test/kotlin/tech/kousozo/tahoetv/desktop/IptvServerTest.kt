@@ -50,14 +50,14 @@ class IptvServerTest {
             val dashCon = URI("$baseUrl/").toURL().openConnection() as HttpURLConnection
             assertEquals(200, dashCon.responseCode)
             val html = dashCon.inputStream.bufferedReader().readText()
-            assertTrue(html.contains("Tahoe IPTV Server"))
+            assertTrue(html.contains("ONCE IPTV Server"))
 
             // Test /info
             val infoCon = URI("$baseUrl/info").toURL().openConnection() as HttpURLConnection
             assertEquals(200, infoCon.responseCode)
             val infoJson = JSONObject(infoCon.inputStream.bufferedReader().readText())
             assertEquals("desktop", infoJson.getString("role"))
-            assertEquals("Tahoe Desktop", infoJson.getString("name"))
+            assertEquals("ONCE Desktop", infoJson.getString("name"))
             assertEquals(Protocol.VERSION, infoJson.getInt("proto"))
             assertTrue(infoJson.getInt("channels") > 0)
 

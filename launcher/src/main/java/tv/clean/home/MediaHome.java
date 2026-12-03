@@ -362,13 +362,13 @@ final class MediaHome extends FrameLayout {
         ui.postDelayed(clockTick, Acct.clockTickMs(home));
     }
 
-    // ------------------------------------------------------------------ greeting (typewriter, replaces the old "Tahoe TV" label)
+    // ------------------------------------------------------------------ greeting (typewriter, replaces the old "ONCE" label)
 
     private String[] greetLines = new String[0];
     private int greetLine, greetChar;
     private final Runnable greetTick = this::greetStep;
 
-    /** Called each time Tahoe Live is opened: the greeting and the clock are for now, not for when the app started. */
+    /** Called each time ONCE Live is opened: the greeting and the clock are for now, not for when the app started. */
     void onOpened() { startGreeting(); tickClock(); }
 
     private void startGreeting() {
@@ -377,7 +377,7 @@ final class MediaHome extends FrameLayout {
         int h = cal.get(java.util.Calendar.HOUR_OF_DAY);
         String k = h < 11 ? "greet.morning" : h < 15 ? "greet.day" : h < 18 ? "greet.evening" : "greet.night";
         if (h >= 18 && h < 19) k = "greet.evening";
-        greetLines = new String[]{I18n.get(lang, k), "Tahoe TV"};
+        greetLines = new String[]{I18n.get(lang, k), "ONCE"};
         greetLine = 0; greetChar = 0;
         if (Ui.dur(home, Ui.MED) == 0) { greeting.setText(greetLines[0]); return; } // reduced motion: static
         ui.removeCallbacks(greetTick); ui.post(greetTick);

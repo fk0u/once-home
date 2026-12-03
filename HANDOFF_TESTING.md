@@ -1,6 +1,6 @@
-# 📋 Hand-off Dokumen: Implementasi & Pengujian Tahoe IPTV Server, Live TV, Sports & VOD
+# 📋 Hand-off Dokumen: Implementasi & Pengujian ONCE IPTV Server, Live TV, Sports & VOD
 
-Dokumen ini disusun untuk tim developer dan kontributor guna memverifikasi, melakukan *build*, serta menjalankan pengujian menyeluruh terhadap fitur **IPTV Server LAN**, **Pengkategorian Live TV & VOD**, serta **Pengecekan Status Siaran (Live vs Offline)** pada aplikasi Tahoe TV.
+Dokumen ini disusun untuk tim developer dan kontributor guna memverifikasi, melakukan *build*, serta menjalankan pengujian menyeluruh terhadap fitur **IPTV Server LAN**, **Pengkategorian Live TV & VOD**, serta **Pengecekan Status Siaran (Live vs Offline)** pada aplikasi ONCE.
 
 ---
 
@@ -90,7 +90,7 @@ curl -s http://localhost:8088/api/channels | jq '.channels[] | select(.group | t
 curl -s http://localhost:8088/playlist.m3u | grep -E "KODIPROP|EXTINF" | head -n 20
 ```
 
-### C. Menjalankan Aplikasi Tahoe TV Desktop
+### C. Menjalankan Aplikasi ONCE Desktop
 ```bash
 ./gradlew :desktop:run
 ```

@@ -1,5 +1,5 @@
 [Unit]
-Description=Tahoe TV server
+Description=ONCE server
 After=network-online.target
 Wants=network-online.target
 

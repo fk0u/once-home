@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import tech.kousozo.tahoetv.core.Scan
 import tech.kousozo.tahoetv.core.TvAdb
 
-/** Find the home TV, then debloat + install + configure Tahoe from this computer (same steps as the phone wizard). */
+/** Find the home TV, then debloat + install + configure ONCE from this computer (same steps as the phone wizard). */
 @Composable
 fun HomeTvScreen(onRemote: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -51,11 +51,11 @@ fun HomeTvScreen(onRemote: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 28.dp, top = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val tv = Session.tv
         if (tv == null) {
-            Title("TV Rumah", "Pasang dan atur Tahoe di Android TV lewat Wi-Fi. Laptop dan TV harus di jaringan yang sama.")
+            Title("TV Rumah", "Pasang dan atur ONCE di Android TV lewat Wi-Fi. Laptop dan TV harus di jaringan yang sama.")
             Glass(Modifier.fillMaxWidth()) {
                 Text("Di TV, nyalakan debugging sekali saja:", fontWeight = FontWeight.SemiBold)
                 Text("Setelan → Preferensi Perangkat → Tentang → tekan \"Build\" 7× → kembali → Opsi developer → USB debugging: AKTIF.\n" +
-                    "Beberapa TV box (mis. M96) hanya membuka debugging lewat kabel USB; untuk itu pasang Tahoe lewat flashdisk lalu pakai Remote dengan kode.",
+                    "Beberapa TV box (mis. M96) hanya membuka debugging lewat kabel USB; untuk itu pasang ONCE lewat flashdisk lalu pakai Remote dengan kode.",
                     color = Tahoe.Dim, fontSize = 14.sp, lineHeight = 20.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,7 +112,7 @@ private fun Manage(tv: TvAdb, onRemote: () -> Unit) {
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Title(tv.model, "Android ${tv.release} (SDK ${tv.sdk})" + (if (tv.lowRam) " · RAM rendah" else "") + " · ${tv.host}" +
-            (info?.third?.let { " · Tahoe $it terpasang" } ?: ""))
+            (info?.third?.let { " · ONCE $it terpasang" } ?: ""))
         Spacer(Modifier.weight(1f))
         IconAction(Icons.Rounded.SettingsRemote, "Remote & Cermin", filled = true, onClick = onRemote)
         Spacer(Modifier.width(8.dp))
@@ -133,7 +133,7 @@ private fun Manage(tv: TvAdb, onRemote: () -> Unit) {
             }
         }
         Glass(Modifier.weight(1f)) {
-            Text("Tahoe", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("ONCE", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text("Nama, kota, dan API key diambil dari Setelan app ini.\nDock: ${dockFor(apps).joinToString(", ") { tv.label(it) }.ifEmpty { "bawaan" }}",
                 color = Tahoe.Dim, fontSize = 14.sp, lineHeight = 20.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -156,7 +156,7 @@ private fun Manage(tv: TvAdb, onRemote: () -> Unit) {
     if (confirmRestore) AlertDialog(
         onDismissRequest = { confirmRestore = false },
         title = { Text("Pulihkan TV?") },
-        text = { Text("Launcher bawaan dan aplikasi dari daftar debloat dinyalakan lagi, lalu Tahoe di-uninstall.") },
+        text = { Text("Launcher bawaan dan aplikasi dari daftar debloat dinyalakan lagi, lalu ONCE di-uninstall.") },
         confirmButton = { TextButton({ confirmRestore = false; run { restore(tv, info!!.first, ::say) } }) { Text("Pulihkan", color = Tahoe.Bad) } },
         dismissButton = { TextButton({ confirmRestore = false }) { Text("Batal") } },
     )
@@ -169,14 +169,14 @@ private fun install(tv: TvAdb, disable: Set<String>, dock: List<String>, disable
     disable.filterNot(TvAdb::protectedPkg).forEach { pkg ->
         val ok = "disabled" in tv.sh("pm disable-user --user 0 $pkg"); say((if (ok) "✓ dimatikan " else "✗ ") + tv.label(pkg))
     }
-    if (tv.sdk < 26) { say("! Android terlalu lama untuk launcher Tahoe (butuh 8.0+). Hanya debloat."); return }
+    if (tv.sdk < 26) { say("! Android terlalu lama untuk launcher ONCE (butuh 8.0+). Hanya debloat."); return }
     val apk = File.createTempFile("tahoe", ".apk").apply { deleteOnExit() }
     val apkStream = listOf("/TahoeTV-Android-TV.apk", "/TahoeTV-App-for-TV-and-Phone.apk", "/tahoe-launcher.apk")
         .firstNotNullOfOrNull { Session::class.java.getResourceAsStream(it) }!!
     apkStream.use { input -> apk.outputStream().use { input.copyTo(it) } }
-    tv.installLauncher(apk, say); say("✓ Tahoe TV terpasang")
+    tv.installLauncher(apk, say); say("✓ ONCE terpasang")
     val home = tv.makeHome(say, disableStock)
-    say(if (home == TvAdb.PKG) "✓ Tahoe jadi Home" else "! Home masih $home (cek manual)")
+    say(if (home == TvAdb.PKG) "✓ ONCE jadi Home" else "! Home masih $home (cek manual)")
     val cfg = buildMap {
         Settings.name.takeIf { it.isNotBlank() }?.let { put("user_name", it) }
         put("city", Settings.city); put("province", Settings.province); put("latitude", "${Settings.lat}"); put("longitude", "${Settings.lon}")
@@ -191,6 +191,6 @@ private fun install(tv: TvAdb, disable: Set<String>, dock: List<String>, disable
 private fun restore(tv: TvAdb, installed: Set<String>, say: (String) -> Unit) {
     (TvAdb.CATALOG.map { it.pkg } + TvAdb.STOCK_LAUNCHERS).filter { it in installed }.forEach { tv.sh("pm enable $it"); say("✓ dinyalakan ${tv.label(it)}") }
     tv.sh("settings put global private_dns_mode opportunistic"); tv.sh("settings delete secure screensaver_components")
-    say(tv.sh("pm uninstall ${TvAdb.PKG}; pm uninstall ${TvAdb.OLD_PKG}").trim() + " (uninstall Tahoe)")
+    say(tv.sh("pm uninstall ${TvAdb.PKG}; pm uninstall ${TvAdb.OLD_PKG}").trim() + " (uninstall ONCE)")
     tv.sh("input keyevent KEYCODE_HOME"); say("✓ Selesai")
 }

@@ -37,7 +37,7 @@ const ALLOWED_PLATFORMS = new Set([
   "linux",
 ]);
 const ALLOWED_KINDS = new Set(["info", "update", "warning", "urgent"]);
-const GITHUB_REPO = "fk0u/tahoe-tv";
+const GITHUB_REPO = "fk0u/once-home";
 const MAX_BODY_BYTES = 64 * 1024;
 const DEFAULT_PLAYLIST_URL = "https://iptv-org.github.io/iptv/countries/id.m3u";
 const DHANY_PLAYLIST_URL = "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u";
@@ -238,7 +238,7 @@ function sendJson(res, status, data, extraHeaders = {}) {
 }
 
 /**
- * Creates the Tahoe Control Plane HTTP + SSE server.
+ * Creates the ONCE Control Plane HTTP + SSE server.
  */
 /** Counts the real catalogue from iptv-org's stream index: a channel id looks like "RCTI.id", the suffix is its country. */
 export function summarizeCatalog(streams) {
@@ -289,7 +289,7 @@ export function createTahoeServer({
     const origin = req.headers.origin;
     if (!origin) return {};
     if (
-      origin === "https://tahoe.kousozo.tech" ||
+      origin === "https://once.kousozo.tech" ||
       origin.startsWith("http://localhost:") ||
       origin.startsWith("http://127.0.0.1:")
     ) {
@@ -622,7 +622,7 @@ export function createTahoeServer({
         return sendJson(res, r.status, { delivered: r.delivered || 0 }, cors);
       }
 
-      // ------------------------------------------------------------- Tahoe Arcade party rooms
+      // ------------------------------------------------------------- ONCE Arcade party rooms
       if (path.startsWith("/api/arcade/")) {
         const q = (k) => u.searchParams.get(k) || "";
         const code = q("code").toUpperCase();

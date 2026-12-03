@@ -14,13 +14,13 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The start-up animation shown once each time the launcher process starts (TV switched on, or Tahoe restarted):
+/** The start-up animation shown once each time the launcher process starts (TV switched on, or ONCE restarted):
  *  the logo pops in with a soft cyan pulse, the name types in letter by letter, a light bar sweeps, then it fades away.
  *  Plain Views and property animators only (no blur, no extra layers) so it stays smooth on 1 GB TVs. */
 final class Splash extends FrameLayout {
     static boolean shown;                    // once per process
     static volatile boolean active;          // keys are ignored while it plays
-    private static final String NAME = "Tahoe TV";
+    private static final String NAME = "ONCE";
     private final float S;
     private final TextView[] letters = new TextView[NAME.length()];
     private final View logo, ring, bar;

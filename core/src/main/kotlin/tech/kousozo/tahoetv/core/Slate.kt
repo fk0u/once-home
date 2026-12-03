@@ -1,6 +1,6 @@
 package tech.kousozo.tahoetv.core
 
-/** What every player shows in place of a channel that can't play (#76, #114): a calm Tahoe "slate" with the apology in
+/** What every player shows in place of a channel that can't play (#76, #114): a calm ONCE "slate" with the apology in
  *  Indonesian, English and Chinese at once (the viewer's language first), a short reason, and the actions. Players
  *  keep retrying in the background every [RETRY_SECONDS] and switch back to the broadcast as soon as a source works. */
 object Slate {
@@ -86,13 +86,13 @@ object Slate {
 
     /** Several ways to say it, per language, so a channel that stays down doesn't repeat one sentence. */
     private val HEADLINES = mapOf(
-        "en" to listOf("This channel is taking a break. We're trying other sources for you.", "No signal right now. Tahoe TV keeps searching for a working source.",
+        "en" to listOf("This channel is taking a break. We're trying other sources for you.", "No signal right now. ONCE keeps searching for a working source.",
             "This broadcast can't be reached at the moment. Hang tight, we'll reconnect automatically.", "Sorry, this channel isn't available. We're retrying in the background."),
-        "id" to listOf("Siaran ini sedang istirahat sebentar. Kami mencoba sumber lain untukmu.", "Belum ada sinyal. Tahoe TV terus mencari sumber yang berfungsi.",
+        "id" to listOf("Siaran ini sedang istirahat sebentar. Kami mencoba sumber lain untukmu.", "Belum ada sinyal. ONCE terus mencari sumber yang berfungsi.",
             "Siaran ini belum bisa dijangkau. Tunggu sebentar, kami sambungkan otomatis.", "Mohon maaf, saluran ini sedang tidak tersedia. Kami mencoba lagi di latar belakang."),
-        "zh" to listOf("该频道暂时休息，我们正在为你尝试其他信号源。", "目前没有信号，Tahoe TV 会持续寻找可用的信号源。",
+        "zh" to listOf("该频道暂时休息，我们正在为你尝试其他信号源。", "目前没有信号，ONCE 会持续寻找可用的信号源。",
             "暂时无法连接此直播，请稍候，我们会自动重新连接。", "抱歉，该频道暂时不可用，我们正在后台重试。"),
-        "ar" to listOf("هذه القناة في استراحة قصيرة. نجرّب مصادر أخرى لك.", "لا توجد إشارة الآن. يواصل Tahoe TV البحث عن مصدر يعمل.",
+        "ar" to listOf("هذه القناة في استراحة قصيرة. نجرّب مصادر أخرى لك.", "لا توجد إشارة الآن. يواصل ONCE البحث عن مصدر يعمل.",
             "تعذّر الوصول إلى هذا البث حاليًا. انتظر قليلًا وسنعيد الاتصال تلقائيًا.", "عذرًا، هذه القناة غير متاحة حاليًا. نعيد المحاولة في الخلفية."),
     )
     private val FOLLOW = mapOf(
@@ -134,6 +134,6 @@ object Slate {
 
     /** GitHub's "channel problem" form, with the channel name filled in and localised title. */
     @JvmStatic @JvmOverloads fun reportUrl(channel: String, lang: String? = null): String =
-        "https://github.com/fk0u/tahoe-tv/issues/new?template=channel.yml&title=" +
+        "https://github.com/fk0u/once-home/issues/new?template=channel.yml&title=" +
         java.net.URLEncoder.encode(reportTitle(lang, channel), "UTF-8")
 }

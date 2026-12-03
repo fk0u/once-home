@@ -5,7 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import tech.kousozo.tahoetv.core.SlateTone
 
-/** Tahoe's own "no signal" chime ([SlateTone]), played once per channel every ten minutes at most. */
+/** ONCE's own "no signal" chime ([SlateTone]), played once per channel every ten minutes at most. */
 object Chime {
     private var track: AudioTrack? = null
     private var lastKey = ""

@@ -4,7 +4,7 @@
 
 ## Governance model
 
-Tahoe TV follows a **benevolent maintainer** model under the [MIT License](LICENSE). Anyone is free to use, fork, redistribute, or open pull requests. Pull requests and issues are reviewed openly on GitHub.
+ONCE follows a **benevolent maintainer** model under the [MIT License](LICENSE). Anyone is free to use, fork, redistribute, or open pull requests. Pull requests and issues are reviewed openly on GitHub.
 
 - **Creator & Lead Maintainer:** Al-Ghani ([@fk0u](https://github.com/fk0u))
 
@@ -16,7 +16,7 @@ Tahoe TV follows a **benevolent maintainer** model under the [MIT License](LICEN
 | `:launcher` | Android TV launcher (`minSdk 26`), ExoPlayer + FFmpeg live TV, Profiles/Kids, Control Center, ADB/WebSocket server | [@fk0u](https://github.com/fk0u) |
 | `:companion` | Android phone app, Wi-Fi ADB installer, TV remote, QR pairing, mobile live TV player | [@fk0u](https://github.com/fk0u) |
 | `:desktop` | Compose Multiplatform desktop app (macOS & Windows), JavaFX/Edge web player, LAN IPTV server & DVR | [@fk0u](https://github.com/fk0u) |
-| `website/` | Landing page (`tahoe.kousozo.tech`), localization (`EN`, `ID`, `中文`), accessibility | [@fk0u](https://github.com/fk0u) |
+| `website/` | Landing page (`once.kousozo.tech`), localization (`EN`, `ID`, `中文`), accessibility | [@fk0u](https://github.com/fk0u) |
 | `docs/` | Multilingual documentation, architecture, channel source & takedown policy | [@fk0u](https://github.com/fk0u) |
 
 ## Review & release cadence

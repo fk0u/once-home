@@ -5,7 +5,7 @@ import android.app.job.JobService;
 import java.util.List;
 import tech.kousozo.tahoetv.core.ControlPlane;
 
-/** Periodic background pull for push notifications when Tahoe TV is not open in the foreground. */
+/** Periodic background pull for push notifications when ONCE is not open in the foreground. */
 public class PushJobService extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {

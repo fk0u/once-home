@@ -13,8 +13,8 @@ final class HomeSettingsBridge {
     private HomeSettingsBridge() {}
 
     static String tvName(Home h) {
-        String n = h.prefs.getString("tv_name", "Tahoe TV");
-        return (n == null || n.trim().isEmpty()) ? "Tahoe TV" : n.trim();
+        String n = h.prefs.getString("tv_name", "ONCE");
+        return (n == null || n.trim().isEmpty()) ? "ONCE" : n.trim();
     }
 
     static boolean enforceKidsAllowance(Home h) {
@@ -28,7 +28,7 @@ final class HomeSettingsBridge {
             Kids.markWarned(h);
             String msg = I18n.get(TvViewer.get(h).getLanguage(), "kids.warn_5m");
             h.toast(msg);
-            Notif.banner(h, null, "Tahoe TV", msg, "");
+            Notif.banner(h, null, "ONCE", msg, "");
         }
         return true;
     }
@@ -121,8 +121,8 @@ final class HomeSettingsBridge {
         boolean reloadApps = false;
         if (p.has("userName")) ce.putString("user_name", p.optString("userName", "").trim());
         if (p.has("tvName")) {
-            String tn = p.optString("tvName", "Tahoe TV").trim();
-            he.putString("tv_name", tn.isEmpty() ? "Tahoe TV" : tn);
+            String tn = p.optString("tvName", "ONCE").trim();
+            he.putString("tv_name", tn.isEmpty() ? "ONCE" : tn);
         }
         if (p.has("wallMode")) he.putString("wall_mode", "default".equals(p.optString("wallMode")) ? "default" : "personal");
         if (p.has("wallSource")) he.putString("wall_source", WallpaperProvider.Source.fromKey(p.optString("wallSource", "auto")).getKey());

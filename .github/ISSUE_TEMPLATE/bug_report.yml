@@ -18,7 +18,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versi Tahoe TV
+      label: Versi ONCE
       description: Pusat Kontrol → Tentang (TV), atau Setelan → Tentang (desktop)
       placeholder: "3.0.1"
     validations:

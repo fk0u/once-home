@@ -1,6 +1,6 @@
 # Package managers
 
-One command to install Tahoe TV on a desktop. `update-manifests.sh vX.Y.Z` fills the version and the SHA-256 of each
+One command to install ONCE on a desktop. `update-manifests.sh vX.Y.Z` fills the version and the SHA-256 of each
 installer from the GitHub release, writing ready-to-submit files into `packaging/out/`:
 
 * **Homebrew cask** `tahoe-tv.rb` → submit to a tap (`brew install --cask fk0u/tap/tahoe-tv`) or to `homebrew/cask`.

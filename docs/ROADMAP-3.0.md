@@ -1,6 +1,6 @@
 > Arsip: sebagian besar rencana ini sudah dirilis di 2.9.3–3.0.1. Rencana terbaru: [ROADMAP.md](ROADMAP.md).
 
-# Rencana Tahoe TV 2.9.3 → 3.0.0
+# Rencana ONCE 2.9.3 → 3.0.0
 
 Dua rilis, bukan satu. **2.9.3** membereskan hal yang paling bikin pengguna kesal (nunggu siaran, layar hitam,
 remote kurang) dan memasang **OTA**, supaya **3.0.0** (personalisasi, adzan, desktop baru) bisa langsung
@@ -103,7 +103,7 @@ Satu "profil tampilan" yang disimpan di TV dan bisa diubah dari perangkat mana p
 - Panel "Remote TV" di desktop (semua fitur poin 3) untuk mengendalikan TV dari laptop.
 
 ### 10. Dokumentasi
-- `README.md` ditulis ulang: apa itu Tahoe TV, tangkapan layar baru, unduh per platform, cara pasang di TV (USB / dari HP), pairing, FAQ (kenapa saluran mati, adzan saat standby, cara update).
+- `README.md` ditulis ulang: apa itu ONCE, tangkapan layar baru, unduh per platform, cara pasang di TV (USB / dari HP), pairing, FAQ (kenapa saluran mati, adzan saat standby, cara update).
 - `CHANGELOG.md` (baru, sumber catatan rilis & changelog di aplikasi).
 - `docs/`: panduan pengguna (TV, HP, desktop), panduan rilis (kunci tanda tangan, secret CI, OTA), `BRAND.md` diperbarui.
 - `HANDOFF_TESTING.md` jadi checklist uji per rilis (termasuk uji di Mi TV).

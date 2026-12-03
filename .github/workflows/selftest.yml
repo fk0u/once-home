@@ -31,7 +31,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse "desktop/build/compose/binaries/main/app" -Filter "Tahoe TV.exe" | Select-Object -First 1
+          $exe = Get-ChildItem -Recurse "desktop/build/compose/binaries/main/app" -Filter "ONCE.exe" | Select-Object -First 1
           Write-Host "exe: $($exe.FullName)"
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest", "$env:RUNNER_TEMP\selftest.txt" -Wait -PassThru
           Get-Content "$env:RUNNER_TEMP\selftest.txt"
@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           app=$(find desktop/build/compose/binaries/main/app -maxdepth 1 -name "*.app" | head -1)
-          code=0; "$app/Contents/MacOS/Tahoe TV" --selftest "$RUNNER_TEMP/selftest.txt" || code=$?
+          code=0; "$app/Contents/MacOS/ONCE" --selftest "$RUNNER_TEMP/selftest.txt" || code=$?
           cat "$RUNNER_TEMP/selftest.txt"
           exit $code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

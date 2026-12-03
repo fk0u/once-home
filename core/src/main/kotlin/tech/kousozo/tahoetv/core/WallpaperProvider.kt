@@ -12,7 +12,7 @@ import org.json.JSONObject
  * Free Photo API Wallpaper Provider (#39):
  * fetches resolution-appropriate daily wallpapers from Wikimedia Commons Picture of the Day (no API key required),
  * Unsplash API (with photographer attribution & download ping), or Pexels API, caches them locally,
- * enforces safe Kids themes, and falls back gracefully to Tahoe gradients when offline.
+ * enforces safe Kids themes, and falls back gracefully to ONCE gradients when offline.
  */
 object WallpaperProvider {
     enum class Source(val key: String) {

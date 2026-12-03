@@ -403,7 +403,7 @@ object PlayerWindow {
         recapChannelName = title
         recapShow = schedule.firstOrNull { it.start <= now && it.stop > now }?.title.orEmpty()
         val s = ensureStage()
-        titleLabel.text = title; s.title = "$title — Tahoe TV"; refreshInfo()
+        titleLabel.text = title; s.title = "$title — ONCE"; refreshInfo()
         loaderName.text = title
         val logo = streams.firstOrNull()?.logo
         loaderLogo.image = logo?.let { runCatching { Image(it, 200.0, 120.0, true, true, true) }.getOrNull() }
@@ -480,7 +480,7 @@ object PlayerWindow {
             }, "tahoe-web-fallback").apply { isDaemon = true }.start()
             return
         }
-        val head = "Tahoe TV\n\n" + tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries) + "\n\n" + tech.kousozo.tahoetv.core.Slate.reason(lang, reason) +
+        val head = "ONCE\n\n" + tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries) + "\n\n" + tech.kousozo.tahoetv.core.Slate.reason(lang, reason) +
             "\n\n" + tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL
         Chime.noSignal(titleLabel.text)
         fail(head)

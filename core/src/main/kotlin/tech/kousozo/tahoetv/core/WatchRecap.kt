@@ -8,7 +8,7 @@ import java.time.ZonedDateTime
 import java.util.Locale
 
 /**
- * Privacy-first local monthly viewing recap ("Rekap Tahoe ala Wrapped", #62).
+ * Privacy-first local monthly viewing recap ("Rekap ONCE ala Wrapped", #62).
  * Stored strictly on the device, never transmitted to any server, with per-profile isolation and instant wipe.
  */
 object WatchRecap {

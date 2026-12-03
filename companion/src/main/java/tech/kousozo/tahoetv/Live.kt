@@ -400,9 +400,9 @@ private fun BrowseSections(list: List<LocalTv.Entry>, now: Instant, onCategory: 
     }
 }
 
-/** Launches system share sheet with a Tahoe TV channel link (#63). */
+/** Launches system share sheet with a ONCE channel link (#63). */
 fun shareChannel(c: android.content.Context, e: LocalTv.Entry) {
-    val text = "${e.name} — Tahoe TV\nhttps://tahoe.kousozo.tech/?channel=${Uri.encode(e.channel.channelId)}"
+    val text = "${e.name} — ONCE\nhttps://once.kousozo.tech/?channel=${Uri.encode(e.channel.channelId)}"
     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(android.content.Intent.EXTRA_TEXT, text)
@@ -1354,7 +1354,7 @@ fun PlayerStatsSheet(onDismiss: () -> Unit) {
                     Button({
                         val txt = tech.kousozo.tahoetv.core.PlayerStats.formatText(s, lang)
                         val cm = c.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Tahoe TV Stats", txt))
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("ONCE Stats", txt))
                         android.widget.Toast.makeText(c, tech.kousozo.tahoetv.core.I18n.get(lang, "stats.copied"), android.widget.Toast.LENGTH_SHORT).show()
                     }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "stats.copy")) }
                     OutlinedButton({
@@ -1368,7 +1368,7 @@ fun PlayerStatsSheet(onDismiss: () -> Unit) {
     }
 }
 
-/** In place of a channel that can't play (#76): the Tahoe slate with the apology in Indonesian, English and Chinese
+/** In place of a channel that can't play (#76): the ONCE slate with the apology in Indonesian, English and Chinese
  *  (the viewer's language first), the reason, and Try again / Next channel / Report. The player keeps retrying.
  *  In the small player the other two languages take turns on one line, so everything fits. */
 @Composable

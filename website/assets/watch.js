@@ -19,7 +19,7 @@
   $$("[data-i18n]").forEach(el => { english[el.dataset.i18n] = el.textContent; });
   $$("[data-i18n-label]").forEach(el => { english[el.dataset.i18nLabel] = el.getAttribute("aria-label"); });
   const EN_EXTRA = {
-    "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the Tahoe app.",
+    "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
     "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
     "w.search": "Search channels", "w.all": "All"
   };
@@ -40,7 +40,7 @@
     $("#w-search").placeholder = t("w.search");
     $("#w-search").setAttribute("aria-label", t("w.search"));
     $$(".lang button").forEach(b => { b.classList.toggle("on", b.dataset.lang === l); b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
-    document.title = (current ? current.name + " · " : t("w.title") + " · ") + "Tahoe TV";
+    document.title = (current ? current.name + " · " : t("w.title") + " · ") + "ONCE";
     renderGroups();
   }
   $$(".lang button").forEach(b => b.addEventListener("click", () => { store.set("lang", b.dataset.lang); applyLang(b.dataset.lang); }));
@@ -116,7 +116,7 @@
     const logo = $("#w-logo"); logo.textContent = "";
     if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; logo.appendChild(img); }
     else logo.textContent = c.name.charAt(0).toUpperCase();
-    document.title = c.name + " · Tahoe TV";
+    document.title = c.name + " · ONCE";
     const url = new URL(location.href); url.searchParams.set("ch", c.name); history.replaceState(null, "", url);
     renderList();
     stop();

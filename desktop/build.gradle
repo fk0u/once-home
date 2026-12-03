@@ -1,6 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
-// Tahoe TV for macOS 13+ and Windows: streaming home, live TV (IPTV), home-TV setup over Wi-Fi ADB, remote + mirror.
+// ONCE for macOS 13+ and Windows: streaming home, live TV (IPTV), home-TV setup over Wi-Fi ADB, remote + mirror.
 plugins {
     id "org.jetbrains.kotlin.jvm"
     id "org.jetbrains.kotlin.plugin.compose"
@@ -49,9 +49,9 @@ compose.desktop {
         )
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Tahoe TV"
+            packageName = "ONCE"
             packageVersion = project.property("tahoe.version").toString()
-            description = "Tahoe TV untuk desktop"
+            description = "ONCE untuk desktop"
             vendor = "kousozo"
             modules("java.net.http", "jdk.httpserver", "jdk.unsupported", "jdk.unsupported.desktop", "java.naming", "jdk.crypto.ec", "jdk.localedata", "jdk.charsets", "jdk.naming.dns", "jdk.zipfs") // unsupported.desktop: FX-in-Swing; localedata/charsets/dns for i18n, encodings, DNS in packaged installers
             macOS {
@@ -79,7 +79,7 @@ compose.desktop {
                 }
             }
             windows {
-                menuGroup = "Tahoe TV"
+                menuGroup = "ONCE"
                 shortcut = true
                 dirChooser = true
                 upgradeUuid = "8d3b7d64-3c51-4b8e-9a0e-5f1f3f7c2a11"

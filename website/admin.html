@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tahoe TV — Admin Console</title>
+<title>ONCE — Admin Console</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#07080D">
+<meta name="theme-color" content="#15100D">
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <header class="nav">
-  <a class="brand" href="/"><img src="assets/logo-mark.svg" alt="" width="28" height="28"><span>Tahoe TV Admin</span></a>
+  <a class="brand" href="/"><img src="assets/logo-mark.svg" alt="" width="28" height="28"><span>ONCE Admin</span></a>
   <div class="nav-right">
     <a class="nav-pill" href="/">← Public Site</a>
     <button class="nav-pill" id="admin-refresh" hidden type="button">↻ Refresh</button>
@@ -27,7 +27,7 @@
 <main class="admin-wrap">
   <section id="login-card" class="card admin-login">
     <h2>Admin Access</h2>
-    <p class="dl-sub" style="margin:6px 0 18px;">Sign in to inspect installed devices, send push notifications, and manage Tahoe TV update modals.</p>
+    <p class="dl-sub" style="margin:6px 0 18px;">Sign in to inspect installed devices, send push notifications, and manage ONCE update modals.</p>
     <form id="login-form">
       <div class="field">
         <label for="adm-user">Username</label>
@@ -45,7 +45,7 @@
   <section id="dash" hidden>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div>
-        <h1 style="font-size:34px;">Tahoe Fleet & Push Control</h1>
+        <h1 style="font-size:34px;">ONCE Fleet & Push Control</h1>
         <p class="dl-sub" id="admin-user-label">Signed in</p>
       </div>
       <span class="pill"><span class="dot"></span><span id="live-sse-pill">0 online SSE</span></span>
@@ -102,12 +102,12 @@
             <div class="field"><label>Target App Role</label>
               <select class="input" id="p-role">
                 <option value="">All Apps</option>
-                <option value="tv_home">Tahoe TV Launcher (Android TV Only)</option>
-                <option value="phone_remote">Tahoe TV (Phone & Tablet)</option>
+                <option value="tv_home">ONCE Home (Android TV Only)</option>
+                <option value="phone_remote">ONCE (Phone & Tablet)</option>
                 <option value="desktop">Desktop App</option>
               </select>
             </div>
-            <div class="field"><label>Action URL (Optional)</label><input class="input" id="p-url" placeholder="https://tahoe.kousozo.tech/#start"></div>
+            <div class="field"><label>Action URL (Optional)</label><input class="input" id="p-url" placeholder="https://once.kousozo.tech/#start"></div>
           </div>
           <label style="display:flex; gap:8px; align-items:center; font-size:14px; margin-bottom:14px;">
             <input type="checkbox" id="p-modal"> Trigger Pop-up Modal on Clients

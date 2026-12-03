@@ -1,10 +1,10 @@
-# plans.md — where Tahoe TV is going
+# plans.md — where ONCE is going
 
 > `[PLAN] horizon=3mo · north_star="TV anyone can use, on a $20 stick, controlled like a real TV" · audience=worldwide`
 
 ## 0 · Why (origin, keep it in every decision)
 
-Tahoe TV began as a side project out of boredom and real frustration. Stock TV home screens were dull, full of ads,
+ONCE began as a side project out of boredom and real frustration. Stock TV home screens were dull, full of ads,
 and hard for older family members to use. Live TV should just work like TV: turn on, ▲ ▼, done. Everything below
 serves three promises:
 
@@ -19,12 +19,12 @@ serves three promises:
 | **3.2.0** ✅ | Onboarding everywhere, channels for every country, 3-language slate | released 2026-11-13 |
 | **3.2.x Trust patch** | A stranger can trust the APK | #102 #103 #78 #92 #104 #45 fixed; advisories GHSA-34j8/x8v7/cp6v fixed and published; slate follow-ups (#114) |
 | **3.3 International** | A viewer in Taipei, Lagos or Lima gets a fully local first run | #71 #77 #56 (EN/ID/中文 strings) #80 #79 #94 #105 #81 #101 #99 done; website in 3 languages |
-| **3.4 Simple & Connect** | "Works like a real TV" + "control it from your phone" | #90 Simple Mode + numbers; #93 protocol v2; #88 Tahoe Connect P0–P2; elderly test passes |
+| **3.4 Simple & Connect** | "Works like a real TV" + "control it from your phone" | #90 Simple Mode + numbers; #93 protocol v2; #88 ONCE Connect P0–P2; elderly test passes |
 | **Later** | Nice-to-haves | parked list in tasks.md |
 
 Release cadence: monthly, gated on green CI (#100, #57).
 
-## 2 · Tahoe Connect (#88)
+## 2 · ONCE Connect (#88)
 
 Spotify-Connect / AirPlay-style control of TV and desktop from the phone.
 

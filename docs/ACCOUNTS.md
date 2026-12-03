@@ -1,4 +1,4 @@
-# Tahoe account (private server)
+# ONCE account (private server)
 
 Optional. Without it every app works exactly as before. With it, one e-mail + password keeps your profile name, photo,
 wallpaper and display choices (clock format, seconds, clock size, greeting, theme, text size, reduced motion) in step on the

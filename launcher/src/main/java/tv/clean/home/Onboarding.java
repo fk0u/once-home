@@ -252,9 +252,9 @@ public class Onboarding extends Activity {
 
     String phoneHint() {
         switch (language) {
-            case "id": return "Lebih mudah dari HP: buka app Tahoe di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.";
-            case "zh": return "用手机更方便：在已连接的手机上打开 Tahoe → 地区与语言，选择会直接发送到这台电视。";
-            default: return "Easier from your phone: open Tahoe on a paired phone → Region & language. Your choices are sent to this TV.";
+            case "id": return "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.";
+            case "zh": return "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。";
+            default: return "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.";
         }
     }
 

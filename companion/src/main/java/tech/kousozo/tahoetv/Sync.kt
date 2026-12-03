@@ -113,7 +113,7 @@ class Sync : NotificationListenerService() {
         if (o.optString("t") == "tv_notif") {
             postTvNotification(
                 kind = o.optString("kind", "reminder"),
-                title = o.optString("title", "Tahoe TV"),
+                title = o.optString("title", "ONCE"),
                 body = o.optString("body", ""),
             )
             return@runCatching
@@ -147,7 +147,7 @@ class Sync : NotificationListenerService() {
         )
         val n = androidx.core.app.NotificationCompat.Builder(this, chId)
             .setSmallIcon(R.drawable.ic_launcher_mono)
-            .setContentTitle(title.ifBlank { "Tahoe TV" })
+            .setContentTitle(title.ifBlank { "ONCE" })
             .setContentText(body)
             .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pi)
@@ -229,7 +229,7 @@ class Sync : NotificationListenerService() {
                     id = res.id.ifBlank { cleanHost },
                     host = cleanHost,
                     token = res.token,
-                    name = res.name.ifBlank { "Tahoe TV" },
+                    name = res.name.ifBlank { "ONCE" },
                     role = res.role.ifBlank { "owner" },
                     lastSeen = System.currentTimeMillis(),
                 )

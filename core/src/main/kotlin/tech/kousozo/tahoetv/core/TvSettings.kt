@@ -34,7 +34,7 @@ object TvSettings {
 
     data class Snapshot(
         val userName: String = "",
-        val tvName: String = "Tahoe TV",
+        val tvName: String = "ONCE",
         val language: String = "id",
         val simpleMode: Boolean = false,
         val sortMode: String = "popularity",
@@ -114,7 +114,7 @@ object TvSettings {
                 }
                 return Snapshot(
                     userName = o.optString("userName", ""),
-                    tvName = o.optString("tvName", "Tahoe TV").ifBlank { "Tahoe TV" },
+                    tvName = o.optString("tvName", "ONCE").ifBlank { "ONCE" },
                     language = Region.language(o.optString("language", "id")),
                     simpleMode = o.optBoolean("simpleMode", false),
                     sortMode = LocalTv.SortMode.fromKey(o.optString("sortMode")).key,

@@ -16,7 +16,7 @@ object Report {
 
     private fun version(c: Context) = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull() ?: "?"
 
-    fun phone(c: Context): String = DiagLog.report("Tahoe TV (HP)", version(c), linkedMapOf(
+    fun phone(c: Context): String = DiagLog.report("ONCE (HP)", version(c), linkedMapOf(
         "Perangkat" to "${Build.MANUFACTURER} ${Build.MODEL}",
         "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
         "FFmpeg" to ffmpeg(),
@@ -50,7 +50,7 @@ object Report {
             val text = cap(phone(app), 80_000) + (if (tv.isNotEmpty()) "\n\n" + cap(tv, 120_000) else "")
             Handler(Looper.getMainLooper()).post {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "Log Tahoe TV")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Log ONCE")
                     .putExtra(Intent.EXTRA_TEXT, text)
                 runCatching { c.startActivity(Intent.createChooser(send, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "report.share_title")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     .onFailure { note = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "report.no_app") }

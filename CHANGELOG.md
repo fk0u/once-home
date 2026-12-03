@@ -1,7 +1,11 @@
 # Changelog
 
-Catatan rilis Tahoe TV. Bagian versi yang dirilis otomatis menjadi catatan rilis GitHub, dan tampil di aplikasi
+Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi catatan rilis GitHub, dan tampil di aplikasi
 (TV: Pusat Kontrol → Tentang · HP: Setelan · Desktop: Setelan → Tentang & pembaruan).
+
+## Unreleased
+
+- **Tahoe TV kini bernama ONCE (One Calm Experience).** Nama baru di semua aplikasi, dokumentasi, dan website, yang pindah ke **once.kousozo.tech** (alamat lama dialihkan otomatis) dengan tampilan lebih hangat. Repositori kini `fk0u/once-home`. ID aplikasi dan nama file pembaruan tidak berubah, jadi aplikasi yang sudah terpasang tetap bisa update seperti biasa.
 
 ## 3.8.12
 

@@ -29,7 +29,7 @@ import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.ControlPlane;
 import tech.kousozo.tahoetv.core.DockGrid;
 
-/** Tahoe TV home, tvOS 26 style: full-bleed editorial hero, top bar chips, macOS-style dock with magnification,
+/** ONCE home, tvOS 26 style: full-bleed editorial hero, top bar chips, macOS-style dock with magnification,
  *  Launchpad (games shelf + all apps), sheets (weather, prayer, control center, assistant, pairing).
  *  Focus is a model driven by our own key handling: row -1 = top bar chips, row 0 = dock, row >= 1 = Launchpad rows. */
 public class Home extends Activity {
@@ -100,7 +100,7 @@ public class Home extends Activity {
             @Override public void onNotification(ControlPlane.PushNotification n) {
                 PushHelper.showSystemNotification(Home.this, n);
                 ui.post(() -> {
-                    PushHelper.showInAppBanner(Home.this, "Tahoe TV", n.getTitle(), n.getBody());
+                    PushHelper.showInAppBanner(Home.this, "ONCE", n.getTitle(), n.getBody());
                     if (n.getForceModal() && !n.getActionUrl().isEmpty()) {
                         About.dailyCheck(Home.this);
                     }
@@ -239,7 +239,7 @@ public class Home extends Activity {
         hero = new Hero(this, W, Math.max(1, getResources().getInteger(R.integer.wallpaper_minutes)));
         root.addView(hero, new FrameLayout.LayoutParams(-1, -1));
         mediaHome = new MediaHome(this, W);
-        mediaHome.setVisibility(View.INVISIBLE); // shown only while the Tahoe Live app is open
+        mediaHome.setVisibility(View.INVISIBLE); // shown only while the ONCE Live app is open
         root.addView(mediaHome, new FrameLayout.LayoutParams(-1, -1));
 
         // Top bar: greeting left, chips + clock right.
@@ -808,7 +808,7 @@ public class Home extends Activity {
         if (hero == null) return;
         boolean wasBlocked = root.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS;
         updateFocusBlocking();
-        if (mediaHome != null) { // the launchpad (and the plain launcher) replace the Tahoe Live home: cross-fade instead of a hard cut
+        if (mediaHome != null) { // the launchpad (and the plain launcher) replace the ONCE Live home: cross-fade instead of a hard cut
             boolean want = mcOpen && row < 1;
             if (want != (mediaHome.getVisibility() == View.VISIBLE)) {
                 long d = Ui.dur(this, Ui.MED);
@@ -914,11 +914,11 @@ public class Home extends Activity {
     LiveStrip liveStrip;
     MediaHome mediaHome; // the Figma Home (tabs, hero copy, continue-watching cards); native D-pad focus
     boolean mediaOn() { return mc() && row < 1 && sheet == null && profiles == null; }
-    /** The Tahoe Live app is open (the Figma home with tabs, hero and cards); otherwise this is the plain Tahoe launcher. */
+    /** The ONCE Live app is open (the Figma home with tabs, hero and cards); otherwise this is the plain ONCE launcher. */
     boolean mcOpen;
     boolean mc() { return mediaHome != null && mcOpen; }
 
-    /** The Tahoe launcher's own chrome (greeting, chips, hero text, dock); the Tahoe Live home replaces it while open. */
+    /** The ONCE launcher's own chrome (greeting, chips, hero text, dock); the ONCE Live home replaces it while open. */
     private void launcherChrome(boolean show) {
         int v = show ? View.VISIBLE : View.GONE;
         greeting.setVisibility(v); ((View) chips.getParent()).setVisibility(v);
@@ -1017,7 +1017,7 @@ public class Home extends Activity {
                 if (sheet == null && profiles == null && !one.isEmpty()) hero.previewChannels(one); else hero.stopPreview();
                 return;
             }
-            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_featured_badge"), "Tahoe Live", sub);
+            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_featured_badge"), "ONCE Live", sub);
             heroActionIcon.setImageResource(R.drawable.ic_play);
             String watchTxt = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_watch_livetv");
             heroActionText.setText(watchTxt); heroAction.setContentDescription(watchTxt);
@@ -1084,7 +1084,7 @@ public class Home extends Activity {
                 launchedKidsAtMs = System.currentTimeMillis();
             }
         }
-        if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the Tahoe Live app has its own home
+        if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
         if (from == null || Ui.motion(this) == 0) { start(intent); return; }
         int[] xy = new int[2]; from.image.getLocationInWindow(xy);
         float sw = from.w * from.scale, sh = from.h * from.scale;
@@ -1226,7 +1226,7 @@ public class Home extends Activity {
     }
 
     private Boolean asApp;
-    /** True when Tahoe is not the TV's home screen (Google TV does not let a third-party launcher take over): it then behaves like
+    /** True when ONCE is not the TV's home screen (Google TV does not let a third-party launcher take over): it then behaves like
      *  an app: Back at the top returns to the system home instead of being swallowed. */
     boolean runsAsApp() {
         if (asApp == null) {
@@ -1247,7 +1247,7 @@ public class Home extends Activity {
         if (mediaOn()) { // native focus drives the Figma Home; only the hardware shortcuts are ours
             if (k == KeyEvent.KEYCODE_MENU) { openControl(); return true; }
             if (k == KeyEvent.KEYCODE_ALL_APPS) { openPad(); return true; }
-            if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the Tahoe launcher
+            if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the ONCE launcher
             return super.onKeyDown(k, e);
         }
         switch (k) {

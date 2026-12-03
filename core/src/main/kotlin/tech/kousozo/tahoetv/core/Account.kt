@@ -16,7 +16,7 @@ data class DisplayProfile @JvmOverloads constructor(
     val wallpaperDim: Int = 35,
     /** system | light | dark. */
     val theme: String = "system",
-    /** Accent colour "#RRGGBB"; blank = the Tahoe blue. */
+    /** Accent colour "#RRGGBB"; blank = the ONCE blue. */
     val accent: String = "",
     val clock24: Boolean = true,
     val clockSeconds: Boolean = false,
@@ -88,7 +88,7 @@ data class Handoff @JvmOverloads constructor(
 
 class AccountException(val status: Int, message: String) : Exception(message)
 
-/** Talks to the private Tahoe server's account routes (under /api/account). The server address and any invite code come from the build
+/** Talks to the private ONCE server's account routes (under /api/account). The server address and any invite code come from the build
  *  or the device's settings, never from the repository; [DiagLog.redact] keeps them out of logs. Blocking: call off the UI thread. */
 class AccountApi(baseUrl: String, private val token: String? = null, private val device: String = "") {
     private val base = baseUrl.trim().trimEnd('/')

@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.sp
  *  background, surface, glass and hairline are phone-only overrides for the redesign (#60, inspired by Mochy Music's
  *  look, own code): a warm charcoal instead of blue-black, quieter glass, and colour coming from what's on screen. */
 /** Appearance preferences (#41). Default DARK keeps the classic look; SYSTEM follows the OS. Read in composition,
- *  so changing them recomposes everything that uses [Tahoe]. */
+ *  so changing them recomposes everything that uses [ONCE]. */
 object ThemePrefs {
     var mode by androidx.compose.runtime.mutableStateOf(tech.kousozo.tahoetv.core.Theme.Mode.DARK)
     var highContrast by androidx.compose.runtime.mutableStateOf(false)
@@ -126,7 +126,7 @@ private fun Typography.withFont(f: FontFamily) = Typography(
     labelLarge.copy(fontFamily = f), labelMedium.copy(fontFamily = f), labelSmall.copy(fontFamily = f),
 )
 
-/** The Tahoe TV mark (core [Brand.MARK_PATH]): a screen with two peaks over a lake, and the live light. */
+/** The ONCE mark (core [Brand.MARK_PATH]): a screen with two peaks over a lake, and the live light. */
 @Composable
 fun BrandMark(size: Dp, modifier: Modifier = Modifier, tint: Color = Tahoe.Text, light: Color = Tahoe.Accent) {
     val path = remember { androidx.compose.ui.graphics.vector.PathParser().parsePathString(Brand.MARK_PATH).toPath() }
@@ -324,7 +324,7 @@ fun GlassPill(
     }
 }
 
-/** Figma "Button / Accent": Tahoe Cyan pill, dark label, optional 18 dp icon. */
+/** Figma "Button / Accent": ONCE Cyan pill, dark label, optional 18 dp icon. */
 @Composable
 fun AccentPillButton(text: String, icon: ImageVector? = null, fullWidth: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }

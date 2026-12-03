@@ -31,7 +31,7 @@ object Protocol {
     data class Welcome(
         val proto: Int = VERSION,
         val deviceId: String = "",
-        val name: String = "Tahoe TV",
+        val name: String = "ONCE",
         val ver: String = "",
         val caps: List<String> = emptyList(),
     ) : Message("welcome")
@@ -265,7 +265,7 @@ object Protocol {
         "welcome" -> Welcome(
             proto = body.optInt("proto", VERSION),
             deviceId = body.optString("deviceId", ""),
-            name = body.optString("name", "Tahoe TV"),
+            name = body.optString("name", "ONCE"),
             ver = body.optString("ver", ""),
             caps = stringList(body.optJSONArray("caps")),
         )

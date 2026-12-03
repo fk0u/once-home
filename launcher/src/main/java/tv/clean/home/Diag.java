@@ -23,7 +23,7 @@ final class Diag {
         d.put("Memori", Runtime.getRuntime().maxMemory() / (1 << 20) + " MB heap");
         d.put("Profil", Kids.prefs(c).getString("profile", "main"));
         d.put("FFmpeg", ffmpeg());
-        return DiagLog.report("Tahoe TV (launcher)", About.version(c), d, "");
+        return DiagLog.report("ONCE (launcher)", About.version(c), d, "");
     }
 
     /** "tersedia (versi …)" when the FFmpeg decoder's native library loaded on this device. */

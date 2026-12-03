@@ -210,7 +210,7 @@ private fun SendLog() {
 }
 
 private fun desktopReport(): String = tech.kousozo.tahoetv.core.DiagLog.report(
-    "Tahoe TV (desktop)", System.getProperty("jpackage.app-version") ?: "dev", linkedMapOf(
+    "ONCE (desktop)", System.getProperty("jpackage.app-version") ?: "dev", linkedMapOf(
         "OS" to "${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})",
         "Java" to System.getProperty("java.version"),
         "Server IPTV" to if (IptvServer.isRunning.value) "active, ${IptvServer.channelCount.value} channels" else "off",
@@ -237,7 +237,7 @@ private fun AboutUpdates() {
             .onSuccess { latest = it; state = if (tech.kousozo.tahoetv.core.Updates.newer(it.version, current)) tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.updates_avail", it.version) else tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.updates_latest") }
             .onFailure { state = tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.updates_fail") }
     }
-    Text("Tahoe TV $current  ·  $state", color = Tahoe.Dim, fontSize = 14.sp)
+    Text("ONCE $current  ·  $state", color = Tahoe.Dim, fontSize = 14.sp)
     val r = latest
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (r != null && tech.kousozo.tahoetv.core.Updates.newer(r.version, current) && asset in r.assets)

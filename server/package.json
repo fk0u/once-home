@@ -1,7 +1,7 @@
 {
   "name": "tahoe-control-plane",
   "version": "1.0.0",
-  "description": "Lightweight control plane, device registry, push notification broker, and admin API for Tahoe TV.",
+  "description": "Lightweight control plane, device registry, push notification broker, and admin API for ONCE.",
   "type": "module",
   "private": true,
   "scripts": {

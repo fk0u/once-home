@@ -107,7 +107,7 @@ fun AdminScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Title(
-            "Panel Admin Tahoe TV",
+            "Panel Admin ONCE",
             "Kontrol penuh dari macOS Intel / Desktop ke server ${ControlPlane.baseUrl}",
         )
 
@@ -425,7 +425,7 @@ private fun AdminDevicesTab(
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("" to "Semua Role", "tv_home" to "TV & HP (Tahoe TV)", "phone_remote" to "HP Remote", "desktop" to "Desktop").forEach { (r, lbl) ->
+            listOf("" to "Semua Role", "tv_home" to "TV & HP (ONCE)", "phone_remote" to "HP Remote", "desktop" to "Desktop").forEach { (r, lbl) ->
                 val on = role == r
                 Box(
                     Modifier.clip(RoundedCornerShape(50))
