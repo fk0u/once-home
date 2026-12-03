@@ -250,9 +250,9 @@ final class Sheets {
 
         /** The Control Center stays short: the things you reach for while watching. Everything else lives in Settings. */
         private void addEssentials(Home h, String lang, Item switchProfile) {
-            add(new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> h.start(new Intent(Settings.ACTION_WIFI_SETTINGS))),
+            add(new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.WIFI)); }),
                 new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"),
-                        I18n.get(lang, "tv.cc_bluetooth_sub"), () -> h.start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
+                        I18n.get(lang, "tv.cc_bluetooth_sub"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }));
             int left = h.sleepLeft();
             add(new Item(R.drawable.ic_moon, I18n.get(lang, "tv.cc_sleep_timer"),
                     (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",

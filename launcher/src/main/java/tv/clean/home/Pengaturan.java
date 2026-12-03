@@ -26,10 +26,16 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private final String lang;
     private final SharedPreferences cfg;
     private final LinearLayout nav, panel;
-    private final TextView[] navItems = new TextView[6];
+    private final TextView[] navItems = new TextView[KEYS.length];
+    private static final String[] KEYS = {"tv.st_display", "tv.st_sound", "tv.st_channels", "tv.st_profiles", "tv.st_network", "tv.st_wifi", "tv.st_bluetooth", "tv.st_device", "tv.st_about"};
+    static final int WIFI = 5, BLUETOOTH = 6, DEVICE = 7;
+    private final DeviceSettings dev;
     private int section = 0;
 
-    Pengaturan(Home h) {
+    Pengaturan(Home h) { this(h, 0); }
+
+    /** [start]: the section that opens first (the Control Center's Wi-Fi and Bluetooth tiles land on theirs). */
+    Pengaturan(Home h, int start) {
         super(h);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage(); cfg = Cfg.p(h);
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A211C, 0xFF15100D}));
@@ -39,15 +45,15 @@ final class Pengaturan extends FrameLayout implements Sheet {
         nav = new LinearLayout(h); nav.setOrientation(LinearLayout.VERTICAL);
         TextView title = tv(I18n.get(lang, "tv.st_title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         nav.addView(title);
-        String[] keys = {"tv.st_display", "tv.st_sound", "tv.st_channels", "tv.st_profiles", "tv.st_network", "tv.st_about"};
+        String[] keys = KEYS;
         for (int i = 0; i < keys.length; i++) {
             final int idx = i;
             TextView t = tv(I18n.get(lang, keys[i]), 30, 600, 0xCCFFF6EC);
-            t.setPadding(px(28), px(22), px(28), px(22));
+            t.setPadding(px(28), px(18), px(28), px(18));
             t.setFocusable(true); t.setFocusableInTouchMode(true); t.setClickable(true);
             t.setOnFocusChangeListener((v, f) -> { if (f) show(idx); styleNav(); });
             t.setOnClickListener(v -> { if (panel.getChildCount() > 1) panel.getChildAt(1).requestFocus(); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = px(i == 0 ? 34 : 10);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = px(i == 0 ? 30 : 6);
             nav.addView(t, lp); navItems[i] = t;
         }
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(px(520), -2); nl.leftMargin = px(112); nl.topMargin = px(80);
@@ -61,8 +67,14 @@ final class Pengaturan extends FrameLayout implements Sheet {
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(px(1088), px(920)); pl.leftMargin = px(720); pl.topMargin = px(80);
         addView(sv, pl);
 
-        show(0);
-        post(() -> navItems[0].requestFocus());
+        dev = new DeviceSettings(new DeviceSettings.Rows() {
+            @Override public void link(String title, String sub, Runnable go) { linkRow(title, sub, go); }
+            @Override public void refresh() { if (section == WIFI || section == BLUETOOTH) refill(); } // live lists only
+            @Override public Home home() { return home; }
+            @Override public String lang() { return lang; }
+        });
+        show(start);
+        post(() -> navItems[start].requestFocus());
     }
 
     // ------------------------------------------------------------------ sections
@@ -86,12 +98,11 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private void fill() {
         View keep = null;
         panel.removeAllViews();
-        String[] keys = {"tv.st_display", "tv.st_sound", "tv.st_channels", "tv.st_profiles", "tv.st_network", "tv.st_about"};
-        TextView head = tv(I18n.get(lang, keys[section]), 46, 600, Ui.TEXT); head.setLetterSpacing(-0.02f);
+        TextView head = tv(I18n.get(lang, KEYS[section]), 46, 600, Ui.TEXT); head.setLetterSpacing(-0.02f);
         panel.addView(head);
         switch (section) {
             case 0: display(); break;
-            case 1: toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false); break;
+            case 1: dev.sound(); toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false); break;
             case 2:
                 linkRow(I18n.get(lang, "ui.channel_languages"), "", () -> { home.closeSheet(); home.openSheet(new Sheets.ChannelLanguages(home)); });
                 toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", true);
@@ -110,6 +121,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 linkRow(I18n.get(lang, "tv.cc_assistant"), Assistant.enabled() ? "Gemini" : I18n.get(lang, "tv.cc_unset"), () -> { home.closeSheet(); home.openAssistant(); });
                 linkRow(I18n.get(lang, "tv.cc_smart_home"), HomeControl.enabled() ? "Home Assistant" : "Hey Google", () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Devices(home)); });
                 break;
+            case WIFI: dev.wifi(); break;
+            case BLUETOOTH: dev.bluetooth(); break;
+            case DEVICE: dev.device(); break;
             default:
                 linkRow(I18n.get(lang, "tv.cc_about"), About.version(home), () -> { home.closeSheet(); home.openSheet(new About(home)); });
                 linkRow(I18n.get(lang, "device.title"), "", () -> { home.closeSheet(); home.openSheet(new ConnectSheets.DeviceInfo(home)); });
@@ -156,6 +170,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             cfg.edit().putString("clock_size", size.equals("s") ? "m" : size.equals("m") ? "l" : "s").apply();
             Acct.push(home); home.recreate();
         });
+        dev.display();
     }
 
     /** Account status: signed in (OK signs out) or how to sign in. Signing in happens on the phone. */
@@ -269,7 +284,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         return true;
     }
 
-    @Override public void onClose() {}
+    @Override public void onClose() { dev.stop(); }
 
     // ------------------------------------------------------------------ helpers
 
