@@ -75,9 +75,9 @@ public class Onboarding extends Activity {
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
         // Figma "TV / Onboarding": copy on the left (x140, y200, 720 wide), the choices on the right (x1040, 740 wide)
         LinearLayout left = new LinearLayout(this); left.setOrientation(LinearLayout.VERTICAL);
-        stepLabel = otv(16, 600, 0xFFFFB066); stepLabel.setLetterSpacing(0.1f);
+        stepLabel = otv(16, 600, Ui.ACCENT); stepLabel.setLetterSpacing(0.1f);
         left.addView(stepLabel);
-        title = otv(84, 700, 0xFFFFF6EC); title.setSingleLine(false); title.setMaxLines(3); title.setLetterSpacing(-0.02f);
+        title = otv(84, 700, Ui.TEXT); title.setSingleLine(false); title.setMaxLines(3); title.setLetterSpacing(-0.02f);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = px(24); left.addView(title, tl);
         sub = otv(24, 400, 0xCCFFF6EC); sub.setSingleLine(false); sub.setLineSpacing(0, 1.1f);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = px(24); left.addView(sub, sl);
@@ -463,7 +463,7 @@ public class Onboarding extends Activity {
 
     /** [icon] at the front (0 = none) and [tail] at the end (0 = none; a check when selected and no tail). */
     TextView row(String text, int icon, boolean selected, int tail, String key, Runnable onClick) {
-        TextView r = otv(30, 600, 0xFFFFF6EC);
+        TextView r = otv(30, 600, Ui.TEXT);
         r.setSingleLine(); r.setEllipsize(android.text.TextUtils.TruncateAt.END);
         final int end = tail != 0 ? tail : selected ? R.drawable.ic_check : 0;
         // the icons are tinted like the text, so they are redrawn when focus flips the text between light and dark
@@ -471,7 +471,7 @@ public class Onboarding extends Activity {
             CharSequence label = icon == 0 ? text : Ui.iconText(r, icon, color, text);
             return end == 0 ? label : Ui.textIcon(r, label, end, color);
         };
-        r.setText(build.apply(0xFFFFF6EC));
+        r.setText(build.apply(Ui.TEXT));
         r.setPadding(px(36), px(28), px(36), px(28));
         r.setFocusable(true); r.setClickable(true); r.setTag(selected);
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(28));
@@ -480,15 +480,15 @@ public class Onboarding extends Activity {
         r.setOnFocusChangeListener((v, f) -> {
             if (f && Ui.highContrast(this)) {
                 r.setBackground(Ui.focusRing(this, px(28)));
-                r.setTextColor(0xFFFFF6EC);
-                r.setText(build.apply(0xFFFFF6EC));
+                r.setTextColor(Ui.TEXT);
+                r.setText(build.apply(Ui.TEXT));
             } else {
                 GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28));
                 g.setColor(f ? 0xFFFFFFFF : selected ? 0x26FFB066 : 0x14FFFFFF);
-                if (f) g.setStroke(Math.max(2, px(5)), 0xFFFFB066);
+                if (f) g.setStroke(Math.max(2, px(5)), Ui.ACCENT);
                 r.setBackground(g);
-                r.setTextColor(f ? 0xFF1C1613 : 0xFFFFF6EC);
-                r.setText(build.apply(f ? 0xFF1C1613 : 0xFFFFF6EC));
+                r.setTextColor(f ? 0xFF1C1613 : Ui.TEXT);
+                r.setText(build.apply(f ? 0xFF1C1613 : Ui.TEXT));
             }
         });
         r.setOnClickListener(v -> { focusKey = key; onClick.run(); });
@@ -510,10 +510,10 @@ public class Onboarding extends Activity {
     void searchField(String hint, OnText on) { searchField(hint, on, true); }
     void searchField(String hint, OnText on, boolean live) {
         EditText e = new EditText(this);
-        e.setHint(Ui.iconText(e, R.drawable.ic_search_cari, 0x99FFF6EC, hint)); e.setHintTextColor(0x99FFF6EC); e.setTextColor(0xFFFFF6EC); e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); e.setTypeface(Ui.font(this, 600));
+        e.setHint(Ui.iconText(e, R.drawable.ic_search_cari, 0x99FFF6EC, hint)); e.setHintTextColor(0x99FFF6EC); e.setTextColor(Ui.TEXT); e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); e.setTypeface(Ui.font(this, 600));
         e.setSingleLine(); e.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         e.setPadding(px(36), px(22), px(36), px(22));
-        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999)); bg.setColor(0x1AFFFFFF); bg.setStroke(Math.max(2, px(3)), 0xFFFFB066);
+        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999)); bg.setColor(0x1AFFFFFF); bg.setStroke(Math.max(2, px(3)), Ui.ACCENT);
         e.setBackground(bg);
         if (live) e.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -526,7 +526,7 @@ public class Onboarding extends Activity {
     }
 
     void button(String text, boolean primary, Runnable onClick) {
-        TextView b = otv(24, 600, primary ? 0xFF1C1613 : 0xFFFFF6EC);
+        TextView b = otv(24, 600, primary ? 0xFF1C1613 : Ui.TEXT);
         b.setText(text); b.setGravity(Gravity.CENTER);
         b.setPadding(px(36), px(22), px(36), px(22)); b.setFocusable(true); b.setClickable(true);
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999));
@@ -536,7 +536,7 @@ public class Onboarding extends Activity {
             else {
                 GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(999));
                 g.setColor(primary ? 0xFFFFFFFF : f ? 0x47FFFFFF : 0x24FFFFFF);
-                if (f) g.setStroke(Math.max(2, px(5)), 0xFFFFB066);
+                if (f) g.setStroke(Math.max(2, px(5)), Ui.ACCENT);
                 b.setBackground(g);
             }
         });

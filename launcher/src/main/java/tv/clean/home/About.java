@@ -315,7 +315,7 @@ final class About extends FrameLayout implements Sheet {
             laterBtn.setFocusable(false); laterBtn.setFocusableInTouchMode(false);
             laterBtn.setOnClickListener(v -> { later(); home.closeSheet(); });
 
-            primaryBtn = Ui.text(h, 15, 700, 0xFF17110E);
+            primaryBtn = Ui.text(h, 15, 700, Ui.INK);
             primaryBtn.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_modal_install"));
             primaryBtn.setPadding((int) (20 * d), (int) (12 * d), (int) (20 * d), (int) (12 * d));
             primaryBtn.setBackground(new GlassDrawable(16 * d, Ui.ACCENT, 0));
@@ -335,10 +335,10 @@ final class About extends FrameLayout implements Sheet {
         }
 
         void renderBtns() {
-            ((GlassDrawable) primaryBtn.getBackground()).fill(selectedBtn == 0 ? 0xFFFFF6EC : Ui.ACCENT);
-            primaryBtn.setTextColor(0xFF17110E);
-            ((GlassDrawable) laterBtn.getBackground()).fill(selectedBtn == 1 ? 0xFFFFF6EC : 0x22FFFFFF);
-            laterBtn.setTextColor(selectedBtn == 1 ? 0xFF17110E : Ui.TEXT);
+            ((GlassDrawable) primaryBtn.getBackground()).fill(selectedBtn == 0 ? Ui.TEXT : Ui.ACCENT);
+            primaryBtn.setTextColor(Ui.INK);
+            ((GlassDrawable) laterBtn.getBackground()).fill(selectedBtn == 1 ? Ui.TEXT : 0x22FFFFFF);
+            laterBtn.setTextColor(selectedBtn == 1 ? Ui.INK : Ui.TEXT);
         }
 
         /** "Later" / Back: always allowed. A required release is asked for again tomorrow; onboarding carries on. */

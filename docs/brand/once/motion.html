@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ONCE Motion</title>
+<meta name="description" content="ONCE motion design: tokens, splash, loader, focus, Control Center, and the 1 GB performance budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:QuicksandLocal;src:url(../../../launcher/src/main/assets/Quicksand.ttf)}
+:root{
+  --ember:#15100D;--cocoa:#2A211C;--cocoa-hi:#362A23;--amber:#FFB066;--coral:#F07A45;--cream:#FFF6EC;--clay:#B4501E;
+  --text2:rgba(255,246,236,.72);--text3:rgba(255,246,236,.5);--line:rgba(255,246,236,.1);
+  --out:cubic-bezier(.23,1,.32,1);--inout:cubic-bezier(.77,0,.175,1);--drawer:cubic-bezier(.32,.72,0,1);
+  --press:120ms;--fast:220ms;--med:300ms;--sheet:340ms;--slow:700ms;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ember);color:var(--cream);font:16px/1.55 Quicksand,QuicksandLocal,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+h1{font-size:clamp(36px,6vw,60px);font-weight:700;letter-spacing:-.01em;margin:8px 0 12px}
+h2{font-size:28px;font-weight:700;margin:6px 0 10px}
+p.lead{max-width:640px;color:var(--text2);font-size:18px}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:24px}
+.card{background:var(--cocoa);border-radius:24px;padding:24px;border:1px solid var(--line)}
+.card h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.card p,.muted{color:var(--text2);font-size:15px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--amber)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--text3);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+button.replay{font:inherit;font-weight:600;font-size:14px;background:transparent;color:var(--amber);border:1px solid rgba(255,176,102,.4);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.replay:hover{background:rgba(255,176,102,.08)}
+.stage{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--cocoa),var(--ember) 60%);border:1px solid var(--line)}
+
+/* curves */
+.curve{height:120px;background:var(--ember);border-radius:14px;position:relative;overflow:hidden;margin:12px 0}
+.curve i{position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--amber);animation:slide 1.6s infinite alternate}
+@keyframes slide{to{left:calc(100% - 32px)}}
+
+/* splash */
+#splash .mk{position:absolute;left:50%;top:44%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%)}
+#splash .mk svg{width:100%;height:100%;overflow:visible}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+#splash .ring{-webkit-mask:conic-gradient(from 62deg at 50% 50%,#000 var(--a),transparent 0);mask:conic-gradient(from 62deg at 50% 50%,#000 var(--a),transparent 0);animation:brush .9s var(--drawer) both}
+@keyframes brush{from{--a:0deg}to{--a:316deg}}
+#splash .ember{transform-origin:124px 140px;animation:ember .45s .7s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes ember{from{transform:scale(0)}to{transform:scale(1)}}
+#splash .halo{transform-origin:124px 140px;animation:breath 1s .7s ease-in-out both}
+@keyframes breath{0%,100%{opacity:0;transform:scale(1)}50%{opacity:.24;transform:scale(2.1)}}
+#splash .word{position:absolute;left:0;right:0;top:72%;text-align:center;font-weight:700;font-size:clamp(22px,5vw,48px);letter-spacing:.16em}
+#splash .word span{display:inline-block;opacity:0;transform:translateY(18px);animation:rise .45s var(--out) both}
+@keyframes rise{to{opacity:1;transform:none}}
+#splash .all{position:absolute;inset:0;animation:exit .38s 1.75s var(--out) both}
+@keyframes exit{to{opacity:0;transform:scale(1.06)}}
+#splash .home{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2.4%;padding:0 6% 9%}
+#splash .home b{flex:1;aspect-ratio:16/10;border-radius:10px;background:var(--cocoa-hi)}
+#splash .home b:first-child{background:linear-gradient(135deg,var(--amber),var(--coral))}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.timeline div{background:var(--cocoa);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--text2)}
+.timeline b{display:block;color:var(--amber);font-size:13px}
+
+/* loader */
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:100%;background:rgba(21,16,13,.8)}
+.loader .tile{width:120px;height:80px;border-radius:16px;background:var(--cream);color:#1A1411;display:grid;place-items:center;font-weight:700;font-size:22px}
+.loader svg{width:56px;height:56px}
+.loader .spin{transform-origin:128px 128px;animation:turn 1.4s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.loader .e{transform-origin:124px 140px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.82)}50%{transform:scale(1)}}
+
+/* focus */
+.row{display:flex;gap:20px;padding:40px 24px;overflow:hidden}
+.tilef{flex:1;aspect-ratio:16/10;border-radius:16px;background:var(--cocoa-hi);transition:transform var(--fast) var(--out),box-shadow var(--fast) var(--out);position:relative;cursor:pointer;outline:none}
+.tilef::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,246,236,.22),transparent 45%);opacity:0;transition:opacity var(--fast) var(--out)}
+.tilef:hover,.tilef:focus{transform:scale(1.08) translateY(-6px);box-shadow:0 24px 40px -12px rgba(240,122,69,.35)}
+.tilef:hover::after,.tilef:focus::after{opacity:1}
+
+/* control center */
+#cc .tv{position:absolute;inset:0;background:linear-gradient(135deg,#4a3528,#1c1613)}
+#cc .dim{position:absolute;inset:0;background:rgba(21,16,13,.6);opacity:0;transition:opacity var(--med) var(--out)}
+#cc .panel{position:absolute;top:5%;right:3%;bottom:5%;width:34%;border-radius:22px;background:rgba(42,33,28,.94);border:1px solid var(--line);padding:4%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6%;transform:translateX(112%);transition:transform var(--sheet) var(--drawer)}
+#cc .panel div{border-radius:14px;background:var(--cocoa-hi);display:flex;flex-direction:column;justify-content:flex-end;padding:10%;font-size:clamp(9px,1.4vw,14px);font-weight:600;opacity:0;transform:translateY(8px);transition:opacity var(--med) var(--out),transform var(--med) var(--out)}
+#cc .panel div.on{background:var(--amber);color:#2A1204}
+#cc.open .dim{opacity:1}
+#cc.open .panel{transform:none}
+#cc.open .panel div{opacity:1;transform:none}
+
+.budget{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
+.budget div{background:var(--cocoa);border-radius:18px;padding:18px}
+.budget b{display:block;font-size:30px;color:var(--amber)}
+.rule{display:flex;gap:10px;align-items:flex-start;margin-top:10px;color:var(--text2)}
+.rule::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--coral)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash .ring{--a:316deg}#splash .word span{opacity:1;transform:none}#splash .all{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="eyebrow">ONCE · Motion design</span>
+  <h1>One stroke, one breath.</h1>
+  <p class="lead">Motion in ONCE behaves like the ensō: drawn once, unhurried, never repeated for show. Every movement starts fast and settles slowly, the way a brush lifts off paper. All of it runs on plain property animators, so a 1 GB stick keeps 60 fps.</p>
+</div></header>
+
+<section><div class="wrap">
+  <span class="eyebrow">01 · Tokens</span><h2>Durations and curves</h2>
+  <p class="muted">Defined once in <code>core/…/Brand.kt</code> (mirrored in <code>docs/brand/tokens.json</code>); the launcher reads them through <code>Ui.FAST</code> (220), <code>Ui.MED</code> (300) and <code>Ui.SLOW</code> (the 340 ms sheet token) and <code>Ui.out() / drawer()</code>. Everything is scaled by <code>Ui.dur()</code>, so “Reduce motion” and the system animator scale turn it all off.</p>
+  <table>
+    <tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+    <tr><td><code>motion.press</code></td><td>120 ms</td><td>Reserved for press feedback</td></tr>
+    <tr><td><code>motion.fast</code></td><td>220 ms</td><td>Chip and sheet-tile focus, closing sheets</td></tr>
+    <tr><td><code>motion.med</code></td><td>300 ms</td><td>Dock focus lift, scrims, loader in/out</td></tr>
+    <tr><td><code>motion.sheet</code></td><td>340 ms</td><td>Sheets and Control Center sliding in</td></tr>
+    <tr><td><code>motion.slow</code></td><td>700 ms</td><td>Hero cross-fade, ambient changes</td></tr>
+  </table>
+  <div class="grid">
+    <div class="card"><h3>Ease out · 0.23, 1, 0.32, 1</h3><p>Enter and exit. Fast start, long settle.</p><div class="curve"><i style="animation-timing-function:var(--out)"></i></div></div>
+    <div class="card"><h3>Ease in-out · 0.77, 0, 0.175, 1</h3><p>Things moving on screen from A to B.</p><div class="curve"><i style="animation-timing-function:var(--inout)"></i></div></div>
+    <div class="card"><h3>Drawer · 0.32, 0.72, 0, 1</h3><p>Sheets, Control Center, the splash brush stroke.</p><div class="curve"><i style="animation-timing-function:var(--drawer)"></i></div></div>
+  </div>
+</div></section>
+
+<section id="splash-sec"><div class="wrap">
+  <span class="eyebrow">02 · Splash</span><h2 id="splash-h">The first stroke of the evening <button class="replay" data-replay="splash">Replay</button></h2>
+  <p class="muted">Plays once per launcher start (<code>Splash.java</code> + <code>Enso.java</code>). 2.1 s in total, then Home is already there underneath.</p>
+  <div class="stage" id="splash" style="margin-top:20px">
+    <div class="home"><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="all" style="background:linear-gradient(135deg,var(--cocoa),var(--ember) 60%)">
+      <div class="mk"><svg viewBox="0 0 256 256">
+        <circle class="halo" cx="124" cy="140" r="26" fill="#F07A45"/>
+        <path class="ring" fill="#FFB066" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/>
+        <circle class="ember" cx="124" cy="140" r="26" fill="#F07A45"/>
+      </svg></div>
+      <div class="word"><span style="animation-delay:.85s">O</span><span style="animation-delay:.91s">N</span><span style="animation-delay:.97s">C</span><span style="animation-delay:1.03s">E</span></div>
+    </div>
+  </div>
+  <div class="timeline">
+    <div><b>0 – 900 ms</b>The ensō is painted in one brush stroke, round head first (drawer curve).</div>
+    <div><b>700 – 1150 ms</b>The ember lights inside it with a soft overshoot.</div>
+    <div><b>700 – 1700 ms</b>One slow breath of warm halo, then still.</div>
+    <div><b>850 – 1300 ms</b>O N C E rise 18 px and fade in, 60 ms apart.</div>
+    <div><b>1750 – 2130 ms</b>Everything zooms 1 → 1.06 and fades, revealing Home.</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="eyebrow">03 · Preloader</span><h2>Loading a channel</h2>
+  <p class="muted">The tvOS tick spinner is replaced by the mark itself (<code>Loader.java</code>): the ensō turns once every 1.4 s and the ember breathes with it. It appears with a 300 ms fade and never shows technical text, only real problems.</p>
+  <div class="stage" style="margin-top:20px;background:linear-gradient(135deg,#4a3528,#1c1613)">
+    <div class="loader"><div class="tile">TVRI</div><div style="font-weight:700;font-size:18px">TVRI Nasional</div>
+      <svg viewBox="0 0 256 256"><g class="spin"><path fill="#FFB066" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/></g><circle class="e" cx="124" cy="140" r="26" fill="#F07A45"/></svg>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="eyebrow">04 · Focus</span><h2>Lift, don't glow</h2>
+  <p class="muted">Hover or tab across the cards. Dock icons magnify from their bottom edge: the focused one to 1.25, its neighbours to 1.1 (<code>Tile.lift</code>, 300 ms ease-out). Launchpad tiles lift to 1.1 and rise 18 dp. A warm glow fades in under the focused tile and one band of light sweeps across it (650 ms), the tvOS sheen without a gyroscope. Only <code>scaleX/Y</code>, <code>translationZ</code> and <code>alpha</code> change: render-thread properties, so nothing re-lays out.</p>
+  <div class="row"><div class="tilef" tabindex="0" role="img" aria-label="ONCE Live (demo tile)" style="background:linear-gradient(135deg,var(--amber),var(--coral))"></div><div class="tilef" tabindex="0" role="img" aria-label="Netflix (demo tile)"></div><div class="tilef" tabindex="0" role="img" aria-label="YouTube (demo tile)"></div><div class="tilef" tabindex="0" role="img" aria-label="Spotify (demo tile)"></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="eyebrow">05 · Control Center</span><h2>One button away <button class="replay" id="cc-btn">Open / close</button></h2>
+  <p class="muted">Press Menu (≡) on the remote, Y on a gamepad, or select your profile picture. The picture keeps playing; a 60 % ember scrim fades in (300 ms) while the panel slides in from the right on the drawer curve (340 ms). Back or Menu closes it: the panel eases out and the scrim fades in 220 ms. No live blur: on 1 GB sticks the scrim is a flat colour.</p>
+  <div class="stage" id="cc" style="margin-top:20px">
+    <div class="tv"></div><div class="dim"></div>
+    <div class="panel"><div class="on">Wi-Fi</div><div>Sleep timer</div><div class="on">Audio</div><div>Picture</div><div>Kids</div><div>Text size</div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="eyebrow">06 · Performance budget</span><h2>Smooth on a 1 GB stick</h2>
+  <div class="budget">
+    <div><b>16.6 ms</b>per frame, every animation (60 fps)</div>
+    <div><b>0</b>allocations per animation frame</div>
+    <div><b>&lt; 1.5 s</b>cold start to a focusable Home</div>
+    <div><b>1</b>animation of each kind at a time</div>
+  </div>
+  <div class="rule">Animate only render-thread properties: scale, translation, alpha, rotation. Never width, height, margins or <code>requestLayout()</code> inside an animator.</div>
+  <div class="rule">Build paths, paints and drawables once in the constructor; <code>onDraw</code> only draws.</div>
+  <div class="rule">No <code>RenderEffect</code> blur, no full-screen bitmaps during motion; scrims are flat colours.</div>
+  <div class="rule">Every animator is cancelled in <code>onDetachedFromWindow</code>; looping ones stop when hidden.</div>
+  <div class="rule">Everything goes through <code>Ui.dur()</code>, so Reduce motion shows the final frame instantly.</div>
+</div></section>
+
+<script>
+document.querySelectorAll('[data-replay]').forEach(b=>b.addEventListener('click',()=>{
+  const el=document.getElementById(b.dataset.replay), n=el.cloneNode(true); el.replaceWith(n);
+}));
+const cc=document.getElementById('cc');
+document.getElementById('cc-btn').addEventListener('click',()=>cc.classList.toggle('open'));
+setTimeout(()=>cc.classList.add('open'),900);
+</script>
+</body>
+</html>

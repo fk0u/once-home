@@ -48,7 +48,7 @@ final class ConnectSheets {
             LayoutParams ll = new LayoutParams((int) (520 * d), -2, Gravity.CENTER_VERTICAL); ll.leftMargin = (int) (64 * d);
             addView(left, ll);
             qr = new ImageView(h);
-            qr.setBackground(new GlassDrawable(Ui.dp(h, 28), 0xFFFFF6EC, d));
+            qr.setBackground(new GlassDrawable(Ui.dp(h, 28), Ui.TEXT, d));
             qr.setPadding((int) (18 * d), (int) (18 * d), (int) (18 * d), (int) (18 * d));
             LayoutParams ql = new LayoutParams((int) (260 * d), (int) (260 * d), Gravity.END | Gravity.CENTER_VERTICAL); ql.rightMargin = (int) (72 * d);
             addView(qr, ql);
@@ -73,7 +73,7 @@ final class ConnectSheets {
                 BitMatrix m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565);
                 int[] px = new int[size * size];
-                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) px[y * size + x] = m.get(x, y) ? 0xFF1A1411 : 0xFFFFF6EC;
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) px[y * size + x] = m.get(x, y) ? Ui.INK : Ui.TEXT;
                 bm.setPixels(px, 0, size, 0, 0, size, size);
                 return bm;
             } catch (Exception e) { return null; }

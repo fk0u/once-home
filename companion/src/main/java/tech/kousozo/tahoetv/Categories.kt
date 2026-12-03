@@ -78,7 +78,7 @@ fun CategoriesScreen() {
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = TabInset + 8.dp)
             .background(Brush.radialGradient(listOf(Tahoe.Accent.copy(alpha = 0.35f), Color.Transparent)), RoundedCornerShape(50)).padding(10.dp)) {
             Button({ Nav.category(picked) }, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 34.dp, vertical = 14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1A1411))) {
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(Brand.INK))) {
                 Text(if (picked == null) tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_all") else tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_category", picked!!.label(lang)), fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic)
             }
         }

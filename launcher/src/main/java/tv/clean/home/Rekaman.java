@@ -32,7 +32,7 @@ final class Rekaman extends FrameLayout implements Sheet {
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
         setClickable(true);
-        TextView title = tv(I18n.get(lang, "tv.mh_tab_rec"), 46, 600, 0xFFFFF6EC); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.mh_tab_rec"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
         TextView hint = tv(I18n.get(lang, "tv.rec_hint"), 19, 500, 0x9EFFF6EC);
         addAt(hint, 112, 128, -2, -2);
@@ -73,11 +73,11 @@ final class Rekaman extends FrameLayout implements Sheet {
         int dash = base.lastIndexOf('-');
         String name = (dash > 0 ? base.substring(0, dash) : base).replace('_', ' ');
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(tv(name, 30, 600, 0xFFFFF6EC));
+        col.addView(tv(name, 30, 600, Ui.TEXT));
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2); ml.topMargin = px(6);
         col.addView(tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, 0xCCFFF6EC), ml);
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView del = tv(I18n.get(lang, "tv.cari_delete"), 24, 600, 0xFFFFF6EC);
+        TextView del = tv(I18n.get(lang, "tv.cari_delete"), 24, 600, Ui.TEXT);
         del.setPadding(px(28), px(14), px(28), px(14));
         del.setBackground(pill(false));
         del.setFocusable(true); del.setFocusableInTouchMode(true); del.setClickable(true);
@@ -94,13 +94,13 @@ final class Rekaman extends FrameLayout implements Sheet {
 
     private GradientDrawable bg(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28)); g.setColor(focused ? 0x26FFFFFF : 0x0FFFFFFF);
-        if (focused) g.setStroke(px(4), 0xFFFFB066);
+        if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
         return g;
     }
 
     private GradientDrawable pill(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(999)); g.setColor(focused ? 0xFFFFFFFF : 0x24FFFFFF);
-        if (focused) g.setStroke(px(4), 0xFFFFB066);
+        if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
         return g;
     }
 

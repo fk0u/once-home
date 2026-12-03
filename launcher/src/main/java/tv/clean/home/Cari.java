@@ -36,17 +36,17 @@ final class Cari extends FrameLayout implements Sheet {
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A1A12, 0xFF15100D}));
         setClickable(true);
 
-        TextView title = tv(I18n.get(lang, "tv.cari_title"), 46, 600, 0xFFFFF6EC); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.cari_title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2);
 
         // field: pill with a cyan 3px ring, magnifier, the typed text and a cursor
         LinearLayout fieldBox = new LinearLayout(h); fieldBox.setGravity(Gravity.CENTER_VERTICAL);
         fieldBox.setPadding(px(36), px(14), px(36), px(14));
-        GradientDrawable fb = new GradientDrawable(); fb.setCornerRadius(px(999)); fb.setColor(0x1AFFFFFF); fb.setStroke(Math.max(2, px(3)), 0xFFFFB066);
+        GradientDrawable fb = new GradientDrawable(); fb.setCornerRadius(px(999)); fb.setColor(0x1AFFFFFF); fb.setStroke(Math.max(2, px(3)), Ui.ACCENT);
         fieldBox.setBackground(fb);
-        ImageView mag = new ImageView(h); mag.setImageResource(R.drawable.ic_search_cari); mag.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFF6EC));
+        ImageView mag = new ImageView(h); mag.setImageResource(R.drawable.ic_search_cari); mag.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.TEXT));
         fieldBox.addView(mag, new LinearLayout.LayoutParams(px(32), px(32)));
-        field = tv("", 30, 600, 0xFFFFF6EC);
+        field = tv("", 30, 600, Ui.TEXT);
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(0, -2, 1); fl.setMarginStart(px(20));
         fieldBox.addView(field, fl);
         addAt(fieldBox, 112, 160, 760, 86);
@@ -70,7 +70,7 @@ final class Cari extends FrameLayout implements Sheet {
         LinearLayout bottom = new LinearLayout(h);
         TextView space = key(I18n.get(lang, "tv.cari_space"), 300, 24, 400); space.setOnClickListener(v -> { query.append(' '); update(); });
         TextView del = key(I18n.get(lang, "tv.cari_delete"), 200, 24, 400); del.setOnClickListener(v -> { if (query.length() > 0) query.setLength(query.length() - 1); update(); });
-        TextView voice = key(I18n.get(lang, "tv.cari_voice"), 232, 24, 400); voice.setText(Ui.iconText(voice, R.drawable.ic_mic, 0xFFFFF6EC, voice.getText())); voice.setOnClickListener(v -> { home.closeSheet(); home.openAssistant(); });
+        TextView voice = key(I18n.get(lang, "tv.cari_voice"), 232, 24, 400); voice.setText(Ui.iconText(voice, R.drawable.ic_mic, Ui.TEXT, voice.getText())); voice.setOnClickListener(v -> { home.closeSheet(); home.openAssistant(); });
         bottom.addView(space, new LinearLayout.LayoutParams(px(300), px(84)));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(px(200), px(84)); dl.setMarginStart(px(12)); bottom.addView(del, dl);
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(px(232), px(84)); vl.setMarginStart(px(12)); bottom.addView(voice, vl);
@@ -96,7 +96,7 @@ final class Cari extends FrameLayout implements Sheet {
     private void update() {
         String q = query.toString().trim().toLowerCase(Locale.ROOT);
         field.setText(query.length() == 0 ? "|" : query + "|");
-        field.setTextColor(query.length() == 0 ? 0x66FFF6EC : 0xFFFFF6EC);
+        field.setTextColor(query.length() == 0 ? 0x66FFF6EC : Ui.TEXT);
         results.removeAllViews();
         if (q.isEmpty()) { header.setText(I18n.get(lang, "tv.cari_empty").toUpperCase(Locale.ROOT)); return; }
         header.setText(I18n.get(lang, "tv.cari_results", query.toString().trim().toUpperCase(Locale.ROOT)));
@@ -136,7 +136,7 @@ final class Cari extends FrameLayout implements Sheet {
         Ui.bindLogo(e.getChannel().getLogo(), logo, fb, e.getName());
         row.addView(th, new LinearLayout.LayoutParams(px(220), px(124)));
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(tv(prog != null ? prog : e.getName(), 30, 600, 0xFFFFF6EC));
+        col.addView(tv(prog != null ? prog : e.getName(), 30, 600, Ui.TEXT));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(6);
         col.addView(tv(I18n.get(lang, "tv.cari_on_air", e.getName()), 19, 500, 0xCCFFF6EC), sl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(24));
@@ -155,18 +155,18 @@ final class Cari extends FrameLayout implements Sheet {
     // ------------------------------------------------------------------ views
 
     private TextView key(String label, float w, float size, int wght) {
-        TextView k = tv(label, size, wght, 0xFFFFF6EC);
+        TextView k = tv(label, size, wght, Ui.TEXT);
         k.setGravity(Gravity.CENTER);
         k.setBackground(keyBg(false));
         k.setFocusable(true); k.setFocusableInTouchMode(true); k.setClickable(true);
-        k.setOnFocusChangeListener((v, f) -> { k.setBackground(keyBg(f)); k.setTextColor(f ? 0xFF1C1613 : 0xFFFFF6EC); });
+        k.setOnFocusChangeListener((v, f) -> { k.setBackground(keyBg(f)); k.setTextColor(f ? 0xFF1C1613 : Ui.TEXT); });
         return k;
     }
 
     private GradientDrawable keyBg(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(20));
         g.setColor(focused ? 0xFFFFFFFF : 0x14FFFFFF);
-        if (focused) g.setStroke(px(5), 0xFFFFB066);
+        if (focused) g.setStroke(px(5), Ui.ACCENT);
         return g;
     }
 

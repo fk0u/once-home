@@ -114,7 +114,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
                 Box(Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center) {
                     if (scrapedBmp != null) Image(scrapedBmp, null, Modifier.padding(12.dp).fillMaxSize(), contentScale = ContentScale.Fit)
-                    else Text(e.name.take(4).uppercase(), color = Color(0xFF1A1411), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    else Text(e.name.take(4).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 }
                 Text(e.name, fontSize = 32.sp, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.64).sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.a11yHeading())
