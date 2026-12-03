@@ -333,7 +333,7 @@ private fun PrayerCard(next: Pair<String, String>?, now: LocalTime, modifier: Mo
 @Composable
 private fun LiveCard(modifier: Modifier, onLive: () -> Unit) = Box(
     modifier.clip(RoundedCornerShape(26.dp))
-        .background(Brush.linearGradient(listOf(Tahoe.Accent, Color(0xFF2E7BE0))))
+        .background(Brush.linearGradient(listOf(Tahoe.Accent, Color(0xFFF07A45))))
         .clickable(onClick = onLive).padding(20.dp),
 ) {
     val lang = Settings.lang
@@ -421,7 +421,7 @@ private fun HeroAurora() {
         fun glow(cx: Float, cy: Float, r: Float, c: Color) =
             drawCircle(Brush.radialGradient(listOf(c, Color.Transparent), androidx.compose.ui.geometry.Offset(cx, cy), r), r, androidx.compose.ui.geometry.Offset(cx, cy))
         glow(size.width * (0.72f + 0.12f * kotlin.math.cos(a)), size.height * (0.3f + 0.15f * kotlin.math.sin(a)), size.width * 0.5f, Tahoe.Accent.copy(alpha = 0.38f))
-        glow(size.width * (0.9f - 0.15f * kotlin.math.sin(a)), size.height * (0.85f - 0.12f * kotlin.math.cos(a)), size.width * 0.4f, Color(0xFF8A5CF6).copy(alpha = 0.25f))
+        glow(size.width * (0.9f - 0.15f * kotlin.math.sin(a)), size.height * (0.85f - 0.12f * kotlin.math.cos(a)), size.width * 0.4f, Color(0xFFB4501E).copy(alpha = 0.25f))
     }
 }
 

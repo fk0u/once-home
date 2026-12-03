@@ -209,7 +209,7 @@ private fun Rail(selected: Screen, onSelect: (Screen) -> Unit) {
     val lang = Settings.lang
     Row(Modifier.width(92.dp).fillMaxHeight()) {
         Column(
-            Modifier.weight(1f).fillMaxHeight().background(Color(0xFF07080D).copy(alpha = if (ThemePrefs.dark) 0.9f else 0f)).padding(vertical = 24.dp),
+            Modifier.weight(1f).fillMaxHeight().background(Color(0xFF15100D).copy(alpha = if (ThemePrefs.dark) 0.9f else 0f)).padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

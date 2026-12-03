@@ -117,7 +117,7 @@ private fun RecordingRow(j: Recordings.Job, open: (File) -> Unit) {
         val h = j.channel.hashCode()
         val c1 = Color(red = ((h shr 16) and 255) / 255f * 0.5f + 0.1f, green = ((h shr 8) and 255) / 255f * 0.5f + 0.1f, blue = (h and 255) / 255f * 0.5f + 0.2f)
         Box(Modifier.size(140.dp, 78.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c1, c1.copy(alpha = 0.35f), Color(0xFF10131A)))), contentAlignment = Alignment.Center) {
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c1, c1.copy(alpha = 0.35f), Color(0xFF15100D)))), contentAlignment = Alignment.Center) {
             Text(j.channel.take(4).uppercase(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f))
         }
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {

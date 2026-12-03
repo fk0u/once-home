@@ -281,7 +281,7 @@ private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) = Text(
         .background(if (selected) Tahoe.Accent else Tahoe.Glass)
         .selectable(selected = selected, onClick = onClick, role = androidx.compose.ui.semantics.Role.RadioButton)
         .padding(horizontal = 14.dp, vertical = 7.dp),
-    color = if (selected) androidx.compose.ui.graphics.Color(0xFF0B0B0F) else Tahoe.Text, fontSize = 13.sp)
+    color = if (selected) androidx.compose.ui.graphics.Color(0xFF1A1411) else Tahoe.Text, fontSize = 13.sp)
 
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -350,8 +350,8 @@ private fun SwitchRow(label: String, on: Boolean, onToggle: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Text(label, Modifier.weight(1f), fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
-    Box(Modifier.size(48.dp, 28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Accent else androidx.compose.ui.graphics.Color(0xFF4A4D57))) {
+    Box(Modifier.size(48.dp, 28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Accent else androidx.compose.ui.graphics.Color(0xFF4A3D35))) {
         Box(Modifier.align(if (on) Alignment.CenterEnd else Alignment.CenterStart).padding(3.dp).size(22.dp).clip(androidx.compose.foundation.shape.CircleShape)
-            .background(if (on) androidx.compose.ui.graphics.Color(tech.kousozo.tahoetv.core.Brand.CANVAS) else androidx.compose.ui.graphics.Color(0xFFE0E0E4)))
+            .background(if (on) androidx.compose.ui.graphics.Color(tech.kousozo.tahoetv.core.Brand.CANVAS) else androidx.compose.ui.graphics.Color(0xFFF3E6D8)))
     }
 }
