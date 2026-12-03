@@ -280,14 +280,21 @@ final class Sheets {
         private void addEssentials(Home h, String lang, Item switchProfile) {
             add(new Item(R.drawable.ic_wifi, I18n.get(lang, "tv.cc_wifi"), ssid(h), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.WIFI)); }),
                 new Item(R.drawable.ic_bluetooth, I18n.get(lang, "tv.cc_bluetooth"),
-                        I18n.get(lang, "tv.cc_bluetooth_sub"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }));
+                        remoteLine(h, lang), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h, Pengaturan.BLUETOOTH)); }));
             int left = h.sleepLeft();
             add(new Item(R.drawable.ic_moon, I18n.get(lang, "tv.cc_sleep_timer"),
                     (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
                     () -> h.stepSleep(1)).adjust(h::stepSleep),
                 switchProfile);
-            add(new Item(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), I18n.get(lang, "tv.cc_all_settings_sub"),
-                    () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }).wide());
+            add(new Item(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), I18n.get(lang, "findremote.sub"), h::openFindRemote),
+                new Item(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), I18n.get(lang, "tv.cc_all_settings_sub"),
+                    () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+        }
+
+        /** The remote's name and battery (a warning when low), or the usual caption without a Bluetooth remote. */
+        private static String remoteLine(Home h, String lang) {
+            String r = FindRemote.summary(h, lang);
+            return r != null ? r : I18n.get(lang, "tv.cc_bluetooth_sub");
         }
 
         private void addProfileHeader(Home h, String lang) {

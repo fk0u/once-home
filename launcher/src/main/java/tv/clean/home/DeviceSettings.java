@@ -229,7 +229,7 @@ final class DeviceSettings {
     private static String nameOr(BluetoothDevice d) { String n = name(d); return n == null || n.isEmpty() ? d.getAddress() : n; }
 
     /** Hidden API (Android 8.1+): battery level reported by the device, -1 when unknown. */
-    private static int battery(BluetoothDevice d) {
+    static int battery(BluetoothDevice d) {
         try { return (int) BluetoothDevice.class.getMethod("getBatteryLevel").invoke(d); } catch (Exception e) { return -1; }
     }
 

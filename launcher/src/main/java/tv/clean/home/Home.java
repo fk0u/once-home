@@ -1456,7 +1456,12 @@ public class Home extends Activity {
         }
     }
 
+    /** D4: the last key a physical remote sent (the phone's keys are virtual and don't count). */
+    long lastKeyAt; String lastKeyFrom = "";
+    void openFindRemote() { closeSheet(); openSheet(new FindRemote(this)); }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getDevice() != null && !e.getDevice().isVirtual()) { lastKeyAt = System.currentTimeMillis(); lastKeyFrom = e.getDevice().getName(); }
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (sheet != null && k != KeyEvent.KEYCODE_HOME) { // first: the PIN pad opens over the profile picker
