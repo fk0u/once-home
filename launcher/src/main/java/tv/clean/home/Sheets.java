@@ -272,6 +272,7 @@ final class Sheets {
                         () -> h.stepSleep(1)).adjust(h::stepSleep),
                     new Item(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"),
                         I18n.get(lang, "tv.cc_hourly_daily"), () -> { h.closeSheet(); h.openWeather(); }));
+                addShortcuts(h, lang);
                 add(switchProfile.wide());
                 return;
             }
@@ -288,9 +289,19 @@ final class Sheets {
                     (left == 0 ? I18n.get(lang, "tv.cc_off") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left))) + "  ·  ◀ ▶",
                     () -> h.stepSleep(1)).adjust(h::stepSleep),
                 switchProfile);
+            addShortcuts(h, lang);
+            add(new Item(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), "", () -> { h.closeSheet(); h.openAssistant(); }),
+                new Item(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), "", () -> { h.closeSheet(); h.openPair(); }));
             add(new Item(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), I18n.get(lang, "findremote.sub"), h::openFindRemote),
                 new Item(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), I18n.get(lang, "tv.cc_all_settings_sub"),
                     () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+        }
+
+        /** What used to be pills on the home top bar: prayer times, the TV guide and Arcade. */
+        private void addShortcuts(Home h, String lang) {
+            add(new Item(R.drawable.ic_moon_star, I18n.get(lang, "tv.home_chip_prayer"), h.prayerLine(), () -> { h.closeSheet(); h.openPrayer(); }),
+                new Item(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), "", () -> { h.closeSheet(); h.start(new android.content.Intent(h, Live.class)); }));
+            add(new Item(R.drawable.ic_star, "Arcade", "", () -> { h.closeSheet(); h.start(new android.content.Intent(h, ArcadeActivity.class)); }).wide());
         }
 
         /** The remote's name and battery (a warning when low), or the usual caption without a Bluetooth remote. */
@@ -304,7 +315,7 @@ final class Sheets {
             TextView t = ptv(h, I18n.get(lang, "tv.control_center"), 46, 600, Ui.TEXT); t.setLetterSpacing(-0.02f); t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * S * 1.08f);
             who.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
-            String prayer = h.chipViews.size() > 1 && h.chipViews.get(1).findViewWithTag("t") != null ? ((TextView) h.chipViews.get(1).findViewWithTag("t")).getText().toString() : "";
+            String prayer = h.prayerLine();
             who.addView(ptv(h, f.format(new java.util.Date()) + (prayer.isEmpty() ? "" : " · " + prayer), 24, 400, 0xCCFFF6EC));
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
             panel.addView(who, wl);

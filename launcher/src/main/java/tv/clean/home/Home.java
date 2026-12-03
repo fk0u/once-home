@@ -60,6 +60,8 @@ public class Home extends Activity {
     final List<Float> padRowTop = new ArrayList<>();
     // Focus rows: -2 top bar chips, -1 hero action button, 0 dock, >= 1 Launchpad rows.
     int row = 0, col = 0, lastDockCol = 0, chipCol = 0, firstPadRow = 1;
+    /** True from entering a profile until the first D-pad press: the home shows the date and weather, no app is chosen. */
+    boolean idle = true;
     int lastPadRow = 1, lastPadCol = 0, lastStripCol = 0; // D1: where focus was in the launchpad and the "on now" strip
     Tile focused;
     Sheet sheet; View sheetView;
@@ -409,7 +411,7 @@ public class Home extends Activity {
         if (v != null) v.unlock(() -> root.removeView(v));
         pendingCenterKey = false;
         updateFocusBlocking();
-        row = 0; tick(); buildChips(); loadApps(); hero.refreshWallpaperSettings(); render(false);
+        row = 0; idle = true; tick(); buildChips(); loadApps(); hero.refreshWallpaperSettings(); render(false);
         if (mc()) { mediaHome.refresh(); mediaHome.focusFirst(); }
         maybeWhatsNew();
         maybeCheckUpdate();
@@ -580,16 +582,10 @@ public class Home extends Activity {
     void buildChips() {
         String lang = TvViewer.get(this).getLanguage();
         chips.removeAllViews(); chipViews.clear(); chipActions.clear();
-        addChip(R.drawable.ic_cloud, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_weather"), this::openWeather);
-        addChip(R.drawable.ic_moon_star, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_prayer"), this::openPrayer);
-        if (phoneMedia != null) addChip(R.drawable.ic_music, "", this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
+        // Weather sits under the date in the hero; prayer, guide, Arcade, assistant and phone pairing live in Control Center.
+        musicChip = phoneMedia == null ? null : addChip(R.drawable.ic_music, "", this::openControl);
+        if (musicChip != null) musicChip.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
         if (gamepad) addChip(R.drawable.ic_gamepad_2, null, () -> { if (row == 0) lastDockCol = col; openPad(); }).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_gamepad"));
-        addChip(R.drawable.ic_tv, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_guide"), () -> start(new Intent(this, Live.class)));
-        addChip(R.drawable.ic_star, "Arcade", () -> start(new Intent(this, ArcadeActivity.class)));
-        if (!kids()) { // no assistant or phone pairing in the kids profile
-            addChip(R.drawable.ic_sparkles, null, this::openAssistant).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_ask")); // icon only: the top row is tight
-            addChip(R.drawable.ic_smartphone, null, this::openPair).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_connect_phone"));
-        }
         { // another device of the account was watching something: offer to carry on here
             tech.kousozo.tahoetv.core.Handoff h = kids() || guest() ? null : Acct.pending;
             if (h != null) {
@@ -640,26 +636,25 @@ public class Home extends Activity {
         return c;
     }
 
-    void chipText(int i, int icon, String text) {
-        if (i >= chipViews.size()) return;
-        ImageView iv = chipViews.get(i).findViewWithTag("i");
-        TextView tv = chipViews.get(i).findViewWithTag("t");
-        if (iv != null && icon != 0) iv.setImageResource(icon);
-        if (tv != null) tv.setText(text);
-        if (text != null && !text.isEmpty()) chipViews.get(i).setContentDescription(text);
-    }
+    LinearLayout musicChip;
 
     void updateChips() {
-        if (chipViews.isEmpty()) return;
+        if (musicChip != null && phoneMedia != null) {
+            TextView tv = musicChip.findViewWithTag("t");
+            String t = phoneMedia.optString("title");
+            if (tv != null) tv.setText(t);
+            if (!t.isEmpty()) musicChip.setContentDescription(t);
+        }
+    }
+
+    /** "Maghrib 17.58", or "" before the times are known. */
+    String prayerLine() {
         String lang = TvViewer.get(this).getLanguage();
-        JSONObject cur = weather == null ? null : weather.optJSONObject("current");
-        if (cur != null) chipText(0, Weather.icon(cur.optInt("weather_code"), cur.optInt("is_day", 1) == 1), Math.round(cur.optDouble("temperature_2m")) + "°");
-        else if (!TvViewer.hasCity(this)) chipText(0, 0, "—"); // no city: no stale temperature
         Object[] n = Prayer.next(this);
+        if (n == null) return "";
         SimpleDateFormat pf = new SimpleDateFormat("HH.mm", Locale.forLanguageTag(lang));
         pf.setTimeZone(Prayer.tz(this));
-        chipText(1, 0, n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_prayer") : n[0] + "  " + pf.format(new Date((Long) n[1])));
-        if (phoneMedia != null) chipText(2, 0, phoneMedia.optString("title"));
+        return n[0] + "  " + pf.format(new Date((Long) n[1]));
     }
 
     // ---------------------------------------------------------------- data
@@ -907,6 +902,7 @@ public class Home extends Activity {
         if (mc() && row < 1 && wasBlocked && sheet == null && profiles == null) mediaHome.focusLast(); // back from the launchpad
         int ms = animate && Ui.motion(this) > 0 ? Ui.MED : 0;
         boolean inPad = row >= 1;
+        if (row != 0) idle = false;
         if (!mcOpen) { // the Apps screen is a screen of its own: the launcher's greeting, chips, hero text and dock step out of sight, not just under a scrim
             int vis = inPad ? View.INVISIBLE : View.VISIBLE;
             greeting.setVisibility(vis); ((View) chips.getParent()).setVisibility(vis); hero.block.setVisibility(vis); dockLayer.setVisibility(vis);
@@ -918,13 +914,13 @@ public class Home extends Activity {
 
         // Dock magnification: focused 1.25, neighbours 1.1, others 1.
         for (int i = 0; i < dockTiles.size(); i++) {
-            int dist = row == 0 ? Math.abs(i - col) : 99;
+            int dist = row == 0 && !idle ? Math.abs(i - col) : 99;
             float s = dist == 0 ? 1.25f : dist == 1 ? 1.1f : 1f;
             Tile t = dockTiles.get(i);
             if (t.scale != s || (dist == 0) != (t == focused)) t.lift(s, dist == 0, ms);
         }
         Tile ft = focusedTile();
-        if (row == 0 && ft != null) {
+        if (row == 0 && ft != null && !idle) {
             tooltip.setText(ft.app.label);
             tooltip.measure(0, 0);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) ft.getLayoutParams();
@@ -942,7 +938,7 @@ public class Home extends Activity {
                 if (label != null) label.animate().alpha(f ? 1f : 0.85f).setDuration(ms).start();
             }
         }
-        focused = ft;
+        focused = idle ? null : ft;
 
         if (inPad) {
             int vis = Math.max(1, (int) ((H - padTop) / padStep));
@@ -1060,7 +1056,7 @@ public class Home extends Activity {
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
         ui.removeCallbacks(trendTick);
-        App a = row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
+        App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         heroAction.setVisibility(a == null ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
             hero.stopPreview();
@@ -1155,7 +1151,9 @@ public class Home extends Activity {
         Object[] n = Prayer.next(this);
         String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), Prayer.countdown(this, (Long) n[1]));
         String meta = (phoneMedia != null ? phoneMedia.optString("title") + " — " + phoneMedia.optString("artist") + "  ·  " : "") + p;
-        hero.text(date + (w.isEmpty() ? "" : "  ·  " + w), Cfg.s(this, "city", R.string.city), meta);
+        String city = Cfg.s(this, "city", R.string.city);
+        // the weather sits right under the date; the city moves to the line below it
+        hero.text(date, w.isEmpty() ? city : w, w.isEmpty() ? meta : city + (meta.isEmpty() ? "" : "  ·  " + meta));
     }
 
     void heroActivate() {
@@ -1519,6 +1517,11 @@ public class Home extends Activity {
             if (k == KeyEvent.KEYCODE_ALL_APPS) { openPad(); return true; }
             if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the ONCE launcher
             return super.onKeyDown(k, e);
+        }
+        if (idle && row == 0) switch (k) { // just after boot nothing is chosen: the first press picks the dock app, it doesn't move past it
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+                idle = false; render(true); return true;
         }
         switch (k) {
             case KeyEvent.KEYCODE_DPAD_UP: move(-1, 0); return true;
