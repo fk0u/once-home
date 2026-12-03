@@ -1,6 +1,6 @@
 {
   "version": "3.8.12",
-  "boot": 2,
+  "boot": 3,
   "styles": [
     "style.css"
   ],
