@@ -58,14 +58,31 @@ final class LiveStrip extends LinearLayout {
     }
 
     /** Rings the focused card ([idx] < 0 = none) and lifts it a little. */
+    private int focusIdx = Integer.MIN_VALUE; private Object focusFor;
+    /** Only the card that lost focus and the one that gained it change; each card keeps its two backgrounds, built once. */
     void setFocusIndex(int idx, int ms) {
-        Context c = getContext();
+        if (getTag() != focusFor) { focusFor = getTag(); focusIdx = Integer.MIN_VALUE; } // new cards: paint them all once
+        if (idx == focusIdx) return;
         for (int i = 0; i < getChildCount(); i++) {
+            if (focusIdx != Integer.MIN_VALUE && i != idx && i != focusIdx) continue;
             android.view.View v = getChildAt(i);
             boolean f = i == idx;
-            v.setBackground(f ? Ui.focusRing(c, Ui.dp(c, 16)) : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)));
+            v.setBackground(bg(v, f));
             v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(ms).start();
         }
+        focusIdx = idx;
+    }
+
+    private android.graphics.drawable.Drawable bg(android.view.View v, boolean focused) {
+        Object t = v.getTag(R.id.strip_bg);
+        android.graphics.drawable.Drawable[] d;
+        if (t instanceof android.graphics.drawable.Drawable[]) d = (android.graphics.drawable.Drawable[]) t;
+        else {
+            Context c = getContext();
+            d = new android.graphics.drawable.Drawable[]{new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)), Ui.focusRing(c, Ui.dp(c, 16))};
+            v.setTag(R.id.strip_bg, d);
+        }
+        return d[focused ? 1 : 0];
     }
 
     void hide() {

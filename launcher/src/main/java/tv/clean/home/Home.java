@@ -984,7 +984,7 @@ public class Home extends Activity {
         for (int k = 0; k < p.getChildCount(); k++) {
             View v = p.getChildAt(k);
             if (v instanceof TextView) { ((TextView) v).setTextColor(c); ((TextView) v).setShadowLayer(0, 0, 0, 0); }
-            else if (v instanceof ImageView && ((ImageView) v).getImageTintList() != null) ((ImageView) v).setImageTintList(android.content.res.ColorStateList.valueOf(c));
+            else if (v instanceof ImageView && ((ImageView) v).getImageTintList() != null) ((ImageView) v).setImageTintList(Ui.tint(c));
         }
         long d = ms == 0 ? 0 : Ui.dur(this, Ui.FAST);
         p.animate().scaleX(f ? 1.08f : 1f).scaleY(f ? 1.08f : 1f).translationZ(f ? dp(8) : 0).setDuration(d).setInterpolator(Ui.out()).start();

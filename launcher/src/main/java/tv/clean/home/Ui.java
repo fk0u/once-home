@@ -44,6 +44,14 @@ final class Ui {
         return t;
     }
 
+    private static final android.util.SparseArray<android.content.res.ColorStateList> TINTS = new android.util.SparseArray<>();
+    /** A cached single-colour tint: focus moves re-tint icons every frame, and ColorStateList.valueOf allocates each time. */
+    static android.content.res.ColorStateList tint(int color) {
+        android.content.res.ColorStateList t = TINTS.get(color);
+        if (t == null) { t = android.content.res.ColorStateList.valueOf(color); TINTS.put(color, t); }
+        return t;
+    }
+
     static float dp(Context c, float v) { return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()); }
 
     /** Text size from Control Center (#181): normal 1.0, large 1.15, extra large 1.3. */
