@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,13 +38,15 @@ fun OnceSplash(onDone: () -> Unit) {
             launch { word.animateTo(1f, tween(450, delayMillis = 850)) }
         }
         // timed on the frame clock (delayMillis), not wall-clock delay(), so offscreen snapshots step through it too
-        out.animateTo(0f, tween(if (still) 150 else 400, delayMillis = if (still) 600 else 1700))
+        out.animateTo(0f, tween(if (still) 0 else 400, delayMillis = if (still) 600 else 1700)) // reduced motion: hold, then snap away
         onDone()
     }
     Box(
-        Modifier.fillMaxSize().alpha(out.value)
+        Modifier.fillMaxSize()
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } } // modal while it shows
+            .alpha(out.value)
             .graphicsLayer { val s = 1f + (1f - out.value) * 0.06f; scaleX = s; scaleY = s }
-            .background(Brush.linearGradient(listOf(Color(0xFF2A211C), Color(0xFF15100D)))),
+            .background(Brush.linearGradient(0f to Color(0xFF2A211C), 0.65f to Color(0xFF15100D))),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

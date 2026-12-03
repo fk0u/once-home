@@ -21,7 +21,7 @@ class Snapshots {
             val scene = ImageComposeScene(1280, 820, Density(1f)) { TahoeTheme { OnceSplash(onDone = {}) } }
             var t = 0L
             for (at in listOf(400L, 1300L, 1950L)) {
-                while (t < at * 1_000_000) { scene.render(t); t += 16_000_000 }
+                while (t < at * 1_000_000) { scene.render(t); t = minOf(t + 16_000_000, at * 1_000_000) }
                 File(out, "Splash-$at.png").writeBytes(scene.render(t).encodeToData()!!.bytes)
             }
             scene.close()
