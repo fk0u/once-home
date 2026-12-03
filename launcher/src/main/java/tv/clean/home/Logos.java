@@ -25,6 +25,9 @@ final class Logos {
         if (disk == null) disk = new tech.kousozo.tahoetv.core.DiskCache(new java.io.File(cacheDir, "logos"), 24L * 1024 * 1024);
     }
 
+    /** Memory pressure (Lean.trim): keep the most recent half, or drop everything; the disk cache refills it cheaply. */
+    static void trim(boolean all) { if (all) cache.evictAll(); else cache.trimToSize(cache.maxSize() / 2); }
+
     static Bitmap cached(String url) {
         return url == null ? null : cache.get(url);
     }

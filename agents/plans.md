@@ -20,9 +20,24 @@ serves three promises:
 | **3.2.x Trust patch** | A stranger can trust the APK | #102 #103 #78 #92 #104 #45 fixed; advisories GHSA-34j8/x8v7/cp6v fixed and published; slate follow-ups (#114) |
 | **3.3 International** | A viewer in Taipei, Lagos or Lima gets a fully local first run | #71 #77 #56 (EN/ID/中文 strings) #80 #79 #94 #105 #81 #101 #99 done; website in 3 languages |
 | **3.4 Simple & Connect** | "Works like a real TV" + "control it from your phone" | #90 Simple Mode + numbers; #93 protocol v2; #88 ONCE Connect P0–P2; elderly test passes |
+| **3.5 ONCE Calm** | One brand, Apple-TV-calm motion, lean on a 1 GB stick | Phases A–E in tasks.md done; Mi TV Stick pass: cold start < 1.5 s, 60 fps focus, Home PSS within budget |
 | **Later** | Nice-to-haves | parked list in tasks.md |
 
 Release cadence: monthly, gated on green CI (#100, #57).
+
+## 1b · 3.5 ONCE Calm, in phases
+
+ONCE is a launcher on stock Android, not the OS: it fully owns its own processes, focus and memory, but can only
+*ask* the system about other apps (close their cached processes) and cannot tune firmware, CPU or thermal limits.
+Each phase ships as its own PR, green CI, then merges.
+
+| Phase | Theme | Owns |
+|---|---|---|
+| **A · Brand** ✅ | Ensō mark, warm palette, Quicksand, motion, splash, loader | #203 #205 #206 |
+| **B · Lean Engine** | Memory responses, background-app reaping on Home, predictive focus, performance budget in CI | launcher, CI |
+| **C · Visual completion** | README art, desktop player windows, webOS + desktop ensō splash/loader | tools, desktop, webOS |
+| **D · tvOS-clean Home** | Focus memory per row, calmer top shelf, one row of app cards, Control Center tile polish | launcher |
+| **E · Release 3.5** | CHANGELOG, Mi TV Stick device pass, screenshots, release | all |
 
 ## 2 · ONCE Connect (#88)
 

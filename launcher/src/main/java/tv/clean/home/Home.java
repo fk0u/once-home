@@ -163,6 +163,7 @@ public class Home extends Activity {
     }
 
     private boolean resumed;
+    boolean isResumedNow() { return resumed; }
 
     /** The live picture (and its sound) may play only while the home screen is in front, set up, and past the profile picker. */
     boolean previewAllowed() { return resumed && TvViewer.done(this) && profiles == null; }
@@ -187,8 +188,14 @@ public class Home extends Activity {
             dockLayer.animate().translationY(0).alpha(1).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
         }
         refreshData(false);
+        Lean.reap(this); // the app the viewer just left: suspend it like tvOS would
         if (mediaHome != null && mediaHome.getVisibility() == View.VISIBLE) mediaHome.onOpened(); // clock + greeting are for now
         if (previewAllowed()) renderHero(); // back from onboarding or an app: the live picture starts again
+    }
+
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        Lean.trim(this, level);
     }
 
     @Override protected void onPause() {
@@ -771,6 +778,14 @@ public class Home extends Activity {
         col = DockGrid.clampCol(col, rowLen(row));
     }
 
+    /** The app at a dock (row 0) or launchpad (row >= 1) position, or null off the grid. */
+    App appAt(int r, int c) {
+        if (c < 0) return null;
+        if (r == 0) return c < dock.size() ? dock.get(c) : null;
+        if (r >= 1 && r <= padRows.size()) { List<App> l = padRows.get(r - 1); return c < l.size() ? l.get(c) : null; }
+        return null;
+    }
+
     App focusedApp() {
         if (row == 0) return col < dock.size() ? dock.get(col) : null;
         if (row >= 1 && row <= padRows.size()) { List<App> r = padRows.get(row - 1); return col < r.size() ? r.get(col) : null; }
@@ -783,7 +798,11 @@ public class Home extends Activity {
         return null;
     }
 
+    /** Last horizontal direction (-1 left, +1 right, 0 none): the focus engine prefetches the next tile that way. */
+    int travel;
+
     void move(int dr, int dc) {
+        travel = dc;
         if (row == STRIP || (dc == 0 && stripAvailable() && ((row == -1 && dr > 0) || (row == 0 && dr < 0)))) {
             if (row == STRIP) {
                 if (dc != 0) { int n = DockGrid.moveHorizontal(col, dc, rowLen(STRIP)); if (n == col) return; col = n; }
@@ -1017,6 +1036,8 @@ public class Home extends Activity {
         } else liveStrip.hide();
         if (a != null) hero.context(a.banner, a.pkg); // the focused app's own artwork fills the background
         else hero.context(null);
+        App next = travel == 0 ? null : appAt(row, col + travel);
+        if (next != null) hero.prefetch(next.banner, next.pkg); // predictive: ready before focus gets there
         if (a != null && a.pkg.equals(LiveTv.PKG)) {
             String lang = TvViewer.get(this).getLanguage();
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(
@@ -1103,6 +1124,7 @@ public class Home extends Activity {
             }
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
+        if (!LiveTv.PKG.equals(a.pkg)) Lean.opened(a.pkg); // past the kids check: a real launch (reaped later only under memory pressure)
         if (from == null || Ui.motion(this) == 0) { start(intent); return; }
         int[] xy = new int[2]; from.image.getLocationInWindow(xy);
         float sw = from.w * from.scale, sh = from.h * from.scale;
