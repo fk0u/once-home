@@ -565,14 +565,14 @@ fun MiniPlayer(visible: Boolean, modifier: Modifier = Modifier) {
             else -> tech.kousozo.tahoetv.core.I18n.get(lang, "player.status_unplayable")
         }
         Surface(
-            Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(72.dp),
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(72.dp),
             shape = RoundedCornerShape(22.dp),
             color = Tahoe.SurfaceHi,
             border = BorderStroke(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke),
             shadowElevation = 14.dp,
         ) {
             Box(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxSize().padding(start = 10.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(
                         Modifier.weight(1f).fillMaxHeight()
                             .clip(RoundedCornerShape(14.dp))
@@ -590,7 +590,7 @@ fun MiniPlayer(visible: Boolean, modifier: Modifier = Modifier) {
                                     Modifier.align(Alignment.BottomEnd).padding(4.dp)
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(Color.Black.copy(alpha = 0.72f))
-                                        .padding(horizontal = 5.dp, vertical = 3.dp),
+                                        .padding(horizontal = 4.dp, vertical = 3.dp),
                                 ) {
                                     NowPlayingIndicator(playing = !Playback.paused)
                                 }
@@ -600,12 +600,12 @@ fun MiniPlayer(visible: Boolean, modifier: Modifier = Modifier) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 prog?.title ?: ch.name,
-                                fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Tahoe.Text,
+                                fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, color = Tahoe.Text,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 statusLine,
-                                fontSize = 13.sp, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

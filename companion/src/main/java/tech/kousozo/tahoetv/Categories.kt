@@ -39,9 +39,9 @@ fun CategoriesScreen() {
     var picked by remember { mutableStateOf(Nav.liveCategory) }
     Box(Modifier.fillMaxSize().systemBarsPadding()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_kicker"), Modifier.padding(top = 12.dp), color = Tahoe.Faint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.pick_category"), fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp, modifier = Modifier.a11yHeading())
-            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_desc"), color = Tahoe.Dim, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_kicker"), Modifier.padding(top = 12.dp), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.pick_category"), fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp, modifier = Modifier.a11yHeading())
+            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.explore_desc"), color = Tahoe.Dim, fontSize = TypeScale.Body, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
             if (all == null) { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass); return@Column }
             val cats = listOf<LocalTv.Category?>(null) + LocalTv.Category.entries.filter { k -> all.any { LocalTv.inCategory(it, k) } }
             LazyVerticalGrid(GridCells.Adaptive(164.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -59,7 +59,7 @@ fun CategoriesScreen() {
                             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, if (on) Tahoe.Text.copy(alpha = 0.6f) else Tahoe.Stroke, RoundedCornerShape(22.dp))
                             .selectable(selected = on, role = Role.RadioButton) { picked = k }
                             .semantics(mergeDescendants = true) {}
-                            .padding(14.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Box(Modifier.size(38.dp).clip(CircleShape).background(if (on) Tahoe.Text else Color.White.copy(alpha = 0.08f)),
@@ -67,8 +67,8 @@ fun CategoriesScreen() {
                             Icon(categoryIcon(k), null, tint = if (on) Tahoe.Bg else Tahoe.Text, modifier = Modifier.size(20.dp))
                         }
                         Column {
-                            Text(k?.label(lang) ?: tech.kousozo.tahoetv.core.I18n.get(lang, "home.all_channels"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.channel_count", n), fontSize = 12.sp, color = if (on) Tahoe.Text else Tahoe.Faint)
+                            Text(k?.label(lang) ?: tech.kousozo.tahoetv.core.I18n.get(lang, "home.all_channels"), fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.channel_count", n), fontSize = TypeScale.Caption, color = if (on) Tahoe.Text else Tahoe.Faint)
                         }
                     }
                 }
@@ -76,10 +76,10 @@ fun CategoriesScreen() {
         }
         // bottom pill with a soft accent halo
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = TabInset + 8.dp)
-            .background(Brush.radialGradient(listOf(Tahoe.Accent.copy(alpha = 0.35f), Color.Transparent)), RoundedCornerShape(50)).padding(10.dp)) {
+            .background(Brush.radialGradient(listOf(Tahoe.Accent.copy(alpha = 0.35f), Color.Transparent)), RoundedCornerShape(50)).padding(12.dp)) {
             Button({ Nav.category(picked) }, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 34.dp, vertical = 14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(Brand.INK))) {
-                Text(if (picked == null) tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_all") else tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_category", picked!!.label(lang)), fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic)
+                Text(if (picked == null) tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_all") else tech.kousozo.tahoetv.core.I18n.get(lang, "live.watch_category", picked!!.label(lang)), fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)
             }
         }
     }

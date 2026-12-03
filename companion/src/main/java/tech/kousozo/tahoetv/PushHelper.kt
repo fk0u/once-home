@@ -329,7 +329,7 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
             Surface(
                 modifier = Modifier
                     .statusBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
                     .fillMaxWidth()
                     .clickable {
                         PushHelper.dismissBanner(c)
@@ -343,7 +343,7 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
                 border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
                 shadowElevation = 16.dp,
             ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                         Icon(
                             if (n.kind == "update") Icons.Rounded.SystemUpdate else Icons.Rounded.Campaign,
@@ -352,8 +352,8 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
                         )
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(n.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(n.body, fontSize = 12.sp, color = Tahoe.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(n.title, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(n.body, fontSize = TypeScale.Caption, color = Tahoe.Dim, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (n.actionLabel.isNotBlank() || n.kind == "update") {
                         TextButton({
@@ -362,7 +362,7 @@ fun PushBannerBar(onOpenInbox: () -> Unit, modifier: Modifier = Modifier) {
                             else if (n.actionUrl.isNotBlank()) PushHelper.openSafeUrl(c, n.actionUrl)
                             else onOpenInbox()
                         }) {
-                            Text(n.actionLabel.ifBlank { tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.view") }, color = Tahoe.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(n.actionLabel.ifBlank { tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.view") }, color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold)
                         }
                     }
                     IconButton({ PushHelper.dismissBanner(c) }) {
@@ -387,17 +387,17 @@ fun NotificationInboxSheet(onDismiss: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Notifications, null, tint = Tahoe.Accent)
                 Spacer(Modifier.width(8.dp))
-                Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.inbox_title"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.inbox_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 TextButton({ PushHelper.checkUpdateModal(c) }) {
                     Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "update.check_btn"), color = Tahoe.Accent)
                 }
             }
             if (PushHelper.inbox.isEmpty()) {
                 GlassCard {
-                    Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.inbox_empty"), color = Tahoe.Dim, fontSize = 14.sp)
+                    Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.inbox_empty"), color = Tahoe.Dim, fontSize = TypeScale.Body)
                 }
             } else {
-                LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(PushHelper.inbox, key = { it.id }) { n ->
                         GlassCard(onClick = {
                             if (n.kind == "update") {
@@ -408,14 +408,14 @@ fun NotificationInboxSheet(onDismiss: () -> Unit) {
                             }
                         }) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(n.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text(n.title, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 if (n.createdAt > 0L) {
-                                    Text(fmt.format(Date(n.createdAt)), fontSize = 11.sp, color = Tahoe.Faint, fontFamily = Mono)
+                                    Text(fmt.format(Date(n.createdAt)), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontFamily = Mono)
                                 }
                             }
-                            Text(n.body, fontSize = 13.sp, color = Tahoe.Dim)
+                            Text(n.body, fontSize = TypeScale.Caption, color = Tahoe.Dim)
                             if (n.actionLabel.isNotBlank()) {
-                                Text(n.actionLabel, fontSize = 12.sp, color = Tahoe.Accent, fontWeight = FontWeight.SemiBold)
+                                Text(n.actionLabel, fontSize = TypeScale.Caption, color = Tahoe.Accent, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

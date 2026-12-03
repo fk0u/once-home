@@ -90,6 +90,17 @@ fun contrastOn(bg: Color): Color {
     return if (1.05 / (l + 0.05) >= (l + 0.05) / (lum(Color(Brand.CANVAS)) + 0.05)) Color.White else Color(Brand.CANVAS)
 }
 
+/** The phone type scale: five sizes, two weights (Medium for reading, Bold for emphasis), on Quicksand.
+ *  Follows the mobile UI guideline (docs/brand/once/brandkit.html#type): hierarchy from size and opacity, not from
+ *  a new size per screen. Numbers keep [Mono] for steady columns. */
+object TypeScale {
+    val Caption = 12.sp   // labels, timestamps, tab captions
+    val Body = 15.sp      // reading text, list rows, buttons
+    val Headline = 18.sp  // card titles, section heads
+    val Title = 24.sp     // sheet titles, big numbers in cards
+    val Display = 34.sp   // the one large title per screen
+}
+
 object Tahoe {
     private val p get() = ThemePrefs.palette
     val Bg get() = Color(p.bg)
@@ -262,7 +273,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
                 .border(strokeW, if (selected) Color.Transparent else Tahoe.Stroke, RoundedCornerShape(50))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             color = if (selected) Tahoe.Bg else Tahoe.Dim,
-            fontSize = 14.sp,
+            fontSize = TypeScale.Body,
             lineHeight = 18.sp,
             letterSpacing = 0.14.sp,
             fontWeight = FontWeight.Medium,
@@ -289,7 +300,7 @@ fun PillButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mod
         horizontalArrangement = if (fullWidth) Arrangement.Center else Arrangement.Start,
     ) {
         icon?.let { Icon(it, null, tint = Tahoe.Bg, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)) }
-        Text(text, color = Tahoe.Bg, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = Tahoe.Bg, fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -320,7 +331,7 @@ fun GlassPill(
         horizontalArrangement = if (fullWidth) Arrangement.Center else Arrangement.Start,
     ) {
         icon?.let { Icon(it, null, tint = Tahoe.Text, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)) }
-        Text(text, color = Tahoe.Text, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(text, color = Tahoe.Text, fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -343,7 +354,7 @@ fun AccentPillButton(text: String, icon: ImageVector? = null, fullWidth: Boolean
         horizontalArrangement = if (fullWidth) Arrangement.Center else Arrangement.Start,
     ) {
         icon?.let { Icon(it, null, tint = Tahoe.OnAccent, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)) }
-        Text(text, color = Tahoe.OnAccent, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium)
+        Text(text, color = Tahoe.OnAccent, fontSize = TypeScale.Body, lineHeight = 23.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -417,13 +428,13 @@ fun SearchPill(
     Icon(Icons.Rounded.Search, null, tint = Tahoe.Dim, modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(10.dp))
     Box(Modifier.weight(1f)) {
-        if (value.isEmpty()) Text(placeholder, color = Tahoe.Faint, fontSize = 16.sp, lineHeight = 23.sp)
+        if (value.isEmpty()) Text(placeholder, color = Tahoe.Faint, fontSize = TypeScale.Body, lineHeight = 23.sp)
         androidx.compose.foundation.text.BasicTextField(
             value, onValueChange, singleLine = true,
             modifier = Modifier.fillMaxWidth().semantics {
                 contentDescription = placeholder
             },
-            textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = 16.sp, fontFamily = Quicksand),
+            textStyle = androidx.compose.ui.text.TextStyle(color = Tahoe.Text, fontSize = TypeScale.Body, fontFamily = Quicksand),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Tahoe.Accent),
         )
     }
@@ -460,18 +471,18 @@ fun RoundGlass(
 /** A row of [RoundGlass] actions, evenly spaced: where a screen used to stack two or three wide text buttons. */
 @Composable
 fun IconRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Row(
-    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+    modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
     verticalAlignment = Alignment.CenterVertically, content = content,
 )
 
 /** Figma "Live Badge": red pill, white dot, LIVE in 11 SemiBold caps. */
 @Composable
 fun LiveBadge(modifier: Modifier = Modifier) = Row(
-    modifier.clip(RoundedCornerShape(50)).background(Tahoe.Bad).padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+    modifier.clip(RoundedCornerShape(50)).background(Tahoe.Bad).padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Color.White)); Spacer(Modifier.width(6.dp))
-    Text("LIVE", color = Color.White, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
+    Text("LIVE", color = Color.White, fontSize = TypeScale.Caption, lineHeight = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp)
 }
 
 /** Figma "Progress Bar": 4 dp track (20 % white) with an accent fill. */
@@ -489,10 +500,10 @@ fun Page(eyebrow: String?, title: String, sub: String? = null, bottomInset: Dp =
     Column(
         Modifier.fillMaxSize().systemBarsPadding().imePadding()
             .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp + bottomInset),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val step = eyebrow?.let { Regex("Langkah (\\d) dari (\\d)").find(it) }?.destructured?.let { (a, b) -> a.toInt() to b.toInt() }
-        if (step != null) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (step != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(step.second) { i ->
                 val on by animateColorAsState(
                     if (i < step.first) Tahoe.Accent else Tahoe.Stroke,
@@ -502,9 +513,9 @@ fun Page(eyebrow: String?, title: String, sub: String? = null, bottomInset: Dp =
                 Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(on))
             }
         }
-        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp) }
-        Text(title, color = Tahoe.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
-        sub?.let { Text(it, color = Tahoe.Dim, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 8.dp)) }
+        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+        Text(title, color = Tahoe.Text, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
+        sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Body, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 8.dp)) }
         content()
     }
 }
@@ -516,19 +527,19 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
         modifier = modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
         shape = shape, color = Tahoe.Glass, border = BorderStroke(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke),
-    ) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content) }
+    ) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
 }
 
 @Composable
 fun Note(text: String, icon: ImageVector? = null) = GlassCard {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         icon?.let { Icon(it, null, tint = Tahoe.Accent, modifier = Modifier.size(20.dp)) }
-        Text(text, color = Tahoe.Text.copy(alpha = 0.9f), fontSize = 14.sp, lineHeight = 20.sp)
+        Text(text, color = Tahoe.Text.copy(alpha = 0.9f), fontSize = TypeScale.Body, lineHeight = 20.sp)
     }
 }
 
 @Composable
-fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp).a11yHeading())
+fun Section(text: String) = Text(text, color = Tahoe.Text, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp).a11yHeading())
 
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) = Button(
@@ -536,7 +547,7 @@ fun PrimaryButton(text: String, enabled: Boolean = true, icon: ImageVector? = nu
     colors = ButtonDefaults.buttonColors(containerColor = Tahoe.Text, contentColor = Color(Brand.INK)),
 ) {
     icon?.let { Icon(it, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-    Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Text(text, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -545,7 +556,7 @@ fun SecondaryButton(text: String, icon: ImageVector? = null, color: Color = Taho
     border = BorderStroke(1.dp, Tahoe.Stroke), colors = ButtonDefaults.outlinedButtonColors(containerColor = Tahoe.Glass, contentColor = color),
 ) {
     icon?.let { Icon(it, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
-    Text(text, fontSize = 15.sp)
+    Text(text, fontSize = TypeScale.Body)
 }
 
 /** Text field. `secret` = API keys: no suggestions/IME learning, masked. */
@@ -567,17 +578,17 @@ fun CheckRow(title: String, sub: String?, checked: Boolean, badge: String? = nul
     Modifier.fillMaxWidth().heightIn(min = 48.dp)
         .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
         .semantics(mergeDescendants = true) {}
-        .padding(vertical = 6.dp),
+        .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     Checkbox(checked, onCheckedChange = null, enabled = enabled, colors = CheckboxDefaults.colors(checkedColor = Tahoe.Accent, checkmarkColor = Tahoe.Bg, uncheckedColor = Tahoe.Faint))
     Spacer(Modifier.width(10.dp))
     Column(Modifier.weight(1f)) {
-        Text(title, color = if (enabled) Tahoe.Text else Tahoe.Faint, fontSize = 15.sp)
-        sub?.let { Text(it, color = Tahoe.Faint, fontSize = 12.sp) }
+        Text(title, color = if (enabled) Tahoe.Text else Tahoe.Faint, fontSize = TypeScale.Body)
+        sub?.let { Text(it, color = Tahoe.Faint, fontSize = TypeScale.Caption) }
     }
     badge?.let {
-        Text(it, color = Tahoe.Bg, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+        Text(it, color = Tahoe.Bg, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold,
             modifier = Modifier.background(Tahoe.Accent, RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 2.dp))
     }
 }
@@ -590,7 +601,7 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) = Ro
         .padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(title, color = Tahoe.Text, fontSize = 15.sp, modifier = Modifier.weight(1f))
+    Text(title, color = Tahoe.Text, fontSize = TypeScale.Body, modifier = Modifier.weight(1f))
     FigmaSwitch(checked, onChange, interactive = false)
 }
 
@@ -620,7 +631,7 @@ fun TabBar(tabs: List<Pair<String, ImageVector>>, selected: Int, onSelect: (Int)
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(icon, label, tint = if (on) Tahoe.Text else Tahoe.Faint, modifier = Modifier.size(22.dp))
-                    if (on && labels) { Spacer(Modifier.width(8.dp)); Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                    if (on && labels) { Spacer(Modifier.width(8.dp)); Text(label, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, maxLines = 1) }
                 }
             }
         }

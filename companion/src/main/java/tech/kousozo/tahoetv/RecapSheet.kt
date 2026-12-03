@@ -71,42 +71,42 @@ fun RecapPage() {
                     Color(tech.kousozo.tahoetv.core.Brand.WARM),
                 )))
                 .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(I18n.get(lang, "recap.month_fmt", summary.month).uppercase(),
-                fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.a11yHeading())
+                fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.a11yHeading())
             Text(I18n.get(lang, "recap.hours_mins", hrs, mins),
-                fontSize = 52.sp, lineHeight = 56.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.1).sp, color = Color.White)
-            Text(I18n.get(lang, "recap.watching_this_month"), fontSize = 16.sp, color = Color.White.copy(alpha = 0.85f))
+                fontSize = TypeScale.Display, lineHeight = 56.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.1).sp, color = Color.White)
+            Text(I18n.get(lang, "recap.watching_this_month"), fontSize = TypeScale.Body, color = Color.White.copy(alpha = 0.85f))
             Spacer(Modifier.weight(1f, fill = true))
             if (summary.topChannels.isNotEmpty()) {
                 Text(I18n.get(lang, "recap.top_channels").uppercase(),
-                    fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.a11yHeading())
+                    fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.32.sp, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.a11yHeading())
                 summary.topChannels.take(3).forEachIndexed { idx, item ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${idx + 1}", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f))
-                        Text(item.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.weight(1f))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("${idx + 1}", fontSize = TypeScale.Title, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f))
+                        Text(item.name, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
                         Text(I18n.get(lang, "recap.hours_mins", item.minutes / 60, item.minutes % 60),
-                            fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), fontFamily = Mono)
+                            fontSize = TypeScale.Body, color = Color.White.copy(alpha = 0.8f), fontFamily = Mono)
                     }
                 }
             }
-            Text(summary.tagline, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White, modifier = Modifier.padding(top = 6.dp))
+            Text(summary.tagline, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, color = Color.White, modifier = Modifier.padding(top = 8.dp))
         }
 
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Tahoe.Surface)
-                .border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp)).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp)).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(I18n.get(lang, "recap.peak_hour"), fontSize = 14.sp, color = Tahoe.Dim, modifier = Modifier.a11yHeading())
+            Text(I18n.get(lang, "recap.peak_hour"), fontSize = TypeScale.Body, color = Tahoe.Dim, modifier = Modifier.a11yHeading())
             val peakRange = "%02d.00 – %02d.00".format(peakStart, (peakStart + 2) % 24)
             Text(peakRange,
-                fontSize = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.64).sp, fontFamily = Mono)
+                fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-0.64).sp, fontFamily = Mono)
             val chartDesc = I18n.get(lang, "a11y.recap_chart_fmt", peakRange)
             Row(
                 Modifier.fillMaxWidth().height(76.dp).clearAndSetSemantics { contentDescription = chartDesc },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 barHeights.forEachIndexed { idx, h ->
@@ -119,7 +119,7 @@ fun RecapPage() {
         AccentPillButton(I18n.get(lang, "recap.share"), Icons.Rounded.Share, fullWidth = true) {
             shareRecapStoryImage(c, summary, lang)
         }
-        Text(I18n.get(lang, "recap.privacy_foot"), color = Tahoe.Faint, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(I18n.get(lang, "recap.privacy_foot"), color = Tahoe.Faint, fontSize = TypeScale.Caption, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -139,14 +139,14 @@ fun RecapSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = Tahoe.Accent)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(I18n.get(lang, "recap.title"), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(I18n.get(lang, "recap.sub"), fontSize = 12.sp, color = Tahoe.Dim)
+                    Text(I18n.get(lang, "recap.title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold)
+                    Text(I18n.get(lang, "recap.sub"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
                 }
                 IconButton(onDismiss) { Icon(Icons.Rounded.Close, I18n.get(lang, "tv.close"), tint = Tahoe.Dim) }
             }
@@ -155,37 +155,37 @@ fun RecapSheet(onDismiss: () -> Unit) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(Color(tech.kousozo.tahoetv.core.Brand.LAKE), Color(tech.kousozo.tahoetv.core.Brand.CYAN_DEEP), Color(tech.kousozo.tahoetv.core.Brand.WARM))))
-                    .padding(22.dp),
+                    .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("ONCE · ${summary.month}", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.8f))
-                Text(summary.totalHoursDecimal, fontSize = 52.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp, color = Color.White)
-                Text(summary.tagline, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp, color = Color.White)
+                Text("ONCE · ${summary.month}", fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.8f))
+                Text(summary.totalHoursDecimal, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp, color = Color.White)
+                Text(summary.tagline, fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, lineHeight = 24.sp, color = Color.White)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(12.dp)) {
-                        Text(I18n.get(lang, "recap.total_time"), fontSize = 11.sp, color = Tahoe.Dim)
-                        Text(summary.totalHoursDecimal, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(I18n.get(lang, "recap.sessions", summary.sessionCount), fontSize = 11.sp, color = Tahoe.Dim)
+                        Text(I18n.get(lang, "recap.total_time"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                        Text(summary.totalHoursDecimal, fontSize = TypeScale.Title, fontWeight = FontWeight.Bold)
+                        Text(I18n.get(lang, "recap.sessions", summary.sessionCount), fontSize = TypeScale.Caption, color = Tahoe.Dim)
                     }
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(12.dp)) {
-                        Text(I18n.get(lang, "recap.peak_hour"), fontSize = 11.sp, color = Tahoe.Dim)
-                        Text(if (summary.peakHour >= 0) "%02d:00".format(summary.peakHour) else "—", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(I18n.get(lang, "recap.peak_hour"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+                        Text(if (summary.peakHour >= 0) "%02d:00".format(summary.peakHour) else "—", fontSize = TypeScale.Title, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (summary.topChannels.isNotEmpty()) {
-                    Text(I18n.get(lang, "recap.top_channels").uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, color = Color.White.copy(alpha = 0.8f))
+                    Text(I18n.get(lang, "recap.top_channels").uppercase(), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = Color.White.copy(alpha = 0.8f))
                     summary.topChannels.forEachIndexed { idx, item ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text("#${idx + 1}", fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.width(30.dp))
-                            Text(item.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Text("${item.minutes} min", fontSize = 12.sp, color = Tahoe.Dim)
+                            Text(item.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("${item.minutes} min", fontSize = TypeScale.Caption, color = Tahoe.Dim)
                         }
                     }
                 }
                 if (summary.topShows.isNotEmpty()) {
-                    Text(I18n.get(lang, "recap.top_shows").uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, color = Color.White.copy(alpha = 0.8f))
+                    Text(I18n.get(lang, "recap.top_shows").uppercase(), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = Color.White.copy(alpha = 0.8f))
                     summary.topShows.forEach { item ->
-                        Text("• ${item.name} (${item.sessions}×)", fontSize = 13.sp, color = Tahoe.Text.copy(alpha = 0.9f))
+                        Text("• ${item.name} (${item.sessions}×)", fontSize = TypeScale.Caption, color = Tahoe.Text.copy(alpha = 0.9f))
                     }
                 }
             }

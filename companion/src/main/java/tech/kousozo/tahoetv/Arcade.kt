@@ -41,8 +41,8 @@ fun ArcadeScreen(onClose: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali", tint = Color.White)
             }
             Column(Modifier.weight(1f)) {
-                Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("Segera Hadir · fk0u/tahoe-arcade", color = Color(0xFFA8FF1A), fontSize = 12.sp)
+                Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
+                Text("Segera Hadir · fk0u/tahoe-arcade", color = Color(0xFFA8FF1A), fontSize = TypeScale.Caption)
             }
         }
 
@@ -56,14 +56,14 @@ fun ArcadeScreen(onClose: () -> Unit) {
                 color = Color(0xFF121829),
                 modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
             ) {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = Color(0xFFA8FF1A), modifier = Modifier.size(40.dp))
-                    Text("SEGERA HADIR", color = Color(0xFFA8FF1A), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
-                    Text("ONCE Arcade", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("SEGERA HADIR", color = Color(0xFFA8FF1A), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                    Text("ONCE Arcade", color = Color.White, fontSize = TypeScale.Title, fontWeight = FontWeight.Bold)
                     Text(
                         "Pusat game interaktif ONCE sedang dikembangkan secara terpisah di repositori publik fk0u/tahoe-arcade agar hadir dengan kualitas konsol 60 FPS yang matang.",
                         color = Color(0xFFCBD5E1),
-                        fontSize = 14.sp,
+                        fontSize = TypeScale.Body,
                         lineHeight = 20.sp,
                     )
                     Button(
@@ -80,7 +80,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = RoundedCornerShape(14.dp),
                         ) {
-                            Text("Buka Preview Terpasang", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text("Buka Preview Terpasang", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
