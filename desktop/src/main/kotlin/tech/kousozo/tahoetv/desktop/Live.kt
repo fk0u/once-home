@@ -377,7 +377,7 @@ fun LiveScreen() {
                         // Figma grid card: 305 x 172 picture, 18 radius, white 3 dp ring when selected, LIVE badge, programme progress
                         Box(
                             Modifier.fillMaxWidth().aspectRatio(305f / 172f).clip(RoundedCornerShape(18.dp))
-                                .background(Brush.linearGradient(listOf(c1, c1.copy(alpha = 0.35f), Color(0xFF10131A))))
+                                .background(Brush.linearGradient(listOf(c1, c1.copy(alpha = 0.35f), Color(0xFF15100D))))
                                 .border(if (focused) 3.dp else if (cardHover) 2.dp else 0.dp, if (focused) Color.White else if (cardHover) Color.White.copy(alpha = 0.45f) else Color.Transparent, RoundedCornerShape(18.dp)),
                         ) {
                             val logoUrl by produceState(ch.logo, ch.url, e.name) {
@@ -387,7 +387,7 @@ fun LiveScreen() {
                                 rememberImage(logoUrl)?.let { Image(it, null, Modifier.padding(8.dp).fillMaxSize(), contentScale = ContentScale.Fit) }
                                     ?: Text(e.name.take(3).uppercase(), color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
-                            if (on) Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "live.badge_playing"), Color(0xFF0A84FF), filled = true) }
+                            if (on) Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "live.badge_playing"), Color(0xFFFFB066), filled = true) }
                             else if (live == true) Row(
                                 Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(50)).background(LiveFill).padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -457,7 +457,7 @@ fun LiveScreen() {
                         else Text(prog?.title ?: e.category.label(lang), fontSize = 13.sp, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                             when {
-                                on -> Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "live.badge_playing"), Color(0xFF0A84FF), filled = true)
+                                on -> Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "live.badge_playing"), Color(0xFFFFB066), filled = true)
                                 live == true -> Badge("LIVE", Tahoe.Good, filled = true)
                                 live == false -> Badge("OFFLINE", Tahoe.Bad, filled = true)
                                 else -> Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "live.badge_check"), Tahoe.Dim)
@@ -515,7 +515,7 @@ private fun Detail(
 ) {
     val hm = remember(Settings.viewer.zone) { DateTimeFormatter.ofPattern("HH.mm").withZone(Settings.viewer.zone) }
     val lang = Settings.lang
-    Box(Modifier.width(400.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(Color(0xFF111118)).border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp))) {
+    Box(Modifier.width(400.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(Color(tech.kousozo.tahoetv.core.Brand.CANVAS)).border(1.dp, Tahoe.Stroke, RoundedCornerShape(26.dp))) {
         if (e == null) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "live.select_channel"), Modifier.align(Alignment.Center), color = Tahoe.Dim); return@Box }
         val logoUrl by produceState(e.channel.logo, e.channel.url, e.name) {
             if (value.isNullOrBlank()) value = withContext(Dispatchers.IO) { MediaScraper.channelLogo(e.name, e.channel.logo) }
@@ -529,7 +529,7 @@ private fun Detail(
         val thumb = rememberImage(thumbUrl)
         val backdrop = thumb ?: logo
         if (backdrop != null) Image(backdrop, null, Modifier.fillMaxWidth().height(260.dp).blur(if (thumb != null && !isHoverPreview) 14.dp else if (thumb != null) 4.dp else 28.dp).alpha(if (thumb != null && isHoverPreview) 0.72f else 0.55f), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.25f to Color(0x66111118), 0.45f to Color(0xFF111118))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.25f to Color(0x661C1613), 0.45f to Color(0xFF1C1613))))
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (isHoverPreview) Badge(tech.kousozo.tahoetv.core.I18n.get(lang, "desk.live_preview"), Tahoe.Accent, filled = true)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
