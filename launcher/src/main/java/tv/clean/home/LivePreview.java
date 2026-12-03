@@ -197,6 +197,7 @@ final class LivePreview {
         cancelHideSurface();
         activeGen = my;
         shown = false;
+        if (isSurface && cover != null) { cover.animate().cancel(); cover.setAlpha(1f); cover.setVisibility(View.VISIBLE); } // a fallback source buffers behind the art, not on a stale frame
         if (isSurface && view.getVisibility() != View.VISIBLE) view.setVisibility(View.VISIBLE);
         M3u.Channel ch = cands.get(idx);
         if (player == null) {
