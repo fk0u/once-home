@@ -187,12 +187,14 @@ public class Home extends Activity {
             dockLayer.animate().translationY(0).alpha(1).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
         }
         refreshData(false);
+        if (mediaHome != null && mediaHome.getVisibility() == View.VISIBLE) mediaHome.onOpened(); // clock + greeting are for now
         if (previewAllowed()) renderHero(); // back from onboarding or an app: the live picture starts again
     }
 
     @Override protected void onPause() {
         resumed = false;
         if (hero != null) hero.stopPreview();
+        if (mediaHome != null) mediaHome.pause(); // behind an app or LiveTv: no clock/greeting work off screen
         super.onPause();
     }
 
@@ -1151,7 +1153,8 @@ public class Home extends Activity {
         }
         if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) { // Control Center: scrim fades, the panel slides in from the right
             View p = ((Sheets.Grid) v).scroll;
-            v.setAlpha(0); p.setTranslationX(W * 0.5f);
+            float edge = root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f; // END is the left edge in Arabic
+            v.setAlpha(0); p.setTranslationX(edge * W * 0.5f);
             v.animate().alpha(1).setDuration(Ui.dur(this, Ui.MED)).setInterpolator(Ui.out()).start();
             p.animate().translationX(0).setDuration(d).setInterpolator(Ui.drawer()).start();
             return;
@@ -1172,7 +1175,7 @@ public class Home extends Activity {
         if (d <= 0) {
             root.removeView(v);
         } else {
-            if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) ((Sheets.Grid) v).scroll.animate().translationX(W * 0.25f).setDuration(d).setInterpolator(Ui.out()).start();
+            if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) ((Sheets.Grid) v).scroll.animate().translationX((root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f) * W * 0.25f).setDuration(d).setInterpolator(Ui.out()).start();
             v.animate().alpha(0).setDuration(d).setInterpolator(Ui.out()).withEndAction(() -> root.removeView(v)).start();
         }
     }

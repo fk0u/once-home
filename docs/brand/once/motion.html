@@ -81,7 +81,7 @@ button.replay:hover{background:rgba(255,176,102,.08)}
 
 /* control center */
 #cc .tv{position:absolute;inset:0;background:linear-gradient(135deg,#4a3528,#1c1613)}
-#cc .dim{position:absolute;inset:0;background:rgba(21,16,13,.6);opacity:0;transition:opacity var(--sheet) var(--out)}
+#cc .dim{position:absolute;inset:0;background:rgba(21,16,13,.6);opacity:0;transition:opacity var(--med) var(--out)}
 #cc .panel{position:absolute;top:5%;right:3%;bottom:5%;width:34%;border-radius:22px;background:rgba(42,33,28,.94);border:1px solid var(--line);padding:4%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6%;transform:translateX(112%);transition:transform var(--sheet) var(--drawer)}
 #cc .panel div{border-radius:14px;background:var(--cocoa-hi);display:flex;flex-direction:column;justify-content:flex-end;padding:10%;font-size:clamp(9px,1.4vw,14px);font-weight:600;opacity:0;transform:translateY(8px);transition:opacity var(--med) var(--out),transform var(--med) var(--out)}
 #cc .panel div.on{background:var(--amber);color:#2A1204}
@@ -94,7 +94,7 @@ button.replay:hover{background:rgba(255,176,102,.08)}
 .budget b{display:block;font-size:30px;color:var(--amber)}
 .rule{display:flex;gap:10px;align-items:flex-start;margin-top:10px;color:var(--text2)}
 .rule::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--coral)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#splash .ring{--a:316deg}#splash .word span{opacity:1;transform:none}#splash .all{display:none}}
 </style>
 </head>
 <body>
@@ -106,7 +106,7 @@ button.replay:hover{background:rgba(255,176,102,.08)}
 
 <section><div class="wrap">
   <span class="eyebrow">01 · Tokens</span><h2>Durations and curves</h2>
-  <p class="muted">Defined once in <code>core/…/Brand.kt</code> (mirrored in <code>docs/brand/tokens.json</code>); the launcher reads them through <code>Ui.FAST / MED / SLOW</code> and <code>Ui.out() / drawer()</code>. Everything is scaled by <code>Ui.dur()</code>, so “Reduce motion” and the system animator scale turn it all off.</p>
+  <p class="muted">Defined once in <code>core/…/Brand.kt</code> (mirrored in <code>docs/brand/tokens.json</code>); the launcher reads them through <code>Ui.FAST</code> (220), <code>Ui.MED</code> (300) and <code>Ui.SLOW</code> (the 340 ms sheet token) and <code>Ui.out() / drawer()</code>. Everything is scaled by <code>Ui.dur()</code>, so “Reduce motion” and the system animator scale turn it all off.</p>
   <table>
     <tr><th>Token</th><th>Value</th><th>Used for</th></tr>
     <tr><td><code>motion.press</code></td><td>120 ms</td><td>Reserved for press feedback</td></tr>
@@ -158,7 +158,7 @@ button.replay:hover{background:rgba(255,176,102,.08)}
 <section><div class="wrap">
   <span class="eyebrow">04 · Focus</span><h2>Lift, don't glow</h2>
   <p class="muted">Hover or tab across the cards. Dock icons magnify from their bottom edge: the focused one to 1.25, its neighbours to 1.1 (<code>Tile.lift</code>, 300 ms ease-out). Launchpad tiles lift to 1.1 and rise 18 dp. A warm glow fades in under the focused tile and one band of light sweeps across it (650 ms), the tvOS sheen without a gyroscope. Only <code>scaleX/Y</code>, <code>translationZ</code> and <code>alpha</code> change: render-thread properties, so nothing re-lays out.</p>
-  <div class="row"><div class="tilef" tabindex="0" style="background:linear-gradient(135deg,var(--amber),var(--coral))"></div><div class="tilef" tabindex="0"></div><div class="tilef" tabindex="0"></div><div class="tilef" tabindex="0"></div></div>
+  <div class="row"><div class="tilef" tabindex="0" role="button" aria-label="ONCE Live (demo tile)" style="background:linear-gradient(135deg,var(--amber),var(--coral))"></div><div class="tilef" tabindex="0" role="button" aria-label="Netflix (demo tile)"></div><div class="tilef" tabindex="0" role="button" aria-label="YouTube (demo tile)"></div><div class="tilef" tabindex="0" role="button" aria-label="Spotify (demo tile)"></div></div>
 </div></section>
 
 <section><div class="wrap">

@@ -21,7 +21,7 @@ final class Enso extends View {
 
     Enso(Context c) {
         super(c);
-        amber.setColor(Ui.ACCENT); coral.setColor(0xFFF07A45); halo.setColor(0xFFF07A45);
+        amber.setColor(Ui.ACCENT); coral.setColor(tech.kousozo.tahoetv.core.Brand.WARM); halo.setColor(tech.kousozo.tahoetv.core.Brand.WARM);
         Path outer = new Path(), inner = new Path();
         outer.addCircle(128, 128, 100, Path.Direction.CW);
         inner.addCircle(138, 120, 76, Path.Direction.CW);

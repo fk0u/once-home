@@ -92,8 +92,9 @@ final class Splash extends FrameLayout {
 
     private void end() {
         if (ended) return; ended = true; active = false;
-        stack.animate().scaleX(1.06f).scaleY(1.06f).setDuration(380).setInterpolator(Ui.out()).start();
-        animate().alpha(0f).setDuration(380).setInterpolator(Ui.out()).withEndAction(() -> {
+        long d = Ui.dur(getContext(), 380); // Reduce motion: no zoom, an instant cut
+        if (d > 0) stack.animate().scaleX(1.06f).scaleY(1.06f).setDuration(d).setInterpolator(Ui.out()).start();
+        animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).withEndAction(() -> {
             ViewGroup p = (ViewGroup) getParent(); if (p != null) p.removeView(this); onDone.run();
         }).start();
     }

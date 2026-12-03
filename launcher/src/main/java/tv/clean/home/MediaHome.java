@@ -369,6 +369,12 @@ final class MediaHome extends FrameLayout {
     private String[] greetLines = new String[0];
     private int greetLine, greetChar;
     private final Runnable greetTick = this::greetStep;
+    /** Hold the typed line, then fade it out and type the next one. Kept as a field so a restart can cancel it. */
+    private final Runnable greetHold = () -> this.greeting.animate().alpha(0f).setDuration(260).withEndAction(() -> {
+        this.greeting.setAlpha(1f); this.greeting.setText(""); ui.postDelayed(greetTick, 120); }).start();
+
+    /** Stop all ticking (Home paused or the view hidden); onOpened / becoming visible starts it again. */
+    void pause() { ui.removeCallbacks(clockTick); ui.removeCallbacks(greetTick); ui.removeCallbacks(greetHold); greeting.animate().cancel(); greeting.setAlpha(1f); }
 
     /** Called each time ONCE Live is opened: the greeting and the clock are for now, not for when the app started. */
     void onOpened() { startGreeting(); tickClock(); }
@@ -380,6 +386,7 @@ final class MediaHome extends FrameLayout {
     }
 
     private void startGreeting() {
+        ui.removeCallbacks(greetHold); greeting.animate().cancel(); greeting.setAlpha(1f); // an old line's fade must not clear the new one
         if (!Acct.greeting(home)) { greeting.setText(""); return; }
         java.util.Calendar cal = java.util.Calendar.getInstance(Prayer.tz(home));
         int h = cal.get(java.util.Calendar.HOUR_OF_DAY);
@@ -398,11 +405,10 @@ final class MediaHome extends FrameLayout {
         if (greetChar < full.length()) { greetChar++; ui.postDelayed(greetTick, 75); return; }
         // fully typed: hold, fade out, start the next line
         greetLine = (greetLine + 1) % greetLines.length; greetChar = 0;
-        ui.postDelayed(() -> greeting.animate().alpha(0f).setDuration(260).withEndAction(() -> {
-            greeting.setAlpha(1f); greeting.setText(""); ui.postDelayed(greetTick, 120); }).start(), 5200);
+        ui.postDelayed(greetHold, 5200);
     }
 
-    @Override protected void onDetachedFromWindow() { if (LivePreview.snapListener == snapCb) LivePreview.snapListener = null; ui.removeCallbacks(clockTick); ui.removeCallbacks(greetTick); greeting.animate().cancel(); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { if (LivePreview.snapListener == snapCb) LivePreview.snapListener = null; pause(); super.onDetachedFromWindow(); }
 
     // ------------------------------------------------------------------ helpers
 

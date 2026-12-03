@@ -65,6 +65,7 @@ final class Loader extends LinearLayout {
         if (show && !was) { super.setVisibility(VISIBLE); setAlpha(0); animate().alpha(1).setDuration(Ui.MED).start(); start(); }
         else if (!show && was) animate().alpha(0).setDuration(Ui.MED).withEndAction(() -> { super.setVisibility(v); stop(); }).start();
         else if (!show) { super.setVisibility(v); stop(); }
+        else start(); // already visible (first tune): make sure the ensō turns
     }
 
     void start() {
@@ -74,7 +75,7 @@ final class Loader extends LinearLayout {
         spin.addUpdateListener(a -> {
             float f = (float) a.getAnimatedValue();
             ticks.spin = f * 360f;                                            // one calm turn every 1.4 s
-            ticks.ember = 0.82f + 0.18f * (float) Math.sin(f * 2 * Math.PI); // the ember breathes with it
+            ticks.ember = 0.91f - 0.09f * (float) Math.cos(f * 2 * Math.PI); // the ember breathes 82 % → 100 % → 82 %
             ticks.invalidate();
         });
         spin.start();
