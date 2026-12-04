@@ -173,7 +173,7 @@ class Epg private constructor(
             fun dedup(map: Map<String, MutableList<Programme>>): Map<String, List<Programme>> =
                 map.mapValues { (_, l) -> l.sortedBy { it.start }.fold(mutableListOf<Programme>()) { acc, p -> if (acc.isEmpty() || p.start >= acc.last().stop) acc += p; acc } }
             Epg(dedup(out), dedup(outById))
-        }.getOrDefault(EMPTY)
+        }.getOrElse { if (it is OutOfMemoryError) throw it; EMPTY } // #197: let the screen report OOM
 
         @JvmOverloads
         fun parse(
@@ -255,7 +255,7 @@ class Epg private constructor(
                     parse(reader, channelFilter, winStart, winEnd)
                 }
             }
-        }.getOrDefault(EMPTY)
+        }.getOrElse { if (it is OutOfMemoryError) throw it; EMPTY }
 
         /** Several guides combined; for a channel both know, the earlier guide wins. Unreachable guides are skipped. */
         @JvmOverloads
@@ -278,7 +278,7 @@ class Epg private constructor(
             val merged = HashMap<String, List<Programme>>()
             val mergedById = HashMap<String, List<Programme>>()
             urls.forEachIndexed { index, u ->
-                runCatching { load(u, channelFilter, now) }.getOrNull()?.let { g ->
+                runCatching { load(u, channelFilter, now) }.getOrElse { if (it is OutOfMemoryError) throw it; null }?.let { g ->
                     g.byName.forEach { (k, v) -> merged.putIfAbsent(k, v) }
                     g.byId.forEach { (k, v) -> mergedById.putIfAbsent(k, v) }
                     if (index == 0 && urls.size > 1 && onPartial != null && (merged.isNotEmpty() || mergedById.isNotEmpty())) {

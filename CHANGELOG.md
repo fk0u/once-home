@@ -13,7 +13,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Lisensi kini GPL-3.0.
 
 ### Perbaikan
-- Jadwal TV tidak lagi berhenti di layar hitam saat memori habis memuat panduan program (#197).
+- Jadwal TV menampilkan pesan gagal, bukan layar hitam, saat memori habis memuat panduan program (#197).
 
 ## 4.0.1
 
