@@ -34,7 +34,7 @@ You need Python 3, JDK 17 and the Android SDK (platform 36, build-tools 34+). Th
 Turn on USB debugging on the TV as above.
 
 ```bash
-git clone https://github.com/fk0u/once-home.git && cd tahoe-tv
+git clone https://github.com/fk0u/once-home.git && cd once-home
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp secrets.example.properties secrets.properties     # optional: API keys
 export TV_HOST=192.168.1.50                           # your TV's IP

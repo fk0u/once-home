@@ -7,3 +7,8 @@ your-server.example {
 		flush_interval -1   # the tunnel and push streams must not be buffered
 	}
 }
+
+# The old name: every path moves permanently to the new one.
+# tahoe.example {
+# 	redir https://once.example{uri} permanent
+# }

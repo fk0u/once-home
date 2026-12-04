@@ -18,6 +18,11 @@ const DEFAULT_CHANNEL_OVERRIDES = {
   featured_notice: "",
 };
 
+// Per platform: the lowest supported app version, exact versions that are switched off, and the text shown with
+// the "please update" screen. Empty min = no minimum.
+export const VERSION_PLATFORMS = ["tv", "phone", "desktop", "webos"];
+const DEFAULT_VERSION_POLICY = Object.fromEntries(VERSION_PLATFORMS.map((p) => [p, { min: "", blocked: [], message: "" }]));
+
 /**
  * Embedded SQLite data store for ONCE devices, notifications, configs, and admin users.
  */
@@ -92,6 +97,17 @@ export function openDb(dbPath) {
       last_login_at INTEGER
     );
 
+    -- Time an app spends connected to the push stream (open = the app is running), summed per UTC day, platform
+    -- and role. No device id is stored here: only totals.
+    CREATE TABLE IF NOT EXISTS usage_daily (
+      day TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      app_role TEXT NOT NULL,
+      seconds INTEGER NOT NULL DEFAULT 0,
+      sessions INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, platform, app_role)
+    );
+
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       actor TEXT NOT NULL,
@@ -124,6 +140,10 @@ export function getConfig(db) {
   return {
     update_policy: { ...DEFAULT_UPDATE_POLICY, ...(map.update_policy || {}) },
     channel_overrides: { ...DEFAULT_CHANNEL_OVERRIDES, ...(map.channel_overrides || {}) },
+    version_policy: Object.fromEntries(
+      VERSION_PLATFORMS.map((p) => [p, { ...DEFAULT_VERSION_POLICY[p], ...((map.version_policy || {})[p] || {}) }])
+    ),
+    feature_flags: map.feature_flags && typeof map.feature_flags === "object" ? map.feature_flags : {},
   };
 }
 
@@ -131,7 +151,9 @@ export function setConfig(db, key, val) {
   const merged =
     key === "update_policy"
       ? { ...DEFAULT_UPDATE_POLICY, ...val }
-      : { ...DEFAULT_CHANNEL_OVERRIDES, ...val };
+      : key === "channel_overrides"
+        ? { ...DEFAULT_CHANNEL_OVERRIDES, ...val }
+        : val; // version_policy and feature_flags are validated whole by the caller
   db.prepare(
     `INSERT INTO admin_config (key, value, updated_at) VALUES (?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
@@ -381,4 +403,76 @@ export function listAudit(db, limit = 50) {
   return db
     .prepare("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?")
     .all(Math.min(200, Math.max(1, Number(limit) || 50)));
+}
+
+/** Adds one closed push-stream session to the day's totals. Sessions longer than a day are capped. */
+export function recordUsage(db, dev, ms, at = Date.now()) {
+  const seconds = Math.min(86_400, Math.max(0, Math.round(ms / 1000)));
+  if (!seconds) return;
+  const day = new Date(at).toISOString().slice(0, 10);
+  db.prepare(
+    `INSERT INTO usage_daily (day, platform, app_role, seconds, sessions) VALUES (?, ?, ?, ?, 1)
+     ON CONFLICT(day, platform, app_role) DO UPDATE SET
+       seconds = usage_daily.seconds + excluded.seconds, sessions = usage_daily.sessions + 1`
+  ).run(day, String(dev.platform || "unknown"), String(dev.app_role || "unknown"), seconds);
+}
+
+/** Usage, new installs and active devices for the admin dashboard, over the last `days` days. */
+export function getAnalytics(db, days = 30) {
+  // the window is today plus the `days - 1` UTC days before it, the same dates the dashboard draws
+  const now = Date.now();
+  const sinceDay = new Date(now - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+  const since = Date.parse(sinceDay + "T00:00:00Z");
+  const since30 = now - 30 * 86_400_000;
+  const usageByDay = db
+    .prepare(
+      `SELECT day, SUM(seconds) AS seconds, SUM(sessions) AS sessions FROM usage_daily
+       WHERE day >= ? GROUP BY day ORDER BY day`
+    )
+    .all(sinceDay);
+  const usageByPlatform = db
+    .prepare(
+      `SELECT platform, SUM(seconds) AS seconds, SUM(sessions) AS sessions FROM usage_daily
+       WHERE day >= ? GROUP BY platform ORDER BY seconds DESC`
+    )
+    .all(sinceDay);
+  const installsByDay = db
+    .prepare(
+      `SELECT strftime('%Y-%m-%d', first_seen_at / 1000, 'unixepoch') AS day, COUNT(*) AS count
+       FROM devices WHERE first_seen_at >= ? GROUP BY day ORDER BY day`
+    )
+    .all(since);
+  const activeByDay = db
+    .prepare(
+      `SELECT strftime('%Y-%m-%d', last_seen_at / 1000, 'unixepoch') AS day, COUNT(*) AS count
+       FROM devices WHERE last_seen_at >= ? GROUP BY day ORDER BY day`
+    )
+    .all(since);
+  const byCountry = db
+    .prepare(
+      `SELECT COALESCE(NULLIF(country, ''), 'UNKNOWN') AS country, COUNT(*) AS count,
+        SUM(CASE WHEN last_seen_at >= ? THEN 1 ELSE 0 END) AS active_30d
+       FROM devices GROUP BY 1 ORDER BY count DESC`
+    )
+    .all(since30);
+  const byOs = db
+    .prepare(
+      `SELECT platform, COALESCE(NULLIF(os_version, ''), '?') AS os_version, COUNT(*) AS count
+       FROM devices GROUP BY platform, 2 ORDER BY count DESC LIMIT 20`
+    )
+    .all();
+  const totalSeconds = usageByDay.reduce((a, r) => a + Number(r.seconds || 0), 0);
+  const totalSessions = usageByDay.reduce((a, r) => a + Number(r.sessions || 0), 0);
+  return {
+    days,
+    usage_total_seconds: totalSeconds,
+    usage_sessions: totalSessions,
+    avg_session_seconds: totalSessions ? Math.round(totalSeconds / totalSessions) : 0,
+    usage_by_day: usageByDay,
+    usage_by_platform: usageByPlatform,
+    installs_by_day: installsByDay,
+    last_seen_by_day: activeByDay,
+    by_country: byCountry,
+    by_os: byOs,
+  };
 }

@@ -19,7 +19,7 @@ as a community JSON file. Adding or improving a language never requires editing 
 | `core/src/main/resources/i18n/<lang>.json` | app strings (start with the `nav.*`, `home.*`, `live.*` keys) |
 | `core/.../OnboardingText.kt` | the name in `LANGUAGE_NAMES` (in its own script) and a full onboarding table |
 | `core/.../Brand.kt` | `tagline(lang)` |
-| `website/assets/i18n.js` | a block for the site, a `data-lang` button in `website/index.html`, and the code in `I18N_RTL` if RTL |
+| `website/src/lib/i18n.ts` | a block for the site, a `data-lang` button in the `.lang` groups of `website/src/app/(site)/page.tsx` and `watch/page.tsx`, and the code in `I18N_RTL` if RTL |
 | `README.<lang>.md` (optional) | a translated README linked from the language bar in `README.md` |
 
 The apps pick the new language up automatically: the TV launcher, phone and desktop onboarding list every entry of

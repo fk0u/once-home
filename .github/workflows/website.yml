@@ -1,6 +1,6 @@
 name: Website
 
-# Builds website/ (+ screenshots from docs/) and uploads it to the web server behind once.kousozo.tech over SSH.
+# Builds the Next.js site in website/ (static export, + screenshots from docs/) and uploads it to the web server behind once.kousozo.tech over SSH.
 # Needs repository secrets (Settings → Secrets and variables → Actions):
 #   DEPLOY_HOST     server address (IP or hostname)
 #   DEPLOY_USER     SSH user allowed to write DEPLOY_PATH
@@ -27,12 +27,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
       - name: Build
-        run: sh website/build.sh
+        working-directory: website
+        run: npm ci --no-audit --no-fund && npm run build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: website
-          path: website/_site
+          path: website/out
       - name: Deploy over SSH
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
@@ -46,7 +52,7 @@ jobs:
             echo "::notice::DEPLOY_HOST / DEPLOY_USER / DEPLOY_SSH_KEY not set: built only, not deployed."
             {
               echo "### Website Deploy Skipped"
-              echo "Site built into \`website/_site\` and uploaded as the \`website\` artifact. SSH deployment was skipped because \`DEPLOY_HOST\`, \`DEPLOY_USER\`, or \`DEPLOY_SSH_KEY\` is not configured."
+              echo "Site built into \`website/out\` and uploaded as the \`website\` artifact. SSH deployment was skipped because \`DEPLOY_HOST\`, \`DEPLOY_USER\`, or \`DEPLOY_SSH_KEY\` is not configured."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -55,5 +61,5 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           # pin the server key when DEPLOY_KNOWN_HOSTS is set (output of `ssh-keyscan <host>`), else trust on first use
           if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
-          rsync -az --delete -e "ssh -i ~/.ssh/deploy -p $PORT" website/_site/ "$USER@$HOST:$DEST/"
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy -p $PORT" website/out/ "$USER@$HOST:$DEST/"
           echo "Deployed to https://once.kousozo.tech"

@@ -32,7 +32,7 @@ Struktur dan alur kode: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 - **Aplikasi:** ikuti [docs/TRANSLATING.md](../TRANSLATING.md): satu file JSON per bahasa, diperiksa oleh `I18nTest`.
 - **Dokumentasi:** salin file ke `docs/<kode-bahasa>/` (misalnya `docs/es/INSTALL.md`), terjemahkan, lalu tautkan dari tabel dokumentasi di README.
 - **README:** tambahkan `README.<kode-bahasa>.md` dan tautannya di pemilih bahasa di atas setiap README.
-- **Situs web:** tambahkan bahasamu di tabel `I18N` pada `website/assets/i18n.js` (salin blok `id` sebagai contoh; kunci yang kosong memakai bahasa Inggris).
+- **Situs web:** tambahkan bahasamu di tabel `I18N` pada `website/src/lib/i18n.ts` (salin blok `id` sebagai contoh; kunci yang kosong memakai bahasa Inggris).
 - **App:** ikuti [#56](https://github.com/fk0u/once-home/issues/56) dan [#71](https://github.com/fk0u/once-home/issues/71).
 
 ## Mengirim PR

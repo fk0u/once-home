@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+public/assets/shots/
+public/assets/hero.svg
+public/assets/logo-mark.svg
+public/assets/app-icon-1024.png

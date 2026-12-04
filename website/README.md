@@ -1,80 +1,76 @@
 # ONCE website
 
-The site at **[once.kousozo.tech](https://once.kousozo.tech)**: what ONCE is, features, screenshots, downloads,
-how to get started, community and FAQ. Plain HTML/CSS/JS, no build tools, English + Bahasa Indonesia
-(picked from the browser, `?lang=id`, or the EN/ID switch).
+The site at **[once.kousozo.tech](https://once.kousozo.tech)** and the admin dashboard at `/admin`: a Next.js app
+(App Router, TypeScript) exported as static files. nginx serves `out/` and proxies `/api/` to the control plane in
+[`../server`](../server). What each page and dashboard tab does: [docs/ADMIN.md](../docs/ADMIN.md).
 
-| File | What |
+| Path | What |
 |---|---|
-| `index.html` | The page (English text lives here) |
-| `assets/i18n.js` | Other languages. Add one by copying a block and adding a button in `.lang` |
-| `assets/style.css`, `assets/app.js` | Look, animations, slideshow, language switch, live stars/version/contributors from the GitHub API |
-| `build.sh` | Assembles `_site/` with the screenshots, hero art and logo from `docs/` |
-| `Dockerfile`, `nginx.conf` | Container image serving the site |
+| `src/app/(site)/page.tsx`, `home-script.tsx` | Landing page markup (server-rendered) and its behaviour |
+| `src/app/(site)/watch/`, `src/components/WatchPlayer.tsx` | Browser player for open HLS channels (also used by the admin's Live tab) |
+| `src/app/(site)/admin/` | Admin dashboard |
+| `src/app/play/`, `public/assets/play.js` | ONCE Arcade phone controller (its own root layout and stylesheet) |
+| `src/app/sitemap.ts`, `src/app/robots.ts`, `public/llms.txt` | SEO files |
+| `src/lib/i18n.ts` | Indonesian, Chinese and Arabic text (English is in the pages) |
+| `src/lib/site.ts` | Site URL, release file names (`ONCE-*`, plus the older names still matched), JSON-LD |
+| `scripts/copy-assets.mjs` | Copies screenshots, hero art and logo from `docs/` into `public/assets` before each build |
+| `nginx.conf`, `Dockerfile` | Serving: the site, `/api/` proxy, and the `tahoe.kousozo.tech` → `once.kousozo.tech` redirect |
 | [`../.github/workflows/website.yml`](../.github/workflows/website.yml) | Builds and deploys on every push to `main` that touches the site |
 
-## Preview locally
+## Develop
 
 ```bash
-sh website/build.sh && python3 -m http.server -d website/_site 8080
+cd website
+npm install
+npm run dev          # http://localhost:3000, /api/* forwarded to http://127.0.0.1:3140 (ONCE_API to change)
+npm run build        # static export into out/
+npm run typecheck
 ```
 
-Then open http://localhost:8080 (`?lang=id` for Indonesian).
+Run the control plane too (`cd server && npm start`, see [docs/ADMIN.md](../docs/ADMIN.md#running-it-locally)) for live
+stats, the channel directory, the player and the admin pages.
 
-## Deploy to your own server
-
-Pick one.
+## Deploy
 
 ### A. nginx on the server + GitHub Actions (rsync)
 
-1. DNS: an `A` record `once.kousozo.tech` → the server's IP.
-2. On the server:
-   ```bash
-   sudo apt install -y nginx rsync certbot python3-certbot-nginx
-   sudo mkdir -p /var/www/once.kousozo.tech && sudo chown deploy: /var/www/once.kousozo.tech
-   ```
-   nginx site (`/etc/nginx/sites-available/once.kousozo.tech`, then link it into `sites-enabled`):
-   ```nginx
-   server {
-       listen 80;
-       server_name once.kousozo.tech;
-       root /var/www/once.kousozo.tech;
-       index index.html;
-       add_header X-Content-Type-Options nosniff always;
-       add_header Referrer-Policy strict-origin-when-cross-origin always;
-       add_header X-Frame-Options DENY always;
-       location /assets/ { expires 7d; }
-       location / { try_files $uri $uri/ /index.html; }
-   }
-   ```
+1. DNS: `A` records for `once.kousozo.tech` and `tahoe.kousozo.tech` → the server.
+2. Copy [`nginx.conf`](nginx.conf) into `/etc/nginx/sites-available/once.kousozo.tech`, set `root` to
+   `/var/www/once.kousozo.tech`, link it into `sites-enabled`, then:
    ```bash
    sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx -d once.kousozo.tech      # HTTPS
+   sudo certbot --nginx -d once.kousozo.tech -d tahoe.kousozo.tech
    ```
-3. Create an SSH key just for deploys, put the public key in `~deploy/.ssh/authorized_keys`, and add the repository
-   secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` (the output of `ssh-keyscan <host>`, so the
-   workflow only talks to your server); optionally `DEPLOY_PATH`, `DEPLOY_PORT`.
-4. Run the **Website** workflow (Actions → Website → Run workflow). After that it deploys on every change.
+   The first `server` block answers `tahoe.kousozo.tech` with `301 https://once.kousozo.tech$request_uri`.
+3. Add the repository secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (optional
+   `DEPLOY_PATH`, `DEPLOY_PORT`) and run the **Website** workflow. It runs `npm ci && npm run build` and rsyncs `out/`.
 
 ### B. Docker
 
 ```bash
-docker build -f website/Dockerfile -t tahoe-site .
-docker run -d --name tahoe-site --restart unless-stopped -p 8081:80 tahoe-site
+docker build -f website/Dockerfile -t once-site .
+docker run -d --name once-site --restart unless-stopped --network host once-site
 ```
 
-Put a reverse proxy with TLS in front of port 8081 (Caddy: `once.kousozo.tech { reverse_proxy localhost:8081 }`).
+The image serves the export with the same `nginx.conf` (redirect included) on port 80 and proxies `/api/` to
+`127.0.0.1:3140`, which is why it runs with `--network host` next to the control plane. It has no TLS and
+listens on :80, so don't run it beside the host nginx of option A: either use it as the only web server and put a
+TLS proxy on another port in front (change `listen 80` to e.g. `listen 8081` and use
+`once.kousozo.tech, tahoe.kousozo.tech { reverse_proxy localhost:8081 }` in Caddy, so the tahoe redirect still reaches nginx), or add certificates to the image's nginx yourself.
+
+## Add a language
+
+Copy the `id` block in `src/lib/i18n.ts`, translate it, and add a `data-lang` button to the `.lang` groups in
+`src/app/(site)/page.tsx` and `src/app/(site)/watch/page.tsx`. Right-to-left languages go in `I18N_RTL`.
 
 ---
 
 # Situs web ONCE (Bahasa Indonesia)
 
-Situs di **[once.kousozo.tech](https://once.kousozo.tech/?lang=id)**: profil ONCE, fitur, screenshot, unduhan,
-cara pakai, komunitas, dan FAQ. HTML/CSS/JS biasa tanpa build tool, dalam bahasa Inggris + Indonesia.
+Situs [once.kousozo.tech](https://once.kousozo.tech/?lang=id) dan dasbor admin `/admin`: aplikasi Next.js (TypeScript) yang
+diekspor menjadi file statis. nginx menyajikan `out/` dan meneruskan `/api/` ke control plane di `server/`.
 
-- **Coba lokal:** `sh website/build.sh && python3 -m http.server -d website/_site 8080`, lalu buka http://localhost:8080/?lang=id.
-- **Deploy (A):** arahkan DNS `once.kousozo.tech` ke server, pasang blok nginx di atas + `certbot`, buat kunci SSH khusus deploy,
-  lalu isi secret `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (opsional `DEPLOY_PATH`, `DEPLOY_PORT`) di repo. Workflow **Website** akan
-  meng-upload situs setiap ada perubahan di `main`.
-- **Deploy (B):** `docker build -f website/Dockerfile -t tahoe-site .` lalu `docker run -d -p 8081:80 tahoe-site` di belakang reverse proxy ber-TLS.
-- **Tambah bahasa:** salin satu blok di `assets/i18n.js`, terjemahkan, dan tambahkan tombolnya di `.lang` pada `index.html`.
+- **Coba lokal:** `cd website && npm install && npm run dev`, lalu buka http://localhost:3000/?lang=id (jalankan `server/` juga untuk data live).
+- **Deploy:** arahkan DNS `once.kousozo.tech` dan `tahoe.kousozo.tech` ke server, pasang `nginx.conf` + `certbot`, isi secret
+  `DEPLOY_*`, lalu jalankan workflow **Website**. `tahoe.kousozo.tech` otomatis dialihkan (301) ke `once.kousozo.tech`.
+- **Tambah bahasa:** salin blok `id` di `src/lib/i18n.ts` dan tambahkan tombolnya di `.lang`.

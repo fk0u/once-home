@@ -1,6 +1,6 @@
 # ONCE
 
-> ONCE (One Calm Experience, formerly Tahoe TV) is a free, open-source (MIT) home screen launcher and live TV app for Android TV / Google TV, with companion apps for Android phones, macOS, Windows and Debian/Ubuntu Linux. No ads, no account, no root. Built for low-cost TV sticks (tested on Xiaomi Mi TV Stick, Android 9, 1 GB RAM). Available in English, Bahasa Indonesia, Chinese and Arabic.
+> ONCE (One Calm Experience) is a free, open-source (MIT) home screen launcher and live TV app for Android TV / Google TV, with companion apps for Android phones, macOS, Windows and Debian/Ubuntu Linux. No ads, no account, no root. Built for low-cost TV sticks (tested on Xiaomi Mi TV Stick, Android 9, 1 GB RAM). Available in English, Bahasa Indonesia, Chinese and Arabic.
 
 ## Key facts
 - Products: ONCE Home (Android TV launcher), ONCE for phone/tablet (live TV + remote + Wi-Fi installer), ONCE desktop (macOS, Windows, Linux), ONCE for LG webOS.

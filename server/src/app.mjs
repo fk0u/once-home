@@ -9,14 +9,17 @@ import {
   addAudit,
   createNotification,
   getConfig,
+  getAnalytics,
   getFleetOverview,
   listAudit,
   listDevices,
   listNotifications,
   notificationMatchesDevice,
   pendingNotificationsForDevice,
+  recordUsage,
   setConfig,
   upsertDevice,
+  VERSION_PLATFORMS,
 } from "./db.mjs";
 import {
   extractBearerOrCookie,
@@ -445,6 +448,11 @@ export function createTahoeServer({
         );
       }
 
+      if (method === "GET" && path === "/api/public/version-policy") {
+        // Apps compare their own version with this and show a "please update" screen when below min or blocked.
+        return sendJson(res, 200, getConfig(db).version_policy, { ...cors, "Cache-Control": "public, max-age=60" });
+      }
+
       if (method === "GET" && path === "/api/public/catalog") {
         const c = await getCachedCatalog();
         if (!c) return sendJson(res, 503, { error: "Catalogue unavailable" }, cors);
@@ -605,8 +613,11 @@ export function createTahoeServer({
           res.write(`id: ${n.id}\nevent: push\ndata: ${JSON.stringify(n)}\n\n`);
         }
 
+        const openedAt = Date.now();
         req.on("close", () => {
           sseClients.delete(client);
+          // only devices that checked in (validated platform/role) count, so a stray stream can't add arbitrary rows
+          if (stored) try { recordUsage(db, stored, Date.now() - openedAt); } catch { /* usage totals are best effort */ }
         });
         return;
       }
@@ -729,6 +740,13 @@ export function createTahoeServer({
         );
       }
 
+      if (method === "GET" && path === "/api/admin/analytics") {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const days = Math.max(1, Math.min(365, Number(u.searchParams.get("days")) || 30));
+        return sendJson(res, 200, getAnalytics(db, days), cors);
+      }
+
       if (method === "GET" && path === "/api/admin/devices") {
         const admin = requireAdmin(req, res, cors);
         if (!admin) return;
@@ -829,6 +847,17 @@ export function createTahoeServer({
         // min_version), and those must keep what the desktop admin set.
         const cur = getConfig(db);
         const has = (o, k) => o[k] !== undefined;
+        // reject a bad version before anything is saved, so a typo never silently clears an update floor
+        const VER = /^\d{1,5}(\.\d{1,5}){0,3}$/;
+        if (body.version_policy && typeof body.version_policy === "object") {
+          for (const p of VERSION_PLATFORMS) {
+            const v = body.version_policy[p];
+            if (!v || typeof v !== "object") continue;
+            const bad = [...(has(v, "min") && String(v.min ?? "").trim() !== "" ? [v.min] : []), ...(Array.isArray(v.blocked) ? v.blocked : [])]
+              .filter((x) => typeof x !== "string" || !VER.test(x.trim()));
+            if (bad.length) return sendJson(res, 400, { error: `invalid version for ${p}: ${String(bad[0]).slice(0, 24)} (use numbers like 4.0.1)` }, cors);
+          }
+        }
         if (body.update_policy && typeof body.update_policy === "object") {
           const up = body.update_policy, old = cur.update_policy;
           setConfig(db, "update_policy", {
@@ -854,6 +883,26 @@ export function createTahoeServer({
             announcement: has(co, "announcement") ? sanitizeStr(co.announcement, 300) : old.announcement,
             featured_notice: has(co, "featured_notice") ? sanitizeStr(co.featured_notice, 300) : old.featured_notice,
           });
+        }
+        if (body.version_policy && typeof body.version_policy === "object") {
+          const ver = (x) => (typeof x === "string" && /^\d{1,5}(\.\d{1,5}){0,3}$/.test(x.trim()) ? x.trim() : "");
+          const next = {};
+          for (const p of VERSION_PLATFORMS) {
+            const v = body.version_policy[p], old = cur.version_policy[p];
+            if (!v || typeof v !== "object") { next[p] = old; continue; }
+            next[p] = {
+              min: has(v, "min") ? ver(v.min) : old.min,
+              blocked: Array.isArray(v.blocked) ? [...new Set(v.blocked.map(ver).filter(Boolean))].slice(0, 50) : old.blocked,
+              message: has(v, "message") ? sanitizeStr(v.message, 300) : old.message,
+            };
+          }
+          setConfig(db, "version_policy", next);
+        }
+        if (body.feature_flags && typeof body.feature_flags === "object" && !Array.isArray(body.feature_flags)) {
+          const flags = {};
+          for (const [k, v] of Object.entries(body.feature_flags).slice(0, 50))
+            if (/^[a-z0-9_]{1,40}$/.test(k)) flags[k] = Boolean(v);
+          setConfig(db, "feature_flags", flags);
         }
         const cfg = getConfig(db);
         broadcastSseEvent("config", cfg);

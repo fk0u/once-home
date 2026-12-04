@@ -286,7 +286,7 @@ details p { color: var(--text2); margin: 10px 0 0; }
 .now .ch-logo { width: 64px; height: 64px; border-radius: 16px; font-size: 22px; }
 .now-meta { flex: 1; min-width: 0; }
 .now .ch-logo, .now-actions { flex-shrink: 0; }
-.now-meta h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; margin: 4px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-meta .w-name { font-size: clamp(24px, 3vw, 34px); font-weight: 700; margin: 4px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now-meta p { margin: 0; color: var(--text3); font-size: 15px; }
 .now-actions { display: flex; gap: 10px; }
 .live-badge { display: inline-flex; align-items: center; gap: 6px; font: 700 12px Quicksand, sans-serif; letter-spacing: .08em; color: var(--live); }
@@ -327,3 +327,19 @@ details p { color: var(--text2); margin: 10px 0 0; }
   .js .reveal:not(.in) { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* admin dashboard */
+.admin-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.admin-head h1 { font-size: 34px; margin: 0; }
+.admin-tabs { margin: 22px 0 8px; flex-wrap: wrap; justify-content: flex-start; }
+.admin-err { color: #ff8e86; margin-top: 10px; }
+.admin-live .watch { padding: 12px 0 0; }
+.kpi-card .dl-sub { display: block; margin-top: 4px; font-size: 12px; }
+.split-2.tight { margin-top: 0; gap: 10px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 14px; }
+.day-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; padding-top: 6px; }
+.day-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; border-radius: 3px; background: rgba(255,255,255,.04); }
+.day-bar i { display: block; width: 100%; min-height: 0; border-radius: 3px; background: linear-gradient(180deg, var(--cyan), var(--lake)); }
+.day-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 6px; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; background: var(--text3); }
+.status-dot.online { background: #3ddc84; } .status-dot.degraded, .status-dot.blocked { background: #ffb066; } .status-dot.offline { background: #ff6b6b; }

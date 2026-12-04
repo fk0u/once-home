@@ -31,7 +31,7 @@ Butuh: Python 3, JDK 17, Android SDK (platform 36, build-tools 34+). Gradle diun
 Di TV nyalakan USB debugging seperti di atas.
 
 ```bash
-git clone https://github.com/fk0u/once-home.git && cd tahoe-tv
+git clone https://github.com/fk0u/once-home.git && cd once-home
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp secrets.example.properties secrets.properties     # opsional: isi API key
 export TV_HOST=192.168.1.50                           # IP TV kamu

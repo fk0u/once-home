@@ -39,11 +39,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Website bundle check
-        run: sh website/build.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24" # the server uses node:sqlite (Node 22+)
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Website build (Next.js static export)
+        working-directory: website
+        run: npm ci --no-audit --no-fund && npm run build
       - name: Control-plane server tests (Node)
         run: node --no-warnings --test server/test/*.test.mjs
       - name: JVM tests (core, desktop)

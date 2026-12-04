@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDb, notificationMatchesDevice } from "../src/db.mjs";
+import { openDb, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
 import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog } from "../src/app.mjs";
@@ -531,7 +531,7 @@ test("saving config from the web form keeps the fields it does not send", async 
       update_policy: { min_version: "3.8.0", min_version_code: 40, force_modal: false },
       channel_overrides: { blocked_urls: ["https://bad.example.com/a.m3u8"], blocked_hosts: ["bad.example.com"], featured_notice: "Final malam ini", announcement: "Halo" },
     });
-    // what website/assets/admin.js sends
+    // what the admin dashboard (website/src/app/(site)/admin) sends
     const after = await put({
       update_policy: { force_modal: true, min_version_code: 41, recommended_version: "3.8.12", modal_title: "Update", modal_message: "Silakan perbarui" },
       channel_overrides: { announcement: "Baru", blocked_hosts: ["other.example.com"] },
@@ -543,6 +543,26 @@ test("saving config from the web form keeps the fields it does not send", async 
     assert.equal(after.channel_overrides.featured_notice, "Final malam ini");
     assert.equal(after.channel_overrides.announcement, "Baru");
     assert.deepEqual(after.channel_overrides.blocked_hosts, ["other.example.com"]);
+  } finally { await srv.close(); }
+});
+
+test("version policy: admin sets it, public endpoint serves it, writes need admin", async () => {
+  const srv = await startTestServer();
+  try {
+    const empty = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
+    assert.deepEqual(empty.tv, { min: "", blocked: [], message: "" });
+    const body = JSON.stringify({ version_policy: { tv: { min: "4.0.1", blocked: ["3.9.0", " 3.9.0"], message: "Please update" } }, feature_flags: { arcade: true, "Bad Key": true } });
+    assert.equal((await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json" }, body })).status, 401);
+    const token = await adminLogin(srv.base);
+    const after = await (await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body })).json();
+    assert.deepEqual(after.feature_flags, { arcade: true });
+    const bad = await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ version_policy: { tv: { min: "v4.0.1" } } }) });
+    assert.equal(bad.status, 400, "a typo is rejected, not saved as no minimum");
+    const badBlocked = await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ version_policy: { tv: { min: "5.0.0", blocked: ["v3.9"] } } }) });
+    assert.equal(badBlocked.status, 400, "a bad blocked entry is rejected");
+    const pol = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
+    assert.deepEqual(pol.tv, { min: "4.0.1", blocked: ["3.9.0"], message: "Please update" }, "rejected writes saved nothing");
+    assert.deepEqual(pol.phone, { min: "", blocked: [], message: "" });
   } finally { await srv.close(); }
 });
 
@@ -585,4 +605,20 @@ test("country-targeted notifications skip devices with an unknown country", () =
   assert.equal(notificationMatchesDevice(n, { country: "" }), false);
   assert.equal(notificationMatchesDevice(n, {}), false);
   assert.equal(notificationMatchesDevice({}, { country: "" }), true);
+});
+
+test("usage totals: push-stream time sums per day without device ids, analytics reports it", () => {
+  const db = openDb(":memory:");
+  upsertDevice(db, { device_id: "dev-usage-0001", app_role: "tv_home", platform: "android_tv", country: "id" });
+  recordUsage(db, { platform: "android_tv", app_role: "tv_home" }, 90_000);
+  recordUsage(db, { platform: "android_tv", app_role: "tv_home" }, 30_000);
+  recordUsage(db, { platform: "android_tv", app_role: "tv_home" }, 0); // empty sessions are not counted
+  const a = getAnalytics(db, 30);
+  assert.equal(a.usage_total_seconds, 120);
+  assert.equal(a.usage_sessions, 2);
+  assert.equal(a.avg_session_seconds, 60);
+  assert.equal(a.by_country[0].country, "ID");
+  assert.equal(a.installs_by_day.length, 1);
+  const cols = db.prepare("PRAGMA table_info(usage_daily)").all().map((c) => c.name);
+  assert.ok(!cols.includes("device_id"));
 });
