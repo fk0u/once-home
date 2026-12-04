@@ -34,8 +34,8 @@ that runs well on a 1 GB TV stick, and that anyone can use, fork and improve und
 
 - **TV home screen:** glass-style tiles, a dock, Launchpad, Control Center, weather, family profiles (Me, Guest,
   PIN-locked Kids), and three home looks (Modern, Compact, Classic). No root, no ads, no account.
-- **Worship reminders:** prayer times for Islam, plus service and holy-day reminders for Christian, Catholic, Buddhist
-  and Hindu households (or none).
+- **Worship reminders:** daily prayer times for Islam, plus daily prayer and Sunday service/Mass reminders for
+  Christian, Catholic, Buddhist and Hindu households (or none).
 - **Languages:** English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский and Español.
 - **Live TV:** free public channels from many countries, a program guide, and a stream picker that tests each
   channel's servers and plays the best one first. HLS, DASH and DRM (ClearKey, Widevine, PlayReady) in the apps.

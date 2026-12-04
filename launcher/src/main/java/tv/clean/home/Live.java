@@ -309,7 +309,7 @@ public class Live extends Activity {
                 }
                 Epg e = guideUrl.isEmpty() ? Epg.Companion.loadPriority(guides, channelNames) : Epg.Companion.loadPriority(java.util.Collections.singletonList(guideUrl), channelNames);
                 main.post(() -> { epg = e; guide.accept(e); });
-            } catch (Throwable ex) { main.post(failed); } // #197: OOM parsing a big guide on a low-RAM box must not kill the screen
+            } catch (Exception | OutOfMemoryError ex) { main.post(failed); } // #197: OOM parsing a big guide on a low-RAM box must not kill the screen
         });
     }
 
