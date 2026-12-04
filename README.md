@@ -32,8 +32,11 @@ ONCE started as a side project against a dull, ad-filled stock TV launcher that 
 use. It is now a calm home screen where live TV behaves like a normal TV (▲ ▼ changes channel, a clear "now on"),
 that runs well on a 1 GB TV stick, and that anyone can use, fork and improve under the GPL-3.0 license.
 
-- **TV home screen:** glass-style tiles, a dock, Launchpad, Control Center, prayer times, weather, family profiles
-  (Me, Guest, PIN-locked Kids). No root, no ads, no account.
+- **TV home screen:** glass-style tiles, a dock, Launchpad, Control Center, weather, family profiles (Me, Guest,
+  PIN-locked Kids), and three home looks (Modern, Compact, Classic). No root, no ads, no account.
+- **Worship reminders:** prayer times for Islam, plus service and holy-day reminders for Christian, Catholic, Buddhist
+  and Hindu households (or none).
+- **Languages:** English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский and Español.
 - **Live TV:** free public channels from many countries, a program guide, and a stream picker that tests each
   channel's servers and plays the best one first. HLS, DASH and DRM (ClearKey, Widevine, PlayReady) in the apps.
 - **Your phone as the remote:** full remote, typing on the TV, live TV on the phone, and installing ONCE on the TV over
@@ -112,7 +115,7 @@ history. The admin dashboard shows only these totals: see [docs/ADMIN.md](docs/A
 | Accounts (optional) | [ACCOUNTS.md](docs/ACCOUNTS.md) | |
 | Translating | [TRANSLATING.md](docs/TRANSLATING.md) | |
 | Channel sources & takedown | [SOURCES.md](docs/SOURCES.md) | [SOURCES.md](docs/SOURCES.md#bahasa-indonesia) |
-| Roadmap | [ROADMAP.md](docs/ROADMAP.md) | [ROADMAP.md](docs/id/ROADMAP.md) |
+| Roadmap | [ROADMAP.md](docs/ROADMAP.md) · [4.0.2 plan](docs/ROADMAP-4.0.2.md) | [ROADMAP.md](docs/id/ROADMAP.md) |
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING.md](docs/id/CONTRIBUTING.md) |
 | Security | [SECURITY.md](SECURITY.md) | [SECURITY.md](SECURITY.md#bahasa-indonesia) |
 | Release notes | [CHANGELOG.md](CHANGELOG.md) | |
