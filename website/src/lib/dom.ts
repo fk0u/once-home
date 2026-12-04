@@ -18,7 +18,7 @@ const normLang = (l?: string | null) => (l ? l.toLowerCase().split(/[-_]/)[0] : 
 export function pickLang() {
   const q = normLang(new URLSearchParams(location.search).get("lang"));
   const nav = (navigator.languages || [navigator.language || "en"]).map(normLang);
-  return [q, normLang(store.get("lang")), ...nav].find((l) => l && (l === "en" || I18N[l])) || "en";
+  return [q, normLang(store.get("lang")), ...nav].find((l) => l && (l === "en" || Object.hasOwn(I18N, l))) || "en";
 }
 
 export function setDocLang(lang: string) {

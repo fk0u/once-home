@@ -60,7 +60,7 @@ function init(signal: AbortSignal) {
   const filterBtns = $$<HTMLButtonElement>("#dl-filter button");
   filterBtns.forEach((btn) => on(btn, "click", () => {
     const f = btn.dataset.filter || "all";
-    filterBtns.forEach((b) => b.classList.toggle("on", b === btn));
+    filterBtns.forEach((b) => { b.classList.toggle("on", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     $$(".dl[data-kind]").forEach((card) => {
       card.hidden = f !== "all" && !(card.dataset.kind || "").split(/\s+/).includes(f);
     });

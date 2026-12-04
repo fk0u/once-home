@@ -187,11 +187,11 @@ export default function Home() {
         <h2 className="reveal" data-i18n="start.title">Which device are you installing on?</h2>
         <p className="sub reveal" data-i18n="start.sub">Clear, everyday names — so you never install a phone remote by mistake on your TV (or vice versa).</p>
 
-        <div className="tabs reveal" role="tablist" id="dl-filter">
-          <button className="on" data-filter="all" type="button" data-i18n="dl.filter.all">All devices</button>
-          <button data-filter="tv" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-tv"/></svg> <span data-i18n="dl.filter.tv">Smart TV / Box</span></button>
-          <button data-filter="phone" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-phone"/></svg> <span data-i18n="dl.filter.phone">Android Phone</span></button>
-          <button data-filter="desktop" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-monitor"/></svg> <span data-i18n="dl.filter.desktop">Mac / Windows / Linux</span></button>
+        <div className="tabs reveal" role="group" aria-label="Filter downloads by device" id="dl-filter">
+          <button className="on" aria-pressed="true" data-filter="all" type="button" data-i18n="dl.filter.all">All devices</button>
+          <button aria-pressed="false" data-filter="tv" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-tv"/></svg> <span data-i18n="dl.filter.tv">Smart TV / Box</span></button>
+          <button aria-pressed="false" data-filter="phone" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-phone"/></svg> <span data-i18n="dl.filter.phone">Android Phone</span></button>
+          <button aria-pressed="false" data-filter="desktop" type="button" ><svg className="ic" aria-hidden="true"><use href="#i-monitor"/></svg> <span data-i18n="dl.filter.desktop">Mac / Windows / Linux</span></button>
         </div>
 
         <div className="grid downloads">
@@ -200,7 +200,7 @@ export default function Home() {
             <h3><svg className="ic" aria-hidden="true"><use href="#i-tv"/></svg> <span data-i18n="dl.tv.t">For Android TV / TV Box (Not for Phones)</span></h3>
             <ol>
               <li data-i18n="dl.tv.1">Install strictly on your Android TV / Mi TV Stick / Google TV for the full glass TV launcher & Live TV experience.</li>
-              <li data-i18n="dl.tv.2">Requires Android TV (leanback) and landscape TV remote navigation — Android phones should use <b>ONCE</b> instead.</li>
+              <li data-i18n="dl.tv.2">Requires Android TV (leanback) and landscape TV remote navigation — Android phones should use ONCE instead.</li>
               <li data-i18n="dl.tv.3">Or push it wirelessly from a phone using the ONCE app over Wi-Fi.</li>
             </ol>
             <a className="btn primary small" id="dl-main-apk" href="https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk" data-i18n="dl.main.btn">Download TV Launcher (APK)</a>
@@ -212,7 +212,7 @@ export default function Home() {
             <h3><svg className="ic" aria-hidden="true"><use href="#i-phone"/></svg> <span data-i18n="dl.ph.t">For Android Phone & Tablet (Watch + Remote + Setup TV)</span></h3>
             <ol>
               <li data-i18n="dl.ph.1">Watch Live TV on phones & tablets with responsive grid/landscape fullscreen, DASH/DRM support, and PiP mode.</li>
-              <li data-i18n="dl.ph.2">Built-in TV Control & Setup wizard: pair via QR and push <b>ONCE Home</b> to your TV over Wi-Fi with zero laptop.</li>
+              <li data-i18n="dl.ph.2">Built-in TV Control & Setup wizard: pair via QR and push ONCE Home to your TV over Wi-Fi with zero laptop.</li>
               <li data-i18n="dl.ph.3">Receive real-time announcements, EPG alerts, and one-tap updates.</li>
             </ol>
             <div className="row">
@@ -276,7 +276,7 @@ export default function Home() {
 
         <div className="compare-box reveal" style={{marginTop:"24px"}}>
           <h3 data-i18n="m3u.title">Quick M3U / Playlist Structure Checker (Offline in Browser)</h3>
-          <p className="dl-sub" data-i18n="m3u.sub">Paste part of an `.m3u` or `.m3u8` file to check `#EXTINF`, HLS vs DASH streams, and DRM keys before loading it into ONCE.</p>
+          <p className="dl-sub" data-i18n="m3u.sub">Paste part of an .m3u or .m3u8 file to check #EXTINF lines, HLS vs DASH streams, and DRM keys before loading it into ONCE.</p>
           <textarea className="input" id="m3u-input" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,Sample TV&#10;https://example.com/live/index.m3u8" />
           <div className="toolbar" style={{marginTop:"10px",marginBottom:"0"}}>
             <button className="btn cyan small" id="m3u-check-btn" type="button" data-i18n="m3u.btn">Inspect Playlist</button>

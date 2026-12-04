@@ -223,8 +223,8 @@ function OverviewTab({ ov, an, anErr }: { ov?: Overview; an: Analytics | null; a
         <Kpi label="Active · 7 days" value={n(ov.active_7d)} />
         <Kpi label="Active · 30 days" value={n(ov.active_30d)} />
         <Kpi label="Online now" value={n(ov.online_sse)} hint="open push connections" />
-        <Kpi label="Active time · 30 days" value={an ? dur(an.usage_total_seconds) : "—"} hint={an ? `${n(an.usage_sessions)} sessions` : anErr || undefined} />
-        <Kpi label="Average session" value={an ? dur(an.avg_session_seconds) : "—"} />
+        <Kpi label="Active time · 30 days" value={an ? dur(an.usage_total_seconds) : "—"} hint={an ? `${n(an.usage_sessions)} connections` : anErr || undefined} />
+        <Kpi label="Average connection" value={an ? dur(an.avg_session_seconds) : "—"} />
       </div>
       <div className="split-2">
         <Card title="Platforms"><Bars items={ov.by_platform.map((p) => ({ label: `${p.platform} · ${n(p.active_24h)} active 24 h`, value: p.count }))} /></Card>
@@ -297,17 +297,17 @@ function UsageTab({ an, anErr, ov }: { an: Analytics | null; anErr: string; ov?:
     <>
       <div className="kpi-grid">
         <Kpi label="Active time · 30 days" value={dur(an.usage_total_seconds)} />
-        <Kpi label="Sessions" value={n(an.usage_sessions)} />
-        <Kpi label="Average session" value={dur(an.avg_session_seconds)} />
+        <Kpi label="Push connections" value={n(an.usage_sessions)} />
+        <Kpi label="Average connection" value={dur(an.avg_session_seconds)} />
         {ov && <Kpi label="Active · 7 days" value={n(ov.active_7d)} />}
       </div>
-      <p className="dl-sub">Active time is how long apps keep their push connection open (an app holds it while running), summed per day on the server. No per-device history is kept.</p>
+      <p className="dl-sub">Active time is how long apps keep their push connection open (an app holds it while running), summed per day on the server. A reconnect starts a new connection, so this measures connection length, not whole app runs. No per-device history is kept.</p>
       <div className="split-2">
         <Card title="Active time per day"><DayChart rows={an.usage_by_day.map((r) => ({ day: r.day, value: r.seconds }))} days={an.days} format={dur} /></Card>
         <Card title="New installs per day" sub="First check-in of a device."><DayChart rows={an.installs_by_day.map((r) => ({ day: r.day, value: r.count }))} days={an.days} /></Card>
       </div>
       <div className="split-2">
-        <Card title="Active time by platform"><Bars items={an.usage_by_platform.map((p) => ({ label: `${p.platform} · ${n(p.sessions)} sessions`, value: p.seconds, display: dur(p.seconds) }))} /></Card>
+        <Card title="Active time by platform"><Bars items={an.usage_by_platform.map((p) => ({ label: `${p.platform} · ${n(p.sessions)} connections`, value: p.seconds, display: dur(p.seconds) }))} /></Card>
         <Card title="Devices by last check-in day" sub="Each device counted once, on the day it was last seen."><DayChart rows={an.last_seen_by_day.map((r) => ({ day: r.day, value: r.count }))} days={an.days} /></Card>
       </div>
     </>
@@ -318,6 +318,7 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState("");
   const [devices, setDevices] = useState<Device[] | null>(null);
+  const [devErr, setDevErr] = useState("");
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const PAGE = 100;
@@ -325,8 +326,8 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
   const loadDevices = useCallback(() => {
     let live = true; // a slower answer for an older search must not replace the current one
     api<{ devices: Device[]; total: number }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}&limit=${PAGE}&offset=${offset}`)
-      .then((d) => { if (live) { setDevices(d.devices || []); setTotal(Number(d.total || 0)); } })
-      .catch(() => { if (live) setDevices([]); });
+      .then((d) => { if (live) { setDevErr(""); setDevices(d.devices || []); setTotal(Number(d.total || 0)); } })
+      .catch((e: Error) => { if (live) { setDevErr(e.message); setDevices([]); } });
     return () => { live = false; };
   }, [q, platform, offset]);
   useEffect(() => {
@@ -362,6 +363,7 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
             <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Last seen</th><th></th></tr></thead>
             <tbody>
               {devices === null ? <tr><td colSpan={8} className="dl-sub">Loading…</td></tr>
+                : devErr ? <tr><td colSpan={8} className="dl-sub admin-err">Could not load devices: {devErr}</td></tr>
                 : !devices.length ? <tr><td colSpan={8} className="dl-sub">No matching devices.</td></tr>
                 : devices.map((d) => (
                   <tr key={d.device_id}>
