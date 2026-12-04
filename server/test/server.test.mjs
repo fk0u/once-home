@@ -558,8 +558,10 @@ test("version policy: admin sets it, public endpoint serves it, writes need admi
     assert.deepEqual(after.feature_flags, { arcade: true });
     const bad = await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ version_policy: { tv: { min: "v4.0.1" } } }) });
     assert.equal(bad.status, 400, "a typo is rejected, not saved as no minimum");
+    const badBlocked = await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ version_policy: { tv: { min: "5.0.0", blocked: ["v3.9"] } } }) });
+    assert.equal(badBlocked.status, 400, "a bad blocked entry is rejected");
     const pol = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
-    assert.deepEqual(pol.tv, { min: "4.0.1", blocked: ["3.9.0"], message: "Please update" });
+    assert.deepEqual(pol.tv, { min: "4.0.1", blocked: ["3.9.0"], message: "Please update" }, "rejected writes saved nothing");
     assert.deepEqual(pol.phone, { min: "", blocked: [], message: "" });
   } finally { await srv.close(); }
 });

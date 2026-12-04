@@ -548,12 +548,12 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
         <form onSubmit={saveVersions} key={JSON.stringify([vp, flags])}>
           <div className="table-wrap">
             <table className="data">
-              <thead><tr><th>Platform</th><th>Minimum version</th><th>Blocked versions (comma or line)</th><th>Message</th></tr></thead>
+              <thead><tr><th>Platform</th><th>Minimum version</th><th>Blocked versions (comma-separated)</th><th>Message</th></tr></thead>
               <tbody>
                 {VERSION_PLATFORMS.map(([p, label]) => (
                   <tr key={p}>
                     <td>{label}</td>
-                    <td><input className="input" name={"min-" + p} aria-label={label + " minimum version"} placeholder="4.0.1" pattern="\d+(\.\d+){0,3}" defaultValue={vp[p]?.min || ""} /></td>
+                    <td><input className="input" name={"min-" + p} aria-label={label + " minimum version"} placeholder="4.0.1" pattern="\d{1,5}(\.\d{1,5}){0,3}" defaultValue={vp[p]?.min || ""} /></td>
                     <td><input className="input" name={"blk-" + p} aria-label={label + " blocked versions"} placeholder="3.9.0, 3.9.1" pattern={VERSION_LIST} title="Numbers like 3.9.0, separated by commas" defaultValue={(vp[p]?.blocked || []).join(", ")} /></td>
                     <td><input className="input" name={"msg-" + p} aria-label={label + " update message"} maxLength={300} defaultValue={vp[p]?.message || ""} /></td>
                   </tr>
