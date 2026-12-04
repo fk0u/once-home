@@ -21,13 +21,13 @@ Security problems go to [SECURITY.md](SECURITY.md), never to a public issue.
 - APKs: `./gradlew :launcher:assembleDebug :companion:assembleDebug`
 - Website: `cd website && npm install && npm run dev` (Next.js, http://localhost:3000; run `server/` too for live data)
 
-Code structure and flows: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Code structure and flows: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). All docs: [docs/README.md](docs/README.md).
 
 ## Code guidelines
 - **Light enough for a 1 GB TV:** the launcher uses Android Views (not Compose), no real-time blur, no heavy polling. Measure before adding a dependency.
 - **`minSdk 26` (Android 8), tested on Android 9.** Avoid newer APIs without a version check (e.g. `InputStream.readNBytes` only exists from Android 13).
 - Logic used by more than one app goes in `:core` (pure JVM, no Android APIs), with tests.
-- UI text: short and clear. Strings live in `:core` (`I18n`, `OnboardingText`) for trilingual support (`en`, `id`, `zh`); new screens should localize all copy ([#56](https://github.com/fk0u/once-home/issues/56)).
+- UI text: short and clear. Strings live in `:core` (`I18n`, `OnboardingText`, and `core/src/main/resources/i18n/*.json`) for all 9 languages; new screens must localize all copy.
 - Screenshots & PR media: use the real app with real data, but never include real faces, personal photos, or personal names — crop or blur them first ([#99](https://github.com/fk0u/once-home/issues/99)).
 - Privacy: never log tokens, keys or personal data; URLs in logs go through `DiagLog.redact`.
 
@@ -36,12 +36,11 @@ Code structure and flows: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Docs:** copy a file into `docs/<language-code>/` (e.g. `docs/es/INSTALL.md`), translate it, link it from the README's documentation table.
 - **README:** add `README.<language-code>.md` and a link in the language switcher at the top of each README.
 - **Website:** add your language to the `I18N` table in `website/src/lib/i18n.ts` (copy the `id` block as a template; missing keys fall back to English).
-- **Apps:** follow [#56](https://github.com/fk0u/once-home/issues/56) and [#71](https://github.com/fk0u/once-home/issues/71).
 
 ## Send a pull request
 1. Fork and branch from `main`.
 2. One PR per change; explain *why*, not only *what*.
-3. Add a line to `CHANGELOG.md` under `## Belum dirilis` for changes users will notice (English is fine).
+3. Add a line to `CHANGELOG.md` under `## Unreleased` for changes users will notice (English is fine).
 4. Make sure the tests pass. PRs run CI and get reviewed (including an automated review).
 
 Good places to start: [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue) · [`help wanted`](https://github.com/fk0u/once-home/labels/help%20wanted) · [`i18n`](https://github.com/fk0u/once-home/labels/i18n).

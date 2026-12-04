@@ -1,6 +1,7 @@
 #!/bin/sh
 # usage: tools/disable.sh pkg...   - disables each pkg for user 0 and logs it to backup/disabled-by-us.txt
 cd "$(dirname "$0")/.."
+mkdir -p backup
 for p in "$@"; do
   case "$p" in
     android|com.android.systemui|com.android.shell|com.android.phone|com.android.settings|com.android.tv.settings|\

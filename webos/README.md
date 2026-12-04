@@ -16,7 +16,7 @@ Aplikasi web (HTML/JS tanpa dependensi, ES5) yang mengutamakan TV langsung. Atur
 - **Riwayat** tontonan, **rasio layar** (Pas/Penuh/Zoom), pilihan audio dan subtitel bila siarannya punya, kartu cuaca
   (prakiraan 5 hari) dan waktu salat dengan pemberitahuan saat masuk waktunya.
 
-Perbandingan dengan Android TV: [docs/id/WEBOS-PARITAS.md](../docs/id/WEBOS-PARITAS.md).
+Perbandingan dengan Android TV: [docs/archive/id/WEBOS-PARITAS.md](../docs/archive/id/WEBOS-PARITAS.md).
 
 ## Pembaruan otomatis (OTA)
 Mulai versi yang berisi `boot.js`, aplikasi memperbarui dirinya sendiri tanpa komputer:
@@ -59,7 +59,7 @@ Sesi Developer Mode punya masa berlaku; perpanjang di aplikasi Developer Mode, k
 Versi pertama sudah dicoba di LG 43LM5700 (webOS 4.10, Chromium 53): saluran, siaran langsung 720p, poster. Pada mesin
 lama ini dipakai huruf bawaan TV (font variabel tidak didukung), dan logo punya cadangan karena sebagian host gambar
 gagal. Beranda, jadwal, cari, pemutar, film, profil, dan pengaturan juga sudah dicek di TV yang sama; rinciannya di
-[docs/id/WEBOS-PARITAS.md](../docs/id/WEBOS-PARITAS.md).
+[docs/archive/id/WEBOS-PARITAS.md](../docs/archive/id/WEBOS-PARITAS.md).
 
 Kode ada di `app/js/` dan harus tetap ES5 (ada tesnya).
 

@@ -5,90 +5,164 @@
 <h1 align="center">ONCE: One Calm Experience</h1>
 
 <p align="center">
-  <b>TV yang tenang dan mudah, untuk seisi rumah.</b><br>
-  Beranda dan aplikasi Live TV gratis dan open source untuk Android TV, dengan aplikasi pendamping untuk HP Android,
-  macOS, Windows, Debian/Ubuntu, dan LG webOS. Dibuat dan diuji di <b>Xiaomi Mi TV Stick (Android 9, RAM 1 GB)</b>.
+  <b>Layar utama TV yang tenang dan TV live gratis untuk seluruh keluarga.</b><br>
+  Open source. Tanpa iklan, tanpa akun, tanpa root. Lancar di TV stick Android 1 GB.
 </p>
 
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><img alt="Rilis terbaru" src="https://img.shields.io/github/v/release/fk0u/once-home?label=rilis&color=00B8D9"></a>
+  <a href="https://github.com/fk0u/once-home/actions/workflows/pr.yml"><img alt="Cek PR" src="https://img.shields.io/github/actions/workflow/status/fk0u/once-home/pr.yml?label=cek"></a>
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Unduhan" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=unduhan&color=3DDC84"></a>
-  <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Bintang" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
-  <a href="LICENSE"><img alt="Lisensi GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="Lisensi: GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
+  <img alt="9 bahasa" src="https://img.shields.io/badge/bahasa-9-9B5DE5">
 </p>
 
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><b>Unduh</b></a> ·
-  <a href="https://once.kousozo.tech/?lang=id">Situs web</a> ·
-  <a href="https://once.kousozo.tech/watch?lang=id">Nonton di browser</a> ·
+  <a href="https://once.kousozo.tech/?lang=id">Situs</a> ·
+  <a href="https://once.kousozo.tech/watch?lang=id">Tonton di browser</a> ·
   <a href="docs/id/INSTALL.md">Panduan pasang</a> ·
-  <a href="docs/id/CONTRIBUTING.md">Kontribusi</a>
+  <a href="docs/id/CONTRIBUTING.md">Berkontribusi</a>
 </p>
 
-## Apa itu ONCE
+---
 
-ONCE berawal dari proyek iseng karena launcher bawaan TV yang membosankan, penuh iklan, dan susah dipakai orang tua.
-Sekarang ONCE adalah beranda TV yang tenang: Live TV berjalan seperti TV biasa (▲ ▼ ganti saluran, jelas "sedang tayang"),
-lancar di TV stick 1 GB, dan bebas dipakai, di-fork, dan dikembangkan siapa saja dengan lisensi GPL-3.0.
+## Daftar isi
 
-- **Beranda TV:** ubin bergaya kaca, dock, Launchpad, Pusat Kontrol, jadwal shalat, cuaca, profil keluarga
-  (Saya, Tamu, Anak berkunci PIN). Tanpa root, tanpa iklan, tanpa akun.
-- **Live TV:** saluran publik gratis dari banyak negara, panduan acara, dan pemilih siaran yang menguji tiap server lalu
-  memutar yang terbaik lebih dulu. HLS, DASH, dan DRM (ClearKey, Widevine, PlayReady) di aplikasi.
-- **HP jadi remote:** remote lengkap, ketik ke TV, nonton di HP, dan pasang ONCE ke TV lewat Wi-Fi tanpa komputer.
-- **Desktop:** Live TV, rekam (DVR), server IPTV rumah untuk VLC/Kodi/TiviMate, serta remote dan cermin layar TV.
-- **Di web:** [once.kousozo.tech](https://once.kousozo.tech/?lang=id) dengan pemutar browser untuk saluran HLS terbuka.
+- [Kenapa ONCE](#kenapa-once)
+- [Fitur](#fitur)
+- [Tangkapan layar](#tangkapan-layar)
+- [Pasang](#pasang)
+- [Mulai cepat](#mulai-cepat)
+- [Cara kerja](#cara-kerja)
+- [Build sendiri](#build-sendiri)
+- [Dokumentasi](#dokumentasi)
+- [Privasi](#privasi)
+- [Batasan](#batasan)
+- [Berkontribusi](#berkontribusi)
+- [Lisensi dan kredit](#lisensi-dan-kredit)
+
+## Kenapa ONCE
+
+Launcher bawaan TV penuh iklan dan membingungkan orang tua. ONCE menggantinya dengan layar utama yang tenang, dan
+membuat TV live terasa seperti TV biasa: ▲ ▼ ganti saluran, dan layar menampilkan acara yang sedang tayang.
+
+ONCE dibuat dan diuji di **Xiaomi Mi TV Stick (Android 9, RAM 1 GB)**, jadi tetap lancar di perangkat sederhana.
+
+## Fitur
+
+| | |
+|---|---|
+| 🏠 **Layar utama TV** | Ubin kaca, dock, Launchpad dan Pusat Kontrol. Tiga tampilan: Modern, Compact, Classic. |
+| 📺 **TV live gratis** | Saluran publik dari banyak negara, jadwal acara, dan pemilih siaran yang menguji tiap server lalu memutar yang terbaik. HLS, DASH dan DRM (ClearKey, Widevine, PlayReady). |
+| 👨‍👩‍👧 **Profil keluarga** | Saya, Tamu, dan Anak yang dikunci PIN dengan aplikasi dan saluran pilihan. |
+| 🕌 **Pengingat ibadah** | Jadwal shalat harian untuk Islam. Doa harian plus ibadah Minggu/Misa untuk Kristen dan Katolik. Pengingat ibadah harian untuk Buddha dan Hindu. Atau tanpa pengingat. |
+| 📱 **HP jadi remote** | Remote lengkap, mengetik di TV, TV live di HP, dan memasang ONCE ke TV lewat Wi-Fi tanpa komputer. |
+| 🖥️ **Aplikasi desktop** | TV live, rekam (DVR), server IPTV rumah untuk VLC/Kodi/TiviMate, remote TV dan mirroring. |
+| 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch?lang=id) memutar saluran HLS terbuka tanpa instal apa pun. |
+| 🌍 **9 bahasa** | English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🛡️ **Pembaruan aman** | APK rilis disertai checksum SHA-256. Admin bisa memblokir versi lama, lalu TV menampilkan layar pembaruan. |
 
 ## Tangkapan layar
 
-| Launcher TV (Mi TV Stick, v4.0.1) | Situs web |
-|---|---|
-| ![ONCE Home di Mi TV Stick](docs/screenshots/tv/01-home.jpg) | ![once.kousozo.tech](docs/screenshots/web/home-id.jpg) |
-| **Pemutar browser** | **Aplikasi HP** |
-| ![Live TV di browser](docs/screenshots/web/watch.jpg) | ![ONCE di HP](docs/screenshots/mobile-v4/01-beranda.jpg) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/tv/01-home.jpg" alt="ONCE Home di Mi TV Stick"><br><sub>Layar utama TV · Mi TV Stick · v4.0.1</sub></td>
+    <td width="50%"><img src="docs/screenshots/web/home-id.jpg" alt="Situs once.kousozo.tech"><br><sub>Situs · once.kousozo.tech</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/web/watch.jpg" alt="TV live di browser"><br><sub>Pemutar browser · /watch</sub></td>
+    <td><img src="docs/screenshots/mobile-v4/01-beranda.jpg" alt="Aplikasi ONCE di HP"><br><sub>Aplikasi HP</sub></td>
+  </tr>
+</table>
 
-## Mulai
+## Pasang
 
-| Saya punya… | Unduh | Lalu |
+Semua file ada di [rilis terbaru](https://github.com/fk0u/once-home/releases/latest).
+
+| Perangkat | File | Langkah berikutnya |
 |---|---|---|
-| **Android TV / TV box** | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) di HP Android | Buka **ONCE** → **Setup** → pilih TV di Wi-Fi yang sama; **ONCE Home** terpasang otomatis ([langkah](docs/id/INSTALL.md)) |
-| **Android TV**, lewat USB / ADB | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | Pasang di TV (butuh Android TV `leanback`; bukan untuk HP) |
-| **HP / tablet Android** | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | Live TV, remote, dan pemasang TV |
+| **Android TV / TV box** (disarankan) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) di HP Android | Buka **ONCE** → **Pasang** → pilih TV. ONCE Home terpasang sendiri. [Langkah](docs/id/INSTALL.md#pasang-dari-hp) |
+| **Android TV**, lewat komputer | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | `adb install ONCE-Android-TV.apk` |
+| **HP atau tablet Android** | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | Pasang lalu buka |
 | **Mac** | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | Pertama kali: klik kanan → **Open** |
-| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Pasang → Live TV |
-| **Debian / Ubuntu** (64-bit) | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` |
+| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Jalankan installer |
+| **Debian / Ubuntu** | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` |
 | **TV LG webOS** | [`ONCE-webOS.ipk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-webOS.ipk) | Pasang lewat Developer Mode ([webos/](webos/README.md)) |
-| **Cuma browser** | — | [once.kousozo.tech/watch](https://once.kousozo.tech/watch?lang=id) |
+| **Browser** | tidak perlu | Buka [once.kousozo.tech/watch](https://once.kousozo.tech/watch?lang=id) |
 
-Mulai v4.0.1 nama file rilis diawali `ONCE-*`. Setiap rilis menyertakan checksum SHA-256 (`SHA256SUMS`) yang dicek aplikasi sebelum memasang pembaruan.
+Cek unduhan dengan checksum rilis:
 
-## Privasi
+```bash
+FILE=ONCE-Phone-and-Tablet.apk   # APK yang ingin dicek
+curl -LO https://github.com/fk0u/once-home/releases/latest/download/$FILE
+curl -LO https://github.com/fk0u/once-home/releases/latest/download/SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
 
-Aplikasi melapor dengan ID perangkat acak, versi aplikasi, platform, versi OS, model perangkat, arsitektur CPU, serta
-negara dan bahasa yang dipilih di aplikasi.
-Tidak ada nama, e-mail, pelacakan lokasi, atau alamat IP mentah yang disimpan; hanya SHA-256 tanpa salt yang dipotong
-dari IP terakhir (alamat IPv4 tetap bisa ditebak dengan mencoba semua alamat). Log audit admin menyimpan alamat IP asli dari percobaan login admin.
-Waktu aktif dijumlahkan per hari dan platform dari lamanya koneksi push terbuka, tanpa riwayat per perangkat.
-Lihat [docs/ADMIN.md](docs/ADMIN.md).
+`SHA256SUMS` mencakup file APK. Paket webOS punya `ONCE-webOS.ipk.sha256` sendiri.
+
+## Mulai cepat
+
+1. Pilih bahasa, negara dan kota saat pertama kali menyala.
+2. Tekan **OK** di **TV Live** untuk menonton. ▲ ▼ ganti saluran.
+3. Tekan **Menu** untuk Pusat Kontrol: Wi-Fi, volume, timer tidur, jadwal shalat, jadwal TV, pengaturan.
+4. Buka Pusat Kontrol → **HP** dan pindai kode QR untuk menjadikan HP remote.
+
+Panduan lengkap tiap layar dan tombol remote ada di [panduan pengguna](docs/USER-GUIDE.md) (bahasa Inggris).
+
+## Cara kerja
+
+Aplikasi TV, HP dan desktop memakai modul bersama `:core` untuk daftar saluran, jadwal acara dan pemilihan siaran. Server kontrol
+(`server/`) menerima check-in, mengirim notifikasi, dan menyimpan kebijakan versi. Detail:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+| Folder | Isi |
+|---|---|
+| [`launcher/`](launcher/) | Layar utama Android TV (Java) |
+| [`companion/`](companion/) | Aplikasi HP dan tablet (Kotlin, Compose) |
+| [`desktop/`](desktop/) | Aplikasi macOS, Windows, Linux |
+| [`core/`](core/) | Logika bersama dan tes |
+| [`webos/`](webos/) | Aplikasi TV LG webOS |
+| [`server/`](server/) | Server kontrol dan API admin |
+| [`website/`](website/) | Situs dan dasbor admin |
+| [`data/`](data/) | Saluran kurasi dan laporan kesehatan saluran |
+
+## Build sendiri
+
+Butuh JDK 17 dan Android SDK (platform 36).
+
+```bash
+git clone https://github.com/fk0u/once-home.git
+cd once-home
+./gradlew -PpublicBuild :core:test
+./gradlew -PpublicBuild :launcher:assembleDebug
+```
 
 ## Dokumentasi
 
-[INSTALL](docs/id/INSTALL.md) · [ARSITEKTUR](docs/id/ARCHITECTURE.md) · [ROADMAP](docs/id/ROADMAP.md) ·
-[KONTRIBUSI](docs/id/CONTRIBUTING.md) · [Situs & dasbor admin](docs/ADMIN.md) · [Sumber saluran](docs/SOURCES.md#bahasa-indonesia) ·
-[Keamanan](SECURITY.md#bahasa-indonesia) · [Catatan rilis](CHANGELOG.md)
+Mulai dari [indeks dokumentasi](docs/README.md). Dokumen berbahasa Indonesia:
+[Panduan pasang](docs/id/INSTALL.md) · [Berkontribusi](docs/id/CONTRIBUTING.md) · [Roadmap](docs/id/ROADMAP.md) ·
+[Sumber saluran](docs/SOURCES.md#bahasa-indonesia) · [Keamanan](SECURITY.md#bahasa-indonesia).
+
+## Privasi
+
+Aplikasi mengirim ID perangkat acak, versi aplikasi, platform, versi OS, model perangkat, arsitektur CPU, serta negara
+dan bahasa yang dipilih. Check-in ini tidak berisi nama, e-mail, lokasi, riwayat tontonan, atau alamat IP mentah.
+Layanan [akun](docs/ACCOUNTS.md) opsional menyimpan e-mail dan profil hanya untuk yang mendaftar. Detail: [docs/ADMIN.md](docs/ADMIN.md#privacy).
 
 ## Batasan
 
-- **Tanpa root:** asisten sistem, popup volume, dan Pengaturan tidak bisa diganti.
-- **Notifikasi dari TV** diblokir firmware RAM kecil; aplikasi HP yang menampilkannya.
-- **Tidak meng-host siaran:** saluran berasal dari playlist publik atau URL yang kamu tambahkan. Pemutar browser hanya memutar HLS terbuka.
+- **Tanpa root:** asisten sistem, popup volume dan Pengaturan bawaan tidak bisa diganti.
+- **Tidak meng-host video:** saluran berasal dari playlist publik atau URL Anda. Saluran DRM butuh kunci sah dari sumbernya.
+- **Pemutar browser** hanya memutar saluran HLS terbuka.
 
-## Kontribusi
+## Berkontribusi
 
-PR dari siapa saja dipersilakan, dalam bahasa Indonesia, Inggris, atau 中文: terjemahkan aplikasi, tambah saluran negaramu,
-ambil [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue), atau laporkan bug dengan **Kirim log**
-di aplikasi. Mulai dari [docs/id/CONTRIBUTING.md](docs/id/CONTRIBUTING.md). Kabar layanan: [ONCE di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+Semua orang boleh ikut: laporan bug, saluran rusak, terjemahan, desain, dokumen dan kode. Mulai dari
+[docs/id/CONTRIBUTING.md](docs/id/CONTRIBUTING.md). Masalah keamanan dilaporkan sesuai [SECURITY.md](SECURITY.md).
 
-## Lisensi
+## Lisensi dan kredit
 
-[GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) dan kontributor. Kredit lengkap di [README bahasa Inggris](README.md#credits--license).
+Kode: [GNU GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) dan kontributor. Kredit pustaka, ikon, font,
+sumber saluran dan data ada di [README bahasa Inggris](README.md#license-and-credits).
