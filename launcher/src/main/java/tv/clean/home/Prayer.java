@@ -479,7 +479,7 @@ final class Prayer {
             list.setBackground(new GlassDrawable(Ui.dp(c, Ui.R_LARGE), 0x29FFFFFF, d));
             list.setPadding((int) (14 * d), (int) (14 * d), (int) (14 * d), (int) (12 * d));
             TextView head = Ui.text(c, 13, 500, Ui.TEXT_2);
-            head.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_times_hint", String.valueOf(times(c).size())));
+            head.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam ? "tv.prayer_times_hint" : "faith.times_hint", String.valueOf(times(c).size())));
             head.setPadding((int) (8 * d), 0, 0, (int) (8 * d));
             list.addView(head);
             String nextName = n == null ? "" : (String) n[0];
@@ -508,7 +508,8 @@ final class Prayer {
             }
             LayoutParams rl = new LayoutParams((int) (440 * d), -2, Gravity.END | Gravity.TOP); rl.rightMargin = (int) (Ui.SAFE_SIDE * d); rl.topMargin = (int) (84 * d); // below the clock pill
             addView(list, rl);
-            sel = Math.max(0, names.indexOf(nextName));
+            sel = focusFaith ? names.indexOf("@faith") : Math.max(0, names.indexOf(nextName));
+            focusFaith = false;
             render();
         }
 
@@ -568,6 +569,8 @@ final class Prayer {
         }
 
         /** Step the faith choice and rebuild the panel and alarms around it. */
+        static boolean focusFaith; // reopen with the choice row still focused
+
         void cycleFaith(int dir) {
             Context c = getContext();
             java.util.List<String> all = tech.kousozo.tahoetv.core.Faith.ALL;
@@ -575,6 +578,7 @@ final class Prayer {
             prefs(c).edit().putString("faith", all.get(i)).apply();
             if (previewing) { previewing = false; stop(); }
             schedule(c);
+            focusFaith = true;
             if (c instanceof Home) { Home h = (Home) c; h.closeSheet(); h.openPrayer(); h.prayerLoaded(); }
         }
 
