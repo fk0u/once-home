@@ -84,6 +84,8 @@ object Region {
         "nl" to "nld", "tr" to "tur", "fa" to "fas", "ur" to "urd", "he" to "heb", "th" to "tha", "vi" to "vie",
         "tl" to "tgl", "bn" to "ben", "ta" to "tam", "pl" to "pol", "uk" to "ukr", "sv" to "swe", "el" to "ell",
         "jv" to "jav", "su" to "sun",
+        // India (4.0.2): regional languages beyond Hindi, Bengali and Tamil
+        "te" to "tel", "mr" to "mar", "ml" to "mal", "kn" to "kan", "gu" to "guj", "pa" to "pan",
     )
 
     /** Languages a viewer can add channels from, in [ISO639_3] order. */

@@ -71,4 +71,11 @@ class RegionTest {
         assertEquals(back.revision + 1, w.revision)
         assertEquals(emptyList(), Viewer.fromJson("{\"country\":\"ID\"}").channelLanguages)
     }
+
+    @Test fun offersIndianRegionalLanguages() {
+        for ((two, three) in listOf("te" to "tel", "mr" to "mar", "ml" to "mal", "kn" to "kan", "gu" to "guj", "pa" to "pan")) {
+            assertTrue(two in Region.channelLanguages(), two)
+            assertEquals("https://iptv-org.github.io/iptv/languages/$three.m3u", Region.languagePlaylist(two))
+        }
+    }
 }

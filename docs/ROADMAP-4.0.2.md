@@ -5,12 +5,14 @@ Target: a stable fix release focused on the TV guide and on India. Keep everythi
 ## 1. TV guide (#197, black screen on H96 / 3.8.12)
 - [x] `Live.fetch` catches `Throwable`, so an `OutOfMemoryError` while parsing a large XMLTV guide shows
       "guide failed" instead of killing the screen.
-- [ ] Stream-parse the EPG and keep only channels on the list (cap memory; skip guides over a size limit on 1 GB devices).
-- [ ] Show the channel list even when the guide fails, with a "Retry guide" button.
+- [x] Parse the EPG in small records (split at closing tags), so minified one-line guides don't build a huge string.
+- [ ] Skip whole guides over a size limit on 1 GB devices.
+- [x] A **Try again** button on the guide screen when the channel list fails to load.
+- [x] When only the guide fails, the channel list stays on screen (no error, no retry).
 - [ ] Reproduce on an H96-class box (Android 9/10, 1–2 GB) and on the Mi TV Stick before release.
 
 ## 2. India features
-- [ ] Indian free channels by state and language (Hindi, Tamil, Telugu, Bengali, Marathi, Malayalam, Kannada).
+- [x] Channel languages for Telugu, Marathi, Malayalam, Kannada, Gujarati and Punjabi (Hindi, Bengali, Tamil already there).
 - [ ] Indian EPG sources in `Region.guides("IN")`.
 - [ ] Hindi UI review by a native speaker; Hindu festival calendar check in worship reminders.
 - [ ] India trending row (public sources only).
