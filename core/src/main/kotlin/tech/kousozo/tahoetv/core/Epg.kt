@@ -54,6 +54,40 @@ class Epg private constructor(
         fun norm(s: String) = s.lowercase().replace(NORM_QUALITY, "")
             .replace(NORM_BRACKETS, "").replace(NORM_NONALNUM, "")
 
+        /** Longest record kept; a run this long with no line break or closing tag is malformed and skipped. */
+        internal const val MAX_RECORD = 256 * 1024
+
+        /**
+         * Splits XMLTV into small records: at line breaks, and after each `</programme>` or `</channel>`.
+         * Many big guides are minified onto one line; reading those line by line builds one huge String and runs a
+         * 1 GB TV box out of memory (#197).
+         */
+        internal fun records(r: Reader): Sequence<String> = sequence {
+            val sb = StringBuilder(4096)
+            var overflow = false
+            val buf = CharArray(8192)
+            while (true) {
+                val n = r.read(buf)
+                if (n < 0) break
+                for (i in 0 until n) {
+                    val c = buf[i]
+                    if (c == '\n') {
+                        if (!overflow && sb.isNotEmpty()) yield(sb.toString())
+                        sb.setLength(0); overflow = false
+                        continue
+                    }
+                    if (overflow) { if (c == '>') overflow = false; continue }
+                    sb.append(c)
+                    if (c == '>' && (sb.endsWith("</programme>") || sb.endsWith("</channel>"))) {
+                        yield(sb.toString()); sb.setLength(0)
+                    } else if (sb.length > MAX_RECORD) {
+                        sb.setLength(0); overflow = true
+                    }
+                }
+            }
+            if (!overflow && sb.isNotEmpty()) yield(sb.toString())
+        }
+
         private fun unescape(s: String) = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").trim()
 
         @JvmOverloads
@@ -80,7 +114,7 @@ class Epg private constructor(
             var totalCount = 0
 
             val bufferedReader = if (reader is BufferedReader) reader else BufferedReader(reader, 16384)
-            for (line in bufferedReader.lineSequence()) {
+            for (line in records(bufferedReader)) {
                 if (totalCount >= maxTotal) break
                 for (m in TAG.findAll(line)) {
                     val g = m.groupValues

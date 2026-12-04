@@ -9,11 +9,14 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Tiga tampilan Home: Modern, Compact, Classic (Pengaturan → Tampilan).
 - Pengingat ibadah lintas agama: Islam, Kristen, Katolik, Buddha, Hindu, atau tanpa pengingat.
 - Bahasa baru: हिन्दी, 한국어, 日本語, Русский, Español.
+- Saluran berbahasa daerah India: Telugu, Marathi, Malayalam, Kannada, Gujarati, Punjabi (Pengaturan → Bahasa saluran).
 - Admin bisa memblokir versi lama; TV menampilkan layar pembaruan wajib.
 - Lisensi kini GPL-3.0.
 
 ### Perbaikan
 - Jadwal TV menampilkan pesan gagal, bukan layar hitam, saat memori habis memuat panduan program (#197).
+- Jadwal TV kini membaca panduan program besar yang ditulis dalam satu baris (umum di panduan India) tanpa kehabisan memori (#197).
+- Tombol **Coba lagi** di Jadwal TV saat daftar saluran gagal dimuat.
 
 ## 4.0.1
 

@@ -41,7 +41,7 @@ public class Live extends Activity {
 
     final Handler ui = new Handler(Looper.getMainLooper());
     DateTimeFormatter hm = DateTimeFormatter.ofPattern("HH.mm").withZone(ZoneId.systemDefault());
-    TextView title, sub, sortBtn, dName, dCat, dNow, dDesc, dNext, dHint;
+    TextView title, sub, sortBtn, retryBtn, dName, dCat, dNow, dDesc, dNext, dHint;
     LivePreview preview;
     FrameLayout root;
     /** Channel detail sheet over the guide (#181), or null. */
@@ -144,6 +144,17 @@ public class Live extends Activity {
         sortBtn.setOnClickListener(v -> cycleSort());
         updateSortBtn();
         head.addView(sortBtn);
+        // #197: shown only when the list can't load, so the viewer can retry without leaving the screen
+        retryBtn = Ui.text(this, Ui.CAPTION, 600, Ui.TEXT);
+        retryBtn.setText(I18n.get(lang, "common.retry"));
+        retryBtn.setPadding((int) dp(14), (int) dp(8), (int) dp(14), (int) dp(8));
+        retryBtn.setBackground(new GlassDrawable(dp(16), Ui.GLASS, dp(1)));
+        retryBtn.setFocusable(true); retryBtn.setFocusableInTouchMode(true);
+        retryBtn.setOnFocusChangeListener((v, f) -> v.setBackground(new GlassDrawable(dp(16), f ? Ui.GLASS_FOCUS : Ui.GLASS, dp(1))));
+        retryBtn.setOnClickListener(v -> { v.setVisibility(View.GONE); sub.setText(I18n.get(lang, "tv.guide_loading")); load(); });
+        retryBtn.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rbl = new LinearLayout.LayoutParams(-2, -2); rbl.setMarginStart((int) dp(12));
+        head.addView(retryBtn, rbl);
         page.addView(head);
 
         LinearLayout cols = new LinearLayout(this);
@@ -210,11 +221,15 @@ public class Live extends Activity {
         String lang = TvViewer.get(this).getLanguage();
         fetch(this, l -> {
                     subLoaded = true;
+                    if (retryBtn != null) retryBtn.setVisibility(View.GONE);
                     sub.setText(subtitle(Cfg.p(this).getString("province", "")));
                     ready(l);
                 },
                 e -> { buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
-                () -> sub.setText(I18n.get(lang, "tv.guide_load_failed")));
+                () -> {
+                    sub.setText(I18n.get(lang, "tv.guide_load_failed"));
+                    if (retryBtn != null && !isFinishing()) { retryBtn.setVisibility(View.VISIBLE); if (all.isEmpty()) retryBtn.requestFocus(); }
+                });
     }
 
     void updateSortBtn() {
