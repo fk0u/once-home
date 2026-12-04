@@ -362,7 +362,7 @@ final class Sheets {
             if (h.kids()) add(sleep.wide()); // kids keep the sleep timer, never power, Wi-Fi or Bluetooth
             else { add(power, sleep); add(wifi, bt); }
             addVolumeAndMediaRows(h, lang);
-            Item prayer = round(R.drawable.ic_moon_star, I18n.get(lang, "tv.home_chip_prayer"), () -> { h.closeSheet(); h.openPrayer(); });
+            Item prayer = round(R.drawable.ic_moon_star, Prayer.islam(h) ? I18n.get(lang, "tv.home_chip_prayer") : I18n.get(lang, "faith.schedule"), () -> { h.closeSheet(); h.openPrayer(); });
             Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
             Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
             Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });

@@ -125,7 +125,31 @@ final class Prayer {
         return out;
     }
 
+    /** The worship tradition the reminders follow ([tech.kousozo.tahoetv.core.Faith]); Islam uses the fetched prayer times. */
+    static String faith(Context c) { return tech.kousozo.tahoetv.core.Faith.normalize(prefs(c).getString("faith", null)); }
+    static boolean islam(Context c) { return tech.kousozo.tahoetv.core.Faith.ISLAM.equals(faith(c)); }
+
+    /** Fixed-hour reminders for the other faiths, today (+0) or tomorrow (+1), keyed by a readable unique name. */
+    static LinkedHashMap<String, Long> faithTimes(Context c, int dayOffset) {
+        LinkedHashMap<String, Long> out = new LinkedHashMap<>();
+        java.util.TimeZone zone = tz(c);
+        String lang = TvViewer.get(c).getLanguage();
+        Calendar day = Calendar.getInstance(zone);
+        if (dayOffset != 0) day.add(Calendar.DAY_OF_YEAR, dayOffset);
+        boolean sunday = day.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY;
+        for (tech.kousozo.tahoetv.core.Faith.Event ev : tech.kousozo.tahoetv.core.Faith.events(faith(c), sunday)) {
+            Calendar cal = (Calendar) day.clone();
+            cal.set(Calendar.HOUR_OF_DAY, ev.getMinuteOfDay() / 60); cal.set(Calendar.MINUTE, ev.getMinuteOfDay() % 60);
+            cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0);
+            String name = tech.kousozo.tahoetv.core.I18n.get(lang, "faith.ev_" + ev.getKey());
+            if (out.containsKey(name)) name = name + " " + String.format(Locale.US, "%02d.%02d", ev.getMinuteOfDay() / 60, ev.getMinuteOfDay() % 60);
+            out.put(name, cal.getTimeInMillis());
+        }
+        return out;
+    }
+
     static LinkedHashMap<String, Long> times(Context c) {
+        if (!islam(c)) return faithTimes(c, 0);
         SharedPreferences p = prefs(c);
         String td = today(c);
         String raw = td.equals(p.getString("prayer2_date", "")) ? p.getString("prayer2", "")
@@ -134,6 +158,7 @@ final class Prayer {
     }
 
     static LinkedHashMap<String, Long> tomorrowTimes(Context c) {
+        if (!islam(c)) return faithTimes(c, 1);
         SharedPreferences p = prefs(c);
         if (!tomorrow(c).equals(p.getString("prayer2_tomorrow_date", ""))) return new LinkedHashMap<>();
         return parseTimes(p.getString("prayer2_tomorrow", ""), tz(c), 1);
@@ -146,10 +171,11 @@ final class Prayer {
     static Object[] next(Context c) { return next(c, System.currentTimeMillis()); }
 
     static Object[] next(Context c, long afterMs) {
+        boolean islam = islam(c);
         for (Map.Entry<String, Long> e : times(c).entrySet())
-            if (adzanCapable(e.getKey()) && e.getValue() > afterMs) return new Object[]{e.getKey(), e.getValue()};
+            if ((!islam || adzanCapable(e.getKey())) && e.getValue() > afterMs) return new Object[]{e.getKey(), e.getValue()};
         for (Map.Entry<String, Long> e : tomorrowTimes(c).entrySet())
-            if (adzanCapable(e.getKey()) && e.getValue() > afterMs) return new Object[]{e.getKey(), e.getValue()};
+            if ((!islam || adzanCapable(e.getKey())) && e.getValue() > afterMs) return new Object[]{e.getKey(), e.getValue()};
         return null;
     }
 
@@ -257,10 +283,11 @@ final class Prayer {
             String name = prefs(c).getString("alarm_for", "");
             String lang = TvViewer.get(c).getLanguage();
             wakeScreen(c, name, lang);
-            Notif.banner(c, null, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_title"),
-                    tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", name),
+            boolean isl = islam(c);
+            Notif.banner(c, null, tech.kousozo.tahoetv.core.I18n.get(lang, isl ? "tv.prayer_alarm_title" : "faith.alarm_title"),
+                    isl ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", name) : name,
                     tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_area", Cfg.s(c, "city", R.string.city)));
-            if (adzanOn(c, name)) play(c, name);
+            if (isl && adzanOn(c, name)) play(c, name);
             // Re-arm immediately via AlarmManager (without Handler.postDelayed) so standby cannot drop the chain.
             long firedCutoff = System.currentTimeMillis() + 65_000L;
             scheduleAfter(c, firedCutoff);
@@ -405,6 +432,12 @@ final class Prayer {
 
     // ---- sheet: editorial detail on the left, timeline list on the right ----
 
+    /** "Prayer times" for Islam, "Worship" for the other faiths. */
+    static String title(Context c) {
+        String lang = TvViewer.get(c).getLanguage();
+        return tech.kousozo.tahoetv.core.I18n.get(lang, islam(c) ? "tv.prayer_title" : "faith.schedule");
+    }
+
     static final class Panel extends FrameLayout implements tv.clean.home.Sheet {
         final LinearLayout list;
         final List<String> names = new ArrayList<>();
@@ -418,14 +451,15 @@ final class Prayer {
             Locale loc = Locale.forLanguageTag(lang);
             float d = Ui.dp(c, 1);
             setBackgroundColor(0xF517110E);
-            Ui.crumb(this, R.drawable.ic_moon_star, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_title"));
+            Ui.crumb(this, R.drawable.ic_moon_star, title(c));
+            boolean islam = islam(c);
 
             Object[] n = next(c);
             LinearLayout left = new LinearLayout(c); left.setOrientation(LinearLayout.VERTICAL);
             TextView eb = Ui.eyebrow(c, Ui.TEXT_3);
             SimpleDateFormat ebFmt = new SimpleDateFormat("EEE d", loc);
             ebFmt.setTimeZone(tz(c));
-            eb.setText(ebFmt.format(new Date()) + "  ·  " + prefs(c).getString("hijri", ""));
+            eb.setText(ebFmt.format(new Date()) + (islam ? "  ·  " + prefs(c).getString("hijri", "") : ""));
             TextView title = Ui.text(c, Ui.TITLE, 600, Ui.TEXT);
             title.setText(n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : (String) n[0]);
             TextView big = Ui.text(c, Ui.DISPLAY, 200, Ui.TEXT); big.setEllipsize(null);
@@ -434,7 +468,7 @@ final class Prayer {
             big.setText(n == null ? "" : hmFmt.format(new Date((Long) n[1])));
             TextView meta = Ui.text(c, Ui.BODY, 400, Ui.TEXT_2);
             meta.setText((n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), countdown(c, (Long) n[1])) + "  ·  ")
-                    + Cfg.s(c, "city", R.string.city) + "  ·  " + tech.kousozo.tahoetv.core.Prayer.name(TvViewer.prayerMethod(c)));
+                    + Cfg.s(c, "city", R.string.city) + (islam ? "  ·  " + tech.kousozo.tahoetv.core.Prayer.name(TvViewer.prayerMethod(c)) : ""));
             left.addView(eb);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = (int) (10 * d);
             left.addView(title, tl); left.addView(big, new LinearLayout.LayoutParams(-1, -2)); left.addView(meta);
@@ -457,15 +491,17 @@ final class Prayer {
                 r.setOnClickListener(v -> activateRow(rowIdx));
                 list.addView(r);
             }
-            for (String[] t : new String[][]{{"Tes", tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_test")},
-                    {"Tes Subuh", tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_test_subuh")}}) {
+            String[][] extra = islam ? new String[][]{{"Tes", tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_test")},
+                    {"Tes Subuh", tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_test_subuh")}, {"@faith", ""}} : new String[][]{{"@faith", ""}};
+            for (String[] t : extra) {
+                if (t[0].equals("@faith")) t[1] = tech.kousozo.tahoetv.core.I18n.get(lang, "faith.label") + ":  ‹ " + tech.kousozo.tahoetv.core.I18n.get(lang, "faith." + faith(c)) + " ›";
                 final int rowIdx = names.size();
                 names.add(t[0]); at.add(0L);
                 LinearLayout test = new LinearLayout(c); test.setGravity(Gravity.CENTER_VERTICAL);
                 test.setPadding((int) (44 * d), (int) (8 * d), (int) (12 * d), (int) (6 * d));
                 test.setClickable(true); test.setFocusable(false); test.setFocusableInTouchMode(false);
                 test.setOnClickListener(v -> activateRow(rowIdx));
-                ImageView pi = Ui.icon(c, R.drawable.ic_play, 16, Ui.TEXT); pi.setTag("i");
+                ImageView pi = Ui.icon(c, t[0].equals("@faith") ? R.drawable.ic_moon_star : R.drawable.ic_play, 16, Ui.TEXT); if (!t[0].equals("@faith")) pi.setTag("i");
                 TextView pt = Ui.text(c, 15, 500, Ui.TEXT); pt.setText(t[1]); pt.setPadding((int) (10 * d), 0, 0, 0); pt.setTag("n");
                 test.addView(pi); test.addView(pt);
                 list.addView(test);
@@ -531,10 +567,22 @@ final class Prayer {
             }
         }
 
+        /** Step the faith choice and rebuild the panel and alarms around it. */
+        void cycleFaith(int dir) {
+            Context c = getContext();
+            java.util.List<String> all = tech.kousozo.tahoetv.core.Faith.ALL;
+            int i = (all.indexOf(faith(c)) + dir + all.size()) % all.size();
+            prefs(c).edit().putString("faith", all.get(i)).apply();
+            if (previewing) { previewing = false; stop(); }
+            schedule(c);
+            if (c instanceof Home) { Home h = (Home) c; h.closeSheet(); h.openPrayer(); h.prayerLoaded(); }
+        }
+
         void activateRow(int idx) {
             if (idx < 0 || idx >= names.size()) return;
             sel = idx;
             String n = names.get(sel);
+            if (n.equals("@faith")) { cycleFaith(1); return; }
             if (n.startsWith("Tes")) {
                 if (player != null) { previewing = false; stop(); }
                 else { previewing = true; play(getContext(), n.equals("Tes Subuh") ? "Subuh" : "Dzuhur"); }
@@ -553,7 +601,9 @@ final class Prayer {
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_BUTTON_A:
                     if (e.getRepeatCount() == 0) activateRow(sel);
                     return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    if (sel < names.size() && names.get(sel).equals("@faith")) cycleFaith(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                    return true;
             }
             return false;
         }

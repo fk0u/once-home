@@ -550,8 +550,10 @@ public class Home extends Activity {
         boolean simple = TvViewer.simpleMode(this);
         M = dp(56);
         cols = DockGrid.effectiveCols(rawCols, simple);
-        tileW = dp(simple ? 146 : 118);
-        gap = dp(simple ? 18 : 16);
+        String style = style(this);
+        if ("compact".equals(style) && !simple) cols = Math.min(cols + 2, DockGrid.MAX_COLS);
+        tileW = dp(simple ? 146 : "compact".equals(style) ? 96 : "classic".equals(style) ? 132 : 118);
+        gap = dp(simple ? 18 : "compact".equals(style) ? 12 : "classic".equals(style) ? 20 : 16);
         tileH = tileW * 9 / 16;
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
@@ -561,6 +563,9 @@ public class Home extends Activity {
         padLeft = 112 * fs; padTop = 200 * fs;
         padStep = padTileH + 81 * fs;
     }
+
+    /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
+    static String style(android.content.Context c) { return Cfg.p(c).getString("home_style", "tvos"); }
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
@@ -620,7 +625,8 @@ public class Home extends Activity {
     LinearLayout addChip(int icon, String text, Runnable action) {
         LinearLayout c = new LinearLayout(this); c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding((int) dp(12), (int) dp(8), (int) dp(text == null ? 12 : 15), (int) dp(8));
-        c.setBackground(new GlassDrawable(dp(18), Ui.GLASS, dp(1)));
+        if ("classic".equals(style(this))) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(dp(8)); g.setColor(0xCC1C1613); c.setBackground(g); }
+        else c.setBackground(new GlassDrawable(dp(18), Ui.GLASS, dp(1)));
         c.setClickable(true);
         c.setFocusable(false); c.setFocusableInTouchMode(false);
         c.setOnClickListener(v -> action.run());

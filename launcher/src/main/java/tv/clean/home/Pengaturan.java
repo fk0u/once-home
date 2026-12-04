@@ -156,6 +156,27 @@ final class Pengaturan extends FrameLayout implements Sheet {
             cards.addView(c, lp);
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
+        { // home look: three cards like the text size ones
+            LinearLayout looks = new LinearLayout(home);
+            String curS = Home.style(home);
+            String[] sids = {"tvos", "compact", "classic"};
+            for (int i = 0; i < 3; i++) {
+                final String id = sids[i];
+                boolean sel = id.equals(curS);
+                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
+                c.setPadding(px(8), px(24), px(8), px(24));
+                c.addView(tv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = px(8);
+                c.addView(tv(I18n.get(lang, "tv.style_" + id + "_sub"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.setBackground(card(sel, false));
+                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
+                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
+                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).apply(); home.closeSheet(); home.recreate(); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i > 0) lp.setMarginStart(px(16));
+                looks.addView(c, lp);
+            }
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(20); panel.addView(looks, ll);
+        }
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
