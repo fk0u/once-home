@@ -94,11 +94,17 @@ final class Companion extends NanoWSD {
     /** The code to show now (renewed after it expires). */
     String code() { return guard.current(); }
 
+    /** The TV's name as set from the phone (Settings → TV name), "ONCE" by default. */
+    String tvName() {
+        String n = ctx.getSharedPreferences("home", Context.MODE_PRIVATE).getString("tv_name", "ONCE");
+        return n == null || n.trim().isEmpty() ? "ONCE" : n.trim();
+    }
+
     void startAll() {
         try { start(NanoHTTPD.SOCKET_READ_TIMEOUT, true); } catch (IOException e) { return; }
         String id = deviceId();
         NsdServiceInfo si = new NsdServiceInfo();
-        si.setServiceName("ONCE (" + id.substring(0, 4).toUpperCase(Locale.ROOT) + ")");
+        si.setServiceName(tvName() + " (" + id.substring(0, 4).toUpperCase(Locale.ROOT) + ")"); // the name chosen on the phone
         si.setServiceType("_tahoetv._tcp");
         si.setPort(PORT);
         si.setAttribute("id", id);
@@ -267,7 +273,7 @@ final class Companion extends NanoWSD {
         Response resp = json(Response.Status.OK, new JSONObject()
                 .put("token", token)
                 .put("id", deviceId())
-                .put("name", "ONCE")
+                .put("name", tvName())
                 .put("role", "owner"));
         resp.addHeader("Set-Cookie", "tahoe_session=" + token + "; Path=/; HttpOnly; SameSite=Strict");
         return resp;

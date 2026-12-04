@@ -855,6 +855,7 @@ public class Home extends Activity {
 
     void move(int dr, int dc) {
         travel = dc;
+        Ui.click(root);
         if (row == STRIP || (dc == 0 && stripAvailable() && ((row == -1 && dr > 0) || (row == 0 && dr < 0)))) {
             if (row == STRIP) {
                 if (dc != 0) { int n = DockGrid.moveHorizontal(col, dc, rowLen(STRIP)); if (n == col) return; col = n; lastStripCol = n; }
@@ -1475,10 +1476,25 @@ public class Home extends Activity {
     long lastKeyAt; String lastKeyFrom = "";
     void openFindRemote() { closeSheet(); openSheet(new FindRemote(this)); }
 
+    static boolean systemKey(int k) {
+        switch (k) {
+            case KeyEvent.KEYCODE_VOLUME_UP: case KeyEvent.KEYCODE_VOLUME_DOWN: case KeyEvent.KEYCODE_VOLUME_MUTE: case KeyEvent.KEYCODE_MUTE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE: case KeyEvent.KEYCODE_MEDIA_STOP:
+            case KeyEvent.KEYCODE_MEDIA_NEXT: case KeyEvent.KEYCODE_MEDIA_PREVIOUS: case KeyEvent.KEYCODE_POWER: case KeyEvent.KEYCODE_SLEEP: case KeyEvent.KEYCODE_WAKEUP:
+                return true;
+            default: return false;
+        }
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getDevice() != null && !e.getDevice().isVirtual()) { lastKeyAt = System.currentTimeMillis(); lastKeyFrom = e.getDevice().getName(); }
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+        if (systemKey(k)) { // volume, mute, media and power belong to the system even while a sheet or the profile picker is open
+            boolean r = super.dispatchKeyEvent(e);
+            if (sheet instanceof Sheets.Grid && e.getAction() == KeyEvent.ACTION_UP && k != KeyEvent.KEYCODE_POWER) ui.postDelayed(((Sheets.Grid) sheet)::refresh, 150); // the volume slider follows
+            return r;
+        }
         if (sheet != null && k != KeyEvent.KEYCODE_HOME) { // first: the PIN pad opens over the profile picker
             if (sheetView instanceof ParentalSheets.PinPad && !sheetView.isEnabled()) return true; // pause after a wrong PIN
             if (sheet.key(e)) return true;
@@ -1560,7 +1576,7 @@ public class Home extends Activity {
         if (!TvGuard.isAndroidTv(this)) return super.onKeyUp(k, e);
         if (mediaOn()) return super.onKeyUp(k, e);
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
-            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking() || e.getDownTime() == e.getEventTime()); // synthetic taps also count
+            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
             pendingCenterKey = false;
             if (fire) {
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }

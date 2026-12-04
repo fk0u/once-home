@@ -114,6 +114,8 @@ object KidsPolicy {
         var date: String = todayKey(),
         var watchedSeconds: Int = 0,
         var bonusSeconds: Int = 0,
+        /** Minute of the day until which an adult's "+30 min" also lifts the schedule; -1 = none today. */
+        var graceUntilMin: Int = -1,
         var warnedDate: String = "",
         val byChannel: LinkedHashMap<String, Int> = LinkedHashMap(),
         val byApp: LinkedHashMap<String, Int> = LinkedHashMap(),
@@ -133,6 +135,7 @@ object KidsPolicy {
             date = today
             watchedSeconds = 0
             bonusSeconds = 0
+            graceUntilMin = -1
             warnedDate = ""
             byChannel.clear()
             byApp.clear()
@@ -162,10 +165,11 @@ object KidsPolicy {
 
         @Synchronized
         @JvmOverloads
-        fun grantBonusMinutes(minutes: Int, today: String = todayKey()) {
+        fun grantBonusMinutes(minutes: Int, today: String = todayKey(), nowMin: Int = currentMinuteOfDay()) {
             if (minutes <= 0) return
             ensureDay(today)
             bonusSeconds += minutes * 60
+            graceUntilMin = minOf(24 * 60, maxOf(graceUntilMin, nowMin) + minutes) // outside the allowed hours too
         }
 
         @Synchronized
@@ -174,6 +178,7 @@ object KidsPolicy {
             date = today
             watchedSeconds = 0
             bonusSeconds = 0
+            graceUntilMin = -1
             warnedDate = ""
             byChannel.clear()
             byApp.clear()
@@ -190,7 +195,7 @@ object KidsPolicy {
         @JvmOverloads
         fun evaluate(cfg: Config, minuteOfDay: Int = currentMinuteOfDay(), today: String = todayKey()): EvalResult {
             ensureDay(today)
-            if (cfg.isOutsideSchedule(minuteOfDay)) {
+            if (cfg.isOutsideSchedule(minuteOfDay) && minuteOfDay >= graceUntilMin) {
                 return EvalResult(
                     allowed = false,
                     reason = BlockReason.OUTSIDE_SCHEDULE,
@@ -262,6 +267,7 @@ object KidsPolicy {
             put("date", date)
             put("watchedSeconds", watchedSeconds)
             put("bonusSeconds", bonusSeconds)
+            put("graceUntilMin", graceUntilMin)
             put("warnedDate", warnedDate)
             put("byChannel", JSONObject().also { o -> byChannel.forEach { (k, v) -> o.put(k, v) } })
             put("byApp", JSONObject().also { o -> byApp.forEach { (k, v) -> o.put(k, v) } })
@@ -285,6 +291,7 @@ object KidsPolicy {
                         date = o.optString("date", today),
                         watchedSeconds = o.optInt("watchedSeconds", 0).coerceAtLeast(0),
                         bonusSeconds = o.optInt("bonusSeconds", 0).coerceAtLeast(0),
+                        graceUntilMin = o.optInt("graceUntilMin", -1),
                         warnedDate = o.optString("warnedDate", ""),
                         byChannel = ch,
                         byApp = app,

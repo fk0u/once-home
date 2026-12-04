@@ -160,7 +160,6 @@ final class Pengaturan extends FrameLayout implements Sheet {
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
-        toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);
         toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false);
         toggleRow(AccountText.get(lang, "greeting"), "", "greeting_on", true);

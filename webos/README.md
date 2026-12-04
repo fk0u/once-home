@@ -27,7 +27,7 @@ Mulai versi yang berisi `boot.js`, aplikasi memperbarui dirinya sendiri tanpa ko
 - Pengaman: `boot.js` tidak pernah diganti lewat OTA. Pembaruan yang gagal menyala dalam 20 detik, atau macet saat dibuka
   sebelumnya, dibuang dan aplikasi kembali ke versi paket. Pengaturan → *Kembali ke versi paket* melakukan hal yang sama.
 - Gambar, huruf, `boot.js`, dan `appinfo.json` hanya berubah lewat paket baru. Bila sebuah rilis membutuhkannya,
-  aplikasi memberi tahu untuk memasang `TahoeTV-webOS.ipk` dari komputer.
+  aplikasi memberi tahu untuk memasang `ONCE-webOS.ipk` dari komputer.
 - Paket sebelum `boot.js` (3.8.8 ke bawah) perlu dipasang sekali lagi dari komputer; sesudah itu pembaruan berjalan sendiri.
 
 ## Tombol remote
@@ -43,8 +43,8 @@ Mulai versi yang berisi `boot.js`, aplikasi memperbarui dirinya sendiri tanpa ko
 | Merah | favorit | favorit |
 
 ## Pasang ke TV
-Mulai rilis berikutnya, `TahoeTV-webOS.ipk` ikut di halaman rilis GitHub. Memasangnya tetap dari komputer dengan Developer
-Mode (`ares-install --device <nama> TahoeTV-webOS.ipk`), atau langsung dari kode sumber seperti di bawah.
+Mulai rilis berikutnya, `ONCE-webOS.ipk` ikut di halaman rilis GitHub. Memasangnya tetap dari komputer dengan Developer
+Mode (`ares-install --device <nama> ONCE-webOS.ipk`), atau langsung dari kode sumber seperti di bawah.
 
 1. Di TV, pasang aplikasi **Developer Mode** (LG Content Store), masuk dengan akun developer LG,
    nyalakan *Dev Mode Status* dan *Key Server*.

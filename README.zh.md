@@ -66,11 +66,11 @@ ONCE 起初只是作者闲来无事做的一个业余项目——也源于一个
 
 | 我有… | 下载 | 然后 |
 |---|---|---|
-| **Android TV / 电视盒子**（小米电视棒、Chromecast 等） | 在 Android 手机上安装 [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) | 打开 **ONCE** → **安装** → 选择同一 Wi-Fi 下的电视，**ONCE Home** 将自动安装（[详细步骤](docs/INSTALL.md)） |
-| **Android 手机与平板**（观看直播 + 电视遥控） | [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) | **ONCE** — 专为手机与平板打造（电视直播、横屏全屏、遥控与 Wi-Fi 安装电视） |
-| **仅限 Android TV** 手动安装 (USB / ADB) | [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) | **ONCE Home**（仅限 Android TV 电视/盒子，手机不可安装） |
-| **Mac**（Apple 芯片 / Intel） | [`TahoeTV-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-arm64.dmg) · [`TahoeTV-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-intel.dmg) | 打开 → 电视直播。首次打开：右键 → **打开**（应用尚未公证） |
-| **Windows 10/11** | [`TahoeTV-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-windows.msi) | 安装 → 电视直播 |
+| **Android TV / 电视盒子**（小米电视棒、Chromecast 等） | 在 Android 手机上安装 [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | 打开 **ONCE** → **安装** → 选择同一 Wi-Fi 下的电视，**ONCE Home** 将自动安装（[详细步骤](docs/INSTALL.md)） |
+| **Android 手机与平板**（观看直播 + 电视遥控） | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | **ONCE** — 专为手机与平板打造（电视直播、横屏全屏、遥控与 Wi-Fi 安装电视） |
+| **仅限 Android TV** 手动安装 (USB / ADB) | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | **ONCE Home**（仅限 Android TV 电视/盒子，手机不可安装） |
+| **Mac**（Apple 芯片 / Intel） | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | 打开 → 电视直播。首次打开：右键 → **打开**（应用尚未公证） |
+| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | 安装 → 电视直播 |
 
 电视、手机和电脑端都会自动检查 GitHub 发布与控制平面（`https://once.kousozo.tech`），支持弹窗更新提示与实时推送通知。
 

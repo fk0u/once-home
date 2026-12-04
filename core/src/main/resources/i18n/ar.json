@@ -341,7 +341,7 @@
   "setup.sub": "ONCE Home مخصص لـ Android TV فقط. ثبّته عبر Wi-Fi ADB من هاتفك أو جهازك اللوحي.",
   "setup.scan_tvs": "ابحث عن أجهزة التلفاز على Wi-Fi",
   "setup.manual_ip": "عنوان IP للتلفاز (مثل 192.168.1.50)",
-  "setup.apk_tv_only": "يثبّت TahoeTV-Android-TV.apk (لـ Android TV فقط)",
+  "setup.apk_tv_only": "يثبّت ONCE-Android-TV.apk (لـ Android TV فقط)",
   "desktop.home_title": "ONCE لسطح المكتب",
   "desktop.settings_title": "الإعدادات",
   "desktop.recordings_title": "التسجيلات",

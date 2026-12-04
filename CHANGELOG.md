@@ -5,6 +5,22 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.1
+
+**ONCE v4.0.1** · Home lebih bersih, Pusat Kontrol bergaya tvOS, dan semua rilis kini bernama ONCE.
+
+### Home dan Pusat Kontrol
+- Pil Shalat, Jadwal TV, Arcade, AI, dan HP dipindah ke Pusat Kontrol; cuaca tampil di bawah tanggal, dan tidak ada ubin yang terpilih saat TV baru menyala.
+- Pusat Kontrol baru: Matikan, Timer tidur, Wi-Fi, Bluetooth, volume, dan tombol bundar untuk Shalat, Jadwal TV, Arcade, Cuaca, Tanya, HP, Cari remote, Pengaturan.
+- Ketuk Wi-Fi atau Bluetooth untuk membuka daftar jaringan/perangkat; ketuk volume untuk memilih output audio (speaker TV/HDMI, speaker Bluetooth, AUX).
+- Tombol volume, mute, dan media di remote tetap bekerja saat lembar terbuka; ubin Wi-Fi menampilkan "Terhubung" walau nama jaringan disembunyikan Android 9.
+
+### Perbaikan
+- Mode anak: waktu tambahan dari orang tua kini benar-benar membuka jadwal, dan layar blokir tidak bisa dilewati.
+- Bahasa saluran, favorit, nama TV di HP, suara klik, dan urutan dock tersimpan dengan benar.
+- Halaman Kontributor di HP memakai data asli dari GitHub.
+- Semua aset rilis bernama `ONCE-*`; sisa nama Tahoe di aplikasi diganti ONCE.
+
 ## 4.0.0
 
 **ONCE v4.0.0 (Stable)** · Tahoe TV kini bernama **ONCE (One Calm Experience)**: identitas baru yang hangat (ensō, Quicksand), Home yang lebih tenang, satu server saluran, Pengaturan Wi-Fi/Bluetooth langsung di ONCE, dan **Cari remote**.

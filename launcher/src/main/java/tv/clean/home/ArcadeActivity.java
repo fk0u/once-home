@@ -45,7 +45,7 @@ public class ArcadeActivity extends Activity {
         card.setPadding(dp(44), dp(38), dp(44), dp(38));
         card.setBackground(pillBg(0xD8111728, 0x33FFFFFF, dp(24)));
 
-        TextView badge = makeText("TAHOE ARCADE  ·  SEGERA HADIR", 11, 0xFFA8FF1A, true);
+        TextView badge = makeText("ONCE ARCADE  ·  SEGERA HADIR", 11, 0xFFA8FF1A, true);
         TextView title = makeText("ONCE Arcade Segera Hadir", 32, 0xFFFFFFFF, true);
         title.setPadding(0, dp(8), 0, dp(12));
         TextView desc = makeText(

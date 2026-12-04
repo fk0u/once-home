@@ -19,6 +19,7 @@ public class Lock extends DreamService {
 
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (!getSharedPreferences("home", MODE_PRIVATE).getBoolean("dream_enabled", true)) { finish(); return; } // turned off from the phone
         setInteractive(true); // OK unlocks; other keys just nudge the hint
         setFullscreen(true);
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
@@ -26,8 +27,8 @@ public class Lock extends DreamService {
         setContentView(view);
     }
 
-    @Override public void onDreamingStarted() { super.onDreamingStarted(); view.start(); }
-    @Override public void onDreamingStopped() { view.stop(); super.onDreamingStopped(); }
+    @Override public void onDreamingStarted() { super.onDreamingStarted(); if (view != null) view.start(); }
+    @Override public void onDreamingStopped() { if (view != null) view.stop(); super.onDreamingStopped(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (isOk(e.getKeyCode())) {

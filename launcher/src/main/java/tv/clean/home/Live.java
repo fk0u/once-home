@@ -495,6 +495,7 @@ public class Live extends Activity {
         String u = e.getChannel().getUrl();
         if (!fav.remove(u)) fav.add(u);
         prefs.edit().putStringSet("fav", fav).apply();
+        TvViewer.favoritesChanged(this, fav); // the viewer's ordered list (channel order, phone sync), as Live TV does
     }
 
     /** Channel details (#41): long-press OK or the Info key on a guide row. Watch, and add/remove favourite

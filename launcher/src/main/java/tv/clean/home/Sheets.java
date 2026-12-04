@@ -250,8 +250,11 @@ final class Sheets {
                     Ui.click(panel);
                     int dir = e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
                     if (panel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) dir = -dir; // D-pad follows the mirrored grid
-                    if (it.adjust != null) { it.adjust.by(dir); refresh(); }
-                    else if (c + dir >= 0 && c + dir < rows.get(r).size()) { c += dir; render(); }
+                    // a row of several tiles: ◀ ▶ move between them first and step a value only at the row's edge, so every
+                    // tile stays reachable (OK still steps a stepper)
+                    boolean canMove = c + dir >= 0 && c + dir < rows.get(r).size();
+                    if (canMove && rows.get(r).size() > 1) { c += dir; render(); }
+                    else if (it.adjust != null) { it.adjust.by(dir); refresh(); }
                     return true;
                 }
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
@@ -411,10 +414,14 @@ final class Sheets {
         }
 
         static String ssid(Context c) {
-            String s = ((WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).getConnectionInfo().getSSID();
-            return s == null || s.contains("unknown ssid") || s.equals("0x")
-                    ? I18n.get(TvViewer.get(c).getLanguage(), "tv.cc_wifi_off")
-                    : s.replace("\"", "");
+            android.net.wifi.WifiInfo info = ((WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
+            String s = info == null ? null : info.getSSID();
+            boolean hidden = s == null || s.contains("unknown ssid") || s.equals("0x");
+            if (!hidden) return s.replace("\"", "");
+            // Android 9 hides the SSID without location access; the link itself may still be up.
+            String lang = TvViewer.get(c).getLanguage();
+            return info != null && info.getNetworkId() != -1 && info.getIpAddress() != 0
+                    ? I18n.get(lang, "tv.cc_wifi_on") : I18n.get(lang, "tv.cc_wifi_off");
         }
     }
 

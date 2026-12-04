@@ -205,6 +205,6 @@ final class HomeSettingsBridge {
                 cur.getRegion(), cur.getTimeZone(), cur.getPrayer(), cur.getPrayerMethod(),
                 cur.getChannelCountries(), cur.getCategories(), cur.getFavorites(),
                 cur.getSchema(), cur.getRevision(), nextSimple, nextSort
-        ));
+        ).withChannelLanguages(cur.getChannelLanguages()));
     }
 }

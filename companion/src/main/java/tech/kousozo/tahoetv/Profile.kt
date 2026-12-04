@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -379,7 +380,7 @@ fun ProfileScreen() {
                 .background(Brush.verticalGradient(listOf(Tahoe.Lake.copy(alpha = 0.55f), Tahoe.Bg))),
         ) {
             Text(
-                "TAHOE",
+                "ONCE",
                 color = Tahoe.Text.copy(alpha = 0.04f),
                 fontSize = 112.sp,
                 fontWeight = FontWeight.Bold,
@@ -1248,29 +1249,49 @@ fun HelpCenterPage() {
     }
 }
 
-/** Kontributor (Figma 23:683): 3 stat tiles, 4-column colored avatar grid, primary + glass full buttons. */
+/** One GitHub contributor of the repository: login, avatar, commit count. */
+private data class GhPerson(val login: String, val avatar: String, val commits: Int, val url: String)
+
+/** Real numbers from the GitHub API (contributors, stars, languages); null while loading or offline. */
+private data class GhStats(val people: List<GhPerson>, val stars: Int, val langs: Int)
+
+private fun ghJson(path: String): String {
+    val conn = java.net.URL("https://api.github.com/repos/fk0u/once-home$path").openConnection() as java.net.HttpURLConnection
+    conn.connectTimeout = 8000; conn.readTimeout = 10000
+    conn.setRequestProperty("Accept", "application/vnd.github+json"); conn.setRequestProperty("User-Agent", "ONCE")
+    try { return conn.inputStream.bufferedReader().use { it.readText() } } finally { conn.disconnect() }
+}
+
+private fun loadGhStats(): GhStats {
+    val arr = org.json.JSONArray(ghJson("/contributors?per_page=100"))
+    val people = (0 until arr.length()).map { arr.getJSONObject(it) }
+        .filter { it.optString("type") != "Bot" && !it.optString("login").endsWith("[bot]") }
+        .map { GhPerson(it.optString("login"), it.optString("avatar_url"), it.optInt("contributions"), it.optString("html_url")) }
+    val stars = runCatching { org.json.JSONObject(ghJson("")).optInt("stargazers_count") }.getOrDefault(0)
+    val langs = runCatching { org.json.JSONObject(ghJson("/languages")).length() }.getOrDefault(0)
+    return GhStats(people, stars, langs)
+}
+
+private fun compact(n: Int): String = if (n >= 1000) String.format(java.util.Locale.US, "%.1fk", n / 1000f).replace(".0k", "k") else n.toString()
+
+/** Kontributor (Figma 23:683): 3 stat tiles, 4-column avatar grid from GitHub, primary + glass full buttons. */
 @Composable
 fun ContributorsPage() {
     val c = LocalContext.current
     val lang = PhoneRegion.language
-    val contributors = remember {
-        listOf(
-            Triple("FK", Color(Brand.CYAN), "@fk0u"),
-            Triple("RI", Color(0xFF4DE6B3), "@rina"),
-            Triple("AD", Color(0xFFD973FF), "@adit"),
-            Triple("ME", Color(0xFFFFCC4D), "@mei"),
-            Triple("FA", Color(0xFF6699FF), "@faris"),
-            Triple("LA", Color(0xFFFF5980), "@layla"),
-            Triple("YO", Color(0xFF80E666), "@yosef"),
-            Triple("BU", Color(0xFFFF8A5C), "@budi"),
-        )
+    var stats by remember { mutableStateOf<GhStats?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadGhStats() } }
+            .onSuccess { stats = it }.onFailure { failed = true }
     }
     PageScaffold(I18n.get(lang, "profile.contributors"), I18n.get(lang, "contrib.sub")) {
+        val st = stats
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(
-                "42" to I18n.get(lang, "contrib.stat_people"),
-                "1,2k" to I18n.get(lang, "contrib.stat_stars"),
-                "4" to I18n.get(lang, "contrib.stat_langs"),
+                (st?.people?.size?.toString() ?: "–") to I18n.get(lang, "contrib.stat_people"),
+                (st?.let { compact(it.stars) } ?: "–") to I18n.get(lang, "contrib.stat_stars"),
+                (st?.langs?.toString() ?: "–") to I18n.get(lang, "contrib.stat_langs"),
             ).forEach { (num, label) ->
                 Column(
                     Modifier.weight(1f).heightIn(min = 85.dp).clip(RoundedCornerShape(26.dp)).background(Tahoe.Surface)
@@ -1284,30 +1305,49 @@ fun ContributorsPage() {
             }
         }
         Text(I18n.get(lang, "contrib.top_eyebrow").uppercase(), fontSize = TypeScale.Caption, color = Tahoe.Faint, fontWeight = FontWeight.SemiBold, letterSpacing = 1.32.sp)
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            contributors.chunked(4).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { (initials, color, handle) ->
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable {
-                                open(c, if (handle == "@fk0u") "https://github.com/fk0u" else "$REPO/graphs/contributors")
-                            }.padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Box(Modifier.size(60.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                                Text(initials, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = Color(Brand.CANVAS))
+        when {
+            st != null -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                st.people.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { person ->
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { open(c, person.url) }.padding(vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                GhAvatar(person)
+                                Text("@" + person.login, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Text(handle, fontSize = TypeScale.Label, color = Tahoe.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
+            failed -> Text(I18n.get(lang, "contrib.offline"), fontSize = TypeScale.Body, color = Tahoe.Dim)
+            else -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             PillButton(I18n.get(lang, "contrib.see_all_gh"), modifier = Modifier.weight(1f), fullWidth = true) { open(c, "$REPO/graphs/contributors") }
             RoundGlass(Icons.Rounded.MenuBook, I18n.get(lang, "contrib.how_to")) { open(c, "$REPO/blob/main/CONTRIBUTING.md") }
         }
+    }
+}
+
+/** The contributor's GitHub photo (small, 120 px), initials on a tinted circle until it arrives. */
+@Composable
+private fun GhAvatar(p: GhPerson) {
+    var img by remember(p.login) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(p.login) {
+        img = runCatching {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                java.net.URL(p.avatar + (if ('?' in p.avatar) "&" else "?") + "s=120").openStream().use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()
+            }
+        }.getOrNull()
+    }
+    Box(Modifier.size(60.dp).clip(CircleShape).background(Color(Brand.CYAN)), contentAlignment = Alignment.Center) {
+        val b = img
+        if (b != null) Image(b, p.login, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text(p.login.take(2).uppercase(), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = Color(Brand.CANVAS))
     }
 }
 

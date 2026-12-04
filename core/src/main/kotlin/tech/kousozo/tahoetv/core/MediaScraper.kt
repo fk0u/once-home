@@ -181,7 +181,7 @@ object MediaScraper {
         val q = URLEncoder.encode(title, "UTF-8")
         val y = if (year != null) (if (series) "&first_air_date_year=$year" else "&year=$year") else ""
         val url = "https://api.themoviedb.org/3/search/${if (series) "tv" else "movie"}?api_key=${URLEncoder.encode(key, "UTF-8")}&query=$q$y"
-        val body = runCatching { Web.get(url, 4000, mapOf("User-Agent" to "TahoeTV/3.8")) }.getOrNull() ?: return null
+        val body = runCatching { Web.get(url, 4000, mapOf("User-Agent" to "ONCE/3.8")) }.getOrNull() ?: return null
         return parseTmdbPoster(body, title)
     }
 
@@ -227,19 +227,19 @@ object MediaScraper {
     private fun imdbPoster(title: String, year: Int?, series: Boolean): String? {
         val key = title.lowercase().filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(' ', '_')
         if (key.isEmpty() || !key[0].isLetterOrDigit() || key[0].code > 127) return null
-        val body = runCatching { Web.get("https://v2.sg.media-imdb.com/suggestion/${key[0]}/${URLEncoder.encode(key, "UTF-8")}.json", 4000, mapOf("User-Agent" to "TahoeTV/3.8")) }.getOrNull() ?: return null
+        val body = runCatching { Web.get("https://v2.sg.media-imdb.com/suggestion/${key[0]}/${URLEncoder.encode(key, "UTF-8")}.json", 4000, mapOf("User-Agent" to "ONCE/3.8")) }.getOrNull() ?: return null
         return parseImdbPoster(body, title, year, series)
     }
 
     private fun itunesPoster(title: String, year: Int?): String? {
         val q = URLEncoder.encode(title, "UTF-8")
-        val body = runCatching { Web.get("https://itunes.apple.com/search?term=$q&media=movie&entity=movie&limit=8", 4000, mapOf("User-Agent" to "TahoeTV/3.8")) }.getOrNull() ?: return null
+        val body = runCatching { Web.get("https://itunes.apple.com/search?term=$q&media=movie&entity=movie&limit=8", 4000, mapOf("User-Agent" to "ONCE/3.8")) }.getOrNull() ?: return null
         return parseItunesPoster(body, title, year)
     }
 
     private fun tvmazePoster(title: String): String? {
         val q = URLEncoder.encode(title, "UTF-8")
-        val body = runCatching { Web.get("https://api.tvmaze.com/search/shows?q=$q", 4000, mapOf("User-Agent" to "TahoeTV/3.8")) }.getOrNull() ?: return null
+        val body = runCatching { Web.get("https://api.tvmaze.com/search/shows?q=$q", 4000, mapOf("User-Agent" to "ONCE/3.8")) }.getOrNull() ?: return null
         return parseTvmazePoster(body, title)
     }
 
@@ -340,7 +340,7 @@ object MediaScraper {
         for (lang in listOf("id", "en")) {
             val q = URLEncoder.encode(wikiQuery(lang, query, tvChannel), "UTF-8")
             val api = "https://$lang.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=$q&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=$size&format=json"
-            val body = runCatching { Web.get(api, 3500, mapOf("User-Agent" to "TahoeTV/3.3")) }.getOrNull() ?: continue
+            val body = runCatching { Web.get(api, 3500, mapOf("User-Agent" to "ONCE/3.3")) }.getOrNull() ?: continue
             parseWikiPageImage(body, query)?.let { return it }
         }
         return null

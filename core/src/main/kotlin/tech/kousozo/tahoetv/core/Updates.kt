@@ -19,8 +19,8 @@ object Updates {
     /** ONCE Live (the launcher's standalone build, tech.kousozo.once.live) updates from its own APK. */
     @JvmField val LIVE_ASSETS = listOf("ONCE-Live-Android-TV.apk")
     /** Plain-language APK filenames for distinct device roles first, with fallback to earlier release asset names. */
-    @JvmField val LAUNCHER_ASSETS = listOf("TahoeTV-Android-TV.apk", "TahoeTV-App-for-TV-and-Phone.apk", "tahoe-launcher.apk")
-    @JvmField val REMOTE_ASSETS = listOf("TahoeTV-Phone-and-Tablet.apk", "TahoeTV-Phone-Remote-and-Setup.apk", "tahoe-tv.apk")
+    @JvmField val LAUNCHER_ASSETS = listOf("ONCE-Android-TV.apk", "TahoeTV-Android-TV.apk", "TahoeTV-App-for-TV-and-Phone.apk", "tahoe-launcher.apk") // old names: releases before 4.0.1
+    @JvmField val REMOTE_ASSETS = listOf("ONCE-Phone-and-Tablet.apk", "TahoeTV-Phone-and-Tablet.apk", "TahoeTV-Phone-Remote-and-Setup.apk", "tahoe-tv.apk")
 
     class Release(
         val version: String,

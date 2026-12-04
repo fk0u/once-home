@@ -321,7 +321,7 @@ object I18n {
         "setup.sub" to "ONCE Home is strictly for Android TV. Install via Wi-Fi ADB from your phone or tablet.",
         "setup.scan_tvs" to "Scan TVs on Wi-Fi",
         "setup.manual_ip" to "TV IP address (e.g. 192.168.1.50)",
-        "setup.apk_tv_only" to "Installs TahoeTV-Android-TV.apk (Android TV only)",
+        "setup.apk_tv_only" to "Installs ONCE-Android-TV.apk (Android TV only)",
 
         "tv.control_center" to "Control Center",
         "tv.profile_title" to "Who is watching?",
@@ -726,6 +726,7 @@ object I18n {
         "tv.cc_default" to "Default",
         "tv.cc_default_guest" to "Default (Guest)",
         "tv.cc_wifi_off" to "Not connected",
+        "tv.cc_wifi_on" to "Connected",
         "tv.cc_smart_home" to "Smart home",
         "tv.cc_phone_lbl" to "Phone",
         "tv.cc_pairing" to "Pairing",
@@ -1193,7 +1194,7 @@ object I18n {
         "pair.denied" to "The TV declined the request",
         "pair.timeout" to "No answer from the TV. Use the code instead.",
 
-        "profile.id_eyebrow" to "MAIN PROFILE · TAHOE ID",
+        "profile.id_eyebrow" to "MAIN PROFILE · ONCE ID",
         "profile.about_btn" to "About",
         "profile.version_label" to "App version & about",
         "profile.edit_name" to "Edit name",
@@ -1270,6 +1271,7 @@ object I18n {
         "help.ask_github" to "Still stuck? Ask the community on GitHub",
 
         "contrib.sub" to "ONCE is built with the open-source community (MIT).",
+        "contrib.offline" to "Couldn't load contributors. Check the internet connection.",
         "contrib.stat_people" to "contributors",
         "contrib.stat_stars" to "stars",
         "contrib.stat_langs" to "languages",
@@ -1630,7 +1632,7 @@ object I18n {
         "setup.sub" to "ONCE Home khusus untuk Android TV. Pasang lewat Wi-Fi ADB dari HP atau tablet.",
         "setup.scan_tvs" to "Pindai TV di Wi-Fi",
         "setup.manual_ip" to "Alamat IP TV (cth. 192.168.1.50)",
-        "setup.apk_tv_only" to "Memasang TahoeTV-Android-TV.apk (khusus Android TV)",
+        "setup.apk_tv_only" to "Memasang ONCE-Android-TV.apk (khusus Android TV)",
 
         "tv.control_center" to "Pusat Kontrol",
         "tv.profile_title" to "Siapa yang menonton?",
@@ -2035,6 +2037,7 @@ object I18n {
         "tv.cc_default" to "Default",
         "tv.cc_default_guest" to "Default (Tamu)",
         "tv.cc_wifi_off" to "Tidak terhubung",
+        "tv.cc_wifi_on" to "Terhubung",
         "tv.cc_smart_home" to "Rumah pintar",
         "tv.cc_phone_lbl" to "HP",
         "tv.cc_pairing" to "Pairing",
@@ -2502,7 +2505,7 @@ object I18n {
         "pair.denied" to "TV menolak permintaan",
         "pair.timeout" to "TV tidak menjawab. Pakai kode saja.",
 
-        "profile.id_eyebrow" to "PROFIL UTAMA · TAHOE ID",
+        "profile.id_eyebrow" to "PROFIL UTAMA · ONCE ID",
         "profile.about_btn" to "Tentang",
         "profile.version_label" to "Versi & tentang aplikasi",
         "profile.edit_name" to "Ubah nama",
@@ -2579,6 +2582,7 @@ object I18n {
         "help.ask_github" to "Masih bingung? Tanya komunitas di GitHub",
 
         "contrib.sub" to "ONCE dibuat bersama komunitas open source (MIT).",
+        "contrib.offline" to "Gagal memuat kontributor. Periksa koneksi internet.",
         "contrib.stat_people" to "kontributor",
         "contrib.stat_stars" to "bintang",
         "contrib.stat_langs" to "bahasa",
@@ -2939,7 +2943,7 @@ object I18n {
         "setup.sub" to "ONCE 启动器仅适用于 Android TV，可通过手机或平板的 Wi-Fi ADB 安装。",
         "setup.scan_tvs" to "扫描同一 Wi-Fi 下的电视",
         "setup.manual_ip" to "电视 IP 地址（例如 192.168.1.50）",
-        "setup.apk_tv_only" to "将安装 TahoeTV-Android-TV.apk（仅限 Android TV）",
+        "setup.apk_tv_only" to "将安装 ONCE-Android-TV.apk（仅限 Android TV）",
 
         "tv.control_center" to "控制中心",
         "tv.profile_title" to "谁在观看？",
@@ -3344,6 +3348,7 @@ object I18n {
         "tv.cc_default" to "默认",
         "tv.cc_default_guest" to "默认（访客）",
         "tv.cc_wifi_off" to "未连接",
+        "tv.cc_wifi_on" to "已连接",
         "tv.cc_smart_home" to "智能家居",
         "tv.cc_phone_lbl" to "手机",
         "tv.cc_pairing" to "配对",
@@ -3811,7 +3816,7 @@ object I18n {
         "pair.denied" to "电视拒绝了请求",
         "pair.timeout" to "电视未响应，请改用配对码。",
 
-        "profile.id_eyebrow" to "主要档案 · TAHOE ID",
+        "profile.id_eyebrow" to "主要档案 · ONCE ID",
         "profile.about_btn" to "关于",
         "profile.version_label" to "版本与关于应用",
         "profile.edit_name" to "修改名称",
@@ -3888,6 +3893,7 @@ object I18n {
         "help.ask_github" to "仍有疑问？前往 GitHub 社区提问",
 
         "contrib.sub" to "ONCE 由开源社区（MIT）共同打造。",
+        "contrib.offline" to "无法加载贡献者，请检查网络连接。",
         "contrib.stat_people" to "贡献者",
         "contrib.stat_stars" to "星标",
         "contrib.stat_langs" to "语言",

@@ -96,8 +96,8 @@ object Slate {
             "تعذّر الوصول إلى هذا البث حاليًا. انتظر قليلًا وسنعيد الاتصال تلقائيًا.", "عذرًا، هذه القناة غير متاحة حاليًا. نعيد المحاولة في الخلفية."),
     )
     private val FOLLOW = mapOf(
-        "en" to "Follow TahoeTV OFFICIAL on WhatsApp for service updates", "id" to "Ikuti saluran TahoeTV OFFICIAL di WhatsApp untuk kabar layanan",
-        "zh" to "在 WhatsApp 关注 TahoeTV OFFICIAL 频道获取服务动态", "ar" to "تابع قناة TahoeTV OFFICIAL على واتساب لأخبار الخدمة",
+        "en" to "Follow ONCE OFFICIAL on WhatsApp for service updates", "id" to "Ikuti saluran ONCE OFFICIAL di WhatsApp untuk kabar layanan",
+        "zh" to "在 WhatsApp 关注 ONCE OFFICIAL 频道获取服务动态", "ar" to "تابع قناة ONCE OFFICIAL على واتساب لأخبار الخدمة",
     )
 
     /** The announcement in the viewer's language only; [n] (the retry count, say) picks the wording so it changes between tries. */

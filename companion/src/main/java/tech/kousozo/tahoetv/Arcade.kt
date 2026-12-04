@@ -42,7 +42,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
-                Text("Segera Hadir · fk0u/tahoe-arcade", color = Color(0xFFA8FF1A), fontSize = TypeScale.Label)
+                Text("Segera Hadir · ONCE Arcade", color = Color(0xFFA8FF1A), fontSize = TypeScale.Label)
             }
         }
 
@@ -61,7 +61,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
                     Text("SEGERA HADIR", color = Color(0xFFA8FF1A), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                     Text("ONCE Arcade", color = Color.White, fontSize = TypeScale.Title, fontWeight = FontWeight.Bold)
                     Text(
-                        "Pusat game interaktif ONCE sedang dikembangkan secara terpisah di repositori publik fk0u/tahoe-arcade agar hadir dengan kualitas konsol 60 FPS yang matang.",
+                        "Pusat game interaktif ONCE sedang dikembangkan secara terpisah di repositori publiknya sendiri agar hadir dengan kualitas konsol 60 FPS yang matang.",
                         color = Color(0xFFCBD5E1),
                         fontSize = TypeScale.Body,
                         lineHeight = 20.sp,

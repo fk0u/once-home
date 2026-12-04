@@ -44,7 +44,7 @@ final class HomeDock {
     }
 
     static void saveDock(Home h, List<String> pkgs) {
-        h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true).apply();
+        h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true).putBoolean("dock_live", true).apply(); // the viewer's order: no migration may move ONCE Live back
         loadApps(h);
     }
 

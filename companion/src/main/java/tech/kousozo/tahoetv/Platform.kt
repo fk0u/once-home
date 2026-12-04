@@ -13,9 +13,9 @@ fun wifiAddress(c: Context): String? = runCatching {
 }.onFailure { tech.kousozo.tahoetv.core.DiagLog.error("platform", "wifiAddress", it) }.getOrNull()
 
 /** The Android TV Launcher APK shipped in assets (for Android TV only), copied to a file dadb can push. */
-fun bundledLauncher(c: Context): File = File(c.cacheDir, "TahoeTV-Android-TV.apk").also { f ->
-    val assetName = listOf("TahoeTV-Android-TV.apk", "TahoeTV-App-for-TV-and-Phone.apk", "tahoe-launcher.apk").firstOrNull { name ->
+fun bundledLauncher(c: Context): File = File(c.cacheDir, "ONCE-Android-TV.apk").also { f ->
+    val assetName = listOf("ONCE-Android-TV.apk", "ONCE-App-for-TV-and-Phone.apk", "tahoe-launcher.apk").firstOrNull { name ->
         runCatching { c.assets.open(name).close(); true }.getOrDefault(false)
-    } ?: "TahoeTV-Android-TV.apk"
+    } ?: "ONCE-Android-TV.apk"
     c.assets.open(assetName).use { input -> f.outputStream().use { input.copyTo(it) } }
 }
