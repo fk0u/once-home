@@ -84,8 +84,8 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     channels.forEach((c) => {
       const item = document.createElement("li");
       const b = document.createElement("button");
-      b.type = "button"; b.className = "w-row" + (c === current ? " on" : "") + (c.stream ? "" : " off");
-      if (c === current) b.setAttribute("aria-current", "true");
+      b.type = "button"; b.className = "w-row" + (c.name === current?.name ? " on" : "") + (c.stream ? "" : " off");
+      if (c.name === current?.name) b.setAttribute("aria-current", "true");
       const logo = document.createElement("span"); logo.className = "ch-logo";
       if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; img.loading = "lazy"; logo.appendChild(img); }
       else logo.textContent = (c.name || "?").charAt(0).toUpperCase();
@@ -125,15 +125,18 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   }
 
   function stop() {
+    gen++;
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute("src"); video.load();
   }
 
+  let gen = 0; // bumps on every channel change, so a late hls.js load for an old channel is dropped
   function play(src: string, user: boolean) {
+    const mine = ++gen;
     const start = () => video.play().catch(() => { /* autoplay blocked: the controls stay available */ });
     if (native) { video.src = src; start(); return; }
     import("hls.js").then(({ default: Hls }) => {
-      if (signal.aborted) return;
+      if (signal.aborted || mine !== gen) return;
       if (!Hls.isSupported()) { message(t("w.cant"), true); return; }
       hls = new Hls({ enableWorker: false, maxBufferLength: 20 });
       hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) fail(); });
@@ -150,13 +153,15 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   // ------------------------------------------------------------ prev/next and keys
   function step(d: number) {
     const list = playable(); if (!list.length) return;
-    const i = current ? list.indexOf(current) : -1;
+    const i = current ? list.findIndex((c) => c.name === current!.name) : -1;
     select(list[(i + d + list.length) % list.length], true);
   }
   on(q(".w-prev"), "click", () => step(-1));
   on(q(".w-next"), "click", () => step(1));
   on(document, "keydown", (e) => {
     const target = e.target as HTMLElement;
+    // on /watch the keys are the remote; elsewhere (the admin) only while focus is inside the player
+    if (!opts.syncUrl && !root.contains(target)) return;
     if (target.closest("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); step(-1); }
     else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); step(1); }

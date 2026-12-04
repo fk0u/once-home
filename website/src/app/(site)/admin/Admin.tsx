@@ -303,11 +303,22 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState("");
   const [devices, setDevices] = useState<Device[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const PAGE = 100;
+  useEffect(() => setOffset(0), [q, platform]);
   const loadDevices = useCallback(() => {
-    api<{ devices: Device[] }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}`)
-      .then((d) => setDevices(d.devices || [])).catch(() => setDevices([]));
-  }, [q, platform]);
-  useEffect(() => { const t = setTimeout(loadDevices, 250); return () => clearTimeout(t); }, [loadDevices]);
+    let live = true; // a slower answer for an older search must not replace the current one
+    api<{ devices: Device[]; total: number }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}&limit=${PAGE}&offset=${offset}`)
+      .then((d) => { if (live) { setDevices(d.devices || []); setTotal(Number(d.total || 0)); } })
+      .catch(() => { if (live) setDevices([]); });
+    return () => { live = false; };
+  }, [q, platform, offset]);
+  useEffect(() => {
+    let cancel = () => {};
+    const t = setTimeout(() => { cancel = loadDevices(); }, 250);
+    return () => { clearTimeout(t); cancel(); };
+  }, [loadDevices]);
   if (!ov) return <Empty>Loading…</Empty>;
   return (
     <>
@@ -347,6 +358,13 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
             </tbody>
           </table>
         </div>
+        {total > PAGE && (
+          <div className="toolbar" style={{ marginTop: 12 }}>
+            <button className="btn ghost small" type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>‹ Previous</button>
+            <span className="dl-sub">{n(offset + 1)}–{n(Math.min(offset + PAGE, total))} of {n(total)}</span>
+            <button className="btn ghost small" type="button" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>Next ›</button>
+          </div>
+        )}
       </div>
     </>
   );

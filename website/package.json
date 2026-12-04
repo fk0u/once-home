@@ -6,7 +6,6 @@
     "prepare-assets": "node scripts/copy-assets.mjs",
     "dev": "npm run prepare-assets && next dev",
     "build": "npm run prepare-assets && next build",
-    "start": "npx --yes serve@14 out -l 3000",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

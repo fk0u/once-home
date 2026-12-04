@@ -52,8 +52,11 @@ docker build -f website/Dockerfile -t once-site .
 docker run -d --name once-site --restart unless-stopped --network host once-site
 ```
 
-The image serves the export on port 80 with the same `nginx.conf` (redirect included); `/api/` is proxied to
-`127.0.0.1:3140`, so run it with `--network host` next to the control plane, or change `proxy_pass`.
+The image serves the export with the same `nginx.conf` (redirect included) on port 80 and proxies `/api/` to
+`127.0.0.1:3140`, which is why it runs with `--network host` next to the control plane. It has no TLS and
+listens on :80, so don't run it beside the host nginx of option A: either use it as the only web server and put a
+TLS proxy on another port in front (change `listen 80` to e.g. `listen 8081` and use
+`once.kousozo.tech { reverse_proxy localhost:8081 }` in Caddy), or add certificates to the image's nginx yourself.
 
 ## Add a language
 

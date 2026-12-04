@@ -243,10 +243,12 @@ function init(signal: AbortSignal) {
   );
 
   // ---------------------------------------------------------------- channel directory
-  let activeGroup = "";
+  let activeGroup = "", chReq = 0;
   function loadChannels() {
+    const mine = ++chReq; // only the latest search may fill the grid
     const q = encodeURIComponent($<HTMLInputElement>("#ch-search")?.value.trim() || "");
     getJson(`/api/public/channels/preview?q=${q}&group=${encodeURIComponent(activeGroup)}`).then((data) => {
+      if (mine !== chReq) return;
       const gBox = $("#ch-groups");
       if (gBox) {
         gBox.innerHTML = `<button class="chip-btn ${activeGroup === "" ? "on" : ""}" data-g="">All (${Number(data.total)})</button>` +
@@ -266,7 +268,7 @@ function init(signal: AbortSignal) {
       }).join("");
     }).catch(() => {
       const grid = $("#ch-grid");
-      if (grid && !signal.aborted) grid.innerHTML = '<p class="dl-sub">Channel preview available when connected to once.kousozo.tech.</p>';
+      if (grid && !signal.aborted && mine === chReq) grid.innerHTML = '<p class="dl-sub">Channel preview available when connected to once.kousozo.tech.</p>';
     });
   }
   on($("#ch-search"), "input", loadChannels);

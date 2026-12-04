@@ -408,8 +408,11 @@ export function recordUsage(db, dev, ms, at = Date.now()) {
 
 /** Usage, new installs and active devices for the admin dashboard, over the last `days` days. */
 export function getAnalytics(db, days = 30) {
-  const since = Date.now() - days * 86_400_000;
-  const sinceDay = new Date(since).toISOString().slice(0, 10);
+  // the window is today plus the `days - 1` UTC days before it, the same dates the dashboard draws
+  const now = Date.now();
+  const sinceDay = new Date(now - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+  const since = Date.parse(sinceDay + "T00:00:00Z");
+  const since30 = now - 30 * 86_400_000;
   const usageByDay = db
     .prepare(
       `SELECT day, SUM(seconds) AS seconds, SUM(sessions) AS sessions FROM usage_daily
@@ -440,7 +443,7 @@ export function getAnalytics(db, days = 30) {
         SUM(CASE WHEN last_seen_at >= ? THEN 1 ELSE 0 END) AS active_30d
        FROM devices GROUP BY 1 ORDER BY count DESC`
     )
-    .all(since);
+    .all(since30);
   const byOs = db
     .prepare(
       `SELECT platform, COALESCE(NULLIF(os_version, ''), '?') AS os_version, COUNT(*) AS count

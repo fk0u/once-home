@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const home = { changeFrequency: "weekly" as const, alternates: { languages: { ...languages, "x-default": `${SITE}/` } } };
   return [
     { url: `${SITE}/`, priority: 1, ...home },
-    ...Object.values(LANGS).map((l) => ({ url: `${SITE}/?lang=${l}`, ...home })),
     { url: `${SITE}/watch`, changeFrequency: "daily" },
   ];
 }
