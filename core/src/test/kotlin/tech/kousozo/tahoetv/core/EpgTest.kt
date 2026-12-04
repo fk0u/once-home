@@ -96,8 +96,8 @@ class EpgTest {
         val parts = Epg.records(StringReader("<tv><channel id=\"a\"></channel><programme x=\"1\"><title>T</title></programme></tv>")).toList()
         assertEquals(listOf("<tv><channel id=\"a\"></channel>", "<programme x=\"1\"><title>T</title></programme>", "</tv>"), parts)
         val junk = "x".repeat(Epg.MAX_RECORD + 10)
-        val after = Epg.records(StringReader(junk + "><programme a=\"b\"></programme>")).toList()
-        assertEquals(listOf("<programme a=\"b\"></programme>"), after)
+        val after = Epg.records(StringReader("<programme>" + junk + "><title>tail</title></programme><programme a=\"b\"></programme>")).toList()
+        assertEquals(listOf("<programme a=\"b\"></programme>"), after) // the oversized programme is dropped whole
     }
 
     @Test fun matchesByTvgIdAndPreservesCountryWordsInNorm() {

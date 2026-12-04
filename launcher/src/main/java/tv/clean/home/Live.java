@@ -227,6 +227,8 @@ public class Live extends Activity {
                 },
                 e -> { buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
                 () -> {
+                    // fetch() reports list and guide failures here; with channels on screen only the guide is missing
+                    if (!all.isEmpty()) return;
                     sub.setText(I18n.get(lang, "tv.guide_load_failed"));
                     if (retryBtn != null && !isFinishing()) { retryBtn.setVisibility(View.VISIBLE); if (all.isEmpty()) retryBtn.requestFocus(); }
                 });

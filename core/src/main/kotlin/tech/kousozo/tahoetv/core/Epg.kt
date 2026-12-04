@@ -65,6 +65,7 @@ class Epg private constructor(
         internal fun records(r: Reader): Sequence<String> = sequence {
             val sb = StringBuilder(4096)
             var overflow = false
+            val tail = StringBuilder(16) // while skipping an oversized record: its last chars, to find where it closes
             val buf = CharArray(8192)
             while (true) {
                 val n = r.read(buf)
@@ -73,15 +74,19 @@ class Epg private constructor(
                     val c = buf[i]
                     if (c == '\n') {
                         if (!overflow && sb.isNotEmpty()) yield(sb.toString())
-                        sb.setLength(0); overflow = false
+                        sb.setLength(0); overflow = false; tail.setLength(0) // a line break also ends a record
                         continue
                     }
-                    if (overflow) { if (c == '>') overflow = false; continue }
+                    if (overflow) { // drop the whole oversized record, up to its closing tag
+                        tail.append(c); if (tail.length > 12) tail.deleteCharAt(0)
+                        if (c == '>' && (tail.endsWith("</programme>") || tail.endsWith("</channel>"))) { overflow = false; tail.setLength(0) }
+                        continue
+                    }
                     sb.append(c)
                     if (c == '>' && (sb.endsWith("</programme>") || sb.endsWith("</channel>"))) {
                         yield(sb.toString()); sb.setLength(0)
                     } else if (sb.length > MAX_RECORD) {
-                        sb.setLength(0); overflow = true
+                        sb.setLength(0); overflow = true; tail.setLength(0)
                     }
                 }
             }
