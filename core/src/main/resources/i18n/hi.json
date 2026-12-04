@@ -605,7 +605,7 @@
  "remote.dir_up": "ऊपर",
  "remote.enter_pin": "PIN दर्ज करें",
  "remote.forward": "आगे बढ़ाएं",
- "remote.found_fmt": "Wi-Fi · %d टीवी अपने-आप मिला",
+ "remote.found_fmt": "Wi-Fi · टीवी की स्वतः खोज: %d",
  "remote.install_sub": "Wi-Fi पर, बिना केबल या लैपटॉप के",
  "remote.kids_pin": "किड्स PIN",
  "remote.live_fmt": "लाइव · %s %s",

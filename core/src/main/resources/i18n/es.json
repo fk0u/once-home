@@ -605,7 +605,7 @@
  "remote.dir_up": "Arriba",
  "remote.enter_pin": "Introduce el PIN",
  "remote.forward": "Avanzar",
- "remote.found_fmt": "Wi-Fi · %d TV encontrado automáticamente",
+ "remote.found_fmt": "Wi-Fi · Detección automática de TV: %d",
  "remote.install_sub": "Por Wi-Fi, sin cables ni portátil",
  "remote.kids_pin": "PIN infantil",
  "remote.live_fmt": "En vivo · %s %s",

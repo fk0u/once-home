@@ -436,7 +436,7 @@ public class Home extends Activity {
                 // a fix release (3.8.0 → 3.8.1) is offered even in the middle of onboarding; it can be put off
                 boolean force = nu && tech.kousozo.tahoetv.core.ControlPlane.isMandatory(cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r)
                         && tech.kousozo.tahoetv.core.ControlPlane.shouldShowUpdateModal(getFilesDir(), cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r); // not within a day of "Later"
-                prefs.edit().putLong("upd_checked", now).putString("upd_latest", nu ? r.getVersion() : "").putBoolean("must_update", force).apply();
+                prefs.edit().putLong("upd_checked", now).putString("upd_latest", nu ? r.getVersion() : "").putBoolean("must_update", force || prefs.getBoolean("policy_block", false)).apply(); // never undo an admin block
                 runOnUiThread(() -> {
                     if (isFinishing()) return;
                     if (force) {
@@ -454,7 +454,9 @@ public class Home extends Activity {
         final String cur = About.version(this);
         Net.bg.execute(() -> {
             tech.kousozo.tahoetv.core.VersionPolicy.Rule rule = tech.kousozo.tahoetv.core.VersionPolicy.fetch("tv");
-            if (!tech.kousozo.tahoetv.core.VersionPolicy.blocks(rule, cur)) return;
+            boolean block = tech.kousozo.tahoetv.core.VersionPolicy.blocks(rule, cur);
+            if (rule != null) prefs.edit().putBoolean("policy_block", block).apply(); // offline keeps the last answer
+            if (!block) return;
             try {
                 tech.kousozo.tahoetv.core.Updates.Release r = tech.kousozo.tahoetv.core.Updates.latest();
                 if (!tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) || !r.hasAnyAsset(tech.kousozo.tahoetv.core.Updates.LAUNCHER_ASSETS)) return;
@@ -463,7 +465,10 @@ public class Home extends Activity {
                     if (isFinishing()) return;
                     if (!rule.getMessage().isEmpty()) toast(rule.getMessage());
                     if (Onboarding.open != null) Onboarding.open.finish();
-                    if (!(sheet instanceof About.UpdateModal)) { if (sheet != null) closeSheet(); openSheet(new About.UpdateModal(this, r, true, true)); }
+                    if (!(sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked)) { // replaces an ordinary (dismissable) update modal too
+                        if (sheet != null) closeSheet();
+                        openSheet(new About.UpdateModal(this, r, true, true));
+                    }
                 });
             } catch (Exception offline) { /* asked again at the next start */ }
         });
@@ -1420,6 +1425,7 @@ public class Home extends Activity {
     }
 
     void openSheet(View v) {
+        if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return; // the update screen stays on top
         if (hero != null) hero.stopPreview();
         closeSheet();
         pendingCenterKey = false;
@@ -1444,6 +1450,8 @@ public class Home extends Activity {
     }
 
     void closeSheet() {
+        // a version the admin switched off: nothing but updating (or a newer locked modal) may close this screen
+        if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return;
         pendingCenterKey = false;
         if (sheetView == null) { updateFocusBlocking(); return; }
         View v = sheetView; Sheet s = sheet;
