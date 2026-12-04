@@ -64,9 +64,10 @@ Mulai v4.0.1 nama file rilis diawali `ONCE-*`. Setiap rilis menyertakan checksum
 
 ## Privasi
 
-Aplikasi melapor dengan ID perangkat acak, versi aplikasi, platform, model perangkat, dan negara yang dipilih di aplikasi.
+Aplikasi melapor dengan ID perangkat acak, versi aplikasi, platform, versi OS, model perangkat, arsitektur CPU, serta
+negara dan bahasa yang dipilih di aplikasi.
 Tidak ada nama, e-mail, pelacakan lokasi, atau alamat IP mentah yang disimpan; hanya SHA-256 tanpa salt yang dipotong
-dari IP terakhir (alamat IPv4 tetap bisa ditebak dengan mencoba semua alamat).
+dari IP terakhir (alamat IPv4 tetap bisa ditebak dengan mencoba semua alamat). Log audit admin menyimpan alamat IP asli dari percobaan login admin.
 Waktu aktif dijumlahkan per hari dan platform dari lamanya koneksi push terbuka, tanpa riwayat per perangkat.
 Lihat [docs/ADMIN.md](docs/ADMIN.md).
 

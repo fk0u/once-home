@@ -57,6 +57,8 @@ send a check-in to `POST /api/devices/heartbeat` and keep a push stream open at 
   architecture, the country and language chosen in the app, first/last seen times, check-in count, and the first 16
   hex digits of an unsalted SHA-256 of the last IP address (not the address itself, but an IPv4 address could be
   recovered from it by trying every address).
+- **Admin audit log:** admin sign-in attempts (successful and failed) are logged with the raw IP address of the
+  request, so brute-force attempts can be traced.
 - **Active time:** when a push stream closes, the server adds its duration to a per-day total for that platform and
   app (`usage_daily`). There is no device ID in that table and no per-device history; a stream counts at most 24 h.
   No new app ping was needed: apps hold the stream while they run.

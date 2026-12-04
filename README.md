@@ -95,9 +95,10 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Privacy
 
-Apps check in with a random device ID, the app version, platform, device model and the country picked in the app.
+Apps check in with a random device ID, the app version, platform, OS version, device model, CPU architecture, and the
+country and language picked in the app.
 No name, e-mail or location lookup is stored, and no raw IP address: only a truncated, unsalted SHA-256 of the last
-one (an IPv4 address could still be recovered from it by trying every address).
+one (an IPv4 address could still be recovered from it by trying every address). The admin audit log does keep the raw IP address of admin sign-in attempts.
 Active time is summed per day and platform from how long apps keep their push connection open, with no per-device
 history. The admin dashboard shows only these totals: see [docs/ADMIN.md](docs/ADMIN.md).
 
