@@ -82,7 +82,7 @@ tasks.register("bundleLauncher", Sync) {
     dependsOn(":launcher:assembleRelease")
     from(project(":launcher").layout.buildDirectory.file("outputs/apk/release/launcher-release.apk"))
     into(bundled)
-    rename { "TahoeTV-Android-TV.apk" }
+    rename { "ONCE-Android-TV.apk" }
 }
 android.sourceSets.main.assets.srcDir(bundled)
 preBuild.dependsOn("bundleLauncher")

@@ -309,6 +309,7 @@ final class ParentalSheets {
             super(h, 460, Gravity.CENTER);
             this.eval = eval;
             setBackgroundColor(0xD905060B);
+            setOnClickListener(null); // a tap beside the panel must not dismiss the block
             rebuild();
         }
 
@@ -335,7 +336,8 @@ final class ParentalSheets {
         }
 
         @Override public boolean key(KeyEvent e) {
-            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_DOWN) return true;
+            int k = e.getKeyCode();
+            if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) return true; // Back/Menu never dismiss it; the PIN (+30 min) or leaving the profile does (cancelling a PIN prompt returns here)
             return super.key(e);
         }
     }

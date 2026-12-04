@@ -64,7 +64,7 @@ class SlateTest {
         }
         assertTrue(Slate.headline("id", 0).contains("Siaran"))
         assertEquals(Slate.headline("en", 1), Slate.headline("fr", 1)) // unknown language: English
-        assertTrue(Slate.follow("id").contains("TahoeTV OFFICIAL"))
+        assertTrue(Slate.follow("id").contains("ONCE OFFICIAL"))
         assertEquals("حاول مجددًا", Slate.label("ar", "retry"))
         assertTrue(Slate.reason("ar", Slate.Reason.Offline).isNotBlank())
     }

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"; rm -rf out; mkdir -p out
 # GitHub records each asset's SHA-256 itself; read it from the release instead of downloading 400 MB
 sums=$(gh api "repos/fk0u/once-home/releases/tags/$tag" --jq '.assets[] | "\(.digest) \(.name)"' | sed 's/^sha256://')
 sha() { echo "$sums" | awk -v f="$1" '$2==f {print $1}'; }
-arm=$(sha TahoeTV-macos-arm64.dmg); intel=$(sha TahoeTV-macos-intel.dmg); msi=$(sha TahoeTV-windows.msi)
+arm=$(sha ONCE-macos-arm64.dmg); intel=$(sha ONCE-macos-intel.dmg); msi=$(sha ONCE-windows.msi)
 [ -n "$arm" ] && [ -n "$intel" ] && [ -n "$msi" ] || { echo "a checksum is missing from the release" >&2; exit 1; }
 sed "s/@VERSION@/$ver/; s/@SHA_ARM@/$arm/; s/@SHA_INTEL@/$intel/" homebrew/tahoe-tv.rb.tmpl > out/tahoe-tv.rb
 for t in winget/*.tmpl; do sed "s/@VERSION@/$ver/; s/@SHA_MSI@/$msi/" "$t" > "out/$(basename "${t%.tmpl}")"; done

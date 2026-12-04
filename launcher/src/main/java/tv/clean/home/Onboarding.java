@@ -120,7 +120,7 @@ public class Onboarding extends Activity {
         Viewer prev = TvViewer.get(this);
         return new Viewer(language, country, city, lat, lon, region, timeZone, prayer, method,
                 new ArrayList<>(countries), new LinkedHashSet<>(categories), new ArrayList<>(favorites),
-                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode());
+                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode()).withChannelLanguages(prev.getChannelLanguages());
     }
 
     /** A phone sent its onboarding or incremental patch (Companion "viewer"/"viewer_patch"): merge and finish. */

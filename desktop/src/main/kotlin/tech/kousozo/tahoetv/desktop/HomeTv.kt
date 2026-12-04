@@ -171,7 +171,7 @@ private fun install(tv: TvAdb, disable: Set<String>, dock: List<String>, disable
     }
     if (tv.sdk < 26) { say("! Android terlalu lama untuk launcher ONCE (butuh 8.0+). Hanya debloat."); return }
     val apk = File.createTempFile("tahoe", ".apk").apply { deleteOnExit() }
-    val apkStream = listOf("/TahoeTV-Android-TV.apk", "/TahoeTV-App-for-TV-and-Phone.apk", "/tahoe-launcher.apk")
+    val apkStream = listOf("/ONCE-Android-TV.apk", "/ONCE-App-for-TV-and-Phone.apk", "/tahoe-launcher.apk")
         .firstNotNullOfOrNull { Session::class.java.getResourceAsStream(it) }!!
     apkStream.use { input -> apk.outputStream().use { input.copyTo(it) } }
     tv.installLauncher(apk, say); say("✓ ONCE terpasang")

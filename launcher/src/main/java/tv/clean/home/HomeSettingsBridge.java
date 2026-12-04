@@ -122,7 +122,12 @@ final class HomeSettingsBridge {
         if (p.has("userName")) ce.putString("user_name", p.optString("userName", "").trim());
         if (p.has("tvName")) {
             String tn = p.optString("tvName", "ONCE").trim();
-            he.putString("tv_name", tn.isEmpty() ? "ONCE" : tn);
+            String name = tn.isEmpty() ? "ONCE" : tn;
+            if (!name.equals(h.prefs.getString("tv_name", "ONCE")) && h.companion != null) {
+                he.putString("tv_name", name).apply(); // the new name must be saved before the service re-announces
+                h.companion.renameNsd();
+            }
+            he.putString("tv_name", name);
         }
         if (p.has("wallMode")) he.putString("wall_mode", "default".equals(p.optString("wallMode")) ? "default" : "personal");
         if (p.has("wallSource")) he.putString("wall_source", WallpaperProvider.Source.fromKey(p.optString("wallSource", "auto")).getKey());
@@ -205,6 +210,6 @@ final class HomeSettingsBridge {
                 cur.getRegion(), cur.getTimeZone(), cur.getPrayer(), cur.getPrayerMethod(),
                 cur.getChannelCountries(), cur.getCategories(), cur.getFavorites(),
                 cur.getSchema(), cur.getRevision(), nextSimple, nextSort
-        ));
+        ).withChannelLanguages(cur.getChannelLanguages()));
     }
 }

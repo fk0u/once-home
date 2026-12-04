@@ -19,15 +19,27 @@ public class Lock extends DreamService {
 
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (!getSharedPreferences("home", MODE_PRIVATE).getBoolean("dream_enabled", true)) { finish(); return; } // turned off from the phone
         setInteractive(true); // OK unlocks; other keys just nudge the hint
         setFullscreen(true);
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
         view = new LockView(this);
         setContentView(view);
+        getSharedPreferences("home", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(offWatch);
     }
 
-    @Override public void onDreamingStarted() { super.onDreamingStarted(); view.start(); }
-    @Override public void onDreamingStopped() { view.stop(); super.onDreamingStopped(); }
+    /** Turned off from the phone while it is showing: leave at once instead of waiting for the next start. */
+    final android.content.SharedPreferences.OnSharedPreferenceChangeListener offWatch = (p, k) -> {
+        if ("dream_enabled".equals(k) && !p.getBoolean(k, true)) finish();
+    };
+
+    @Override public void onDetachedFromWindow() {
+        getSharedPreferences("home", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(offWatch);
+        super.onDetachedFromWindow();
+    }
+
+    @Override public void onDreamingStarted() { super.onDreamingStarted(); if (view != null) view.start(); }
+    @Override public void onDreamingStopped() { if (view != null) view.stop(); super.onDreamingStopped(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (isOk(e.getKeyCode())) {

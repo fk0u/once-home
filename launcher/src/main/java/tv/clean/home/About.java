@@ -244,6 +244,15 @@ final class About extends FrameLayout implements Sheet {
         private volatile boolean closed; // closed while downloading: the installer must not pop up afterwards
         int selectedBtn = 0; // 0 = Pasang Sekarang, 1 = Nanti Saja
 
+        /** The admin switched this version off: no "Later", Back does nothing; only updating leaves. */
+        boolean locked;
+
+        UpdateModal(Home h, Updates.Release r, boolean mandatory, boolean locked) {
+            this(h, r, mandatory);
+            this.locked = locked;
+            if (locked) { laterBtn.setVisibility(View.GONE); selectedBtn = 0; renderBtns(); }
+        }
+
         UpdateModal(Home h, Updates.Release r, boolean mandatory) {
             super(h);
             this.home = h;
@@ -395,13 +404,14 @@ final class About extends FrameLayout implements Sheet {
                     if (notesScroll != null) notesScroll.smoothScrollBy(0, (int) Ui.dp(home, 120));
                     return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    selectedBtn = 1 - selectedBtn; renderBtns();
+                    if (!locked) { selectedBtn = 1 - selectedBtn; renderBtns(); }
                     return true;
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (selectedBtn == 1) { later(); home.closeSheet(); }
                     else if (!busy) startInstall();
                     return true;
                 case KeyEvent.KEYCODE_BACK:
+                    if (locked) return true;
                     later();
                     return false;
             }
