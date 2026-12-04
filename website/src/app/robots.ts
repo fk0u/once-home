@@ -4,11 +4,12 @@ import { SITE } from "@/lib/site";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
+  // /admin and /play are not disallowed: crawlers must fetch them to see their noindex
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/admin", "/play"] },
+      { userAgent: "*", allow: "/" },
       // AI answer engines are welcome to read and cite this site.
-      { userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"], allow: "/", disallow: ["/admin", "/play"] },
+      { userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"], allow: "/" },
     ],
     sitemap: `${SITE}/sitemap.xml`,
   };

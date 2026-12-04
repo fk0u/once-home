@@ -2,7 +2,7 @@
 # Run:                             docker run -d --name once-site --restart unless-stopped -p 8081:80 once-site
 # The image serves the static Next.js export with nginx; /api/ is proxied to the control plane on the host's :3140
 # (run it with --network host, or change proxy_pass in nginx.conf).
-FROM node:22-alpine AS build
+FROM node:22.23.5-alpine AS build
 WORKDIR /src
 COPY docs/screenshots/ docs/screenshots/
 COPY docs/readme/hero.svg docs/readme/hero.svg

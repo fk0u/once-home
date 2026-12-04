@@ -6,8 +6,8 @@ export default function Play() {
       <section id="join" className="scr center">
         <div className="buddy" aria-hidden="true"><i></i><i></i><b></b></div>
         <h1 className="brand">ONCE <span>ARCADE</span></h1>
-        <input id="code" className="code" maxLength={6} placeholder="KODE" autoComplete="off" autoCapitalize="characters" spellCheck="false" />
-        <input id="name" maxLength={16} placeholder="Nama kamu" autoComplete="nickname" />
+        <input id="code" aria-label="Kode room" className="code" maxLength={6} placeholder="KODE" autoComplete="off" autoCapitalize="characters" spellCheck="false" />
+        <input id="name" aria-label="Nama kamu" maxLength={16} placeholder="Nama kamu" autoComplete="nickname" />
         <button id="go" className="btn">Masuk</button>
         <div id="err" className="err"></div>
         <div className="dim">Kode room tampil di layar TV.</div>
@@ -23,7 +23,7 @@ export default function Play() {
       </div></div>
       <div id="emo" className="sheet"><div className="card"><div className="lab">Emote</div><div className="emos" id="emos"></div><button className="btn ghost" data-close="">Tutup</button></div></div>
       <div id="chr" className="sheet"><div className="card">
-        <div className="lab">Nama</div><input id="pname" maxLength={16} />
+        <div className="lab">Nama</div><input id="pname" aria-label="Nama" maxLength={16} />
         <div className="lab">Warna</div><div className="row" id="pcol"></div>
         <div className="lab">Topi</div><div className="row" id="phat"></div>
         <div className="lab">Mata</div><div className="row" id="peye"></div>

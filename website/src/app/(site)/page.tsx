@@ -200,7 +200,7 @@ export default function Home() {
             <h3><svg className="ic" aria-hidden="true"><use href="#i-tv"/></svg> <span data-i18n="dl.tv.t">For Android TV / TV Box (Not for Phones)</span></h3>
             <ol>
               <li data-i18n="dl.tv.1">Install strictly on your Android TV / Mi TV Stick / Google TV for the full glass TV launcher & Live TV experience.</li>
-              <li data-i18n="dl.tv.2">Requires Android TV (`leanback`) and landscape TV remote navigation — Android phones should use <b>ONCE</b> instead.</li>
+              <li data-i18n="dl.tv.2">Requires Android TV (leanback) and landscape TV remote navigation — Android phones should use <b>ONCE</b> instead.</li>
               <li data-i18n="dl.tv.3">Or push it wirelessly from a phone using the ONCE app over Wi-Fi.</li>
             </ol>
             <a className="btn primary small" id="dl-main-apk" href="https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk" data-i18n="dl.main.btn">Download TV Launcher (APK)</a>

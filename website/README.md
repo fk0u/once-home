@@ -56,7 +56,7 @@ The image serves the export with the same `nginx.conf` (redirect included) on po
 `127.0.0.1:3140`, which is why it runs with `--network host` next to the control plane. It has no TLS and
 listens on :80, so don't run it beside the host nginx of option A: either use it as the only web server and put a
 TLS proxy on another port in front (change `listen 80` to e.g. `listen 8081` and use
-`once.kousozo.tech { reverse_proxy localhost:8081 }` in Caddy), or add certificates to the image's nginx yourself.
+`once.kousozo.tech, tahoe.kousozo.tech { reverse_proxy localhost:8081 }` in Caddy, so the tahoe redirect still reaches nginx), or add certificates to the image's nginx yourself.
 
 ## Add a language
 

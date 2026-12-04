@@ -51,8 +51,14 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 const n = (v: unknown) => Number(v || 0).toLocaleString();
 function dur(sec: number) {
   if (sec < 60) return `${sec} s`;
-  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  const mins = Math.round(sec / 60), h = Math.floor(mins / 60), m = mins % 60;
   return h ? `${h.toLocaleString()} h ${m} m` : `${m} m`;
+}
+
+/** A destructive admin action: asks first, reports a failure instead of failing silently. */
+async function act(question: string, run: () => Promise<unknown>, after: () => unknown) {
+  if (!window.confirm(question)) return;
+  try { await run(); await after(); } catch (e) { window.alert("Failed: " + (e as Error).message); }
 }
 
 // ------------------------------------------------------------------ small pieces
@@ -237,9 +243,18 @@ function DownloadsTab() {
   const [rels, setRels] = useState<GhRelease[] | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status === 403 ? "GitHub rate limit reached; try again in an hour." : `GitHub HTTP ${r.status}`))))
-      .then((list: GhRelease[]) => setRels(list.filter((r) => !r.draft)))
+    (async () => {
+      const all: GhRelease[] = [];
+      for (let page = 1; page <= 10; page++) { // every page, so the totals are complete
+        const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`, { headers: { Accept: "application/vnd.github+json" } });
+        if (!r.ok) throw new Error(r.status === 403 ? "GitHub rate limit reached; try again in an hour." : `GitHub HTTP ${r.status}`);
+        const list: GhRelease[] = await r.json();
+        all.push(...list);
+        if (list.length < 100) break;
+      }
+      return all;
+    })()
+      .then((list) => setRels(list.filter((r) => !r.draft)))
       .catch((e: Error) => setErr(e.message));
   }, []);
   if (err) return <Empty>Could not read releases: {err}</Empty>;
@@ -352,7 +367,7 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
                   <tr key={d.device_id}>
                     <td><code>{d.device_id}</code></td><td>{d.platform}</td><td>{d.app_role}</td><td>{d.device_model || "—"}</td>
                     <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{new Date(d.last_seen_at).toLocaleString()}</td>
-                    <td><button className="btn danger small" type="button" onClick={async () => { await api(`/api/admin/devices/${encodeURIComponent(d.device_id)}`, { method: "DELETE" }); loadDevices(); }}>Remove</button></td>
+                    <td><button className="btn danger small" type="button" onClick={() => act(`Remove device ${d.device_id}?`, () => api(`/api/admin/devices/${encodeURIComponent(d.device_id)}`, { method: "DELETE" }), loadDevices)}>Remove</button></td>
                   </tr>
                 ))}
             </tbody>
@@ -492,24 +507,24 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
       <div className="split-2">
         <Card title="Send a push notification" sub="Delivered live to open apps and in the background on Android.">
           <form onSubmit={push}>
-            <div className="field"><label>Title</label><input className="input" name="title" required /></div>
-            <div className="field"><label>Message</label><textarea className="input" name="body" required /></div>
+            <div className="field"><label htmlFor="f-title">Title</label><input className="input" id="f-title" name="title" required /></div>
+            <div className="field"><label htmlFor="f-body">Message</label><textarea className="input" id="f-body" name="body" required /></div>
             <div className="split-2 tight">
-              <div className="field"><label>Kind</label>
-                <select className="input" name="kind"><option value="info">Info</option><option value="update">Update</option><option value="warning">Warning</option><option value="urgent">Urgent</option></select>
+              <div className="field"><label htmlFor="f-kind">Kind</label>
+                <select className="input" id="f-kind" name="kind"><option value="info">Info</option><option value="update">Update</option><option value="warning">Warning</option><option value="urgent">Urgent</option></select>
               </div>
-              <div className="field"><label>Platform</label>
-                <select className="input" name="platform">
+              <div className="field"><label htmlFor="f-platform">Platform</label>
+                <select className="input" id="f-platform" name="platform">
                   <option value="">All platforms</option><option value="android_tv">Android TV</option><option value="android_phone">Android phone</option>
                   <option value="macos_intel">macOS Intel</option><option value="macos_arm64">macOS Apple Silicon</option><option value="windows">Windows</option><option value="linux">Linux</option>
                 </select>
               </div>
             </div>
             <div className="split-2 tight">
-              <div className="field"><label>App</label>
-                <select className="input" name="role"><option value="">All apps</option><option value="tv_home">ONCE Home (TV)</option><option value="phone_remote">ONCE (phone & tablet)</option><option value="desktop">Desktop</option></select>
+              <div className="field"><label htmlFor="f-role">App</label>
+                <select className="input" id="f-role" name="role"><option value="">All apps</option><option value="tv_home">ONCE Home (TV)</option><option value="phone_remote">ONCE (phone & tablet)</option><option value="desktop">Desktop</option></select>
               </div>
-              <div className="field"><label>Link (optional)</label><input className="input" name="url" placeholder="https://once.kousozo.tech/#start" /></div>
+              <div className="field"><label htmlFor="f-url">Link (optional)</label><input className="input" id="f-url" name="url" placeholder="https://once.kousozo.tech/#start" /></div>
             </div>
             <label className="check"><input type="checkbox" name="modal" /> Show as a pop-up in the apps</label>
             <button className="btn cyan small" type="submit">Send now</button> <span className="dl-sub">{pushSt}</span>
@@ -519,13 +534,13 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
           <form onSubmit={save} key={JSON.stringify(ov.config)}>
             <label className="check"><input type="checkbox" name="force" defaultChecked={Boolean(pol.force_modal)} /> Force the update pop-up</label>
             <div className="split-2 tight">
-              <div className="field"><label>Minimum version code</label><input className="input" name="minvc" type="number" defaultValue={pol.min_version_code || 0} /></div>
-              <div className="field"><label>Recommended version</label><input className="input" name="recver" defaultValue={pol.recommended_version || ""} /></div>
+              <div className="field"><label htmlFor="f-minvc">Minimum version code</label><input className="input" id="f-minvc" name="minvc" type="number" defaultValue={pol.min_version_code || 0} /></div>
+              <div className="field"><label htmlFor="f-recver">Recommended version</label><input className="input" id="f-recver" name="recver" defaultValue={pol.recommended_version || ""} /></div>
             </div>
-            <div className="field"><label>Pop-up title</label><input className="input" name="mtitle" defaultValue={pol.modal_title || ""} /></div>
-            <div className="field"><label>Pop-up message</label><textarea className="input" name="mbody" defaultValue={pol.modal_message || ""} /></div>
-            <div className="field"><label>Announcement banner</label><input className="input" name="announce" defaultValue={ch.announcement || ""} /></div>
-            <div className="field"><label>Blocked stream hosts (one per line)</label><textarea className="input" name="blocked" defaultValue={(ch.blocked_hosts || []).join("\n")} /></div>
+            <div className="field"><label htmlFor="f-mtitle">Pop-up title</label><input className="input" id="f-mtitle" name="mtitle" defaultValue={pol.modal_title || ""} /></div>
+            <div className="field"><label htmlFor="f-mbody">Pop-up message</label><textarea className="input" id="f-mbody" name="mbody" defaultValue={pol.modal_message || ""} /></div>
+            <div className="field"><label htmlFor="f-announce">Announcement banner</label><input className="input" id="f-announce" name="announce" defaultValue={ch.announcement || ""} /></div>
+            <div className="field"><label htmlFor="f-blocked">Blocked stream hosts (one per line)</label><textarea className="input" id="f-blocked" name="blocked" defaultValue={(ch.blocked_hosts || []).join("\n")} /></div>
             <button className="btn primary small" type="submit">Save</button> <span className="dl-sub">{cfgSt}</span>
           </form>
         </Card>
@@ -541,7 +556,7 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
                     <tr key={x.id}>
                       <td>{x.id}</td><td><b>{x.title}</b><br /><small className="dl-sub">{x.kind}</small></td>
                       <td>{x.target_platform || "All"} / {x.target_role || "All"}</td><td>{n(x.delivered_count)} / {n(x.opened_count)}</td>
-                      <td><button className="btn danger small" type="button" onClick={async () => { await api(`/api/admin/notifications/${x.id}`, { method: "DELETE" }); await reload(); }}>Delete</button></td>
+                      <td><button className="btn danger small" type="button" onClick={() => act(`Delete notification #${x.id}?`, () => api(`/api/admin/notifications/${x.id}`, { method: "DELETE" }), reload)}>Delete</button></td>
                     </tr>
                   ))}
               </tbody>

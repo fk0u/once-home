@@ -610,7 +610,8 @@ export function createTahoeServer({
         const openedAt = Date.now();
         req.on("close", () => {
           sseClients.delete(client);
-          try { recordUsage(db, dev, Date.now() - openedAt); } catch { /* usage totals are best effort */ }
+          // only devices that checked in (validated platform/role) count, so a stray stream can't add arbitrary rows
+          if (stored) try { recordUsage(db, stored, Date.now() - openedAt); } catch { /* usage totals are best effort */ }
         });
         return;
       }

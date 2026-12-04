@@ -96,7 +96,7 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Privacy
 
 Apps check in with a random device ID, the app version, platform, device model and the country picked in the app.
-No name, e-mail or location lookup is stored, and no IP address: only a truncated one-way hash of the last one.
+No name, e-mail or location lookup is stored, and no raw IP address: only a truncated one-way hash of the last one.
 Active time is summed per day and platform from how long apps keep their push connection open, with no per-device
 history. The admin dashboard shows only these totals: see [docs/ADMIN.md](docs/ADMIN.md).
 

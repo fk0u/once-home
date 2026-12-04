@@ -10,7 +10,7 @@ type Channel = { name: string; group: string; source?: string; logo?: string; st
 const EN_EXTRA: Record<string, string> = {
   "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
   "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
-  "w.search": "Search channels", "w.all": "All",
+  "w.search": "Search channels", "w.all": "All", "w.player": "Player",
 };
 
 function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syncUrl: boolean }) {
@@ -46,11 +46,14 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   const playable = () => channels.filter((c) => c.stream);
   const li = (text: string) => { const el = document.createElement("li"); el.className = "dl-sub"; el.textContent = text; return el; };
 
+  let loadReq = 0;
   function load() {
+    const mine = ++loadReq; // only the latest search may fill the list
     const s = encodeURIComponent(q<HTMLInputElement>(".w-search").value.trim());
     fetch(`/api/public/channels/preview?q=${s}&group=${encodeURIComponent(group)}`, { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => {
+        if (mine !== loadReq) return;
         groups = data.groups || [];
         // channels the browser can play first; the rest stay visible but marked "app only"
         channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
@@ -189,7 +192,7 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
   const H = heading;
   return (
     <main className="watch" ref={ref}>
-      <section className="stage" aria-label="Player">
+      <section className="stage" aria-label="Player" data-i18n-label="w.player">
         <div className="screen">
           <video playsInline controls preload="none"></video>
           <div className="screen-msg">

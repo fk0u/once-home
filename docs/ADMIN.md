@@ -42,13 +42,14 @@ Apps (TV, phone, desktop, through [`ControlPlane.kt`](../core/src/main/kotlin/te
 send a check-in to `POST /api/devices/heartbeat` and keep a push stream open at `GET /api/push/stream`:
 
 - **Stored per device:** a random device ID, app role, platform, OS version, device model, app version, CPU
-  architecture, the country and language chosen in the app, first/last seen times, check-in count, and a truncated
-  one-way hash of the last IP address.
+  architecture, the country and language chosen in the app, first/last seen times, check-in count, and the first 16
+  hex digits of an unsalted SHA-256 of the last IP address (not the address itself, but an IPv4 address could be
+  recovered from it by trying every address).
 - **Active time:** when a push stream closes, the server adds its duration to a per-day total for that platform and
   app (`usage_daily`). There is no device ID in that table and no per-device history; a stream counts at most 24 h.
   No new app ping was needed: apps hold the stream while they run.
 - **Not collected:** names, e-mail addresses, accounts (unless the user signs in to the optional [account](ACCOUNTS.md)
-  service), location lookups, IP addresses, what anyone watches.
+  service), location lookups, raw IP addresses, what anyone watches.
 
 An admin can remove a device from the list (`DELETE /api/admin/devices/<id>`).
 
