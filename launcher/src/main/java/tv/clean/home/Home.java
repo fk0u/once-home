@@ -423,6 +423,7 @@ public class Home extends Activity {
 
     /** Asks for the latest release at most once a day; a newer one puts an Update chip on Home. Quiet on any failure. */
     void maybeCheckUpdate() {
+        checkVersionPolicy();
         final boolean must = prefs.getBoolean("must_update", false); // a required update is waiting to be shown ("Later" clears this)
         if (kids() && !must) return;
         final long now = System.currentTimeMillis();
@@ -442,6 +443,27 @@ public class Home extends Activity {
                         if (Onboarding.open != null) Onboarding.open.finish();
                         if (sheet == null) openSheet(new About.UpdateModal(this, r, true));
                     } else if (row != -2 && sheet == null && profiles == null) buildChips(); // not while the chip row is being navigated
+                });
+            } catch (Exception offline) { /* asked again at the next start */ }
+        });
+    }
+
+    /** The admin can switch off old versions (minimum / blocked list on once.kousozo.tech): this one then must update.
+     *  Asked at every start; offline or no newer release = carry on as usual. */
+    void checkVersionPolicy() {
+        final String cur = About.version(this);
+        Net.bg.execute(() -> {
+            tech.kousozo.tahoetv.core.VersionPolicy.Rule rule = tech.kousozo.tahoetv.core.VersionPolicy.fetch("tv");
+            if (!tech.kousozo.tahoetv.core.VersionPolicy.blocks(rule, cur)) return;
+            try {
+                tech.kousozo.tahoetv.core.Updates.Release r = tech.kousozo.tahoetv.core.Updates.latest();
+                if (!tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) || !r.hasAnyAsset(tech.kousozo.tahoetv.core.Updates.LAUNCHER_ASSETS)) return;
+                prefs.edit().putString("upd_latest", r.getVersion()).putBoolean("must_update", true).apply();
+                runOnUiThread(() -> {
+                    if (isFinishing()) return;
+                    if (!rule.getMessage().isEmpty()) toast(rule.getMessage());
+                    if (Onboarding.open != null) Onboarding.open.finish();
+                    if (!(sheet instanceof About.UpdateModal)) { if (sheet != null) closeSheet(); openSheet(new About.UpdateModal(this, r, true, true)); }
                 });
             } catch (Exception offline) { /* asked again at the next start */ }
         });
@@ -546,20 +568,23 @@ public class Home extends Activity {
     boolean guest() { return "guest".equals(prefs.getString("profile", "main")); }
     boolean kids() { return Kids.PROFILE.equals(prefs.getString("profile", "main")); }
 
+    int padPerRow = 5;
+
     void applyLayoutMetrics() {
         boolean simple = TvViewer.simpleMode(this);
         M = dp(56);
         cols = DockGrid.effectiveCols(rawCols, simple);
         String style = style(this);
-        if ("compact".equals(style) && !simple) cols = Math.min(cols + 2, DockGrid.MAX_COLS);
+        boolean compact = "compact".equals(style) && !simple;
+        padPerRow = compact ? 7 : 5; // Compact: seven smaller Launchpad tiles per row instead of the Figma five
         tileW = dp(simple ? 146 : "compact".equals(style) ? 96 : "classic".equals(style) ? 132 : 118);
         gap = dp(simple ? 18 : "compact".equals(style) ? 12 : "classic".equals(style) ? 20 : 16);
         tileH = tileW * 9 / 16;
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
         padGap = 32 * fs;
-        padTileW = 300 * fs;
-        padTileH = 170 * fs;
+        padTileW = (compact ? 210 : 300) * fs;
+        padTileH = (compact ? 119 : 170) * fs;
         padLeft = 112 * fs; padTop = 200 * fs;
         padStep = padTileH + 81 * fs;
     }
@@ -747,7 +772,7 @@ public class Home extends Activity {
         List<App> games = new ArrayList<>();
         for (App a : everything) if (a.game) games.add(a);
         float y = padTop;
-        final int perRow = 5; // Figma: five tiles per row
+        final int perRow = padPerRow; // Figma: five tiles per row (seven in Compact)
         for (int i = 0; i < everything.size(); i += perRow) y = addPadRow(everything.subList(i, Math.min(everything.size(), i + perRow)), y);
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();
@@ -1001,9 +1026,14 @@ public class Home extends Activity {
         if (f && Ui.highContrast(this)) {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
-            GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
-            g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
-            p.setBackground(g);
+            if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
+                android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(); gd.setCornerRadius(dp(8));
+                gd.setColor(f ? 0xF2FFF6EC : 0xCC1C1613); p.setBackground(gd);
+            } else {
+                GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
+                g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
+                p.setBackground(g);
+            }
         }
         int c = f && !Ui.highContrast(this) ? Ui.INK : Ui.TEXT;
         for (int k = 0; k < p.getChildCount(); k++) {

@@ -345,7 +345,7 @@ final class Prayer {
             card.setPadding(pad, pad, pad, pad);
             card.setBackground(new GlassDrawable(Ui.dp(this, 24), 0x33FFFFFF, Ui.dp(this, 1)));
             TextView eb = Ui.eyebrow(this, Ui.ACCENT);
-            eb.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_title"));
+            eb.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam(this) ? "tv.prayer_alarm_title" : "faith.alarm_title"));
             TextView ti = Ui.text(this, Ui.DISPLAY, 600, Ui.TEXT);
             ti.setText(pName == null || pName.isEmpty() ? "Adzan" : pName);
             TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_2);
@@ -461,7 +461,9 @@ final class Prayer {
             ebFmt.setTimeZone(tz(c));
             eb.setText(ebFmt.format(new Date()) + (islam ? "  ·  " + prefs(c).getString("hijri", "") : ""));
             TextView title = Ui.text(c, Ui.TITLE, 600, Ui.TEXT);
-            title.setText(n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : (String) n[0]);
+            boolean noFaith = tech.kousozo.tahoetv.core.Faith.NONE.equals(faith(c));
+            title.setText(noFaith ? tech.kousozo.tahoetv.core.I18n.get(lang, "faith.none_state")
+                    : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : (String) n[0]);
             TextView big = Ui.text(c, Ui.DISPLAY, 200, Ui.TEXT); big.setEllipsize(null);
             SimpleDateFormat hmFmt = new SimpleDateFormat("HH.mm", loc);
             hmFmt.setTimeZone(tz(c));
@@ -606,7 +608,7 @@ final class Prayer {
                     if (e.getRepeatCount() == 0) activateRow(sel);
                     return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    if (sel < names.size() && names.get(sel).equals("@faith")) cycleFaith(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                    if (e.getRepeatCount() == 0 && sel < names.size() && names.get(sel).equals("@faith")) cycleFaith(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
                     return true;
             }
             return false;

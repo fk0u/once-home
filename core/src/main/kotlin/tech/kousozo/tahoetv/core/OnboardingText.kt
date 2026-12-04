@@ -300,7 +300,7 @@ object OnboardingText {
         "sum.prayer" to "Время намаза", "sum.channels" to "Каналы стран", "sum.cats" to "Категории", "sum.favs" to "Избранное",
         "sum.all" to "Все", "sum.off" to "Выкл.", "sum.none" to "Нет",
         "note.home" to "%s включает отобранные дополнительные источники и региональные каналы.",
-        "note.other" to "Бесплатные каналы для %s поступают из iptv-org. Для некоторых стран их немного.",
+        "note.other" to "Бесплатные каналы (%s) поступают из iptv-org. Для некоторых стран их немного.",
         "cat.Near" to "Рядом с вами", "cat.National" to "Национальные", "cat.Sports" to "Спорт", "cat.Movies" to "Фильмы",
         "cat.Entertainment" to "Развлечения и сериалы", "cat.News" to "Новости", "cat.Kids" to "Детям и мультфильмы",
         "cat.Documentary" to "Документальные", "cat.Music" to "Музыка и радио", "cat.Lifestyle" to "Стиль жизни",
