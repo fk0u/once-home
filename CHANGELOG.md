@@ -5,6 +5,16 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+### Baru
+- Tiga tampilan Home: Modern, Compact, Classic (Pengaturan → Tampilan).
+- Pengingat ibadah lintas agama: Islam, Kristen, Katolik, Buddha, Hindu, atau tanpa pengingat.
+- Bahasa baru: हिन्दी, 한국어, 日本語, Русский, Español.
+- Admin bisa memblokir versi lama; TV menampilkan layar pembaruan wajib.
+- Lisensi kini GPL-3.0.
+
+### Perbaikan
+- Jadwal TV tidak lagi berhenti di layar hitam saat memori habis memuat panduan program (#197).
+
 ## 4.0.1
 
 **ONCE v4.0.1** · Home lebih bersih, Pusat Kontrol bergaya tvOS, dan semua rilis kini bernama ONCE.
