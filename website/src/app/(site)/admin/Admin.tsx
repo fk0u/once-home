@@ -326,7 +326,13 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
   const loadDevices = useCallback(() => {
     let live = true; // a slower answer for an older search must not replace the current one
     api<{ devices: Device[]; total: number }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}&limit=${PAGE}&offset=${offset}`)
-      .then((d) => { if (live) { setDevErr(""); setDevices(d.devices || []); setTotal(Number(d.total || 0)); } })
+      .then((d) => {
+        if (!live) return;
+        const t = Number(d.total || 0);
+        // the last device on a later page was removed: step back to the last page that still has rows
+        if (!d.devices?.length && offset > 0 && t > 0) { setOffset(Math.floor((t - 1) / PAGE) * PAGE); return; }
+        setDevErr(""); setDevices(d.devices || []); setTotal(t);
+      })
       .catch((e: Error) => { if (live) { setDevErr(e.message); setDevices([]); } });
     return () => { live = false; };
   }, [q, platform, offset]);

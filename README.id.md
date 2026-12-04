@@ -65,7 +65,8 @@ Mulai v4.0.1 nama file rilis diawali `ONCE-*`. Setiap rilis menyertakan checksum
 ## Privasi
 
 Aplikasi melapor dengan ID perangkat acak, versi aplikasi, platform, model perangkat, dan negara yang dipilih di aplikasi.
-Tidak ada nama, e-mail, pelacakan lokasi, atau alamat IP yang disimpan (hanya hash satu arah yang dipotong).
+Tidak ada nama, e-mail, pelacakan lokasi, atau alamat IP mentah yang disimpan; hanya SHA-256 tanpa salt yang dipotong
+dari IP terakhir (alamat IPv4 tetap bisa ditebak dengan mencoba semua alamat).
 Waktu aktif dijumlahkan per hari dan platform dari lamanya koneksi push terbuka, tanpa riwayat per perangkat.
 Lihat [docs/ADMIN.md](docs/ADMIN.md).
 
