@@ -122,9 +122,9 @@ Accepted values (anything else falls back to the default):
 | `platform` | `android_tv`, `android_phone`, `macos_intel`, `macos_arm64`, `windows`, `linux` | `linux` |
 | `device_id` | 8–80 chars of `a-z A-Z 0-9 . _ : -` | required (`400` otherwise) |
 
-### Admin (authentication required)
+### Admin endpoints
 
-Send either the `tahoe_admin` session cookie from `/api/admin/login` or an `Authorization: Bearer <token>` header.
+`POST /api/admin/login` takes `{"username", "password"}` and needs no session. Every other admin route needs either the `tahoe_admin` session cookie from `/api/admin/login` or an `Authorization: Bearer <token>` header.
 
 | Method and path | Purpose |
 |---|---|

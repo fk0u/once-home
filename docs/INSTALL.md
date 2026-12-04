@@ -124,7 +124,8 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
 Already have the APK? Install it, then run steps 4 and 5 to make it the home screen:
 
 ```bash
-adb connect 192.168.1.50:5555
+export TV_HOST=192.168.1.50   # used by tools/tv.py in steps 4 and 5
+adb connect $TV_HOST:5555
 adb install ONCE-Android-TV.apk
 ```
 

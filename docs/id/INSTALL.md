@@ -105,7 +105,8 @@ Butuh Python 3, JDK 17, Android SDK (platform 36, build-tools 34+) dan alamat IP
 Sudah punya APK-nya? Pasang, lalu jalankan langkah 4 dan 5 agar jadi layar utama:
 
 ```bash
-adb connect 192.168.1.50:5555
+export TV_HOST=192.168.1.50   # dipakai tools/tv.py di langkah 4 dan 5
+adb connect $TV_HOST:5555
 adb install ONCE-Android-TV.apk
 ```
 

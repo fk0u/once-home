@@ -78,16 +78,17 @@ Until then, deploy by hand with the steps below.
 
 ### Control plane
 
-1. Back up the code and the data directory. Stop the server first so the SQLite WAL is consistent:
-
-   ```bash
-   ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server && S=$(date +%F-%H%M) && sudo tar czf /var/backups/tahoe-server-$S.tgz -C /opt tahoe-server && sudo tar czf /var/backups/tahoe-data-$S.tgz -C /var/lib tahoe-server'
-   ```
-
-2. Run the tests locally:
+1. Run the tests locally first. Stop here if they fail:
 
    ```bash
    (cd "$REPO/server" && npm test)
+   ```
+
+2. Back up the code and the data directory. The server stops briefly so the SQLite WAL is consistent, and restarts
+   even if the backup fails:
+
+   ```bash
+   ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server; S=$(date +%F-%H%M); sudo tar czf /var/backups/tahoe-server-$S.tgz -C /opt tahoe-server && sudo tar czf /var/backups/tahoe-data-$S.tgz -C /var/lib tahoe-server; pm2 restart tahoe-server'
    ```
 
 3. Upload and restart:
@@ -119,7 +120,7 @@ Until then, deploy by hand with the steps below.
 | Part | Command |
 |---|---|
 | Website | `ssh -i "$KEY" "$HOST" 'T=$(mktemp -d) && sudo tar xzf /var/backups/once-site-<stamp>.tgz -C $T && sudo rsync -a --delete $T/once.kousozo.tech/ /var/www/once.kousozo.tech/ && sudo rm -r -- "$T"'` |
-| Control plane | `ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server && sudo tar xzf /var/backups/tahoe-server-<stamp>.tgz -C /opt && sudo tar xzf /var/backups/tahoe-data-<stamp>.tgz -C /var/lib && pm2 restart tahoe-server'` (the data restore drops changes made since the backup) |
+| Control plane | `ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server; C=$(mktemp -d); D=$(mktemp -d); sudo tar xzf /var/backups/tahoe-server-<stamp>.tgz -C $C && sudo tar xzf /var/backups/tahoe-data-<stamp>.tgz -C $D && sudo rsync -a --delete $C/tahoe-server/ /opt/tahoe-server/ && sudo rsync -a --delete $D/tahoe-server/ /var/lib/tahoe-server/; pm2 restart tahoe-server'` (drops data changes made since the backup) |
 | nginx | `sudo cp <file>.bak-<stamp> <file> && sudo nginx -t && sudo systemctl reload nginx` |
 
 List backups with `ls -lt /var/backups | head`.

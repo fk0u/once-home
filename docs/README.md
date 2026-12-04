@@ -19,7 +19,8 @@ Find your role below, then open the first document in that row.
 
 ## Main documents
 
-Other files in this folder (design notes, brand assets, diary, screenshots) are working material.
+Reference material also lives here: [brand/](brand/) (logo and brand rules), [design/](design/) and
+[screenshots/](screenshots/README.md). [diary/](diary/) holds working notes.
 
 ### Using ONCE
 
@@ -28,6 +29,7 @@ Other files in this folder (design notes, brand assets, diary, screenshots) are 
 | [USER-GUIDE.md](USER-GUIDE.md) | Every screen, remote key and setting on the TV, phone and desktop |
 | [INSTALL.md](INSTALL.md) · [id/INSTALL.md](id/INSTALL.md) | Installing on each device, permissions, API keys, debloat, restoring the TV |
 | [ACCOUNTS.md](ACCOUNTS.md) | The optional private account server that syncs a profile between phone and TV |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) · [id/CONTRIBUTING.md](id/CONTRIBUTING.md) | How to contribute |
 
 ### Engineering
 
