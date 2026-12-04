@@ -18,6 +18,11 @@ const DEFAULT_CHANNEL_OVERRIDES = {
   featured_notice: "",
 };
 
+// Per platform: the lowest supported app version, exact versions that are switched off, and the text shown with
+// the "please update" screen. Empty min = no minimum.
+export const VERSION_PLATFORMS = ["tv", "phone", "desktop", "webos"];
+const DEFAULT_VERSION_POLICY = Object.fromEntries(VERSION_PLATFORMS.map((p) => [p, { min: "", blocked: [], message: "" }]));
+
 /**
  * Embedded SQLite data store for ONCE devices, notifications, configs, and admin users.
  */
@@ -135,6 +140,10 @@ export function getConfig(db) {
   return {
     update_policy: { ...DEFAULT_UPDATE_POLICY, ...(map.update_policy || {}) },
     channel_overrides: { ...DEFAULT_CHANNEL_OVERRIDES, ...(map.channel_overrides || {}) },
+    version_policy: Object.fromEntries(
+      VERSION_PLATFORMS.map((p) => [p, { ...DEFAULT_VERSION_POLICY[p], ...((map.version_policy || {})[p] || {}) }])
+    ),
+    feature_flags: map.feature_flags && typeof map.feature_flags === "object" ? map.feature_flags : {},
   };
 }
 
@@ -142,7 +151,9 @@ export function setConfig(db, key, val) {
   const merged =
     key === "update_policy"
       ? { ...DEFAULT_UPDATE_POLICY, ...val }
-      : { ...DEFAULT_CHANNEL_OVERRIDES, ...val };
+      : key === "channel_overrides"
+        ? { ...DEFAULT_CHANNEL_OVERRIDES, ...val }
+        : val; // version_policy and feature_flags are validated whole by the caller
   db.prepare(
     `INSERT INTO admin_config (key, value, updated_at) VALUES (?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`

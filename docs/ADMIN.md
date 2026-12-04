@@ -32,7 +32,19 @@ when the server starts (see [`server/deploy`](../server/deploy/)). After 6 wrong
 | Countries | Countries and world regions | The country each app is set to, grouped into regions in the browser |
 | Health | Control plane up/latency, push connections, channel catalogue, stream servers and probed channels | `GET /api/health`, `GET /api/public/catalog`, [`data/health/status.json`](../data/health/status.json) (written by the scheduled health check) |
 | Live | The `/watch` player | `GET /api/public/channels/preview` |
-| Push & config | Send push notifications, update policy, announcement, blocked hosts, audit log | Existing `/api/admin/notifications`, `/config`, `/audit` |
+| Push & config | App versions per platform (minimum, blocked versions, message), feature flags, push notifications, update policy, announcement and featured notice, blocked hosts and channel URLs, audit log | `/api/admin/notifications`, `PUT /api/admin/config` (admin only), `/audit` |
+
+### Version policy (public)
+
+`GET /api/public/version-policy` (no login, cached 60 s) returns, for `tv`, `phone`, `desktop` and `webos`:
+
+```json
+{ "tv": { "min": "4.0.1", "blocked": ["3.9.0"], "message": "Please update ONCE" }, "phone": { "min": "", "blocked": [], "message": "" } }
+```
+
+An app shows its "please update" screen when its version is below `min` (empty = no minimum) or listed in
+`blocked`. Versions are dotted numbers (`4.0.1`). The admin sets it in **Push & config → App versions**; saving also
+pushes the full config (including `version_policy` and `feature_flags`) to online apps as a `config` push event.
 
 When a source has no data yet, the tab says so. Nothing is estimated or filled in.
 

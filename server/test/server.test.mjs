@@ -546,6 +546,22 @@ test("saving config from the web form keeps the fields it does not send", async 
   } finally { await srv.close(); }
 });
 
+test("version policy: admin sets it, public endpoint serves it, writes need admin", async () => {
+  const srv = await startTestServer();
+  try {
+    const empty = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
+    assert.deepEqual(empty.tv, { min: "", blocked: [], message: "" });
+    const body = JSON.stringify({ version_policy: { tv: { min: "4.0.1", blocked: ["3.9.0", "bad", "3.9.0"], message: "Please update" } }, feature_flags: { arcade: true, "Bad Key": true } });
+    assert.equal((await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json" }, body })).status, 401);
+    const token = await adminLogin(srv.base);
+    const after = await (await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body })).json();
+    assert.deepEqual(after.feature_flags, { arcade: true });
+    const pol = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
+    assert.deepEqual(pol.tv, { min: "4.0.1", blocked: ["3.9.0"], message: "Please update" });
+    assert.deepEqual(pol.phone, { min: "", blocked: [], message: "" });
+  } finally { await srv.close(); }
+});
+
 test("heartbeats are rate-limited per address", async () => {
   const srv = await startTestServer();
   try {

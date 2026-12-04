@@ -19,6 +19,7 @@ import {
   recordUsage,
   setConfig,
   upsertDevice,
+  VERSION_PLATFORMS,
 } from "./db.mjs";
 import {
   extractBearerOrCookie,
@@ -447,6 +448,11 @@ export function createTahoeServer({
         );
       }
 
+      if (method === "GET" && path === "/api/public/version-policy") {
+        // Apps compare their own version with this and show a "please update" screen when below min or blocked.
+        return sendJson(res, 200, getConfig(db).version_policy, { ...cors, "Cache-Control": "public, max-age=60" });
+      }
+
       if (method === "GET" && path === "/api/public/catalog") {
         const c = await getCachedCatalog();
         if (!c) return sendJson(res, 503, { error: "Catalogue unavailable" }, cors);
@@ -866,6 +872,26 @@ export function createTahoeServer({
             announcement: has(co, "announcement") ? sanitizeStr(co.announcement, 300) : old.announcement,
             featured_notice: has(co, "featured_notice") ? sanitizeStr(co.featured_notice, 300) : old.featured_notice,
           });
+        }
+        if (body.version_policy && typeof body.version_policy === "object") {
+          const ver = (x) => (typeof x === "string" && /^\d{1,5}(\.\d{1,5}){0,3}$/.test(x.trim()) ? x.trim() : "");
+          const next = {};
+          for (const p of VERSION_PLATFORMS) {
+            const v = body.version_policy[p], old = cur.version_policy[p];
+            if (!v || typeof v !== "object") { next[p] = old; continue; }
+            next[p] = {
+              min: has(v, "min") ? ver(v.min) : old.min,
+              blocked: Array.isArray(v.blocked) ? [...new Set(v.blocked.map(ver).filter(Boolean))].slice(0, 50) : old.blocked,
+              message: has(v, "message") ? sanitizeStr(v.message, 300) : old.message,
+            };
+          }
+          setConfig(db, "version_policy", next);
+        }
+        if (body.feature_flags && typeof body.feature_flags === "object" && !Array.isArray(body.feature_flags)) {
+          const flags = {};
+          for (const [k, v] of Object.entries(body.feature_flags).slice(0, 50))
+            if (/^[a-z0-9_]{1,40}$/.test(k)) flags[k] = Boolean(v);
+          setConfig(db, "feature_flags", flags);
         }
         const cfg = getConfig(db);
         broadcastSseEvent("config", cfg);

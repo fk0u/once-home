@@ -26,8 +26,12 @@ type Analytics = {
 type Notification = { id: number; title: string; kind: string; target_platform?: string; target_role?: string; delivered_count?: number; opened_count?: number };
 type Config = {
   update_policy: { force_modal?: boolean; min_version_code?: number; recommended_version?: string; modal_title?: string; modal_message?: string };
-  channel_overrides: { announcement?: string; blocked_hosts?: string[] };
+  channel_overrides: { announcement?: string; featured_notice?: string; blocked_hosts?: string[]; blocked_urls?: string[] };
+  version_policy?: Record<string, { min: string; blocked: string[]; message: string }>;
+  feature_flags?: Record<string, boolean>;
 };
+const VERSION_PLATFORMS = [["tv", "TV (ONCE Home)"], ["phone", "Phone & tablet"], ["desktop", "Desktop"], ["webos", "LG webOS"]] as const;
+const lines = (v: FormDataEntryValue | null) => String(v || "").split(/[\r\n,]+/).map((x) => x.trim()).filter(Boolean);
 type AdminOverview = { overview: Overview; config: Config; recent_notifications: Notification[] };
 type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number };
 type Audit = { created_at: number; actor: string; action: string; details: string };
@@ -501,7 +505,9 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
           },
           channel_overrides: {
             announcement: f.get("announce"),
-            blocked_hosts: String(f.get("blocked") || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean),
+            featured_notice: f.get("featured"),
+            blocked_hosts: lines(f.get("blocked")),
+            blocked_urls: lines(f.get("blockedurls")),
           },
         }),
       });
@@ -510,8 +516,64 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
     } catch (x) { setCfgSt("Error: " + (x as Error).message); }
   }
 
+  const [verSt, setVerSt] = useState("");
+  const vp = ov.config.version_policy || {};
+  const flags = ov.config.feature_flags || {};
+  async function saveVersions(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const nextFlags: Record<string, boolean> = {};
+    for (const k of Object.keys(flags)) if (f.get("flag-del-" + k) !== "on") nextFlags[k] = f.get("flag-" + k) === "on";
+    const added = String(f.get("newflag") || "").trim().toLowerCase();
+    if (added) nextFlags[added] = true;
+    setVerSt("Saving…");
+    try {
+      await api("/api/admin/config", {
+        method: "PUT",
+        body: JSON.stringify({
+          version_policy: Object.fromEntries(VERSION_PLATFORMS.map(([p]) => [p, { min: f.get("min-" + p), blocked: lines(f.get("blk-" + p)), message: f.get("msg-" + p) }])),
+          feature_flags: nextFlags,
+        }),
+      });
+      setVerSt("Saved and pushed to online apps.");
+      await reload();
+    } catch (x) { setVerSt("Error: " + (x as Error).message); }
+  }
+
   return (
     <>
+      <Card title="App versions & feature flags" sub="Apps below the minimum, or on a blocked version, show a “please update” screen. Versions look like 4.0.1; empty means no minimum. Public at /api/public/version-policy.">
+        <form onSubmit={saveVersions} key={JSON.stringify([vp, flags])}>
+          <div className="table-wrap">
+            <table className="data">
+              <thead><tr><th>Platform</th><th>Minimum version</th><th>Blocked versions (comma or line)</th><th>Message</th></tr></thead>
+              <tbody>
+                {VERSION_PLATFORMS.map(([p, label]) => (
+                  <tr key={p}>
+                    <td>{label}</td>
+                    <td><input className="input" name={"min-" + p} aria-label={label + " minimum version"} placeholder="4.0.1" pattern="\d+(\.\d+){0,3}" defaultValue={vp[p]?.min || ""} /></td>
+                    <td><input className="input" name={"blk-" + p} aria-label={label + " blocked versions"} placeholder="3.9.0, 3.9.1" defaultValue={(vp[p]?.blocked || []).join(", ")} /></td>
+                    <td><input className="input" name={"msg-" + p} aria-label={label + " update message"} maxLength={300} defaultValue={vp[p]?.message || ""} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <fieldset className="field">
+            <legend>Feature flags</legend>
+            {!Object.keys(flags).length && <p className="dl-sub">No flags yet.</p>}
+            {Object.entries(flags).map(([k, v]) => (
+              <div key={k}>
+                <label className="check"><input type="checkbox" name={"flag-" + k} defaultChecked={v} /> <code>{k}</code></label>{" "}
+                <label className="check"><input type="checkbox" name={"flag-del-" + k} /> remove</label>
+              </div>
+            ))}
+            <label htmlFor="f-newflag">Add a flag (on)</label>
+            <input className="input" id="f-newflag" name="newflag" placeholder="new_feature" pattern="[a-z0-9_]{1,40}" />
+          </fieldset>
+          <button className="btn primary small" type="submit">Save</button> <span className="dl-sub" role="status">{verSt}</span>
+        </form>
+      </Card>
       <div className="split-2">
         <Card title="Send a push notification" sub="Delivered live to open apps and in the background on Android.">
           <form onSubmit={push}>
@@ -548,7 +610,9 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
             <div className="field"><label htmlFor="f-mtitle">Pop-up title</label><input className="input" id="f-mtitle" name="mtitle" defaultValue={pol.modal_title || ""} /></div>
             <div className="field"><label htmlFor="f-mbody">Pop-up message</label><textarea className="input" id="f-mbody" name="mbody" defaultValue={pol.modal_message || ""} /></div>
             <div className="field"><label htmlFor="f-announce">Announcement banner</label><input className="input" id="f-announce" name="announce" defaultValue={ch.announcement || ""} /></div>
+            <div className="field"><label htmlFor="f-featured">Featured notice</label><input className="input" id="f-featured" name="featured" defaultValue={ch.featured_notice || ""} /></div>
             <div className="field"><label htmlFor="f-blocked">Blocked stream hosts (one per line)</label><textarea className="input" id="f-blocked" name="blocked" defaultValue={(ch.blocked_hosts || []).join("\n")} /></div>
+            <div className="field"><label htmlFor="f-blockedurls">Blocked channel URLs (one per line)</label><textarea className="input" id="f-blockedurls" name="blockedurls" defaultValue={(ch.blocked_urls || []).join("\n")} /></div>
             <button className="btn primary small" type="submit">Save</button> <span className="dl-sub">{cfgSt}</span>
           </form>
         </Card>
