@@ -551,11 +551,13 @@ test("version policy: admin sets it, public endpoint serves it, writes need admi
   try {
     const empty = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
     assert.deepEqual(empty.tv, { min: "", blocked: [], message: "" });
-    const body = JSON.stringify({ version_policy: { tv: { min: "4.0.1", blocked: ["3.9.0", "bad", "3.9.0"], message: "Please update" } }, feature_flags: { arcade: true, "Bad Key": true } });
+    const body = JSON.stringify({ version_policy: { tv: { min: "4.0.1", blocked: ["3.9.0", " 3.9.0"], message: "Please update" } }, feature_flags: { arcade: true, "Bad Key": true } });
     assert.equal((await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json" }, body })).status, 401);
     const token = await adminLogin(srv.base);
     const after = await (await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body })).json();
     assert.deepEqual(after.feature_flags, { arcade: true });
+    const bad = await fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ version_policy: { tv: { min: "v4.0.1" } } }) });
+    assert.equal(bad.status, 400, "a typo is rejected, not saved as no minimum");
     const pol = await (await fetch(`${srv.base}/api/public/version-policy`)).json();
     assert.deepEqual(pol.tv, { min: "4.0.1", blocked: ["3.9.0"], message: "Please update" });
     assert.deepEqual(pol.phone, { min: "", blocked: [], message: "" });

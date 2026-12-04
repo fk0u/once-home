@@ -31,6 +31,8 @@ type Config = {
   feature_flags?: Record<string, boolean>;
 };
 const VERSION_PLATFORMS = [["tv", "TV (ONCE Home)"], ["phone", "Phone & tablet"], ["desktop", "Desktop"], ["webos", "LG webOS"]] as const;
+const VERSION_LIST = String.raw`\s*\d{1,5}(\.\d{1,5}){0,3}(\s*,\s*\d{1,5}(\.\d{1,5}){0,3})*\s*`;
+const nl = (v: FormDataEntryValue | null) => String(v || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const lines = (v: FormDataEntryValue | null) => String(v || "").split(/[\r\n,]+/).map((x) => x.trim()).filter(Boolean);
 type AdminOverview = { overview: Overview; config: Config; recent_notifications: Notification[] };
 type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number };
@@ -506,8 +508,8 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
           channel_overrides: {
             announcement: f.get("announce"),
             featured_notice: f.get("featured"),
-            blocked_hosts: lines(f.get("blocked")),
-            blocked_urls: lines(f.get("blockedurls")),
+            blocked_hosts: nl(f.get("blocked")),
+            blocked_urls: nl(f.get("blockedurls")),
           },
         }),
       });
@@ -542,7 +544,7 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
 
   return (
     <>
-      <Card title="App versions & feature flags" sub="Apps below the minimum, or on a blocked version, show a “please update” screen. Versions look like 4.0.1; empty means no minimum. Public at /api/public/version-policy.">
+      <Card title="App versions & feature flags" sub="Apps below the minimum, or on a blocked version, show a “please update” screen. Versions look like 4.0.1; empty means no minimum. Served at /api/public/version-policy and in the config push; the apps start enforcing it from the release that adds support for it, so older builds ignore it.">
         <form onSubmit={saveVersions} key={JSON.stringify([vp, flags])}>
           <div className="table-wrap">
             <table className="data">
@@ -552,7 +554,7 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
                   <tr key={p}>
                     <td>{label}</td>
                     <td><input className="input" name={"min-" + p} aria-label={label + " minimum version"} placeholder="4.0.1" pattern="\d+(\.\d+){0,3}" defaultValue={vp[p]?.min || ""} /></td>
-                    <td><input className="input" name={"blk-" + p} aria-label={label + " blocked versions"} placeholder="3.9.0, 3.9.1" defaultValue={(vp[p]?.blocked || []).join(", ")} /></td>
+                    <td><input className="input" name={"blk-" + p} aria-label={label + " blocked versions"} placeholder="3.9.0, 3.9.1" pattern={VERSION_LIST} title="Numbers like 3.9.0, separated by commas" defaultValue={(vp[p]?.blocked || []).join(", ")} /></td>
                     <td><input className="input" name={"msg-" + p} aria-label={label + " update message"} maxLength={300} defaultValue={vp[p]?.message || ""} /></td>
                   </tr>
                 ))}
@@ -565,7 +567,7 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
             {Object.entries(flags).map(([k, v]) => (
               <div key={k}>
                 <label className="check"><input type="checkbox" name={"flag-" + k} defaultChecked={v} /> <code>{k}</code></label>{" "}
-                <label className="check"><input type="checkbox" name={"flag-del-" + k} /> remove</label>
+                <label className="check"><input type="checkbox" name={"flag-del-" + k} aria-label={`Remove flag ${k}`} /> remove</label>
               </div>
             ))}
             <label htmlFor="f-newflag">Add a flag (on)</label>

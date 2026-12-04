@@ -847,6 +847,17 @@ export function createTahoeServer({
         // min_version), and those must keep what the desktop admin set.
         const cur = getConfig(db);
         const has = (o, k) => o[k] !== undefined;
+        // reject a bad version before anything is saved, so a typo never silently clears an update floor
+        const VER = /^\d{1,5}(\.\d{1,5}){0,3}$/;
+        if (body.version_policy && typeof body.version_policy === "object") {
+          for (const p of VERSION_PLATFORMS) {
+            const v = body.version_policy[p];
+            if (!v || typeof v !== "object") continue;
+            const bad = [...(has(v, "min") && String(v.min ?? "").trim() !== "" ? [v.min] : []), ...(Array.isArray(v.blocked) ? v.blocked : [])]
+              .filter((x) => typeof x !== "string" || !VER.test(x.trim()));
+            if (bad.length) return sendJson(res, 400, { error: `invalid version for ${p}: ${String(bad[0]).slice(0, 24)} (use numbers like 4.0.1)` }, cors);
+          }
+        }
         if (body.update_policy && typeof body.update_policy === "object") {
           const up = body.update_policy, old = cur.update_policy;
           setConfig(db, "update_policy", {
