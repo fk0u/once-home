@@ -250,11 +250,10 @@ final class Sheets {
                     Ui.click(panel);
                     int dir = e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
                     if (panel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) dir = -dir; // D-pad follows the mirrored grid
-                    // a row of several tiles: ◀ ▶ move between them first and step a value only at the row's edge, so every
-                    // tile stays reachable (OK still steps a stepper)
+                    // a stepper (sleep timer, Move, Kids limits) takes ◀ ▶ itself; other tiles move focus along the row
                     boolean canMove = c + dir >= 0 && c + dir < rows.get(r).size();
-                    if (canMove && rows.get(r).size() > 1) { c += dir; render(); }
-                    else if (it.adjust != null) { it.adjust.by(dir); refresh(); }
+                    if (it.adjust != null) { it.adjust.by(dir); refresh(); }
+                    else if (canMove) { c += dir; render(); }
                     return true;
                 }
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
@@ -420,8 +419,10 @@ final class Sheets {
             if (!hidden) return s.replace("\"", "");
             // Android 9 hides the SSID without location access; the link itself may still be up.
             String lang = TvViewer.get(c).getLanguage();
-            return info != null && info.getNetworkId() != -1 && info.getIpAddress() != 0
-                    ? I18n.get(lang, "tv.cc_wifi_on") : I18n.get(lang, "tv.cc_wifi_off");
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo(); // not location-gated, unlike the SSID / network id
+            boolean up = ni != null && ni.isConnected() && ni.getType() == android.net.ConnectivityManager.TYPE_WIFI;
+            return I18n.get(lang, up ? "tv.cc_wifi_on" : "tv.cc_wifi_off");
         }
     }
 

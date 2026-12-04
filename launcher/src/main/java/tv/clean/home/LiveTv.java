@@ -1205,7 +1205,7 @@ public class LiveTv extends Activity {
                 if (e.getRepeatCount() == 0) { pendingCenterKey = true; e.startTracking(); }
                 return true; // tap = list, hold = "not live"
             case KeyEvent.KEYCODE_DPAD_LEFT:
-                if (slate.getVisibility() == View.VISIBLE) { checkOrOpenNetwork(); return true; } // the slate's "◀ Check network"
+                if (slate.getVisibility() == View.VISIBLE) { if (e.getRepeatCount() == 0) checkOrOpenNetwork(); return true; } // the slate's "◀ Check network", once per press
                 openGuide(); return true;
             case KeyEvent.KEYCODE_MENU: openGuide(); return true;
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE:

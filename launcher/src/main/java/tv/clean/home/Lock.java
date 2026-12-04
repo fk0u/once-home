@@ -25,6 +25,17 @@ public class Lock extends DreamService {
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
         view = new LockView(this);
         setContentView(view);
+        getSharedPreferences("home", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(offWatch);
+    }
+
+    /** Turned off from the phone while it is showing: leave at once instead of waiting for the next start. */
+    final android.content.SharedPreferences.OnSharedPreferenceChangeListener offWatch = (p, k) -> {
+        if ("dream_enabled".equals(k) && !p.getBoolean(k, true)) finish();
+    };
+
+    @Override public void onDetachedFromWindow() {
+        getSharedPreferences("home", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(offWatch);
+        super.onDetachedFromWindow();
     }
 
     @Override public void onDreamingStarted() { super.onDreamingStarted(); if (view != null) view.start(); }

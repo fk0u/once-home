@@ -337,7 +337,7 @@ final class ParentalSheets {
 
         @Override public boolean key(KeyEvent e) {
             int k = e.getKeyCode();
-            if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) return true; // only the PIN (+30 min) or leaving the profile closes it
+            if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) return true; // Back/Menu never dismiss it; the PIN (+30 min) or leaving the profile does (cancelling a PIN prompt returns here)
             return super.key(e);
         }
     }

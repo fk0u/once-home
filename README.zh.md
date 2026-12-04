@@ -135,7 +135,7 @@ ONCE 起初只是作者闲来无事做的一个业余项目——也源于一个
 
 ## 参与贡献
 
-- 📣 **服务动态：** 在 WhatsApp 关注 [TahoeTV OFFICIAL 频道](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n)。
+- 📣 **服务动态：** 在 WhatsApp 关注 [ONCE OFFICIAL 频道](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n)。
 
 ONCE **对全世界所有人免费开放**：fork 它、为你的国家或家人配置它、以 MIT 许可证发布你自己的版本，
 或者把改进提交回来。欢迎任何人提交 Pull Request——用 English、Bahasa Indonesia 或 中文 提交 issue 和 PR 都可以。

@@ -1254,7 +1254,7 @@ fun HelpCenterPage() {
 private data class GhPerson(val login: String, val avatar: String, val commits: Int, val url: String)
 
 /** Real numbers from the GitHub API (contributors, stars, languages); null while loading or offline. */
-private data class GhStats(val people: List<GhPerson>, val stars: Int, val langs: Int)
+private data class GhStats(val people: List<GhPerson>, val stars: Int?, val langs: Int?)
 
 private fun ghJson(path: String): String {
     val conn = java.net.URL("https://api.github.com/repos/fk0u/once-home$path").openConnection() as java.net.HttpURLConnection
@@ -1268,8 +1268,8 @@ private fun loadGhStats(): GhStats {
     val people = (0 until arr.length()).map { arr.getJSONObject(it) }
         .filter { it.optString("type") != "Bot" && !it.optString("login").endsWith("[bot]") }
         .map { GhPerson(it.optString("login"), it.optString("avatar_url"), it.optInt("contributions"), it.optString("html_url")) }
-    val stars = runCatching { org.json.JSONObject(ghJson("")).optInt("stargazers_count") }.getOrDefault(0)
-    val langs = runCatching { org.json.JSONObject(ghJson("/languages")).length() }.getOrDefault(0)
+    val stars = runCatching { org.json.JSONObject(ghJson("")).optInt("stargazers_count") }.getOrNull() // unavailable stays "–", never a fake 0
+    val langs = runCatching { org.json.JSONObject(ghJson("/languages")).length() }.getOrNull()
     return GhStats(people, stars, langs)
 }
 
@@ -1291,7 +1291,7 @@ fun ContributorsPage() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(
                 (st?.people?.size?.toString() ?: "–") to I18n.get(lang, "contrib.stat_people"),
-                (st?.let { compact(it.stars) } ?: "–") to I18n.get(lang, "contrib.stat_stars"),
+                (st?.stars?.let { compact(it) } ?: "–") to I18n.get(lang, "contrib.stat_stars"),
                 (st?.langs?.toString() ?: "–") to I18n.get(lang, "contrib.stat_langs"),
             ).forEach { (num, label) ->
                 Column(
@@ -1341,7 +1341,7 @@ private fun GhAvatar(p: GhPerson) {
     LaunchedEffect(p.login) {
         img = runCatching {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                java.net.URL(p.avatar + (if ('?' in p.avatar) "&" else "?") + "s=120").openStream().use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()
+                (java.net.URL(p.avatar + (if ('?' in p.avatar) "&" else "?") + "s=120").openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }).getInputStream().use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()
             }
         }.getOrNull()
     }

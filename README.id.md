@@ -182,7 +182,7 @@ pun — issue dan PR dalam English, Bahasa Indonesia, atau 中文 semuanya boleh
 - 🐞 **Lapor bug:** pakai **Kirim log** di app, lalu buka [issue baru](https://github.com/fk0u/once-home/issues/new/choose).
 - 💡 **Ambil issue:** [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue) · [`help wanted`](https://github.com/fk0u/once-home/labels/help%20wanted).
 - 💬 **Tanya atau diskusi** di [Discussions](https://github.com/fk0u/once-home/discussions).
-- 📣 **Kabar layanan:** ikuti [saluran TahoeTV OFFICIAL di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+- 📣 **Kabar layanan:** ikuti [saluran ONCE OFFICIAL di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
 - 📣 **Bagikan** ke grup Android TV, STB, atau komunitas IPTV.
 
 Mulai dari [docs/id/CONTRIBUTING.md](docs/id/CONTRIBUTING.md). Celah keamanan lewat [SECURITY.md](SECURITY.md#bahasa-indonesia), jangan lewat issue publik.

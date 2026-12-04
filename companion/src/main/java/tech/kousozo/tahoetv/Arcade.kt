@@ -42,7 +42,7 @@ fun ArcadeScreen(onClose: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
-                Text("Segera Hadir · ONCE Arcade", color = Color(0xFFA8FF1A), fontSize = TypeScale.Label)
+                Text("Segera Hadir", color = Color(0xFFA8FF1A), fontSize = TypeScale.Label)
             }
         }
 

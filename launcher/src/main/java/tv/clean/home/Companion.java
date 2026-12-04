@@ -102,6 +102,19 @@ final class Companion extends NanoWSD {
 
     void startAll() {
         try { start(NanoHTTPD.SOCKET_READ_TIMEOUT, true); } catch (IOException e) { return; }
+        registerNsd();
+        pingExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        syncTunnels();
+        pingExec.scheduleAtFixedRate(this::heartbeat, PING_INTERVAL_MS, PING_INTERVAL_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    /** Re-announce on the network under the new TV name (phone Settings → TV name). */
+    void renameNsd() {
+        try { if (nsdReg != null) ((NsdManager) ctx.getSystemService(Context.NSD_SERVICE)).unregisterService(nsdReg); } catch (Exception ignored) {}
+        registerNsd();
+    }
+
+    private void registerNsd() {
         String id = deviceId();
         NsdServiceInfo si = new NsdServiceInfo();
         si.setServiceName(tvName() + " (" + id.substring(0, 4).toUpperCase(Locale.ROOT) + ")"); // the name chosen on the phone
@@ -119,9 +132,6 @@ final class Companion extends NanoWSD {
             public void onServiceUnregistered(NsdServiceInfo s) {}
         };
         try { ((NsdManager) ctx.getSystemService(Context.NSD_SERVICE)).registerService(si, NsdManager.PROTOCOL_DNS_SD, nsdReg); } catch (Exception ignored) {}
-        pingExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
-        syncTunnels();
-        pingExec.scheduleAtFixedRate(this::heartbeat, PING_INTERVAL_MS, PING_INTERVAL_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
     }
 
     private void heartbeat() {

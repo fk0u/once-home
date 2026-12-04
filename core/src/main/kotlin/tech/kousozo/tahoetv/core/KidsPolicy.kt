@@ -132,14 +132,17 @@ object KidsPolicy {
                     historyMinutes.remove(firstKey)
                 }
             }
+            // a "+30 min" granted near midnight carries past it (graceUntilMin may run beyond 24:00); only the next day counts
+            graceUntilMin = if (graceUntilMin > 24 * 60 && date.isNotBlank() && today == nextDay(date)) graceUntilMin - 24 * 60 else -1
             date = today
             watchedSeconds = 0
             bonusSeconds = 0
-            graceUntilMin = -1
             warnedDate = ""
             byChannel.clear()
             byApp.clear()
         }
+
+        private fun nextDay(d: String): String = runCatching { java.time.LocalDate.parse(d).plusDays(1).toString() }.getOrDefault("")
 
         @Synchronized
         @JvmOverloads
@@ -169,7 +172,7 @@ object KidsPolicy {
             if (minutes <= 0) return
             ensureDay(today)
             bonusSeconds += minutes * 60
-            graceUntilMin = minOf(24 * 60, maxOf(graceUntilMin, nowMin) + minutes) // outside the allowed hours too
+            graceUntilMin = maxOf(graceUntilMin, nowMin) + minutes // outside the allowed hours too; may run past midnight
         }
 
         @Synchronized
