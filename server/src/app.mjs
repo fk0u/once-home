@@ -9,12 +9,14 @@ import {
   addAudit,
   createNotification,
   getConfig,
+  getAnalytics,
   getFleetOverview,
   listAudit,
   listDevices,
   listNotifications,
   notificationMatchesDevice,
   pendingNotificationsForDevice,
+  recordUsage,
   setConfig,
   upsertDevice,
 } from "./db.mjs";
@@ -605,8 +607,10 @@ export function createTahoeServer({
           res.write(`id: ${n.id}\nevent: push\ndata: ${JSON.stringify(n)}\n\n`);
         }
 
+        const openedAt = Date.now();
         req.on("close", () => {
           sseClients.delete(client);
+          try { recordUsage(db, dev, Date.now() - openedAt); } catch { /* usage totals are best effort */ }
         });
         return;
       }
@@ -727,6 +731,13 @@ export function createTahoeServer({
           },
           cors
         );
+      }
+
+      if (method === "GET" && path === "/api/admin/analytics") {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const days = Math.max(1, Math.min(365, Number(u.searchParams.get("days")) || 30));
+        return sendJson(res, 200, getAnalytics(db, days), cors);
       }
 
       if (method === "GET" && path === "/api/admin/devices") {

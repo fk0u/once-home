@@ -7,11 +7,11 @@
 | Module | Language / UI | Contents |
 |---|---|---|
 | `core/` | Kotlin (pure JVM) | Shared logic: M3U playlists (`Sources`), EPG, channel arrangement (`LocalTv`), source checks & multi-stage fuzzy selection (`HlsProbe`, `StreamSelector`, `SourceHealth`), in-app DASH/DRM (`Drm`, `DashToHls`, `CencDecrypt`), logo/thumbnail scraping (`MediaScraper`), HLS recorder (`HlsRecorder`), search, play preferences (`PlayPrefs`), diagnostics (`DiagLog`), TV discovery, ADB (`TvAdb`), phone ↔ TV link (`TvLink`), OTA (`Updates`) |
-| `launcher/` | Java, Android Views | Android TV Only Launcher (`tv.clean.home`, package `tech.kousozo.once.home`, label `ONCE Home`, release `TahoeTV-Android-TV.apk`, requires `android.software.leanback`). No Compose, to stay light on 1 GB RAM |
-| `companion/` | Kotlin, Jetpack Compose | Phone & Tablet App (`tech.kousozo.tahoetv`, label `ONCE`, release `TahoeTV-Phone-and-Tablet.apk`): mobile/tablet Live TV, remote, install/set up the TV over ADB, notification inbox. Ships `TahoeTV-Android-TV.apk` in `assets/` |
+| `launcher/` | Java, Android Views | Android TV Only Launcher (`tv.clean.home`, package `tech.kousozo.once.home`, label `ONCE Home`, release `ONCE-Android-TV.apk`, requires `android.software.leanback`). No Compose, to stay light on 1 GB RAM |
+| `companion/` | Kotlin, Jetpack Compose | Phone & Tablet App (`tech.kousozo.tahoetv`, label `ONCE`, release `ONCE-Phone-and-Tablet.apk`): mobile/tablet Live TV, remote, install/set up the TV over ADB, notification inbox. Ships `ONCE-Android-TV.apk` in `assets/` |
 | `desktop/` | Kotlin, Compose Multiplatform + JavaFX | macOS/Windows/Linux app: Live TV, DVR, IPTV server, Home TVs, remote + mirroring, update & push notifications |
 | `server/` | Node.js + SQLite | ONCE Control Plane (`https://once.kousozo.tech`): anonymous device counts, real-time SSE & polled push notifications, update modal policy, remote channel overrides |
-| `website/` | Static HTML/CSS/JS | [once.kousozo.tech](https://once.kousozo.tech): live landing page, channel directory, and dynamic release downloads |
+| `website/` | Next.js (TypeScript, static export) | [once.kousozo.tech](https://once.kousozo.tech): landing page, browser player, downloads, and the admin dashboard ([ADMIN.md](ADMIN.md)) |
 | `tools/` | Python / shell | `tv.py` (ADB), `disable.sh` (safe debloat), `lucide.py` (icons), `readme-art.py` (README/website art) |
 
 All three apps use the same `:core`, so playback fixes (for example detecting recorded broadcasts) apply everywhere.

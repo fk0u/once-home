@@ -1,0 +1,549 @@
+"use client";
+// The admin console. Everything it shows comes from the control plane (server/, behind /api/admin/*, which checks the
+// session cookie on every call), the public GitHub API (release download counts) or data/health/status.json (the
+// health bot). A number with no source is shown as an empty state, never made up.
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import WatchPlayer from "@/components/WatchPlayer";
+import { assetKind, ASSETS, REPO } from "@/lib/site";
+import { countryName, regionOf } from "@/lib/regions";
+
+type Me = { username: string; expires_at: number };
+type Count = { count: number; active_24h?: number };
+type Overview = {
+  total_installed: number; active_1h: number; active_24h: number; active_7d: number; active_30d: number; online_sse: number;
+  by_platform: (Count & { platform: string })[]; by_role: (Count & { app_role: string })[];
+  by_version: (Count & { app_version: string; version_code: number })[]; by_country: (Count & { country: string })[];
+  top_models: (Count & { model: string; platform: string })[];
+};
+type Analytics = {
+  days: number; usage_total_seconds: number; usage_sessions: number; avg_session_seconds: number;
+  usage_by_day: { day: string; seconds: number; sessions: number }[];
+  usage_by_platform: { platform: string; seconds: number; sessions: number }[];
+  installs_by_day: { day: string; count: number }[]; last_seen_by_day: { day: string; count: number }[];
+  by_country: { country: string; count: number; active_30d: number }[];
+  by_os: { platform: string; os_version: string; count: number }[];
+};
+type Notification = { id: number; title: string; kind: string; target_platform?: string; target_role?: string; delivered_count?: number; opened_count?: number };
+type Config = {
+  update_policy: { force_modal?: boolean; min_version_code?: number; recommended_version?: string; modal_title?: string; modal_message?: string };
+  channel_overrides: { announcement?: string; blocked_hosts?: string[] };
+};
+type AdminOverview = { overview: Overview; config: Config; recent_notifications: Notification[] };
+type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number };
+type Audit = { created_at: number; actor: string; action: string; details: string };
+type GhRelease = { tag_name: string; published_at: string; draft: boolean; assets: { name: string; download_count: number }[] };
+type Health = {
+  api: { ok: boolean; ms: number; online_sse?: number; error?: string } | null;
+  catalog: { channels?: number; countries?: number; updated_at?: string } | null;
+  bot: { checked_at_utc: string; summary: Record<string, number>; servers: { id: string; name: string; kind: string; status: string; latency_ms: number; http_code: number; channels_found: number; note: string }[] } | null;
+};
+
+const TABS = ["Overview", "Downloads", "Usage", "Devices", "Countries", "Health", "Live", "Push & config"] as const;
+type Tab = (typeof TABS)[number];
+
+async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(path, { credentials: "include", ...init, headers: { "Content-Type": "application/json", ...(init.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { status: res.status });
+  return data as T;
+}
+
+const n = (v: unknown) => Number(v || 0).toLocaleString();
+function dur(sec: number) {
+  if (sec < 60) return `${sec} s`;
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  return h ? `${h.toLocaleString()} h ${m} m` : `${m} m`;
+}
+
+// ------------------------------------------------------------------ small pieces
+function Card({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="card">
+      <h3>{title}</h3>
+      {sub && <p className="dl-sub" style={{ margin: "4px 0 0" }}>{sub}</p>}
+      <div style={{ marginTop: 14 }}>{children}</div>
+    </div>
+  );
+}
+const Empty = ({ children }: { children: ReactNode }) => <p className="dl-sub">{children}</p>;
+function Kpi({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+  return <div className="kpi-card"><small>{label}</small><b>{value}</b>{hint && <span className="dl-sub">{hint}</span>}</div>;
+}
+function Bars({ items, empty = "No data yet." }: { items: { label: string; value: number; display?: string }[]; empty?: string }) {
+  if (!items.length) return <Empty>{empty}</Empty>;
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return (
+    <>
+      {items.map((i) => (
+        <div className="bar-row" key={i.label}>
+          <div className="top"><span>{i.label}</span><b>{i.display ?? n(i.value)}</b></div>
+          <div className="progress-track"><div className="progress-fill" style={{ width: `${Math.round((i.value / max) * 100)}%` }} /></div>
+        </div>
+      ))}
+    </>
+  );
+}
+/** One bar per day, oldest left; the days with no data are shown as gaps so the timeline stays honest. */
+function DayChart({ rows, days, format = n }: { rows: { day: string; value: number }[]; days: number; format?: (v: number) => string }) {
+  const byDay = new Map(rows.map((r) => [r.day, r.value]));
+  const all = Array.from({ length: days }, (_, i) => new Date(Date.now() - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  if (!rows.length) return <Empty>No data in the last {days} days.</Empty>;
+  return (
+    <div>
+      <div className="day-chart" role="img" aria-label="Daily values">
+        {all.map((d) => {
+          const v = byDay.get(d) || 0;
+          return <div key={d} className="day-bar" title={`${d}: ${format(v)}`}><i style={{ height: `${(v / max) * 100}%` }} /></div>;
+        })}
+      </div>
+      <div className="day-axis"><span>{all[0]}</span><span>{all[all.length - 1]}</span></div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ the console
+export default function Admin() {
+  const [me, setMe] = useState<Me | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [ov, setOv] = useState<AdminOverview | null>(null);
+  const [an, setAn] = useState<Analytics | null>(null);
+  const [anErr, setAnErr] = useState("");
+  const [err, setErr] = useState("");
+
+  const load = useCallback(async () => {
+    setErr("");
+    try { setOv(await api<AdminOverview>("/api/admin/overview")); } catch (e) {
+      if ((e as { status?: number }).status === 401) { setMe(null); return; }
+      setErr((e as Error).message);
+    }
+    try { setAn(await api<Analytics>("/api/admin/analytics?days=30")); setAnErr(""); } catch (e) {
+      setAn(null);
+      setAnErr((e as { status?: number }).status === 404 ? "This control plane is older than the analytics endpoint: update server/ to see usage." : (e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => {
+    api<Me>("/api/admin/me").then(setMe).catch(() => {}).finally(() => setChecked(true));
+  }, []);
+  useEffect(() => { if (me) load(); }, [me, load]);
+
+  if (!checked) return <Shell />;
+  if (!me) return <Shell><Login onIn={setMe} /></Shell>;
+
+  return (
+    <Shell
+      right={
+        <>
+          <button className="nav-pill" type="button" onClick={load}>↻ Refresh</button>
+          <button className="btn danger small" type="button" onClick={async () => { await api("/api/admin/logout", { method: "POST" }).catch(() => {}); setMe(null); }}>Log out</button>
+        </>
+      }
+    >
+      <div className="admin-head">
+        <div>
+          <h1>ONCE dashboard</h1>
+          <p className="dl-sub">Signed in as {me.username} · session valid until {new Date(me.expires_at).toLocaleDateString()}</p>
+        </div>
+        {ov && <span className="pill"><span className="dot" />{n(ov.overview.online_sse)} online now</span>}
+      </div>
+      <div className="tabs admin-tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t} role="tab" type="button" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>
+        ))}
+      </div>
+      {err && <p className="dl-sub admin-err">Could not load the fleet: {err}</p>}
+      {tab === "Overview" && <OverviewTab ov={ov?.overview} an={an} anErr={anErr} />}
+      {tab === "Downloads" && <DownloadsTab />}
+      {tab === "Usage" && <UsageTab an={an} anErr={anErr} ov={ov?.overview} />}
+      {tab === "Devices" && <DevicesTab ov={ov?.overview} an={an} />}
+      {tab === "Countries" && <CountriesTab an={an} ov={ov?.overview} />}
+      {tab === "Health" && <HealthTab />}
+      {tab === "Live" && <div className="admin-live"><WatchPlayer heading="h2" /></div>}
+      {tab === "Push & config" && ov && <PushTab ov={ov} reload={load} />}
+    </Shell>
+  );
+}
+
+function Shell({ children, right }: { children?: ReactNode; right?: ReactNode }) {
+  return (
+    <>
+      <div className="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+      <header className="nav">
+        <a className="brand" href="/"><img src="/assets/logo-mark.svg" alt="" width="28" height="28" /><span>ONCE Admin</span></a>
+        <div className="nav-right"><a className="nav-pill" href="/">← Public site</a>{right}</div>
+      </header>
+      <main className="admin-wrap">{children}</main>
+    </>
+  );
+}
+
+function Login({ onIn }: { onIn: (m: Me) => void }) {
+  const [user, setUser] = useState("admin");
+  const [pass, setPass] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setErr(""); setBusy(true);
+    try { onIn(await api<Me>("/api/admin/login", { method: "POST", body: JSON.stringify({ username: user, password: pass }) })); }
+    catch (x) { setErr((x as Error).message); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="card admin-login">
+      <h2>Admin sign-in</h2>
+      <p className="dl-sub" style={{ margin: "6px 0 18px" }}>Downloads, active devices, usage, countries, server health and push notifications.</p>
+      <form onSubmit={submit}>
+        <div className="field"><label htmlFor="adm-user">Username</label><input className="input" id="adm-user" autoComplete="username" value={user} onChange={(e) => setUser(e.target.value)} required /></div>
+        <div className="field"><label htmlFor="adm-pass">Password</label><input className="input" id="adm-pass" type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} required /></div>
+        <button className="btn primary small" style={{ width: "100%" }} type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+        {err && <p className="dl-sub admin-err">{err}</p>}
+      </form>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ tabs
+function OverviewTab({ ov, an, anErr }: { ov?: Overview; an: Analytics | null; anErr: string }) {
+  if (!ov) return <Empty>Loading…</Empty>;
+  return (
+    <>
+      <div className="kpi-grid">
+        <Kpi label="Installed devices" value={n(ov.total_installed)} hint="every device that ever checked in" />
+        <Kpi label="Active · 1 h" value={n(ov.active_1h)} />
+        <Kpi label="Active · 24 h" value={n(ov.active_24h)} />
+        <Kpi label="Active · 7 days" value={n(ov.active_7d)} />
+        <Kpi label="Active · 30 days" value={n(ov.active_30d)} />
+        <Kpi label="Online now" value={n(ov.online_sse)} hint="open push connections" />
+        <Kpi label="Active time · 30 days" value={an ? dur(an.usage_total_seconds) : "—"} hint={an ? `${n(an.usage_sessions)} sessions` : anErr || undefined} />
+        <Kpi label="Average session" value={an ? dur(an.avg_session_seconds) : "—"} />
+      </div>
+      <div className="split-2">
+        <Card title="Platforms"><Bars items={ov.by_platform.map((p) => ({ label: `${p.platform} · ${n(p.active_24h)} active 24 h`, value: p.count }))} /></Card>
+        <Card title="Top countries" sub="The country set in the app, not looked up from an address.">
+          <Bars items={ov.by_country.slice(0, 8).map((c) => ({ label: countryName(c.country), value: c.count }))} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+const isChecksum = (name: string) => name === "SHA256SUMS" || name.endsWith(".sha256");
+const relTotal = (r: GhRelease) => r.assets.reduce((a, x) => a + (isChecksum(x.name) ? 0 : x.download_count), 0);
+
+function DownloadsTab() {
+  const [rels, setRels] = useState<GhRelease[] | null>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers: { Accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status === 403 ? "GitHub rate limit reached; try again in an hour." : `GitHub HTTP ${r.status}`))))
+      .then((list: GhRelease[]) => setRels(list.filter((r) => !r.draft)))
+      .catch((e: Error) => setErr(e.message));
+  }, []);
+  if (err) return <Empty>Could not read releases: {err}</Empty>;
+  if (!rels) return <Empty>Loading release download counts from GitHub…</Empty>;
+  if (!rels.length) return <Empty>No published releases yet.</Empty>;
+  const total = rels.reduce((a, r) => a + relTotal(r), 0);
+  const byKind = new Map<string, number>();
+  for (const r of rels) for (const a of r.assets) {
+    if (isChecksum(a.name)) continue;
+    const k = assetKind(a.name);
+    const label = k ? ASSETS[k].role : "Other files";
+    byKind.set(label, (byKind.get(label) || 0) + a.download_count);
+  }
+  const latest = rels[0];
+  return (
+    <>
+      <div className="kpi-grid">
+        <Kpi label="All downloads" value={n(total)} hint={`${rels.length} releases`} />
+        <Kpi label={`Latest · ${latest.tag_name}`} value={n(relTotal(latest))} hint={latest.published_at.slice(0, 10)} />
+      </div>
+      <p className="dl-sub">GitHub&apos;s <code>download_count</code> per release file: every download counts, repeats included.</p>
+      <div className="split-2">
+        <Card title="By product (all releases)"><Bars items={[...byKind].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))} /></Card>
+        <Card title={`Files in ${latest.tag_name}`}>
+          <Bars items={latest.assets.filter((a) => !isChecksum(a.name)).sort((a, b) => b.download_count - a.download_count).map((a) => ({ label: a.name, value: a.download_count }))} empty="This release has no files." />
+        </Card>
+      </div>
+      <div className="split-2">
+        <Card title="By release">
+          <Bars items={rels.slice(0, 20).map((r) => ({ label: `${r.tag_name} · ${r.published_at.slice(0, 10)}`, value: relTotal(r) }))} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+function UsageTab({ an, anErr, ov }: { an: Analytics | null; anErr: string; ov?: Overview }) {
+  if (!an) return <Empty>{anErr || "Loading…"}</Empty>;
+  return (
+    <>
+      <div className="kpi-grid">
+        <Kpi label="Active time · 30 days" value={dur(an.usage_total_seconds)} />
+        <Kpi label="Sessions" value={n(an.usage_sessions)} />
+        <Kpi label="Average session" value={dur(an.avg_session_seconds)} />
+        {ov && <Kpi label="Active · 7 days" value={n(ov.active_7d)} />}
+      </div>
+      <p className="dl-sub">Active time is how long apps keep their push connection open (an app holds it while running), summed per day on the server. No per-device history is kept.</p>
+      <div className="split-2">
+        <Card title="Active time per day"><DayChart rows={an.usage_by_day.map((r) => ({ day: r.day, value: r.seconds }))} days={an.days} format={dur} /></Card>
+        <Card title="New installs per day" sub="First check-in of a device."><DayChart rows={an.installs_by_day.map((r) => ({ day: r.day, value: r.count }))} days={an.days} /></Card>
+      </div>
+      <div className="split-2">
+        <Card title="Active time by platform"><Bars items={an.usage_by_platform.map((p) => ({ label: `${p.platform} · ${n(p.sessions)} sessions`, value: p.seconds, display: dur(p.seconds) }))} /></Card>
+        <Card title="Devices by last check-in day" sub="Each device counted once, on the day it was last seen."><DayChart rows={an.last_seen_by_day.map((r) => ({ day: r.day, value: r.count }))} days={an.days} /></Card>
+      </div>
+    </>
+  );
+}
+
+function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
+  const [q, setQ] = useState("");
+  const [platform, setPlatform] = useState("");
+  const [devices, setDevices] = useState<Device[] | null>(null);
+  const loadDevices = useCallback(() => {
+    api<{ devices: Device[] }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}`)
+      .then((d) => setDevices(d.devices || [])).catch(() => setDevices([]));
+  }, [q, platform]);
+  useEffect(() => { const t = setTimeout(loadDevices, 250); return () => clearTimeout(t); }, [loadDevices]);
+  if (!ov) return <Empty>Loading…</Empty>;
+  return (
+    <>
+      <div className="split-2">
+        <Card title="Platforms"><Bars items={ov.by_platform.map((p) => ({ label: p.platform, value: p.count }))} /></Card>
+        <Card title="Apps"><Bars items={ov.by_role.map((r) => ({ label: r.app_role, value: r.count }))} /></Card>
+      </div>
+      <div className="split-2">
+        <Card title="Device models"><Bars items={ov.top_models.map((m) => ({ label: `${m.model} · ${m.platform}`, value: m.count }))} /></Card>
+        <Card title="OS versions"><Bars items={(an?.by_os || []).map((o) => ({ label: `${o.platform} ${o.os_version}`, value: o.count }))} empty={an ? "No data yet." : "Needs the analytics endpoint."} /></Card>
+      </div>
+      <div className="split-2">
+        <Card title="App versions"><Bars items={ov.by_version.map((v) => ({ label: `v${v.app_version || "?"} (${v.version_code})`, value: v.count }))} /></Card>
+      </div>
+      <div className="card" style={{ marginTop: 20 }}>
+        <h3>Devices</h3>
+        <div className="toolbar" style={{ marginTop: 12 }}>
+          <input className="input grow" type="search" placeholder="Search id, model, version, country" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className="input" value={platform} onChange={(e) => setPlatform(e.target.value)}>
+            <option value="">All platforms</option>
+            {ov.by_platform.map((p) => <option key={p.platform} value={p.platform}>{p.platform}</option>)}
+          </select>
+        </div>
+        <div className="table-wrap">
+          <table className="data">
+            <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Last seen</th><th></th></tr></thead>
+            <tbody>
+              {devices === null ? <tr><td colSpan={8} className="dl-sub">Loading…</td></tr>
+                : !devices.length ? <tr><td colSpan={8} className="dl-sub">No matching devices.</td></tr>
+                : devices.map((d) => (
+                  <tr key={d.device_id}>
+                    <td><code>{d.device_id}</code></td><td>{d.platform}</td><td>{d.app_role}</td><td>{d.device_model || "—"}</td>
+                    <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{new Date(d.last_seen_at).toLocaleString()}</td>
+                    <td><button className="btn danger small" type="button" onClick={async () => { await api(`/api/admin/devices/${encodeURIComponent(d.device_id)}`, { method: "DELETE" }); loadDevices(); }}>Remove</button></td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CountriesTab({ an, ov }: { an: Analytics | null; ov?: Overview }) {
+  const rows = an?.by_country || ov?.by_country.map((c) => ({ ...c, active_30d: 0 })) || [];
+  const regions = new Map<string, number>();
+  for (const r of rows) { const g = regionOf(r.country); regions.set(g, (regions.get(g) || 0) + r.count); }
+  return (
+    <>
+      <p className="dl-sub">Countries are the region each app is set to (ISO code sent with its check-in), not geolocation; no IP address is stored.</p>
+      <div className="split-2">
+        <Card title="Regions"><Bars items={[...regions].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))} /></Card>
+        <Card title="Countries" sub={an ? undefined : "Top 15 only until the analytics endpoint is deployed."}>
+          <Bars items={rows.map((c) => ({ label: `${countryName(c.country)} (${c.country})${an ? ` · ${n(c.active_30d)} active 30 d` : ""}`, value: c.count }))} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+const RAW_STATUS = `https://raw.githubusercontent.com/${REPO}/main/data/health/status.json`;
+function HealthTab() {
+  const [h, setH] = useState<Health>({ api: null, catalog: null, bot: null });
+  const [loading, setLoading] = useState(true);
+  const check = useCallback(async () => {
+    setLoading(true);
+    const t0 = performance.now();
+    const apiRes = await fetch("/api/health", { cache: "no-store" })
+      .then(async (r) => ({ ok: r.ok, ms: Math.round(performance.now() - t0), ...(await r.json().catch(() => ({}))) }))
+      .catch((e: Error) => ({ ok: false, ms: Math.round(performance.now() - t0), error: e.message }));
+    const catalog = await fetch("/api/public/catalog").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const bot = await fetch(RAW_STATUS, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    setH({ api: apiRes, catalog, bot });
+    setLoading(false);
+  }, []);
+  useEffect(() => { check(); }, [check]);
+  const s = h.bot?.summary;
+  return (
+    <>
+      <div className="toolbar"><button className="btn ghost small" type="button" onClick={check} disabled={loading}>{loading ? "Checking…" : "Check again"}</button></div>
+      <div className="kpi-grid">
+        <Kpi label="Control plane" value={h.api ? (h.api.ok ? "Up" : "Down") : "…"} hint={h.api ? `${h.api.ms} ms${h.api.error ? " · " + h.api.error : ""}` : undefined} />
+        <Kpi label="Push connections" value={h.api?.online_sse !== undefined ? n(h.api.online_sse) : "—"} />
+        <Kpi label="Channel catalogue" value={h.catalog?.channels ? n(h.catalog.channels) : "—"} hint={h.catalog?.countries ? `${n(h.catalog.countries)} countries` : "not reachable"} />
+        <Kpi label="Stream servers online" value={s ? `${s.servers_online}/${s.servers_total}` : "—"} hint={h.bot ? `checked ${h.bot.checked_at_utc}` : undefined} />
+        <Kpi label="Channels live (probed)" value={s ? `${s.channels_live}/${s.channels_probed}` : "—"} hint={s ? `avg ${s.avg_live_latency_ms} ms` : undefined} />
+      </div>
+      <div className="card" style={{ marginTop: 20 }}>
+        <h3>Stream servers</h3>
+        <p className="dl-sub" style={{ margin: "4px 0 12px" }}>From the scheduled health check (<code>data/health/status.json</code>).</p>
+        {!h.bot ? <Empty>{loading ? "Loading…" : "The health report is not reachable."}</Empty> : (
+          <div className="table-wrap">
+            <table className="data">
+              <thead><tr><th>Server</th><th>Kind</th><th>Status</th><th>HTTP</th><th>Latency</th><th>Channels</th><th>Note</th></tr></thead>
+              <tbody>
+                {h.bot.servers.map((x) => (
+                  <tr key={x.id}>
+                    <td>{x.name}</td><td>{x.kind}</td><td><span className={`status-dot ${x.status}`} />{x.status}</td>
+                    <td>{x.http_code || "—"}</td><td>{x.latency_ms ? `${x.latency_ms} ms` : "—"}</td><td>{n(x.channels_found)}</td><td className="dl-sub">{x.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void> }) {
+  const [pushSt, setPushSt] = useState("");
+  const [cfgSt, setCfgSt] = useState("");
+  const [audit, setAudit] = useState<Audit[]>([]);
+  useEffect(() => { api<{ logs: Audit[] }>("/api/admin/audit").then((a) => setAudit(a.logs || [])).catch(() => {}); }, [ov]);
+  const pol = ov.config.update_policy || {};
+  const ch = ov.config.channel_overrides || {};
+
+  async function push(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    setPushSt("Sending…");
+    try {
+      const res = await api<{ notification: { id: number }; live_sse_delivered: number }>("/api/admin/notifications", {
+        method: "POST",
+        body: JSON.stringify({
+          title: f.get("title"), body: f.get("body"), kind: f.get("kind"),
+          target_platform: f.get("platform") || null, target_role: f.get("role") || null,
+          action_url: f.get("url"), force_modal: f.get("modal") === "on",
+        }),
+      });
+      setPushSt(`Sent (#${res.notification.id}, ${res.live_sse_delivered} delivered live).`);
+      form.reset();
+      await reload();
+    } catch (x) { setPushSt("Error: " + (x as Error).message); }
+  }
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setCfgSt("Saving…");
+    try {
+      await api("/api/admin/config", {
+        method: "PUT",
+        body: JSON.stringify({
+          update_policy: {
+            force_modal: f.get("force") === "on", min_version_code: Number(f.get("minvc") || 0),
+            recommended_version: f.get("recver"), modal_title: f.get("mtitle"), modal_message: f.get("mbody"),
+          },
+          channel_overrides: {
+            announcement: f.get("announce"),
+            blocked_hosts: String(f.get("blocked") || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean),
+          },
+        }),
+      });
+      setCfgSt("Saved and pushed to online apps.");
+      await reload();
+    } catch (x) { setCfgSt("Error: " + (x as Error).message); }
+  }
+
+  return (
+    <>
+      <div className="split-2">
+        <Card title="Send a push notification" sub="Delivered live to open apps and in the background on Android.">
+          <form onSubmit={push}>
+            <div className="field"><label>Title</label><input className="input" name="title" required /></div>
+            <div className="field"><label>Message</label><textarea className="input" name="body" required /></div>
+            <div className="split-2 tight">
+              <div className="field"><label>Kind</label>
+                <select className="input" name="kind"><option value="info">Info</option><option value="update">Update</option><option value="warning">Warning</option><option value="urgent">Urgent</option></select>
+              </div>
+              <div className="field"><label>Platform</label>
+                <select className="input" name="platform">
+                  <option value="">All platforms</option><option value="android_tv">Android TV</option><option value="android_phone">Android phone</option>
+                  <option value="macos_intel">macOS Intel</option><option value="macos_arm64">macOS Apple Silicon</option><option value="windows">Windows</option><option value="linux">Linux</option>
+                </select>
+              </div>
+            </div>
+            <div className="split-2 tight">
+              <div className="field"><label>App</label>
+                <select className="input" name="role"><option value="">All apps</option><option value="tv_home">ONCE Home (TV)</option><option value="phone_remote">ONCE (phone & tablet)</option><option value="desktop">Desktop</option></select>
+              </div>
+              <div className="field"><label>Link (optional)</label><input className="input" name="url" placeholder="https://once.kousozo.tech/#start" /></div>
+            </div>
+            <label className="check"><input type="checkbox" name="modal" /> Show as a pop-up in the apps</label>
+            <button className="btn cyan small" type="submit">Send now</button> <span className="dl-sub">{pushSt}</span>
+          </form>
+        </Card>
+        <Card title="Update policy & announcement">
+          <form onSubmit={save} key={JSON.stringify(ov.config)}>
+            <label className="check"><input type="checkbox" name="force" defaultChecked={Boolean(pol.force_modal)} /> Force the update pop-up</label>
+            <div className="split-2 tight">
+              <div className="field"><label>Minimum version code</label><input className="input" name="minvc" type="number" defaultValue={pol.min_version_code || 0} /></div>
+              <div className="field"><label>Recommended version</label><input className="input" name="recver" defaultValue={pol.recommended_version || ""} /></div>
+            </div>
+            <div className="field"><label>Pop-up title</label><input className="input" name="mtitle" defaultValue={pol.modal_title || ""} /></div>
+            <div className="field"><label>Pop-up message</label><textarea className="input" name="mbody" defaultValue={pol.modal_message || ""} /></div>
+            <div className="field"><label>Announcement banner</label><input className="input" name="announce" defaultValue={ch.announcement || ""} /></div>
+            <div className="field"><label>Blocked stream hosts (one per line)</label><textarea className="input" name="blocked" defaultValue={(ch.blocked_hosts || []).join("\n")} /></div>
+            <button className="btn primary small" type="submit">Save</button> <span className="dl-sub">{cfgSt}</span>
+          </form>
+        </Card>
+      </div>
+      <div className="split-2">
+        <Card title="Recent notifications">
+          <div className="table-wrap">
+            <table className="data">
+              <thead><tr><th>#</th><th>Title</th><th>Target</th><th>Delivered / opened</th><th></th></tr></thead>
+              <tbody>
+                {!ov.recent_notifications.length ? <tr><td colSpan={5} className="dl-sub">No notifications sent yet.</td></tr>
+                  : ov.recent_notifications.map((x) => (
+                    <tr key={x.id}>
+                      <td>{x.id}</td><td><b>{x.title}</b><br /><small className="dl-sub">{x.kind}</small></td>
+                      <td>{x.target_platform || "All"} / {x.target_role || "All"}</td><td>{n(x.delivered_count)} / {n(x.opened_count)}</td>
+                      <td><button className="btn danger small" type="button" onClick={async () => { await api(`/api/admin/notifications/${x.id}`, { method: "DELETE" }); await reload(); }}>Delete</button></td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        <Card title="Audit log">
+          <div className="table-wrap">
+            <table className="data">
+              <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody>
+                {!audit.length ? <tr><td colSpan={4} className="dl-sub">Nothing yet.</td></tr>
+                  : audit.slice(0, 25).map((a, i) => (
+                    <tr key={i}><td>{new Date(a.created_at).toLocaleString()}</td><td>{a.actor}</td><td>{a.action}</td><td className="dl-sub">{a.details}</td></tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}

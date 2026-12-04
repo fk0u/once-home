@@ -11,7 +11,7 @@ Daftar isi: [Pasang dari HP](#pasang-dari-hp-tanpa-laptop) · [Pasang dari kompu
 Cara yang disarankan. Butuh HP Android di Wi-Fi yang sama dengan TV.
 
 1. Di TV: **Settings → Device Preferences → About → tekan "Build" 7×**, lalu **Developer options → USB debugging: ON**.
-2. Di HP atau Tablet Android: pasang [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) (**ONCE**), buka tab **Pasang**.
+2. Di HP atau Tablet Android: pasang [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) (**ONCE**), buka tab **Pasang**.
 3. App memindai Wi-Fi dan menampilkan TV yang ditemukan (port ADB 5555, dan TV yang sudah memakai ONCE lewat `/info`). Bisa juga ketik IP.
 4. Di TV muncul **"Izinkan debugging USB?"**: centang *Selalu izinkan*, lalu **OKE**.
 5. Pilih aplikasi bawaan yang dimatikan, isi nama, kota (dicari otomatis), foto, dock, dan API key (opsional), lalu **Pasang ke TV**.
@@ -31,7 +31,7 @@ Butuh: Python 3, JDK 17, Android SDK (platform 36, build-tools 34+). Gradle diun
 Di TV nyalakan USB debugging seperti di atas.
 
 ```bash
-git clone https://github.com/fk0u/once-home.git && cd tahoe-tv
+git clone https://github.com/fk0u/once-home.git && cd once-home
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp secrets.example.properties secrets.properties     # opsional: isi API key
 export TV_HOST=192.168.1.50                           # IP TV kamu
@@ -56,12 +56,12 @@ Build publik tanpa key: `./gradlew -PpublicBuild assembleRelease` (key lalu diis
 
 ## App desktop
 
-Unduh dari [Releases](https://github.com/fk0u/once-home/releases/latest): `TahoeTV-macos-arm64.dmg` (Apple Silicon),
-`TahoeTV-macos-intel.dmg`, `TahoeTV-windows.msi`, atau `TahoeTV-linux-amd64.deb` (Debian / Ubuntu amd64).
+Unduh dari [Releases](https://github.com/fk0u/once-home/releases/latest): `ONCE-macos-arm64.dmg` (Apple Silicon),
+`ONCE-macos-intel.dmg`, `ONCE-windows.msi`, atau `ONCE-linux-amd64.deb` (Debian / Ubuntu amd64).
 
 - **macOS:** app belum dinotarisasi Apple. Saat pertama dibuka: klik kanan app → **Buka** → **Buka**.
 - **Windows:** SmartScreen bisa memperingatkan; pilih **More info → Run anyway**.
-- **Debian / Ubuntu:** pasang lewat terminal dengan `sudo apt install ./TahoeTV-linux-amd64.deb` (dependensi ikut dipasang otomatis), atau buka lewat penginstal paket. TV Live terbuka di mode app Chromium/Chrome jika terpasang, atau browser default.
+- **Debian / Ubuntu:** pasang lewat terminal dengan `sudo apt install ./ONCE-linux-amd64.deb` (dependensi ikut dipasang otomatis), atau buka lewat penginstal paket. TV Live terbuka di mode app Chromium/Chrome jika terpasang, atau browser default.
 - Data app: `~/.tahoetv/` (playlist kustom di `~/.tahoetv/playlists/`, log diagnostik `diag.log`, jadwal rekaman). Rekaman di `~/Movies/ONCE` (macOS) atau `~/Videos/ONCE`.
 - Server IPTV LAN aktif otomatis bersama aplikasi (Setelan → Server IPTV).
 
@@ -85,7 +85,7 @@ Di **Live TV**: ▲▼ ganti saluran, angka 0–9 nomor saluran, ⏪⏩ tunda/ma
 
 ## HP ↔ TV
 
-- **App HP & Tablet** (`TahoeTV-Phone-and-Tablet.apk`, nama **ONCE**): pairing lewat **QR** di TV (Pusat Kontrol → HP) atau kode 6 digit. Isinya Live TV HP/tablet (dengan layar penuh lanskap), remote, pasang/atur TV, kotak masuk notifikasi, Kirim log, dan PIN Anak. (**Khusus Android TV:** pasang [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) — nama **ONCE Home** — langsung di Android TV/Box lewat USB atau ADB.)
+- **App HP & Tablet** (`ONCE-Phone-and-Tablet.apk`, nama **ONCE**): pairing lewat **QR** di TV (Pusat Kontrol → HP) atau kode 6 digit. Isinya Live TV HP/tablet (dengan layar penuh lanskap), remote, pasang/atur TV, kotak masuk notifikasi, Kirim log, dan PIN Anak. (**Khusus Android TV:** pasang [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) — nama **ONCE Home** — langsung di Android TV/Box lewat USB atau ADB.)
 - **Web (HP apa pun, tanpa install):** buka alamat yang tampil di TV untuk remote, gamepad, daftar aplikasi, kirim link, tanya asisten, kirim foto, dan unggah suara adzan.
 - **Notifikasi & musik HP di TV:** di app HP, izinkan akses notifikasi. TV menampilkan notifikasi dan musik yang diputar, dan bisa play/pause/next dari Pusat Kontrol.
 - **Keamanan:** hanya di LAN (port 8765). Setiap HP butuh token dari kode yang hanya bisa dipakai sekali. **Menu** di layar "Hubungkan HP" di TV melupakan semua HP.

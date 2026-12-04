@@ -45,7 +45,7 @@ Catatan penting:
 - **Baris `e: ... Module was compiled with an incompatible version of Kotlin ... expected 2.2.0` itu BUKAN error build.** Itu keluaran `:launcher:lintVitalRelease` (analyzer lint) yang ikut jalan saat `:companion:installDebug`. Lihat baris `BUILD SUCCESSFUL/FAILED`. Kalau ragu, jalankan `./gradlew :companion:compileDebugKotlin`.
 - Kalau Gradle aneh, `./gradlew --stop` lalu ulangi.
 - Server Node (`server/`) dites dengan `cd server && npm test` (Node ≥ 22). Node tidak terpasang di Mac ini; CI juga belum menjalankan tes server.
-- Website: `sh website/build.sh && python3 -m http.server -d website/_site 8080`. `BrandTokensTest` di `:core` ikut mengecek token di `website/assets/style.css`.
+- Website: `cd website && npm install && npm run dev` (Next.js, http://localhost:3000; run `server/` too for live data). `BrandTokensTest` di `:core` ikut mengecek token di `website/src/app/(site)/globals.css`.
 
 **Emulator** (butuh internet; data asli, tanpa mode demo):
 

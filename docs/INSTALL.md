@@ -14,7 +14,7 @@ Contents: [From your phone](#install-from-your-phone-no-computer) · [From a com
 The recommended way. You need an Android phone on the same Wi-Fi as the TV.
 
 1. On the TV: **Settings → Device Preferences → About → press "Build" 7×**, then **Developer options → USB debugging: ON**.
-2. On your Android phone or tablet: install [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) (**ONCE**) and open the **Install** (*Pasang*) tab.
+2. On your Android phone or tablet: install [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) (**ONCE**) and open the **Install** (*Pasang*) tab.
 3. The app scans the Wi-Fi and lists the TVs it finds (ADB port 5555, and TVs already running ONCE via `/info`). You can also type an IP.
 4. The TV shows **"Allow USB debugging?"**: tick *Always allow*, then **OK**.
 5. Choose which built-in apps to turn off, then fill in your name, city (searched automatically), photo, dock and API keys (optional), and tap **Install to TV**.
@@ -34,7 +34,7 @@ You need Python 3, JDK 17 and the Android SDK (platform 36, build-tools 34+). Th
 Turn on USB debugging on the TV as above.
 
 ```bash
-git clone https://github.com/fk0u/once-home.git && cd tahoe-tv
+git clone https://github.com/fk0u/once-home.git && cd once-home
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp secrets.example.properties secrets.properties     # optional: API keys
 export TV_HOST=192.168.1.50                           # your TV's IP
@@ -59,12 +59,12 @@ Public build without keys: `./gradlew -PpublicBuild assembleRelease` (keys are t
 
 ## Desktop app
 
-Download from [Releases](https://github.com/fk0u/once-home/releases/latest): `TahoeTV-macos-arm64.dmg` (Apple Silicon),
-`TahoeTV-macos-intel.dmg`, `TahoeTV-windows.msi`, or `TahoeTV-linux-amd64.deb` (Debian / Ubuntu amd64).
+Download from [Releases](https://github.com/fk0u/once-home/releases/latest): `ONCE-macos-arm64.dmg` (Apple Silicon),
+`ONCE-macos-intel.dmg`, `ONCE-windows.msi`, or `ONCE-linux-amd64.deb` (Debian / Ubuntu amd64).
 
 - **macOS:** the app isn't notarized by Apple yet. The first time: right-click the app → **Open** → **Open**.
 - **Windows:** SmartScreen may warn; choose **More info → Run anyway**. Live TV plays in a Microsoft Edge app window (built into Windows 10/11).
-- **Debian / Ubuntu:** install with `sudo apt install ./TahoeTV-linux-amd64.deb` (dependencies are resolved automatically), or open with your software installer. Live TV opens in Chromium/Chrome app mode when available, or your default browser.
+- **Debian / Ubuntu:** install with `sudo apt install ./ONCE-linux-amd64.deb` (dependencies are resolved automatically), or open with your software installer. Live TV opens in Chromium/Chrome app mode when available, or your default browser.
 - App data: `~/.tahoetv/` (custom playlists in `~/.tahoetv/playlists/`, diagnostic log `diag.log`, recording schedule). Recordings go to `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
 - The LAN IPTV server starts automatically with the app (Settings → IPTV Server).
 
@@ -89,7 +89,7 @@ Control Center (◀ ▶).
 
 ## Phone ↔ TV
 
-- **Phone & Tablet app** (`TahoeTV-Phone-and-Tablet.apk`, label **ONCE**): pair with the **QR code** on the TV (Control Center → Phone) or a 6-digit code. It has responsive phone & tablet Live TV (including fullscreen landscape), the remote, install/set up the TV, notifications inbox, Send log, and the Kids PIN. (**Android TV Only:** install [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) — label **ONCE Home** — directly on Android TV/Box via USB or ADB.)
+- **Phone & Tablet app** (`ONCE-Phone-and-Tablet.apk`, label **ONCE**): pair with the **QR code** on the TV (Control Center → Phone) or a 6-digit code. It has responsive phone & tablet Live TV (including fullscreen landscape), the remote, install/set up the TV, notifications inbox, Send log, and the Kids PIN. (**Android TV Only:** install [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) — label **ONCE Home** — directly on Android TV/Box via USB or ADB.)
 - **Web (any phone, nothing to install):** open the address shown on the TV for a remote, gamepad, app list, send a link, ask the assistant, send photos and upload an adhan sound.
 - **Phone notifications & music on the TV:** in the phone app, allow notification access. The TV shows notifications and what's playing, with play/pause/next in Control Center.
 - **Security:** LAN only (port 8765). Every phone needs a token from a one-time code. **Menu** on the TV's "Connect phone" screen forgets all phones.

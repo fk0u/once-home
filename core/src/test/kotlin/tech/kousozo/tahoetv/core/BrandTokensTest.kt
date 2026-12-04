@@ -35,8 +35,8 @@ class BrandTokensTest {
 
     @Test fun webStylesheetUsesBrandTokens() {
         val cssFile = generateSequence(File("").absoluteFile) { it.parentFile }
-            .map { File(it, "website/assets/style.css") }
-            .firstOrNull { it.exists() } ?: error("website/assets/style.css not found")
+            .map { File(it, "website/src/app/(site)/globals.css") }
+            .firstOrNull { it.exists() } ?: error("website/src/app/(site)/globals.css not found")
         val css = cssFile.readText()
         assert("--motion-fast: ${Brand.MOTION_FAST}ms" in css)
         assert("--motion-med: ${Brand.MOTION_MED}ms" in css)

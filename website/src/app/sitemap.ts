@@ -1,0 +1,16 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site";
+
+export const dynamic = "force-static";
+
+const LANGS = { en: "en", id: "id", "zh-Hans": "zh", ar: "ar" } as const;
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(Object.entries(LANGS).map(([hreflang, l]) => [hreflang, `${SITE}/?lang=${l}`]));
+  const home = { changeFrequency: "weekly" as const, alternates: { languages: { ...languages, "x-default": `${SITE}/` } } };
+  return [
+    { url: `${SITE}/`, priority: 1, ...home },
+    ...Object.values(LANGS).map((l) => ({ url: `${SITE}/?lang=${l}`, ...home })),
+    { url: `${SITE}/watch`, changeFrequency: "daily" },
+  ];
+}

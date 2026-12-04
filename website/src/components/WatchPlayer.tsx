@@ -1,0 +1,216 @@
+"use client";
+// A small web player for the open HLS channels of the public directory, used by /watch and the admin's live view.
+// hls.js (loaded only when a channel starts) where Media Source Extensions exist, the browser's own HLS on iPhone.
+import { useEffect, useRef } from "react";
+import type HlsType from "hls.js";
+import { $, $$, I18N, onLangButtons, pickLang, setDocLang } from "@/lib/dom";
+
+type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string };
+
+const EN_EXTRA: Record<string, string> = {
+  "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
+  "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
+  "w.search": "Search channels", "w.all": "All",
+};
+
+function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syncUrl: boolean }) {
+  const q = <T extends Element = HTMLElement>(s: string) => $<T>(s, root)!;
+  const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, ev: K, fn: (e: HTMLElementEventMap[K]) => void) =>
+    el.addEventListener(ev, fn as EventListener, { signal });
+  const video = q<HTMLVideoElement>("video");
+  const mse = "MediaSource" in window || "ManagedMediaSource" in window;
+  const native = !mse && !!video.canPlayType("application/vnd.apple.mpegurl");
+
+  // ------------------------------------------------------------ language (same choice as the landing page)
+  const scope = opts.i18n ? document : root; // the whole page on /watch, so the header and footer follow too
+  const english: Record<string, string> = {};
+  $$("[data-i18n]", scope).forEach((el) => { english[el.dataset.i18n!] = el.textContent || ""; });
+  $$("[data-i18n-label]", root).forEach((el) => { english[el.dataset.i18nLabel!] = el.getAttribute("aria-label") || ""; });
+  let lang = "en";
+  const t = (k: string) => (I18N[lang] || {})[k] || english[k] || EN_EXTRA[k] || "";
+  function applyLang(l: string) {
+    lang = l;
+    setDocLang(l);
+    $$("[data-i18n]", scope).forEach((el) => { if (!el.dataset.dynamic) el.textContent = t(el.dataset.i18n!); });
+    $$("[data-i18n-label]", root).forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nLabel!)));
+    const s = q<HTMLInputElement>(".w-search");
+    s.placeholder = t("w.search");
+    s.setAttribute("aria-label", t("w.search"));
+    if (opts.i18n) document.title = (current ? current.name : t("w.title")) + " · ONCE";
+    renderGroups();
+  }
+  if (opts.i18n) onLangButtons(applyLang, signal);
+
+  // ------------------------------------------------------------ directory
+  let channels: Channel[] = [], groups: string[] = [], group = "", current: Channel | null = null, hls: HlsType | null = null;
+  const playable = () => channels.filter((c) => c.stream);
+  const li = (text: string) => { const el = document.createElement("li"); el.className = "dl-sub"; el.textContent = text; return el; };
+
+  function load() {
+    const s = encodeURIComponent(q<HTMLInputElement>(".w-search").value.trim());
+    fetch(`/api/public/channels/preview?q=${s}&group=${encodeURIComponent(group)}`, { signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => {
+        groups = data.groups || [];
+        // channels the browser can play first; the rest stay visible but marked "app only"
+        channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
+        renderGroups(); renderList();
+        const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
+        if (!current && want) {
+          const hit = channels.find((c) => c.name.toLowerCase() === want.toLowerCase());
+          if (hit) select(hit, false);
+        }
+      })
+      .catch(() => { if (signal.aborted) return; const l = q(".w-list"); l.textContent = ""; l.append(li(t("w.offline"))); });
+  }
+
+  function renderGroups() {
+    const box = q(".w-groups");
+    box.textContent = "";
+    ["", ...groups.slice(0, 20)].forEach((g) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip-btn" + (g === group ? " on" : "");
+      b.textContent = g || t("w.all");
+      b.setAttribute("aria-pressed", String(g === group));
+      b.addEventListener("click", () => { group = g; load(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderList() {
+    const list = q(".w-list");
+    list.textContent = "";
+    if (!channels.length) { list.append(li(t("w.none"))); return; }
+    channels.forEach((c) => {
+      const item = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "w-row" + (c === current ? " on" : "") + (c.stream ? "" : " off");
+      if (c === current) b.setAttribute("aria-current", "true");
+      const logo = document.createElement("span"); logo.className = "ch-logo";
+      if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; img.loading = "lazy"; logo.appendChild(img); }
+      else logo.textContent = (c.name || "?").charAt(0).toUpperCase();
+      const meta = document.createElement("span"); meta.className = "ch-meta";
+      const name = document.createElement("b"); name.textContent = c.name;
+      const sub = document.createElement("small"); sub.textContent = c.group + (c.stream ? "" : " · " + (c.drm ? "DRM" : c.format) + " · app");
+      meta.append(name, sub);
+      b.append(logo, meta);
+      b.addEventListener("click", () => select(c, true));
+      item.appendChild(b); list.appendChild(item);
+    });
+  }
+
+  // ------------------------------------------------------------ playback
+  function message(text: string, showApp: boolean) {
+    q(".screen-msg").hidden = !text;
+    const p = q(".msg-text"); p.dataset.dynamic = "1"; p.textContent = text;
+    q(".msg-app").hidden = !showApp;
+  }
+
+  function select(c: Channel, user: boolean) {
+    current = c;
+    const name = q(".w-name"); name.dataset.dynamic = "1"; name.textContent = c.name;
+    const grp = q(".w-group"); grp.dataset.dynamic = "1"; grp.textContent = c.group + (c.source ? " · " + c.source : "");
+    const logo = q(".w-logo"); logo.textContent = "";
+    if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; logo.appendChild(img); }
+    else logo.textContent = c.name.charAt(0).toUpperCase();
+    if (opts.syncUrl) {
+      document.title = c.name + " · ONCE";
+      const url = new URL(location.href); url.searchParams.set("ch", c.name); history.replaceState(null, "", url);
+    }
+    renderList();
+    stop();
+    if (!c.stream) { q(".w-live").hidden = true; message(t("w.cant"), true); return; }
+    message(t("w.loading"), false);
+    play(c.stream, user);
+  }
+
+  function stop() {
+    if (hls) { hls.destroy(); hls = null; }
+    video.removeAttribute("src"); video.load();
+  }
+
+  function play(src: string, user: boolean) {
+    const start = () => video.play().catch(() => { /* autoplay blocked: the controls stay available */ });
+    if (native) { video.src = src; start(); return; }
+    import("hls.js").then(({ default: Hls }) => {
+      if (signal.aborted) return;
+      if (!Hls.isSupported()) { message(t("w.cant"), true); return; }
+      hls = new Hls({ enableWorker: false, maxBufferLength: 20 });
+      hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) fail(); });
+      hls.loadSource(src); hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, start);
+    }).catch(fail);
+    if (user) video.focus({ preventScroll: true });
+  }
+  function fail() { stop(); q(".w-live").hidden = true; message(t("w.cant"), true); }
+
+  on(video, "playing", () => { message("", false); q(".w-live").hidden = false; });
+  on(video, "error", () => { if (video.getAttribute("src")) fail(); });
+
+  // ------------------------------------------------------------ prev/next and keys
+  function step(d: number) {
+    const list = playable(); if (!list.length) return;
+    const i = current ? list.indexOf(current) : -1;
+    select(list[(i + d + list.length) % list.length], true);
+  }
+  on(q(".w-prev"), "click", () => step(-1));
+  on(q(".w-next"), "click", () => step(1));
+  on(document, "keydown", (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); step(-1); }
+    else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); step(1); }
+    else if (e.key === "m" || e.key === "M") video.muted = !video.muted;
+    else if (e.key === "f" || e.key === "F") {
+      if (document.fullscreenElement) document.exitFullscreen(); else q(".screen").requestFullscreen?.();
+    }
+  });
+
+  let typing = 0;
+  on(q(".w-search"), "input", () => { clearTimeout(typing); typing = window.setTimeout(load, 250); });
+
+  applyLang(opts.i18n ? pickLang() : "en");
+  load();
+  return stop;
+}
+
+export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "h1" }: { i18n?: boolean; syncUrl?: boolean; heading?: "h1" | "h2" }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const ac = new AbortController();
+    const stop = init(ref.current!, ac.signal, { i18n, syncUrl });
+    return () => { ac.abort(); stop(); };
+  }, [i18n, syncUrl]);
+  const H = heading;
+  return (
+    <main className="watch" ref={ref}>
+      <section className="stage" aria-label="Player">
+        <div className="screen">
+          <video playsInline controls preload="none"></video>
+          <div className="screen-msg">
+            <p className="msg-text" data-i18n="w.pick">Pick a channel to start watching.</p>
+            <a className="btn ghost small msg-app" href="/#start" hidden data-i18n="w.app">Get the ONCE app</a>
+          </div>
+        </div>
+        <div className="now">
+          <div className="ch-logo w-logo" aria-hidden="true">▶</div>
+          <div className="now-meta">
+            <span className="live-badge w-live" hidden><i></i>LIVE</span>
+            <H className="w-name" data-i18n="w.title">Live TV in your browser</H>
+            <p className="w-group" data-i18n="w.sub">Free public channels. Nothing to install.</p>
+          </div>
+          <div className="now-actions">
+            <button className="round w-prev" type="button" data-i18n-label="w.prev" aria-label="Previous channel"><span aria-hidden="true">‹</span></button>
+            <button className="round w-next" type="button" data-i18n-label="w.next" aria-label="Next channel"><span aria-hidden="true">›</span></button>
+          </div>
+        </div>
+        <p className="dl-sub" data-i18n="w.note">The browser plays open HLS channels only. Channels with DRM, DASH or special headers play in the ONCE app for TV, phone and desktop.</p>
+      </section>
+      <aside className="guide" aria-label="Channels">
+        <input className="input w-search" type="search" placeholder="Search channels" aria-label="Search channels" />
+        <div className="pills-row w-groups"></div>
+        <ol className="w-list"><li className="dl-sub" data-i18n="exp.loading">Loading public directory…</li></ol>
+      </aside>
+    </main>
+  );
+}

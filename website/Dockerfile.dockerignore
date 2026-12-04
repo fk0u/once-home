@@ -1,0 +1,6 @@
+# Used by BuildKit for `docker build -f website/Dockerfile .` (paths are relative to the repository root).
+**/node_modules
+website/.next
+website/out
+**/build
+.gradle
