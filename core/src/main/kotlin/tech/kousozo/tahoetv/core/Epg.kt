@@ -121,8 +121,8 @@ class Epg private constructor(
                                 title = null
                                 desc = null
                                 skipProg = false
-                                startInst = attrStart?.let { runCatching { OffsetDateTime.parse(it, TIME).toInstant() }.getOrNull() }
-                                stopInst = attrStop?.let { runCatching { OffsetDateTime.parse(it, TIME).toInstant() }.getOrNull() }
+                                startInst = attrStart?.let { runCatching { OffsetDateTime.parse(it, TIME).toInstant() }.getOrElse { if (it is OutOfMemoryError) throw it; null } }
+                                stopInst = attrStop?.let { runCatching { OffsetDateTime.parse(it, TIME).toInstant() }.getOrElse { if (it is OutOfMemoryError) throw it; null } }
                                 val sInst = startInst
                                 val eInst = stopInst
                                 if (sInst != null && eInst != null) {
