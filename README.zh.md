@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><b>下载</b></a> ·
   <a href="https://once.kousozo.tech/?lang=zh">网站</a> ·
-  <a href="https://once.kousozo.tech/watch">在浏览器中观看</a> ·
+  <a href="https://once.kousozo.tech/watch?lang=zh">在浏览器中观看</a> ·
   <a href="docs/README.md">文档（英文）</a>
 </p>
 

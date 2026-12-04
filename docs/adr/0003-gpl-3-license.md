@@ -12,7 +12,8 @@ changes. The owner wants ONCE to stay open for everyone who receives it.
 ## Decision
 
 Relicense the project under the GNU General Public License v3.0 ([#233](https://github.com/fk0u/once-home/pull/233)).
-Third-party code keeps its own license, listed in `THIRD_PARTY_NOTICES.md`.
+Third-party code and assets keep their own licenses. `THIRD_PARTY_NOTICES.md` lists them;
+[TODO: complete that inventory].
 
 ## Consequences
 

@@ -64,7 +64,8 @@ When a source has no data yet, the tab says so. Nothing is estimated.
 
 ## Control plane API
 
-Base URL: `https://once.kousozo.tech`. All bodies are JSON. Errors return `{"error": "<message>"}` with a 4xx or
+Base URL: `https://once.kousozo.tech`. Bodies are JSON, except the tunnel and Arcade `send` endpoints, which take
+raw text frames. Errors return `{"error": "<message>"}` with a 4xx or
 5xx status.
 
 ### Public
@@ -86,7 +87,7 @@ Base URL: `https://once.kousozo.tech`. All bodies are JSON. Errors return `{"err
 | `GET /api/push/stream?device_id=` | Push events (Server-Sent Events) | Open while the app runs; its duration counts as active time |
 | `GET /api/push/pending?device_id=` | Polled push, for apps that can't hold a stream | |
 | `POST /api/push/ack` | Mark a notification delivered | `{"device_id", "notification_id", "status"}` |
-| `GET /api/tunnel/stream`, `POST /api/tunnel/send` | Relay between a phone and a TV in a room | `?room=&role=`, 32 KB per message |
+| `GET /api/tunnel/stream`, `POST /api/tunnel/send` | Relay between a phone and a TV in a room | `?room=&role=`, raw text frames up to 16 KiB |
 | `POST /api/arcade/rooms`, `/api/arcade/host…`, `/api/arcade/play…` | ONCE Arcade rooms | Rate-limited room creation |
 
 Heartbeat request:
@@ -121,7 +122,9 @@ Accepted values (anything else falls back to the default):
 | `platform` | `android_tv`, `android_phone`, `macos_intel`, `macos_arm64`, `windows`, `linux` | `linux` |
 | `device_id` | 8–80 chars of `a-z A-Z 0-9 . _ : -` | required (`400` otherwise) |
 
-### Admin (session cookie required)
+### Admin (authentication required)
+
+Send either the `tahoe_admin` session cookie from `/api/admin/login` or an `Authorization: Bearer <token>` header.
 
 | Method and path | Purpose |
 |---|---|

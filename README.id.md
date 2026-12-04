@@ -20,7 +20,7 @@
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><b>Unduh</b></a> ·
   <a href="https://once.kousozo.tech/?lang=id">Situs</a> ·
-  <a href="https://once.kousozo.tech/watch">Tonton di browser</a> ·
+  <a href="https://once.kousozo.tech/watch?lang=id">Tonton di browser</a> ·
   <a href="docs/id/INSTALL.md">Panduan pasang</a> ·
   <a href="docs/id/CONTRIBUTING.md">Berkontribusi</a>
 </p>
@@ -59,7 +59,7 @@ ONCE dibuat dan diuji di **Xiaomi Mi TV Stick (Android 9, RAM 1 GB)**, jadi teta
 | 🕌 **Pengingat ibadah** | Jadwal shalat harian untuk Islam. Doa harian plus ibadah Minggu/Misa untuk Kristen dan Katolik. Pengingat ibadah harian untuk Buddha dan Hindu. Atau tanpa pengingat. |
 | 📱 **HP jadi remote** | Remote lengkap, mengetik di TV, TV live di HP, dan memasang ONCE ke TV lewat Wi-Fi tanpa komputer. |
 | 🖥️ **Aplikasi desktop** | TV live, rekam (DVR), server IPTV rumah untuk VLC/Kodi/TiviMate, remote TV dan mirroring. |
-| 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) memutar saluran HLS terbuka tanpa instal apa pun. |
+| 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch?lang=id) memutar saluran HLS terbuka tanpa instal apa pun. |
 | 🌍 **9 bahasa** | English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
 | 🛡️ **Pembaruan aman** | APK rilis disertai checksum SHA-256. Admin bisa memblokir versi lama, lalu TV menampilkan layar pembaruan. |
 
@@ -89,14 +89,18 @@ Semua file ada di [rilis terbaru](https://github.com/fk0u/once-home/releases/lat
 | **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Jalankan installer |
 | **Debian / Ubuntu** | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` |
 | **TV LG webOS** | [`ONCE-webOS.ipk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-webOS.ipk) | Pasang lewat Developer Mode ([webos/](webos/README.md)) |
-| **Browser** | tidak perlu | Buka [once.kousozo.tech/watch](https://once.kousozo.tech/watch) |
+| **Browser** | tidak perlu | Buka [once.kousozo.tech/watch](https://once.kousozo.tech/watch?lang=id) |
 
 Cek unduhan dengan checksum rilis:
 
 ```bash
+FILE=ONCE-Phone-and-Tablet.apk   # APK yang ingin dicek
+curl -LO https://github.com/fk0u/once-home/releases/latest/download/$FILE
 curl -LO https://github.com/fk0u/once-home/releases/latest/download/SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
+
+`SHA256SUMS` mencakup file APK. Paket webOS punya `ONCE-webOS.ipk.sha256` sendiri.
 
 ## Mulai cepat
 
@@ -109,7 +113,7 @@ Panduan lengkap tiap layar dan tombol remote ada di [panduan pengguna](docs/USER
 
 ## Cara kerja
 
-Semua aplikasi memakai modul bersama `:core` untuk daftar saluran, jadwal acara dan pemilihan siaran. Server kontrol
+Aplikasi TV, HP dan desktop memakai modul bersama `:core` untuk daftar saluran, jadwal acara dan pemilihan siaran. Server kontrol
 (`server/`) menerima check-in, mengirim notifikasi, dan menyimpan kebijakan versi. Detail:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -144,8 +148,8 @@ Mulai dari [indeks dokumentasi](docs/README.md). Dokumen berbahasa Indonesia:
 ## Privasi
 
 Aplikasi mengirim ID perangkat acak, versi aplikasi, platform, versi OS, model perangkat, arsitektur CPU, serta negara
-dan bahasa yang dipilih. Tidak ada nama, e-mail, lokasi, riwayat tontonan, atau alamat IP mentah aplikasi yang
-disimpan. Detail: [docs/ADMIN.md](docs/ADMIN.md#privacy).
+dan bahasa yang dipilih. Check-in ini tidak berisi nama, e-mail, lokasi, riwayat tontonan, atau alamat IP mentah.
+Layanan [akun](docs/ACCOUNTS.md) opsional menyimpan e-mail dan profil hanya untuk yang mendaftar. Detail: [docs/ADMIN.md](docs/ADMIN.md#privacy).
 
 ## Batasan
 

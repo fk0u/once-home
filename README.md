@@ -96,12 +96,16 @@ Pick the row that matches your device. Every file comes from the
 | **LG webOS TV** | [`ONCE-webOS.ipk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-webOS.ipk) | Developer Mode install ([webos/](webos/README.md)) |
 | **Any browser** | none | Open [once.kousozo.tech/watch](https://once.kousozo.tech/watch) |
 
-Check a download against the release checksums:
+Check an APK against the release checksums:
 
 ```bash
+FILE=ONCE-Phone-and-Tablet.apk   # the APK you want
+curl -LO https://github.com/fk0u/once-home/releases/latest/download/$FILE
 curl -LO https://github.com/fk0u/once-home/releases/latest/download/SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
+
+`SHA256SUMS` covers the APKs. The webOS package has its own `ONCE-webOS.ipk.sha256`.
 
 ## Quick start
 
@@ -186,8 +190,9 @@ Start at the [documentation index](docs/README.md).
 ## Privacy
 
 Apps check in with a random device ID, app version, platform, OS version, device model, CPU architecture, and the
-country and language chosen in the app. ONCE stores no names, e-mail addresses, locations, or viewing history, and no
-raw IP address of apps. Details: [docs/ADMIN.md](docs/ADMIN.md#privacy).
+country and language chosen in the app. These check-ins contain no names, e-mail addresses, locations, viewing history
+or raw IP addresses. The optional [account service](docs/ACCOUNTS.md) stores an e-mail and profile only for people who
+sign up. Details: [docs/ADMIN.md](docs/ADMIN.md#privacy).
 
 ## Limitations
 

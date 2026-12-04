@@ -11,8 +11,9 @@ small open-source project can't carry.
 
 ## Decision
 
-ONCE plays only free broadcasts from public playlists (iptv-org and others) or URLs the user adds. It never hosts
-video, never bypasses DRM, and removes reported sources within 7 days. The full policy is in
+ONCE never hosts video and never bypasses DRM. Its built-in sources are free public playlists (iptv-org and others),
+filtered to free-to-air channels. Playlists and files a user adds are played as they are, unfiltered: the user is
+responsible for them. Verified exclusion requests are handled within 7 days. The full policy is in
 [SOURCES.md](../SOURCES.md).
 
 ## Consequences

@@ -46,7 +46,7 @@ flowchart TB
   CORE --> TV & PH & DT
   PH <-- "LAN :8765 · WebSocket" --> TV
   PH -- "ADB over Wi-Fi (install)" --> TV
-  TV & PH & DT & WO -- "heartbeat · push stream · version policy" --> CP
+  TV & PH & DT -- "heartbeat · push stream · version policy" --> CP
   WEB -- "/api" --> CP
   TV & PH & DT -- "OTA update + SHA-256" --> GH
 ```
@@ -140,7 +140,8 @@ nginx. Main jobs:
 - **Check-ins:** `POST /api/devices/heartbeat` stores anonymous device facts and returns update policy, channel
   overrides and pending notifications.
 - **Push:** `GET /api/push/stream` (Server-Sent Events). Stream duration feeds the daily active-time totals.
-- **Version policy:** `GET /api/public/version-policy`. Apps below `min` or in `blocked` show a locked update screen.
+- **Version policy:** `GET /api/public/version-policy`. The TV app shows a locked update screen when it is below `min`
+  or in `blocked`. Phone, desktop and webOS don't enforce it yet; webOS doesn't talk to the control plane at all.
 - **Admin API:** `/api/admin/*`, cookie session, rate-limited login, audit log.
 - **Tunnel and Arcade:** relays for remote access and the phone-as-controller games.
 

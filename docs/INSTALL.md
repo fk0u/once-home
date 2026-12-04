@@ -31,8 +31,8 @@
 | macOS, Windows, Debian/Ubuntu | [Desktop app](#desktop-app) | 2 min |
 | LG webOS | [Developer Mode install](#lg-webos) | 15 min |
 
-All files are on the [latest release](https://github.com/fk0u/once-home/releases/latest) page, with a `SHA256SUMS`
-file to check them.
+All files are on the [latest release](https://github.com/fk0u/once-home/releases/latest) page. `SHA256SUMS` covers the
+APKs; the webOS package has `ONCE-webOS.ipk.sha256`.
 
 ## Prerequisites
 
@@ -99,8 +99,10 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
    $T 'pm grant tech.kousozo.once.home android.permission.RECORD_AUDIO'
    $T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'
    $T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'
+   $T 'appops set tech.kousozo.once.home REQUEST_INSTALL_PACKAGES allow'
    $T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
    $T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
+   $T 'settings put secure screensaver_enabled 1'
    ```
 
    | Permission | Why |
@@ -110,14 +112,16 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
    | `RECORD_AUDIO` | Microphone for the assistant |
    | `SYSTEM_ALERT_WINDOW` | Prayer banner and phone notifications over other apps |
    | `GET_USAGE_STATS` | "Recently used" dot and the last app |
+   | `REQUEST_INSTALL_PACKAGES` | Install updates from Control Center → About |
 
-5. Optional: turn off the stock launcher (reversible):
+5. Optional: turn off the stock launcher (reversible). The package is `com.google.android.tvlauncher` or, on newer
+   Google TV devices, `com.google.android.apps.tv.launcherx`:
 
    ```bash
-   tools/disable.sh com.google.android.tvlauncher
+   tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
    ```
 
-Already have the APK? Install it directly:
+Already have the APK? Install it, then run steps 4 and 5 to make it the home screen:
 
 ```bash
 adb connect 192.168.1.50:5555
@@ -135,7 +139,7 @@ adb install ONCE-Android-TV.apk
 
 - App data: `~/.tahoetv/` (playlists in `playlists/`, diagnostic log `diag.log`).
 - Recordings: `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
-- The home IPTV server starts with the app on port **8088** (Settings → IPTV Server).
+- The home IPTV server runs on port **8088**. Start it in Settings → IPTV Server, or turn on auto-start there (off by default).
 
 Build it yourself:
 
@@ -201,7 +205,7 @@ settings). Assistant, Chromecast, Miracast, firmware updates, Play Store and set
 | The phone finds no TV | Different Wi-Fi, or debugging off | Join the same Wi-Fi; check USB debugging; type the IP |
 | "Allow USB debugging?" never appears | The TV is asleep or the prompt is behind an app | Wake the TV and press Home, then retry |
 | `adb: device offline` | A stale connection | `adb disconnect && adb connect <ip>:5555` |
-| The stock launcher comes back | A firmware update re-enabled it | Run `tools/disable.sh com.google.android.tvlauncher` again |
+| The stock launcher comes back | A firmware update re-enabled it | Run `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` again |
 | My TV box has no debugging option | Firmware limitation | See [#26](https://github.com/fk0u/once-home/issues/26) and [#36](https://github.com/fk0u/once-home/issues/36) |
 
 ## Restore the TV
@@ -210,7 +214,7 @@ From the phone app: **Install → Restore TV to stock…**. From a computer:
 
 ```bash
 ./restore.sh
-.venv/bin/python tools/tv.py 'pm enable com.google.android.tvlauncher'
+.venv/bin/python tools/tv.py 'pm enable com.google.android.tvlauncher'   # or com.google.android.apps.tv.launcherx
 .venv/bin/python tools/tv.py 'pm uninstall tech.kousozo.once.home'
 ```
 

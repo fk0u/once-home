@@ -27,7 +27,8 @@ then offer the update.
 ## Prerequisites
 
 - All PRs for the release are merged and CI on `main` is green.
-- The release signing key is set as a CI secret. Every APK must use the same key, or OTA updates fail.
+- Android signing secrets are set: `ANDROID_KEYSTORE_B64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Each
+  package (launcher, standalone, companion) must keep the same key as its previous release, or updates fail.
 - The release has been tested on a Mi TV Stick (Android 9, 1 GB RAM).
 
 ## Steps
@@ -41,7 +42,11 @@ then offer the update.
 
    `versionCode` must be higher than the last release.
 
-2. Bump `website/package.json` `version` to match.
+2. Bump the website version to match (updates `package.json` and `package-lock.json`):
+
+   ```bash
+   (cd website && npm version 4.0.2 --no-git-tag-version)
+   ```
 
 3. In `CHANGELOG.md`, rename `## Unreleased` to `## 4.0.2` and add a fresh empty `## Unreleased` above it.
 
@@ -59,13 +64,15 @@ then offer the update.
 
 7. Check the release page: all artifacts and `SHA256SUMS` are attached, and the notes match the changelog.
 
-8. Install the TV APK on a test TV over the previous version to confirm the OTA path:
+8. On a test TV running the previous version, open Control Center → **Settings → About** and install the update
+   through the app. That tests release discovery, checksum, download and installer. As a quick signature check only:
 
    ```bash
    adb install -r ONCE-Android-TV.apk
    ```
 
-9. Deploy the website so its download links and version badge update ([DEPLOY.md](DEPLOY.md)).
+9. Open [once.kousozo.tech](https://once.kousozo.tech) and check that the version badge and download links show the
+   new release (they read the latest release at runtime). Deploy the website only if its code changed ([DEPLOY.md](DEPLOY.md)).
 
 ## Block old versions (optional)
 

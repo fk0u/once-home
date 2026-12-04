@@ -17,7 +17,9 @@ Find your role below, then open the first document in that row.
 | Running the website or server | [Admin and API](ADMIN.md) | [Deploy runbook](runbooks/DEPLOY.md) |
 | Cutting a release | [Release runbook](runbooks/RELEASE.md) | [CHANGELOG.md](../CHANGELOG.md) |
 
-## All documents
+## Main documents
+
+Other files in this folder (design notes, brand assets, diary, screenshots) are working material.
 
 ### Using ONCE
 
@@ -56,6 +58,6 @@ Find your role below, then open the first document in that row.
 
 - Active voice, present tense, one idea per paragraph.
 - Numbered lists for steps, bullet lists for everything else.
-- Every document starts with **Last updated** and **Owner**.
+- New and rewritten documents start with **Last updated** and **Owner**. Older documents get them when next revised.
 - Unknown facts are marked `[TODO: …]`, never guessed.
 - Screenshots come from the real app with real data. Crop or blur faces and personal names.

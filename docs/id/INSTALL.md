@@ -90,17 +90,19 @@ Butuh Python 3, JDK 17, Android SDK (platform 36, build-tools 34+) dan alamat IP
    $T 'pm grant tech.kousozo.once.home android.permission.RECORD_AUDIO'
    $T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'
    $T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'
+   $T 'appops set tech.kousozo.once.home REQUEST_INSTALL_PACKAGES allow'
    $T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
    $T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
+   $T 'settings put secure screensaver_enabled 1'
    ```
 
 5. Opsional, matikan launcher bawaan (bisa dikembalikan):
 
    ```bash
-   tools/disable.sh com.google.android.tvlauncher
+   tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
    ```
 
-Sudah punya APK-nya? Pasang langsung:
+Sudah punya APK-nya? Pasang, lalu jalankan langkah 4 dan 5 agar jadi layar utama:
 
 ```bash
 adb connect 192.168.1.50:5555
@@ -117,7 +119,7 @@ adb install ONCE-Android-TV.apk
 | Debian / Ubuntu | `ONCE-linux-amd64.deb` | `sudo apt install ./ONCE-linux-amd64.deb` |
 
 - Data aplikasi: `~/.tahoetv/`. Rekaman: `~/Movies/ONCE` (macOS) atau `~/Videos/ONCE`.
-- Server IPTV rumah jalan otomatis di port **8088**.
+- Server IPTV rumah memakai port **8088**. Nyalakan di Setelan → Server IPTV, atau aktifkan mulai otomatis (bawaannya mati).
 
 ## Pengaturan
 
@@ -157,7 +159,7 @@ tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
 | HP tidak menemukan TV | Pastikan satu Wi-Fi dan USB debugging menyala; ketik IP TV |
 | Pertanyaan "Izinkan USB debugging?" tidak muncul | Bangunkan TV, tekan Home, lalu coba lagi |
 | `adb: device offline` | `adb disconnect && adb connect <ip>:5555` |
-| Launcher bawaan muncul lagi | Jalankan lagi `tools/disable.sh com.google.android.tvlauncher` |
+| Launcher bawaan muncul lagi | Jalankan lagi `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` |
 | TV box tidak punya opsi debugging | Lihat [#26](https://github.com/fk0u/once-home/issues/26) dan [#36](https://github.com/fk0u/once-home/issues/36) |
 
 ## Kembalikan TV seperti semula

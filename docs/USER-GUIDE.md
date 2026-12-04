@@ -59,7 +59,7 @@ Choose a look in Control Center → **Settings**, in the row of cards below the 
 
 - **Personal** (owner profile): photos sent from the phone, plus files in `files/wallpapers`.
 - **Default:** the built-in ONCE gradient. The Guest profile always uses Default.
-- Change it in Control Center → **Wallpaper** with ◀ ▶. Press **OK** for the next picture.
+- Change it in Control Center → **Settings**, or send photos from the phone app.
 
 ## Remote keys
 
@@ -80,7 +80,8 @@ In **Live TV**:
 |---|---|
 | ▲ ▼ | Previous / next channel |
 | 0–9 | Go to channel number |
-| ⏪ ⏩ | Pause, or skip 30 seconds |
+| ⏯ Play/Pause | Pause or resume |
+| ⏪ ⏩ | Skip back or forward 30 seconds |
 | **Hold OK** or the red key | Mark the current source "not live", or restore marked sources when a channel won't play |
 
 ## Control Center
@@ -130,7 +131,7 @@ Switch profiles from Control Center → **Switch profile**.
 1. On **Who's watching?**, choose **Kids**. The first time, create a 4-digit PIN with the arrow keys.
 2. In Kids, Live TV shows only kids' and documentary channels, and only allowed apps appear.
 3. Leaving Kids asks for the PIN.
-4. Set the PIN and allowed apps from your own profile: Control Center → **Kids profile**.
+4. Set the PIN and allowed apps from your own profile: Control Center → **Settings → Kids Profile**.
 5. **Forgot the PIN?** On a paired phone: **Remote → Kids PIN** → enter a new PIN.
 
 ## Worship reminders
@@ -175,7 +176,7 @@ photo, and uploading an adhan sound.
 
 - **Live TV** with the same channels and stream picker as the TV.
 - **Recording (DVR):** schedule or record now. Files go to `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
-- **IPTV server:** starts with the app. Point VLC, Kodi or TiviMate at `http://<computer-ip>:8088/playlist.m3u`.
+- **IPTV server:** start it in Settings → IPTV Server, or turn on auto-start there (off by default). Then point VLC, Kodi or TiviMate at `http://<computer-ip>:8088/playlist.m3u`.
 - **Home TVs:** remote control and screen mirroring for TVs on your network.
 - App data lives in `~/.tahoetv/`.
 
@@ -209,7 +210,7 @@ pick a category on the right. Channels with DRM, DASH or special headers only pl
 ### Send a log
 
 - **Phone:** Remote → **Send log** (phone and TV logs together).
-- **TV:** Control Center → **Send log** marks the moment; send it from the phone.
+- **TV:** Control Center → **Settings → Send log** marks the moment; send it from the phone.
 - **Desktop:** Settings → Help → **Save & copy log**, then **Report on GitHub**.
 
 Logs contain player notes and crashes. Stream addresses are recorded without tokens, keys or passwords.

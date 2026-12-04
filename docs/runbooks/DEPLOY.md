@@ -11,10 +11,14 @@ Use this runbook to put a new website build or control-plane version live on `on
 | Part | Lives at | Runs as |
 |---|---|---|
 | Website (static files) | `/var/www/once.kousozo.tech` | nginx vhost in `/etc/nginx/sites-available/kousozo` |
-| Control plane | `/opt/tahoe-server/src` | pm2 process `tahoe-server`, port 3140, env in `/opt/tahoe-server/.env` |
+| Control plane code | `/opt/tahoe-server/src` | pm2 process `tahoe-server` (started by `run.sh`), port 3140, env in `/opt/tahoe-server/.env` |
+| Control plane data | `/var/lib/tahoe-server` (`tahoe.db` with WAL, sealed files) | `TAHOE_DB_PATH`, `TAHOE_DATA_DIR` |
 | Old domain redirect | `/etc/nginx/sites-available/tahoe.kousozo.tech` | nginx, `301` to `once.kousozo.tech` |
 
 > **Shared server.** The VPS also hosts other sites. Touch only the paths above.
+>
+> This production server uses pm2. [`server/deploy/`](../../server/deploy/README.md) describes an alternative systemd
+> layout (`/opt/tahoe/server`, `/etc/tahoe-server.env`) for new installs.
 
 Automatic deploys (`website.yml`) run only when the `DEPLOY_*` repository secrets exist.
 [TODO: create a restricted deploy user and key, then add `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`, `DEPLOY_PORT`, `DEPLOY_KNOWN_HOSTS`.]
@@ -29,7 +33,11 @@ Until then, deploy by hand with the steps below.
   KEY=~/.ssh/<your-key>.pem
   ```
 
-- Node 22 and a clean checkout of `main`.
+- Node 22 and a clean checkout of `main`. Set `REPO` to its path; every command below uses absolute paths:
+
+  ```bash
+  REPO=~/src/once-home
+  ```
 - CI on `main` is green.
 
 ## Steps
@@ -39,8 +47,8 @@ Until then, deploy by hand with the steps below.
 1. Build from `main`:
 
    ```bash
-   git switch main && git pull
-   cd website && npm ci && npm run build
+   git -C "$REPO" switch main && git -C "$REPO" pull
+   (cd "$REPO/website" && npm ci && npm run build)
    ```
 
 2. Back up the live site:
@@ -52,7 +60,7 @@ Until then, deploy by hand with the steps below.
 3. Upload the build:
 
    ```bash
-   rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" out/ "$HOST":/var/www/once.kousozo.tech/
+   rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" "$REPO/website/out/" "$HOST":/var/www/once.kousozo.tech/
    ```
 
 4. Verify:
@@ -70,22 +78,22 @@ Until then, deploy by hand with the steps below.
 
 ### Control plane
 
-1. Back up the code and database:
+1. Back up the code and the data directory. Stop the server first so the SQLite WAL is consistent:
 
    ```bash
-   ssh -i "$KEY" "$HOST" 'sudo tar czf /var/backups/tahoe-server-$(date +%F-%H%M).tgz -C /opt tahoe-server'
+   ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server && S=$(date +%F-%H%M) && sudo tar czf /var/backups/tahoe-server-$S.tgz -C /opt tahoe-server && sudo tar czf /var/backups/tahoe-data-$S.tgz -C /var/lib tahoe-server'
    ```
 
 2. Run the tests locally:
 
    ```bash
-   cd server && npm test
+   (cd "$REPO/server" && npm test)
    ```
 
 3. Upload and restart:
 
    ```bash
-   rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" server/src/ "$HOST":/opt/tahoe-server/src/
+   rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" "$REPO/server/src/" "$HOST":/opt/tahoe-server/src/
    ssh -i "$KEY" "$HOST" 'pm2 restart tahoe-server'
    ```
 
@@ -110,8 +118,8 @@ Until then, deploy by hand with the steps below.
 
 | Part | Command |
 |---|---|
-| Website | `ssh -i "$KEY" "$HOST" 'sudo tar xzf /var/backups/once-site-<stamp>.tgz -C /var/www'` |
-| Control plane | `ssh -i "$KEY" "$HOST" 'sudo tar xzf /var/backups/tahoe-server-<stamp>.tgz -C /opt && pm2 restart tahoe-server'` |
+| Website | `ssh -i "$KEY" "$HOST" 'T=$(mktemp -d) && sudo tar xzf /var/backups/once-site-<stamp>.tgz -C $T && sudo rsync -a --delete $T/once.kousozo.tech/ /var/www/once.kousozo.tech/ && sudo rm -r -- "$T"'` |
+| Control plane | `ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server && sudo tar xzf /var/backups/tahoe-server-<stamp>.tgz -C /opt && sudo tar xzf /var/backups/tahoe-data-<stamp>.tgz -C /var/lib && pm2 restart tahoe-server'` (the data restore drops changes made since the backup) |
 | nginx | `sudo cp <file>.bak-<stamp> <file> && sudo nginx -t && sudo systemctl reload nginx` |
 
 List backups with `ls -lt /var/backups | head`.
@@ -119,7 +127,8 @@ List backups with `ls -lt /var/backups | head`.
 ## Secrets
 
 - Admin credentials live in `TAHOE_ADMIN_USER` and `TAHOE_ADMIN_PASSWORD` in `/opt/tahoe-server/.env` (mode 600).
-- Change them by editing that file on the server and restarting `tahoe-server`, or from the dashboard.
+- Change the password from the dashboard (or `POST /api/admin/password`). Editing `.env` only creates missing admins;
+  to overwrite an existing password from `.env`, set `TAHOE_ADMIN_SYNC=1`, restart once, then remove the flag and restart again.
 - Never paste passwords into chat, issues, commits or CI logs. If one leaks, change it right away.
 
 ## Escalation
