@@ -85,10 +85,10 @@ Until then, deploy by hand with the steps below.
    ```
 
 2. Back up the code and the data directory. The server stops briefly so the SQLite WAL is consistent, and restarts
-   even if the backup fails:
+   even if the backup fails. A non-zero exit means no usable backup: stop and don't upload:
 
    ```bash
-   ssh -i "$KEY" "$HOST" 'pm2 stop tahoe-server; S=$(date +%F-%H%M); sudo tar czf /var/backups/tahoe-server-$S.tgz -C /opt tahoe-server && sudo tar czf /var/backups/tahoe-data-$S.tgz -C /var/lib tahoe-server; pm2 restart tahoe-server'
+   ssh -i "$KEY" "$HOST" 'S=$(date +%F-%H%M); pm2 stop tahoe-server && sudo tar czf /var/backups/tahoe-server-$S.tgz -C /opt tahoe-server && sudo tar czf /var/backups/tahoe-data-$S.tgz -C /var/lib tahoe-server; rc=$?; pm2 restart tahoe-server; exit $rc'
    ```
 
 3. Upload and restart:
