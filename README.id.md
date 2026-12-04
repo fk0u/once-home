@@ -14,7 +14,7 @@
   <a href="https://github.com/fk0u/once-home/releases/latest"><img alt="Rilis terbaru" src="https://img.shields.io/github/v/release/fk0u/once-home?label=rilis&color=00B8D9"></a>
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Unduhan" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=unduhan&color=3DDC84"></a>
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Bintang" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
-  <a href="LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/badge/lisensi-MIT-lightgrey"></a>
+  <a href="LICENSE"><img alt="Lisensi GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 ONCE berawal dari proyek iseng karena launcher bawaan TV yang membosankan, penuh iklan, dan susah dipakai orang tua.
 Sekarang ONCE adalah beranda TV yang tenang: Live TV berjalan seperti TV biasa (▲ ▼ ganti saluran, jelas "sedang tayang"),
-lancar di TV stick 1 GB, dan bebas dipakai, di-fork, dan dikembangkan siapa saja dengan lisensi MIT.
+lancar di TV stick 1 GB, dan bebas dipakai, di-fork, dan dikembangkan siapa saja dengan lisensi GPL-3.0.
 
 - **Beranda TV:** ubin bergaya kaca, dock, Launchpad, Pusat Kontrol, jadwal shalat, cuaca, profil keluarga
   (Saya, Tamu, Anak berkunci PIN). Tanpa root, tanpa iklan, tanpa akun.
@@ -91,4 +91,4 @@ di aplikasi. Mulai dari [docs/id/CONTRIBUTING.md](docs/id/CONTRIBUTING.md). Kaba
 
 ## Lisensi
 
-[MIT](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) dan kontributor. Kredit lengkap di [README bahasa Inggris](README.md#credits--license).
+[GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) dan kontributor. Kredit lengkap di [README bahasa Inggris](README.md#credits--license).

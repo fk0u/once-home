@@ -44,7 +44,7 @@ If you are a broadcaster, rights holder, or authorized representative and believ
 
 ### 5. App store & F-Droid stance
 
-ONCE releases contain **no embedded streams, no scraped API keys, no proprietary blobs for DRM circumvention, and no ad SDKs**. Every build is reproducible from source under the MIT License (`gradlew :launcher:assembleRelease`, `:companion:assembleRelease`, `:desktop:packageDistributionForCurrentOS`), with end-users able to inspect, disable, or replace every playlist source.
+ONCE releases contain **no embedded streams, no scraped API keys, no proprietary blobs for DRM circumvention, and no ad SDKs**. Every build is reproducible from source under the GPL-3.0 License (`gradlew :launcher:assembleRelease`, `:companion:assembleRelease`, `:desktop:packageDistributionForCurrentOS`), with end-users able to inspect, disable, or replace every playlist source.
 
 ---
 

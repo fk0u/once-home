@@ -499,7 +499,7 @@
 
 /* ---------------- Mobile / Kontributor (23:683) · bg #07080D */
 .contributors .body { position: absolute; left: 20px; top: 56px; width: 350px; display: flex; flex-direction: column; gap: 16px; }
-/*   → Back; "Kontributor kami" Display/L (2 lines); "ONCE dibuat bersama komunitas open source (MIT)." Body secondary
+/*   → Back; "Kontributor kami" Display/L (2 lines); "ONCE dibuat bersama komunitas open source (GPL-3.0)." Body secondary
      3 stat tiles (flex 1, gap 10, box, padding 14px 18px, gap 2, h 85, #191C23, border 0.06, r26, centred):
        Title + Caption secondary: "42" kontributor, "1,2k" bintang, "4" bahasa
      "KONTRIBUTOR TERATAS" Eyebrow

@@ -125,7 +125,7 @@ def hero():
     body = (mark + tv_svg + f'<g class="float2">{ph_svg}</g>'
             + chip(820, 40, "LIVE · 1,000+ channels", "#FF453A")
             + chip(40, 600, "Android TV · Phone · macOS · Windows", None, "float2")
-            + chip(640, 646, "Open source · MIT", "#30D158"))
+            + chip(640, 646, "Open source · GPL-3.0", "#30D158"))
     css = crossfade("t", len(tv_imgs), 3.2) + crossfade("p", len(ph_imgs), 4)
     clips = clip("ctv", tv_rect, 8) + clip("cph", ph_rect, 30)
     return svg(1280, 720, css, clips, body, "ONCE on a TV and a phone")

@@ -15,7 +15,7 @@
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=downloads&color=3DDC84"></a>
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="https://github.com/fk0u/once-home/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/fk0u/once-home?color=9B5DE5"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 
 ONCE started as a side project against a dull, ad-filled stock TV launcher that older family members found hard to
 use. It is now a calm home screen where live TV behaves like a normal TV (▲ ▼ changes channel, a clear "now on"),
-that runs well on a 1 GB TV stick, and that anyone can use, fork and improve under the MIT license.
+that runs well on a 1 GB TV stick, and that anyone can use, fork and improve under the GPL-3.0 license.
 
 - **TV home screen:** glass-style tiles, a dock, Launchpad, Control Center, prayer times, weather, family profiles
   (Me, Guest, PIN-locked Kids). No root, no ads, no account.
@@ -138,7 +138,7 @@ a bug with **Send log** in the app and a [new issue](https://github.com/fk0u/onc
 
 ## Credits & license
 
-- Code: [MIT](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) and contributors.
+- Code: [GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) and contributors.
 - Icons: [Lucide](https://lucide.dev) (ISC). Fonts: [Outfit](https://github.com/Outfitio/Outfit-Fonts), [Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily) (SIL OFL 1.1).
 - Players: [Media3/ExoPlayer](https://github.com/androidx/media), FFmpeg decoder from [Jellyfin](https://github.com/jellyfin/jellyfin-androidx-media) (FFmpeg: LGPL 2.1+), [hls.js](https://github.com/video-dev/hls.js), [Shaka Player](https://github.com/shaka-project/shaka-player). Also [NanoHTTPD](https://github.com/NanoHttpd/nanohttpd), [dadb](https://github.com/mobile-dev-inc/dadb), [ZXing](https://github.com/zxing/zxing), [Next.js](https://nextjs.org).
 - Channels & guides: [iptv-org](https://github.com/iptv-org/iptv), [yositapjani/iptv-indonesia](https://github.com/yositapjani/iptv-indonesia), [dhanytv](https://github.com/dhasap/dhanytv) by @dhasap, [epg.pw](https://epg.pw). ONCE hosts no streams.

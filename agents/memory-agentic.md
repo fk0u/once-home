@@ -10,7 +10,7 @@
 
 ## ⟦IDENTITY⟧
 ```
-⊢ product      = ONCE · MIT · open to PRs worldwide · langs{en,id,zh}
+⊢ product      = ONCE · GPL-3.0 · open to PRs worldwide · langs{en,id,zh}
 ⊢ origin       = owner's side project from boredom + frustration: boring stock TV UI, hard for elderly; live TV must feel native
 ⊢ north_star   = "TV anyone can use, on a $20 stick, controlled like a real TV"
 ⊢ owner        = @fk0u  · site = once.kousozo.tech (deploy kit ready, secrets not set)
