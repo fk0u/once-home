@@ -44,7 +44,9 @@ final class HomeDock {
     }
 
     static void saveDock(Home h, List<String> pkgs) {
-        h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true).apply();
+        android.content.SharedPreferences.Editor ed = h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true);
+        if (!h.guest()) ed.putBoolean("dock_live", true); // the owner's order: no migration may move ONCE Live back (a guest dock is separate)
+        ed.apply();
         loadApps(h);
     }
 

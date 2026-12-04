@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "4.0.1",
   "boot": 3,
   "styles": [
     "style.css"
@@ -24,9 +24,9 @@
     "style.css": "b26e4cdf1249b679c2721b44563bb280ee1ca541ba68a2385f770f240ed1014b",
     "js/lib.js": "bf9e24b3234b9cd7ed17fcdd9a361f0705c9ce4a1b62608e51e5a4bc4c09ac33",
     "js/epg.js": "f8984dcaf0ee498233cf9fded38a57798012c975dbcaba1c4a3270049efa5235",
-    "js/slate.js": "f54b8d889a129d16217af3c5a68e4dddbf8f2cb3c29e815b7068fba9b4e52752",
+    "js/slate.js": "b09c42c7a04b21122e9b0ea180abf3b9f10c39824db5c38f8a98a1514fb3fcc3",
     "js/resume.js": "45436b97933be4c3ea9127892639a89cc470f3118b225b93a60f9f3d12704142",
-    "js/i18n.js": "86edc4cb447ffb6d73998b6b44efef84bbb9455a1a34dff60603b451c3afbe5e",
+    "js/i18n.js": "13a07b321e0a5f8eccff643b913d7e2d192df6558e4352f8fd6f6e0a8a23fa6c",
     "js/ui.js": "671cb2ad54007f8a7c42973b2a3e4a61d02c15de82474973270060d5c3b30ae9",
     "js/shell.js": "4fa628d5c381b2d9c2f5b055a862bbd63e9d37169bbddfc24b960267fae6ba02",
     "js/data.js": "799e8b46c92de2d85986f6b752b2acae8ea98c4ee10a16d6c47648b935f49ea2",

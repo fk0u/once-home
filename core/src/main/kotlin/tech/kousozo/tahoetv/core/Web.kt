@@ -25,7 +25,7 @@ object Web {
 
     /** Sent with every stream request on TV, phone and desktop (some servers answer one client and not another).
      *  Bumped with the release version. */
-    const val STREAM_UA = "TahoeTV/${TahoeVersion.VERSION}"
+    const val STREAM_UA = "ONCE/${TahoeVersion.VERSION}"
 
     @JvmOverloads
     fun get(url: String, timeoutMs: Int = 10_000, headers: Map<String, String>? = null): String =
@@ -133,7 +133,7 @@ object Web {
         for (attempt in 1..maxAttempts) {
             val c = if (isSimpleGet) {
                 try {
-                    openFollowingRedirects(url, timeoutMs, headers.orEmpty(), userAgent = "TahoeTV")
+                    openFollowingRedirects(url, timeoutMs, headers.orEmpty(), userAgent = "ONCE")
                 } catch (e: java.io.IOException) {
                     lastError = e
                     if (attempt < maxAttempts) {
@@ -145,7 +145,7 @@ object Web {
             } else {
                 (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8000; readTimeout = timeoutMs; requestMethod = method
-                    setRequestProperty("User-Agent", "TahoeTV")
+                    setRequestProperty("User-Agent", "ONCE")
                     headers?.forEach { (k, v) -> setRequestProperty(k, v) }
                     if (body != null) {
                         doOutput = true; setRequestProperty("Content-Type", "application/json")
@@ -216,7 +216,7 @@ object Web {
                 get(
                     "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q=" + enc(q) + nomCc,
                     timeoutMs = 8_000,
-                    headers = mapOf("Accept-Language" to language, "User-Agent" to "TahoeTV/${TahoeVersion.VERSION}"),
+                    headers = mapOf("Accept-Language" to language, "User-Agent" to "ONCE/${TahoeVersion.VERSION}"),
                 )
             )
             (0 until arr.length()).mapNotNull { i ->

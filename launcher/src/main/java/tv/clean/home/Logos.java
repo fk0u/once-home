@@ -55,7 +55,7 @@ final class Logos {
     private static byte[] download(String url) {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(6000); c.setReadTimeout(10000); c.setRequestProperty("User-Agent", "TahoeTV");
+            c.setConnectTimeout(6000); c.setReadTimeout(10000); c.setRequestProperty("User-Agent", "ONCE");
             try (InputStream in = c.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
                 byte[] buf = new byte[16384]; int n;                     // readAllBytes() needs Android 13; the stick is on 9
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);

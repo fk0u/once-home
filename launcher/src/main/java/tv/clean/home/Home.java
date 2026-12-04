@@ -60,6 +60,8 @@ public class Home extends Activity {
     final List<Float> padRowTop = new ArrayList<>();
     // Focus rows: -2 top bar chips, -1 hero action button, 0 dock, >= 1 Launchpad rows.
     int row = 0, col = 0, lastDockCol = 0, chipCol = 0, firstPadRow = 1;
+    /** True from entering a profile until the first D-pad press: the home shows the date and weather, no app is chosen. */
+    boolean idle = true;
     int lastPadRow = 1, lastPadCol = 0, lastStripCol = 0; // D1: where focus was in the launchpad and the "on now" strip
     Tile focused;
     Sheet sheet; View sheetView;
@@ -409,7 +411,7 @@ public class Home extends Activity {
         if (v != null) v.unlock(() -> root.removeView(v));
         pendingCenterKey = false;
         updateFocusBlocking();
-        row = 0; tick(); buildChips(); loadApps(); hero.refreshWallpaperSettings(); render(false);
+        row = 0; idle = true; tick(); buildChips(); loadApps(); hero.refreshWallpaperSettings(); render(false);
         if (mc()) { mediaHome.refresh(); mediaHome.focusFirst(); }
         maybeWhatsNew();
         maybeCheckUpdate();
@@ -421,6 +423,7 @@ public class Home extends Activity {
 
     /** Asks for the latest release at most once a day; a newer one puts an Update chip on Home. Quiet on any failure. */
     void maybeCheckUpdate() {
+        checkVersionPolicy();
         final boolean must = prefs.getBoolean("must_update", false); // a required update is waiting to be shown ("Later" clears this)
         if (kids() && !must) return;
         final long now = System.currentTimeMillis();
@@ -433,13 +436,39 @@ public class Home extends Activity {
                 // a fix release (3.8.0 → 3.8.1) is offered even in the middle of onboarding; it can be put off
                 boolean force = nu && tech.kousozo.tahoetv.core.ControlPlane.isMandatory(cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r)
                         && tech.kousozo.tahoetv.core.ControlPlane.shouldShowUpdateModal(getFilesDir(), cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r); // not within a day of "Later"
-                prefs.edit().putLong("upd_checked", now).putString("upd_latest", nu ? r.getVersion() : "").putBoolean("must_update", force).apply();
+                prefs.edit().putLong("upd_checked", now).putString("upd_latest", nu ? r.getVersion() : "").putBoolean("must_update", force || prefs.getBoolean("policy_block", false)).apply(); // never undo an admin block
                 runOnUiThread(() -> {
                     if (isFinishing()) return;
                     if (force) {
                         if (Onboarding.open != null) Onboarding.open.finish();
                         if (sheet == null) openSheet(new About.UpdateModal(this, r, true));
                     } else if (row != -2 && sheet == null && profiles == null) buildChips(); // not while the chip row is being navigated
+                });
+            } catch (Exception offline) { /* asked again at the next start */ }
+        });
+    }
+
+    /** The admin can switch off old versions (minimum / blocked list on once.kousozo.tech): this one then must update.
+     *  Asked at every start; offline or no newer release = carry on as usual. */
+    void checkVersionPolicy() {
+        final String cur = About.version(this);
+        Net.bg.execute(() -> {
+            tech.kousozo.tahoetv.core.VersionPolicy.Rule rule = tech.kousozo.tahoetv.core.VersionPolicy.fetch("tv");
+            boolean block = tech.kousozo.tahoetv.core.VersionPolicy.blocks(rule, cur);
+            if (rule != null) prefs.edit().putBoolean("policy_block", block).apply(); // offline keeps the last answer
+            if (!block) return;
+            try {
+                tech.kousozo.tahoetv.core.Updates.Release r = tech.kousozo.tahoetv.core.Updates.latest();
+                if (!tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) || !r.hasAnyAsset(tech.kousozo.tahoetv.core.Updates.LAUNCHER_ASSETS)) return;
+                prefs.edit().putString("upd_latest", r.getVersion()).putBoolean("must_update", true).apply();
+                runOnUiThread(() -> {
+                    if (isFinishing()) return;
+                    if (!rule.getMessage().isEmpty()) toast(rule.getMessage());
+                    if (Onboarding.open != null) Onboarding.open.finish();
+                    if (!(sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked)) { // replaces an ordinary (dismissable) update modal too
+                        if (sheet != null) closeSheet();
+                        openSheet(new About.UpdateModal(this, r, true, true));
+                    }
                 });
             } catch (Exception offline) { /* asked again at the next start */ }
         });
@@ -544,21 +573,29 @@ public class Home extends Activity {
     boolean guest() { return "guest".equals(prefs.getString("profile", "main")); }
     boolean kids() { return Kids.PROFILE.equals(prefs.getString("profile", "main")); }
 
+    int padPerRow = 5;
+
     void applyLayoutMetrics() {
         boolean simple = TvViewer.simpleMode(this);
         M = dp(56);
         cols = DockGrid.effectiveCols(rawCols, simple);
-        tileW = dp(simple ? 146 : 118);
-        gap = dp(simple ? 18 : 16);
+        String style = style(this);
+        boolean compact = "compact".equals(style) && !simple;
+        padPerRow = compact ? 7 : 5; // Compact: seven smaller Launchpad tiles per row instead of the Figma five
+        tileW = dp(simple ? 146 : "compact".equals(style) ? 96 : "classic".equals(style) ? 132 : 118);
+        gap = dp(simple ? 18 : "compact".equals(style) ? 12 : "classic".equals(style) ? 20 : 16);
         tileH = tileW * 9 / 16;
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
         padGap = 32 * fs;
-        padTileW = 300 * fs;
-        padTileH = 170 * fs;
+        padTileW = (compact ? 210 : 300) * fs;
+        padTileH = (compact ? 119 : 170) * fs;
         padLeft = 112 * fs; padTop = 200 * fs;
         padStep = padTileH + 81 * fs;
     }
+
+    /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
+    static String style(android.content.Context c) { return Cfg.p(c).getString("home_style", "tvos"); }
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
@@ -580,16 +617,10 @@ public class Home extends Activity {
     void buildChips() {
         String lang = TvViewer.get(this).getLanguage();
         chips.removeAllViews(); chipViews.clear(); chipActions.clear();
-        addChip(R.drawable.ic_cloud, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_weather"), this::openWeather);
-        addChip(R.drawable.ic_moon_star, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_prayer"), this::openPrayer);
-        if (phoneMedia != null) addChip(R.drawable.ic_music, "", this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
+        // Weather sits under the date in the hero; prayer, guide, Arcade, assistant and phone pairing live in Control Center.
+        musicChip = phoneMedia == null ? null : addChip(R.drawable.ic_music, "", this::openControl);
+        if (musicChip != null) musicChip.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
         if (gamepad) addChip(R.drawable.ic_gamepad_2, null, () -> { if (row == 0) lastDockCol = col; openPad(); }).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_gamepad"));
-        addChip(R.drawable.ic_tv, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_guide"), () -> start(new Intent(this, Live.class)));
-        addChip(R.drawable.ic_star, "Arcade", () -> start(new Intent(this, ArcadeActivity.class)));
-        if (!kids()) { // no assistant or phone pairing in the kids profile
-            addChip(R.drawable.ic_sparkles, null, this::openAssistant).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_ask")); // icon only: the top row is tight
-            addChip(R.drawable.ic_smartphone, null, this::openPair).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_connect_phone"));
-        }
         { // another device of the account was watching something: offer to carry on here
             tech.kousozo.tahoetv.core.Handoff h = kids() || guest() ? null : Acct.pending;
             if (h != null) {
@@ -605,17 +636,18 @@ public class Home extends Activity {
         }
         if (!kids() && updateAvailable()) // a newer release was found by the daily check: one tap opens About, where OK installs it
             addChip(R.drawable.ic_download, null, () -> openSheet(new About(this))).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_update"));
-        // Profile photo chip opens Control Center.
+        // tvOS 26 top bar: a Control Center button, then the profile photo, which switches profiles.
+        addChip(R.drawable.ic_toggles, null, this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.control_center"));
         LinearLayout av = new LinearLayout(this);
         av.setPadding((int) dp(3), (int) dp(3), (int) dp(3), (int) dp(3));
         av.setBackground(new GlassDrawable(dp(20), Ui.GLASS, dp(1)));
         av.addView(Avatar.view(this, 30, !guest() && !kids()));
-        av.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.control_center"));
+        av.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_switch_profile"));
         av.setClickable(true);
         av.setFocusable(false); av.setFocusableInTouchMode(false);
-        av.setOnClickListener(v -> openControl());
+        av.setOnClickListener(v -> showProfiles());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.leftMargin = (int) dp(8);
-        chips.addView(av, lp); chipViews.add(av); chipActions.add(this::openControl);
+        chips.addView(av, lp); chipViews.add(av); chipActions.add(this::showProfiles);
         updateChips();
         chipCol = Math.min(chipCol, chipViews.size() - 1);
     }
@@ -623,7 +655,8 @@ public class Home extends Activity {
     LinearLayout addChip(int icon, String text, Runnable action) {
         LinearLayout c = new LinearLayout(this); c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding((int) dp(12), (int) dp(8), (int) dp(text == null ? 12 : 15), (int) dp(8));
-        c.setBackground(new GlassDrawable(dp(18), Ui.GLASS, dp(1)));
+        if ("classic".equals(style(this))) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(dp(8)); g.setColor(0xCC1C1613); c.setBackground(g); }
+        else c.setBackground(new GlassDrawable(dp(18), Ui.GLASS, dp(1)));
         c.setClickable(true);
         c.setFocusable(false); c.setFocusableInTouchMode(false);
         c.setOnClickListener(v -> action.run());
@@ -640,26 +673,31 @@ public class Home extends Activity {
         return c;
     }
 
-    void chipText(int i, int icon, String text) {
-        if (i >= chipViews.size()) return;
-        ImageView iv = chipViews.get(i).findViewWithTag("i");
-        TextView tv = chipViews.get(i).findViewWithTag("t");
-        if (iv != null && icon != 0) iv.setImageResource(icon);
-        if (tv != null) tv.setText(text);
-        if (text != null && !text.isEmpty()) chipViews.get(i).setContentDescription(text);
-    }
+    LinearLayout musicChip;
 
     void updateChips() {
-        if (chipViews.isEmpty()) return;
+        if (musicChip != null && phoneMedia != null) {
+            TextView tv = musicChip.findViewWithTag("t");
+            String t = phoneMedia.optString("title");
+            if (tv != null) tv.setText(t);
+            if (!t.isEmpty()) musicChip.setContentDescription(t);
+        }
+    }
+
+    /** New prayer times: the hero's next-prayer line and an open Control Center pick them up. */
+    void prayerLoaded() {
+        updateChips(); renderHero();
+        if (sheet instanceof Sheets.Control) ((Sheets.Control) sheet).refresh();
+    }
+
+    /** "Maghrib 17.58", or "" before the times are known. */
+    String prayerLine() {
         String lang = TvViewer.get(this).getLanguage();
-        JSONObject cur = weather == null ? null : weather.optJSONObject("current");
-        if (cur != null) chipText(0, Weather.icon(cur.optInt("weather_code"), cur.optInt("is_day", 1) == 1), Math.round(cur.optDouble("temperature_2m")) + "°");
-        else if (!TvViewer.hasCity(this)) chipText(0, 0, "—"); // no city: no stale temperature
         Object[] n = Prayer.next(this);
+        if (n == null) return "";
         SimpleDateFormat pf = new SimpleDateFormat("HH.mm", Locale.forLanguageTag(lang));
         pf.setTimeZone(Prayer.tz(this));
-        chipText(1, 0, n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_prayer") : n[0] + "  " + pf.format(new Date((Long) n[1])));
-        if (phoneMedia != null) chipText(2, 0, phoneMedia.optString("title"));
+        return n[0] + "  " + pf.format(new Date((Long) n[1]));
     }
 
     // ---------------------------------------------------------------- data
@@ -667,7 +705,7 @@ public class Home extends Activity {
     void refreshData(boolean force) {
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
-        Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); updateChips(); renderHero(); }, ui);
+        Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
         trending = Trending.cached(this);
         Trending.refresh(this, () -> { trending = Trending.cached(this); renderHero(); }, ui);
         netflix = Netflix.cached(this);
@@ -698,7 +736,7 @@ public class Home extends Activity {
         greeting.setText(!Acct.greeting(this) ? "" : name.isEmpty() ? g : g + ", " + name);
         updateChips();
         if (row != 0 || focusedApp() == null) renderHero();
-        if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::updateChips, ui);
+        if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::prayerLoaded, ui);
     }
 
     // ---------------------------------------------------------------- apps (delegated to HomeDock)
@@ -739,7 +777,7 @@ public class Home extends Activity {
         List<App> games = new ArrayList<>();
         for (App a : everything) if (a.game) games.add(a);
         float y = padTop;
-        final int perRow = 5; // Figma: five tiles per row
+        final int perRow = padPerRow; // Figma: five tiles per row (seven in Compact)
         for (int i = 0; i < everything.size(); i += perRow) y = addPadRow(everything.subList(i, Math.min(everything.size(), i + perRow)), y);
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();
@@ -853,6 +891,7 @@ public class Home extends Activity {
 
     void move(int dr, int dc) {
         travel = dc;
+        Ui.click(root);
         if (row == STRIP || (dc == 0 && stripAvailable() && ((row == -1 && dr > 0) || (row == 0 && dr < 0)))) {
             if (row == STRIP) {
                 if (dc != 0) { int n = DockGrid.moveHorizontal(col, dc, rowLen(STRIP)); if (n == col) return; col = n; lastStripCol = n; }
@@ -907,6 +946,7 @@ public class Home extends Activity {
         if (mc() && row < 1 && wasBlocked && sheet == null && profiles == null) mediaHome.focusLast(); // back from the launchpad
         int ms = animate && Ui.motion(this) > 0 ? Ui.MED : 0;
         boolean inPad = row >= 1;
+        if (row != 0) idle = false;
         if (!mcOpen) { // the Apps screen is a screen of its own: the launcher's greeting, chips, hero text and dock step out of sight, not just under a scrim
             int vis = inPad ? View.INVISIBLE : View.VISIBLE;
             greeting.setVisibility(vis); ((View) chips.getParent()).setVisibility(vis); hero.block.setVisibility(vis); dockLayer.setVisibility(vis);
@@ -918,13 +958,13 @@ public class Home extends Activity {
 
         // Dock magnification: focused 1.25, neighbours 1.1, others 1.
         for (int i = 0; i < dockTiles.size(); i++) {
-            int dist = row == 0 ? Math.abs(i - col) : 99;
+            int dist = row == 0 && !idle ? Math.abs(i - col) : 99;
             float s = dist == 0 ? 1.25f : dist == 1 ? 1.1f : 1f;
             Tile t = dockTiles.get(i);
             if (t.scale != s || (dist == 0) != (t == focused)) t.lift(s, dist == 0, ms);
         }
         Tile ft = focusedTile();
-        if (row == 0 && ft != null) {
+        if (row == 0 && ft != null && !idle) {
             tooltip.setText(ft.app.label);
             tooltip.measure(0, 0);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) ft.getLayoutParams();
@@ -942,7 +982,7 @@ public class Home extends Activity {
                 if (label != null) label.animate().alpha(f ? 1f : 0.85f).setDuration(ms).start();
             }
         }
-        focused = ft;
+        focused = idle ? null : ft;
 
         if (inPad) {
             int vis = Math.max(1, (int) ((H - padTop) / padStep));
@@ -991,9 +1031,14 @@ public class Home extends Activity {
         if (f && Ui.highContrast(this)) {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
-            GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
-            g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
-            p.setBackground(g);
+            if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
+                android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(); gd.setCornerRadius(dp(8));
+                gd.setColor(f ? 0xF2FFF6EC : 0xCC1C1613); p.setBackground(gd);
+            } else {
+                GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
+                g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
+                p.setBackground(g);
+            }
         }
         int c = f && !Ui.highContrast(this) ? Ui.INK : Ui.TEXT;
         for (int k = 0; k < p.getChildCount(); k++) {
@@ -1060,7 +1105,7 @@ public class Home extends Activity {
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
         ui.removeCallbacks(trendTick);
-        App a = row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
+        App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         heroAction.setVisibility(a == null ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
             hero.stopPreview();
@@ -1155,7 +1200,9 @@ public class Home extends Activity {
         Object[] n = Prayer.next(this);
         String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), Prayer.countdown(this, (Long) n[1]));
         String meta = (phoneMedia != null ? phoneMedia.optString("title") + " — " + phoneMedia.optString("artist") + "  ·  " : "") + p;
-        hero.text(date + (w.isEmpty() ? "" : "  ·  " + w), Cfg.s(this, "city", R.string.city), meta);
+        String city = Cfg.s(this, "city", R.string.city);
+        // the weather sits right under the date; the city moves to the line below it
+        hero.text(date, w.isEmpty() ? city : w, w.isEmpty() ? meta : city + (meta.isEmpty() ? "" : "  ·  " + meta));
     }
 
     void heroActivate() {
@@ -1378,6 +1425,7 @@ public class Home extends Activity {
     }
 
     void openSheet(View v) {
+        if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return; // the update screen stays on top
         if (hero != null) hero.stopPreview();
         closeSheet();
         pendingCenterKey = false;
@@ -1402,6 +1450,8 @@ public class Home extends Activity {
     }
 
     void closeSheet() {
+        // a version the admin switched off: nothing but updating (or a newer locked modal) may close this screen
+        if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return;
         pendingCenterKey = false;
         if (sheetView == null) { updateFocusBlocking(); return; }
         View v = sheetView; Sheet s = sheet;
@@ -1470,10 +1520,25 @@ public class Home extends Activity {
     long lastKeyAt; String lastKeyFrom = "";
     void openFindRemote() { closeSheet(); openSheet(new FindRemote(this)); }
 
+    static boolean systemKey(int k) {
+        switch (k) {
+            case KeyEvent.KEYCODE_VOLUME_UP: case KeyEvent.KEYCODE_VOLUME_DOWN: case KeyEvent.KEYCODE_VOLUME_MUTE: case KeyEvent.KEYCODE_MUTE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE: case KeyEvent.KEYCODE_MEDIA_STOP:
+            case KeyEvent.KEYCODE_MEDIA_NEXT: case KeyEvent.KEYCODE_MEDIA_PREVIOUS: case KeyEvent.KEYCODE_POWER: case KeyEvent.KEYCODE_SLEEP: case KeyEvent.KEYCODE_WAKEUP:
+                return true;
+            default: return false;
+        }
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getDevice() != null && !e.getDevice().isVirtual()) { lastKeyAt = System.currentTimeMillis(); lastKeyFrom = e.getDevice().getName(); }
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+        if (systemKey(k)) { // volume, mute, media and power belong to the system even while a sheet or the profile picker is open
+            boolean r = super.dispatchKeyEvent(e);
+            if (sheet instanceof Sheets.Grid && e.getAction() == KeyEvent.ACTION_UP && k != KeyEvent.KEYCODE_POWER) ui.postDelayed(((Sheets.Grid) sheet)::refresh, 150); // the volume slider follows
+            return r;
+        }
         if (sheet != null && k != KeyEvent.KEYCODE_HOME) { // first: the PIN pad opens over the profile picker
             if (sheetView instanceof ParentalSheets.PinPad && !sheetView.isEnabled()) return true; // pause after a wrong PIN
             if (sheet.key(e)) return true;
@@ -1520,6 +1585,11 @@ public class Home extends Activity {
             if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the ONCE launcher
             return super.onKeyDown(k, e);
         }
+        if (idle && row == 0) switch (k) { // just after boot nothing is chosen: the first press picks the dock app, it doesn't move past it
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+                idle = false; render(true); return true;
+        }
         switch (k) {
             case KeyEvent.KEYCODE_DPAD_UP: move(-1, 0); return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: move(1, 0); return true;
@@ -1550,7 +1620,7 @@ public class Home extends Activity {
         if (!TvGuard.isAndroidTv(this)) return super.onKeyUp(k, e);
         if (mediaOn()) return super.onKeyUp(k, e);
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
-            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking() || e.getDownTime() == e.getEventTime()); // synthetic taps also count
+            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
             pendingCenterKey = false;
             if (fire) {
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
@@ -1579,6 +1649,14 @@ public class Home extends Activity {
 
     int sleepLeft() { return remote.sleepLeft(); }
     void stepSleep(int dir) { remote.stepSleep(dir); }
+
+    /** Sleeps the TV the way the sleep timer does (the ONCE accessibility service); without it, says how to turn it on. */
+    void powerOff() {
+        String lang = TvViewer.get(this).getLanguage();
+        if (android.os.Build.VERSION.SDK_INT < 28) { toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_unsupported")); return; }
+        boolean done = Keys.inst != null && Keys.inst.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
+        if (!done) toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_need"));
+    }
     void pushState() { remote.pushState(); }
     void sendLog() { remote.sendLog(); }
     void phoneMediaCommand(String c) { remote.phoneMediaCommand(c); }

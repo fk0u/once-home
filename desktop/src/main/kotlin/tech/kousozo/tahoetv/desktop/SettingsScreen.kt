@@ -189,7 +189,7 @@ private fun SendLog() {
             saved = runCatching {
                 val text = desktopReport()
                 val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
-                val out = java.io.File(System.getProperty("user.home"), "Downloads/TahoeTV-log-$stamp.txt").apply { parentFile.mkdirs(); writeText(text) }
+                val out = java.io.File(System.getProperty("user.home"), "Downloads/ONCE-log-$stamp.txt").apply { parentFile.mkdirs(); writeText(text) }
                 java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(text), null)
                 runCatching { java.awt.Desktop.getDesktop().browseFileDirectory(out) }.recoverCatching { java.awt.Desktop.getDesktop().open(out.parentFile) }
                 tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.log_saved", out.path)
@@ -225,10 +225,10 @@ private fun AboutUpdates() {
     val current = System.getProperty("jpackage.app-version") ?: "dev"
     val os = System.getProperty("os.name").lowercase(); val arm = System.getProperty("os.arch").contains("aarch64")
     val asset = when {
-        "win" in os -> "TahoeTV-windows.msi"
-        "linux" in os -> "TahoeTV-linux-amd64.deb"
-        arm -> "TahoeTV-macos-arm64.dmg"
-        else -> "TahoeTV-macos-intel.dmg"
+        "win" in os -> "ONCE-windows.msi"
+        "linux" in os -> "ONCE-linux-amd64.deb"
+        arm -> "ONCE-macos-arm64.dmg"
+        else -> "ONCE-macos-intel.dmg"
     }
     var latest by remember { mutableStateOf<tech.kousozo.tahoetv.core.Updates.Release?>(null) }
     var state by remember(lang) { mutableStateOf(tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.updates_checking")) }

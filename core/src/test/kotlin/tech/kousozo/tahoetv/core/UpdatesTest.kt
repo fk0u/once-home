@@ -140,7 +140,7 @@ class UpdatesTest {
         val props = java.util.Properties().apply { file.inputStream().use(::load) }
         assertEquals(props.getProperty("tahoe.version"), TahoeVersion.VERSION)
         assertEquals(props.getProperty("tahoe.versionCode").toInt(), TahoeVersion.VERSION_CODE)
-        assertEquals("TahoeTV/${TahoeVersion.VERSION}", Web.STREAM_UA)
+        assertEquals("ONCE/${TahoeVersion.VERSION}", Web.STREAM_UA)
     }
 
     @Test fun fixReleasesAreRecognised() {

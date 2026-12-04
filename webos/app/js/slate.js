@@ -12,7 +12,7 @@
     en: "Sorry, this channel is currently unavailable. We'll keep trying other sources automatically.",
     zh: '抱歉，该频道暂时无法播放。我们会自动尝试其他信号源。'
   };
-  var FOLLOW = { id: 'Ikuti saluran TahoeTV OFFICIAL di WhatsApp untuk kabar layanan', en: 'Follow TahoeTV OFFICIAL on WhatsApp for service updates', zh: '在 WhatsApp 关注 TahoeTV OFFICIAL 频道获取服务动态' };
+  var FOLLOW = { id: 'Ikuti saluran ONCE OFFICIAL di WhatsApp untuk kabar layanan', en: 'Follow ONCE OFFICIAL on WhatsApp for service updates', zh: '在 WhatsApp 关注 ONCE OFFICIAL 频道获取服务动态' };
   var CHANNEL = 'whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n';
   var RETRY_SECONDS = 30, MAX_RETRIES = 20;
 

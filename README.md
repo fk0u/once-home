@@ -68,12 +68,12 @@ where live TV behaves like a normal TV (▲ ▼ to change channel, a clear "what
 
 | I have… | Download | Then |
 |---|---|---|
-| **Android TV / TV box** (Mi TV Stick, Chromecast, …) | [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) on an Android phone (easiest) | Open **ONCE** → **Setup** → pick your TV on the same Wi-Fi. **ONCE Home** installs automatically ([full steps](docs/INSTALL.md#install-from-your-phone-no-computer)) |
-| **An Android phone or tablet** (Live TV + TV remote) | [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) | **ONCE** — mobile/tablet Live TV player (DASH/DRM + fullscreen), TV remote & Wi-Fi TV installer |
-| **Mac** (Apple Silicon / Intel) | [`TahoeTV-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-arm64.dmg) · [`TahoeTV-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-intel.dmg) | Open → Live TV. First time: right-click → **Open** (not notarized yet) |
-| **Windows 10/11** | [`TahoeTV-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-windows.msi) | Install → Live TV |
-| **Debian / Ubuntu** (64-bit) | [`TahoeTV-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-linux-amd64.deb) | `sudo apt install ./TahoeTV-linux-amd64.deb` → Live TV |
-| **Android TV only** via USB / ADB | [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) | Installs **ONCE Home** directly on Android TV/Box (`leanback` required, not for phones) — see [docs/INSTALL.md](docs/INSTALL.md) |
+| **Android TV / TV box** (Mi TV Stick, Chromecast, …) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) on an Android phone (easiest) | Open **ONCE** → **Setup** → pick your TV on the same Wi-Fi. **ONCE Home** installs automatically ([full steps](docs/INSTALL.md#install-from-your-phone-no-computer)) |
+| **An Android phone or tablet** (Live TV + TV remote) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | **ONCE** — mobile/tablet Live TV player (DASH/DRM + fullscreen), TV remote & Wi-Fi TV installer |
+| **Mac** (Apple Silicon / Intel) | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | Open → Live TV. First time: right-click → **Open** (not notarized yet) |
+| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Install → Live TV |
+| **Debian / Ubuntu** (64-bit) | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` → Live TV |
+| **Android TV only** via USB / ADB | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | Installs **ONCE Home** directly on Android TV/Box (`leanback` required, not for phones) — see [docs/INSTALL.md](docs/INSTALL.md) |
 
 Updates and announcements work in real time: TV, phone and desktop apps check both GitHub releases and the Control Plane (`https://once.kousozo.tech`), showing a pop-up update modal and real-time push notifications.
 
@@ -184,7 +184,7 @@ PRs in English, Bahasa Indonesia or 中文 are all fine. Every kind of help coun
 - 🐞 **Report bugs:** use **Send log** in the app, then open a [new issue](https://github.com/fk0u/once-home/issues/new/choose).
 - 💡 **Pick an issue:** [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue) · [`help wanted`](https://github.com/fk0u/once-home/labels/help%20wanted).
 - 💬 **Ask or discuss** in [Discussions](https://github.com/fk0u/once-home/discussions).
-- 📣 **Service news:** follow the [TahoeTV OFFICIAL channel on WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+- 📣 **Service news:** follow the [ONCE OFFICIAL channel on WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security issues go to [SECURITY.md](SECURITY.md), never to public issues.
 

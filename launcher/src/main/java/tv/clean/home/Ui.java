@@ -144,7 +144,10 @@ final class Ui {
 
     /** Remote navigation click sound, when enabled in Control Center. */
     static void click(View v) {
-        if (v != null && Cfg.p(v.getContext()).getBoolean("click_sound", false)) v.playSoundEffect(android.view.SoundEffectConstants.CLICK);
+        if (v == null || !Cfg.p(v.getContext()).getBoolean("click_sound", false)) return;
+        // AudioManager with a volume plays even when Android's own touch sounds are off (View.playSoundEffect would not)
+        android.media.AudioManager am = (android.media.AudioManager) v.getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) am.playSoundEffect(android.media.AudioManager.FX_KEY_CLICK, 0.5f);
     }
 
     /** Mirrors a TV activity's root for right-to-left languages (Arabic, …) (#71). */

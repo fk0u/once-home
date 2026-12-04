@@ -283,7 +283,7 @@ private fun shareRecapStoryImage(ctx: Context, s: WatchRecap.Summary, lang: Stri
     cv.drawText("ONCE · github.com/fk0u/once-home", 72f, h - 90f, pFoot)
 
     val outDir = File(ctx.cacheDir, "recap").apply { mkdirs() }
-    val outFile = File(outDir, "tahoe-recap.png")
+    val outFile = File(outDir, "once-recap.png")
     FileOutputStream(outFile).use { fos -> bm.compress(Bitmap.CompressFormat.PNG, 95, fos) }
     bm.recycle()
 

@@ -29,7 +29,7 @@ public class Config extends BroadcastReceiver {
             if (i.hasExtra("avatar_url")) Avatar.reset(c);
             if (i.hasExtra("account_url")) Acct.link(c, i.getStringExtra("account_url"), i.getStringExtra("account_token"), i.getStringExtra("account_email"));
             if (i.hasExtra("dock")) // "pkg1,pkg2,…" for the owner profile
-                c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putString("dock", i.getStringExtra("dock")).putBoolean("dock_v2", true).apply();
+                c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putString("dock", i.getStringExtra("dock")).putBoolean("dock_v2", true).putBoolean("dock_live", true).apply();
             if (i.hasExtra("latitude") || i.hasExtra("city")) // new place: refetch weather/prayer
                 c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().remove("weather2_at").remove("prayer2_date").apply();
             out.put("updated", n);

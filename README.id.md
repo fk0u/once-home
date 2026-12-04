@@ -68,12 +68,12 @@ dengan Live TV yang terasa seperti TV biasa (▲ ▼ untuk ganti saluran, jelas 
 
 | Saya punya… | Unduh | Lalu |
 |---|---|---|
-| **Android TV / TV box** (Mi TV Stick, Chromecast, dll.) | [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) di HP Android (paling mudah) | Buka **ONCE** → **Pasang** → pilih TV di Wi-Fi yang sama. **ONCE Home** terpasang otomatis ([langkah lengkap](docs/id/INSTALL.md#pasang-dari-hp-tanpa-laptop)) |
-| **HP & Tablet Android** (Live TV + remote TV) | [`TahoeTV-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Phone-and-Tablet.apk) | **ONCE** khusus HP & Tablet Android (Live TV, layar penuh lanskap, remote sentuh, & pasang TV lewat Wi-Fi) |
-| **Mac** (Apple Silicon / Intel) | [`TahoeTV-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-arm64.dmg) · [`TahoeTV-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-macos-intel.dmg) | Buka → TV Live. Pertama kali: klik kanan → **Buka** (app belum dinotarisasi) |
-| **Windows 10/11** | [`TahoeTV-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-windows.msi) | Pasang → TV Live |
-| **Debian / Ubuntu** (64-bit) | [`TahoeTV-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-linux-amd64.deb) | `sudo apt install ./TahoeTV-linux-amd64.deb` → TV Live |
-| Pasang **Khusus Android TV** manual (USB / ADB) | [`TahoeTV-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/TahoeTV-Android-TV.apk) | Memasang **ONCE Home** khusus Android TV/Box (`leanback` wajib, bukan untuk HP) — lihat [docs/id/INSTALL.md](docs/id/INSTALL.md) |
+| **Android TV / TV box** (Mi TV Stick, Chromecast, dll.) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) di HP Android (paling mudah) | Buka **ONCE** → **Pasang** → pilih TV di Wi-Fi yang sama. **ONCE Home** terpasang otomatis ([langkah lengkap](docs/id/INSTALL.md#pasang-dari-hp-tanpa-laptop)) |
+| **HP & Tablet Android** (Live TV + remote TV) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | **ONCE** khusus HP & Tablet Android (Live TV, layar penuh lanskap, remote sentuh, & pasang TV lewat Wi-Fi) |
+| **Mac** (Apple Silicon / Intel) | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | Buka → TV Live. Pertama kali: klik kanan → **Buka** (app belum dinotarisasi) |
+| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Pasang → TV Live |
+| **Debian / Ubuntu** (64-bit) | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` → TV Live |
+| Pasang **Khusus Android TV** manual (USB / ADB) | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | Memasang **ONCE Home** khusus Android TV/Box (`leanback` wajib, bukan untuk HP) — lihat [docs/id/INSTALL.md](docs/id/INSTALL.md) |
 
 Pembaruan dan siaran pengumuman bekerja real-time: aplikasi TV, HP, dan desktop terhubung ke Control Plane (`https://once.kousozo.tech`) dan rilis GitHub untuk pop-up modal pembaruan serta notifikasi push.
 
@@ -182,7 +182,7 @@ pun — issue dan PR dalam English, Bahasa Indonesia, atau 中文 semuanya boleh
 - 🐞 **Lapor bug:** pakai **Kirim log** di app, lalu buka [issue baru](https://github.com/fk0u/once-home/issues/new/choose).
 - 💡 **Ambil issue:** [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue) · [`help wanted`](https://github.com/fk0u/once-home/labels/help%20wanted).
 - 💬 **Tanya atau diskusi** di [Discussions](https://github.com/fk0u/once-home/discussions).
-- 📣 **Kabar layanan:** ikuti [saluran TahoeTV OFFICIAL di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+- 📣 **Kabar layanan:** ikuti [saluran ONCE OFFICIAL di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
 - 📣 **Bagikan** ke grup Android TV, STB, atau komunitas IPTV.
 
 Mulai dari [docs/id/CONTRIBUTING.md](docs/id/CONTRIBUTING.md). Celah keamanan lewat [SECURITY.md](SECURITY.md#bahasa-indonesia), jangan lewat issue publik.

@@ -955,6 +955,8 @@ public class LiveTv extends Activity {
             col.addView(otv(I18n.get(lang, "tv.po_switch"), 19, 500, 0x80FFFFFF), hl);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.setMarginStart(px(12)); item.addView(col, cl);
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); if (k > 1) il.setMarginStart(px(16));
+            final int target = i;
+            item.setOnClickListener(v -> tune(target)); // touch screens: tap a card to switch
             upNext.addView(item, il);
         }
     }
@@ -1202,7 +1204,10 @@ public class LiveTv extends Activity {
                 if (typedAny) { ui.removeCallbacks(tuneTyped); tuneTyped.run(); return true; }
                 if (e.getRepeatCount() == 0) { pendingCenterKey = true; e.startTracking(); }
                 return true; // tap = list, hold = "not live"
-            case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_MENU: openGuide(); return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (slate.getVisibility() == View.VISIBLE) { if (e.getRepeatCount() == 0) checkOrOpenNetwork(); return true; } // the slate's "◀ Check network", once per press
+                openGuide(); return true;
+            case KeyEvent.KEYCODE_MENU: openGuide(); return true;
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE:
                 if (player != null) { boolean pause = code == KeyEvent.KEYCODE_MEDIA_PAUSE || (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && player.getPlayWhenReady());
                     if (pause) player.pause(); else { player.play(); if (code == KeyEvent.KEYCODE_MEDIA_PLAY) player.seekToDefaultPosition(); } showBanner(); }
@@ -1656,17 +1661,13 @@ public class LiveTv extends Activity {
     }
 
     @Override public boolean onKeyLongPress(int code, KeyEvent e) {
-        if (guide.getVisibility() != View.VISIBLE && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) { pendingCenterKey = false; flagRecording(); return true; }
+        if (guide.getVisibility() != View.VISIBLE && ctrlFocus < 0 && !techVisible && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) { pendingCenterKey = false; flagRecording(); return true; } // not while a control is focused
         return super.onKeyLongPress(code, e);
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent e) {
-        if (code == KeyEvent.KEYCODE_DPAD_LEFT && slate.getVisibility() == View.VISIBLE && guide.getVisibility() != View.VISIBLE) {
-            checkOrOpenNetwork();
-            return true;
-        }
         if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && guide.getVisibility() != View.VISIBLE) {
-            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking() || e.getDownTime() == e.getEventTime());
+            boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking());
             pendingCenterKey = false;
             if (fire) {
                 if (slate.getVisibility() == View.VISIBLE) retryChannel(); else openGuide(); // on the slate, OK = try again

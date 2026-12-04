@@ -186,14 +186,20 @@
 
   // ---------------------------------------------------------------- asset roles table
   const ROLE_DESC = {
-    "TahoeTV-Android-TV.apk": "Android TV Only · ONCE Home (Smart TV / TV Stick)",
-    "TahoeTV-Phone-and-Tablet.apk": "Android Phone & Tablet · ONCE (Watch + Remote + TV Setup)",
-    "TahoeTV-App-for-TV-and-Phone.apk": "Legacy TV APK filename",
-    "TahoeTV-Phone-Remote-and-Setup.apk": "Legacy Phone APK filename",
-    "TahoeTV-macos-intel.dmg": "macOS Intel",
-    "TahoeTV-macos-arm64.dmg": "macOS Apple Silicon",
-    "TahoeTV-windows.msi": "Windows 10 / 11 (64-bit)",
-    "TahoeTV-linux-amd64.deb": "Debian / Ubuntu Linux (amd64)",
+    "ONCE-Android-TV.apk": "Android TV Only · ONCE Home (Smart TV / TV Stick)",
+    "ONCE-Phone-and-Tablet.apk": "Android Phone & Tablet · ONCE (Watch + Remote + TV Setup)",
+    "ONCE-App-for-TV-and-Phone.apk": "Legacy TV APK filename",
+    "ONCE-Phone-Remote-and-Setup.apk": "Legacy Phone APK filename",
+    "ONCE-macos-intel.dmg": "macOS Intel",
+    "ONCE-macos-arm64.dmg": "macOS Apple Silicon",
+    "ONCE-windows.msi": "Windows 10 / 11 (64-bit)",
+    "ONCE-linux-amd64.deb": "Debian / Ubuntu Linux (amd64)",
+    "TahoeTV-Android-TV.apk": "Android TV Only · ONCE Home (before 4.0.1)",
+    "TahoeTV-Phone-and-Tablet.apk": "Android Phone & Tablet · ONCE (before 4.0.1)",
+    "TahoeTV-macos-intel.dmg": "macOS Intel (before 4.0.1)",
+    "TahoeTV-macos-arm64.dmg": "macOS Apple Silicon (before 4.0.1)",
+    "TahoeTV-windows.msi": "Windows 10 / 11 (before 4.0.1)",
+    "TahoeTV-linux-amd64.deb": "Debian / Ubuntu Linux (before 4.0.1)",
     "tahoe-launcher.apk": "Legacy TV APK filename",
     "tahoe-tv.apk": "Legacy Phone APK filename",
   };
@@ -223,15 +229,17 @@
       return `<tr><td><a href="${safeUrl}">${safeName}</a></td><td>${escHtml(ROLE_DESC[a.name] || "Release asset")}</td><td>${fmtSize(a.size)}</td><td>${sha}</td></tr>`;
     }).join("");
 
-    const findUrl = name => rel.assets.find(x => x.name === name)?.url;
-    const uMain = findUrl("TahoeTV-Android-TV.apk") || findUrl("TahoeTV-App-for-TV-and-Phone.apk") || findUrl("tahoe-launcher.apk");
-    const uRem = findUrl("TahoeTV-Phone-and-Tablet.apk") || findUrl("TahoeTV-Phone-Remote-and-Setup.apk") || findUrl("tahoe-tv.apk");
+    // ONCE-* from 4.0.1 on; the older TahoeTV-* names still serve a release made before the rename
+    const findUrl = name => rel.assets.find(x => x.name === name)?.url
+      || (name.startsWith("ONCE-") ? rel.assets.find(x => x.name === "TahoeTV-" + name.slice(5))?.url : undefined);
+    const uMain = findUrl("ONCE-Android-TV.apk") || findUrl("ONCE-App-for-TV-and-Phone.apk") || findUrl("tahoe-launcher.apk");
+    const uRem = findUrl("ONCE-Phone-and-Tablet.apk") || findUrl("ONCE-Phone-Remote-and-Setup.apk") || findUrl("tahoe-tv.apk");
     if (uMain && $("#dl-main-apk")) $("#dl-main-apk").href = uMain;
     if (uRem && $("#dl-remote-apk")) $("#dl-remote-apk").href = uRem;
-    if (findUrl("TahoeTV-macos-intel.dmg") && $("#dl-mac-intel")) $("#dl-mac-intel").href = findUrl("TahoeTV-macos-intel.dmg");
-    if (findUrl("TahoeTV-macos-arm64.dmg") && $("#dl-mac-arm")) $("#dl-mac-arm").href = findUrl("TahoeTV-macos-arm64.dmg");
-    if (findUrl("TahoeTV-windows.msi") && $("#dl-win")) $("#dl-win").href = findUrl("TahoeTV-windows.msi");
-    if (findUrl("TahoeTV-linux-amd64.deb") && $("#dl-linux")) $("#dl-linux").href = findUrl("TahoeTV-linux-amd64.deb");
+    if (findUrl("ONCE-macos-intel.dmg") && $("#dl-mac-intel")) $("#dl-mac-intel").href = findUrl("ONCE-macos-intel.dmg");
+    if (findUrl("ONCE-macos-arm64.dmg") && $("#dl-mac-arm")) $("#dl-mac-arm").href = findUrl("ONCE-macos-arm64.dmg");
+    if (findUrl("ONCE-windows.msi") && $("#dl-win")) $("#dl-win").href = findUrl("ONCE-windows.msi");
+    if (findUrl("ONCE-linux-amd64.deb") && $("#dl-linux")) $("#dl-linux").href = findUrl("ONCE-linux-amd64.deb");
   }
 
   // ---------------------------------------------------------------- real catalogue size (shown only when the server could count it)

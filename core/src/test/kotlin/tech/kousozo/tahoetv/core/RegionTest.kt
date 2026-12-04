@@ -34,7 +34,8 @@ class RegionTest {
     }
 
     @Test fun suggestionComesFromTheDevice() {
-        assertEquals("JP" to "en", Region.suggest(Locale("ja", "JP")))
+        assertEquals("JP" to "ja", Region.suggest(Locale("ja", "JP")))
+        assertEquals("FR" to "en", Region.suggest(Locale("fr", "FR")))
         assertEquals("ID" to "id", Region.suggest(Locale("in", "ID")))
         assertEquals(Region.HOME to "en", Region.suggest(Locale("en")))
     }

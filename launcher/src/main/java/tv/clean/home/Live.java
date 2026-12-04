@@ -495,6 +495,7 @@ public class Live extends Activity {
         String u = e.getChannel().getUrl();
         if (!fav.remove(u)) fav.add(u);
         prefs.edit().putStringSet("fav", fav).apply();
+        TvViewer.favoritesChanged(this, fav); // the viewer's ordered list (channel order, phone sync), as Live TV does
     }
 
     /** Channel details (#41): long-press OK or the Info key on a guide row. Watch, and add/remove favourite
@@ -570,6 +571,7 @@ public class Live extends Activity {
         TextView favB = detailButton(I18n.get(lang, "tv.fav_short"), false, isFav ? R.drawable.ic_heart_filled : R.drawable.ic_heart, () -> {
             if (isFav) fav.remove(url); else fav.add(url);
             live.edit().putStringSet("fav", fav).apply();
+            TvViewer.favoritesChanged(this, fav); // keep the viewer's favourites (phone sync) in step, as the guide's ★ does
             closeSheet(); });
         LinearLayout.LayoutParams fl2 = new LinearLayout.LayoutParams(-2, -2); fl2.setMarginStart(px(20)); acts.addView(favB, fl2);
         if (nextP != null) {
