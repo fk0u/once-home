@@ -5,145 +5,217 @@
 <h1 align="center">ONCE: One Calm Experience</h1>
 
 <p align="center">
-  <b>Calm, simple TV for the whole family.</b><br>
-  A free, open-source home screen and live TV app for Android TV, with companion apps for Android phones,
-  macOS, Windows, Debian/Ubuntu and LG webOS. Made and tested on a <b>Xiaomi Mi TV Stick (Android 9, 1 GB RAM)</b>.
+  <b>A calm home screen and free live TV for the whole family.</b><br>
+  Open source. No ads, no account, no root. Runs well on a 1 GB Android TV stick.
 </p>
 
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fk0u/once-home?label=release&color=00B8D9"></a>
+  <a href="https://github.com/fk0u/once-home/actions/workflows/pr.yml"><img alt="PR checks" src="https://img.shields.io/github/actions/workflow/status/fk0u/once-home/pr.yml?label=checks"></a>
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=downloads&color=3DDC84"></a>
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
-  <a href="https://github.com/fk0u/once-home/graphs/contributors"><img alt="Contributors" src="https://img.shields.io/github/contributors/fk0u/once-home?color=9B5DE5"></a>
-  <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="9 languages" src="https://img.shields.io/badge/languages-9-9B5DE5">
 </p>
 
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><b>Download</b></a> ·
   <a href="https://once.kousozo.tech">Website</a> ·
   <a href="https://once.kousozo.tech/watch">Watch in your browser</a> ·
-  <a href="docs/INSTALL.md">Install guide</a> ·
+  <a href="docs/README.md">Documentation</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-## What ONCE is
+---
 
-ONCE started as a side project against a dull, ad-filled stock TV launcher that older family members found hard to
-use. It is now a calm home screen where live TV behaves like a normal TV (▲ ▼ changes channel, a clear "now on"),
-that runs well on a 1 GB TV stick, and that anyone can use, fork and improve under the GPL-3.0 license.
+## Contents
 
-- **TV home screen:** glass-style tiles, a dock, Launchpad, Control Center, weather, family profiles (Me, Guest,
-  PIN-locked Kids), and three home looks (Modern, Compact, Classic). No root, no ads, no account.
-- **Worship reminders:** daily prayer times for Islam; daily prayer plus Sunday service/Mass reminders for Christian
-  and Catholic households; daily worship reminders for Buddhist and Hindu households (or none).
-- **Languages:** English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский and Español.
-- **Live TV:** free public channels from many countries, a program guide, and a stream picker that tests each
-  channel's servers and plays the best one first. HLS, DASH and DRM (ClearKey, Widevine, PlayReady) in the apps.
-- **Your phone as the remote:** full remote, typing on the TV, live TV on the phone, and installing ONCE on the TV over
-  Wi-Fi without a computer.
-- **Desktop:** live TV, recording (DVR), a home IPTV server for VLC/Kodi/TiviMate, and TV remote + mirroring.
-- **On the web:** [once.kousozo.tech](https://once.kousozo.tech) with a browser player for open HLS channels.
+- [Why ONCE](#why-once)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [Build from source](#build-from-source)
+- [Documentation](#documentation)
+- [Privacy](#privacy)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License and credits](#license-and-credits)
+
+## Why ONCE
+
+Stock TV launchers are full of ads and hard for older family members to use. ONCE replaces the home screen with a
+calm one, and makes live TV behave like a normal TV: ▲ ▼ changes the channel, and the screen shows what is on now.
+
+ONCE is built and tested on a **Xiaomi Mi TV Stick (Android 9, 1 GB RAM)**, so it runs on modest hardware.
+
+## Features
+
+| | |
+|---|---|
+| 🏠 **TV home screen** | Glass-style tiles, a dock, Launchpad and Control Center. Three looks: Modern, Compact and Classic. |
+| 📺 **Free live TV** | Public channels from many countries, a program guide, and a stream picker that tests every server and plays the best one first. Supports HLS, DASH and DRM (ClearKey, Widevine, PlayReady). |
+| 👨‍👩‍👧 **Family profiles** | Me, Guest and a PIN-locked Kids profile with allowed apps and channels. |
+| 🕌 **Worship reminders** | Daily prayer times for Islam. Daily prayer plus Sunday service/Mass for Christian and Catholic households. Daily worship reminders for Buddhist and Hindu households. Or none. |
+| 📱 **Phone as remote** | Full remote, typing on the TV, live TV on the phone, and installing ONCE on the TV over Wi-Fi without a computer. |
+| 🖥️ **Desktop apps** | Live TV, recording (DVR), a home IPTV server for VLC, Kodi or TiviMate, and TV remote with mirroring. |
+| 🌐 **In the browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) plays open HLS channels with nothing to install. |
+| 🌍 **9 languages** | English, Bahasa Indonesia, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🛡️ **Safe updates** | Release APKs ship with SHA-256 checksums. The admin can block old versions, and the TV then shows an update screen. |
 
 ## Screenshots
 
-| TV launcher (Mi TV Stick, v4.0.1) | Website |
-|---|---|
-| ![ONCE Home on a Mi TV Stick](docs/screenshots/tv/01-home.jpg) | ![once.kousozo.tech](docs/screenshots/web/home.jpg) |
-| **Browser player** | **Phone app** |
-| ![Live TV in the browser](docs/screenshots/web/watch.jpg) | ![ONCE on a phone](docs/screenshots/mobile-v4/01-beranda.jpg) |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/tv/01-home.jpg" alt="ONCE Home on a Mi TV Stick"><br><sub>TV home screen · Mi TV Stick · v4.0.1</sub></td>
+    <td width="50%"><img src="docs/screenshots/web/home.jpg" alt="once.kousozo.tech landing page"><br><sub>Website · once.kousozo.tech</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/web/watch.jpg" alt="Live TV in the browser"><br><sub>Browser player · /watch</sub></td>
+    <td><img src="docs/screenshots/mobile-v4/01-beranda.jpg" alt="ONCE phone app"><br><sub>Phone app</sub></td>
+  </tr>
+</table>
 
-More: [`docs/screenshots/`](docs/screenshots/README.md).
+More in [`docs/screenshots/`](docs/screenshots/README.md).
 
-## Get started
+## Install
 
-| I have… | Download | Then |
+Pick the row that matches your device. Every file comes from the
+[latest release](https://github.com/fk0u/once-home/releases/latest).
+
+| Device | File | Next step |
 |---|---|---|
-| **Android TV / TV box** (Mi TV Stick, Chromecast, …) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) on an Android phone | Open **ONCE** → **Setup** → pick your TV on the same Wi-Fi; **ONCE Home** installs itself ([steps](docs/INSTALL.md)) |
-| **Android TV**, over USB / ADB | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | Install on the TV (needs Android TV `leanback`; not for phones) |
-| **Android phone or tablet** | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | Live TV, remote and TV installer |
-| **Mac** | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | First open: right-click → **Open** (not notarized yet) |
-| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Install → Live TV |
-| **Debian / Ubuntu** (64-bit) | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` |
+| **Android TV or TV box** (recommended path) | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) on an Android phone | Open **ONCE** → **Install** → pick your TV. ONCE Home installs itself. [Steps](docs/INSTALL.md#install-from-your-phone) |
+| **Android TV**, with a computer | [`ONCE-Android-TV.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Android-TV.apk) | `adb install ONCE-Android-TV.apk` ([steps](docs/INSTALL.md#install-from-a-computer)) |
+| **Android phone or tablet** | [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk) | Install and open |
+| **Mac** (Apple Silicon / Intel) | [`ONCE-macos-arm64.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-arm64.dmg) · [`ONCE-macos-intel.dmg`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-macos-intel.dmg) | First launch: right-click → **Open** |
+| **Windows 10/11** | [`ONCE-windows.msi`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-windows.msi) | Run the installer |
+| **Debian / Ubuntu** (amd64) | [`ONCE-linux-amd64.deb`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-linux-amd64.deb) | `sudo apt install ./ONCE-linux-amd64.deb` |
 | **LG webOS TV** | [`ONCE-webOS.ipk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-webOS.ipk) | Developer Mode install ([webos/](webos/README.md)) |
-| **Just a browser** | — | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) |
+| **Any browser** | none | Open [once.kousozo.tech/watch](https://once.kousozo.tech/watch) |
 
-Release files are named `ONCE-*` from v4.0.1 on. Every release lists SHA-256 checksums (`SHA256SUMS`), and the apps
-check them before installing an update.
+Check a download against the release checksums:
 
-## How it fits together
+```bash
+curl -LO https://github.com/fk0u/once-home/releases/latest/download/SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
+
+## Quick start
+
+After ONCE Home is installed on the TV:
+
+1. Choose your language, country and city in the first-run setup.
+2. Press **OK** on **Live TV** to start watching. ▲ ▼ changes the channel.
+3. Press **Menu** for Control Center: Wi-Fi, volume, sleep timer, prayer times, the TV guide and settings.
+4. Open Control Center → **Phone** and scan the QR code to pair your phone as a remote.
+
+To see what the ONCE service tells apps right now, run this from any terminal. It needs no login:
+
+```bash
+curl -s https://once.kousozo.tech/api/public/version-policy
+```
+
+The [user guide](docs/USER-GUIDE.md) covers every screen and remote key.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  Sources["Public playlists & guides<br/>(iptv-org, dhanytv, …)"] --> Core[":core<br/>M3U · EPG · StreamSelector · DASH/DRM"]
-  Core --> TV["TV launcher"]
-  Core --> Phone["Phone app"]
-  Core --> Desktop["Desktop app"]
-  Phone <-- "Wi-Fi / encrypted tunnel" --> TV
-  TV & Phone & Desktop -- "check-in, push" --> CP["Control plane<br/>server/ (Node)"]
+  Sources["Public playlists and guides<br/>(iptv-org, dhanytv, epg.pw …)"] --> Core[":core (Kotlin)<br/>playlists · guide · stream picker · DRM"]
+  Core --> TV["TV launcher<br/>launcher/ (Java)"]
+  Core --> Phone["Phone app<br/>companion/ (Compose)"]
+  Core --> Desktop["Desktop app<br/>desktop/ (Compose)"]
+  Phone <-- "Wi-Fi: remote, setup" --> TV
+  TV & Phone & Desktop -- "check-in, push" --> CP["Control plane<br/>server/ (Node + SQLite)"]
   Web["Website + admin<br/>website/ (Next.js)"] -- "/api" --> CP
 ```
 
-| Folder | What |
+| Folder | Contents |
 |---|---|
-| [`launcher/`](launcher/) | Android TV home screen (Java) |
-| [`companion/`](companion/) | Android phone & tablet app (Kotlin, Compose) |
-| [`desktop/`](desktop/) | macOS, Windows and Linux app (Kotlin, Compose) |
-| [`core/`](core/) | Shared logic: playlists, guide, stream picking, control-plane client |
+| [`launcher/`](launcher/) | Android TV home screen (Java, Android Views, kept light for 1 GB RAM) |
+| [`companion/`](companion/) | Android phone and tablet app (Kotlin, Jetpack Compose) |
+| [`desktop/`](desktop/) | macOS, Windows and Linux app (Kotlin, Compose Multiplatform) |
+| [`core/`](core/) | Shared logic used by all apps, with tests |
 | [`webos/`](webos/) | LG webOS TV app |
-| [`server/`](server/) | Control plane: device check-ins, push notifications, admin API, tunnel relay |
-| [`website/`](website/README.md) | [once.kousozo.tech](https://once.kousozo.tech) and the admin dashboard (Next.js) |
-| [`data/`](data/) | Curated channels and the scheduled health report |
+| [`server/`](server/) | Control plane: device check-ins, push, admin API, version policy |
+| [`website/`](website/) | [once.kousozo.tech](https://once.kousozo.tech) and the admin dashboard |
+| [`data/`](data/) | Curated channels and the scheduled channel health report |
+| [`tools/`](tools/) | ADB helpers, safe debloat, art and health scripts |
 
-Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
-## Privacy
+## Build from source
 
-Apps check in with a random device ID, the app version, platform, OS version, device model, CPU architecture, and the
-country and language picked in the app.
-No name, e-mail or location lookup is stored, and no raw IP address: only a truncated, unsalted SHA-256 of the last
-one (an IPv4 address could still be recovered from it by trying every address). The admin audit log does keep the raw IP address of admin sign-in attempts.
-Active time is summed per day and platform from how long apps keep their push connection open, with no per-device
-history. The admin dashboard shows only these totals: see [docs/ADMIN.md](docs/ADMIN.md).
+You need JDK 17 and the Android SDK (platform 36). The Gradle wrapper downloads Gradle.
+
+```bash
+git clone https://github.com/fk0u/once-home.git
+cd once-home
+./gradlew -PpublicBuild :core:test                          # run the shared tests
+./gradlew -PpublicBuild :launcher:assembleDebug             # TV app
+./gradlew -PpublicBuild :companion:assembleDebug            # phone app
+./gradlew :desktop:run                                      # desktop app
+```
+
+Website and server need Node 22:
+
+```bash
+cd website && npm ci && npm run dev                         # http://localhost:3000
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup and checks.
 
 ## Documentation
 
-| Topic | English | Bahasa Indonesia |
-|---|---|---|
-| Install & configure | [INSTALL.md](docs/INSTALL.md) | [INSTALL.md](docs/id/INSTALL.md) |
-| Architecture | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | [ARCHITECTURE.md](docs/id/ARCHITECTURE.md) |
-| Website & admin dashboard | [ADMIN.md](docs/ADMIN.md) · [website/README.md](website/README.md) | |
-| Accounts (optional) | [ACCOUNTS.md](docs/ACCOUNTS.md) | |
-| Translating | [TRANSLATING.md](docs/TRANSLATING.md) | |
-| Channel sources & takedown | [SOURCES.md](docs/SOURCES.md) | [SOURCES.md](docs/SOURCES.md#bahasa-indonesia) |
-| Roadmap | [ROADMAP.md](docs/ROADMAP.md) · [4.0.2 plan](docs/ROADMAP-4.0.2.md) | [ROADMAP.md](docs/id/ROADMAP.md) |
-| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING.md](docs/id/CONTRIBUTING.md) |
-| Security | [SECURITY.md](SECURITY.md) | [SECURITY.md](SECURITY.md#bahasa-indonesia) |
-| Release notes | [CHANGELOG.md](CHANGELOG.md) | |
+Start at the [documentation index](docs/README.md).
+
+| Topic | Document |
+|---|---|
+| Using ONCE | [User guide](docs/USER-GUIDE.md) |
+| Installing and configuring | [Install guide](docs/INSTALL.md) · [Bahasa Indonesia](docs/id/INSTALL.md) |
+| Design and code | [Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr/) |
+| Website, admin and API | [Admin and API](docs/ADMIN.md) · [Accounts](docs/ACCOUNTS.md) |
+| Running the service | [Deploy runbook](docs/runbooks/DEPLOY.md) · [Release runbook](docs/runbooks/RELEASE.md) |
+| Channels | [Sources and takedown policy](docs/SOURCES.md) |
+| Translating | [Translating guide](docs/TRANSLATING.md) |
+| Plans | [Roadmap](docs/ROADMAP.md) · [4.0.2 plan](docs/ROADMAP-4.0.2.md) · [Changelog](CHANGELOG.md) |
+
+## Privacy
+
+Apps check in with a random device ID, app version, platform, OS version, device model, CPU architecture, and the
+country and language chosen in the app. ONCE stores no names, e-mail addresses, locations, or viewing history, and no
+raw IP address of apps. Details: [docs/ADMIN.md](docs/ADMIN.md#privacy).
 
 ## Limitations
 
-- **No root:** the system assistant, volume popup and Settings can't be replaced.
-- **Notifications from the TV itself** are blocked by low-RAM firmware; the phone app shows them instead.
-- **No hosted streams:** ONCE hosts no video. Channels come from public playlists or URLs you add; DRM channels need
-  valid keys from their source. The browser player plays open HLS channels only.
+- **No root.** ONCE can't replace the system assistant, volume popup or Settings app.
+- **No hosted video.** Channels come from public playlists or URLs you add. DRM channels need valid keys from their source.
+- **Browser player** plays open HLS channels only.
+- **TV notifications** are blocked by some low-RAM firmware. The phone app shows them instead.
 
 ## Contributing
 
-Pull requests are welcome from anyone, in English, Bahasa Indonesia or 中文. Translate the apps or docs, add your
-country's channels, pick a [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue), or report
-a bug with **Send log** in the app and a [new issue](https://github.com/fk0u/once-home/issues/new/choose). Start with
-[CONTRIBUTING.md](CONTRIBUTING.md); security issues go to [SECURITY.md](SECURITY.md). Service news:
-[ONCE on WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+Everyone is welcome: bug reports, broken channels, translations, design, docs and code, in English, Bahasa Indonesia
+or 中文.
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Pick a [`good first issue`](https://github.com/fk0u/once-home/labels/good%20first%20issue) or open a [new issue](https://github.com/fk0u/once-home/issues/new/choose).
+3. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 <a href="https://github.com/fk0u/once-home/graphs/contributors">
   <img alt="Contributors" src="https://contrib.rocks/image?repo=fk0u/once-home&max=100&columns=12">
 </a>
 
-## Credits & license
+Service news: [ONCE on WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
 
-- Code: [GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) and contributors.
-- Icons: [Lucide](https://lucide.dev) (ISC). Fonts: [Outfit](https://github.com/Outfitio/Outfit-Fonts), [Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily) (SIL OFL 1.1).
-- Players: [Media3/ExoPlayer](https://github.com/androidx/media), FFmpeg decoder from [Jellyfin](https://github.com/jellyfin/jellyfin-androidx-media) (FFmpeg: LGPL 2.1+), [hls.js](https://github.com/video-dev/hls.js), [Shaka Player](https://github.com/shaka-project/shaka-player). Also [NanoHTTPD](https://github.com/NanoHttpd/nanohttpd), [dadb](https://github.com/mobile-dev-inc/dadb), [ZXing](https://github.com/zxing/zxing), [Next.js](https://nextjs.org).
-- Channels & guides: [iptv-org](https://github.com/iptv-org/iptv), [yositapjani/iptv-indonesia](https://github.com/yositapjani/iptv-indonesia), [dhanytv](https://github.com/dhasap/dhanytv) by @dhasap, [epg.pw](https://epg.pw). ONCE hosts no streams.
-- Data: [Open-Meteo](https://open-meteo.com/) · [Aladhan](https://aladhan.com/prayer-times-api) · [TMDB](https://www.themoviedb.org/) (not endorsed or certified by TMDB) · YouTube Data API · Gemini API.
-- Inspired by [cleanyourtv](https://github.com/Gathin23/cleanyourtv). Independent project; not affiliated with Apple Inc.
+## License and credits
+
+- **Code:** [GNU GPL-3.0](LICENSE) © Al-Ghani ([@fk0u](https://github.com/fk0u)) and contributors. Third-party code keeps its own license ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **Icons:** [Lucide](https://lucide.dev) (ISC). **Fonts:** [Outfit](https://github.com/Outfitio/Outfit-Fonts), [Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily) (SIL OFL 1.1).
+- **Players:** [Media3/ExoPlayer](https://github.com/androidx/media), FFmpeg decoder from [Jellyfin](https://github.com/jellyfin/jellyfin-androidx-media) (LGPL 2.1+), [hls.js](https://github.com/video-dev/hls.js), [Shaka Player](https://github.com/shaka-project/shaka-player). Also [NanoHTTPD](https://github.com/NanoHttpd/nanohttpd), [dadb](https://github.com/mobile-dev-inc/dadb), [ZXing](https://github.com/zxing/zxing), [Next.js](https://nextjs.org).
+- **Channels and guides:** [iptv-org](https://github.com/iptv-org/iptv), [yositapjani/iptv-indonesia](https://github.com/yositapjani/iptv-indonesia), [dhanytv](https://github.com/dhasap/dhanytv), [epg.pw](https://epg.pw). ONCE hosts no streams.
+- **Data:** [Open-Meteo](https://open-meteo.com/), [Aladhan](https://aladhan.com/prayer-times-api), [TMDB](https://www.themoviedb.org/) (not endorsed or certified by TMDB), YouTube Data API, Gemini API.
+- Inspired by [cleanyourtv](https://github.com/Gathin23/cleanyourtv). Independent project, not affiliated with Apple Inc.

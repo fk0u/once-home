@@ -48,5 +48,5 @@ Per-release details: [CHANGELOG.md](../CHANGELOG.md).
 
 ## Plan archive
 
-- [ROADMAP-3.0.md](ROADMAP-3.0.md): the 2.9.3 → 3.0.0 plan (mostly released, Indonesian).
+- [ROADMAP-3.0.md](archive/ROADMAP-3.0.md): the 2.9.3 → 3.0.0 plan (mostly released, Indonesian).
 - [../PLAN.md](../PLAN.md): the original v2 plan (tvOS 26 style).

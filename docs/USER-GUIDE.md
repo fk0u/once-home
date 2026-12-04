@@ -1,0 +1,215 @@
+# User guide
+
+> **Last updated:** 2026-12-04 · **Owner:** [@fk0u](https://github.com/fk0u) · **Applies to:** ONCE 4.0.1
+
+[← Docs](README.md)
+
+**TL;DR:** ONCE Home replaces your TV's home screen. Press **OK** to open things, **Back** to close them, **Menu**
+for Control Center and **Apps** for every app. In Live TV, ▲ ▼ changes the channel. Pair your phone from Control
+Center → **Phone** to use it as a remote.
+
+## Contents
+
+- [Overview](#overview)
+- [Home screen](#home-screen)
+- [Remote keys](#remote-keys)
+- [Control Center](#control-center)
+- [Live TV and the TV guide](#live-tv-and-the-tv-guide)
+- [Profiles](#profiles)
+- [Kids profile](#kids-profile)
+- [Worship reminders](#worship-reminders)
+- [Phone app](#phone-app)
+- [Desktop app](#desktop-app)
+- [Browser player](#browser-player)
+- [Updates](#updates)
+- [Troubleshooting](#troubleshooting)
+
+## Overview
+
+ONCE has four apps that share the same channels and settings logic:
+
+| App | Runs on | Use it for |
+|---|---|---|
+| **ONCE Home** | Android TV, TV boxes | The home screen and live TV |
+| **ONCE** (phone) | Android phones and tablets | Remote, live TV on the phone, installing ONCE Home on a TV |
+| **ONCE** (desktop) | macOS, Windows, Debian/Ubuntu | Live TV, recording, a home IPTV server, TV remote |
+| **ONCE** (webOS) | LG TVs | Live TV |
+
+![ONCE Home on a Mi TV Stick](screenshots/tv/01-home.jpg)
+
+## Home screen
+
+The home screen has three parts, top to bottom:
+
+1. **Top bar:** greeting, Control Center button, profile and clock.
+2. **Hero:** the focused app or channel, with a large action button (for example **Watch ONCE Live**).
+3. **Dock:** your pinned apps. **Hold OK** on a tile to pin, unpin, move, see info or uninstall.
+
+### Home looks
+
+Choose a look in Control Center → **Settings**, in the row of cards below the text size cards:
+
+| Look | Description |
+|---|---|
+| **Modern** | Glass tiles, like tvOS. The default. |
+| **Compact** (*Ringkas*) | More apps per row. |
+| **Classic** | Bigger tiles with solid backgrounds. Easiest to read. |
+
+### Wallpaper
+
+- **Personal** (owner profile): photos sent from the phone, plus files in `files/wallpapers`.
+- **Default:** the built-in ONCE gradient. The Guest profile always uses Default.
+- Change it in Control Center → **Wallpaper** with ◀ ▶. Press **OK** for the next picture.
+
+## Remote keys
+
+| Key (remote / gamepad) | Action |
+|---|---|
+| ◀ ▶ ▲ ▼ / stick | Move one step |
+| **OK** / A | Open or select |
+| **Hold OK** / X | App menu: pin, unpin, move, info, uninstall |
+| **Back** / B | Close the panel and return to the dock |
+| **Apps** / Start | Launchpad (every app) |
+| **Menu** / Y | Control Center |
+| **Select** | Assistant |
+| L1 / R1 | Jump 3 rows in Launchpad |
+
+In **Live TV**:
+
+| Key | Action |
+|---|---|
+| ▲ ▼ | Previous / next channel |
+| 0–9 | Go to channel number |
+| ⏪ ⏩ | Pause, or skip 30 seconds |
+| **Hold OK** or the red key | Mark the current source "not live", or restore marked sources when a channel won't play |
+
+## Control Center
+
+Press **Menu**. Control Center holds:
+
+- **Power off**, **Sleep timer**, **Wi-Fi**, **Bluetooth** and **Volume**.
+- Round buttons for **Prayer**, **TV guide**, **Arcade**, **Weather**, **Ask** (assistant), **Phone**, **Find remote** and **Settings**.
+
+Tips:
+
+- Select **Wi-Fi** or **Bluetooth** to see networks or devices.
+- Select **Volume** to pick the audio output (TV/HDMI speaker, Bluetooth speaker, AUX).
+- Volume, mute and media keys keep working while a panel is open.
+
+## Live TV and the TV guide
+
+Open **ONCE Live** from the dock, or Control Center → **TV guide**.
+
+- Channels come from free public playlists for the countries you chose, sorted with channels near you first.
+- The guide shows what is on now and next. It loads in the background; the channel list appears first.
+- Search with the box at the top. Press ▼ to jump from the search box to the list.
+- **Sort** cycles between sort orders. **★** adds a channel to Favorites.
+- The focused channel plays a quiet preview in the side panel once focus rests on it.
+- **Record** records the channel.
+
+How ONCE picks a stream: it tests every server for a channel, skips recordings and dead links, and plays the best one
+first. When a stream drops, ONCE reconnects or moves to the next backup by itself.
+
+If the screen says **"Couldn't load channels. Check your internet and reopen."**, check the Wi-Fi, then leave the
+screen and open it again. When only the program guide is missing, the channel list still works.
+
+## Profiles
+
+On **Who's watching?** choose a profile:
+
+| Profile | What it does |
+|---|---|
+| **Me** | The owner. Personal wallpaper, your dock, all settings. |
+| **Guest** | Default wallpaper, no personal photos. |
+| **Kids** | Locked with a PIN. See below. |
+
+Switch profiles from Control Center → **Switch profile**.
+
+## Kids profile
+
+1. On **Who's watching?**, choose **Kids**. The first time, create a 4-digit PIN with the arrow keys.
+2. In Kids, Live TV shows only kids' and documentary channels, and only allowed apps appear.
+3. Leaving Kids asks for the PIN.
+4. Set the PIN and allowed apps from your own profile: Control Center → **Kids profile**.
+5. **Forgot the PIN?** On a paired phone: **Remote → Kids PIN** → enter a new PIN.
+
+## Worship reminders
+
+Open Control Center → **Prayer**. The first row picks the faith; press ◀ ▶ to change it.
+
+| Faith | Reminders |
+|---|---|
+| Islam | The five daily prayer times for your city, with an optional adhan sound |
+| Christian | Daily prayer, plus Sunday service |
+| Catholic | Daily prayer, plus Sunday Mass |
+| Buddhist | Daily worship |
+| Hindu | Daily worship |
+| None | No reminders |
+
+Prayer times for Islam come from [Aladhan](https://aladhan.com/prayer-times-api) for the city you set.
+Upload your own adhan sound from the phone's web remote.
+
+## Phone app
+
+Install [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases/latest/download/ONCE-Phone-and-Tablet.apk).
+
+| Screen | What it does |
+|---|---|
+| **Home** · **Explore** · **Live TV** | Channels and live TV on the phone, including full-screen landscape |
+| **Remote** | D-pad, keyboard, volume, **Send log**, **Kids PIN** |
+| **Install** | Finds TVs on your Wi-Fi and installs or reconfigures ONCE Home |
+| **Home TV** | TVs you have paired |
+| **Recordings** | Recorded programs |
+| **Inbox** | Notices from the ONCE service |
+| **Settings** · **Profile** | App settings and the optional account |
+
+**Pairing:** on the TV, open Control Center → **Phone** and scan the QR code, or enter the 6-digit code.
+
+**Phone notifications on the TV:** in the phone app, allow notification access. The TV then shows notifications and
+the music that is playing, with play/pause/next in Control Center.
+
+**No app?** Any phone can open the web address shown on the TV for a remote, gamepad, app list, sending a link or
+photo, and uploading an adhan sound.
+
+## Desktop app
+
+- **Live TV** with the same channels and stream picker as the TV.
+- **Recording (DVR):** schedule or record now. Files go to `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
+- **IPTV server:** starts with the app. Point VLC, Kodi or TiviMate at `http://<computer-ip>:8088/playlist.m3u`.
+- **Home TVs:** remote control and screen mirroring for TVs on your network.
+- App data lives in `~/.tahoetv/`.
+
+On Windows, Live TV opens in a Microsoft Edge app window. On Linux it opens in Chromium/Chrome app mode, or your
+default browser.
+
+## Browser player
+
+[once.kousozo.tech/watch](https://once.kousozo.tech/watch) plays open HLS channels with nothing to install. Search or
+pick a category on the right. Channels with DRM, DASH or special headers only play in the apps.
+
+![Browser player](screenshots/web/watch.jpg)
+
+## Updates
+
+- The apps check for updates and verify the SHA-256 checksum before installing.
+- On the TV: Control Center → **Settings → About** shows the version and release notes.
+- If the ONCE service marks your version as blocked or too old, the TV shows an update screen that can't be skipped.
+  Install the update to continue.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| A channel won't play | Wait 20 seconds; ONCE tries the next server. If none works, **hold OK** to restore marked sources. |
+| The TV guide stays empty | The guide source may be down. The channel list still works. Try again later. |
+| The phone can't find the TV | Both must be on the same Wi-Fi. Type the TV's IP address in the **Install** tab. |
+| Forgot the Kids PIN | Phone app → **Remote → Kids PIN**. |
+| Something else is wrong | Send a log (below) and [open an issue](https://github.com/fk0u/once-home/issues/new/choose). |
+
+### Send a log
+
+- **Phone:** Remote → **Send log** (phone and TV logs together).
+- **TV:** Control Center → **Send log** marks the moment; send it from the phone.
+- **Desktop:** Settings → Help → **Save & copy log**, then **Report on GitHub**.
+
+Logs contain player notes and crashes. Stream addresses are recorded without tokens, keys or passwords.

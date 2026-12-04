@@ -48,5 +48,5 @@ Detail per rilis: [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Arsip rencana
 
-- [ROADMAP-3.0.md](../ROADMAP-3.0.md): rencana 2.9.3 → 3.0.0 (sebagian besar sudah dirilis).
+- [ROADMAP-3.0.md](../archive/ROADMAP-3.0.md): rencana 2.9.3 → 3.0.0 (sebagian besar sudah dirilis).
 - [../PLAN.md](../../PLAN.md): rencana awal v2 (gaya tvOS 26).

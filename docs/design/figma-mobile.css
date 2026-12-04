@@ -10,7 +10,7 @@
  *   3. Screens, in Figma order, with every value that is unique to the screen (position, size, copy, colour).
  *
  * Units are Figma px = Android dp (frame 390 × 844). "url(.jpg)" = a photo fill in Figma (stock image, design only):
- * in the app that slot is ChannelArt (channel colour gradient + logo), see docs/HANDOFF-GEMINI.md §7.
+ * in the app that slot is ChannelArt (channel colour gradient + logo), see docs/archive/HANDOFF-GEMINI.md §7.
  * Labels marked † are NOT in the exported CSS (only the box width is): they are a best guess, check the Figma frame.
  * Icons are Lucide-style 2 px strokes; map them to the nearest Material Rounded icon.
  * Implementation notes for the Compose app: companion/src/main/java/tech/kousozo/tahoetv/Ui.kt already has
