@@ -10,7 +10,7 @@ serves three promises:
 
 1. **Easy for everyone**, grandparents included.
 2. **Light**: smooth on a 1 GB TV stick.
-3. **Free and open, worldwide**: any country's free channels, in your language, MIT licensed, PRs from anywhere.
+3. **Free and open, worldwide**: any country's free channels, in your language, GPL-3.0 licensed, PRs from anywhere.
 
 ## 1 · Milestones
 

@@ -60,7 +60,7 @@
 1. **Attribution:** commits end with `Co-Authored-By: bensoncloud <bensoncloud@bot.cue.im>`. Never credit Claude in commits, PR bodies or merge commits. Squash-merge with a custom body.
 2. **No release unless the owner asks.** Merges need the owner's explicit "merge #N".
 3. **Security goes to private advisories** (SECURITY.md), never public issues.
-4. **Mochy Music (GPL-3.0) is design inspiration only.** Don't copy its code or assets (ONCE is MIT).
+4. **Mochy Music (GPL-3.0) is design inspiration only.** Don't copy its code or assets (ONCE is also GPL-3.0, but still do not copy it).
 5. **Users' personal data stays private.** No owner name, city or photos in public builds (#78).
 6. **No force-push** unless the owner says so explicitly (the history rewrite was a one-off, approved).
 

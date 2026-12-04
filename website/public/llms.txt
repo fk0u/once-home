@@ -1,10 +1,10 @@
 # ONCE
 
-> ONCE (One Calm Experience) is a free, open-source (MIT) home screen launcher and live TV app for Android TV / Google TV, with companion apps for Android phones, macOS, Windows and Debian/Ubuntu Linux. No ads, no account, no root. Built for low-cost TV sticks (tested on Xiaomi Mi TV Stick, Android 9, 1 GB RAM). Available in English, Bahasa Indonesia, Chinese and Arabic.
+> ONCE (One Calm Experience) is a free, open-source (GPL-3.0) home screen launcher and live TV app for Android TV / Google TV, with companion apps for Android phones, macOS, Windows and Debian/Ubuntu Linux. No ads, no account, no root. Built for low-cost TV sticks (tested on Xiaomi Mi TV Stick, Android 9, 1 GB RAM). Available in English, Bahasa Indonesia, Chinese and Arabic.
 
 ## Key facts
 - Products: ONCE Home (Android TV launcher), ONCE for phone/tablet (live TV + remote + Wi-Fi installer), ONCE desktop (macOS, Windows, Linux), ONCE for LG webOS.
-- Price: free. License: MIT. Source: https://github.com/fk0u/once-home
+- Price: free. License: GPL-3.0. Source: https://github.com/fk0u/once-home
 - Requirements: Android TV 8.0+; phone app Android 7+.
 - Privacy: anonymous random device ID only; no personal data or login needed to watch.
 - Live TV: free, legal public streams only; no paid, pirated or DRM-circumventing sources.

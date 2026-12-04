@@ -51,7 +51,7 @@ export default function Home() {
       <main>
       <section className="hero hero-centered">
         <div className="hero-text reveal">
-          <button className="pill" id="version-pill" type="button"><span className="dot"></span><span data-i18n="hero.badge">Open source · MIT</span> <b id="version">v3.5.0</b></button>
+          <button className="pill" id="version-pill" type="button"><span className="dot"></span><span data-i18n="hero.badge">Open source · GPL-3.0</span> <b id="version">v3.5.0</b></button>
           <h1 data-i18n="hero.title">You choose what to watch.</h1>
           <p className="lead" data-i18n="hero.lead">ONCE: calm, simple TV for the whole family. A free, open-source glass TV home & smart live TV player for Android TV, Android phones, Mac, Windows PC and Debian/Ubuntu Linux. Light enough for a 1 GB TV stick.</p>
           <div className="cta">
@@ -287,7 +287,7 @@ export default function Home() {
 
       <section id="community" className="section">
         <h2 className="reveal" data-i18n="com.title">Free, open source, and yours to build on</h2>
-        <p className="sub reveal" data-i18n="com.sub">ONCE is MIT-licensed. Use it, fork it, ship your own version, or send improvements back — everyone is welcome.</p>
+        <p className="sub reveal" data-i18n="com.sub">ONCE is GPL-3.0 licensed. Use it, fork it, ship your own version, or send improvements back — everyone is welcome.</p>
         <div className="grid ways">
           <a className="card way reveal" href="https://github.com/fk0u/once-home"><i><svg className="ic" aria-hidden="true"><use href="#i-star"/></svg></i><h3 data-i18n="com.star.t">Star the repo</h3><p data-i18n="com.star.d">It helps more people find ONCE.</p></a>
           <a className="card way reveal" href="https://github.com/fk0u/once-home/labels/i18n"><i><svg className="ic" aria-hidden="true"><use href="#i-globe"/></svg></i><h3 data-i18n="com.tr.t">Translate & add countries</h3><p data-i18n="com.tr.d">Bring your language and your country's channels.</p></a>
@@ -333,7 +333,7 @@ export default function Home() {
           <div className="foot-brand">
             <div className="brand"><img src="/assets/logo-mark.svg" alt="" width="26" height="26" /><span>ONCE</span></div>
             <p data-i18n="foot.tag">Calm, simple TV for the whole family.</p>
-            <p data-i18n="foot.made">Made in Indonesia, for everyone. MIT license.</p>
+            <p data-i18n="foot.made">Made in Indonesia, for everyone. GPL-3.0 license.</p>
           </div>
           <nav aria-labelledby="foot-get">
             <h4 id="foot-get" data-i18n="foot.get">Get ONCE</h4>

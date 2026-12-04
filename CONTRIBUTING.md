@@ -2,7 +2,7 @@
 
 [← README](README.md) · [Bahasa Indonesia](docs/id/CONTRIBUTING.md)
 
-Thanks for wanting to help! ONCE is an open-source (MIT) community project and **anyone is welcome**: bug reports,
+Thanks for wanting to help! ONCE is an open-source (GPL-3.0) community project and **anyone is welcome**: bug reports,
 broken channels, translations, channels for your country, design, docs or code. You don't need to ask before starting;
 comment on an issue so others know you're on it.
 
@@ -52,5 +52,5 @@ For new countries, prefer the [iptv-org](https://github.com/iptv-org/iptv) lists
 See [docs/SOURCES.md](docs/SOURCES.md) for our filtering rules and 7-day takedown policy, and [MAINTAINERS.md](MAINTAINERS.md) for review ownership.
 
 ## License
-By contributing you agree that your contribution is licensed under the [MIT License](LICENSE). Everyone taking part
+By contributing you agree that your contribution is licensed under the [GNU General Public License v3.0](LICENSE). Everyone taking part
 follows the [Code of Conduct](CODE_OF_CONDUCT.md).

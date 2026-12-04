@@ -2,7 +2,7 @@
 
 [← README](../../README.id.md) · [English](../../CONTRIBUTING.md)
 
-Terima kasih sudah mau membantu! ONCE adalah proyek open source (MIT) milik komunitas dan **siapa pun boleh ikut**. Kontribusi apa pun diterima: laporan bug, saluran yang bermasalah, terjemahan, desain, dokumentasi, atau kode.
+Terima kasih sudah mau membantu! ONCE adalah proyek open source (GPL-3.0) milik komunitas dan **siapa pun boleh ikut**. Kontribusi apa pun diterima: laporan bug, saluran yang bermasalah, terjemahan, desain, dokumentasi, atau kode.
 
 ## Melapor bug atau saluran bermasalah
 1. Cek dulu [issue yang sudah ada](https://github.com/fk0u/once-home/issues).
@@ -47,4 +47,4 @@ Issue yang cocok untuk mulai: [`good first issue`](https://github.com/fk0u/once-
 ONCE hanya memakai siaran **gratis** dari sumber publik dan tidak meng-host siaran apa pun. Jangan usulkan sumber berbayar, hasil curian, atau yang melanggar hak siar.
 
 ## Lisensi
-Dengan berkontribusi, kamu setuju kontribusimu berlisensi [MIT](../../LICENSE). Semua peserta mengikuti [Kode Etik](../../CODE_OF_CONDUCT.md#bahasa-indonesia).
+Dengan berkontribusi, kamu setuju kontribusimu berlisensi [GPL-3.0](../../LICENSE). Semua peserta mengikuti [Kode Etik](../../CODE_OF_CONDUCT.md#bahasa-indonesia).

@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/fk0u/once-home/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/fk0u/once-home?label=release&color=00B8D9"></a>
   <a href="https://github.com/fk0u/once-home/releases"><img alt="下载量" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=downloads&color=3DDC84"></a>
-  <a href="LICENSE"><img alt="MIT 许可" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+  <a href="LICENSE"><img alt="GPL-3.0 许可" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
 </p>
 
 <p align="center">
@@ -68,4 +68,4 @@
 
 ## 许可
 
-[MIT](LICENSE) © Al-Ghani（[@fk0u](https://github.com/fk0u)）及贡献者。完整致谢见[英文 README](README.md#credits--license)。
+[GPL-3.0](LICENSE) © Al-Ghani（[@fk0u](https://github.com/fk0u)）及贡献者。完整致谢见[英文 README](README.md#credits--license)。

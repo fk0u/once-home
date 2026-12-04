@@ -4,7 +4,7 @@
 
 ## Governance model
 
-ONCE follows a **benevolent maintainer** model under the [MIT License](LICENSE). Anyone is free to use, fork, redistribute, or open pull requests. Pull requests and issues are reviewed openly on GitHub.
+ONCE follows a **benevolent maintainer** model under the [GNU General Public License v3.0](LICENSE). Anyone may use, study, fork and modify it. Anyone who distributes ONCE or a modified version must do so under GPL-3.0, keep its notices, and make the Corresponding Source available, as the license sets out. Pull requests and issues are reviewed openly on GitHub.
 
 - **Creator & Lead Maintainer:** Al-Ghani ([@fk0u](https://github.com/fk0u))
 
