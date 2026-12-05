@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-05T10:31:13Z`
-- **Last Checked (WIB):** `2026-12-05 17:31:13 WIB`
-- **Batch Slot:** `21`
+- **Last Checked (UTC):** `2026-12-05T11:01:15Z`
+- **Last Checked (WIB):** `2026-12-05 18:01:15 WIB`
+- **Batch Slot:** `22`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `30` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `50`)
-- **Average Live Latency:** `1187 ms`
+- **Channels Probed:** `80` (🟢 Live: `33` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `47`)
+- **Average Live Latency:** `1354 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 429 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 91 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 96 ms | 2548 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 310 ms | 2501 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 215 ms | 123 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 138 ms | 96 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 148 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 415 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 232 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 387 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 95 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 368 ms | 2548 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 377 ms | 2501 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 109 ms | 123 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 131 ms | 96 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 149 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 149 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 74 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 437 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 525 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 540 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 541 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 542 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 548 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 552 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 556 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 566 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 567 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 639 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 655 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 662 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 672 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 682 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 859 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1311 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 1469 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1489 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1498 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1512 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1514 ms |
-| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1543 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1563 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 1703 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1917 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2025 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2029 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 3029 ms |
-| C'est pas sorcier | `dhanytv` | 🟢 live | 200 | 3470 ms |
-| MDTV (1080p) | `iptv-org-id` | 🔴 dead | 404 | 97 ms |
-| Channel V | `dhanytv` | 🔴 dead | 0 | 228 ms |
-| CCV4 | `dhanytv` | 🔴 dead | 0 | 231 ms |
-| BeritaSatu (1080p) | `iptv-org-id` | 🔴 dead | 0 | 268 ms |
-| Cazasubastas | `dhanytv` | 🔴 dead | 424 | 287 ms |
-| Charmed | `dhanytv` | 🔴 dead | 424 | 288 ms |
-| Christmas 365 | `dhanytv` | 🔴 dead | 424 | 290 ms |
-| Chip &amp; Jo: Feels Like Home by Magnolia Network | `dhanytv` | 🔴 dead | 424 | 291 ms |
-| Cheaters | `dhanytv` | 🔴 dead | 424 | 295 ms |
-| Chaos City | `dhanytv` | 🔴 dead | 424 | 296 ms |
-| Chaos on Cam | `dhanytv` | 🔴 dead | 424 | 296 ms |
-| Cheers | `dhanytv` | 🔴 dead | 424 | 296 ms |
-| Catfish | `dhanytv` | 🔴 dead | 424 | 298 ms |
-| Canal 6 CdMX | `dhanytv` | 🔴 dead | 424 | 300 ms |
-| Casual Golf | `dhanytv` | 🔴 dead | 424 | 300 ms |
-| Chico de revista | `dhanytv` | 🔴 dead | 424 | 302 ms |
-| Charlotte aux Fraises | `dhanytv` | 🔴 dead | 424 | 306 ms |
-| CBS en español | `dhanytv` | 🔴 dead | 424 | 307 ms |
-| Cenando con Pablo | `dhanytv` | 🔴 dead | 424 | 307 ms |
-| Caroline in the City | `dhanytv` | 🔴 dead | 424 | 311 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 313 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 419 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 586 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 612 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 647 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 662 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 662 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 668 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 675 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 676 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 684 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 692 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 728 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 753 ms |
+| CNBC Indonesia | `iptv-org-id` | 🟢 live | 200 | 885 ms |
+| CNN Indonesia | `iptv-org-id` | 🟢 live | 200 | 894 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 1277 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1306 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1340 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1390 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1499 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1507 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1586 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1590 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1690 ms |
+| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1695 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1794 ms |
+| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1928 ms |
+| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2452 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 2470 ms |
+| Ciné Sci-Fi by Pluto TV | `dhanytv` | 🟢 live | 200 | 3288 ms |
+| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 3461 ms |
+| Cin Cin | `dhanytv` | 🟢 live | 200 | 3877 ms |
+| MDTV (1080p) | `iptv-org-id` | 🔴 dead | 404 | 75 ms |
+| CNN Headlines | `dhanytv` | 🔴 dead | 424 | 299 ms |
+| Ciné Romance by Pluto TV | `dhanytv` | 🔴 dead | 424 | 300 ms |
+| Ciudadanos por el mundo | `dhanytv` | 🔴 dead | 424 | 302 ms |
+| Ciné by Pluto TV | `dhanytv` | 🔴 dead | 424 | 303 ms |
+| Ciné Thrillers by Pluto TV | `dhanytv` | 🔴 dead | 424 | 303 ms |
+| Ciné d'Asie by Pluto TV | `dhanytv` | 🔴 dead | 424 | 307 ms |
+| Ciné Western by Pluto TV | `dhanytv` | 🔴 dead | 424 | 307 ms |
+| Classica | `dhanytv` | 🔴 dead | 424 | 308 ms |
+| Ciné Catastrophe by Pluto TV | `dhanytv` | 🔴 dead | 424 | 309 ms |
+| Closed Caption Test 3 | `dhanytv` | 🔴 dead | 424 | 310 ms |
+| CMT Equal Play | `dhanytv` | 🔴 dead | 424 | 310 ms |
+| CNN Noticias | `dhanytv` | 🔴 dead | 424 | 310 ms |
+| Classic TV Drama | `dhanytv` | 🔴 dead | 424 | 311 ms |
+| Ciné Horreur by Pluto TV | `dhanytv` | 🔴 dead | 424 | 312 ms |
+| CNN Headlines International | `dhanytv` | 🔴 dead | 424 | 313 ms |
+| Ciné 666 by Pluto TV | `dhanytv` | 🔴 dead | 424 | 314 ms |
