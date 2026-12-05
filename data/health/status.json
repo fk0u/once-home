@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at_utc": "2026-12-05T16:31:12Z",
-  "checked_at_wib": "2026-12-05 23:31:12 WIB",
-  "batch_slot": 33,
+  "checked_at_utc": "2026-12-05T17:01:13Z",
+  "checked_at_wib": "2026-12-06 00:01:13 WIB",
+  "batch_slot": 34,
   "summary": {
     "servers_total": 9,
     "servers_online": 8,
@@ -10,11 +10,11 @@
     "servers_offline": 0,
     "channels_discovered": 5445,
     "channels_probed": 80,
-    "channels_live": 29,
+    "channels_live": 44,
     "channels_replay": 0,
     "channels_blocked": 0,
-    "channels_dead": 51,
-    "avg_live_latency_ms": 1010
+    "channels_dead": 36,
+    "avg_live_latency_ms": 1435
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
       "url": "https://plsemar.pages.dev",
       "status": "degraded",
       "http_code": 200,
-      "latency_ms": 533,
+      "latency_ms": 467,
       "channels_found": 0,
       "note": "non-playlist response (e.g. WAF/redirect)"
     },
@@ -35,7 +35,7 @@
       "url": "https://iptv-org.github.io/iptv/countries/id.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 80,
+      "latency_ms": 67,
       "channels_found": 177,
       "note": "177 channels"
     },
@@ -46,7 +46,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 41,
+      "latency_ms": 120,
       "channels_found": 2548,
       "note": "2548 channels"
     },
@@ -57,7 +57,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 26,
+      "latency_ms": 138,
       "channels_found": 2501,
       "note": "2501 channels"
     },
@@ -79,7 +79,7 @@
       "url": "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 75,
+      "latency_ms": 79,
       "channels_found": 96,
       "note": "96 channels"
     },
@@ -90,7 +90,7 @@
       "url": "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 91,
+      "latency_ms": 166,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -101,7 +101,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 196,
+      "latency_ms": 130,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -112,7 +112,7 @@
       "url": "https://epg.pw/xmltv/epg_ID.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 168,
+      "latency_ms": 183,
       "channels_found": 0,
       "note": "valid XMLTV"
     }
@@ -124,7 +124,7 @@
       "url": "http://103.58.160.157:8278/720-ANTV/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5238
+      "latency_ms": 5237
     },
     {
       "name": "BeritaSatu (1080p)",
@@ -132,7 +132,7 @@
       "url": "https://xtdslboppkkv-pull.bpmedialive.com/live/beritasatu/abr.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 291
+      "latency_ms": 781
     },
     {
       "name": "BTV (Indonesia) (1080p)",
@@ -140,15 +140,15 @@
       "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 758
+      "latency_ms": 820
     },
     {
       "name": "CNBC Indonesia",
       "source": "iptv-org-id",
       "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8",
-      "status": "dead",
-      "http_code": 0,
-      "latency_ms": 5490
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1205
     },
     {
       "name": "CNN Indonesia",
@@ -156,7 +156,7 @@
       "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5490
+      "latency_ms": 5756
     },
     {
       "name": "Garuda TV (1080p)",
@@ -164,7 +164,7 @@
       "url": "https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1497
+      "latency_ms": 1473
     },
     {
       "name": "GTV (Indonesia) HD (1080p)",
@@ -180,7 +180,7 @@
       "url": "http://202.150.172.59/Indosiar/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5006
+      "latency_ms": 5005
     },
     {
       "name": "Jak TV [Geo-blocked]",
@@ -188,7 +188,7 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s123/index2.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 570
+      "latency_ms": 762
     },
     {
       "name": "Kompas TV [Geo-blocked]",
@@ -196,7 +196,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h234/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 480
+      "latency_ms": 847
     },
     {
       "name": "MDTV (1080p)",
@@ -204,7 +204,7 @@
       "url": "https://wahyu1ptv.pages.dev/MDTV-HD.m3u8",
       "status": "dead",
       "http_code": 404,
-      "latency_ms": 69
+      "latency_ms": 79
     },
     {
       "name": "Metro TV (Indonesia)",
@@ -212,7 +212,7 @@
       "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 3951
+      "latency_ms": 4222
     },
     {
       "name": "Moji (480p)",
@@ -220,7 +220,7 @@
       "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 2345
+      "latency_ms": 2426
     },
     {
       "name": "Nusantara TV (1080p)",
@@ -228,7 +228,7 @@
       "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 723
+      "latency_ms": 728
     },
     {
       "name": "RCTI HD (1080p)",
@@ -236,7 +236,7 @@
       "url": "http://202.150.172.59/RCTIHD/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5001
+      "latency_ms": 5004
     },
     {
       "name": "SCTV",
@@ -244,7 +244,7 @@
       "url": "http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5005
+      "latency_ms": 5002
     },
     {
       "name": "Trans7 HD (720p)",
@@ -252,7 +252,7 @@
       "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 735
+      "latency_ms": 5266
     },
     {
       "name": "Trans TV HD (720p)",
@@ -260,7 +260,7 @@
       "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5273
+      "latency_ms": 5260
     },
     {
       "name": "tvOne [Geo-blocked]",
@@ -268,7 +268,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h40/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 475
+      "latency_ms": 843
     },
     {
       "name": "tvOne HD (720p)",
@@ -276,7 +276,7 @@
       "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 2212
+      "latency_ms": 2803
     },
     {
       "name": "TVRI (480p) [Geo-blocked]",
@@ -284,7 +284,7 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s11/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 500
+      "latency_ms": 681
     },
     {
       "name": "TVRI Aceh (720p)",
@@ -292,7 +292,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Aceh/hls/Aceh.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1480
+      "latency_ms": 979
     },
     {
       "name": "TVRI Bali (480p)",
@@ -300,7 +300,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bali/hls/Bali.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1299
+      "latency_ms": 958
     },
     {
       "name": "TVRI Bangka Belitung (480p)",
@@ -308,7 +308,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Babel/hls/Babel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1041
+      "latency_ms": 949
     },
     {
       "name": "TVRI Bengkulu (480p)",
@@ -316,7 +316,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bengkulu/hls/Bengkulu.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1210
+      "latency_ms": 932
     },
     {
       "name": "TVRI Central Java (720p)",
@@ -324,7 +324,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jateng/hls/Jateng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1214
+      "latency_ms": 910
     },
     {
       "name": "TVRI Central Kalimantan (480p)",
@@ -332,7 +332,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalteng/hls/Kalteng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 804
+      "latency_ms": 891
     },
     {
       "name": "TVRI Central Sulawesi (720p)",
@@ -340,7 +340,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulteng/hls/Sulteng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 791
+      "latency_ms": 850
     },
     {
       "name": "TVRI East Java (720p)",
@@ -348,7 +348,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jatim/hls/Jatim.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1027
+      "latency_ms": 563
     },
     {
       "name": "TVRI East Kalimantan (720p)",
@@ -356,7 +356,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 521
+      "latency_ms": 599
     },
     {
       "name": "TVRI East Nusa Tenggara (480p)",
@@ -364,7 +364,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 532
+      "latency_ms": 608
     },
     {
       "name": "TVRI Gorontalo (480p)",
@@ -372,7 +372,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 529
+      "latency_ms": 378
     },
     {
       "name": "TVRI HD (1080p)",
@@ -388,7 +388,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 769
+      "latency_ms": 1339
     },
     {
       "name": "TVRI Jambi (720p) [Not 24/7]",
@@ -396,7 +396,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jambi/hls/Jambi.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 747
+      "latency_ms": 597
     },
     {
       "name": "TVRI Lampung (720p)",
@@ -404,7 +404,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Lampung/hls/Lampung.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 762
+      "latency_ms": 600
     },
     {
       "name": "TVRI Maluku (480p)",
@@ -412,7 +412,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Ambon/hls/Ambon.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 770
+      "latency_ms": 582
     },
     {
       "name": "TVRI North Sulawesi (1080p)",
@@ -420,7 +420,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulut/hls/Sulut.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 753
+      "latency_ms": 590
     },
     {
       "name": "TVRI North Sumatra (1080p)",
@@ -428,7 +428,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumut/hls/Sumut.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 515
+      "latency_ms": 507
     },
     {
       "name": "TVRI Papua (480p)",
@@ -436,7 +436,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Papua/hls/Papua.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 517
+      "latency_ms": 494
     },
     {
       "name": "TVRI Riau (720p) [Not 24/7]",
@@ -444,7 +444,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Riau/hls/Riau.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 431
+      "latency_ms": 3441
     },
     {
       "name": "TVRI South Kalimantan (720p)",
@@ -452,7 +452,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalsel/hls/Kalsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 283
+      "latency_ms": 485
     },
     {
       "name": "TVRI South Sulawesi (480p)",
@@ -460,7 +460,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulsel/hls/Sulsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 493
+      "latency_ms": 489
     },
     {
       "name": "TVRI South Sumatra (480p)",
@@ -468,7 +468,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumsel/hls/Sumsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 652
+      "latency_ms": 262
     },
     {
       "name": "TVRI Southeast Sulawesi (480p)",
@@ -476,287 +476,287 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sultra/hls/Sultra.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 664
+      "latency_ms": 493
     },
     {
-      "name": "Luksusfælden",
+      "name": "Metal Rocks",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6223.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6455.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2428
+    },
+    {
+      "name": "Mi Bella Genio",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5664.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2219
+    },
+    {
+      "name": "Mi Coche Clásico",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5621.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2218
+    },
+    {
+      "name": "Mi Gorda Bella",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5668.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1924
+    },
+    {
+      "name": "Midsomer Murders",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6835.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2204
+    },
+    {
+      "name": "Milenio Televisión",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5615.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 853
+      "latency_ms": 742
     },
     {
-      "name": "Lupin",
+      "name": "Million Dollar Listing Vault",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6453.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6986.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 833
+      "latency_ms": 737
     },
     {
-      "name": "Lyxfällan",
+      "name": "Minuto Para Ganar",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6778.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 842
+      "url": "https://astatv.karaa.web.id/api/s/5528.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2382
     },
     {
-      "name": "Lyxfällan Danmark",
+      "name": "Mission Impossible",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6780.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 846
-    },
-    {
-      "name": "Lyxfällan Norge",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6803.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 825
-    },
-    {
-      "name": "Léo Mattéï: Brigada de protección",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6467.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 828
-    },
-    {
-      "name": "MacGyver",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5596.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 787
-    },
-    {
-      "name": "Madre",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6746.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 743
-    },
-    {
-      "name": "Man with a Plan",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6314.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/5874.m3u8",
       "status": "dead",
       "http_code": 424,
       "latency_ms": 748
     },
     {
-      "name": "Mannen som talar med hundar",
+      "name": "Missions",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6791.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6163.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 301
+    },
+    {
+      "name": "Mister Rogers' Neighborhood",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6999.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 299
+    },
+    {
+      "name": "Misterios Medicos",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5542.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 315
+    },
+    {
+      "name": "Misterios sin Resolver",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5548.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 737
+    },
+    {
+      "name": "Mit plastikmareridt",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6262.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 751
+    },
+    {
+      "name": "MLB",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6871.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 326
+    },
+    {
+      "name": "Modern Marvels",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5931.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2542
+    },
+    {
+      "name": "Modern Marvels by HISTORY",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6994.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 286
+    },
+    {
+      "name": "MODUS Super Series Darts",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6129.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1977
+    },
+    {
+      "name": "Monkey",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6657.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1958
+    },
+    {
+      "name": "Monster High",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6464.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 2546
+    },
+    {
+      "name": "Monster Jam",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5942.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 3408
+    },
+    {
+      "name": "Monstruos de Rio",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5633.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 281
+    },
+    {
+      "name": "More Pluto TV Comedy",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5853.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 329
+    },
+    {
+      "name": "More TV Drama",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6930.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 276
+    },
+    {
+      "name": "More TV Sitcoms",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6931.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1944
+    },
+    {
+      "name": "Mork vom Ork",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6097.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1649
+    },
+    {
+      "name": "Most Haunted",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/6388.m3u8",
       "status": "dead",
       "http_code": 424,
       "latency_ms": 273
     },
     {
-      "name": "Married to Medicine",
+      "name": "Most Haunted: Unseen",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6675.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6656.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 272
+      "latency_ms": 326
     },
     {
-      "name": "Married... with Children",
+      "name": "Mr. Bean Animated",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5963.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 255
-    },
-    {
-      "name": "MasterChef Argentina",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5676.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 804
-    },
-    {
-      "name": "MasterChef Colombia",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5675.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 274
-    },
-    {
-      "name": "MasterChef Danmarks største madtalenter",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6228.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 749
-    },
-    {
-      "name": "Masterchef Jul",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6241.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 271
-    },
-    {
-      "name": "MasterChef México",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5527.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 756
-    },
-    {
-      "name": "Matched Married Meet by Lifetime",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/7044.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 272
-    },
-    {
-      "name": "Matlock",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5902.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 750
-    },
-    {
-      "name": "Mattel Junior",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6458.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 725
-    },
-    {
-      "name": "Max &amp; Ruby",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5883.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 722
-    },
-    {
-      "name": "Mayday: Air Disaster",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5916.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 786
-    },
-    {
-      "name": "Mayday: Catastrophe Aérienne",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6563.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 264
-    },
-    {
-      "name": "Mayday: Disastro Aereo",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6726.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 279
-    },
-    {
-      "name": "McLeods Töchter",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6145.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 265
-    },
-    {
-      "name": "Med kniven for struben",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6258.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 263
-    },
-    {
-      "name": "Mediano TV",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6299.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/5674.m3u8",
       "status": "dead",
       "http_code": 424,
       "latency_ms": 270
     },
     {
-      "name": "Medical Detectives",
+      "name": "MST3K",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6651.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 754
+      "url": "https://astatv.karaa.web.id/api/s/6814.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1568
     },
     {
-      "name": "Medium",
+      "name": "MTV Biggest Pop",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/5688.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/5559.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 266
+      "latency_ms": 304
     },
     {
-      "name": "Murder",
+      "name": "MTV Catfish",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6661.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 721
-    },
-    {
-      "name": "Melrose Place",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6110.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 769
-    },
-    {
-      "name": "Melrose Place VIDAA TEST",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6639.m3u8",
-      "status": "dead",
-      "http_code": 424,
-      "latency_ms": 274
-    },
-    {
-      "name": "Merhaba Türkische Serien",
-      "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6168.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/5576.m3u8",
       "status": "dead",
       "http_code": 424,
       "latency_ms": 259
     },
     {
-      "name": "Merlí",
+      "name": "MTV Catfish TV Show",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6452.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6062.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 265
+      "latency_ms": 290
     },
     {
-      "name": "Merry Christmas from Viafree",
+      "name": "MTV Caught in the Act",
       "source": "dhanytv",
-      "url": "https://astatv.karaa.web.id/api/s/6244.m3u8",
+      "url": "https://astatv.karaa.web.id/api/s/6112.m3u8",
       "status": "dead",
       "http_code": 424,
-      "latency_ms": 733
+      "latency_ms": 333
+    },
+    {
+      "name": "MTV Classic",
+      "source": "dhanytv",
+      "url": "https://astatv.karaa.web.id/api/s/5632.m3u8",
+      "status": "dead",
+      "http_code": 424,
+      "latency_ms": 349
     }
   ]
 }
