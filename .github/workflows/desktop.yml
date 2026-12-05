@@ -126,7 +126,7 @@ jobs:
           name: ONCE-${{ matrix.suffix }}
           path: ${{ matrix.out }}
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: ${{ matrix.out }}
@@ -151,7 +151,7 @@ jobs:
           name: ONCE-webOS
           path: dist/*
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
@@ -203,7 +203,7 @@ jobs:
           awk -v v="$v" -v vb="$vb" '$0 ~ "^## " {p = ($2 == v || $2 == vb)} p && !/^## /' CHANGELOG.md > release-notes.md
           test -s release-notes.md || echo "ONCE $v" > release-notes.md
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
@@ -255,7 +255,7 @@ jobs:
           name: ONCE-TV-Suite-Bundle
           path: out/ONCE-TV-Suite-Bundle.zip
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: out/ONCE-TV-Suite-Bundle.zip
