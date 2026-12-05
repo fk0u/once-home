@@ -1308,18 +1308,10 @@ https://dsgtq5sngxkde.cloudfront.net/originals/index.m3u8
 https://dsgtq5sngxkde.cloudfront.net/superrix/index.m3u8
 #EXTINF:-1 tvg-id="CinemachiXtra.uk@SD" tvg-logo="https://www.mncvision.id/userfiles/image/channel/channel_6.png" group-title="Premium Movies",Uniquest (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/uniques/index.m3u8
-#EXTINF:-1 tvg-id="auto.cinemachi.action" tvg-name="Cinemachi Action" group-title="Movies",Cinemachi Action
-#EXTVLCOPT:http-user-agent=VLC/3.0.20
-http://103.165.207.108:8000/play/a00i/index.m3u8
-#EXTINF:-1 tvg-id="auto.cinemachi.xtra" tvg-name="Cinemachi Xtra" group-title="Movies",Cinemachi Xtra
-#EXTVLCOPT:http-user-agent=VLC/3.0.20
-http://103.165.207.108:8000/play/a00j/index.m3u8
 #EXTINF:-1 tvg-id="6967" tvg-name="90's Kids" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Ctva80rpv8ejE3YOpLgCbqMRajleoDlohTQLGhxLYPMydP7WceORGV6X9gL25GMPw3vuAYt6Jq5bxghijgO3P7DImjBG3otd7DiXeyWkwWVa8JFe90fuCky5MxTWMVyWqAdm--B6mq9yqp6OcIpN5ndiyq3UJeJUjwvh7jUSp4hxmRw" group-title="Kids",90's Kids
 https://astatv.karaa.web.id/api/s/6967.m3u8
 #EXTINF:-1 tvg-id="6966" tvg-name="90s Kids TV 2" tvg-logo="https://astatv.karaa.web.id/api/lg?t=gehjm9wu0QBrOch3a7jwN7D2YI5FudqwFbv0N4q8pswkXSV3Wwd_Qn7UM3YRevZ5Gm6gG9-PKwgv_4QtpZvQvAecxhuVTuzC7_zLiXLhr18UoH5e8CA8J-c0d8uezwllBL3clXOfGYFJEKsYnUm3teYA6uoZ" group-title="Kids",90s Kids TV 2
 https://astatv.karaa.web.id/api/s/6966.m3u8
-#EXTINF:-1 tvg-id="afarin.baxcha" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Kids",Afarin Baxcha (1080p)
-https://5dcabf026b188.streamlock.net/afarinTV/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="amou.yazid.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Kids",Amou Yazid TV (576p)
 http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8
 #EXTINF:-1 tvg-id="balapan.hd" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Kids",Balapan HD (1080p)
