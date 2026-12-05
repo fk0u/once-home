@@ -1642,18 +1642,10 @@ https://astatv.karaa.web.id/api/s/6485.m3u8
 https://astatv.karaa.web.id/api/s/6418.m3u8
 #EXTINF:-1 tvg-id="7009" tvg-name="CBS en español" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Zpx4pGHAw0XBBQcrfBejunixFEFROG-5RGgKghSQYaENwU2VoYE7ekp3k4JPG_95ldLirNEuYt-VzZoSurSeMEXCzoXABX9ma1V03BmYaS2zMG4x4SvJ0zljOufHHPCpytOrFQC2Iyz3IjC9yb3qOC9n5e9Y" group-title="Entertainment",CBS en español
 https://astatv.karaa.web.id/api/s/7009.m3u8
-#EXTINF:-1 tvg-id="auto.ccv4" tvg-name="CCV4" group-title="Entertainment",CCV4
-#EXTVLCOPT:http-user-agent=VLC/3.0.20
-http://103.165.207.108:8000/play/a01k/index.m3u8
 #EXTINF:-1 tvg-id="6278" tvg-name="Celeb Reality" tvg-logo="https://astatv.karaa.web.id/api/lg?t=xbH3GW_t6zMIZBehvmkMcfjry-AabNoy291ADpHWkNGJDcpFVY5eFI7qimo5RKIjmAttq52TOndZt-o77dTZcybC946Yto98nRMjTDvN7bpU3msaVRWTzEu220wteplUV0djJT98_CkBjmClLYMZRYBbu_DO" group-title="Entertainment",Celeb Reality
 https://astatv.karaa.web.id/api/s/6278.m3u8
 #EXTINF:-1 tvg-id="5684" tvg-name="Celia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Bp1TuYIQh1Nnzg53sunGXwE1ri8OzCJ6j6PC3b6PUiD4xHaDKAa27FGAV8pC_68KraJ98mcxnvur8e1orH_YvvRV0U3jmthHHPN4TVtOdJ9SIJZ_5Ywz4k6M9CYNYC_ROtQBLPqsAZo3xJ9ie0b6rliiXTZizT-9DBToq38UHB6yQ3U" group-title="Entertainment",Celia
 https://astatv.karaa.web.id/api/s/5684.m3u8
-#EXTINF:-1 tvg-id="6479" tvg-name="Cenando con Pablo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JHYb5ouFyig8YY53S1Tlmdqmt45h0HMuksD6aVOnsBSQyCiOOT17kZUzn-zchB1ANEKNdwv_8yc_Hk-uth60knoGtLXQITsqzGzX9ZKU6Te3T3GoNY7sPyKsDBgzdnAP5io9dogLSMGl3t0im44h-52QKHtlY-MaZOT8VicOpD0lEVo" group-title="Entertainment",Cenando con Pablo
-https://astatv.karaa.web.id/api/s/6479.m3u8
-#EXTINF:-1 tvg-id="auto.channel.v" tvg-name="Channel V" group-title="Entertainment",Channel V
-#EXTVLCOPT:http-user-agent=VLC/3.0.20
-http://103.165.207.108:8000/play/a014/index.m3u8
 #EXTINF:-1 tvg-id="6075" tvg-name="Chaos City" tvg-logo="https://astatv.karaa.web.id/api/lg?t=xUIeYANx97xm2tno_Jt2A0tNIdD4fvKhT3yN0_VdgeJ98QeyR_uwnH9kyySSjaENE3LCEH6Vy9rzH1BwfK4laUV1IQ67XR5zv79YUqR6T5VDmDB8kfbCKaylOsFZlqalqmmDqM0V4YPMPZ2pFrGvjA7czIjK" group-title="Entertainment",Chaos City
 https://astatv.karaa.web.id/api/s/6075.m3u8
 #EXTINF:-1 tvg-id="6648" tvg-name="Chaos on Cam" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ThR7ATfMeY3BT3UvczAAShZzGbcPcAKhxhxM3hLCChSFUS8SPS14HaCcsfew7gJAzjZ2Wq-WaTsqNIhr34E-L-OWzT-EyBZ0GAVGf5F1L0dLEpw2AiNJvL9BNXxk5WeONVL0vHLyI8VOVB9o3XHHnnv9HRL0AisrfSHLz8YAvXm5lvQ" group-title="Entertainment",Chaos on Cam
