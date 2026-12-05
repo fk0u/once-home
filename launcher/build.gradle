@@ -81,5 +81,5 @@ dependencies {
     // FFmpeg audio decoders (AC-3, E-AC-3, DTS, MP2…) used after the device's own; Jellyfin's build of the media3 extension
     implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1"
     // E4: installs src/main/baseline-prof.txt on sideloaded installs, so a fresh install starts compiled (tools/art_profile_to_baseline.py)
-    implementation "androidx.profileinstaller:profileinstaller:1.3.1"
+    implementation "androidx.profileinstaller:profileinstaller:1.4.1"
 }
