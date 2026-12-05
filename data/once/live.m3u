@@ -32,12 +32,6 @@ https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/ma
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
-#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -2296,76 +2290,16 @@ https://astatv.karaa.web.id/api/s/6072.m3u8
 https://astatv.karaa.web.id/api/s/6035.m3u8
 #EXTINF:-1 tvg-id="6764" tvg-name="Nordisk krim fra Viaplay" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YG9cdzMZMVQzWAAOgJMzdpPr0XfviknmZMHlxBjmo8LYSOwqPIr4kXV2ldoEBE8dEGNDLR935iRoeC66tjJv-5RpV8UPdamw9irMxKGK9HbQkIJQK4rBnnZXQl7fN4VzNXWtZZJoLSxBW_QeJXpTUT-D8drz" group-title="Entertainment",Nordisk krim fra Viaplay
 https://astatv.karaa.web.id/api/s/6764.m3u8
-#EXTINF:-1 tvg-id="6483" tvg-name="Paola Minerva" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zUp7oSFW-mSLGPMoFf3R424YzO-_yDVHy6-e1Zdb60-iTGL94PcWnWGcO9kAUxrACqTwDiGgYgdiKa-GHApOH0bLXAi_u3TCxwqo3FgmOsN-zWQGwVzSyMLk6ZJVsRqT64KIN7veyJpFSYQx0qqPJZaJQ3FasXF7UJukkAOAa2N_lJ4" group-title="Entertainment",Paola Minerva
-https://astatv.karaa.web.id/api/s/6483.m3u8
-#EXTINF:-1 tvg-id="6236" tvg-name="Paradise" tvg-logo="https://astatv.karaa.web.id/api/lg?t=MZ0mUfJVEn4dtLLbICpCdCafoMvtV09Arsj4_Jg1qaSaCqy-3gn_xF5yPayuS9X_2Ny_N7FMfXraGLkrwzZ9nz0WjVFFcB_GIqZW2x5EuXHwF5LLxv2reHsfklI7uJPFYp67uh8EHbUKD3ZJrvrB0rA6F5Ia" group-title="Entertainment",Paradise
-https://astatv.karaa.web.id/api/s/6236.m3u8
-#EXTINF:-1 tvg-id="6222" tvg-name="Paradise Hotel" tvg-logo="https://astatv.karaa.web.id/api/lg?t=VtiI1NA0LaMr8m1epgcYrc2mIl5rXge4XOuNcdNkoHI2Nu2xFGA3E29e4nshc3uVdknJYQY5PywboVxhfdx1IN5CAJ1cfkfX_ktTZ2gRsnUVcNc6NHdqJJZwBNloRe2uwER2bs-7lhbrdeU98DRWtHbmXm6F" group-title="Entertainment",Paradise Hotel
-https://astatv.karaa.web.id/api/s/6222.m3u8
-#EXTINF:-1 tvg-id="6293" tvg-name="Paradise Hotel: Under lagnerne" tvg-logo="https://astatv.karaa.web.id/api/lg?t=atBObvfYzkFL5DwVwCBLjiPpotRhWXhfoObujASi5kvVRECu5oi8fjjsrK6FQRflmiWiRt0XBZnPW5mhsT9869cKmIikFcuQ_IZQ8VrGbLtx8ptmgnxp0U7IZC40Ef6os7yu0mld-hLCkU3hrURAcsEftwdu" group-title="Entertainment",Paradise Hotel: Under lagnerne
-https://astatv.karaa.web.id/api/s/6293.m3u8
-#EXTINF:-1 tvg-id="6461" tvg-name="Paramount Network de Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hY202TsfwnxBhh43hfXc9qFpM_CqnFcTHO1lhFuwUNkLtciJdNBu7lVe3bKDnaDWr7zedoOO-rgBudVE94f2XQ0fAS065ommO_Y0DCRd22PpwKzuKTPghJvTLHCfbc69WfgJ_HbAHcg11LYRsDf-d9iBTVKw0F6fLVVgCVjJWWNaEtY" group-title="Entertainment",Paramount Network de Pluto TV
-https://astatv.karaa.web.id/api/s/6461.m3u8
 #EXTINF:-1 tvg-id="6910" tvg-name="Paramount+ Picks" tvg-logo="https://astatv.karaa.web.id/api/lg?t=qS-aQ-0_LWI_F0CuYOrKO2k2bwS96pVNrcdAf_lqWKoDmU9QRCpetw1f65u4KCMmhHrW72x1PWk_LtY6nQ3gzd_CEL85h8UImofR66D52ms5Tz3vNaGfqXD6FL7TZA1dD7GS8HsRa1HF2rEgBSi541QTAhyN" group-title="Entertainment",Paramount+ Picks
 https://astatv.karaa.web.id/api/s/6910.m3u8
-#EXTINF:-1 tvg-id="6020" tvg-name="Paranormal Chronicles" tvg-logo="https://astatv.karaa.web.id/api/lg?t=gA77vPGm3wpUmQRhQGXHaic5Z38BAWSV1laSMtrYc4rG4mBClkMLF3u6NzUHry7_9P1aqumMKfOQ9OhxWj0gWq0t9af_nrUTP9wiZMRmC2weS8_LfqhCT4zNA4ngoUUmhjIsaobZ5su4u1UySrUOJeOiFL7oS932eB01-le_ZPc9g9c" group-title="Entertainment",Paranormal Chronicles
-https://astatv.karaa.web.id/api/s/6020.m3u8
-#EXTINF:-1 tvg-id="6598" tvg-name="Paranormal State" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ON31E5flEzouKsrYijskTHs8jl1iPIVETc7qDMdDeUF4lRv1_e5BKKtZ1CWNAeW-wWeLRUBzHtIl9V45DOu1T51VJC6KOeVyie0f7fDXTeeMqJllm6G0yije8WOHixZFH9RKvOa8yzR1zuSRq9EAPSC_twLY" group-title="Entertainment",Paranormal State
-https://astatv.karaa.web.id/api/s/6598.m3u8
-#EXTINF:-1 tvg-id="6170" tvg-name="Pastewka" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2hHIM6z0mGIw0XYbI21od_6BacbHjsvlZSqY1WYGDHjWIn4vL6A3HbkcPFxp1HzpyEhPKKbyhRVAIaFiMhdMpPP93_Q79Gfvrh47pJsyGTG3lk8tpN6qeXT1g9-_DLLDlawWp19P8L2W7_dpW-nRQMzQX4H7JOrnF5O7xRbWYUnVwKg" group-title="Entertainment",Pastewka
-https://astatv.karaa.web.id/api/s/6170.m3u8
 #EXTINF:-1 tvg-id="6220" tvg-name="Paw Patrol" tvg-logo="https://astatv.karaa.web.id/api/lg?t=IBAFE3JS63evByAJIYfK5zVoE36mTOaKKhsKY_-SDUZKVjpK0hb_IfKwyOBFz3LF8Xkadx-A6SLkMk6W2XxgeixvOcOdq6qCaJ_hC7NtabCpmMe_x4-lToUy0zE916QZhOV_OvtuJsyzPoyKCoQGN5KBLlps" group-title="Entertainment",Paw Patrol
 https://astatv.karaa.web.id/api/s/6220.m3u8
-#EXTINF:-1 tvg-id="5988" tvg-name="Paw Patrol Holiday Fireplace" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-uxvL_yraRvg6qSzXsHm0jLYzKkFcEjG_7M1WpDIcuewO6I7NKDzjDaPL-hn55MWb2ZNdTVyXJVMYTDOtlpu5yBoD3Ggptwfv3S2lNvSU5CNjChjQkvuPO8yhW2qifF3444y33OFbR5t3colGbKcgyvcLoc_YSDLQimFV6wdO-kOu0w" group-title="Entertainment",Paw Patrol Holiday Fireplace
-https://astatv.karaa.web.id/api/s/5988.m3u8
-#EXTINF:-1 tvg-id="5609" tvg-name="PAW Patrol Patrulla de Cachorros" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JDpF3WEjkEjy10_SQflwMX4mZvu-Capm9BrFG7FayzLI0v6dbDNIegFhf1NWU-dDp8GPSloGq8Cb7lxQM6ukfTxpxBzsylWUfBtl_JLW5K9t3YKY9J6IYNVhdg7Cx1pFix7CtJpSlbNcFMP7lzCyPyiV8gfwbLEg4NbjGWFASNk33yw" group-title="Entertainment",PAW Patrol Patrulla de Cachorros
-https://astatv.karaa.web.id/api/s/5609.m3u8
 #EXTINF:-1 tvg-id="7084" tvg-name="Pawn Stars Plus by History" tvg-logo="https://astatv.karaa.web.id/api/lg?t=i4xgEr0H7sGdLY1ACSEazmmXhur4QJFFfgz484UOuLmg9IGw6gvHqPnaFF1r7_LRb92Wv1j8vope6RmPpVxmRoCzBaWphx9FOQ1s3MY178CkWmnDr02uY9zHP-YxXLXBjaER3Z0LQTz25geLd4Jg8G01ylbvNuZJXe8zePgJQbC9JXo" group-title="Entertainment",Pawn Stars Plus by History
 https://astatv.karaa.web.id/api/s/7084.m3u8
-#EXTINF:-1 tvg-id="6920" tvg-name="PBR RidePass" tvg-logo="https://astatv.karaa.web.id/api/lg?t=n-lVAg__eMFRcyWEctU8gbsUqPxtzklKxYy4WaaWWN_p5Z0H1UfEDpy4nh_tJ7cDSL9L2_-JWzVVwSDGqJS1MI4lN-q8wXw0mmCZUJm-QCArmaz4LyOV4m20OAx1t2OlKlJKxTSLOJ_jchC-uUbSSFT8f7f2" group-title="Entertainment",PBR RidePass
-https://astatv.karaa.web.id/api/s/6920.m3u8
-#EXTINF:-1 tvg-id="7072" tvg-name="Penn &amp; Teller: Fool Us (CW)" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TEndnbGz6YpL5_D3voYgpZmOM7CXFPUi09cM8Qa2LEOqmSZeZ-2M704LQnnSdTmJDvuRjn2zm74Jw7f2o81QHnJrK2iZyIuGe1gk2sJvSN2XtAGbpgJN1nhz8m5GdB-STLYUN6JmPN3tStLOy7Qy5b3gdHEMukJCu0mvLPXJ3Oou1ww" group-title="Entertainment",Penn &amp; Teller: Fool Us (CW)
-https://astatv.karaa.web.id/api/s/7072.m3u8
-#EXTINF:-1 tvg-id="6845" tvg-name="Peppa Pig" tvg-logo="https://astatv.karaa.web.id/api/lg?t=LzTC64QVcmh-f1GW52CEDIvjnG2TJ1trjDnYaip8ukzJRtMJzzCb3H9kKQ4dMsw2JD2jh2eK_a5fejEqwWkuQsVhlKaiV_7c_bkv_e-xGukQ-gqpuSbkt0N8j4sV0MVf2u4ITRZK_bhtlSyJZb4Q1kY3i-m7-Nn0E-dJqqxhrbh7bwY" group-title="Entertainment",Peppa Pig
-https://astatv.karaa.web.id/api/s/6845.m3u8
-#EXTINF:-1 tvg-id="5904" tvg-name="Perry Mason" tvg-logo="https://astatv.karaa.web.id/api/lg?t=QjQsgwy1Au-z_kc2aOHm5NuPA4npktdnCUI6gIIPrxqlHwlSS0hS-G1AcUKH-xVOpWZjttqJO0Luj8Dz7E4SkqlSWH3xSfclEvEMdQLC9Qvx6AaPElJArdMfRypLgJftumm2DjX5kJJoselDzPdMv-X2ohaZ" group-title="Entertainment",Perry Mason
-https://astatv.karaa.web.id/api/s/5904.m3u8
 #EXTINF:-1 tvg-id="5611" tvg-name="PFL MMA" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RQQOy9BR7DesWWbGjYQmYjVYSWFWjHkAkk0L6Fh04ob9hbAZmjh2jrr2XRddJEfe4QtrYxaoRbKjaKLB6EJGrbyRJkopYPr0gwHnfO9xyGvnNRFZgI4WGHTjdpannd6QH6W0Ts2v9g1rkja1_dVf3sPW3fr8" group-title="Entertainment",PFL MMA
 https://astatv.karaa.web.id/api/s/5611.m3u8
-#EXTINF:-1 tvg-id="6302" tvg-name="PGA TOUR" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0tFRQbj3msErEtDp-2avdoiI36Jcxl0nWFPmakgb7uIdZX2axC2FE3p5bzRSp2Eo-hWBRvYF-G1-FDKC6xwBPFlZkCKdXFecdJiGpsutZDx4EfRAWd6ZOKsxi32NrnvqSQmn3xIvW6mudTtyGyenQJI84H7s" group-title="Entertainment",PGA TOUR
-https://astatv.karaa.web.id/api/s/6302.m3u8
-#EXTINF:-1 tvg-id="6213" tvg-name="Pimp My Ride" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ms5q2y93C5Kfy6ahv-eUoatXKSHEHhAV-jmBU-TI71DvW7flH95GiFpr3NorTQzAu_FvDUT0L4CsEnqm4ck_IASiqpaTKjml7ho6wLrUEOen1ugGhhj0ICRkolQWFYbr_iCz0f6MJc2i8D7eFH9mqVUWh2TU" group-title="Entertainment",Pimp My Ride
-https://astatv.karaa.web.id/api/s/6213.m3u8
-#EXTINF:-1 tvg-id="6474" tvg-name="Pippi Calzaslargas" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WKz034FLWsD_z7Lng9sr74ZJtGpwypbOv-da69H3J7wQj0DYzti54WD7Vsukey7b0tOVDu_eMZG6YWB1E7LQYKyhFAJPA_LVo6uGEQ7ifsN-WGrnO-PfXFyGeBYg8HpGfO3pzzqk0SDLQziF3QfYveuv7Ou-jSWItCuYS7hTg2t0i-E" group-title="Entertainment",Pippi Calzaslargas
-https://astatv.karaa.web.id/api/s/6474.m3u8
 #EXTINF:-1 tvg-id="6235" tvg-name="Pixel.tv" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Z4ntA-nqGmQA6zQkoFNn11erJtyLO3bJWuyN9nrpt52Hf2t3keMsd_s85miUs5fAEZE64bDVaqCnjL2lKIing4H3dX-GKgI21RdWCbbNeDY6rkM12_pc7mbce1i_eJYfGuE7QoAg7x9qsPQgrR7U-hAoOEeH" group-title="Entertainment",Pixel.tv
 https://astatv.karaa.web.id/api/s/6235.m3u8
-#EXTINF:-1 tvg-id="6573" tvg-name="PJ" tvg-logo="https://astatv.karaa.web.id/api/lg?t=A3VBiLeKP2kGxCZKfmAhPWPtgefuwblQI3LaGTF4gtCH0f5wKeBNvCxlaThovtqjUWE-cUM-DNMJdUn1zO4GLz6idoentRtXQHyaZCYPxtyZ_4rhutTNSzwYOGq2vElvUZFGw83oztfjxjVJ6UPzKA-QQJ7x6qzxCG1Y8eS-T4SEyxI" group-title="Entertainment",PJ
-https://astatv.karaa.web.id/api/s/6573.m3u8
-#EXTINF:-1 tvg-id="7015" tvg-name="Places &amp; Spaces" tvg-logo="https://astatv.karaa.web.id/api/lg?t=LRebuhExGV--PxZgZR8WCzZOSdUxSSOqxYONkdmpBtOifuSWHzBXDbKdkjNHASpnvnrx_YXKTuLWCCS18LbvlxdTEFeW4YNFwk5e0vNQBzl-uBHQgkDaEOHiOYywV19ndXd3CmlseHe0zLY_eM5Qgkc-w7Uga1sByz_llohBZKqlp4U" group-title="Entertainment",Places &amp; Spaces
-https://astatv.karaa.web.id/api/s/7015.m3u8
-#EXTINF:-1 tvg-id="5659" tvg-name="Plato del Dia by elGourmet" tvg-logo="https://astatv.karaa.web.id/api/lg?t=PuqU-6-abV-eHltz-rIyfh8mNBKpqg-w7sZE5oOsIIWq_cZRB3_gLNbJ8Fky0t7TJ_u_pfOAmJFTQZ2YU3FfQT8zPy-RyF2YLGEESU_-WUrb7yoX8XURfobnuqJmkTG-NQlzSAWpFMJmte-HAoeSpdtq21o5H0sUbgZAW85dOIqm1DY" group-title="Entertainment",Plato del Dia by elGourmet
-https://astatv.karaa.web.id/api/s/5659.m3u8
-#EXTINF:-1 tvg-id="6546" tvg-name="Plus Belle la Vie 2" tvg-logo="https://astatv.karaa.web.id/api/lg?t=gdIa37XlgCmT3RhAJJ1XfuFMdxk6S3DDUfdyk75mou4mWOyhVUAxu19QkC_lW46y7xs5BU1Eqowq5hdiajNk1br7BAqMFYB5HcbGfHk2zBVLeybNri25WRMSohWYo1ESPbUYf6wK3JweMOUqOXJGRwfB2IAh" group-title="Entertainment",Plus Belle la Vie 2
-https://astatv.karaa.web.id/api/s/6546.m3u8
-#EXTINF:-1 tvg-id="6632" tvg-name="Pluto TV 80's Action" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ON1EDbZePFGhqQ63vQPSqm2xIz6imyMGPgRezVEZTBIia-vxKXwIges-8jH-iNvmnUgyeEHfVe2NY91_i_uiSFKDm-Prs5EO1PISi3iit4gxwerO_F1ffC9kewqa8Fs1hcjMVs71bpXlgAb2jI4oFmxWm4eejI-27zPVCdrJr3hVo2Q" group-title="Entertainment",Pluto TV 80's Action
-https://astatv.karaa.web.id/api/s/6632.m3u8
-#EXTINF:-1 tvg-id="6552" tvg-name="Pluto TV 90's Classics" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JhWuvvcR9vL81z7CWCmwdZESaxEWEy5dr5pGA4DyoggmRFj27CMwooWrF_EIjDPZTq221Stur3rI5xMRjFPWn6olGRoYeIUHxxrhk5AD4AsCk99qfeUjt4QlAYYS_-CbyIE6ZSmu16HCNo-CNG1fZBsCFfrt" group-title="Entertainment",Pluto TV 90's Classics
-https://astatv.karaa.web.id/api/s/6552.m3u8
-#EXTINF:-1 tvg-id="6008" tvg-name="Pluto TV 90s Hit Comedy" tvg-logo="https://astatv.karaa.web.id/api/lg?t=wWJQJUV6lBmf5DQCHDuIqAZGjHYKHAGzBZYY1Yp3C6ZBQZEF_hPFXTc5lhBt8n83Z94TdR559GmfpaMOb9-B0HB8zgCk3jMwvr1rPoiz3TtiUgeLVsBcrPKiABpJ8vYcx7WpBHxtSEyiDd0S-vUru0w-8XRWIjOtj6Znt3UtNH_f0os" group-title="Entertainment",Pluto TV 90s Hit Comedy
-https://astatv.karaa.web.id/api/s/6008.m3u8
-#EXTINF:-1 tvg-id="5526" tvg-name="Pluto TV A La Mexicana" tvg-logo="https://astatv.karaa.web.id/api/lg?t=BhFvvD7e0LEB_ytbWzXmxznPXvjW2QyUhfCMEeNrcy_RVobithVVxxBZJ4cQc5arogRlqvEoWLs7SAeFrm9vqonU89FHWVLebrGBqcNgKhBo8_mppF2vsnMqAoXfIqMGrEr9_8XuF8srrrXVuUM6bETsIz7F" group-title="Entertainment",Pluto TV A La Mexicana
-https://astatv.karaa.web.id/api/s/5526.m3u8
-#EXTINF:-1 tvg-id="6114" tvg-name="Pluto TV Action" tvg-logo="https://astatv.karaa.web.id/api/lg?t=za-NIl2DVo2watAfuVcn-fqy9KRSMXg5y_gkAYBSD_n8Cl0vifrKMiZPQCP9dw3wQ4Q0xPjQ8rJ0kVEIByvl-4sLgENrDlBNcceSh-ZupcVrG4YXpe5rGazOSKWc7-S21DRYxliORhi7SrC7JD9E6IOvF3_YjCEdQB0zO2A_r777YBk" group-title="Entertainment",Pluto TV Action
-https://astatv.karaa.web.id/api/s/6114.m3u8
-#EXTINF:-1 tvg-id="7070" tvg-name="Pluto TV Action Drama" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_Co3mMK3VPOEJd5tJsnm8yQMaX6c46IxUsI53N7dHMBbWn6LaO5cyXuxBILx-6dgUDLATxCUTzFFBC6wzb1mNdai2IZLma9Ze59E9ZMa2sXpBRrPXmZwawYyEdjG2e-3i_64zFghOQERFoWpttV8qkJQe20hdMHPP48-03GcfcSg75Y" group-title="Entertainment",Pluto TV Action Drama
-https://astatv.karaa.web.id/api/s/7070.m3u8
-#EXTINF:-1 tvg-id="6159" tvg-name="Pluto TV Adult Animation" tvg-logo="https://astatv.karaa.web.id/api/lg?t=V5-4FVzyMo93eXli6LlzQDXMcSF8x1Vcyn0zU_nieUwdcZCdSTuL_c-QwVHqpZbY-jNU5kkenW2bkzLYiLfblMeOsLlibSVgcmgM22Jhu_v0meonaMbJ_YoUJzpADmF4OgTSMFCwQ1ZDHJWuXJFK6JJ6PboTHQIw7gNIDJZw4Q4bGJ4" group-title="Entertainment",Pluto TV Adult Animation
-https://astatv.karaa.web.id/api/s/6159.m3u8
-#EXTINF:-1 tvg-id="5970" tvg-name="Pluto TV Advent Calendar" tvg-logo="https://astatv.karaa.web.id/api/lg?t=e-z36G7xib5O7t6G0kbBGM97yVDLoKnj5DNvt3OCb5BFOAfMz1QDXLQptPU9nxDiHP7V3Z37DLNgWcGY2S5SZnMayBqLIGcDTUXvfB1l48XngPyBLfNDRviqrd_Oi7Cc68aikwf68uS3pmA11MyWOSkiN_gB" group-title="Entertainment",Pluto TV Advent Calendar
-https://astatv.karaa.web.id/api/s/5970.m3u8
-#EXTINF:-1 tvg-id="5926" tvg-name="Pluto TV Adventure" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mICiIjUtcYOJublmZTAKV1wyh0_aOPuG6-2BXXZE5T4VY8-_Vd1Rh2VAXgNINtw8XgoZ1Lg13Tu9bp6IxwyUbpm6jbObeh04GDX_8pMEzOINn2Abh1yut0xDLytqDKJAgjFGhGiyjn_vhY4-jrOLmpAFNEMm" group-title="Entertainment",Pluto TV Adventure
-https://astatv.karaa.web.id/api/s/5926.m3u8
 #EXTINF:-1 tvg-id="6712" tvg-name="Pluto TV Alberto Sordi" tvg-logo="https://astatv.karaa.web.id/api/lg?t=iiatlca1FWdYs7F69bmeN_ugJNr9LvIjytieTfU2b4Xz3o3v1grbtxnD9ZDnjtZVaby1n9laARh7NFoENDSYIyBOPvkxVbHp616Inr2QK0SP0I1-SFL0BrRzMdGvLT29jiNA-yz0EhiIAWz_jED4rSFwTNTO" group-title="Entertainment",Pluto TV Alberto Sordi
 https://astatv.karaa.web.id/api/s/6712.m3u8
 #EXTINF:-1 tvg-id="6268" tvg-name="Pluto TV Alien Invasion" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FfGNj58tZfN1P_mPdaDZT-TB4TTatpOgltfvUBtTUyy1tr88FKpX0NO49pyMSdkQID5N0h8XOxvscHd3XVLpPK_qfBZkK_mK8akLKa4xFUelidirFQNoek6QRG6ObKTzpdtvZtjcK4e7UJ-6f0oLwYEdS1zI" group-title="Entertainment",Pluto TV Alien Invasion
