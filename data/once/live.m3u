@@ -34,6 +34,12 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
+#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
+#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -48,12 +54,16 @@ https://dutatv.siar.us/dutatv/live/playlist.m3u8
 https://v3.siar.us/ficomchannel/live/playlist.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id@SD" tvg-logo="https://i.imgur.com/sXsAcZ3.png" group-title="General",Garuda TV (1080p)
 https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8
+#EXTINF:-1 tvg-id="GTV.id@HD" tvg-logo="https://i.imgur.com/jjuKnYs.png" group-title="General",GTV (Indonesia) HD (1080p)
+http://202.150.172.59/GTVHD/index.m3u8
 #EXTINF:-1 tvg-id="IAmChannel.id@SD" tvg-logo="https://i.imgur.com/Gg6OcGT.png" http-referrer="https://iamchannel.org/" group-title="Religious",I Am Channel (576p)
 #EXTVLCOPT:http-referrer=https://iamchannel.org/
 https://61146e7ab7a66.streamlock.net:8089/tes/1/chunklist.m3u8
 #EXTINF:-1 tvg-id="IndonesianaTV.id@SD" tvg-logo="https://i.imgur.com/192wiS1.png" http-referrer="https://indonesiana.tv/" group-title="Entertainment",Indonesiana.TV (720p)
 #EXTVLCOPT:http-referrer=https://indonesiana.tv/
 https://tvstreamcast.com/indonesiana.m3u8
+#EXTINF:-1 tvg-id="Indosiar.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Indosiar_2015.svg/960px-Indosiar_2015.svg.png" group-title="General",Indosiar HD (1080p)
+http://202.150.172.59/Indosiar/index.m3u8
 #EXTINF:-1 tvg-id="JambiTV.id@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/1/15/Jambi_TV.png" group-title="General",Jambi TV
 https://jambitv.globaldigitalcore.com/hls/sah5tu7Eiveepohyieyie3OoteL2anga.m3u8
 #EXTINF:-1 tvg-id="JawaPosTV.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Jawa_Pos_TV_2024.svg/960px-Jawa_Pos_TV_2024.svg.png" group-title="General",Jawa Pos TV Jakarta (720p)
@@ -111,6 +121,8 @@ https://pujatv.siar.us/live/pujatv.m3u8
 #EXTINF:-1 tvg-id="RadarLampungTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/4/42/Logo_RadarTV_Lampung.png" http-referrer="https://radartvnews.com/live-streaming/" group-title="Undefined",Radar Lampung TV (480p)
 #EXTVLCOPT:http-referrer=https://radartvnews.com/live-streaming/
 https://www.streaming.radartv.co.id/hls/test.m3u8
+#EXTINF:-1 tvg-id="RCTI.id@HD" tvg-logo="https://i.imgur.com/iLFx8ia.png" group-title="General",RCTI HD (1080p)
+http://202.150.172.59/RCTIHD/index.m3u8
 #EXTINF:-1 tvg-id="RCTV.id@SD" tvg-logo="https://i.imgur.com/CyIlt0y.png" http-referrer="https://www.radarcirebon.tv/livestreaming/" group-title="Undefined",RCTV (Indonesia) (720p) [Not 24/7]
 #EXTVLCOPT:http-referrer=https://www.radarcirebon.tv/livestreaming/
 https://v10.siar.us/rctv/live/playlist.m3u8
@@ -130,6 +142,8 @@ https://sampit-tv.siar.us/live/sampit-tv.m3u8
 #EXTINF:-1 tvg-id="SangajiTV.id@SD" tvg-logo="https://i.imgur.com/4rTNT8F.png" http-referrer="https://sangajitv.co.id/" group-title="Undefined",Sangaji TV (720p)
 #EXTVLCOPT:http-referrer=https://sangajitv.co.id/
 https://cdn.adyadigitalteknologi.com:8090/vod/relay.m3u8
+#EXTINF:-1 tvg-id="SCTV.id@SD" tvg-logo="https://i.imgur.com/EMmOvnQ.png" group-title="General",SCTV
+http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SMTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/6/6e/Logo_SMTV_Sumedang.png" http-referrer="https://smtv.digital/" group-title="Undefined",SMTV (720p)
 #EXTVLCOPT:http-referrer=https://smtv.digital/
 https://e.siar.us/live/smtv.m3u8
@@ -193,6 +207,8 @@ https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8
 https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Gorontalo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Gorontalo (480p)
 https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8
+#EXTINF:-1 tvg-id="TVRI.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI HD (1080p)
+http://202.150.172.59/TVRI/index.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jakarta (576i) [Not 24/7]
 https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jambi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jambi (720p) [Not 24/7]
@@ -1723,10 +1739,20 @@ https://astatv.karaa.web.id/api/s/6489.m3u8
 https://astatv.karaa.web.id/api/s/5572.m3u8
 #EXTINF:-1 tvg-id="6246" tvg-name="Ice Road Truckers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=7WkF6YT4fBFwVz2C4850MFov8iCXVSVvhFpCdQYpJJH52ltu2mXzt1MaBb-OwB8fD27fRFdqy8ItwH06ngibcc06-VuzdLkY2NnddA_9CkWLaO73q-T_CjPRXkqn2oMM19YnCc7EjFappdGofvGR28A0IYUJ" group-title="Entertainment",Ice Road Truckers
 https://astatv.karaa.web.id/api/s/6246.m3u8
-#EXTINF:-1 tvg-id="6646" tvg-name="Icons Unearthed+" tvg-logo="https://astatv.karaa.web.id/api/lg?t=48-s-JhlfYtf3alibrI63zh-PQ4OxFWhk0OM0wi3y9sh3JvIrWC8kZAUG5pOq2MkRDuowQ6WOI67igzJ3XHW_vdzFvBDZAD8Yz3QqpxjvCHgZfTy1hVndYUq_huXhJoiuhHZss34lgbERbW5ACZJp-1o_T_H3jI0GNNsEivoLH6THBk" group-title="Entertainment",Icons Unearthed+
-https://astatv.karaa.web.id/api/s/6646.m3u8
 #EXTINF:-1 tvg-id="6691" tvg-name="Il Banco dei Pugni" tvg-logo="https://astatv.karaa.web.id/api/lg?t=88-o8V0mzDyKtogKR2UHA9aDPzUi3thDspdHg7xrO2FQMS-pqFCqD4Mu1TMTuchX2ZnQVQnHr6KivS4L-jPV1Yv7drLegXc3B5gUkRCJzP3oFLOSCJ1tZtNO2V352GYtpiJ715i-LaZ6OS_ZSLnJWhODx2Gp" group-title="Entertainment",Il Banco dei Pugni
 https://astatv.karaa.web.id/api/s/6691.m3u8
+#EXTINF:-1 tvg-id="6732" tvg-name="Il Sole24Ore TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=d7zrpRiy71VlqaRcBba0avUSHwMovTgDFb5lx_agut_-XqUBXfcHw9R1lMMQ-vIKuSatE3zz9QlrkTeNc1YJJ69Agty8Ja6ZfuykJtugAnbGugXXPQjZ6pwwT7sIj8LUttTN274hg2pGhpl1ivoweyZou7mr9XqhMlW4EFi7HMtwsfs" group-title="Entertainment",Il Sole24Ore TV
+https://astatv.karaa.web.id/api/s/6732.m3u8
+#EXTINF:-1 tvg-id="6694" tvg-name="Il Testimone" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Exmh2U9cdnJg-NYDXq9J6W5fcqVJMUu-JMx_WzLQAZjxQCATBd4DGhGZnlKqzeamUNpTRWcoOD-DNzkmkXAp9XMEhTm__jJwCPj3vJx_SacDsdzaMxXUmy_j8NqTre3_5omIKWnBevSsoDY7ycj2Kn5j6I3R" group-title="Entertainment",Il Testimone
+https://astatv.karaa.web.id/api/s/6694.m3u8
+#EXTINF:-1 tvg-id="6534" tvg-name="INA 70" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kQGtVFGoxSKzXOdW55QTDq7L_6uTgiomI789LlQ5tqxbKR8uJMsiMdRCoclUPHlDDmQVLQFqhXnwfDo5dbE3AZRAlM5HaqNvVo4TYXQbhZS4k5AbzHAjg1Gc7e1mwi3AcFKpUfUfK51Us4EuWm8_U7D9NPwA" group-title="Entertainment",INA 70
+https://astatv.karaa.web.id/api/s/6534.m3u8
+#EXTINF:-1 tvg-id="6550" tvg-name="Investigation by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ansC0xrgunAEGS1BbC2qrX49NO4Cu2E0YBEIam6yqbcQROjA2yS1hFQ5vukNoFWJTF-DkCJ0wzqMD1Ch1wd7LgM07ToLLXWWTeTgF3qeQcAiVujs5oNnrRRWnWRb1P-zGFW38RMayWlrn-L7SR10LAfAaoiTRLP6MbCrfOEI7YoKPdY" group-title="Entertainment",Investigation by Pluto TV
+https://astatv.karaa.web.id/api/s/6550.m3u8
+#EXTINF:-1 tvg-id="6248" tvg-name="Judge Judy" tvg-logo="https://astatv.karaa.web.id/api/lg?t=D7ZnAVSKdov2uYA99sUFqxTwWSvkKxIMp5XcGHRfutKhMmnQx0rwD5Nm1Y3wth7oiCv936DQUfEb04QW5uMxnK0XHpIEI0CSzPLVfutjtxRGVEiEbDAFSx42LOKd1zUsLaOKjfLtfvNjElPL-KPpGBBmFf8J" group-title="Entertainment",Judge Judy
+https://astatv.karaa.web.id/api/s/6248.m3u8
+#EXTINF:-1 tvg-id="6877" tvg-name="Judge Nosey" tvg-logo="https://astatv.karaa.web.id/api/lg?t=LuozXUis5dGYjd2ISYcWtRrJAxKN6Db26AG2_fBZb6ofavUUHsH5RHmg1VFYAw_L-O6nas3p6SrT7-D0Yjtxu6dpHexwTtqCYPZRLSPjBbKUNinW8zPbXiUIFmnVXM6BI0agV5SqG7UeNdgjkZJUpKwVYLZa" group-title="Entertainment",Judge Nosey
+https://astatv.karaa.web.id/api/s/6877.m3u8
 #EXTINF:-1 tvg-id="Lifetime.id" tvg-logo="https://1000logos.net/wp-content/uploads/2025/07/Lifetime-Logo.png" group-title="Entertainment",Lifetime (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/lifetime/index.m3u8
 #EXTINF:-1 tvg-id="6708" tvg-name="LOL Just For Laughs" tvg-logo="https://astatv.karaa.web.id/api/lg?t=r8H7Oa5sdymb-0WdMzXmmTzuGQs3sjTRbMvy1BWswR7AbR8gdXAecM7VuGoyFY2SKQ8_oKz0BG6L3G92TvHzu5ErjIMhm5r63k5MNl9v1sAx9giXnv0LvBo1P8c1Ae6MXCcITTPSFZqBmlCeKnAM0aVedmkZysDdDBofkiLcag1T58Q" group-title="Entertainment",LOL Just For Laughs
