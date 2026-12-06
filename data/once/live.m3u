@@ -37,9 +37,6 @@ https://stream.carubantv.id/hls/0/stream.m3u8
 #EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
-#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -54,16 +51,12 @@ https://dutatv.siar.us/dutatv/live/playlist.m3u8
 https://v3.siar.us/ficomchannel/live/playlist.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id@SD" tvg-logo="https://i.imgur.com/sXsAcZ3.png" group-title="General",Garuda TV (1080p)
 https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8
-#EXTINF:-1 tvg-id="GTV.id@HD" tvg-logo="https://i.imgur.com/jjuKnYs.png" group-title="General",GTV (Indonesia) HD (1080p)
-http://202.150.172.59/GTVHD/index.m3u8
 #EXTINF:-1 tvg-id="IAmChannel.id@SD" tvg-logo="https://i.imgur.com/Gg6OcGT.png" http-referrer="https://iamchannel.org/" group-title="Religious",I Am Channel (576p)
 #EXTVLCOPT:http-referrer=https://iamchannel.org/
 https://61146e7ab7a66.streamlock.net:8089/tes/1/chunklist.m3u8
 #EXTINF:-1 tvg-id="IndonesianaTV.id@SD" tvg-logo="https://i.imgur.com/192wiS1.png" http-referrer="https://indonesiana.tv/" group-title="Entertainment",Indonesiana.TV (720p)
 #EXTVLCOPT:http-referrer=https://indonesiana.tv/
 https://tvstreamcast.com/indonesiana.m3u8
-#EXTINF:-1 tvg-id="Indosiar.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Indosiar_2015.svg/960px-Indosiar_2015.svg.png" group-title="General",Indosiar HD (1080p)
-http://202.150.172.59/Indosiar/index.m3u8
 #EXTINF:-1 tvg-id="JambiTV.id@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/1/15/Jambi_TV.png" group-title="General",Jambi TV
 https://jambitv.globaldigitalcore.com/hls/sah5tu7Eiveepohyieyie3OoteL2anga.m3u8
 #EXTINF:-1 tvg-id="JawaPosTV.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Jawa_Pos_TV_2024.svg/960px-Jawa_Pos_TV_2024.svg.png" group-title="General",Jawa Pos TV Jakarta (720p)
@@ -121,8 +114,6 @@ https://pujatv.siar.us/live/pujatv.m3u8
 #EXTINF:-1 tvg-id="RadarLampungTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/4/42/Logo_RadarTV_Lampung.png" http-referrer="https://radartvnews.com/live-streaming/" group-title="Undefined",Radar Lampung TV (480p)
 #EXTVLCOPT:http-referrer=https://radartvnews.com/live-streaming/
 https://www.streaming.radartv.co.id/hls/test.m3u8
-#EXTINF:-1 tvg-id="RCTI.id@HD" tvg-logo="https://i.imgur.com/iLFx8ia.png" group-title="General",RCTI HD (1080p)
-http://202.150.172.59/RCTIHD/index.m3u8
 #EXTINF:-1 tvg-id="RCTV.id@SD" tvg-logo="https://i.imgur.com/CyIlt0y.png" http-referrer="https://www.radarcirebon.tv/livestreaming/" group-title="Undefined",RCTV (Indonesia) (720p) [Not 24/7]
 #EXTVLCOPT:http-referrer=https://www.radarcirebon.tv/livestreaming/
 https://v10.siar.us/rctv/live/playlist.m3u8
@@ -142,8 +133,6 @@ https://sampit-tv.siar.us/live/sampit-tv.m3u8
 #EXTINF:-1 tvg-id="SangajiTV.id@SD" tvg-logo="https://i.imgur.com/4rTNT8F.png" http-referrer="https://sangajitv.co.id/" group-title="Undefined",Sangaji TV (720p)
 #EXTVLCOPT:http-referrer=https://sangajitv.co.id/
 https://cdn.adyadigitalteknologi.com:8090/vod/relay.m3u8
-#EXTINF:-1 tvg-id="SCTV.id@SD" tvg-logo="https://i.imgur.com/EMmOvnQ.png" group-title="General",SCTV
-http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SMTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/6/6e/Logo_SMTV_Sumedang.png" http-referrer="https://smtv.digital/" group-title="Undefined",SMTV (720p)
 #EXTVLCOPT:http-referrer=https://smtv.digital/
 https://e.siar.us/live/smtv.m3u8
@@ -207,8 +196,6 @@ https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8
 https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Gorontalo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Gorontalo (480p)
 https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8
-#EXTINF:-1 tvg-id="TVRI.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI HD (1080p)
-http://202.150.172.59/TVRI/index.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jakarta (576i) [Not 24/7]
 https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jambi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jambi (720p) [Not 24/7]
@@ -1417,20 +1404,8 @@ https://astatv.karaa.web.id/api/s/6895.m3u8
 https://astatv.karaa.web.id/api/s/6617.m3u8
 #EXTINF:-1 tvg-id="6645" tvg-name="A New Life in the Sun" tvg-logo="https://astatv.karaa.web.id/api/lg?t=et4_Gkh3Ojg2_COOasDiNIJaP4GnpnT1KEjJEcqAUKnJA90R3tPaTCyJFr2LadWmWmuUoTedunpFSpBFPPwNFVOEEX0NpAJUptWlpQC0siW95YiNlQeF8-aGjh6hD8ZW8T5R1SVfWgxWOwk2d66pgH7w0uHTZzwElbu-DeQyzqLW7FM" group-title="Entertainment",A New Life in the Sun
 https://astatv.karaa.web.id/api/s/6645.m3u8
-#EXTINF:-1 tvg-id="7082" tvg-name="A&amp;E Live PD: Greatest Shifts" tvg-logo="https://astatv.karaa.web.id/api/lg?t=UosjlBg7FxiXcHYiw-Po5n2MXSEiRlh2kXGiBbbh7dmmzhMPUGQz13ouGM0lcW2h0qX_UlRsQUDM9HpVgOaBuV9DDYH1aRnYYroddHQ3gFFVYzIiJxtD1tM-YtjHK_bkjfF4HtZj-tcPjsgPKZsRkSp0rroQ4JCVVIf3sbVStU7gIiE" group-title="Entertainment",A&amp;E Live PD: Greatest Shifts
-https://astatv.karaa.web.id/api/s/7082.m3u8
 #EXTINF:-1 tvg-id="7081" tvg-name="A&amp;E’s Alaska State Troopers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Oh6N502M0Yyx9P-HeZT9dKzKUnrtKycDQgtyfDLk10h4t5wk40xSpNQdwkScDANJ9CDcG6-SnHcIjKOQDIGfW--sTbbLXuzSqt1istwNX3TWorvJjzNpEbh0jQcHbIq-eXIchDqcYYyjgnP-TjCKIqWlt20Q0oSeRz8-2MWG3kcwgQ0" group-title="Entertainment",A&amp;E’s Alaska State Troopers
 https://astatv.karaa.web.id/api/s/7081.m3u8
-#EXTINF:-1 tvg-id="6972" tvg-name="Acapulco Shore" tvg-logo="https://astatv.karaa.web.id/api/lg?t=AV-JriaJP4zTjAW_mAHs0qfC2mNHkPTeGGF7OdH706NfmvDkf6RD6rJSE8HDX58y0w1Sbzog7WzbZxoZAN3rEIWNA1uVUD0QN-oDdJ_g3T6FyD-pjl2z-55BrSppXMaqkK-OHCbD8hD1lhyUGI-UKfJFTswDyRnQfM4GHWAwIQ5-IF8" group-title="Entertainment",Acapulco Shore
-https://astatv.karaa.web.id/api/s/6972.m3u8
-#EXTINF:-1 tvg-id="5568" tvg-name="Acapulco Shore Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=s944xfeUxtqsi0lN9jxq-V6ZGjHlnYrYkb6p3xcaV6Lu9KBwen2Si46tHE2CkSxySCwH_SaOeXpYwK0t-9rh_KtzC6EBCWt6cvmF-piIZ6_JLe1HedN9CHYxk3ED-VfYgGidmo7Wfi0RYhZESE0s58Biqo6uf0mBzS7M1g_OSp0-agk" group-title="Entertainment",Acapulco Shore Pluto TV
-https://astatv.karaa.web.id/api/s/5568.m3u8
-#EXTINF:-1 tvg-id="6447" tvg-name="Actualidad 360" tvg-logo="https://astatv.karaa.web.id/api/lg?t=A5i_5cY1ikCYO391jtytKS8H1pcfVn-HOfX2X4l8Ftf02TSyIh07tqZzmLW1u63SEORP1IpkIstUP4_TRKRy3vh1t2KOKuXzbPpOY5QFGqFwGXmwAFIHLhFAzKIERzV78iExB7PfupkhZxDzKphbixVOXyjC" group-title="Entertainment",Actualidad 360
-https://astatv.karaa.web.id/api/s/6447.m3u8
-#EXTINF:-1 tvg-id="6536" tvg-name="Adjugé, vendu !" tvg-logo="https://astatv.karaa.web.id/api/lg?t=z62mraUtjTamcS87r03nOuJhUKZcbYxwM7DBDyZ6amdLGgkI868UvBqCSYJUNwwoVc8752pP76QOqeLrt12vffQ3J1WrqiQ_F9ZpTd9azx1Hr9hbSg-PyGXMSoOGR0wjDHlcw-fSqcQGBmgMvGVBZpxpiawx" group-title="Entertainment",Adjugé, vendu !
-https://astatv.karaa.web.id/api/s/6536.m3u8
-#EXTINF:-1 tvg-id="6741" tvg-name="ADN Noticias" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kt8wnLjuppZ0UPhc8GVGsDso8PIbU3gXhJNzMYB5_HVRp9KDE_vEWUJcT2KAJKza92jaG_d_2HggRCg3gqOnNaDffDeELb2XFP4I-hulb74fXu_Ur5o0QHCsebp2DzwM7ERA6AM2pqK7frvMo3YQfHxDev37DpIgIHa4JJx1Hj787bs" group-title="Entertainment",ADN Noticias
-https://astatv.karaa.web.id/api/s/6741.m3u8
 #EXTINF:-1 tvg-id="5569" tvg-name="Adrenalina Pura TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ZvpQwfPMnRDzNzosYSICtwh0H4mgHQXnBYig3q2FcGvdZT4w-EOlOKPY4Wzlow4XqgG9AOfAr36GlPvGW03pFrWL8BIP7sIjbmEuCEaor9ah5HtB3byPt9lOTMdfvFXLTWPe5QpZC_IU3UR3k_UXjm5np98e" group-title="Entertainment",Adrenalina Pura TV
 https://astatv.karaa.web.id/api/s/5569.m3u8
 #EXTINF:-1 tvg-id="6580" tvg-name="Adrenaline Spica Life" tvg-logo="https://astatv.karaa.web.id/api/lg?t=xTlVcJwIrLxgVIIdm7A3_ZsTMxcXFE8YVG4n2JtbVwkoCTHhMNsmrjYVQRRt4lvu0mQbijPK_YxrY0corsq8oIofQj4FL2p8suWauMnjQ7tEGCaEMIbQErEoyUEHofgLuv2l2maW3NdpfGO38GkVlfoIJJS50vp_0epSTcH6ud70RiI" group-title="Entertainment",Adrenaline Spica Life
@@ -1441,28 +1416,12 @@ https://astatv.karaa.web.id/api/s/6702.m3u8
 https://alt-al.otteravision.com/alt/al/al.m3u8
 #EXTINF:-1 tvg-id="6344" tvg-name="Afterwork TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=qGSFDBoH2C7hoS_3UzK2idwk1fV5EsA3buc9Kt-yEqbK5_nsw1FFw_qJ6q0z5ti-OXz4W5oNaRu_r0KL3-7cu5Xg6Cr-pKVifv1jngCcJd8qrgFbdbmcmR9aQriBOc9FPxDjEG4ciKImZn4haQzHmSvILaUypMsh8VCqHxb6gfwbSsY" group-title="Entertainment",Afterwork TV
 https://astatv.karaa.web.id/api/s/6344.m3u8
-#EXTINF:-1 tvg-id="6184" tvg-name="Akiba Anime" tvg-logo="https://astatv.karaa.web.id/api/lg?t=OtRXIVEjbkmZcH9oRfoFbglHxy2U9DYGk3UzSExfGHNPCXvQn4vTpxRBX1ENT7LhixrenePAhyZYIgJ7-rTrcXtLmUcRgT1sZWaanvNxFQaIEoA6VVVkGlras3RxZ24yw464-3ApBDRiIItuCkUfZXrHc_wB_LltuMhiRtYd9JWJEtY" group-title="Entertainment",Akiba Anime
-https://astatv.karaa.web.id/api/s/6184.m3u8
-#EXTINF:-1 tvg-id="5663" tvg-name="Al Ritmo del Jaripeo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=rUxmlJHjoq6ox3m6uiY4ogvG43fee49ZpF979XYHCBSk6UPvzqeEmtLv7qtjyyPIatl4aQiRT_6AuavKpl4XwVpxZ8XRorZqzvBsa1quI8zJ1ksc9M8-vXFss8oX95cZ2O_WoD2sFeChbsyouw7Wszh2hObQP5GNAo_ZUal3ThemZH0" group-title="Entertainment",Al Ritmo del Jaripeo
-https://astatv.karaa.web.id/api/s/5663.m3u8
-#EXTINF:-1 tvg-id="6434" tvg-name="Al salir de clase" tvg-logo="https://astatv.karaa.web.id/api/lg?t=5azpZcF15XfJ9AMd40HeebilRHJOmQ-27wgKF_tS1uliRAbvjWRpr1Jm6d23foClynvdPFse7JxSoIyyJu2b5oyEZA49fFuEYkKUmpmojfLQ4DJm-BkO6ZmAWqWv7zjqKJiAt2YINHb_GvpW4qNuBTP_i9JM" group-title="Entertainment",Al salir de clase
-https://astatv.karaa.web.id/api/s/6434.m3u8
 #EXTINF:-1 tvg-id="6471" tvg-name="Alaska y Mario" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mMgHmBwUdjOz_VmNkI5PBz5PRVZscB6v8jMI5imxbQON1JAiDnaV7cAKOm14N8_THfB_QoH5Cj47F4cvTiiEGoylXSmftICVgVIID7g2mQhcE7LGb4fTPtqOXXH0ACQOw_g57P294dP959XAEPNSEk9roZEwKNv3DAIOMx_dD_qzOi4" group-title="Entertainment",Alaska y Mario
 https://astatv.karaa.web.id/api/s/6471.m3u8
-#EXTINF:-1 tvg-id="6528" tvg-name="Alerte Cobra" tvg-logo="https://astatv.karaa.web.id/api/lg?t=57QtS8iguBCJN2DSDOqG6hXEcrCXnz7ZK6NliraTE6RR0JkU2k-hvmb-p_5u1tgsnnYVT0KlCpYVfQYIJLtp_uMSYiZlh7tIQ6OgywCao0euDH0OeqyS7wgqZSBpGWn_iglT9DvQYiK3FDtWPi_S6NeYb8iF" group-title="Entertainment",Alerte Cobra
-https://astatv.karaa.web.id/api/s/6528.m3u8
 #EXTINF:-1 tvg-id="6513" tvg-name="Alerte à Malibu" tvg-logo="https://astatv.karaa.web.id/api/lg?t=o4DHKpKsVh0IEMVs7lKG_OoXeEnf7d3TSJjco3Wf85M4Tt6Z13zluS-WClT-i6ed2H7-CawsdG_3cfBBWJbnL-7tHjr_M3bIx-gV19BgFnq_mZU3XuF4LAzxTXIXfgim7DoLyxbMdHupHxrihI8ocp47uFM8" group-title="Entertainment",Alerte à Malibu
 https://astatv.karaa.web.id/api/s/6513.m3u8
 #EXTINF:-1 tvg-id="6445" tvg-name="Alice Nevers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=BkSfRwsRF7CnUGUi98J4qpv3kXD-Il2JQLkXJSTW3HuczOu2SzvGn9ZNTEfUtQ7e04nAp9uIX9IKD0S6sbiu8jccgrC95SEXeSArEN8muw3vhnOQJyNlGHgRlSwDbZh1oWUAYYA-JWVA4DhXKsZaMCnmxTrfl0Rga9fYMS1dFIZlEmg" group-title="Entertainment",Alice Nevers
 https://astatv.karaa.web.id/api/s/6445.m3u8
-#EXTINF:-1 tvg-id="6631" tvg-name="Alien Files Unsealed" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Yf5q9NBOh11RBKU1JoNa7k_hhCqxbLwRtKY4c699ZvXZ0lTZmq6kyR2-wai5w22tWx3xwUtE4f-6ExWTGuWKs2xmWhCQYMKK3DIKIK7tRUxQUZvwIqgPQScZI36eXm3tQ_5fwLi1XvPaPHS-qjwVPIDja8fU5xit--2KZ1kmaxaEl_0" group-title="Entertainment",Alien Files Unsealed
-https://astatv.karaa.web.id/api/s/6631.m3u8
-#EXTINF:-1 tvg-id="6277" tvg-name="All exclusive" tvg-logo="https://astatv.karaa.web.id/api/lg?t=b0Tg_iPd4A-5jnnMBk722KOSg56GJGGo2l8VhhHNwLLS5q9_0bjayVCQpZ7-qkLKNv6fjao4aOd3ZC0Z6vT78ATZ4H9MQxbTDT-HgNveg5mlKOJrvDIXIWDPlM-GkkfMqjbXe7r4xnM5rkMOgYU6lIRqpwxo" group-title="Entertainment",All exclusive
-https://astatv.karaa.web.id/api/s/6277.m3u8
-#EXTINF:-1 tvg-id="6001" tvg-name="All My Children" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WmbJdOuFjdnS-ccFaj_bm3UbKOsYNy_uQrNidMw1lKm9uEliY04paJPvOk2wfYiRUWawLJWpnxFszBhM3K4E7eOeMmC4b4mTCVjvZ_cbZqhLmd_2vvxLIu3v_mcsVkniHIE5S2tEIrqs1pSgm2hXFSikYnwg-0AfkJz1h6_W6c_-92o" group-title="Entertainment",All My Children
-https://astatv.karaa.web.id/api/s/6001.m3u8
-#EXTINF:-1 tvg-id="6006" tvg-name="All Reality We TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=t-HcbklzTv4ZnxZwmYEJ-Id_0_MBoJiIVmWBWQtcEwYnQrj7YcP-BML-wPT23GY5OXEoR_nXBo-ahd45fhLlMNsZBdycI8rtZYfselJllKSZ-3EcIdpRGF83n7M4suLe3tSAkfMgDSRvFtbQQvHzi3R5naDJ2jZNRu6LYVr1Q4ImdSY" group-title="Entertainment",All Reality We TV
-https://astatv.karaa.web.id/api/s/6006.m3u8
 #EXTINF:-1 tvg-id="allblk.gems" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Entertainment",ALLBLK Gems (720p)
 https://astatv.karaa.web.id/api/s/7029.m3u8
 #EXTINF:-1 tvg-id="6544" tvg-name="Allociné" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9ylPIONxHOlSEih5zHGJg1mRzKGvn9ZEFzEJq7pByfXRXWG9pO3rKqPH_Z7nD6zekZQAouN5eMJ3QhSCCBulYlU7cg1NSZoTO5kX36DttGzm6JDdRtAMNzQsdyKwvgGoTHv0eOiSGqU9OB3SBFgBggpoyguQ" group-title="Entertainment",Allociné
