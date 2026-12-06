@@ -34,9 +34,6 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -1446,64 +1443,38 @@ https://astatv.karaa.web.id/api/s/6990.m3u8
 https://astatv.karaa.web.id/api/s/6396.m3u8
 #EXTINF:-1 tvg-id="7045" tvg-name="Ancient Aliens" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2AbZXXPkGH08LyyMk_2rJy9W9oEAGCVpvJEEIn6eUFfJP25ZaGVMmEIVlDTyg510WwxwfhtCK_nds7HRF8x6YipRcZllwZn11P36bW7OKdioZ6gHKOHubFNUl9TPuHyaAABPJiIQmSwYyV39RWePLyIvBeo0JSFBaJj42vypTpFhh8M" group-title="Entertainment",Ancient Aliens
 https://astatv.karaa.web.id/api/s/7045.m3u8
-#EXTINF:-1 tvg-id="6272" tvg-name="Andersens Julehemmelighed" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ZIWz_NbNifipTeot3rxkG4JuxoCjJtr0a-QkNMhDErwhb0x-ylN7SzDNmG1GvewTOYpmCj08oh-2luprtBgusp1N18HqFJPppGLw9tKDJYs7Cv7JtTaWBP8Ul60urbDDjdKpxLksTfKSXmrgNcY2AIOiNe0l" group-title="Entertainment",Andersens Julehemmelighed
-https://astatv.karaa.web.id/api/s/6272.m3u8
 #EXTINF:-1 tvg-id="5979" tvg-name="Andromeda" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hJsC5vCblwQXIuTQwxcTd259efw1cGzKqE9A27TvL7YZalUMGFwm_B7MThDCMQlL0ZrSjC9XuuKkPUWj9BfCyTgXtLwicrgghsW5EiuR5ZdcRw_QY0_t0p4UKpqEbjdkKLPZ5xc3OqZYnAmmbCVv14JFSFeDUTWvFRAwmM_TCslcuRQ" group-title="Entertainment",Andromeda
 https://astatv.karaa.web.id/api/s/5979.m3u8
 #EXTINF:-1 tvg-id="5945" tvg-name="Anger Management" tvg-logo="https://astatv.karaa.web.id/api/lg?t=e4O6BhNy88gXoTeBCG76pcX-UIdTLN4O_UMVOyM9CAeNx1sq1qKLIf1xOcdPpdx065xhx-4j8C4LnH7fndlxPp9bpDqdHebGcllY_l0AEJzKmbSig60hHbtt2f2lbbXqGXYaamb4IEn9AXVPPx6Hipz5TWSi" group-title="Entertainment",Anger Management
 https://astatv.karaa.web.id/api/s/5945.m3u8
 #EXTINF:-1 tvg-id="anger.management.channel" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Entertainment",Anger Management Channel (1080p)
 https://amg00353-lionsgatestudio-angermgmt-samsungau-o9jg9.amagi.tv/playlist/amg00353-lionsgatestudio-angermgmt-samsungau/playlist.m3u8
-#EXTINF:-1 tvg-id="7080" tvg-name="Ani-Monsters" tvg-logo="https://astatv.karaa.web.id/api/lg?t=NRJ6KYZKFa20PSMI3GoCWWufdNUlGCRFdOq3PSLhVJPuZwfEGS-BD_vhRSdi95T9tgrh9j6eWnzfO6UgBiRAE6htKJPvbpzTQSJnzQfZbwckRG1lchaGSkoOIog_D2vwokWE0iPz7aSGpspB9mxfEvdSjJsa5LC6nW0Sqk__6f71sis" group-title="Entertainment",Ani-Monsters
-https://astatv.karaa.web.id/api/s/7080.m3u8
-#EXTINF:-1 tvg-id="7030" tvg-name="ANIME x HIDIVE" tvg-logo="https://astatv.karaa.web.id/api/lg?t=AlRNuq0K81K3ITNlq5E0HAyrFd2MBVZpWYtpgu5Dgke-NXOyB5i4CyqX10xdA47t3TDAh-SOELbpd8esdvokFvaSVt4LLLAuYcf3b7S_rFBJKX6F1wRgy4ifBieTKVafvkfEQQNqvPqkf16lFKAKFr7IQexHY95Kdn9Bxo-CwI_9sYo" group-title="Entertainment",ANIME x HIDIVE
-https://astatv.karaa.web.id/api/s/7030.m3u8
 #EXTINF:-1 tvg-id="6634" tvg-name="Antiques Road Trip" tvg-logo="https://astatv.karaa.web.id/api/lg?t=pGJEF4_7jv31YqPzGnfk3HJaWCFeMkvjl0ktnuiaSNnPbnxZ_EOqKDRVJKfJF_wBXj2UNOeWM-IqLhrLdQ-Q7nhyYqXYkffrzCWLHCut1MNv4Dpfw4V3Vrz3vg8w3AyxyEKh9qnDa6ylUZZ4M6HGVAG1saDI" group-title="Entertainment",Antiques Road Trip
 https://astatv.karaa.web.id/api/s/6634.m3u8
 #EXTINF:-1 tvg-id="5985" tvg-name="APTN Beyond" tvg-logo="https://astatv.karaa.web.id/api/lg?t=eMM--Ttf5Zqtbax1cvaxaQypYwEvGxCat7gF-kZJUs70N0f9EuQOibS16HVb1DG7LksGllM0XRBYE4hZGbJkfVvLtsbsNy5_zlsSgI3jzLZ0Ib1nhLDQAf-oxF0M1Hm3Ro8kT7KxhtNtx30fvgvDTgCJ1taOf7fj9hupMo3DGS9Bko8" group-title="Entertainment",APTN Beyond
 https://astatv.karaa.web.id/api/s/5985.m3u8
 #EXTINF:-1 tvg-id="5602" tvg-name="Archivos Extraterrestres" tvg-logo="https://astatv.karaa.web.id/api/lg?t=v5XEEQ6kgpiGXb_azDTS765kBn6v-CfxS5Q6q2s9qUteXuePKYJVGZtegDGLGwx9nRrsM5_6GhzvdCztfztGDD-YhOgiGsvW5cL6NgSk0RqAHPxSiXQlXoh5p9qdh66F6fi3jOcs7fn9ArHl1v8Sx4UgFOKH" group-title="Entertainment",Archivos Extraterrestres
 https://astatv.karaa.web.id/api/s/5602.m3u8
-#EXTINF:-1 tvg-id="5541" tvg-name="Archivos Forenses" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-DpprBa2aLh0wvUEwnUT0abr4YMW6uErtDQJ1rrXs8FpwmTUBnuOwgBl9kYxkQF789wlAVbOEj8a544FEsLr_gyHM4enZiHrzhIvTsYVedKr4uGui7_KVLo7yf8ZZg6cdxJxdVgbwzWSONX2SZF4fp3-O5Sk" group-title="Entertainment",Archivos Forenses
-https://astatv.karaa.web.id/api/s/5541.m3u8
 #EXTINF:-1 tvg-id="6214" tvg-name="Are You The One?" tvg-logo="https://astatv.karaa.web.id/api/lg?t=a8hqzuxMNcaIek7qAAZOacI0w-L3wlOsW2w6yq9-1QodzLXHI43ARdzZZInU9vrT1B82nGi0TWFgN5SqejsssPKAuUBsnxWa4IyjbiEJHutYq7acFxRsqBP9vnEfBXlbQpCwImmYWO1-99Y2mIbIYMbznr6Y" group-title="Entertainment",Are You The One?
 https://astatv.karaa.web.id/api/s/6214.m3u8
 #EXTINF:-1 tvg-id="5910" tvg-name="Arthur" tvg-logo="https://astatv.karaa.web.id/api/lg?t=wFUMLbW4TMfrjzEnPK-g3V5V9BeH7Mh75G46A6dCaNBU4nEV3Fa4dCcCeZXLoTbm4RG4ljalmKDUVbl7lpCXd6wL31GmC6UwogfUQjIlZshcdRpvXyR8NkTJHxAWtDVpUejanR9JihpDo50QjQ8aVGKF3fAI" group-title="Entertainment",Arthur
 https://astatv.karaa.web.id/api/s/5910.m3u8
-#EXTINF:-1 tvg-id="6358" tvg-name="Asfalten kalder" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ZY9qBCwmrLNCa7iOPf7m71f8kbf6LGDAIW1gUIzXvSKHnlCwvaeeVwT8u76Z8-pZAxN-sejhmS23jCglRISROV6BFdEGxApKmZnRGCz7TeWWH0mUpEexKJKHl5yfhADqdF6toMqWQ6EsriPN773kSCYlstlmc85qhrvVxVPaYvho9hA" group-title="Entertainment",Asfalten kalder
-https://astatv.karaa.web.id/api/s/6358.m3u8
 #EXTINF:-1 tvg-id="6070" tvg-name="Auction Hunters" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-bCd2qzJoxM10Epk5ZuW4WQyG_f5Hzoaz_47txiD8wx8hBfZZ3n73h7m1bpcqAzitdb0an8SJhRx_QwvvXv3Jh25BrcQ1Z5cGYEVlzNW9i_2TCeg-gdKAm_RAfVUDf36H0uo-23X4FXxYIPdJOe_6dhCvJkS" group-title="Entertainment",Auction Hunters
 https://astatv.karaa.web.id/api/s/6070.m3u8
 #EXTINF:-1 tvg-id="6731" tvg-name="Automoto" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FFz8yl8lKn5Tohcglv8tZoLZ_ZNSJ7DZ6Px1pwc4snCme31wap2lw60wAI0Q_UGTEA5ADdyHKKM7XWeOi6u8F9ULGT9Uv7ugAFYf2YIGNikDgaMhPf4QHp3D2Oal7zhIRWHnfHtGrv6zIbx9W-pZ___ul27SumLN-RtHdAdbdfNvmqY" group-title="Entertainment",Automoto
 https://astatv.karaa.web.id/api/s/6731.m3u8
-#EXTINF:-1 tvg-id="6699" tvg-name="Autostop per il cielo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ClZHwxLojkJkVmSVjNfgXz48D2bwQMgFvDRN1EvHZYzOQEGbhdCHPVPylY5PXJFSa2n6-6fUbG2p8JGCWh5jFNzCOv4Q8LFJihB6lX1dunFuc0ohANnXZr4yc9_Qaok9nZixYxKapDYlmrF9r2F216z0j_82" group-title="Entertainment",Autostop per il cielo
-https://astatv.karaa.web.id/api/s/6699.m3u8
 #EXTINF:-1 tvg-id="6219" tvg-name="Avatar" tvg-logo="https://astatv.karaa.web.id/api/lg?t=808Zsv90ksLhL8cUG0MBTI4lHjyPjun5ElNTq_aLqjK9OXx6OkPH9I_HAG0ufP10KseZXtO7PIkNwrPWtuIcGJNw58o-Kf6QTmKYveDRKIGYDOFdprAzXMuhDfTV6opTrIeZHvAuSJrNWEa4XV4lUhiwKG1A" group-title="Entertainment",Avatar
 https://astatv.karaa.web.id/api/s/6219.m3u8
-#EXTINF:-1 tvg-id="5639" tvg-name="Avatar: La Leyenda de Aang" tvg-logo="https://astatv.karaa.web.id/api/lg?t=plpueuCbEYhr0nKnILInDMd4DB5d47Uu641bYbzLCzPKpb_pidDTxZ-AnHwYlsha_i0vJamz021FM_TqW8pxwuPGWyGVQQV08vJoJvvN14B1g2Nt_NzFBtgRFqRdhV3bw3IjwyTSTZnQouOY8_7OJD3EZnYQ" group-title="Entertainment",Avatar: La Leyenda de Aang
-https://astatv.karaa.web.id/api/s/5639.m3u8
 #EXTINF:-1 tvg-id="6087" tvg-name="Awkward" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Lri1USEwCDtAQCqtLZ46lXWuCU-XEc5kDyh3y8-nwJ4Cdp3jgfi5MJkND-rs4BFex9NVuZhFPYbcOmszuTSdKWrzKHLk6BH8IQXUHdypHPuDQ77W1lEE3fFCAyvljg1Zni2BxT1aeZEZlS8mKvDVEls5KiQ9" group-title="Entertainment",Awkward
 https://astatv.karaa.web.id/api/s/6087.m3u8
 #EXTINF:-1 tvg-id="5968" tvg-name="AWSN" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RC0KZGtgKS6pYLoaV_z5FfkxwCwk42f-hstpPQz5sK_q5f50KRs1MdnqjgVdGsZDgIRJOJvwjb-_VxjIumuEGv8QU3lGtjpow9mjK-7oYeEpsrDlysU8G208ApUNq7H_BYIeboSiPDviMMvBP0OzrlSakfBcIVJan1dfnszemE2Ij58" group-title="Entertainment",AWSN
 https://astatv.karaa.web.id/api/s/5968.m3u8
-#EXTINF:-1 tvg-id="5927" tvg-name="Ax Men" tvg-logo="https://astatv.karaa.web.id/api/lg?t=z00ytMeMtel2oAvQpJHQlaO9pURGLLs-IBAZ1QHTeqg_C6Nxz9iQ94PX8UTJKABtHoy1MJePOH48-7tARBUyJHYX8OFc4kRhGsvF6zRBMHlr3kprE5t6uyh52kTJVn0Ddb2Zbb5bMuGRttMipmxFIf8gzEzO" group-title="Entertainment",Ax Men
-https://astatv.karaa.web.id/api/s/5927.m3u8
 #EXTINF:-1 tvg-id="6180" tvg-name="Ax Men - Die Holzfäller" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0fvO7-dPgGD6krmtbqCpiZvrfD2AzEAEcNuQvcugYJgDxufvcttWerANVdhAiLPb80KFSHdaabH8coZp7qqpQ23TsRktJiicJWmpHdHVJ0NpGXsErXXuFXM4MpIJDJM_gHFLtWP_mNNsD32idnSRGA3yqbzzUFwzALaS1Y-3UMbC1rI" group-title="Entertainment",Ax Men - Die Holzfäller
 https://astatv.karaa.web.id/api/s/6180.m3u8
-#EXTINF:-1 tvg-id="6140" tvg-name="Axel!" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WNUp-l2hV1c8DPJwt_JQ1OvMGosnoeNdYAMvihUT3F2zm8ok-9tOdCg_f5DhV9X6_lAjZkXYWclIr_DKGNOaUgVSKB_vcRnf9QseI6D-2SBrHMFWUuzFZ_FktpUcWnaBUCCRKggeY44JlntegwgAvtzQ34AX" group-title="Entertainment",Axel!
-https://astatv.karaa.web.id/api/s/6140.m3u8
-#EXTINF:-1 tvg-id="6743" tvg-name="Azteca Deportes Premium" tvg-logo="https://astatv.karaa.web.id/api/lg?t=jRIv-V2wZvL2sThCHKdURCSp5Nf8E_4ljtRgRMz2SXvqOZluNkOZ49m_wyk7L1SY9e2iVhdWyrlmAsRlS9u3nbzChP6yl5fZiZAMZALLTIZvqLf2zmVaf0raK6Yy31G327Gaxn72aTO8e77pYQ2L5m-gf4bR" group-title="Entertainment",Azteca Deportes Premium
-https://astatv.karaa.web.id/api/s/6743.m3u8
-#EXTINF:-1 tvg-id="5604" tvg-name="Azteca Internacional" tvg-logo="https://astatv.karaa.web.id/api/lg?t=J9YumSsJPGE5I09PhjRN_s61AiNeD0yP9aGo9kaCAEGs_K7_psevUtdLZSqdiCfBIGWcyYMKwXltKcn1YyPDxGSd3efYrrwdSoIp3Hi9lTDPGg5ngw-OyGr-HahuSGCQZ4nxPvrlos0RVsbopKofT1X6lub7" group-title="Entertainment",Azteca Internacional
-https://astatv.karaa.web.id/api/s/5604.m3u8
 #EXTINF:-1 tvg-id="6740" tvg-name="Azteca UNO -1 hora" tvg-logo="https://astatv.karaa.web.id/api/lg?t=teH0ddppQchWbsprACUicsTbWPw25ZwR9LkiS1Q76uXPrnCt-bX4Pkz-Ujy-AxcsNzkBiWa-JOBU7qsR84JgdsDmqUMbWdyQu3Bq-e1oq8JZ-WXFsJxitF6mzO6wqGCjIcct_wuKyseUqCYoD3-4nG4hgjTs" group-title="Entertainment",Azteca UNO -1 hora
 https://astatv.karaa.web.id/api/s/6740.m3u8
 #EXTINF:-1 tvg-id="6987" tvg-name="Bad Girls Club" tvg-logo="https://astatv.karaa.web.id/api/lg?t=VDr1F22SROLSzJuylp984sg9QEZuaXc7xLO_eQNL2XF9x8WfPJ2xEdz-bWsudqjaTD0adiPoSIRXrYDnztWj54hj7S0R9R7iEYenXDPE5WTlZVZ6rlMFxB5rEBhkSThy0hyZ0BRTvWDKM_nQsBnb41_29I3x" group-title="Entertainment",Bad Girls Club
 https://astatv.karaa.web.id/api/s/6987.m3u8
-#EXTINF:-1 tvg-id="5937" tvg-name="Bar Rescue" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9Pf3EyqaT3FmOUmR2a3XdmOjcZcuaewJiFMn17d80lEmncuV_UycYP_GPgHKUHhMAGdxt_U9CAs4jgSOtz3ZCuGG3_gMF1snaDufFpMentZwSi1tcYkwr9jWPJO1n6-66TLfBdEI8fWjeu4aOf-yS1OGjK3-" group-title="Entertainment",Bar Rescue
-https://astatv.karaa.web.id/api/s/5937.m3u8
-#EXTINF:-1 tvg-id="6457" tvg-name="Barbie &amp; Friends" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mqfVyQfme4xg-G0XGSegfJG3EDxnql3nfA0gAPcCszhPVbgPqN0HPHxBdojlo0jTr86ArJi2YYdqfs3j9BZOn1w0H70LpgNuxLzXedU2EaYsJzrlfeVRPL0N6LxywJbzvRMdd3-bVXrgRt9rRV7Y40LBzKNCzfUwlaaiYNnsTSnqLp4" group-title="Entertainment",Barbie &amp; Friends
-https://astatv.karaa.web.id/api/s/6457.m3u8
 #EXTINF:-1 tvg-id="5647" tvg-name="Barça 24H" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kSZA8VYUaF-t-WZpf842xY2PI8GoRHWLbpvdHR36UQ6gRW3clPmfQf0UGrtaMOfkWkirW31ul5ZmQLMwXIrysnOSYlVxQLmcRlNC3O-IFFNH8MGtZIPkLUxhFkQW-VpF-H8qxzXQuJmnA84hj0uzPJatUIMPJrMpKwcdkot8mRwatA4" group-title="Entertainment",Barça 24H
 https://astatv.karaa.web.id/api/s/5647.m3u8
 #EXTINF:-1 tvg-id="7067" tvg-name="Battlestar Galactica" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Cg_or6WFZUVmBAwl-M8Id2ytg9C4YeExS3h_R8BmQv8y5JboIvRmu91mYbM9ufuCLpp1FGh0wdwPXzPaWyzlhvp4qBhNkHE5l-C_SwUqqMGrs5dk6haZqnZZtXG3qq5cKk40HFeYSlSa0PoI3nsHQVJGM8t0OFYDhbql87PUiq2EMQo" group-title="Entertainment",Battlestar Galactica
