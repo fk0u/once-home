@@ -34,6 +34,9 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
+#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
@@ -1508,68 +1511,12 @@ https://astatv.karaa.web.id/api/s/6324.m3u8
 https://astatv.karaa.web.id/api/s/6535.m3u8
 #EXTINF:-1 tvg-id="6186" tvg-name="Call My Agent!" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SyIfquiD9rChgT9ee3YUjXleZPHXv1OvfcyfW1SCLKAVNaUWSQmLGf3DlpJq-lQuO8-4XUH5WWIgGvC5BtOApFPCxBcgr1fQ0FKGDzuXaLz3qnxNmJWzXeqw5UqTDVj8zg_nIerCdVyWVGDqEIF3tasu2geYHQmqNdoQ-URprw2x_uc" group-title="Entertainment",Call My Agent!
 https://astatv.karaa.web.id/api/s/6186.m3u8
-#EXTINF:-1 tvg-id="6737" tvg-name="Call the Midwife" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ilc-vXUZm90Jy3aAsBBhAiR9gGH6o6yMenQKxCAvgmfVxtR-xiexxnL1-oTLDdWL_1g4yVzpQDKAjUdCzd3_FO1DaI27Bu1rbgBWzoSjS4yuFSClSxMLFZoCIcJ_lMYVpxFM0k2olyi_379mRCaglwjGbz3IxdPDTG6pkT6j0jEChNE" group-title="Entertainment",Call the Midwife
-https://astatv.karaa.web.id/api/s/6737.m3u8
 #EXTINF:-1 tvg-id="camera.smile" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Entertainment",Camera Smile (480p)
 https://rpn.bozztv.com/gusa/gusa-camerasmile/index.m3u8
-#EXTINF:-1 tvg-id="6748" tvg-name="Camp Kulinaris" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TaqlMAEI8THglSTdbQWKj_Er7XhEmflIWcw7LBx4BpFqdt0P1FlkuLlHuEizAiOdz8zYcEOGmjubKY3uHOuuk2yCCqw_sKRz0Cfv-shENQaxMZEWsk7ls1U2v1Wf9El9v_9sy82-g9WHj5CsC5AIhDEcJvPE" group-title="Entertainment",Camp Kulinaris
-https://astatv.karaa.web.id/api/s/6748.m3u8
-#EXTINF:-1 tvg-id="5614" tvg-name="Canal 6 CdMX" tvg-logo="https://astatv.karaa.web.id/api/lg?t=BUx_6xAqaFis9Y_SGvasIj37sGnx5PHLym_ZutI-4ZBoLB1hm1MjTzzDmnvot2IMR_FdBl2TWa8xgZRB3lN5zY-Q-Bjn83kOvpXoIjfd8ceUZtqf-NzwXhR2BIOD2NEUOzU19Gt_yr1GN1Qm_UnslOyO6RuEgRt_zMBQ7TXUfmGXuuM" group-title="Entertainment",Canal 6 CdMX
-https://astatv.karaa.web.id/api/s/5614.m3u8
-#EXTINF:-1 tvg-id="5603" tvg-name="Captain Tsubasa" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RIpymGvdJ215jNhNBgkVF9ca2TpIg0KRJ-6TZk7-GkT554szstef-qOO5i-1uweftATv7IPc7jx3ht9is4LgUykKwyWD5OwkiNqm3-PT4rknJ2bINEiG7v1MhnQCjhkN-4rUNej14tu8COubQieeUR-A_xDQ" group-title="Entertainment",Captain Tsubasa
-https://astatv.karaa.web.id/api/s/5603.m3u8
-#EXTINF:-1 tvg-id="6281" tvg-name="Car Chase" tvg-logo="https://astatv.karaa.web.id/api/lg?t=keHeOrqVfSUkSlLUBI-YG6VdAEtG6DpybKAa-pBOTzbzbSii-ot1tu4oZRZ0rc_-jFF4OPwE8yxZcHfXd366e3WUr_Ziepo1oYsCcjxoWebmj-Srj2iJY0JDjYjx9uzetRG5699TOTwT3zbwyrX_BnX3bBjt" group-title="Entertainment",Car Chase
-https://astatv.karaa.web.id/api/s/6281.m3u8
-#EXTINF:-1 tvg-id="6300" tvg-name="Caroline in the City" tvg-logo="https://astatv.karaa.web.id/api/lg?t=y33BY9YJvQV-U1AfTq344M7bZ0NyqHkF-hu8YZ1M01VrkJObZOw2rBSYQeKpGcUe_LAwgTX5EN_-XjQdW5tgQmIlWYWsh125IHCPU4xCp4ITU8G1eKTzBijzJcv0vjNwrkh9w30vyntwg_tLJ9_D_ZpgOOxC" group-title="Entertainment",Caroline in the City
-https://astatv.karaa.web.id/api/s/6300.m3u8
-#EXTINF:-1 tvg-id="6921" tvg-name="Casos de la Dra. Polo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FOJFUMJlM-Eo0vL0DMvmGoP2zGFAW0wozIpaKB3a7nJp4TaeDYoudvXRrGDey1JsJ7pAaW64NgtdaRxncOZz4iWSatnQGggzXPoG8XKjKtHvUZqRqH0CJd1Lk1AUiU7-8dqKtN3kk0EFaUI105UF4LUBGTbq" group-title="Entertainment",Casos de la Dra. Polo
-https://astatv.karaa.web.id/api/s/6921.m3u8
-#EXTINF:-1 tvg-id="6810" tvg-name="Casual Golf" tvg-logo="https://astatv.karaa.web.id/api/lg?t=nyILwwBvcS06uLVvDJPt2qo6VDLFHlIlG8_GcrU5W2v6nm5ZKK-9PYU4dVkwtKlShuxHoQmLII2v3sQpiKb2YrdATOnelky_NuJ-Z4vj0QENbxTf_nNamrFLRcw8dcRGgN1jPJPFjUzT7-465FBfQ-7BL1LPRBqgwZ4xpU6UmfXTlL8" group-title="Entertainment",Casual Golf
-https://astatv.karaa.web.id/api/s/6810.m3u8
-#EXTINF:-1 tvg-id="5919" tvg-name="Catfish" tvg-logo="https://astatv.karaa.web.id/api/lg?t=U3ENmMdGnMWDVLPJwHNvawpcSHAlyMhSVuikmy5JMYj9Q2unIA9AI62IggZCe8-7nM7Netog72edN44YT5xcGGJBBXwt_OxFkAi6XjqXzeXAMd-FJoOqQHadI7gjVZCLzhpAF2MXKChGtT9tLJ_LkPj50Im-" group-title="Entertainment",Catfish
-https://astatv.karaa.web.id/api/s/5919.m3u8
-#EXTINF:-1 tvg-id="6485" tvg-name="CATFISH TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=8K-CjwS6lGVfYDE-8-b9JrH_rJ7YxKh52rGCIbU0J-3nUD-iMA81VSZ_hLoq2yNZ5I5ra6P1olQduWeUGq5KSIG2Ui5FF4kSNtNihnQde-JNskqFoaJ0alD8zVwOz404P7IKfdtVd5-ZZcAKbXQcbIFWiSPE" group-title="Entertainment",CATFISH TV
-https://astatv.karaa.web.id/api/s/6485.m3u8
-#EXTINF:-1 tvg-id="6418" tvg-name="Cazasubastas" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ndODo_3Q_OMu_rej74cKnO-EyODBLCtg_d3sAPwk_TgxTtYlQlKFZz6Mu2vpwP79-cjxTHACWLI5u4BACkl4J3JNAM8ADR2uurGsJVl-c4OiwaYYM7xJndfWby-1OIfCtj9UgaMitxBSyDihFDLycO3ETa0E" group-title="Entertainment",Cazasubastas
-https://astatv.karaa.web.id/api/s/6418.m3u8
-#EXTINF:-1 tvg-id="7009" tvg-name="CBS en español" tvg-logo="https://astatv.karaa.web.id/api/lg?t=LuFd6Z9AOTw0X79sAszeaXeCyy05HLBMzOBaY2owhnqJupKBbumvaiwvWsvseo4MmS0gpwBlXFphyi7U0eqiOhwVLOUjWbbvngyBoBQfQOKJP8GNQvd2NLCB-HpE_PprHm5Cu8TNTC-gKKHbin7_Wyfd1zUc" group-title="Entertainment",CBS en español
-https://astatv.karaa.web.id/api/s/7009.m3u8
-#EXTINF:-1 tvg-id="6278" tvg-name="Celeb Reality" tvg-logo="https://astatv.karaa.web.id/api/lg?t=GZfY1wRGhrI5wYfOI3YFeosS2cnhiWzH7HnVD5nYTmBLDkgrY0gNAlrldmc5Pgaj6cupNtuTRV-TdxocGt1XHpauFDSiQBUW--DpGw1CzSGcXKkJskZcXTxSwDWMGuH2DPPgVyDmtQ3KXGawKn8Cv8fYlPrQ" group-title="Entertainment",Celeb Reality
-https://astatv.karaa.web.id/api/s/6278.m3u8
-#EXTINF:-1 tvg-id="5684" tvg-name="Celia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Yi0udKEr770BqQ31v8-QC6u-nGKzC9XqCDpUersxRfqxKdT4zX79RphCfvqyRCKrn2mIROw3gI8E7171NzAWLDIeQN7fYJyjiKMScDWXdrv7aJKQBZma57dtb5YJXCC0YpGli3rTYyohvCZwnF34aBvNF4dBYNCsOUyAirYdDlZbo1k" group-title="Entertainment",Celia
-https://astatv.karaa.web.id/api/s/5684.m3u8
-#EXTINF:-1 tvg-id="6075" tvg-name="Chaos City" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_bA54mQzSDo3oLmydBO4cKNKQEzX4kuQGqIzZsfN9Oq4Vjm_jfpc99_rvHuuslFexeihMRcmYkFoSvqUxzbMrj7_4hHB0_fBnOh3_dQQvoqtsg_GQyHUqcK-k1-4U8Oaqw8Qm2eenBrpEHO93tqf8qMEqG21" group-title="Entertainment",Chaos City
-https://astatv.karaa.web.id/api/s/6075.m3u8
-#EXTINF:-1 tvg-id="6648" tvg-name="Chaos on Cam" tvg-logo="https://astatv.karaa.web.id/api/lg?t=eF1v62VvBwXeumPR19xMX_LzQnkUMeMhrlVF3NaRQeAo45OxI5v1yQ1eQR1yDPk5p9ZRKk_RoXVw9LVOLETt3kiAstYzDwSdKq1478xOdZ410owLB1atU-0uZU_kzsEDXqrUsV82yM_w4Y7tgXgiRnUxo6K6Jh99G2qVYvXI2Xn8zLY" group-title="Entertainment",Chaos on Cam
-https://astatv.karaa.web.id/api/s/6648.m3u8
-#EXTINF:-1 tvg-id="6287" tvg-name="Chappelle's Show" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Jjp_cqN4t9KSiqcCGf_S2pjRO-_HayL7fLwOdHHrZtZdKX5qaWHjpli2NfX8tpBYnaDA6bNaZVll9nGWtkN6Xdi5ZVnuGxVRhd4U3zTyQwlz23nDkN2cYebPN36FQ_cazR4YhssMyPiRHVWL6tXjlnwhbfcU" group-title="Entertainment",Chappelle's Show
-https://astatv.karaa.web.id/api/s/6287.m3u8
-#EXTINF:-1 tvg-id="6518" tvg-name="Charlotte aux Fraises" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9QROr9iH4Sox7Q2qxgy8cmquBrvWPqEYGhl7IFDL0ECz8LogF0TiYo6XGJICKAHKPyIalmUrlf6jrSBPslkrIjxLM-Ye829OS5imyFqNoJxljcSG02Sk9IgAR3EkBEXvLUR3fRiBdYDamkBfcLHBlpJH5n3g" group-title="Entertainment",Charlotte aux Fraises
-https://astatv.karaa.web.id/api/s/6518.m3u8
-#EXTINF:-1 tvg-id="6674" tvg-name="Charmed" tvg-logo="https://astatv.karaa.web.id/api/lg?t=AjERAZh4O3vw7xyUdxL3fcMIOt5Ej3W4RvNvS9wIDN2NlHsKikTHFTchNcnF0KVD2rrURlo6mz7vowj3F4xaUItYrfHTrkimMGhkH2cPQ_q6_WIp7nLsO3QMONv37erRKFBc8otvoTD4gYz6UQKZAu8vD7gFRewntDK-r-Jc3QWZg0Q" group-title="Entertainment",Charmed
-https://astatv.karaa.web.id/api/s/6674.m3u8
-#EXTINF:-1 tvg-id="6749" tvg-name="Charterfeber" tvg-logo="https://astatv.karaa.web.id/api/lg?t=EmrJjHSGBue1kOYNaHQ4E7a63qJ8--EXbKkbnoa5Y1O1QMQ30hV93DPJD3pu0Zgh0vW9ZwLuTEgDsYvKTVRTzdmkhDHObYxV6alT2xZ2Vjakyjz6BiKw_1COddZW_JqrM71jiNyKs_qyvYFLED5FV2BG4Fon" group-title="Entertainment",Charterfeber
-https://astatv.karaa.web.id/api/s/6749.m3u8
-#EXTINF:-1 tvg-id="5940" tvg-name="Cheaters" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YCgqxHBXYpVFWAllzYpmhQBY2R09TaLvv_1fVdUF6hSMwg5rUbzOjlnRr0i4CFw-C1RNssO1L2fK6D3Y4jSaCSMm0zonI_oEipMO348llSWhWaWGd9JcAnqXaWIghqYR3yunt99EYB1Ds3eN2hdPK_4uCdMV" group-title="Entertainment",Cheaters
-https://astatv.karaa.web.id/api/s/5940.m3u8
-#EXTINF:-1 tvg-id="5829" tvg-name="Cheers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=y8seN5241TAKztD9-U5yfXp-RGD4lIxNEJhe0el51L7Q71iPCfmkBp9nPw4lB7JwgPmuqmR5qod8yPKK5wR7xewreCD2-rOE7EIlx36rAKUEa8iDyBxOKKcD4Wg35muorjqSdJjqOjfpxyzK6fFOZ2ohLRHK" group-title="Entertainment",Cheers
-https://astatv.karaa.web.id/api/s/5829.m3u8
-#EXTINF:-1 tvg-id="7052" tvg-name="Chef vs Chef by Food Network" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ocVYmcd_3VtOgn-DJ_TisB_YkVHKYsjYyPwjouGeLf36s1Uy2u4_it_A9sQDINJZmuXSDRAMZZba-JeqJa6OEqfSMA8SsMdswIaM1nZ3Dz_2rp1zW1nTESluHGxysic-FHk15lRHWURx1wHyzCX38K50mhr6PnthQaa400YwLoPB85U" group-title="Entertainment",Chef vs Chef by Food Network
-https://astatv.karaa.web.id/api/s/7052.m3u8
 #EXTINF:-1 tvg-id="6444" tvg-name="Cherif" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ouLWIylDfxQ4giBm0W04PxpjY4WfLt0wPpb1TMsyei0zLcXHgeCCM-vsDJ40EWIL-kJ0HwnGY4cu66gKd6vq3BzOyIDvsbsi5MjWXFMi_FjDidgoMlohgnngQWyxxPFemxeAWhZpBqCsrQ4-lDyHpEk7LbbC" group-title="Entertainment",Cherif
 https://astatv.karaa.web.id/api/s/6444.m3u8
-#EXTINF:-1 tvg-id="6481" tvg-name="Chico de revista" tvg-logo="https://astatv.karaa.web.id/api/lg?t=nwndt2tU0Xq1ss-JHXCbKv0HKon9lGnCRMyLrXX2tCWG9a0uarFzlRPmsed57m1K3PMwrbmYblblfAqe6TgWK0_sa5dRjF4Pg9T93hP5m46ndF9Z9DAK9XF2wYH-GPHtT4VjyWib_3GIlgxFx00xYtgjTGsNSHA70XR2MczYm2v2hiY" group-title="Entertainment",Chico de revista
-https://astatv.karaa.web.id/api/s/6481.m3u8
-#EXTINF:-1 tvg-id="7054" tvg-name="Chip &amp; Jo: Feels Like Home by Magnolia Network" tvg-logo="https://astatv.karaa.web.id/api/lg?t=HB0LkMr5smfpDAHYr4BNyRf5KEOOBTC3xMIQxHnLunEIC6lK1noIQ69ZqgNT3m1-G5OW4dQaAlhn8kjpNu_aLKhO0EI88DedbJNxFa0qYTgyNzTwwuLKE7ofk-AE9W__zokIhSUz5F92f9O9mHm9dTbfUBbiwAGqdYtgB0lDdCVl47Y" group-title="Entertainment",Chip &amp; Jo: Feels Like Home by Magnolia Network
-https://astatv.karaa.web.id/api/s/7054.m3u8
-#EXTINF:-1 tvg-id="5885" tvg-name="Christmas 365" tvg-logo="https://astatv.karaa.web.id/api/lg?t=wHEspYa-e1dnBxCz2pF-N1G-t8HBroVHiCXUSgHt85-7rGU9vVJSKw0Wj_RaXYVJC_16srU-3nBat1-MrtwSRy4G26n0o5Lc4ecgK3wofGyxJS9n7tV94fzaW0DEuDQSxi3nCrdyJP0iKxONBizQbDy4uvVa" group-title="Entertainment",Christmas 365
-https://astatv.karaa.web.id/api/s/5885.m3u8
 #EXTINF:-1 tvg-id="6707" tvg-name="Cin Cin" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TDZWzTZIctghtDBEB0LdicVnaWszihWxBhFo9m9Fci6S6HHfH8fOVe_VOR6pz4lWlQEm1LkoLlqnpc_nRWU0nqM57r6FHDWZUFfn7XZrjTD67JDAR6J7AS_gfy7cfYvi6MmPqkzdZ3I28wZxppMChWd--wds" group-title="Entertainment",Cin Cin
 https://astatv.karaa.web.id/api/s/6707.m3u8
-#EXTINF:-1 tvg-id="6857" tvg-name="Cine adrenalina" tvg-logo="https://astatv.karaa.web.id/api/lg?t=idubICibVgy-T0nrPtAKXLa8B-E6ZrkhCoOU-r9lAsZ7H5KYY04rd3qch4eE_lRhIyqQYaYVbQvcyL3XrEmk5zwgZm1ndsE3HYD8Y7Zh417S7P2Wms6g_Xpb0SxLu10rExa-UP2Kfw6uGnJng3MaeCZ9iGN1" group-title="Entertainment",Cine adrenalina
-https://astatv.karaa.web.id/api/s/6857.m3u8
-#EXTINF:-1 tvg-id="6898" tvg-name="Cine Amor" tvg-logo="https://astatv.karaa.web.id/api/lg?t=o-tL2U3g-UcLEUgUYT_UiA9C_4kMLEIsHYdb3Do6UghkzDwtNIYTiCOV6mAZAu1aoRZfDjeKnFTlgiyE2Hu9vNV9lehVoCITslqJFs90YLrwoYQ_1npqYQteBz7ePRiB0HGBaUy8LKWrhhJoLMSnkBfx2iONQ1P6kiLPQxdKUkE3XOw" group-title="Entertainment",Cine Amor
-https://astatv.karaa.web.id/api/s/6898.m3u8
 #EXTINF:-1 tvg-id="6927" tvg-name="Cine aventura" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Y9JZEWA180AmCe6e8zPrlkM4M9GI03_9oeWl3qlPmxaHgJ1_pDBgPLepHOB_b7-rN5g73k8gwcRWZ1lWhyAuoHH1C7ioDFCuKggXVT5XIVaJxVG_Er9T5Fc6oHepK3OikB6VcrMRC3S2hfJCC4hnI4MFJp77MCHtrBC1_XMhg64soRc" group-title="Entertainment",Cine aventura
 https://astatv.karaa.web.id/api/s/6927.m3u8
 #EXTINF:-1 tvg-id="6897" tvg-name="Cine comedia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=REtESw1ANVAG-Bwp62wj7BugBzy_Ji6rKYdARBRaMtzZSt2PqJkcQLiO-3iOad_PaR0p4whtsRiQOqNgMtZ_vGNpbC2-CUzxaFkBiyL_mfXDrTryvYCuserj-G-zHwiyb4Qju9Yby96sxA8nACdtDjzK7uy9Pa8jycuz9zwgzU4qglY" group-title="Entertainment",Cine comedia
