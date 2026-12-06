@@ -54,12 +54,16 @@ https://dutatv.siar.us/dutatv/live/playlist.m3u8
 https://v3.siar.us/ficomchannel/live/playlist.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id@SD" tvg-logo="https://i.imgur.com/sXsAcZ3.png" group-title="General",Garuda TV (1080p)
 https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8
+#EXTINF:-1 tvg-id="GTV.id@HD" tvg-logo="https://i.imgur.com/jjuKnYs.png" group-title="General",GTV (Indonesia) HD (1080p)
+http://202.150.172.59/GTVHD/index.m3u8
 #EXTINF:-1 tvg-id="IAmChannel.id@SD" tvg-logo="https://i.imgur.com/Gg6OcGT.png" http-referrer="https://iamchannel.org/" group-title="Religious",I Am Channel (576p)
 #EXTVLCOPT:http-referrer=https://iamchannel.org/
 https://61146e7ab7a66.streamlock.net:8089/tes/1/chunklist.m3u8
 #EXTINF:-1 tvg-id="IndonesianaTV.id@SD" tvg-logo="https://i.imgur.com/192wiS1.png" http-referrer="https://indonesiana.tv/" group-title="Entertainment",Indonesiana.TV (720p)
 #EXTVLCOPT:http-referrer=https://indonesiana.tv/
 https://tvstreamcast.com/indonesiana.m3u8
+#EXTINF:-1 tvg-id="Indosiar.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Indosiar_2015.svg/960px-Indosiar_2015.svg.png" group-title="General",Indosiar HD (1080p)
+http://202.150.172.59/Indosiar/index.m3u8
 #EXTINF:-1 tvg-id="JambiTV.id@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/1/15/Jambi_TV.png" group-title="General",Jambi TV
 https://jambitv.globaldigitalcore.com/hls/sah5tu7Eiveepohyieyie3OoteL2anga.m3u8
 #EXTINF:-1 tvg-id="JawaPosTV.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Jawa_Pos_TV_2024.svg/960px-Jawa_Pos_TV_2024.svg.png" group-title="General",Jawa Pos TV Jakarta (720p)
@@ -117,6 +121,8 @@ https://pujatv.siar.us/live/pujatv.m3u8
 #EXTINF:-1 tvg-id="RadarLampungTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/4/42/Logo_RadarTV_Lampung.png" http-referrer="https://radartvnews.com/live-streaming/" group-title="Undefined",Radar Lampung TV (480p)
 #EXTVLCOPT:http-referrer=https://radartvnews.com/live-streaming/
 https://www.streaming.radartv.co.id/hls/test.m3u8
+#EXTINF:-1 tvg-id="RCTI.id@HD" tvg-logo="https://i.imgur.com/iLFx8ia.png" group-title="General",RCTI HD (1080p)
+http://202.150.172.59/RCTIHD/index.m3u8
 #EXTINF:-1 tvg-id="RCTV.id@SD" tvg-logo="https://i.imgur.com/CyIlt0y.png" http-referrer="https://www.radarcirebon.tv/livestreaming/" group-title="Undefined",RCTV (Indonesia) (720p) [Not 24/7]
 #EXTVLCOPT:http-referrer=https://www.radarcirebon.tv/livestreaming/
 https://v10.siar.us/rctv/live/playlist.m3u8
@@ -136,6 +142,8 @@ https://sampit-tv.siar.us/live/sampit-tv.m3u8
 #EXTINF:-1 tvg-id="SangajiTV.id@SD" tvg-logo="https://i.imgur.com/4rTNT8F.png" http-referrer="https://sangajitv.co.id/" group-title="Undefined",Sangaji TV (720p)
 #EXTVLCOPT:http-referrer=https://sangajitv.co.id/
 https://cdn.adyadigitalteknologi.com:8090/vod/relay.m3u8
+#EXTINF:-1 tvg-id="SCTV.id@SD" tvg-logo="https://i.imgur.com/EMmOvnQ.png" group-title="General",SCTV
+http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SMTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/6/6e/Logo_SMTV_Sumedang.png" http-referrer="https://smtv.digital/" group-title="Undefined",SMTV (720p)
 #EXTVLCOPT:http-referrer=https://smtv.digital/
 https://e.siar.us/live/smtv.m3u8
@@ -199,6 +207,8 @@ https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8
 https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Gorontalo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Gorontalo (480p)
 https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8
+#EXTINF:-1 tvg-id="TVRI.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI HD (1080p)
+http://202.150.172.59/TVRI/index.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jakarta (576i) [Not 24/7]
 https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jambi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jambi (720p) [Not 24/7]
@@ -1517,76 +1527,10 @@ https://rpn.bozztv.com/gusa/gusa-camerasmile/index.m3u8
 https://astatv.karaa.web.id/api/s/6444.m3u8
 #EXTINF:-1 tvg-id="6707" tvg-name="Cin Cin" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TDZWzTZIctghtDBEB0LdicVnaWszihWxBhFo9m9Fci6S6HHfH8fOVe_VOR6pz4lWlQEm1LkoLlqnpc_nRWU0nqM57r6FHDWZUFfn7XZrjTD67JDAR6J7AS_gfy7cfYvi6MmPqkzdZ3I28wZxppMChWd--wds" group-title="Entertainment",Cin Cin
 https://astatv.karaa.web.id/api/s/6707.m3u8
-#EXTINF:-1 tvg-id="6927" tvg-name="Cine aventura" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Y9JZEWA180AmCe6e8zPrlkM4M9GI03_9oeWl3qlPmxaHgJ1_pDBgPLepHOB_b7-rN5g73k8gwcRWZ1lWhyAuoHH1C7ioDFCuKggXVT5XIVaJxVG_Er9T5Fc6oHepK3OikB6VcrMRC3S2hfJCC4hnI4MFJp77MCHtrBC1_XMhg64soRc" group-title="Entertainment",Cine aventura
-https://astatv.karaa.web.id/api/s/6927.m3u8
-#EXTINF:-1 tvg-id="6897" tvg-name="Cine comedia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=REtESw1ANVAG-Bwp62wj7BugBzy_Ji6rKYdARBRaMtzZSt2PqJkcQLiO-3iOad_PaR0p4whtsRiQOqNgMtZ_vGNpbC2-CUzxaFkBiyL_mfXDrTryvYCuserj-G-zHwiyb4Qju9Yby96sxA8nACdtDjzK7uy9Pa8jycuz9zwgzU4qglY" group-title="Entertainment",Cine comedia
-https://astatv.karaa.web.id/api/s/6897.m3u8
-#EXTINF:-1 tvg-id="6840" tvg-name="Cine en español" tvg-logo="https://astatv.karaa.web.id/api/lg?t=UGIOWbHOcAT9_Y9WVq_TidepgdLQI-ByeQYhishvzdwaMYefUZf74ochxpovGTxt22sq_t26mYnCsGR63ML4xQDFTynk0UKbhFVXcAnu2l-J1qhJMjOPXgQsZdj1xH_riwHCQ77o0oJISHLkjMshHOafbhXp" group-title="Entertainment",Cine en español
-https://astatv.karaa.web.id/api/s/6840.m3u8
-#EXTINF:-1 tvg-id="6955" tvg-name="Cine navideño" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YlnWwL6uds2tb9ffFtm_OrQ9Xhb7TX6MWopDnL9zvWfm6IHDeEcjsST-HTTX6_vDRHjpX0KSEHgu-a_yn6eF9Wc5dkKxZEgr8fagYSBbEABB7V7FnWtX0PN2-ZxCBRnbs3hxYyAcnqv6wd6Ux4-h9RJz-mD114dvxLTvZLu5lcQWFT0" group-title="Entertainment",Cine navideño
-https://astatv.karaa.web.id/api/s/6955.m3u8
-#EXTINF:-1 tvg-id="6738" tvg-name="Cine Peplum" tvg-logo="https://astatv.karaa.web.id/api/lg?t=p8EmOWKPsShfcIopFtHMDIdtxP3MOLB0I9ACWLYSpawdlnq4FdzBQoukyY-hf9sxO3al1JXwt3aZfr-U4aTrVNtNwe5DCjditBiL4YIzpHyGwUzyU81Vfvyv_65tEkEeuga0g55mz9eu8fxGVzHRjqoHAaZ33ob58JrNAyOaupd91NA" group-title="Entertainment",Cine Peplum
-https://astatv.karaa.web.id/api/s/6738.m3u8
-#EXTINF:-1 tvg-id="6839" tvg-name="Cine Premiere" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fDEAnQUTDTtL34MCMmJo9aEltCE5cR9bAhQs2kBSTsfQ_TXLlW2IUhndihMfHz5AqzXpFvax9UvaIbpIjtwJvrDht-0-xtHUiqsuzk-cnakNA6puBcg8jTELlDEUBfFCcE0TW2AXjuHZfaSDGy3bOrFE_Bl5" group-title="Entertainment",Cine Premiere
-https://astatv.karaa.web.id/api/s/6839.m3u8
-#EXTINF:-1 tvg-id="6858" tvg-name="Cine terror" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0WFPcXTxjzMAQ-p2Vmgv5_0qu-ZbzXainJWQQ1GTxJ_i2v6rECFfMWme1CBPtt8gw2X1J2OFchqVBrTlbjrmLUReYnm8J22h7XawlkLP9AlbxOjfAoGNOuKwdWmHBhBKAUpmdozzmH1v7TpBzKJa7DY0-J4h" group-title="Entertainment",Cine terror
-https://astatv.karaa.web.id/api/s/6858.m3u8
-#EXTINF:-1 tvg-id="6719" tvg-name="Cinema Poliziottesco" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Un183181QasSodbJ5lgX9i1_DQRzKXf5au3fYrFLItuiYTzeH3S-ewofXJdi2fm3rCol1St-c3_FMYM8leyJtSdQKKi1RQIOiEQUvOmHWpZPTxuYHQBX64fiorKCoxz1IOJHzuOB3VYNGUO10_j0dtzIVDNj" group-title="Entertainment",Cinema Poliziottesco
-https://astatv.karaa.web.id/api/s/6719.m3u8
-#EXTINF:-1 tvg-id="6706" tvg-name="CineThriller" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JHv27jzEeAdr8w8E8HumKyEhEW_krUIhIUBT50WloTzjM2Y_cGjzvv1aPMVTPH1UPQ_rqKAdOjLIjBbh7_Yg8wSyMYU6tUWuRwhZ17HGSjpPZEV5rgTON2TDWn71wFte8a_hNvxshFqYn2Bakp-RVVkZmTYf-tO2jzdIfJZ8pTWBdEs" group-title="Entertainment",CineThriller
-https://astatv.karaa.web.id/api/s/6706.m3u8
-#EXTINF:-1 tvg-id="6560" tvg-name="Ciné 666 by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Xusalrl6qgI4uKjX_XOXVe7dFywDOWwp5pJUFaBqFrC42Nr6_fCobakgzDjZMQ3wuLKCpwgt7OXSMq7JElFpER6zEXOhievlXALAn5FkkWXk-VWWFvIcCM9Iz4sfiVgpNHrcGkkrBbeNWfgGQwyaJMJOOpc2JRj6bKkLeG1Xp6c" group-title="Entertainment",Ciné 666 by Pluto TV
-https://astatv.karaa.web.id/api/s/6560.m3u8
-#EXTINF:-1 tvg-id="6494" tvg-name="Ciné Action by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=aSHLyIU_Az1wCabsHw12JI2WtiNepHS2AbSeYZcVWXAUsoxiS7aypG-ZhP3wyW_A2w-9uwUgqYGDoHA003jFCoLFQ85IFGQTjiOYUOpEMudhZpj5vM-Jxuinf76TGBhru5FifnhdTIlL8Asjxq8d5cOz5O3PZ8vJxyltZVkUbx9maAA" group-title="Entertainment",Ciné Action by Pluto TV
-https://astatv.karaa.web.id/api/s/6494.m3u8
-#EXTINF:-1 tvg-id="6492" tvg-name="Ciné by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hDHnHAnrx3xr4bAiaZEsixrKe5skWdYhweG7JXMxH_o24TFWhsLKDchtHB05p2aKqndFY0_N2lE0ncKxLurY-Ob_Sa_BRIdFsG18v0CtH-eXVEDfPkPs_rI9JqgNINQIDT3j4ZNKc9yjeCPtQuD2-27Z-RjU3L1Rs07B_4cPlOzSjEM" group-title="Entertainment",Ciné by Pluto TV
-https://astatv.karaa.web.id/api/s/6492.m3u8
-#EXTINF:-1 tvg-id="6541" tvg-name="Ciné Catastrophe by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_qJ0Fth4cQLbxVCAgaPr_R5x25BV3hdBkM9MjLH1Z00HWqHWUoEXPNhZS8n31j9VU4HDBOOvPi4ws0yPr-7rUFaW2pbU96QpcdrEQtifOdgEEBK96QqZEhc9s1OpNc9vbP0MI9qycPl5xrozUOmsYz9Ssaz1uFxSouDaLQb_Do-khRU" group-title="Entertainment",Ciné Catastrophe by Pluto TV
-https://astatv.karaa.web.id/api/s/6541.m3u8
-#EXTINF:-1 tvg-id="6527" tvg-name="Ciné d'Asie by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=4044RW7mgRKNXUgxh1CVk1jtQJB5zre0aNDqEHmpoS31oItqYF0mfOHcZnhh9olK83CWVVM7lj1VjgblYADSW4-sd2e5saRIPJwQexlNa0exQko3F9O-V-y5aYknjexcxZ8_UnoaeQ22T7QO12JpsUq2LlhO3gWEBDsi3bVjlrHHYNs" group-title="Entertainment",Ciné d'Asie by Pluto TV
-https://astatv.karaa.web.id/api/s/6527.m3u8
-#EXTINF:-1 tvg-id="6554" tvg-name="Ciné Horreur by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Fl47rfiWXnm1bdYB_-kNbQvV2-286yGz3mqXcH7yqn1WennNtq4ELIw0HTOyrL8YnjYTejWv7R2PwUrqT-VVrhqwqd_HwLeByU9xjhQ1pKg6H8c3vGDWT1j8wY05j8SzwNdKldHVHGPGEvJ7gLNCyNp9M4kKPSFAfctqXbfYWU6TcE4" group-title="Entertainment",Ciné Horreur by Pluto TV
-https://astatv.karaa.web.id/api/s/6554.m3u8
-#EXTINF:-1 tvg-id="6510" tvg-name="Ciné Romance by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9j7Fe4ib92Ep4YtIY2ZKSEHaButrI45_5M6Eqt6Vjki0O8i8n2VyFvtoJBdhOAunotPQEpTVgiJHuWFG4py2ncyjvvEXbDATF2M19w5l6lgJ61Fr-jyNMuPwnKREmR4SazVZxHGAnQSlOFMhbRnXvCRDsJNqPwKoSWxcXuOclmF9BLM" group-title="Entertainment",Ciné Romance by Pluto TV
-https://astatv.karaa.web.id/api/s/6510.m3u8
 #EXTINF:-1 tvg-id="6493" tvg-name="Ciné Rétro by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=PAGs3q7ykgH0usJW-UOfKGB2NG8sxmbJJgVf3OIucrGDifjaieYy4Di7DpODgTNblv1l_OR5sSIokSjaRZFDmHboA9WWAQLDMlZANZgULXowB2_3fR4qGUH6ntOSr5vWvavygeFvb5Q7L97HJdUDKz76Uumt0IlA-R2cJ0Ywtgta54Q" group-title="Entertainment",Ciné Rétro by Pluto TV
 https://astatv.karaa.web.id/api/s/6493.m3u8
 #EXTINF:-1 tvg-id="6516" tvg-name="Ciné Sci-Fi by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=GrsurLqfOI3fnFbCZOU-jIoDZSiqcTGF_aQPhVEyb3xfXe0O-D6w7Xq31gIBWjd7Zy6Vgg1ka2cZXA9ouxRVTqAmPuNqz6seGniXdXcYqEW3eUuSJ_M-NtmpkrQZHr5eufVJp8jnljCxumfUJC0NDtjsHgDh" group-title="Entertainment",Ciné Sci-Fi by Pluto TV
 https://astatv.karaa.web.id/api/s/6516.m3u8
-#EXTINF:-1 tvg-id="6517" tvg-name="Ciné Thrillers by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uH9lIjvaBusgwYUjUyGdxiSCOh9qEXGRrxBrLQLZjap6LAHyqfvZMH-fvsR6G_gyRaVK4wMmDrOOQSauNpO3D586QqwXc3iud7Leh6QiDvsuxNKml0ayfDNs75pdlMQRQ2tLRa-z_mbj-aBNvgUh6CPgEQkwONx5oxxHglKZ_QBJfSM" group-title="Entertainment",Ciné Thrillers by Pluto TV
-https://astatv.karaa.web.id/api/s/6517.m3u8
-#EXTINF:-1 tvg-id="6542" tvg-name="Ciné Western by Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0tbrdaaddC16xh8bRYoadOXUoWoQ8La30F5fqLf1810WMbXNursWDtKK8-CqTjd_rLJckUXPht-liPskhK_5mY_jMPUC5qlL2DjteBF0LkqKgAEawZg9U74oOqTbKqCwRUQOgJ7VW07-Rghq0tVAWVUvhZ0Ml_pd6MGwMWUeCHJC9zg" group-title="Entertainment",Ciné Western by Pluto TV
-https://astatv.karaa.web.id/api/s/6542.m3u8
-#EXTINF:-1 tvg-id="5671" tvg-name="Cinépolis Channel" tvg-logo="https://astatv.karaa.web.id/api/lg?t=pCerHFmiY9Fhdrj-0T-Z3qH_x8A4VwzaGhChxjIcHO_tEECIgKtsOtEBIQuIhrrWJglfZmsbBR_oELNgjsSnTLeENQ1AKte-v17eJZcJtx-f1cyej7ysyJfegi6t2KatU8-lmDgKNuvGxPJD-PfBUZLrQvrOmcoYdYRp2FENWRcDx3g" group-title="Entertainment",Cinépolis Channel
-https://astatv.karaa.web.id/api/s/5671.m3u8
-#EXTINF:-1 tvg-id="6412" tvg-name="Ciudadanos por el mundo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=svQtz0FTdbUP1-RgqOr5xMTnNGkbsRsG218SMgtmGCf117MJELf-OrieWphZSP6PoDngdpcXfxBeBeTwSgWOPkH4TCbcy9CE1DmJzx6pgK3PqI5sZ-8hdwlDC2WOfv_k3I6F3ZJCfZUymsiOaMT4sktGr4kA" group-title="Entertainment",Ciudadanos por el mundo
-https://astatv.karaa.web.id/api/s/6412.m3u8
-#EXTINF:-1 tvg-id="6011" tvg-name="Classic TV Comedy" tvg-logo="https://astatv.karaa.web.id/api/lg?t=muDt0kZJxw6ecdBncXcEyuwZRA5FHVbwAFQpit1sVbglQ7ifFpSLQySwAoUzw_sq8SMeM-4uOsi3-L8nqp6tjZBX1Gw8MotgkteuwU1ARDFWjPQ08djMljlmmtT903zrbAZmYsSrEYUtI6RLOoLUyOSgh1OtugJMuofDhM9O3Pa6pXA" group-title="Entertainment",Classic TV Comedy
-https://astatv.karaa.web.id/api/s/6011.m3u8
-#EXTINF:-1 tvg-id="6889" tvg-name="Classic TV Drama" tvg-logo="https://astatv.karaa.web.id/api/lg?t=8HwoHzoicqkXVSO-Q7NH2sK9PuyFzDwK2rQHTz07Xbi14xrVfXk3vineiKlktV2d655s4R2PZWngJfdckjefvBC09Aqx95qm6p4MVHK1l4uFUr4iDPi7vxrjr0xosUlg8zu2wqVzQKABo77XmwiYkpccSaYu" group-title="Entertainment",Classic TV Drama
-https://astatv.karaa.web.id/api/s/6889.m3u8
-#EXTINF:-1 tvg-id="6929" tvg-name="Classic TV: Families" tvg-logo="https://astatv.karaa.web.id/api/lg?t=IE-GqNyFS_ODDNyD-bgV7C2a1PmxResWglS-gZQnuwU49fC4z5wV8MCLt-1Ju4U5MAZfQhGKmDkMIEzf6x-UP5v1iSKWVffwe_gd1WLLQVesHfTPWzj-xCoq2w10Aw-TOZjEWgtjpZN1mt9rtIHxrwy_EaRZ" group-title="Entertainment",Classic TV: Families
-https://astatv.karaa.web.id/api/s/6929.m3u8
-#EXTINF:-1 tvg-id="6902" tvg-name="Classica" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-phruoZzhu2Gr-s2kRFcK_5sESaWgyTAKQjboE4FlUWXqruMyfnmA1KCxp58hBRl04T0cvUS55Ag5BRUVvdIprIs5IRspyrl1hAV9jmVo_l60ibNrowi-bRWZ2TtBAoWSJ4VqzobZLymWfqPwMDdM_c9j8la" group-title="Entertainment",Classica
-https://astatv.karaa.web.id/api/s/6902.m3u8
-#EXTINF:-1 tvg-id="6904" tvg-name="Closed Caption Test 3" tvg-logo="https://astatv.karaa.web.id/api/lg?t=J_D1NKvJzHfc-JbdV-75BEEf8oVn4sBc8_A-JPrHZ_IVjeXFy6V5vb3mmRjnYxqcQPWkM8rCCWS19aBemqwjMHxr1rodVe8nm9CMhKQF" group-title="Entertainment",Closed Caption Test 3
-https://astatv.karaa.web.id/api/s/6904.m3u8
-#EXTINF:-1 tvg-id="6899" tvg-name="CMT Equal Play" tvg-logo="https://astatv.karaa.web.id/api/lg?t=27Dtt01peP7qoP87xvPDaLi6PnxS8pXmfEhdNDAw7czPuAo6-4ywWAHgZjzMbSEYQLbUZIQCQEBhg3CsSTwr8Vsvdr-EOCSR_dELPZvT0KLvblidCFoLGzXoU2qJiGLunzn7ow9rLz4yZzuks5ml8Banwky2" group-title="Entertainment",CMT Equal Play
-https://astatv.karaa.web.id/api/s/6899.m3u8
-#EXTINF:-1 tvg-id="5964" tvg-name="CNN Headlines" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mCMIPfsLbWZzPmXNIVHA2uqGCQl__C7f4LGM6E85JwCQf3QwBWWZySwNhtYLhb3n0B70pn18VC0x-IX037RskpNUR6KYYOFIToZf6DeYTjLnRrOoS3jonLEon2DwiU4C1_geCMp8SJuegO3sbKj0TU2RPEJN5QDsrnVKazESAZIF3p0" group-title="Entertainment",CNN Headlines
-https://astatv.karaa.web.id/api/s/5964.m3u8
-#EXTINF:-1 tvg-id="6128" tvg-name="CNN Headlines International" tvg-logo="https://astatv.karaa.web.id/api/lg?t=NBvRAhVYAcidXkGIjaeRR35tc-XKu03C7FxBKkPAwNAf04JXYH6jei9HMlon77uriYrIPp5UFbUhe9dSOBjq7ggiXdbKSZfzaqxBypRgKGXXkbgmNuh7sJlY5llb45jjVvyHDrfDU7SvOsTPmXpejxjpNWlJj5ZFlUuPO6_6JMLXycY" group-title="Entertainment",CNN Headlines International
-https://astatv.karaa.web.id/api/s/6128.m3u8
-#EXTINF:-1 tvg-id="7020" tvg-name="CNN Noticias" tvg-logo="https://astatv.karaa.web.id/api/lg?t=8zazrk9AbHMjTGTHgN1JRRSpjmlvzeN841Wg1Hs7_aUweypwzNftv2R7Po3mU4dCFnsZrv5M7QMQw32OeS1OkTuoIjoY4_PUj4xbrhXbm0sopwmwbIly5Rx0uRKhiyyJtLYjeXbJx3g5I4DO0xqWp8RcbcY4ln-0ksZXbP938UZC8bo" group-title="Entertainment",CNN Noticias
-https://astatv.karaa.web.id/api/s/7020.m3u8
-#EXTINF:-1 tvg-id="7016" tvg-name="CNN Originals" tvg-logo="https://astatv.karaa.web.id/api/lg?t=BufvpF4js1v23AGn0bVQ3633qj7oG8e4zUzoERTDTMI_hyleYncLCLDlXIoOcLDHt0mvO4UwharoRTJiyIyCRp7BKkYTYipaiopecXO8UBJRQQHeMLqSNzFY9dqNVfbnt0GvUXOJ93iUgVTe3b4eKd6h2pHBm1BXHsYWswVOlEXlO9A" group-title="Entertainment",CNN Originals
-https://astatv.karaa.web.id/api/s/7016.m3u8
-#EXTINF:-1 tvg-id="6142" tvg-name="CNNi" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2V9k9XfEPMNXrXhCF8AYcXZCFjY-1n0S36t6VVw1ti_sbE2vMpZBc9M42Atw8AvHNfbzu5ADMQLGQ26kdjhysWSZrXVL-fE21Kcv7MvWBgAShm5fG6tHHsRJwsh4RmXMhVBUSR69E_rn6rs3c18tDPzO5aOpogRTcIOPL2iLjkNUoL0" group-title="Entertainment",CNNi
-https://astatv.karaa.web.id/api/s/6142.m3u8
-#EXTINF:-1 tvg-id="6525" tvg-name="Coeur Océan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CT6eeK4UmZpGcw4cS7yLRcEEdirxOovP7Z-I9l77BcQ4zQrru6pW2a4i3FYL-TJE4_0zQQUhvJcHdrLrKKjPTHSiu0ZAPYG8hViH0g9TtTCpVlNgcHYsW5JEkxsln34jDQJL9WElkmi8L4OjYilZrF-cAELw" group-title="Entertainment",Coeur Océan
-https://astatv.karaa.web.id/api/s/6525.m3u8
-#EXTINF:-1 tvg-id="6828" tvg-name="Cold Case Files by A&amp;E" tvg-logo="https://astatv.karaa.web.id/api/lg?t=nxbVxMLhFfXullA6Z1uwVpNh0TqyDO30ep_PDDTPUViy_iyvV83uaPLY8dsF_i6tYQcx_azkglEexcbQ0zdKD8B3kUOkeXntsBSJrSeS7rDhlRN0r8zG56SDWfxGCJl4hPHINnjnNrh1OiiFmMRPdkaSQrkWurtl_trZO0aYHJy8j6Y" group-title="Entertainment",Cold Case Files by A&amp;E
-https://astatv.karaa.web.id/api/s/6828.m3u8
 #EXTINF:-1 tvg-id="5924" tvg-name="Come Dine with Me" tvg-logo="https://astatv.karaa.web.id/api/lg?t=U4wllj39OgB_64u2pUdUxuQbYZKBOGLuMvbIdJsxeIySEjzLuVEjicjq6qZle_kC441xjx5GrkBs7iN80DsVmoWcPw1dW5GVcNuE1LNS2Mnv1FM5f66nDsPi3O9TLQ6tDgzZoyuiE6-PR_US7GdLPtNPNGz3" group-title="Entertainment",Come Dine with Me
 https://astatv.karaa.web.id/api/s/5924.m3u8
 #EXTINF:-1 tvg-id="6462" tvg-name="Comedia a lo bestia de Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YrLWUhYze-mvHAg93scBDl_YzBjLaoq3G60LJuibfZ_DAVQ2JwnorSaAD7dLuRPvYxEUVH0AcR9ibSISIb-oiIUTam3eGbXB3x6nOREMJl6vDH-cSHwbebz1dJhod-qnolo7zNV0y6c8rimPhz7emovCmyJPKP7mMoRSuV4RB19sbws" group-title="Entertainment",Comedia a lo bestia de Pluto TV
