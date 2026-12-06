@@ -34,6 +34,9 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
+#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -1477,74 +1480,16 @@ https://astatv.karaa.web.id/api/s/6740.m3u8
 https://astatv.karaa.web.id/api/s/6987.m3u8
 #EXTINF:-1 tvg-id="5647" tvg-name="Barça 24H" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kSZA8VYUaF-t-WZpf842xY2PI8GoRHWLbpvdHR36UQ6gRW3clPmfQf0UGrtaMOfkWkirW31ul5ZmQLMwXIrysnOSYlVxQLmcRlNC3O-IFFNH8MGtZIPkLUxhFkQW-VpF-H8qxzXQuJmnA84hj0uzPJatUIMPJrMpKwcdkot8mRwatA4" group-title="Entertainment",Barça 24H
 https://astatv.karaa.web.id/api/s/5647.m3u8
-#EXTINF:-1 tvg-id="7067" tvg-name="Battlestar Galactica" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Cg_or6WFZUVmBAwl-M8Id2ytg9C4YeExS3h_R8BmQv8y5JboIvRmu91mYbM9ufuCLpp1FGh0wdwPXzPaWyzlhvp4qBhNkHE5l-C_SwUqqMGrs5dk6haZqnZZtXG3qq5cKk40HFeYSlSa0PoI3nsHQVJGM8t0OFYDhbql87PUiq2EMQo" group-title="Entertainment",Battlestar Galactica
-https://astatv.karaa.web.id/api/s/7067.m3u8
-#EXTINF:-1 tvg-id="5824" tvg-name="Baywatch" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kIZIAjx_hS0R8p04qNDkuV1FZ6inu070kzMnftqbFTn1H7N4_RAWwlMArj7Ww8EeW-vciN6NRH_R0ROEzyl54iGlfGjNx0encz-cCaNUjCxF6e9ONL6oj5ZWEHqr7PoWKvqYqgPd3Cmgt2t7p5L9YFnnL4uS" group-title="Entertainment",Baywatch
-https://astatv.karaa.web.id/api/s/5824.m3u8
-#EXTINF:-1 tvg-id="6076" tvg-name="BBC Lifestyle" tvg-logo="https://astatv.karaa.web.id/api/lg?t=y8BnB68iO-BKaPk9VSWGtGP6CwRAE6kwrIm9U3YJ81wPQw59N83wJ8Gp8hQ8h00sNMWXZHuUc6cUT-R7nE6pqF2CFzQpADdFFYIHGTS1TZCAFXOon1kZhPFriuH3NNQUJP8ZZq2LUuqQD5-KlXrxE9l1wtf3tkPKWlt1Z_uLld1XOVs" group-title="Entertainment",BBC Lifestyle
-https://astatv.karaa.web.id/api/s/6076.m3u8
-#EXTINF:-1 tvg-id="6408" tvg-name="BBC Series" tvg-logo="https://astatv.karaa.web.id/api/lg?t=b6KRg00xOJcAVgN3ZSLZ-QjuZZcpWM-RYVvQp5qpcR-_doLhmDF0Bhekg4S2NPl35vH_wHuH3rKrK36QOEEJezE0yiLlMuxOuyWNSMwsl6Rht0-zeUBxw_Y0oottjH9sMsibQSGPb8jnnDmBy2xtL2pTDKM2KNT0RU72P6veh8o3nlk" group-title="Entertainment",BBC Series
-https://astatv.karaa.web.id/api/s/6408.m3u8
 #EXTINF:-1 tvg-id="6232" tvg-name="BBC Top Gear" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Vht9vnxEbP3h2Y6xJnSZWHPzL06WUzYUaRybKy7Sq1qCf8r6RQp4bD0pYThIqIqfPhjpJ5kQ15MXwe5rRH5E8WA_HSAIB2mrdJvlaUwVWMXruXFXTdIpWhTI6r5K2KthQSWPMGph_NeuOiVloOBD-UQIagBW" group-title="Entertainment",BBC Top Gear
 https://astatv.karaa.web.id/api/s/6232.m3u8
-#EXTINF:-1 tvg-id="7048" tvg-name="Beach Day" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1NKLG-aIDX6IUZpSpVrEfT8wC_sHSbH59mC4_lXAafWXT56abRAhy-VZQgGgMZIgODtwy3CLTZCSSBsE46GE6ef_eBIot5LlYUDU0vB1L44CgGSAu69ZKTMZGgWID2MxbNDc7Is8mjmoc5ry6A-GIX8ItUtvV-j47wlR0r4YlvtHMhU" group-title="Entertainment",Beach Day
-https://astatv.karaa.web.id/api/s/7048.m3u8
-#EXTINF:-1 tvg-id="6269" tvg-name="Beauty and the Beast" tvg-logo="https://astatv.karaa.web.id/api/lg?t=VOZ6Uwu58umz2YiNSNq886RvYormbs-J4m48rY3MyuK7mtePqRUN95mGEs2Z7r4NaKv7jx-wsXTl5si7ANGcPfYsYwrx719yVuN1Let6F7J9sQ7bSk0GDpNTn7bpAB6HVpszezOm62koYT0xs7doRnKo3YMY" group-title="Entertainment",Beauty and the Beast
-https://astatv.karaa.web.id/api/s/6269.m3u8
-#EXTINF:-1 tvg-id="6265" tvg-name="Beavis and Butt-Head" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zt367zdrcfYv8NPRqKDqV76M0-thKmKxoQy7QIghte69R3OJatg_BCIl77nOyoO7cZKdQ7WqUlWIZqmBI0oDYo1VBsRhlcTXyiP7zkSkAcW3XgkO6IHXjKxCbIcIKLwwZbYV44sYMcczWUSbcLtBHBRB2psz" group-title="Entertainment",Beavis and Butt-Head
-https://astatv.karaa.web.id/api/s/6265.m3u8
-#EXTINF:-1 tvg-id="6886" tvg-name="Bellator MMA" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CXuTLcyFC6j-tqtdG8Wgb1R8ju46Hi9UOOe8-5Uqr5dx61kXZZ7Dw2usgXzj0pEMgOFHCCHQlEdtZOMAReb1pXLgblxFEC9tawbXTjoTmBR-U2l5zuVicugGroOYtF0RqX_rE6jjGszbcMiuJIoM7D2ZLSaq" group-title="Entertainment",Bellator MMA
-https://astatv.karaa.web.id/api/s/6886.m3u8
-#EXTINF:-1 tvg-id="7050" tvg-name="Best of Bobby Flay by Food Network" tvg-logo="https://astatv.karaa.web.id/api/lg?t=liIqdS-VtHKvncKa0Fn-NsP49t-PafD0hJLqFfPdrvmDmorUycQpQqX7IaUQrYidZdgdCGpFCFBfOLCYEMMDsAKmrnDZZNJrl0cwnmCveFvyquIh4ano6NX6Nva8V8VqTfnPsBFtJXgFhmwGJ6GKkDYhbi6_q-T0orSgs8u-QStDK7c" group-title="Entertainment",Best of Bobby Flay by Food Network
-https://astatv.karaa.web.id/api/s/7050.m3u8
-#EXTINF:-1 tvg-id="5958" tvg-name="Best of Dr. Phil" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fSgaGVBKHM3BJZehuEM_qUX6hYrsF62k5bA1NqROdv-UmJa1EV8v7KleBgLiZVN-KoY8lcJtCEu-z7PnWCqettXY0yJNwmr0QlRNIxa-LY1j8JlaZmn2jnpC-TryY1Q25ugTvemDMAoXOYCNUq1Cj3rHpaCa" group-title="Entertainment",Best of Dr. Phil
-https://astatv.karaa.web.id/api/s/5958.m3u8
-#EXTINF:-1 tvg-id="6366" tvg-name="Best of Magnus Midtbø" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2RbxIodqJQQYinyDC4n_OwYvHxVBCi9Tl4UpNMdB9pqn4EWwZmjSWMXYW-RdJgN0-Aqsl-DxzrWQsiTZbwqidRuWLzZPdfyxG8-fqeA5rdHw5ugrK96sI0yB97_QLCxgERTYjqhOH0tpiLyTMQxhJ061aKhKkDwJdZ0RYf9dugJ_RQQ" group-title="Entertainment",Best of Magnus Midtbø
-https://astatv.karaa.web.id/api/s/6366.m3u8
-#EXTINF:-1 tvg-id="6797" tvg-name="Best of Paradise Hotel: Finalveckan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=W8hfB7i1J4pxl202cMeoTgtJIsC4ImA791bEPQj7ekWy246n-Pe0QiehZge1lp-6IejuSDmiCGXqosB_g0xzFGh3C6iaX656QI8XyMSpJmv4KhzC-i_bA7EzfsdCjvQ4X0HYhUZB9D5BVeEMpcD0_HyqHgiW" group-title="Entertainment",Best of Paradise Hotel: Finalveckan
-https://astatv.karaa.web.id/api/s/6797.m3u8
-#EXTINF:-1 tvg-id="6795" tvg-name="Best of Paradise Hotel: Kyssar &amp; kärlek" tvg-logo="https://astatv.karaa.web.id/api/lg?t=E1x-FNaesFflgXJOwr-HZG1VbZfoMi8GHy5NX3M9aoW1e48bR3h8R5VShPkcTdRtl82kFdjPMOdXnRCiTMHAU3Od9lTtrRUHQRUkp7Avf8mtvXN7n3_4T87VI6F2HkAB2UA916v3Lo4CfVQplt2E0sUjtwlW" group-title="Entertainment",Best of Paradise Hotel: Kyssar &amp; kärlek
-https://astatv.karaa.web.id/api/s/6795.m3u8
-#EXTINF:-1 tvg-id="6798" tvg-name="Best of Paradise Hotel: Pandoras Ask" tvg-logo="https://astatv.karaa.web.id/api/lg?t=vHhwXFvltMSQ6wyhCYaFerab8lkqxbz21_XAw3xJx_vmlIQk1hVknE9cTtOtG6jE4t0ePOvyChKcx-YRzuROKaTr0qJo6iLTz1V8USkMqk05ETdfF-vPo3HEDUdrncrGXjes_dDcsz1ISGjmEu8zDZPOhFfN" group-title="Entertainment",Best of Paradise Hotel: Pandoras Ask
-https://astatv.karaa.web.id/api/s/6798.m3u8
-#EXTINF:-1 tvg-id="6796" tvg-name="Best of Paradise Hotel: Skolveckan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=QRewJGpXyJJvwMuVxyXakRxVLbgv8p47M_W1ZlSUtpDA7blcRMVlKtVouxhAFULEAG9I2HkhXrX2E3m3R18qPjukmejfsKJKbFV7Fp_nzrehxZWFkePXybGThmiGklFM29IqnTza3pm8Dxdw3mLWCyQjsMg8" group-title="Entertainment",Best of Paradise Hotel: Skolveckan
-https://astatv.karaa.web.id/api/s/6796.m3u8
-#EXTINF:-1 tvg-id="5891" tvg-name="Best of The Drew Barrymore Show" tvg-logo="https://astatv.karaa.web.id/api/lg?t=3_oicPzjMIsCEhLaQvVdlBaWJ-juVjFVRF_Mt0ezaF5hsoPYYy2tuE77bVM75ZBY7deI0m1SQyGSKOdSB_IFJx4iIQ5PkTIvwdJqI06CXNyI_F9QC216Qdzmxm3l5ZSC8uMkCclGBFBW5KFjk0O7aj30nA5x" group-title="Entertainment",Best of The Drew Barrymore Show
-https://astatv.karaa.web.id/api/s/5891.m3u8
-#EXTINF:-1 tvg-id="6221" tvg-name="BET" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CY-qZNbtP6U0AZ4lvel6onkksCqfxaoRsUeCRInTysU73F-M8G21aww4ij2DJytpmfa_8QdZx6KIEKwmJla85FR76flm6iICzsOlm8a-Uq9VzUSMhvghqc19xPGkgCNCMy_SeKgF-T3098UbUAx91JLm5aGN" group-title="Entertainment",BET
-https://astatv.karaa.web.id/api/s/6221.m3u8
-#EXTINF:-1 tvg-id="6822" tvg-name="BET Cinema" tvg-logo="https://astatv.karaa.web.id/api/lg?t=bhxZnX539OGhYB4qcTCIKv6aZ4SGTPfVZ94zu6-E7v5BM2_8uoiLTRC0IRmVQ6vrOMZ1es1SqBtYAAevCJmvRqggS9u-lzWqXJdnN2pcXgGf1qF8TIqo1xc-IPfW6wMqs4pTf5mM4gEt1XYgqsCQNeD9mdU8HG1jhzVCghxrhbKJfBA" group-title="Entertainment",BET Cinema
-https://astatv.karaa.web.id/api/s/6822.m3u8
-#EXTINF:-1 tvg-id="7086" tvg-name="BET Drama Hits" tvg-logo="https://astatv.karaa.web.id/api/lg?t=IeuiFWpgbRSX1KDNxLepinKfYBm7Pejt7iILGbH_23IQnTE6VaPLp1DND7Ze_shhu21kBUKPpyppPcI_n01oWISFdMfijDQ7DHHiV5jgZJmC4OmUdjn2Ai-kzaYfQpO7mVAhftLlWl3Ak_iL-XFcOeCJK-JKeMXIQd6gvU6xBThXqUw" group-title="Entertainment",BET Drama Hits
-https://astatv.karaa.web.id/api/s/7086.m3u8
-#EXTINF:-1 tvg-id="6932" tvg-name="BET Throwbacks" tvg-logo="https://astatv.karaa.web.id/api/lg?t=cbuKyAdXYIkkgkwfkWgU2gpV1SjsKSejX0esopIUwoF5_VpByJJaQzd-mMAougdK-jajkdr5Xpr3QoU4VYgWosmg6zDUGAY0UU_LB-kt2t0jXi8nvUD92aNoF8XeTzz-LlJ86GTyY8mB7XGlbf9Q_2esYXDIcnNRIk3iCY-NbDuYL9Q" group-title="Entertainment",BET Throwbacks
-https://astatv.karaa.web.id/api/s/6932.m3u8
-#EXTINF:-1 tvg-id="7001" tvg-name="BET Visionaries" tvg-logo="https://astatv.karaa.web.id/api/lg?t=cFfJko0w5AllQe4c2vKfFSl7oPM9aM-OW269KzvHjBcqtDKfz2mQqIeZVBpuft9FhmPNdXUgl5Mg24L3Ux4o26OXxLhTFWQEAPVWhNrGYUb0eylLXKAiE0cJhoVVvoyUe0yozA1YCjwUqmFkyBvcdm5sCZaExidmYTfCRckkXdJ_Dmg" group-title="Entertainment",BET Visionaries
-https://astatv.karaa.web.id/api/s/7001.m3u8
 #EXTINF:-1 tvg-id="7004" tvg-name="BET x Tyler Perry Comedy" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mGEv2Yo6u8rpBgaXmoTIskC6g2ODNFO6ebx6qvq1739UcLJ9zHwxR-LPYic3LKJW-ae5sRMj6lT-tVq2o_qoUUAKXehmOMl54_3gZ3UpWaYQoltqys-POmCup7QNVGjlJ2ietzjB5iXm67GYe7YQRuNPY51k" group-title="Entertainment",BET x Tyler Perry Comedy
 https://astatv.karaa.web.id/api/s/7004.m3u8
-#EXTINF:-1 tvg-id="7005" tvg-name="BET x Tyler Perry Drama" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YRzTidmS3W6s4Y3i_IVJrFKW82VCzLzXGVUx8F97daoEZ8389cvM13gWY6xqZGqwXFXajMF_s58hbvSwF2mBTgxV5ChnDcQFMZvDNd_vTJBbYVPqM-IOgH9eJZYp0_sE2jtotueNPJ9x0KEy5rryzExY9yC4FGf8jHSFqIJJAXw1TP0" group-title="Entertainment",BET x Tyler Perry Drama
-https://astatv.karaa.web.id/api/s/7005.m3u8
 #EXTINF:-1 tvg-id="6260" tvg-name="BET25 LIVE" tvg-logo="https://astatv.karaa.web.id/api/lg?t=NYXZP7L6mzjsJ0eSAlxnQHtKeXV23ngBTtcGLrG9gVhYGu275h33O6z46P6aiKoK6bAADMmWWqCf2GBH2Ovo7ttspHvgAd6iducU44C20uxcWXjcQpRgdZQCTBuN_RKrIh0liKNB5J0GiDHxseblaCMKNiYw" group-title="Entertainment",BET25 LIVE
 https://astatv.karaa.web.id/api/s/6260.m3u8
-#EXTINF:-1 tvg-id="6901" tvg-name="Beverly Hillbillies" tvg-logo="https://astatv.karaa.web.id/api/lg?t=m3FgBtjcnXESoNuqlih2KSVcG-qLVDxSFCDK2E1udIasY95KUtr3Sljq626UQmiu_vPJqYB_3lYIJXSDAiVXMSuy1wmahquq2hUhxQ7i-gHBg8a1pGPDEYPMms2jUH2G7R4IuoAmtkwQ-jqAO71QeVvEFlJjDTFBKfh0gq_qKyEycYw" group-title="Entertainment",Beverly Hillbillies
-https://astatv.karaa.web.id/api/s/6901.m3u8
-#EXTINF:-1 tvg-id="6074" tvg-name="Beverly Hills 90210" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RUvqRcz7fwQfZPts2AkSbOjYwKQEOUsKhEDX-J3iLUbxFdBfJRjAgmW83iBxKocWW4_rIuxbn-7jS1VktwDccZYZAMsuMIG-j2I7B-mUpeC-_mY0k2li3JnVrGPpUYC6-aEIFbdb7Tx-v_pgmMfWWFK83LAv" group-title="Entertainment",Beverly Hills 90210
-https://astatv.karaa.web.id/api/s/6074.m3u8
-#EXTINF:-1 tvg-id="6600" tvg-name="Beyond Belief: Fact or Fiction" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RXjvUgvc7_2Rvnjhva0d9jquXLON9e8zgdGRukQYthNtf4ovQlBIdNyIL7Ib1EEMoIOYn8nLEuNZHcT6ZxAjNSQTYZkr7NMTUEFhcc74RA0Qix85jWGV-e6HwFWBkndycJtcEo-PXrKHK_E6nyzk2s5dUpXR" group-title="Entertainment",Beyond Belief: Fact or Fiction
-https://astatv.karaa.web.id/api/s/6600.m3u8
 #EXTINF:-1 tvg-id="5887" tvg-name="Beyond History" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ImCGp8IkolBlnb7RsYU87b9T3Oii-R1IZJ0BjKPqFHmDbAvub6PkX7EgN-MubYV31nQtuLi_nT80RO1xLAh11eseCPy5Cv7zRB-CYe4i0lz_VX0Km2fSwHZfnLNwWZvFeYptNloMK-7PPtk9WOtiLPKm_QBj" group-title="Entertainment",Beyond History
 https://astatv.karaa.web.id/api/s/5887.m3u8
 #EXTINF:-1 tvg-id="7042" tvg-name="Beyond the Gates" tvg-logo="https://astatv.karaa.web.id/api/lg?t=4RsxhJdov0uqKZeO2xgGFrAsf5SQz9rAgO2W5ZSjQ1h1JFcFzg4VYxrVKSmuklsbpWmQaGOXPvf4VNVGqnN5VFt5fq0q8i1zTfbeR_HzS1xzptu9N0NVAod9DTyrQNxvT3M39hb2UxN2RD0KM8PMzMAsj8GsWHrKicCiSoe8oUvyw5c" group-title="Entertainment",Beyond the Gates
 https://astatv.karaa.web.id/api/s/7042.m3u8
-#EXTINF:-1 tvg-id="6482" tvg-name="Bienvenidos a la zona" tvg-logo="https://astatv.karaa.web.id/api/lg?t=rK3osilrwhPsImmThm1nBIlGoJSIcQHvOn9RzwvqFxz8zJAY_IsXACcFNOGYKgalTDzWK-PmvrLzAJ73TKzfA2mokNGrhRqUAJGESDi4P-Q-JJ9LeWLbOJDpqOHG7QdD363zOJLXdmZ0Dyx0l7sA7ZH_8aMzIVZeTb2_PnxD38qIa_I" group-title="Entertainment",Bienvenidos a la zona
-https://astatv.karaa.web.id/api/s/6482.m3u8
-#EXTINF:-1 tvg-id="7073" tvg-name="Big A Anime" tvg-logo="https://astatv.karaa.web.id/api/lg?t=i0_6zplTutdtPXVOMoNQ8uXAOM1skNsIb4qAWF3rtXe3kdKsM8t3_3mBGldp9Ok7pwdv7fXqYYCocA9gyCo3Y65kFPFyGu9aoe5u4DAQIZ3AgP173EQyg0b8kymFzA_S02apQLkQh6pma5sOPBVRRd0eNtZDSoZP8r45pGN9WXh1Euw" group-title="Entertainment",Big A Anime
-https://astatv.karaa.web.id/api/s/7073.m3u8
-#EXTINF:-1 tvg-id="7003" tvg-name="Big Brother" tvg-logo="https://astatv.karaa.web.id/api/lg?t=XNMJMjqoavWzWC8qmb8n0ViFl4vpiExb2o5XL76enoWiQWdRlYYEefLgsZk3puEzfj5DEpBqPMXRNGB8qfB9yXi8bn9PEKYOwCYWLDZs-PrtecrqkZJvS323oBLQbw8_UVKRIk9KEcC6bYBHE-XIMHcCqFbw" group-title="Entertainment",Big Brother
-https://astatv.karaa.web.id/api/s/7003.m3u8
-#EXTINF:-1 tvg-id="6135" tvg-name="BIG BROTHER CLASSIC" tvg-logo="https://astatv.karaa.web.id/api/lg?t=XL5AMLb_xbF36N6nwknX3TtEK9gUQJP8cpnigGGbYK77wvgMR4RJWqOHKLYpRtnGDe_jibBYZ5VgCa4EUqnX8AYuWAEp-zkyAXB_6p5DeRWy61sMIi7Uw1OBYrQezfs65fm1s49GQ1A5qnxmTPWbuonBmZ4b" group-title="Entertainment",BIG BROTHER CLASSIC
-https://astatv.karaa.web.id/api/s/6135.m3u8
 #EXTINF:-1 tvg-id="6389" tvg-name="Big Time Rush" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kEJeWkH3-9Yq8k_oDlv2ADko0X4NTLN4SyioGFamNtyGgZt1SMit_QNwaEjr2aQMp47SydO0NLUjsc93oziWKJOLU-GXep0VamdaUrDz_0tblF6hi4ofn02n4pcNo5pOkFABZGHVO0sP0ghS1ibx7pj4aMbA" group-title="Entertainment",Big Time Rush
 https://astatv.karaa.web.id/api/s/6389.m3u8
 #EXTINF:-1 tvg-id="7087" tvg-name="Bizarre Foods with Andrew Zimmern" tvg-logo="https://astatv.karaa.web.id/api/lg?t=17Suc7P27YcatZOqDj4f7eaRGsX3kZ3wHujpiBPUnFL1vApub_AB8Xhc5xJrVN-3kQhBjGhS3omROFeTaNR3Fol8UZzMFQ_dii-2DQ_rCwYkMaGsDC_rfF_jyEFKUy9zWnYC2dbrARLx7mlIrVRz1Y8f3d4x9PIf68DRCt4HNetsCO0" group-title="Entertainment",Bizarre Foods with Andrew Zimmern
