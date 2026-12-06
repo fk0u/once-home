@@ -1175,8 +1175,6 @@ https://astatv.karaa.web.id/api/s/7180.m3u8
 https://astatv.karaa.web.id/api/s/7181.m3u8
 #EXTINF:-1 tvg-id="7183" tvg-name="ORF Sport+" tvg-logo="https://astatv.karaa.web.id/logo/7183.png" group-title="Sports",ORF Sport+
 https://astatv.karaa.web.id/api/s/7183.m3u8
-#EXTINF:-1 tvg-id="7184" tvg-name="Overtime" tvg-logo="https://astatv.karaa.web.id/logo/7184.png" group-title="Sports",Overtime
-https://astatv.karaa.web.id/api/s/7184.m3u8
 #EXTINF:-1 tvg-id="7185" tvg-name="Pac-12 Insider" tvg-logo="https://astatv.karaa.web.id/logo/7185.png" group-title="Sports",Pac-12 Insider
 https://astatv.karaa.web.id/api/s/7185.m3u8
 #EXTINF:-1 tvg-id="7186" tvg-name="Persiana Fight" tvg-logo="https://astatv.karaa.web.id/logo/7186.png" group-title="Sports",Persiana Fight
