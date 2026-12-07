@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-07T16:01:14Z`
-- **Last Checked (WIB):** `2026-12-07 23:01:14 WIB`
-- **Batch Slot:** `32`
+- **Last Checked (UTC):** `2026-12-07T16:31:35Z`
+- **Last Checked (WIB):** `2026-12-07 23:31:35 WIB`
+- **Batch Slot:** `33`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `1` · 🟠 Replay: `0` · 🔴 Dead: `15`)
-- **Average Live Latency:** `1510 ms`
+- **Channels Probed:** `80` (🟢 Live: `67` · 🟡 Blocked/Geo: `4` · 🟠 Replay: `0` · 🔴 Dead: `9`)
+- **Average Live Latency:** `815 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 411 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 52 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 468 ms | 2585 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 675 ms | 2529 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 535 ms | 123 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 401 ms | 98 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 825 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 689 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 249 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 242 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 23 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 75 ms | 2585 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 96 ms | 2529 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 59 ms | 123 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 63 ms | 98 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 135 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 118 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 284 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 337 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 339 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 363 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 398 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 263 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 265 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 269 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 270 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 271 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 272 ms |
+| TVRI HD (1080p) | `iptv-org-id` | 🟢 live | 200 | 476 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 505 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 505 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 511 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 513 ms |
 | TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 529 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 543 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 544 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 546 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 548 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 551 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 554 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 555 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 569 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 573 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 575 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 585 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 593 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 595 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 601 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 606 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 610 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 645 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 807 ms |
-| CNBC Indonesia | `iptv-org-id` | 🟢 live | 200 | 1172 ms |
-| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1194 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1450 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1456 ms |
-| La novia de Estambul | `dhanytv` | 🟢 live | 200 | 1501 ms |
-| Les Schtroumpfs | `dhanytv` | 🟢 live | 200 | 1508 ms |
-| Les Nouveaux Detectives | `dhanytv` | 🟢 live | 200 | 1527 ms |
-| Life &amp; Legend of Wyatt Earp | `dhanytv` | 🟢 live | 200 | 1547 ms |
-| LiveNOW from FOX | `dhanytv` | 🟢 live | 200 | 1555 ms |
-| Les filles d'à côté | `dhanytv` | 🟢 live | 200 | 1557 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1615 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 1617 ms |
-| Living With Evil | `dhanytv` | 🟢 live | 200 | 1711 ms |
-| Le miracle de l'amour | `dhanytv` | 🟢 live | 200 | 1726 ms |
-| Le sorelle McLeod | `dhanytv` | 🟢 live | 200 | 1738 ms |
-| La Selección | `dhanytv` | 🟢 live | 200 | 1757 ms |
-| Live PD Presents | `dhanytv` | 🟢 live | 200 | 1762 ms |
-| KultKrimi: Ein Fall für zwei | `dhanytv` | 🟢 live | 200 | 1874 ms |
-| Let's Make a deal | `dhanytv` | 🟢 live | 200 | 1897 ms |
-| Leave it to Bryan | `dhanytv` | 🟢 live | 200 | 1913 ms |
-| Les vacances de l'amour | `dhanytv` | 🟢 live | 200 | 1930 ms |
-| Les Anges | `dhanytv` | 🟢 live | 200 | 1936 ms |
-| Liebe Sünde | `dhanytv` | 🟢 live | 200 | 1966 ms |
-| Langt fra Bryggen | `dhanytv` | 🟢 live | 200 | 1976 ms |
-| Les Années fac | `dhanytv` | 🟢 live | 200 | 2022 ms |
-| Les Z'amours | `dhanytv` | 🟢 live | 200 | 2112 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 517 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 518 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 523 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 528 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 530 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 539 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 553 ms |
+| Lyxfällan Danmark | `dhanytv` | 🟢 live | 200 | 569 ms |
+| Married to Medicine | `dhanytv` | 🟢 live | 200 | 591 ms |
+| Man with a Plan | `dhanytv` | 🟢 live | 200 | 615 ms |
+| Lyxfällan Norge | `dhanytv` | 🟢 live | 200 | 616 ms |
+| Lupin | `dhanytv` | 🟢 live | 200 | 625 ms |
+| Los Gipsy Kings | `dhanytv` | 🟢 live | 200 | 638 ms |
+| Mannen som talar med hundar | `dhanytv` | 🟢 live | 200 | 639 ms |
+| Love &amp; Hip Hop | `dhanytv` | 🟢 live | 200 | 648 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 652 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 658 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 661 ms |
+| Love Island UK | `dhanytv` | 🟢 live | 200 | 665 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 673 ms |
+| MasterChef Argentina | `dhanytv` | 🟢 live | 200 | 698 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 726 ms |
+| Los Padrinos Mágicos | `dhanytv` | 🟢 live | 200 | 742 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 756 ms |
+| Love Boat | `dhanytv` | 🟢 live | 200 | 819 ms |
+| CNN Indonesia | `iptv-org-id` | 🟢 live | 200 | 826 ms |
+| CNBC Indonesia | `iptv-org-id` | 🟢 live | 200 | 834 ms |
+| Love After Lock Up | `dhanytv` | 🟢 live | 200 | 857 ms |
+| Los Mosqueteros | `dhanytv` | 🟢 live | 200 | 883 ms |
+| Louis La Brocante | `dhanytv` | 🟢 live | 200 | 883 ms |
+| Love Island USA | `dhanytv` | 🟢 live | 200 | 968 ms |
+| Love Island: All Stars | `dhanytv` | 🟢 live | 200 | 973 ms |
+| Madre | `dhanytv` | 🟢 live | 200 | 977 ms |
+| Léo Mattéï: Brigada de protección | `dhanytv` | 🟢 live | 200 | 1004 ms |
+| Lyxfällan | `dhanytv` | 🟢 live | 200 | 1017 ms |
+| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1056 ms |
+| Los caballeros del Zodiaco | `dhanytv` | 🟢 live | 200 | 1056 ms |
