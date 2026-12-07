@@ -34,9 +34,6 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -1892,6 +1889,10 @@ https://astatv.karaa.web.id/api/s/5825.m3u8
 https://astatv.karaa.web.id/api/s/7031.m3u8
 #EXTINF:-1 tvg-id="7053" tvg-name="Delicious Eats by Food Network" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9OOl-IjNetkzCQA-7DF-EQwLil-83J1aAziRcReuCvTdFD3Dfq46Icpu9axoG4QeVVd5tfXzoC1rsNU8v49JkQ6J7Q5dvT5OBWLZwcVDQpGiebuOuabgTcGh9CcwQX1eW2zD1aEB9wBDf0LgrqBpOwkD6Jyq7bUggtKAk3LsrS4eLxo" group-title="Entertainment",Delicious Eats by Food Network
 https://astatv.karaa.web.id/api/s/7053.m3u8
+#EXTINF:-1 tvg-id="6329" tvg-name="Den gode gerning" tvg-logo="https://astatv.karaa.web.id/api/lg?t=i9y9pdYvhqVwmVYKFoyA5iilKGnPqQbA6EZrRphc2VvcmvwH7LDXBWTQ5qEVPRa3Vvh2WBC4A3NyxIy41_8TjA-QFmFKBv0CLqAMMlJpYtOQ5-4H4y33AQfzVCoA5-ZiGdEocSjsc4m2w9oZp8G9g_dL_4UZcdR2qpYFZG0flIoCuTM" group-title="Entertainment",Den gode gerning
+https://astatv.karaa.web.id/api/s/6329.m3u8
+#EXTINF:-1 tvg-id="6301" tvg-name="Den gule sofa med Allan Sindberg" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ZEmU88vYVbae9hUWHjxXSev4_UryrrU33i4mx_WBx1rNnx-A1irDvUO5znOAEJ6w6m7IqFHdOHtt9RBin4FlNkdfxOeEfuNzBuNcpgaFRbLDyis4HQGc6GJlI5HgMBJm724VLiHY0plDBZm4uT9OLQRH8n3M" group-title="Entertainment",Den gule sofa med Allan Sindberg
+https://astatv.karaa.web.id/api/s/6301.m3u8
 #EXTINF:-1 tvg-id="dens.food.channel" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Entertainment",Dens Food Channel (DensTV)
 https://astatv.karaa.web.id/api/s/i10017.m3u8
 #EXTINF:-1 tvg-id="dens.life.style" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Entertainment",Dens Life & Style (DensTV)
@@ -1907,14 +1908,36 @@ https://op-flashcon-digdayahd-1.dens.tv/h/h244/02.m3u8
 https://astatv.karaa.web.id/api/s/6194.m3u8
 #EXTINF:-1 tvg-id="6154" tvg-name="Der Chef" tvg-logo="https://astatv.karaa.web.id/api/lg?t=oxR-YbibQLq7cl0evHEyy4pVOXGm8cEfaBe7rz852HSkN5Vd6atBgyst8yTb_3yYs9Vjk2SBbfgUh9r0WXGoipZ78UpMu3tKvXel7oh8EBPZcZ_FZxTSn510I5lY5nzDtLC8vx_-kiCyhVBGeYL6l0hJrYnoT-IZIk6zoGivNEDh7rI" group-title="Entertainment",Der Chef
 https://astatv.karaa.web.id/api/s/6154.m3u8
+#EXTINF:-1 tvg-id="6088" tvg-name="Der Denver-Clan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2TS0iXtIVZyYflDTgbcjNrfWttqdWw0NBbJEZ9XZHqPmYjZ1N8x_bj0MAlcFSsifaiMkU0eT5qOe0zIe5ZN2BXFtVMA8Vn34LxHpUYKHWiFpbU7lVySvVJYy0yO_ITgqmALElho6wXEUESCMGcLNmiDWAYWu" group-title="Entertainment",Der Denver-Clan
+https://astatv.karaa.web.id/api/s/6088.m3u8
+#EXTINF:-1 tvg-id="6175" tvg-name="Der Fahnder" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FnGE8icuEXiXGCvXszBtFAC-ExoUCsMvjK4NWf1-Gly8u-Y9KaX1PvNjHGnD8Jn1TsHvanW0J46DV_Tzrj0vxNwEZF_6jjwJbxLWZOofK2fw5fUI6k2hQl8IHbHck0OWTM9fjUBH4N0fymUvThnMnO3xPEPPwPgUEovqwN7z9vsIJAE" group-title="Entertainment",Der Fahnder
+https://astatv.karaa.web.id/api/s/6175.m3u8
+#EXTINF:-1 tvg-id="5608" tvg-name="Desafío Super Humanos" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zjpjfYYcD_e67uTx2rmmSJT7weqIimN6SCHylDUMxWwQnEle1nzzRKG88vmWTQ5-7pCfYMzqTKftWTRN-iMQCd4H-_wAnHQqvdVeDv68c530m3tAtunx7kZTzecStaGJxMupJwTYlFhHo37FuyzwOc7LPO6X" group-title="Entertainment",Desafío Super Humanos
+https://astatv.karaa.web.id/api/s/5608.m3u8
+#EXTINF:-1 tvg-id="6793" tvg-name="Det stora experimentet" tvg-logo="https://astatv.karaa.web.id/api/lg?t=vhTvDO8F6xxk3YJXvBj-i5ekaaAar5Td2pskQS7i39DEVBgOTZC2L2zIh4q7KwSFwggSUhq_zU23BgEqTIqFryJaZhoS-goETCkLr_ghMkDFaDZ5IaQY2_ayzufGDNufqEskcSZLIn7wX4BhBvOATEN5g-nN" group-title="Entertainment",Det stora experimentet
+https://astatv.karaa.web.id/api/s/6793.m3u8
+#EXTINF:-1 tvg-id="6273" tvg-name="Det store eksperiment" tvg-logo="https://astatv.karaa.web.id/api/lg?t=37-yD6BLxzziM2Z524ob6i3ZlD7WhXZpajfCTFChgkuAaqNmsHJEFQ3774YGTtFjJRMqsW8RD1lmUXyTFQRdFESHzG3RwEckgHCtP8oDGGzdWU_zelm_Qmzyrra3QWgVRObsngmRxo84_xXwSqVuKxOVSFy8" group-title="Entertainment",Det store eksperiment
+https://astatv.karaa.web.id/api/s/6273.m3u8
 #EXTINF:-1 tvg-id="6765" tvg-name="Det store eksperimentet" tvg-logo="https://astatv.karaa.web.id/api/lg?t=U6ED67qxJEn8lSGBXbNljLUnX5caAVKz7bMPyIG-W2ry8WXstw0I-2KtpQROX-UNPIc6aEV3KHByJWSbX3eTorStyRjglSdq6AOJyF2tv9j_svqxcHeoDzDgADF0ePgubqQQWmfHxZ_-yrrvQGHEQnrLUAmC" group-title="Entertainment",Det store eksperimentet
 https://astatv.karaa.web.id/api/s/6765.m3u8
+#EXTINF:-1 tvg-id="6414" tvg-name="Detective Conan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CT6hPDf-z2cmeTX_KOmGVWWJJE8jta6DPrbpjH1H1x2SRbQXEIW_7v481CdyHPMupD-6t5gbu_5MGIAqPbSpnr7rLQcTJkp5JL4hSrwY2qrvMb1IQRmHzUGDVb6FG3ggEj8NY7V0WUxWHsC8IAAA-0e5dlRycZIJcJMPH95w5e-nV4g" group-title="Entertainment",Detective Conan
+https://astatv.karaa.web.id/api/s/6414.m3u8
+#EXTINF:-1 tvg-id="6295" tvg-name="DFB Play TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uX3TTJcycy0my2hvuE75mFgGpUIN1pns41grXDYrK9J1G-xDDjviLjOQDOPRBWy-YMPvan5CZAq8Otqoc4ZbrD6_pFa1uptMXCIooWRxQvcDja5Rk0D-qj-5EilHF0GiT4O-WtYPNrZR6ZwJmG6LSfZgWJlCh2L0XDenTOVWR561dh0" group-title="Entertainment",DFB Play TV
+https://astatv.karaa.web.id/api/s/6295.m3u8
+#EXTINF:-1 tvg-id="6298" tvg-name="Diagnosis Murder" tvg-logo="https://astatv.karaa.web.id/api/lg?t=tX9MozIvdK5M1gLYb96UyhL2D3_HrK_eALb5cBwlI5vZG7T4VsKM8z4t3ihzO-XbbrNT9F1-Mx78fLGzQNLY2pmQ6F6fPQ5nIfPaFd4p8AEE9U6IZzslgLmoltLpuQhqhVdfmuqaJTqRfzmK-v00FTRnS_ST" group-title="Entertainment",Diagnosis Murder
+https://astatv.karaa.web.id/api/s/6298.m3u8
+#EXTINF:-1 tvg-id="6548" tvg-name="Diane, femme flic" tvg-logo="https://astatv.karaa.web.id/api/lg?t=4wYRhbi8X4Mky_5UDaeHQmaCyOpfY_eMHfONpvgjcOYY3LIxsbKS8jItu3BknHDfvJO-pJB9eJsucyuEVU95EHfoM0psPmX-4hTB_cTUHFpjk_V2LybxG1HfaeY61Xz2mnL28vd3UR-o42pXfdD26zCRy5MW" group-title="Entertainment",Diane, femme flic
+https://astatv.karaa.web.id/api/s/6548.m3u8
 #EXTINF:-1 tvg-id="6204" tvg-name="Die Addams Family" tvg-logo="https://astatv.karaa.web.id/api/lg?t=2ode2_XbF0NTZivG1QXLXnT_hatL_EgcTOfZncl7eqAC3s5dVZVX07V6i-FHpS0aLMI-Cclhbhsn3y_th0Ba-xIekGshRSWcO6-YoXT7vE1ibLhal93fJEg_GaRfU4FsDrdMDuUx1VSbg_BC7wZBqefpZJc1A713aePCCBp2gfA3ctA" group-title="Entertainment",Die Addams Family
 https://astatv.karaa.web.id/api/s/6204.m3u8
 #EXTINF:-1 tvg-id="6173" tvg-name="Die fliegenden Ärzte" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fCrcZVQnpereWzPkNFhAQt9ZN54ne5TBLNweYPv1TpJ6F7C20BavePpRqBof1U16LRJyM34Kuvm5rzi_Dkp59tDdl8FF1KnIgAP952T8EC7ZB5ozrHkWm8VV9obYbOa3N3BEdSMB8IilNcUeKQ2DSG-5uhyqul9qY6NrvooGvnm1a6M" group-title="Entertainment",Die fliegenden Ärzte
 https://astatv.karaa.web.id/api/s/6173.m3u8
 #EXTINF:-1 tvg-id="6197" tvg-name="Die glorreichen Sieben" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hFUfvfbnfE83FQa0HFnQSjU8uW4VD848mDuonVEucNLFOpg92UVvzYjPMwC_Ti87BjEMOWn7Ga5QodROaR-kvVX2vavmduRU0u6FtVBf4ebqYq0bH3IR2tZ0xjXEbBp-jQhKWh3H1qAaX0cyOZoekmoA7y4Y7bNdM6s6RpeXL4i75aA" group-title="Entertainment",Die glorreichen Sieben
 https://astatv.karaa.web.id/api/s/6197.m3u8
+#EXTINF:-1 tvg-id="6144" tvg-name="Die Nanny" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fYCF0xvn6D_IIROUhF4vrisWuj8l8xRDtW_aTtReUehUOxZl1ugC1twjmLDEqTCBPKouTTqVuLISJ6MwT2kuLZ2jzt1Erw2QV_nn2pMSjmO5w5ad_wG7NR4owKI21WUV2Ihe0_o2HgzqZCAtuOeC1XpBrNm_" group-title="Entertainment",Die Nanny
+https://astatv.karaa.web.id/api/s/6144.m3u8
+#EXTINF:-1 tvg-id="6149" tvg-name="Die Sieben-Millionen-Dollar-Frau" tvg-logo="https://astatv.karaa.web.id/api/lg?t=VZimgpgIbSqJYVxePtKBuJRyU3BAzr3P6USqiyUG55QF0rHXOcMLf_Coet0V8l8x0wd0rUqdHpU1WdVtgKlmeZ_biVPpoxLMpdPEM00tYf2pyZQhaLnQRmS_tfGECRSYDYok0IxKDX6RT4HokO54HF0tlCUO" group-title="Entertainment",Die Sieben-Millionen-Dollar-Frau
+https://astatv.karaa.web.id/api/s/6149.m3u8
 #EXTINF:-1 tvg-id="6100" tvg-name="Die Thundermans" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zHnspYfNIEnukwpVL_7T0c6DPlehkGCrFnBflgPorkcU_TJd72XJl_2iasjuKspU_OC0kWsXR1KLlTxx8ZM6wVV5hyykx5AM_XQI1y6RNXr1ApJ42TlTAiqcjmfr9kqmgHKu4p0x3duQ0OlS-yi121UazmJ-" group-title="Entertainment",Die Thundermans
 https://astatv.karaa.web.id/api/s/6100.m3u8
 #EXTINF:-1 tvg-id="6523" tvg-name="Digimon Adventure" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SGs_0Xg8xsHWeH8-5L8Fjo17aqDmObSk08z0A_UD07s7WyGThnOOkl5zEB06vZdZd2k8crq99txW7UjSoKJuO_qJipvkUlC3EHGpMHgmvXGI1flHIxrtdH1ZMSE7NLriy3S2t0mmOt8jZZxxOvs8eyE3jX_j" group-title="Entertainment",Digimon Adventure
@@ -1927,6 +1950,16 @@ https://astatv.karaa.web.id/api/s/7024.m3u8
 https://astatv.karaa.web.id/api/s/6963.m3u8
 #EXTINF:-1 tvg-id="6728" tvg-name="Distretto di Polizia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hkuv4-PEvIdmwpg1ZKdQHhJoDw-aluJwnKEcE8SnyXaSxjzboY34IOHPDOvU9urOauZgBP6zsVZUjoCwCJLtzpMbBrjEs2kxCZUiRLF4Z-DcW-cJTV0IdKrwUTVBSk2jOoYovdyRig0BhTqW0TAHaC-3i9rdQv33ECbeRtd9vAhf7mI" group-title="Entertainment",Distretto di Polizia
 https://astatv.karaa.web.id/api/s/6728.m3u8
+#EXTINF:-1 tvg-id="6313" tvg-name="Ditzel &amp; Turbomodul" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uiC6_BQk7K-_SGyUU-kbTefQjTF5RdoymjsP7DJvmQBs1P99ACPRpGM_Wx8EjP9TbNNRniHkzXeMjJcauDFXbsVa8rpkHh9_V-E4MRvVxuwMB1BaWWDCfDxFSy3-N0YNFagaWwd4ZNzN0xDInxNeX4EqSRGQ" group-title="Entertainment",Ditzel &amp; Turbomodul
+https://astatv.karaa.web.id/api/s/6313.m3u8
+#EXTINF:-1 tvg-id="6370" tvg-name="Divaernes Dilemmaer" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SxqbgcGn0_2iYf2F8FVBF2EJjwCOoGIL9fwvy_B1HOVgkknqp8916v4x2CX2uijzmXYXbfl9SM7FB-o8tU916QjAS9aPy32jGK2r67el55e2odTJoRwIduqKOcYGeRT7npZUE3xGCfJSWSO7Zl24cZ1tCrDdcT95GHt1NW18n7m81QQ" group-title="Entertainment",Divaernes Dilemmaer
+https://astatv.karaa.web.id/api/s/6370.m3u8
+#EXTINF:-1 tvg-id="5856" tvg-name="Doc Martin" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WazMSLYB3rqH0S7DWQFWk90atRj6jhyTa-4j3pHDjvw1vLkVKoWl6FTui-l-HuqC0iYqntUejWa_iEFxNi1-7etPNMcyrdYAxbaRivt_BbURFQ3TMkH0Kj6wHrchDiyuvQYtqBi4b0sVOHfcg0GUrVdu0WOW" group-title="Entertainment",Doc Martin
+https://astatv.karaa.web.id/api/s/5856.m3u8
+#EXTINF:-1 tvg-id="6233" tvg-name="Doctor Who" tvg-logo="https://astatv.karaa.web.id/api/lg?t=suRkzFRU9w1XhuXbKPuJ61psXVq3l2shBW1V1-X4qCU0GEXiinvaLHod_dikB82C-GP3bhy-OWbUgk2e9PmCEzDWrvg4XG_HJTWDe4NXRpk9vvsiGC1N3vzVT82reQY5ToYNlzybQSfX05pNYCD-SJjWrY1C" group-title="Entertainment",Doctor Who
+https://astatv.karaa.web.id/api/s/6233.m3u8
+#EXTINF:-1 tvg-id="5823" tvg-name="Doctor Who Classic" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zwx-HbhFDWV021zO2Ara_q2vupXWkhtYrt8S6nzzXOjIRRcviFt5nMSuIkhD7GnD6G9NCDvtkboMBJCT1iTxCDoLL2jDt94lnb3QlV6jhI9-xaJNILFtipSPqISMGxrseCsc8PYVdBefLD8MpVOakOg-xO8k" group-title="Entertainment",Doctor Who Classic
+https://astatv.karaa.web.id/api/s/5823.m3u8
 #EXTINF:-1 tvg-id="6315" tvg-name="Doctor Who: Christmas" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uyI8IDzES-EksHsbpxMeQxazoaRWEMTLEB4ZVEQ-E_cD2JBgXLjGLHftlDmrFISdkBjXpXrag5_gbiiUkWNDlmkZXXcU5XAXcDvq8q2rD_f7pbtitcV286CEfd5lQCteqzrBeEkpe1U1QOFR6rMnMHSpAfuqRa7fWXReJXu-WqmcsyY" group-title="Entertainment",Doctor Who: Christmas
 https://astatv.karaa.web.id/api/s/6315.m3u8
 #EXTINF:-1 tvg-id="5665" tvg-name="Dr. G" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Nw39vF2qaiMTYmxaSNhENBGpoofOrT7nPtwRCZWD3tIKNtK14LQi_Vv4CBBszDSV1KMl2C5OWiaihg7RqYrdBv7lNwvNY06dZhHWGdj59rbAaViGs6IrnODzMDIxtWdQUkAvg-R2ZOafnTmv1ufcxeYL__04Kqa6oTBiOHSHlQ618nQ" group-title="Entertainment",Dr. G
