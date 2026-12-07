@@ -332,8 +332,6 @@ https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php
 #KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
 #KODIPROP:inputstream.adaptive.license_key=be9caaa813c5305e761c66ac63645901:3d40f2990ec5362ca5be3a3c9bb8f8b4
 https://a77aivottepl-a.akamaihd.net/pdx-nitro/live/clients/dash/enc/zuf794yutz/out/v1/ca3534bfe4f148298b36719204d108e0/cenc.mpd
-#EXTINF:-1 tvg-id="795" tvg-name="Celestial Movies" tvg-logo="https://astatv.karaa.web.id/api/lg?t=xQnVKgZmsLCWjbkZUJ5cppp54W-J4oFcvs5v0ZVas4TaRbQE3l0FbxUJchZYJhlls-G-HOb5sjZG_OMYBgUp-JVqegfafBtWbAAr861CYjScRko1k2XwTWp01A7AjHbUiJie7sWEqS2H-VV1mlUgDPe66W1b-F47T_EG7MiMQNkLxYW_tnsPjtW8WzJmUxPzzltF-Hiiju2Pqcw8OwBC6vLWCi_-3bV8pwJyYxoPdkc" group-title="Indonesia Channels",Celestial Movies
-https://astatv.karaa.web.id/api/s/795.m3u8
 #EXTINF:-1 tvg-id="CelestialMovies.id" tvg-logo="https://alchetron.com/cdn/celestial-movies-bb30cf54-c796-47e1-aa8f-f2b8bdbbf5a-resize-750.png" group-title="Premium Movies",Celestial Movies (2)
 https://dsgtq5sngxkde.cloudfront.net/celestialmovies/index.m3u8
 #EXTINF:-1 group-title="Premium Movies" tvg-id="Galaxy.id@SD" tvg-logo="https://static.wikia.nocookie.net/logos/images/1/19/Galaxy_tv_2020.png/revision/latest/scale-to-width-down/1200?cb=20241026110710&path-prefix=id",Galaxy (Vision+)
@@ -389,14 +387,8 @@ https://astatv.karaa.web.id/api/s/i10020.m3u8
 https://astatv.karaa.web.id/api/s/i10013.m3u8
 #EXTINF:-1 tvg-id="317" tvg-name="ISTV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=x9DeZy2O18FIqInZXY7Ffn7roBDPVT6GZ1ilpa5sSkhqDPXUGT0ImRA9L6f1992SeOCLlsxra3oYAZRJIkeXsR_xm7E4IXyvUfcnJWqiL9HwcPaQhoxgCgGWzu7I5VIg6BfiRH67XNT6F6TRKP6AzeNvmHu3mc7XPo9WvCXCDtweeNh6n81rP9aWEDrOVMOp4L5qVUAqTeaRk4PxOI2rlTbnTIqwpwiM6loZGtWzAFo" group-title="Brazil",ISTV
 https://astatv.karaa.web.id/api/s/317.m3u8
-#EXTINF:-1 tvg-id="MentariTV.id@SD" tvg-logo="https://thumbor.prod.vidiocdn.com/59CZO-IVdps6hUK6gEQqn-w-bCw=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/8237/18585d.png" group-title="Kids",Mentari TV
-#KODIPROP:inputstreamaddon=inputstream.adaptive
-#KODIPROP:inputstream.adaptive.manifest_type=mpd
-https://vidsemar.pages.dev/terraluna3/8237.mpd
 #EXTINF:-1 tvg-id="garuda.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Indonesia Channels",Garuda TV (ChannelFeed)
 https://astatv.karaa.web.id/api/s/65.m3u8
-#EXTINF:-1 tvg-id="i10037" tvg-name="PKTV" tvg-logo="https://astatv.karaa.web.id/logo/i10037.png" group-title="Indonesia Channels",PKTV (2)
-https://astatv.karaa.web.id/api/s/i10037.m3u8
 #EXTINF:-1 tvg-id="i10042" tvg-name="Salam TV" tvg-logo="https://astatv.karaa.web.id/logo/i10042.png" group-title="Indonesia Channels",Salam TV (2)
 https://astatv.karaa.web.id/api/s/i10042.m3u8
 #EXTINF:-1 tvg-id="i10032" tvg-name="Madu TV" tvg-logo="https://astatv.karaa.web.id/logo/i10032.png" group-title="Indonesia Channels",Madu TV
