@@ -825,14 +825,8 @@ https://astatv.karaa.web.id/api/s/i10103.m3u8
 https://astatv.karaa.web.id/api/s/1157.m3u8
 #EXTINF:-1 tvg-id="i10019" tvg-name="DMI TV" tvg-logo="https://astatv.karaa.web.id/logo/i10019.png" group-title="Indonesia Channels",DMI TV (2)
 https://astatv.karaa.web.id/api/s/i10019.m3u8
-#EXTINF:-1 tvg-id="5487" tvg-name="DUNIA ANAK" tvg-logo="https://astatv.karaa.web.id/logo/5487.png" group-title="Indonesia Channels",DUNIA ANAK
-https://astatv.karaa.web.id/api/s/5487.m3u8
-#EXTINF:-1 tvg-id="5492" tvg-name="DUNIA LAIN" tvg-logo="https://astatv.karaa.web.id/logo/5492.png" group-title="Indonesia Channels",DUNIA LAIN
-https://astatv.karaa.web.id/api/s/5492.m3u8
 #EXTINF:-1 tvg-id="5493" tvg-name="FASHION TV" tvg-logo="https://astatv.karaa.web.id/logo/5493.png" group-title="Indonesia Channels",FASHION TV
 http://stream.mcquack.net/287/index.m3u8
-#EXTINF:-1 tvg-id="5478" tvg-name="Gaming TV" tvg-logo="https://astatv.karaa.web.id/logo/5478.png" group-title="Indonesia Channels",Gaming TV
-https://astatv.karaa.web.id/api/s/5478.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id" group-title="Indonesia Channels",Garuda TV (Flashcon)
 #EXTVLCOPT:http-referrer=https://www.dens.tv/
 #EXTVLCOPT:http-origin=https://www.dens.tv
@@ -880,8 +874,6 @@ https://astatv.karaa.web.id/api/s/725.m3u8
 #KODIPROP:inputstream.adaptive.stream_headers=Referer=https://www.dens.tv/|referrer=https://www.dens.tv/|Origin=https://www.dens.tv|User-Agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36|user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36
 #EXTHTTP:{"Referer":"https://www.dens.tv/","referrer":"https://www.dens.tv/","Origin":"https://www.dens.tv","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36","user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36"}
 https://op-flashcon-digdayahd-1.dens.tv/h/h207/index.m3u8
-#EXTINF:-1 tvg-id="5488" tvg-name="MOVIES NEWS" tvg-logo="https://astatv.karaa.web.id/logo/5488.png" group-title="Indonesia Channels",MOVIES NEWS
-https://astatv.karaa.web.id/api/s/5488.m3u8
 #EXTINF:-1 tvg-id="i10035" tvg-name="MQTV" tvg-logo="https://astatv.karaa.web.id/logo/i10035.png" group-title="Indonesia Channels",MQTV
 https://astatv.karaa.web.id/api/s/i10035.m3u8
 #EXTINF:-1 tvg-id="724" tvg-name="Music TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JnHMVyxO7xyEpMYXvh23yGa4AsSczNQ2NLnsBG1kfNcgmmlLrqTv-SHFBczEFgCW9K71AwVSO3RoHn4j11QxlB94H2-q6gNz1mnZbuVQIXfwkrhRfd6yZviVngnextSlzGcEQNk342LCePxKqq75j1rptdKog19VNNou141suMQbHGFqc5g2fstvLIdD1usJMQR249-wQSwWkOOuYe5k1MFlY9KloWHRupX_q65WnqM" group-title="Indonesia Channels",Music TV
@@ -890,9 +882,6 @@ https://astatv.karaa.web.id/api/s/724.m3u8
 https://astatv.karaa.web.id/api/s/i10040.m3u8
 #EXTINF:-1 tvg-id="i10043" tvg-name="Salira TV" tvg-logo="https://astatv.karaa.web.id/logo/i10043.png" group-title="Indonesia Channels",Salira TV
 https://astatv.karaa.web.id/api/s/i10043.m3u8
-#EXTINF:-1 tvg-id="SinPoTV.id@HD" tvg-logo="https://thumbor.prod.vidiocdn.com/wZs8Xxf9gMUStqOa3fM3rznnDWM=/640x198/filters:quality(70)/vidio-web-prod-user/uploads/user/cover/187019218/ProfileBannerSinPoTV-a703fecf7ac03ff6.png" group-title="Indonesia Channels",SIN PO TV
-#KODIPROP:inputstreamaddon=inputstream.adaptive
-https://vidsemar.pages.dev/terraluna3/19046.mpd
 #EXTINF:-1 tvg-id="SindoNewsTV.id" tvg-logo="https://nabelsakha.com/wp-content/uploads/2023/10/Sindonews.png" group-title="Indonesia Channels",SindoNews (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/sindonews/index.m3u8
 #EXTINF:-1 tvg-id="i10047" tvg-name="SMTV" tvg-logo="https://astatv.karaa.web.id/logo/i10047.png" group-title="Indonesia Channels",SMTV (2)
@@ -905,14 +894,10 @@ https://astatv.karaa.web.id/api/s/5480.m3u8
 https://astatv.karaa.web.id/api/s/i10052.m3u8
 #EXTINF:-1 tvg-id="i10053" tvg-name="The Indonesia Channel" tvg-logo="https://astatv.karaa.web.id/logo/i10053.png" group-title="Indonesia Channels",The Indonesia Channel (2)
 https://astatv.karaa.web.id/api/s/i10053.m3u8
-#EXTINF:-1 tvg-id="UChannel.id@SD" tvg-logo="https://i.imgur.com/qxkb0cy.png" group-title="Indonesia Channels",U Channel
-https://astatv.karaa.web.id/api/s/i10056.m3u8
 #EXTINF:-1 tvg-id="84" tvg-name="UG.tv" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FE1imtc6HMbJHbNfqam1EcdPxlj_OGbQfaOEIEJuCQ2IMPy18MSA9OY9qGukPRa-eaPUacg0dr2fxDAOA5qmvVemRK9Svh4UD0l0KHaDpahfciqYiuRbDDjNzjJQubLRD1PV3WYQjSuieTKmvgid19xpHAa__PGQQLIrD4Z_MwUsOfuvUU4WmR12QpcLuwRPn9kfEHBuvx9w5up2NQOnHAtdyc7YDFeUJg1WHacFelI" group-title="Indonesia Channels",UG.tv
 https://astatv.karaa.web.id/api/s/84.m3u8
 #EXTINF:-1 tvg-id="i10057" tvg-name="USM TV" tvg-logo="https://astatv.karaa.web.id/logo/i10057.png" group-title="Indonesia Channels",USM TV
 https://astatv.karaa.web.id/api/s/i10057.m3u8
-#EXTINF:-1 tvg-id="5484" tvg-name="Xtrem Sports" tvg-logo="https://astatv.karaa.web.id/logo/5484.png" group-title="Indonesia Channels",Xtrem Sports
-https://astatv.karaa.web.id/api/s/5484.m3u8
 #EXTINF:-1 tvg-id="i10059" tvg-name="YOY International" tvg-logo="https://astatv.karaa.web.id/logo/i10059.png" group-title="Indonesia Channels",YOY International
 https://astatv.karaa.web.id/api/s/i10059.m3u8
 #EXTINF:-1 tvg-id="2669" tvg-name="Jowo Channel" tvg-logo="https://astatv.karaa.web.id/api/lg?t=HnFC6llld7NnOeUskgu3CS30J1sk8S4pCKTEzmySwSJPTL21L87ZxyiWw_4-cyX7MdST70erOkIjeJnsfIDg-b0h492XAwSwfVrFFd_CtXO1nW74JxP_3su3N6lgLbVWstZjZceiRDf8ZUksZFj_5FGx8JH3I5ARX3jl8HrVQ7dyk3AEK71Sgi4OeqcYwCD9sh2iuYqzvUNPy5EL23qhoHhYjgPM-j91rWf5XnOSIcE" group-title="Local Channels",Jowo Channel
