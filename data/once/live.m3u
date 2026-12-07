@@ -34,6 +34,9 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
+#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -2384,12 +2387,76 @@ https://astatv.karaa.web.id/api/s/6054.m3u8
 https://astatv.karaa.web.id/api/s/6125.m3u8
 #EXTINF:-1 tvg-id="6126" tvg-name="KultKrimi: Der Kommissar" tvg-logo="https://astatv.karaa.web.id/api/lg?t=iwdNjnw9mgimqKFmjlsmvQEQYcfYRsc12GcDlN6Y14LPYqFVzYRV_4S6AyvIwc3peaQ9JBgpMUKnHSP-pn1FCxqlXvKSHOfLY4xB3K8tgb-FODnpYR5N9VZ1aKtYmybj371TOovjTBhIIDgzherP4iMxQoq6" group-title="Entertainment",KultKrimi: Der Kommissar
 https://astatv.karaa.web.id/api/s/6126.m3u8
+#EXTINF:-1 tvg-id="6124" tvg-name="KultKrimi: Derrick" tvg-logo="https://astatv.karaa.web.id/api/lg?t=a9F93dPA5Jed-WcQIyJFOawiL-6qCD4Hk817moQXn03hUzqESDy5xXvxFnqB8_GaEMnQc5krqnDKafbRHX9zdwJRg89zQNQnWlTB4F1hs8AjkK98iSi8Y3jjRpB8X12ROJDXyLLKcbuZaAfAS50ns0h_7iKj" group-title="Entertainment",KultKrimi: Derrick
+https://astatv.karaa.web.id/api/s/6124.m3u8
+#EXTINF:-1 tvg-id="6157" tvg-name="KultKrimi: Die Rettungsflieger" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1x3_PKHu4nV7jy8RzUR1OrSQlqsm-ed11YaExWyUkpKv45l8tfb_lz0xXsMDwft74FKnIc8Eo6me0Wwz1DKU53imOtfrWpR-4IWQpJRuMdKtlAaI0zP-RJEvN_H-Rk7V9VkGc0iysO6YekK-nNI9dRg7V2Oqueno-iMuDoa-CBx_6C8" group-title="Entertainment",KultKrimi: Die Rettungsflieger
+https://astatv.karaa.web.id/api/s/6157.m3u8
+#EXTINF:-1 tvg-id="6166" tvg-name="KultKrimi: Ein Fall für zwei" tvg-logo="https://astatv.karaa.web.id/api/lg?t=HEI7a1rKqkuaqr-ppvR00MBOB5xOQzk1eaG7ki9mmHEX_blxMqIjTACmJeA4g9Ha0jHezkhnhsMO1NBB5KnaE3-Gn3P_6PUuyPm74o-gNAxF782Xk94S6yaNP9KheiuB24TH5izPoH8CDmbLJ5UV8yTATqKeW1yHcMuasqZHJwHfFP0" group-title="Entertainment",KultKrimi: Ein Fall für zwei
+https://astatv.karaa.web.id/api/s/6166.m3u8
+#EXTINF:-1 tvg-id="6155" tvg-name="KultKrimi: Küstenwache" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CsZ9WUmAwjjALlIPcGwThW9txhFZJitS72Cknzw4cwwlNVfCkHG9gAeGtiERKQtGx5KEcPAslpY2n75CVG11swL-dR8Rp_57xeMnOsT_3Izlo2F3HHjySuv5UNbxb5OiA8qBEkgCY1ideDVzaWDy2fdwmcwzoIt8W12a6SKMK8vZrzM" group-title="Entertainment",KultKrimi: Küstenwache
+https://astatv.karaa.web.id/api/s/6155.m3u8
+#EXTINF:-1 tvg-id="6280" tvg-name="Kvart i Bold" tvg-logo="https://astatv.karaa.web.id/api/lg?t=9HnfaGKw8zXxFIu_pzyn6CxXk_7CsJF8pm2iMybeXzuIr8sKatTLnUJpu0kh-nqFcqKZ1tcIXN5hw85rjTWoN0BLhQV6qxtyK69v67zGjgkj6xRFsJ7B_vTLxumkAYNOj0o8FeMjKVgUUNaTgK8ioBYHnwTh" group-title="Entertainment",Kvart i Bold
+https://astatv.karaa.web.id/api/s/6280.m3u8
+#EXTINF:-1 tvg-id="5581" tvg-name="La Familia del Barrio" tvg-logo="https://astatv.karaa.web.id/api/lg?t=cCPHLnpUbZSU7fhN1rlMmTbWV85nky-yyDId5SPV3U-w6VBeqFoMQUFlmW2dL46JgzDw9KS8o8UFzmnKbKbVnhjehdO9TCOyYBK4le2QeSWxwn29uWxBR9aNKW5wWHOusxTTaeyxqRy9DBD6DotbcNsaGfWm" group-title="Entertainment",La Familia del Barrio
+https://astatv.karaa.web.id/api/s/5581.m3u8
+#EXTINF:-1 tvg-id="6428" tvg-name="La fiebre del Jade" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mFNHtEQLusRN3srP0q_ZahrP5c4lnn8KEn9IcuUmmgjnmu3VxyYsfV0EllrPSM_YOV8zTUgr4On8RP6bazK735LMgncs_agUwewsc8yYn9ZnbYg-xpcEGfJj_C0rooE3G3jFH_bQN9lSk2stEzvhePVfFcE9" group-title="Entertainment",La fiebre del Jade
+https://astatv.karaa.web.id/api/s/6428.m3u8
+#EXTINF:-1 tvg-id="6562" tvg-name="La maison France 5" tvg-logo="https://astatv.karaa.web.id/api/lg?t=3gmLIGDrAbzFdX43VDLzBYq-fhJbBLFdfpzP2rLpDhVee6ByTWic1OZWX4yYR2jxjnbhhe7b5yomAieU0sunuOxHaXVbkrXTPCTXIVJ_PMLmrdcdRn30HkJbeXnAlSE_Ekitv6dQkIkPJmFWadEHfACwjrZKRsyb318TGOWESaFPtd0" group-title="Entertainment",La maison France 5
+https://astatv.karaa.web.id/api/s/6562.m3u8
+#EXTINF:-1 tvg-id="6567" tvg-name="La Moderna" tvg-logo="https://astatv.karaa.web.id/api/lg?t=RuPxGFxA0kYfJ_5OuSeglm6Mt58FoJz_noswaeIMGvZ1-7M-SmGd_S7Pzd2joh6fC7LfrlDGjjWSKhfS2lNRc9-IilMbP_PJz5h6XRlNVsxkv_vqIkPznQdCqEE1lYl3UGysGiitbDM9-g9WR0fEfSWeNtQJkYddj0HzpEhQcY0uc4Y" group-title="Entertainment",La Moderna
+https://astatv.karaa.web.id/api/s/6567.m3u8
+#EXTINF:-1 tvg-id="5689" tvg-name="La Niñera" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Q02NJnd6SDo13It0cP5niq4MCnWCcjELzBGErPhW5hzh3i-DqEXujo8_xrKhtiRRPRTTZOCJn5TpIj9E75Rv-XH6aoHsTWWoWQku3SFuYrLgILGSD3PiTEb9r4pkdhBCYjGaQLDCKVwjmUxlrQVfDHnnGDrDhKtCAHHj_n1lX-4F90g" group-title="Entertainment",La Niñera
+https://astatv.karaa.web.id/api/s/5689.m3u8
+#EXTINF:-1 tvg-id="7077" tvg-name="La novia de Estambul" tvg-logo="https://astatv.karaa.web.id/api/lg?t=OPBhUmV2cZUFjmqIGyJh8gp8LLh-9mj0vuHEbcGcz6PnMmt_cIm4S5HO7bH2c9nJfO4Ohk1_8UqO-VdKGB5Z0RmtBaUcc2N87Fbg0rgonUCXoyn1RH9buof7l2vrB0099MK4s072AjON8mCUMjMzptcM5x_LBE7tH_d1Vbbcxul2-FE" group-title="Entertainment",La novia de Estambul
+https://astatv.karaa.web.id/api/s/7077.m3u8
+#EXTINF:-1 tvg-id="5585" tvg-name="La Selección" tvg-logo="https://astatv.karaa.web.id/api/lg?t=R4sZa15oZqOwhTNZDBSPNK2x3O-LxHMkTQ7Uj4x7su7Mdjx_j-zaUALyssn7j9L2mRvKMfmhF3ZCxpgQdPeJZi7ZXvdTF0J0e2g88_FcuO4Y12nRztyZW-XJNCtrmyCxdT8np6VihVhi0UZUOY7zjFUgauMF" group-title="Entertainment",La Selección
+https://astatv.karaa.web.id/api/s/5585.m3u8
+#EXTINF:-1 tvg-id="6139" tvg-name="Ladykracher" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ihpWF-r6KEmJwA2WYstgP-1jxsRfdYumRoWSF9_UUHX767i0wdol4n7Y0a9UYQkg-NslAxGUxk2xOBw-pmL2YhKA-6Ad_z1BQ9OqfYbzhaNF6Nk122dfZQCiHaoMe8FExDlaH7kb-YWBXvEKTKic1s_6xffx" group-title="Entertainment",Ladykracher
+https://astatv.karaa.web.id/api/s/6139.m3u8
+#EXTINF:-1 tvg-id="6274" tvg-name="Langt fra Bryggen" tvg-logo="https://astatv.karaa.web.id/api/lg?t=5-wDuFWpmDzuUqcNAYWlwhc0vTvVCjXswpr0OJR5tZuFcgD__bzjfaiS7MC9vyvifqZJOKzNlGh9n7hKriKv6kLlBpiWtUMCgl8gfe69pafC7t0YGGcEGGoce2HrOs4imxWVb2zgce6VBbH8k6r9D_lw7fUB" group-title="Entertainment",Langt fra Bryggen
+https://astatv.karaa.web.id/api/s/6274.m3u8
+#EXTINF:-1 tvg-id="5593" tvg-name="Las Tortugas Ninja" tvg-logo="https://astatv.karaa.web.id/api/lg?t=O2hYnTqzKoFrRzuDv5ODMynrOg0F_hZqMbx7vLTqGipOr8bzBuaQqRO2TVTt7OSz8O_P4lrAdp5Cd20_b2BOw6lDePgTvKRNvwXc8PUEMfogGkldxGLAQN8Oo56OmJIDbCsn-gqX65r-BLc3MXUjjbKa1NyV6y4hLp31xvp9MppN12A" group-title="Entertainment",Las Tortugas Ninja
+https://astatv.karaa.web.id/api/s/5593.m3u8
+#EXTINF:-1 tvg-id="7040" tvg-name="Law &amp; Order" tvg-logo="https://astatv.karaa.web.id/api/lg?t=xj_3BosY77r2hGLuJmU6b8ioSGyBUEWZdKi-TdUIxLLd-uGvBdzFTiq7laoK-K3JpUe0JrRU7Kgd4dC901QDhslgh-LQmqN8iWZdMnqSwOzzBlcMz9rX8TZGPt4-Fp0CwyCL_k6MBCOOxQBN4VE9kopJpeheSMhTHOLZ1vPoeqbyUaw" group-title="Entertainment",Law &amp; Order
+https://astatv.karaa.web.id/api/s/7040.m3u8
+#EXTINF:-1 tvg-id="6507" tvg-name="Le miracle de l'amour" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SA6TxwNptJbJdYy-icKvFeUmLB1CYHQEe2OEspDbxBW8kavbYMSM0n8Awv2CfStmpAcbTrCckvLg0fMDRozUkRTUNb0ZWlyukn7aHO0ZESPfbEYjykOw7ktxjKKvtlgb_EXAnor5hsxIzeEdVo_yb5rZ5r6a" group-title="Entertainment",Le miracle de l'amour
+https://astatv.karaa.web.id/api/s/6507.m3u8
 #EXTINF:-1 tvg-id="6690" tvg-name="Le sorelle McLeod" tvg-logo="https://astatv.karaa.web.id/api/lg?t=BMQzL8i0f5TGM007gKX7AxytNJ2oAUppAhND8NYvXmyjOY_7GLP0dhxR59krcc4GzAHVcguqc-BHMArdhMpFy-7Ic3qVSHD6hooeajoO31KGTRggmrjbHY73pbkHKQVgW2RxwhhND56_5e3DbimVYJ08iyZw" group-title="Entertainment",Le sorelle McLeod
 https://astatv.karaa.web.id/api/s/6690.m3u8
+#EXTINF:-1 tvg-id="5852" tvg-name="Leave it to Bryan" tvg-logo="https://astatv.karaa.web.id/api/lg?t=o1B3EWhF43GMotx6F3vR4oAIeRJc_3bihnZpkBHh3ZM4gonqfKlCi1DalQPmsOJ3LJV9J1ZTYbqmrPtR7-I1rn8CZypjuLY_nJn_wyONveUL9j3nCGE6Q5SmsdTYStsqDevFpcOVytcWtuqYH0-QE5piCC-u" group-title="Entertainment",Leave it to Bryan
+https://astatv.karaa.web.id/api/s/5852.m3u8
+#EXTINF:-1 tvg-id="6551" tvg-name="Les Anges" tvg-logo="https://astatv.karaa.web.id/api/lg?t=6T_cbktUWJZ_RntOFACF854OyN8es2zQdzWpwio3DFOHZPJSmd7Pd1HiK69t5hXr5FogkqdZlCcJF-Qr1K6X4prodGJREXJo1h6XR6eU5J65297klunGsmsh80iq3e9pfRGMkMBBAKDJ_wwxOLUkrTj5sUqkNkbbX39q5bqnNcSzxOQ" group-title="Entertainment",Les Anges
+https://astatv.karaa.web.id/api/s/6551.m3u8
+#EXTINF:-1 tvg-id="6514" tvg-name="Les Années fac" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fsJiVhtH6NN5mR2hhPQC32dOOVyfdH4tuEOjFciUv3Q4M7YbqYhtgS31QEwTeHvliMPbEJg0xRORiGWdWCWtt0cXSt99Us04LFquks6A6loFBInQwxS7FKuINHHidd5mM0COf1KJVcOB2-Fb_VJmKJVRgWvi" group-title="Entertainment",Les Années fac
+https://astatv.karaa.web.id/api/s/6514.m3u8
+#EXTINF:-1 tvg-id="6508" tvg-name="Les filles d'à côté" tvg-logo="https://astatv.karaa.web.id/api/lg?t=k_TxRq1QRjDW4h8C7dN_Iycv40BBTCrprJnF0AnkREOXQncpZ5I3Kali09oRltzpiG-FxkOxCixbtIik0YoYWAJyugWIYdMSYBvwbhEDMG9c91wUvI9tQm39InJgACOhPvNgHRpi74MVIG8GgXAaIlD5lDCJ" group-title="Entertainment",Les filles d'à côté
+https://astatv.karaa.web.id/api/s/6508.m3u8
+#EXTINF:-1 tvg-id="6501" tvg-name="Les Nouveaux Detectives" tvg-logo="https://astatv.karaa.web.id/api/lg?t=19QjwBFyk0Y-3A0XloAzRjIDlvfhQW4YbTpvT3IqMpWNNeWrxLG0tQQ3-3rJUZl1zEY8XJoZmBKrFUcfET94vAorq3qpURgSeoE0Hmc2Waf_TZPRl1HvkTasZwUe2GJCDJ6kU0JXp3q46q-Cr93_4Nan3V4i" group-title="Entertainment",Les Nouveaux Detectives
+https://astatv.karaa.web.id/api/s/6501.m3u8
 #EXTINF:-1 tvg-id="6543" tvg-name="Les Routes du Paradis" tvg-logo="https://astatv.karaa.web.id/api/lg?t=6o7VkOGdTBYIs6INHLmOt6ivjk4pY89xTFMoOyWGuFou7a4KSdKGdO7_X_u1PkJ5Sx1Hi_3kyvVcGksPM7eX_QLXwLbQzsMywcZtukVLEjkjWIn74EB_nGoAKdwocKz4Wc7WivxCy3LuPfJsvzIHoj6k6U1nHH2WwTOrvFRVEUUdy_U" group-title="Entertainment",Les Routes du Paradis
 https://astatv.karaa.web.id/api/s/6543.m3u8
+#EXTINF:-1 tvg-id="6564" tvg-name="Les Schtroumpfs" tvg-logo="https://astatv.karaa.web.id/api/lg?t=adiyuPFnAkp_380LRTGO5HtzGj2zGkKNRffWOhsMZqxCf4DAUnEmd7ZToi2zY3Pym0RSzZet-XdWpjWp8-61hj4I__xlR9z2b6O0PSjAvYTyqYzji14Ui_9QMN1OCHU9rcsk-EIjwMFcB5BkLUWOQyQvg2xjp2s2rBkFdV3_rTB0DTc" group-title="Entertainment",Les Schtroumpfs
+https://astatv.karaa.web.id/api/s/6564.m3u8
+#EXTINF:-1 tvg-id="6568" tvg-name="Les vacances de l'amour" tvg-logo="https://astatv.karaa.web.id/api/lg?t=5FAnWJXOfOVw_srLwx7fWyxsnv6UIrH6PBLMxFWQe-dyyTDYRTm_lXlDnOh0Li0DlX0i2JI1wLil_0cHxANNKF2LDLE4JAQ06KqbxkhCUggXI9L-IhexxfXQ1Uzf7UjkDPkYGgTuLqG0NX-UZmi3DKgGRqMwssq8yYh12rAgnWzBB7g" group-title="Entertainment",Les vacances de l'amour
+https://astatv.karaa.web.id/api/s/6568.m3u8
+#EXTINF:-1 tvg-id="6539" tvg-name="Les Z'amours" tvg-logo="https://astatv.karaa.web.id/api/lg?t=6o0zhPt8dGZd_MNts8W0iKpGPCLuDg6RChGMDcI1x4AQFEQ4m6qsQDrb0OR8IrRRjIlgHbKw0zYgORrx2YqRI__PQewd8XmRbo7yPAl9LMnpgaFZTDdf4KuV7Yf9HYJMMmX-KTWt5SmUDH2i7lowOaDiX1Y7" group-title="Entertainment",Les Z'amours
+https://astatv.karaa.web.id/api/s/6539.m3u8
+#EXTINF:-1 tvg-id="5911" tvg-name="Let's Make a deal" tvg-logo="https://astatv.karaa.web.id/api/lg?t=pwNaJI8Yj2W3xc2d4125CIRoBoRFYrIVo4cnhM8w5fkoc7B3L7U1C0kq5d7W2kNSxv66Fl8U22ldc6F3MIoA2pLpLfAlXTYNwLWJrxunAWT5jI0pSZ-_bliJyACXIN1YgG4WSSun1OT-S34HfZt0Cub8QOZn" group-title="Entertainment",Let's Make a deal
+https://astatv.karaa.web.id/api/s/5911.m3u8
+#EXTINF:-1 tvg-id="6178" tvg-name="Liebe Sünde" tvg-logo="https://astatv.karaa.web.id/api/lg?t=GwABKvUnulh5E1jyTj-5120-oCp4LiIdFYGbBFcK0QYm7quJzyS20LBWkcz89aCQRQhqPeD0uW86ALO068zMPC-omPSXEr2VCdhnwTEMe1mVAV5WgqlILjFtLzG_lzsg89USSMtbZTXBhpfXVuseQI5TXoI_s36Bvhk6qPLbVnxX4DM" group-title="Entertainment",Liebe Sünde
+https://astatv.karaa.web.id/api/s/6178.m3u8
+#EXTINF:-1 tvg-id="5820" tvg-name="Life &amp; Legend of Wyatt Earp" tvg-logo="https://astatv.karaa.web.id/api/lg?t=AqxsJ7chbv7u1tc8diOb8FD8dphzP0iZdTm4rx-1k9KzTQkJFugh4saCprqf2K2VKNUr7CP85211t7qaLQDDN93GbRx2YEmkglusB_buHRq9C16aIwmFhDdUQPRPwyPD6VgaZsApGxmfMBc8o9fRDHQ9pkP2Nja6slBE9V3MO4p-W-A" group-title="Entertainment",Life &amp; Legend of Wyatt Earp
+https://astatv.karaa.web.id/api/s/5820.m3u8
 #EXTINF:-1 tvg-id="Lifetime.id" tvg-logo="https://1000logos.net/wp-content/uploads/2025/07/Lifetime-Logo.png" group-title="Entertainment",Lifetime (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/lifetime/index.m3u8
+#EXTINF:-1 tvg-id="6046" tvg-name="Little House on the Prairie" tvg-logo="https://astatv.karaa.web.id/api/lg?t=GH4n4tEVAQnGdH4CXJgbwrOULSVcUjHajeS4v79I7T8us50WPqWL8lom5BUhM-7JeBPEg-f1QRBUCktwNKXupVZ_igcDb09p41sdKuP1b0uqOqahW1_g8zBxWMRYUR52zFiXJ6_SM016QC1NHNHOw2aqfxnxlGLEEbOl3vjIdO-vyzE" group-title="Entertainment",Little House on the Prairie
+https://astatv.karaa.web.id/api/s/6046.m3u8
+#EXTINF:-1 tvg-id="7043" tvg-name="Live PD Presents" tvg-logo="https://astatv.karaa.web.id/api/lg?t=qeDBw_Y8QlvNMC8-bwUUSdAehnyU_75NN6Jx4pteSrihJvbXf7GZb_-WSS_bBusQMHXCak4vsOroHs__2zm25rEboPQpUOQD4YOtgygtVQbFj59DLqnraCOLFagNWMX9RnUv8yXkI4EjkZ02tmlqFBg-SAlPYkOjn6OaKVR1PSULs6E" group-title="Entertainment",Live PD Presents
+https://astatv.karaa.web.id/api/s/7043.m3u8
+#EXTINF:-1 tvg-id="6962" tvg-name="LiveNOW from FOX" tvg-logo="https://astatv.karaa.web.id/api/lg?t=E-Ci7vxWKK1gvX87BaxgNLa0BcSdhSQcvHtmGDA7JOdsP_GQbYii1R8aV9m-AvxbQHDxMXjHZhRVgkJaq8uUO7V-8xs5zK85yVqZ0jWh68EYyfhqRN0xqvs-gRwUx6jpURYRfvcx6qiG68k4BwS4S7wA-C-O" group-title="Entertainment",LiveNOW from FOX
+https://astatv.karaa.web.id/api/s/6962.m3u8
+#EXTINF:-1 tvg-id="7049" tvg-name="Living With Evil" tvg-logo="https://astatv.karaa.web.id/api/lg?t=g207K_XvlVtBpUZvloch0PYUXlFgb1Nkr-l6q_D_0G1xpjy-DCumt_W46HsCZfxbZEWGCtnCjmZOCXEpIfBH16_4BgQK7ABGJkhqJIRgFzvV4eJEzUS818OHfut1G_Bb3jWA69_-fZKQOOR-jjGwQzQRWpbEj_4Cmjj6_YBDUT-wFhg" group-title="Entertainment",Living With Evil
+https://astatv.karaa.web.id/api/s/7049.m3u8
 #EXTINF:-1 tvg-id="6708" tvg-name="LOL Just For Laughs" tvg-logo="https://astatv.karaa.web.id/api/lg?t=r8H7Oa5sdymb-0WdMzXmmTzuGQs3sjTRbMvy1BWswR7AbR8gdXAecM7VuGoyFY2SKQ8_oKz0BG6L3G92TvHzu5ErjIMhm5r63k5MNl9v1sAx9giXnv0LvBo1P8c1Ae6MXCcITTPSFZqBmlCeKnAM0aVedmkZysDdDBofkiLcag1T58Q" group-title="Entertainment",LOL Just For Laughs
 https://astatv.karaa.web.id/api/s/6708.m3u8
 #EXTINF:-1 tvg-id="5586" tvg-name="Los Padrinos Mágicos" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0PndotLdLip2G8drGK_9arcos4FN44E3kCc-mWf2yakI1E37YSpSyWxFclqUVC6e0IuGP_G91iUkX9ozUNC5IzJ-MjSIQgHkWalNyaXXV8WLSwDbqaKbuOWhWYISRcoofVB7g33lx42iOS_lIY_0znoNJJGYju8wjzD_SpQbXDW7VzQ" group-title="Entertainment",Los Padrinos Mágicos
