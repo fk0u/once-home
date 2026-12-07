@@ -34,9 +34,6 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -763,8 +760,6 @@ https://5f204aff97bee.streamlock.net/AltoAdigeTV/livestream/playlist.m3u8
 https://db142859fd5541b09de25d6507f1f2d3.msvdn.net/live/S17501676/oIxAsgEEA46M/playlist_dvr.m3u8
 #EXTINF:-1 tvg-id="CalabriaTV.it@SD" tvg-logo="https://i.imgur.com/noTgJJp.png" group-title="Italy",Calabria TV
 https://64b16f23efbee.streamlock.net/calabriatv/calabriatv/playlist.m3u8
-#EXTINF:-1 tvg-id="EtnaEspressoChannel.it@SD" tvg-logo="https://i.imgur.com/lSI5QgV.png" group-title="Italy",Etna Espresso Channel (720p)
-https://5db313b643fd8.streamlock.net/Etnachannelponte/Etnachannelponte/playlist.m3u8
 #EXTINF:-1 tvg-id="KissKissTV.it@SD" tvg-logo="https://i.imgur.com/ja6c2YZ.png" group-title="Italy",Kiss Kiss TV (1080p)
 https://58f12ffd2447a.streamlock.net/KKMulti/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="DeejayTV.it@SD" tvg-logo="https://i.imgur.com/YV27Chs.png" group-title="Italy",Deejay TV (1080p)
@@ -785,14 +780,6 @@ https://astatv.karaa.web.id/api/s/335.m3u8
 https://astatv.karaa.web.id/api/s/337.m3u8
 #EXTINF:-1 tvg-id="302" tvg-name="COM Brasil" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Y7MI5sAiKxw0dXYRDyFGTuZxbpIC54k3PbE8R5zIdVNuFfWSITjPRqjyivLZLZe4TbOC3b8jpBtTEmxgW3SZwr9Bh4s_5PZXdnPGVUFWQ7LEH14CyngyEAhLZOfO51D5VrcpBBBSRM6OQPIC0UJ4Bf1NbiqzuMjBb-q9soahuHa-tYciNdhwJhwXUj6f2bVfvrQMXUS1RjYMeUKwjiyPqaXxi76QZ8pGgV16QSM6cjA" group-title="Brazil",COM Brasil
 https://astatv.karaa.web.id/api/s/302.m3u8
-#EXTINF:-1 tvg-id="2873" tvg-name="Premiere Brazil 4" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Yswg-BdC43tbTwSK8B1arf-TQWncez2s2FtVahPZs4HrISk7-44AM0RmM5Mfhl-qrNKIBCBNxpEW1dhjsOzntMG1EI5FKlBXpqAqlQL7uUvpqWjPTHy0e67cjXSRA_bWuu0KaFTQ-UVKRexBJEpBdIBWdCvtvSU7UVohZz_7zvUtx1ZLYDd4MdZep866p-EgtEaA1_3AlNt6GOR3IQ7FjBD5W0qmLEGEcIosMb20J4U" group-title="Sports",Premiere Brazil 4
-#KODIPROP:inputstreamaddon=inputstream.adaptive
-#KODIPROP:inputstream.adaptive.manifest_type=mpd
-https://astatv.karaa.web.id/api/s/2873.mpd
-#EXTINF:-1 tvg-id="2874" tvg-name="Premiere Brazil 5" tvg-logo="https://astatv.karaa.web.id/api/lg?t=dAXj-ISFSlniCrkTjiiYUjV-28vJZ9iGMfpVAsM3I4ZDe7JPyh8fsknJ92c8V7mIYsJMuEj7zjTwy2H_eJyBBWA3P0oJIh_GpXTu5uvQBj8oI4jZiMUriD80PcDU1qWCVpJAfCHWO8_j02TIEt8HrGZ2eqHviW07aafaGaIb6j3eYIg-8GizucnyDWzVm_Ei8OG-l-KUlcfwiEA4qTmm3ea6kPCXEgYHFfCooWba4KQ" group-title="Sports",Premiere Brazil 5
-#KODIPROP:inputstreamaddon=inputstream.adaptive
-#KODIPROP:inputstream.adaptive.manifest_type=mpd
-https://astatv.karaa.web.id/api/s/2874.mpd
 #EXTINF:-1 tvg-id="3288" tvg-name="Telemundo" tvg-logo="https://astatv.karaa.web.id/api/lg?t=5DhJZVfqeAmrWKfiC5dQ3rI9hE3VwuiRGBwai47xqTkEfgXzp09Wd1RzI5WmPAxrrQwUI7n2Ymq1IRTDANt0nrezYx445Scx9WizUotEONu7xjj8JZ0T9744JuxKWkEeu8GDx3ZDJeEhQSz6L2vqkQ7dcWuofZblouce2qiyIS_H2DGanVqKzjWeZ1LLztg6dpJc_egk1ULNb8ZR68PfA9-TT9zhZnTuw4OUaV-wurI" group-title="Sports",Telemundo
 https://astatv.karaa.web.id/api/s/3288.m3u8
 #EXTINF:-1 tvg-id="AztecaUno.mx@SD" tvg-logo="https://i.imgur.com/rRxgBtI.png" group-title="Mexico",Azteca Uno (1080p)
@@ -830,16 +817,10 @@ http://cdn.nng.cloudns.us/live/m3u8/id/6183ec225226ccf.m3u8
 https://astatv.karaa.web.id/api/s/5477.m3u8
 #EXTINF:-1 tvg-id="i10102" tvg-name="Crema TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=sjzuLwLiXT06OISWBhc630CY4JiMgUFsIOGBdsJndp6VmTW_zBX6-ayxq0snLa1Fp6cTOmcYaIl52WPW5k-LHi4r7m-4SMls6sLfliYz8n6jGc6_SiM_1thuEFqwObc" group-title="Indonesia Channels",Crema TV
 https://astatv.karaa.web.id/api/s/i10102.m3u8
-#EXTINF:-1 tvg-id="5479" tvg-name="DENS Play Channel" tvg-logo="https://astatv.karaa.web.id/logo/5479.png" group-title="Indonesia Channels",DENS Play Channel
-https://astatv.karaa.web.id/api/s/5479.m3u8
 #EXTINF:-1 tvg-id="5481" tvg-name="DENS Show Bizz" tvg-logo="https://astatv.karaa.web.id/logo/5481.png" group-title="Indonesia Channels",DENS Show Bizz
 https://astatv.karaa.web.id/api/s/5481.m3u8
 #EXTINF:-1 tvg-id="i10103" tvg-name="DIM TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=A2qijkWKswlAjxkcZk43DXodnDeXGxaa9jMn8M4T6ggNIOSeDQOf64p4zvpLkIJ9AAM4YNW6AvI-1Ui-UI_0SZjZ2nce83IBbe4bf1Qrs85fAckhztg" group-title="Indonesia Channels",DIM TV
 https://astatv.karaa.web.id/api/s/i10103.m3u8
-#EXTINF:-1 tvg-id="5393" tvg-name="DIRECTV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1sn6mf5gR_DThrykB0-LfSSTA3TryeF38NUykkQcD4zycEzekkpGZwATDSpm7P4IIceRQxGqWbQfUcyCv4Az7n1F7jC5ZAkVtb9ZADicjuZKt1QGq2r-ArW4K1ebhNqUu9EWSM9DjFM4Yoqq618U0Dxw5NqR-8JuMGJlPrjO4KNpIwgK3JromeXcnlrichuWL_sjU5MdySCxv0lFjctYW5tv5ywqmCQjZQitWT7OpXw" group-title="Indonesia Channels",DIRECTV
-#KODIPROP:inputstreamaddon=inputstream.adaptive
-#KODIPROP:inputstream.adaptive.manifest_type=mpd
-https://astatv.karaa.web.id/api/s/5393.mpd
 #EXTINF:-1 tvg-id="1157" tvg-name="Discovery Channel" tvg-logo="https://astatv.karaa.web.id/api/lg?t=V7ni0j4nfz570jpNNQ7f2wko8ar3mrqJPMI5ccPfG7-vxityyDv4vcizimHok1PfCqNeYf-KRjqmenob6zA76PkgLdCUnWQfRGojjpp-hkut3_vcVuybGSvUiOE_nV9dUfieBpx2WGGZUPPQE9wVIugXzEoYAfWqhCniw1YY30GqqHDTT4BBveC-A-jaEv96Z5nTQkCORCJC9yUCCUuBzYaM5Dvdq2BiSo52SgDSqRI" group-title="Indonesia Channels",Discovery Channel
 https://astatv.karaa.web.id/api/s/1157.m3u8
 #EXTINF:-1 tvg-id="i10019" tvg-name="DMI TV" tvg-logo="https://astatv.karaa.web.id/logo/i10019.png" group-title="Indonesia Channels",DMI TV (2)
