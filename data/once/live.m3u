@@ -995,6 +995,8 @@ https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8
 https://astatv.karaa.web.id/api/s/7113.m3u8
 #EXTINF:-1 tvg-id="7114" tvg-name="Belarus-5" tvg-logo="" group-title="Sports",Belarus-5
 https://astatv.karaa.web.id/api/s/7114.m3u8
+#EXTINF:-1 tvg-id="6245" tvg-name="Best of MTV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=6Xd78Is4Z1Ntz5eXg6212evL3xbrxs_5N4_OlL5PrKDd09Z_adb68lMym8Y_5uEN2CB78MeFH53EWRL7IFax03XNUi8RMn770OPOGE2tfFIuU44yN1K_iNoLCRe3oCslv11J3z4SXWb7LH4D8bLw_PJ1eYMlgf0AOAGUco-smPDEqM0" group-title="Sports",Best of MTV
+https://astatv.karaa.web.id/api/s/6245.m3u8
 #EXTINF:-1 tvg-id="7117" tvg-name="Bicolor+ Premium" tvg-logo="" group-title="Sports",Bicolor+ Premium
 https://astatv.karaa.web.id/api/s/7117.m3u8
 #EXTINF:-1 tvg-id="7115" tvg-name="Bicolor+ Premium 2" tvg-logo="" group-title="Sports",Bicolor+ Premium 2
