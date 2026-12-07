@@ -34,9 +34,6 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -3227,22 +3224,76 @@ https://astatv.karaa.web.id/api/s/6704.m3u8
 https://astatv.karaa.web.id/api/s/6524.m3u8
 #EXTINF:-1 tvg-id="6802" tvg-name="Pluto TV Tecknade klassiker" tvg-logo="https://astatv.karaa.web.id/api/lg?t=5ZI-PpLn2M1wDTZb16CL8bnmWXI8lrhtsw026hF2vc7jS1jnFOiJk3vL8YpP2QLO5Gn1lyBgbI_u506fOwfAPFKcqJb0T9kx5ELTau9O3i3eydT8wzlsiEDRBkFQJIWjWS4NjZ8obJ6loQ61m1MqRm7Irgc6m0OvZrhiGNTvpc8aYcM" group-title="Entertainment",Pluto TV Tecknade klassiker
 https://astatv.karaa.web.id/api/s/6802.m3u8
+#EXTINF:-1 tvg-id="6775" tvg-name="Pluto TV Tecknat" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Abc-6PyBicvwd8W2soeZZc33wMQ-2QeVXJ_DYlyNmssrfZtRe3aCiSZIZoxia6Wk0rTdtINiVKKoCruaNPRdr_pF_6aUG2tt0usWDjLiAh6JRf4_jNhG4ox6bhcOjgLQKDc49m_HCgRc-iCPvnlvwu-jDRIXlf8eFhQcXlLRwp8LRJ4" group-title="Entertainment",Pluto TV Tecknat
+https://astatv.karaa.web.id/api/s/6775.m3u8
+#EXTINF:-1 tvg-id="6421" tvg-name="Pluto TV Teen" tvg-logo="https://astatv.karaa.web.id/api/lg?t=HXsT0bnjtnTq-qklPt2nxD5rFAoMIMkvAt333L7VmuMg8PxMngEAjjDE-clsivQ-6yBPI_EpFqIDbsC4ZHzgP8r4FGH5cNHQ4XBuu8GGPhsisVhudgwU1Ke4fUTVBrxmFCjPHMmJX1S02G6O3Frzb_TIcWx0nZpDXoLoeUWh7cWHLkU" group-title="Entertainment",Pluto TV Teen
+https://astatv.karaa.web.id/api/s/6421.m3u8
+#EXTINF:-1 tvg-id="6686" tvg-name="Pluto TV Teen Club" tvg-logo="https://astatv.karaa.web.id/api/lg?t=lAVXVuHI_51BnY8lQlrXfKUO-pzwGzQ-H1mgl9WHkShNR_wa3r7_2hNAI7pD5xFZ01SH_vI48q4mcSwG2z5iBEgGy7q1ebzLzxnGHJXVvOK8m9C-oG9S0OCFfwEQIJLJfTKv4HSJdx_b2CfCUD1fHtU89OUhs27ls9Ipx6QEMh5ibsM" group-title="Entertainment",Pluto TV Teen Club
+https://astatv.karaa.web.id/api/s/6686.m3u8
+#EXTINF:-1 tvg-id="6441" tvg-name="Pluto TV Telenovelas Clásicas" tvg-logo="https://astatv.karaa.web.id/api/lg?t=DkN-uliUj7puiGcXV8Gh6HpnHx7TG4_DrKLUednmiAt3dqq4HjP4gja-n9FUvv_1IxvQnDqP73XhIiIa5P5sTFsRLK12QKJr0I5NA5ErJtz4VYUclWOXDv7GHsv5VNWvZ0LvM4UitY2dWMbmhHVNFzGcoT9X" group-title="Entertainment",Pluto TV Telenovelas Clásicas
+https://astatv.karaa.web.id/api/s/6441.m3u8
+#EXTINF:-1 tvg-id="6830" tvg-name="Pluto TV Terror" tvg-logo="https://astatv.karaa.web.id/api/lg?t=iE096wm3ECpqXtCYqqjngG7zK8ocDV3FsakKm2mRi7av3JKgtxBCmyIElxfpyqwrq-pZLu1MCzWmwLgtujxCWJ0NCgGhHPnSrL-3GAlKfh87NN2ovpx_H7rhZkQnbbYukpVg1PyXPsF6-5oodThMMeiQwEXe" group-title="Entertainment",Pluto TV Terror
+https://astatv.karaa.web.id/api/s/6830.m3u8
+#EXTINF:-1 tvg-id="6015" tvg-name="Pluto TV TGIF Comedy" tvg-logo="https://astatv.karaa.web.id/api/lg?t=zV9ighhB1-HVKMsspKJt4N-tvwgsbX5V_67GdDqXOYtLFi6tYYO0Z9WWG40jnQRDQs0xPuFjag55rzPPZ0JYnJ3v8RhszvovXcOWZiLoWqo0VhGKaHlhRlW-QKTRSYjrVAEfxrCdyhuNtO6D0jsUXLANi5G7yUc4z6HeWHKa_IbDfY8" group-title="Entertainment",Pluto TV TGIF Comedy
+https://astatv.karaa.web.id/api/s/6015.m3u8
 #EXTINF:-1 tvg-id="6392" tvg-name="Pluto TV Thrillers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SFQXP95l58xqO63PotE9BXrutdfWZTOLd8erA4xGuUAscqjBLjAJoa3CpgGuRkWxFfEqCMhU-2f4GHtMHdS9xdxeroPjeJJ0Xf0TPrzJJzqTwGkpP2Jixy67NKZ5xjWe-aRRRoAHLV5QLNh9dmtQEnr0zexJ" group-title="Entertainment",Pluto TV Thrillers
 https://astatv.karaa.web.id/api/s/6392.m3u8
 #EXTINF:-1 tvg-id="6703" tvg-name="Pluto TV Totò" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TdcJsmShC8gzdb3izsOEC49XSvhOXIDgtc5NwgklYW_xWr0bK9YDpV8JVULTt8YPc3g7zS4H-Ycc5h_Ycd7DY_OxNX9eyTEqQrDDE09iJPojwcPqS5SEQiJlxat1z32pBMOu5Q0PEfWleZu9AbsltS_5hW75w4OhJZD3NwdI7xVDzI0" group-title="Entertainment",Pluto TV Totò
 https://astatv.karaa.web.id/api/s/6703.m3u8
+#EXTINF:-1 tvg-id="6597" tvg-name="Pluto TV Tough Jobs" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ZOVO-OCOMEA7Tz9lzCa74UQFJTDxbarR3qs8FBXghNJQ10edlWxfjHMqkhgAY-IvWWiTxN8g3XmLEmLnINGQ128tfQ_VDkrWy1z2uyoeOJYXaV6wCJQOh5CiNCS3QY4wowZPoGKkdL0nAMsV4QWf7LgB-We9" group-title="Entertainment",Pluto TV Tough Jobs
+https://astatv.karaa.web.id/api/s/6597.m3u8
+#EXTINF:-1 tvg-id="7019" tvg-name="Pluto TV Trending Now" tvg-logo="https://astatv.karaa.web.id/api/lg?t=7ErydW0RMaid6uQSvoO-TCW8OOVI5htdaaOc3xLmBbQ_ZdIF4l6jutcp3f-CfbVYjH9LTvMK4Eio-nKs7jlc6FeqcuQGiciT0W8tDQNONS7oBg8akLB-ewfDDfZ97RlXAobQ9DSHi4P8EAaiqQ9RU0aohpOvRONfJkuZ9vr-Y_2wmkc" group-title="Entertainment",Pluto TV Trending Now
+https://astatv.karaa.web.id/api/s/7019.m3u8
 #EXTINF:-1 tvg-id="6575" tvg-name="Pluto TV Téléréalité France" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fuP2JOAiTAxu0tJREAYI_MbQQceNz91hGH8zwZ6z7Q61ZTr7Hst9MVIa3RSGzhdvvy0DkOjPlSeFAhHHDrjPP_VtH8cGy_NVTSncmJ_Cdl086GyGKxq8fcKvZflThP4jCFud2C1b_OUFGK0uwQBMHuJ2aAgAd2dtqVx0JL5or2mRmKs" group-title="Entertainment",Pluto TV Téléréalité France
 https://astatv.karaa.web.id/api/s/6575.m3u8
+#EXTINF:-1 tvg-id="6320" tvg-name="Pluto TV Ungdomsserier" tvg-logo="https://astatv.karaa.web.id/api/lg?t=w4GMhOjotfH7nH_wPvqJV6vetcFXD7F6XPMDO6TW7I7nOFVxSx1Rc-a9JKglkzVZya-ZykMeXfqDtTc8gN1af27XKS3ymAmalcCl4Jm9x_5a-7oEKMoxQhDglbad449M2zQqWzns75k5k19KoXpzhW2qDd-U1hJk71GGcVpzC3iUps8" group-title="Entertainment",Pluto TV Ungdomsserier
+https://astatv.karaa.web.id/api/s/6320.m3u8
+#EXTINF:-1 tvg-id="6367" tvg-name="Pluto TV Urbex" tvg-logo="https://astatv.karaa.web.id/api/lg?t=3CNKKU6ZsMSWUbeB-C2hlwpAPi2e0kJW3D1fqmuoJmei5AVGTsMkeJeHy9zZxExlBpW_wM7DQT9nK-MR4-fQKVy9lPgFyLP9H4TxZHY964ISTeLTbWBq06MmO95fMKzO7D7sJWdC_kGeuEBFHxnEo8wVlPjg1GgMv2_NhZnlNvj9Exo" group-title="Entertainment",Pluto TV Urbex
+https://astatv.karaa.web.id/api/s/6367.m3u8
+#EXTINF:-1 tvg-id="5510" tvg-name="Pluto TV Velocidad" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TKDodFbyRyfSxq2ksSU7--f-U8NcWKyF5qau_Jy4xyYOlABNaWNqDEC2qlLe9ukm5HwiFjhvEDtytGBiVSadupS9_6WpMZrFMGoiNfMyKbWzAjK29whDbvFwuJwSlR2lNTCHWGlXrUfQAvvtu4H2DmjySd_Y" group-title="Entertainment",Pluto TV Velocidad
+https://astatv.karaa.web.id/api/s/5510.m3u8
+#EXTINF:-1 tvg-id="6312" tvg-name="Pluto TV Verdenskrigene" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uMw5fT0b44gyZt5er0_UJH2Ler8k3ZnTWsnEz1ew4pHSA8Bxf9X7q-fVaFB1SJBeE2GSxngh-wHt1Zmi3Q7tB1iFxA7JkcssPCRVi4ROJFTla9O_nV3QCrYhiE-sHzEmiVt8uvxb9MMfFxhefIoEtpl1BSjqfdXNgQ-ZDryVhePknk0" group-title="Entertainment",Pluto TV Verdenskrigene
+https://astatv.karaa.web.id/api/s/6312.m3u8
 #EXTINF:-1 tvg-id="6700" tvg-name="Pluto TV Viaggi" tvg-logo="https://astatv.karaa.web.id/api/lg?t=kdO_2wsZI63Nlisv7KEANioUL2FNTMDRcZT8F_5TxWRRsbgAL2s7gXGCfIMqcElwPea1eu57yJ6th59T8iwymib4FJCPqKXLUhLMjVB0jn_uLP0xwq93AHU9-WcMmTTvF8gm509qD4_Za5i4s-UJF_z7sPBJ8W1aJ5HJly21gtP5kp8" group-title="Entertainment",Pluto TV Viaggi
 https://astatv.karaa.web.id/api/s/6700.m3u8
+#EXTINF:-1 tvg-id="5525" tvg-name="Pluto TV Vida Real" tvg-logo="https://astatv.karaa.web.id/api/lg?t=3gOkQ-bnplfKY3p_D-BEfMjgVKhq4iq6AFT5uyxjqdORRhQd6FX_SDZFqdCfcwEfDlTNr5GSeqemttMz3rggpyy4vx8O55waAuwpzwuWxnKqrcCifJt7OdAS576kNOlcbz5yzyYBg2IGgBzgGuz4FxZKU2-31tSvgOAcr_2qi1bF9Tw" group-title="Entertainment",Pluto TV Vida Real
+https://astatv.karaa.web.id/api/s/5525.m3u8
+#EXTINF:-1 tvg-id="6801" tvg-name="Pluto TV Världskrigen" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Xsl1XGjg-EOwY8oHClfHST0vXvglKF503TlNaCoDKmrKEvZTw8ew1KI5kyauRIgS9FSU6bNa78K0EtFuae74Jh9CrKg7jR4-BT1JSsP4rYfSaZ6RHul1F6Bvf5Tf-c8UwgBT7yonhj8ZEY3Z2fhnTKGu_uiev7UQDh4Odz09x8pLdGs" group-title="Entertainment",Pluto TV Världskrigen
+https://astatv.karaa.web.id/api/s/6801.m3u8
+#EXTINF:-1 tvg-id="6091" tvg-name="Pluto TV Western" tvg-logo="https://astatv.karaa.web.id/api/lg?t=knNjgABViR_4BrHSB4mtny5GvBvq-PTyG-IJwQIPcdz1fcF4iboHFx3wfLPDPnz4OatQwq2AaUPBy_563uzQq4AreSVtCKj23GlaGNko2cOAkXbs7maJgrvZ1I5YT6tPUCUbKlTU_GlXOpsAT8JJg9TEzVjKJbvipnNxQGUgvmwIFuc" group-title="Entertainment",Pluto TV Western
+https://astatv.karaa.web.id/api/s/6091.m3u8
+#EXTINF:-1 tvg-id="5822" tvg-name="Pluto TV Westerns" tvg-logo="https://astatv.karaa.web.id/api/lg?t=m9vHNTdyCnfBkDiKUhxfx5EJfkd6jeWon6qN9OdjFpoQMwbWyYkidYgHYWyGEGPcu4dW8KTv8fp2B2NSDtH1UpU8AwqQ3Lsz4dgogfSqTLgDsBn-13W0gYu2FmCpHYvdRWwW59NjvVh1w1oWKjmo9Zod8ZT3" group-title="Entertainment",Pluto TV Westerns
+https://astatv.karaa.web.id/api/s/5822.m3u8
+#EXTINF:-1 tvg-id="6335" tvg-name="Pluto TV Wild West" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-leFL1Ahgi9pAWIp5F39SrggGJ4QxdX7VWTsLWirL5PqH0pBBKxWrSzLNDGa12Sz20Ar_ykY-7mqu90UP6X9jtpKzoaZK52Mi-G1rG9-4HAXX4W3kmDTEyXwK0Vcgr9YaeLxzX7Y2DDbwyU8gnpojNGMeBjyWo9UWHMUu75Gbsp9-I4" group-title="Entertainment",Pluto TV Wild West
+https://astatv.karaa.web.id/api/s/6335.m3u8
+#EXTINF:-1 tvg-id="6431" tvg-name="Pluto TV Zombies" tvg-logo="https://astatv.karaa.web.id/api/lg?t=AyjaNVC6CfnvXhc-Px_hmra6dMMQiUbqPMkBYJ3m-a8iOpWMy60z0aVBdVxYW3J5OYttfdWxEuwWUPZFs4YOIFgAIKZeXFDTUzu8PPHLvCdc81uIla61wXZe7EnN4wMPEoCXwBDvxyrTZJcP5dAo84u1tJfv" group-title="Entertainment",Pluto TV Zombies
+https://astatv.karaa.web.id/api/s/6431.m3u8
 #EXTINF:-1 tvg-id="6322" tvg-name="PodRadio på Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=UyrkSxVbQK4KeecrHCBYQgEkcbnpE4wcuFJtLk4s0q3yKU5QIoQ17TfNTfgeXYP7knN-uAmjpf2THy4KKlsT8I5Y2lrvl-GAmiHrdhSS7VW1xKZ05W4WBh9uDRlg7HU1dNZLCW-GYUIWlTKXQtyom7hlDHvaAN2Sg-qv9V0iF6i59y4" group-title="Entertainment",PodRadio på Pluto TV
 https://astatv.karaa.web.id/api/s/6322.m3u8
+#EXTINF:-1 tvg-id="6416" tvg-name="Poirot &amp; Miss Marple" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Grd9KmY01iXiat4bY_J0VoaCmiBXGks2Y_GOoL4B0gKb3ZvKlLfJ7mPZzb6ALFTskknD2YfTFA37gwjeOh2RnnZXrlP_FEZiC3IafFe1Z2ZO4U3dVrZY_J_2R_CkgAxjg-f9pPUgDKc1xQuZu02JihYkbiOe" group-title="Entertainment",Poirot &amp; Miss Marple
+https://astatv.karaa.web.id/api/s/6416.m3u8
 #EXTINF:-1 tvg-id="6906" tvg-name="PokerGO" tvg-logo="https://astatv.karaa.web.id/api/lg?t=XL51rGJo2bULq4nzNclILtNgaHX3nYzMldkBzrU7O3y3rpYwV84UQ0ukk_NNOEfeSpI8lg_QtYXo5_T8_cHCbLpgswme86Z3tYNTpyEYxF-51tbv2sS1sKbgE1gr7RgbOmmPs73C7u-h9FViHnkZnpOKMIFY" group-title="Entertainment",PokerGO
 https://astatv.karaa.web.id/api/s/6906.m3u8
 #EXTINF:-1 tvg-id="5657" tvg-name="Pokémon" tvg-logo="https://astatv.karaa.web.id/api/lg?t=UUIQwz98fNuShS14zVystm2dzfWVn1m6jt0szHpDQcvqMXvpgZO15nRBrF1Uq5IonrY8cGsxYMK-lLxslATB7mEz5IxQPUWp66eyQsA0sxO2C1aQvj_n_y1Miac0AjW9uBHDMIWMWNqUHQyazraSKX4fXvfIpqr5wO8l7ppEByz_iPE" group-title="Entertainment",Pokémon
 https://astatv.karaa.web.id/api/s/5657.m3u8
+#EXTINF:-1 tvg-id="7068" tvg-name="Pokémon en español" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_lr-2IjYhuYbLY6_4dfP-nNFGb6TlmzrRBjfoa73H0gZ05DNwU6v9MJAvlwEs2Y-bgPImMYS8tTzKsg6Vq5w4u2xrJWtH2uFlTn_9ITC1X7StvMdNPCJNENCbitzqSAjzdL9dbmULD2asljNfF-Oa5BAwtYlZ5ploiiMv-VRx9MWdc4" group-title="Entertainment",Pokémon en español
+https://astatv.karaa.web.id/api/s/7068.m3u8
+#EXTINF:-1 tvg-id="6625" tvg-name="POP" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uA2qL6kXBGAA-U1Ex1WGuQkwz0lkPL0m1booYUIQCY-Nz3DXtuMFEMSwp3GsErqPqKt4SOw8YXQ2lfH2kC5iK49B8oIiYtO-xC_RrrrzJknpfhc3P20kVgsJ47vxvwXlGXT4MCt1oFq9QKnoTpD2aC3T3C2N" group-title="Entertainment",POP
+https://astatv.karaa.web.id/api/s/6625.m3u8
+#EXTINF:-1 tvg-id="5641" tvg-name="Popeye" tvg-logo="https://astatv.karaa.web.id/api/lg?t=0gZDD2wd2RoVRIC5GUoHPcxDb-vUy3Z50cU30FDhPZxICYbxgO5r67-s5b77HP5SXyir9wj_QyVXWZoOi99BN2i8tybv4mxRwlNPBO43AEmHghBurRdxWfAzk5RWPototYq5rxKXoBkTv7sP-ah7fFnXwT84" group-title="Entertainment",Popeye
+https://astatv.karaa.web.id/api/s/5641.m3u8
+#EXTINF:-1 tvg-id="6440" tvg-name="Primeval" tvg-logo="https://astatv.karaa.web.id/api/lg?t=miTun5oTXbsBBLiPlA5S5YR3qke0OuVcO7Q8Y_pEOSggCNny7sjLACz5lX3S_Cyf-XTHcfvRb1iRsKebU3TcCd-Md599IkWCHlJ1aFxGqyLziY-13yk0XHxci-xFzJJe25-99Vov7Lkn3gHK8iD2lT5nei7K" group-title="Entertainment",Primeval
+https://astatv.karaa.web.id/api/s/6440.m3u8
+#EXTINF:-1 tvg-id="6019" tvg-name="Private Eyes" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1c_o4Lcem9R_oLycHR2Swi5-ZTCyAsy8UYWEWOaH3ha7Vt_fbsKhA1KSJtNMBT0jo-wWHa1SgmHNMuz0hN_RLqxsFT7r26PYrh-A6y-g4nIClcc9H3XXt8n8F1GiE58KzU52dti9yc2DHqCUffyuYv24dVhcnl1AfBRL1JtCUwau7-U" group-title="Entertainment",Private Eyes
+https://astatv.karaa.web.id/api/s/6019.m3u8
+#EXTINF:-1 tvg-id="6153" tvg-name="Profiling Paris" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Aqum6OqS8exD4jb-E2s1n0RbAp8sHcG2Dez0hb3K1o4y9bJdsY4Mt_BM41VHiztg7LABKcOFMiZcFG4wTN7_Oxvpc_nf_YCVtWL28n479ym8LDYa0OsVbUuHRYD3ONUvaPJuEHgcJCnWdg4gyPUdQVFUKxMU" group-title="Entertainment",Profiling Paris
+https://astatv.karaa.web.id/api/s/6153.m3u8
 #EXTINF:-1 tvg-id="5977" tvg-name="Project Runway" tvg-logo="https://astatv.karaa.web.id/api/lg?t=00QicYExjcsZdVx8sfKFPSklxGi6hKN2QCxJK9QEhtYXdeWmRgR5YcA6tOXeGrBV5CAGn3mZ-Mzv4MmwkJ5rDwyBABgANaCAooQpe9bsbg_QHbdUDj7VTqBSE_doiUBPGkGoX6PFV0lME0m0KdATQ20p2z3056ZrzeABTQeuQ8ZNgdM" group-title="Entertainment",Project Runway
 https://astatv.karaa.web.id/api/s/5977.m3u8
+#EXTINF:-1 tvg-id="7065" tvg-name="Property Brothers" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FZqAc6LbfY5v7P0Fa1PDCsW-DVwV33V0O0WVzIzMi9zQdBCAjU14M__euTuTq2fOA8TIrlIbaSVEQD0MUQWN1otzov6tdR_BuxU1c-3Ao985pfUUU3e_zLSdq_8j9Jz5BhmA_EWNfD66Y8VC74sXfvtG09ABuI2WcgEXLm8Hxz0Ml2A" group-title="Entertainment",Property Brothers
+https://astatv.karaa.web.id/api/s/7065.m3u8
+#EXTINF:-1 tvg-id="6276" tvg-name="På Tur" tvg-logo="https://astatv.karaa.web.id/api/lg?t=05h2uQ_D8WSkRcIAGntvDdpJBS0JlPk64Db36fGVpZ4XYukv2tEl2dEbgjEuK8aef5VYB27pP4CbtH5BWcGu3dlo0ckYvErZuP8WZfEUaBGKINZlertyLXON2FwIekWczmsJTH8gQOIUxyp8WHRlyHfoKYE8" group-title="Entertainment",På Tur
+https://astatv.karaa.web.id/api/s/6276.m3u8
 #EXTINF:-1 tvg-id="7074" tvg-name="Quirky AF" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uFTkbpSgmk-Q0pT6bZUDdjb3GLGEyvO0AFvAQN7hjp3xEAxvKm6zh28yhELyheIsqvCJuwyG95-ZTbZWGHomko0q7Wi2vHChvAGsQ5Me-snriw0Q78139xVtJ6ZcHRrQVGgXtzoubzSrMynRono6XfR5YzS-tkcJesfzlVYtBBMHb28" group-title="Entertainment",Quirky AF
 https://astatv.karaa.web.id/api/s/7074.m3u8
 #EXTINF:-1 tvg-id="6827" tvg-name="QVC" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WN8fejJpM5hK50sg7YnGvmnRfvYEncbXMFEm45iYK8elfVpXNrqQLgV3XVIynMDbyQZ__ZRiLKZtgMftrrPiGuUxPYRwAGtEH63kpVs2yfLk6gSpHXimPWKL6BUFn0kz_U55aCfuIJMWuYV81fErqYh_Wabf" group-title="Entertainment",QVC
