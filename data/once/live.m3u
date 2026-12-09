@@ -567,8 +567,6 @@ https://dsgtq5sngxkde.cloudfront.net/bbcearth/1024.m3u8
 https://dsgtq5sngxkde.cloudfront.net/history/512.m3u8
 #EXTINF:-1 tvg-id="LoveNature.id" tvg-logo="https://blueantmedia.com/wp-content/uploads/2025/02/LoveNature2024_Logo_Coral-300x119.png" group-title="Documentary",Love Nature (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/lovenature/1024.m3u8
-#EXTINF:-1 tvg-id="7014" tvg-name="Love Nature" tvg-logo="https://astatv.karaa.web.id/api/lg?t=XTURYltneeC9uWvknCoKb6APkOOKpg9PXcNQ2bfEzv9MLuNyi4GE1XG-fP4ST8Q286IL3EUNuqa5r35F1CpqYo01P_hNPHgvvMGJ2k4yXFYMbDNmf9qfbYWnhQekxCMpQy-Pdkcsv7tBycAmNRaWUJWuz0eb" group-title="United States",Love Nature (2)
-https://astatv.karaa.web.id/api/s/7014.m3u8
 #EXTINF:-1 tvg-id="CrimeInvestigation.id" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/71/Crime_and_Investigation_logo.png" group-title="Documentary",Crime Investigation (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/crimeinvest/512.m3u8
 #EXTINF:-1 tvg-id="NAT_GEO_SHARKS" tvg-name="Nat Geo Sharks" tvg-logo="" group-title="Documentary",Nat Geo Sharks
