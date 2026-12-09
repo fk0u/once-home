@@ -38,6 +38,7 @@ public class Home extends Activity {
 
     static final class App {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
+        boolean builtin; // Music / Karkade, installed or not
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
 
