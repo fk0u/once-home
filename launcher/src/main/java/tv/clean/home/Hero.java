@@ -99,7 +99,7 @@ final class Hero extends FrameLayout {
     }
 
     /** The Figma Home draws its own scrim, so the built-in ones step aside. */
-    void setScrims(boolean on) { for (View v : scrims) v.setVisibility(on ? VISIBLE : GONE); }
+    void setScrims(boolean on) { boolean show = on && !Cfg.plain(getContext()); for (View v : scrims) v.setVisibility(show ? VISIBLE : GONE); } // Classic: the TV picture as it is, no vignette
 
     static ImageView img(Context c) { ImageView v = new ImageView(c); v.setScaleType(ImageView.ScaleType.CENTER_CROP); return v; }
 
@@ -222,7 +222,7 @@ final class Hero extends FrameLayout {
             ui.removeCallbacks(rotate);
             back.setImageDrawable(null); front.setImageDrawable(null); back.animate().cancel(); front.animate().cancel();
             back.setScaleX(1f); back.setScaleY(1f); wallBitmap = null; artCache.evictAll();
-            setBackgroundColor(0xFF101012); attribution.setVisibility(GONE);
+            setBackgroundColor(0xFF101012); attribution.setVisibility(GONE); setScrims(false);
             return;
         }
         setBackgroundColor(0);

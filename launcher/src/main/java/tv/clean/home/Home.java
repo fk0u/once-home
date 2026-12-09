@@ -1118,7 +1118,7 @@ public class Home extends Activity {
         classicPlay();
     }
 
-    void exitClassicTv() { 
+    void exitClassicTv() { classicNotice(null); if (classicCheck != null) ui.removeCallbacks(classicCheck); 
         classicTv = false;
         long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220;
         dockLayer.animate().translationY(0).setDuration(d).start();
@@ -1126,6 +1126,18 @@ public class Home extends Activity {
         clock.animate().alpha(1f).setDuration(d).start();
         idle = false; if (row != STRIP) { row = 0; col = 0; } // focus on ONCE Live: OK goes straight back to the full-screen TV
         render(false); // the TV keeps playing, with sound, behind the panel
+    }
+
+    /** The broadcaster's own stream before mirrors: mirrors die quietly or loop a black / "channel down" video. */
+    static java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> officialFirst(java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> in) {
+        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> a = new java.util.ArrayList<>(), b = new java.util.ArrayList<>();
+        for (tech.kousozo.tahoetv.core.M3u.Channel c : in) {
+            String u = c.getUrl().toLowerCase(java.util.Locale.ROOT);
+            boolean official = u.contains("cnnindonesia.com") || u.contains("cnbcindonesia.com") || u.contains("detik.com") || u.contains("tvri.go.id")
+                    || u.contains("kompas.tv") || u.contains("rctiplus") || u.contains("mncnow") || u.contains("metrotvnews") || u.contains("tvonenews");
+            (official ? a : b).add(c);
+        }
+        a.addAll(b); return a;
     }
 
     boolean classicSkipAuto;
@@ -1151,11 +1163,30 @@ public class Home extends Activity {
         tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(classicCh);
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>(), src = new java.util.ArrayList<>();
         raw.add(en.getChannel()); raw.addAll(en.getAlternates());
-        for (tech.kousozo.tahoetv.core.M3u.Channel c0 : tech.kousozo.tahoetv.core.SourceHealth.order(raw))
-            if (!c0.getDrm() && !tech.kousozo.tahoetv.core.Drm.isDash(c0.getUrl(), c0.getDrmType(), c0.getManifestType())) src.add(c0);
+        for (tech.kousozo.tahoetv.core.M3u.Channel c0 : officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw)))
+            src.add(c0); // the background player opens DRM / DASH channels too
         if (src.isEmpty()) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); return; }
         hero.previewChannels(src);
         hero.livePreview.loud(true);
+        classicNotice(null);
+        final int ch = classicCh;
+        ui.removeCallbacks(classicCheck);
+        classicCheck = () -> { if (classicTv && classicCh == ch && !hero.livePreview.showing()) classicNotice(String.format(java.util.Locale.ROOT, "%03d  %s", ch + 1, Live.cached.get(ch).getName())); };
+        ui.postDelayed(classicCheck, 15000);
+    }
+
+    Runnable classicCheck; TextView classicMsg;
+    /** Classic: a channel that will not play says so in big letters, instead of a black screen. null hides it. */
+    void classicNotice(String channel) {
+        if (channel == null) { if (classicMsg != null) classicMsg.setVisibility(View.GONE); return; }
+        if (classicMsg == null) {
+            classicMsg = Ui.text(this, 22, 600, Ui.TEXT); classicMsg.setSingleLine(false); classicMsg.setGravity(Gravity.CENTER);
+            classicMsg.setPadding((int) dp(28), (int) dp(18), (int) dp(28), (int) dp(18));
+            classicMsg.setBackground(Ui.solidRound(0xD9101010, dp(16)));
+            root.addView(classicMsg, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        }
+        classicMsg.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.classic_unavailable", channel));
+        classicMsg.setVisibility(View.VISIBLE); classicMsg.bringToFront();
     }
 
     TextView classicLine;
@@ -1250,8 +1281,8 @@ public class Home extends Activity {
                     tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(i);
                     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
                     raw.add(en.getChannel()); raw.addAll(en.getAlternates());
-                    for (tech.kousozo.tahoetv.core.M3u.Channel c0 : tech.kousozo.tahoetv.core.SourceHealth.order(raw))
-                        if (!c0.getDrm() && !tech.kousozo.tahoetv.core.Drm.isDash(c0.getUrl(), c0.getDrmType(), c0.getManifestType())) src.add(c0);
+                    for (tech.kousozo.tahoetv.core.M3u.Channel c0 : officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw)))
+                        src.add(c0); // the background player opens DRM / DASH channels too
                 }
             }
             if (row <= 0 && sheet == null && profiles == null && !src.isEmpty()) hero.previewChannels(src); else hero.stopPreview();
@@ -1289,7 +1320,7 @@ public class Home extends Activity {
                 for (tech.kousozo.tahoetv.core.LocalTv.Entry en : Live.cached) {
                     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
                     raw.add(en.getChannel()); raw.addAll(en.getAlternates());
-                    for (tech.kousozo.tahoetv.core.M3u.Channel c0 : tech.kousozo.tahoetv.core.SourceHealth.order(raw)) {
+                    for (tech.kousozo.tahoetv.core.M3u.Channel c0 : officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw))) {
                         if (!c0.getDrm() && !tech.kousozo.tahoetv.core.Drm.isDash(c0.getUrl(), c0.getDrmType(), c0.getManifestType())) previewList.add(c0);
                     }
                     if (previewList.size() >= 6) break;
