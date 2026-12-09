@@ -851,6 +851,7 @@ public class Home extends Activity {
 
     int rows() { return padRows.size(); }
     int rowLen(int r) {
+        if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
         if (r == STRIP) return Math.min(Cfg.plain(this) ? 6 : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() ? 0 : 1;
@@ -1227,6 +1228,53 @@ public class Home extends Activity {
         classicMsg.setVisibility(View.VISIBLE); classicMsg.bringToFront();
     }
 
+    /** Compact posters: popular on Netflix (TMDB) and trending on YouTube, interleaved; empty without those keys (channel cards then). */
+    List<Trending.Video> posters() {
+        List<Trending.Video> out = new ArrayList<>();
+        for (int i = 0; out.size() < 6 && (i < netflix.size() || i < trending.size()); i++) {
+            if (i < netflix.size()) out.add(netflix.get(i));
+            if (i < trending.size() && out.size() < 6) out.add(trending.get(i));
+        }
+        return out;
+    }
+
+    void openPoster(int i) {
+        List<Trending.Video> p = posters(); if (i >= p.size()) return;
+        Trending.Video v = p.get(i);
+        if (netflix.contains(v)) { App a = null; for (App x : all) if (x.pkg.equals(Netflix.PKG)) a = x; if (a != null) launch(a); else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
+        else start(Trending.watch(v.id), Trending.YT);
+    }
+
+    FrameLayout posterRow;
+    /** The row of reference picture 2: one wide poster first, then narrower ones, each with its title under it. */
+    void showPosters(int top, float h) {
+        List<Trending.Video> p = posters();
+        if (posterRow == null) { posterRow = new FrameLayout(this); posterRow.setClipChildren(false); dockLayer.addView(posterRow, new FrameLayout.LayoutParams(-1, -1)); }
+        posterRow.setVisibility(View.VISIBLE);
+        float g = dp(14), cap = dp(22), ph = h - cap, total = W - 2 * M;
+        float wide = total * 0.42f, narrow = (total - wide - g * (p.size() - 1)) / Math.max(1, p.size() - 1);
+        if (posterRow.getChildCount() != p.size() * 2) {
+            posterRow.removeAllViews();
+            float x = M;
+            for (int i = 0; i < p.size(); i++) {
+                float w = i == 0 ? wide : narrow;
+                ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                im.setImageBitmap(android.graphics.BitmapFactory.decodeFile(p.get(i).thumb.getPath()));
+                im.setBackgroundColor(0xFF2C2C2E); Ui.clip(im, dp(14));
+                posterRow.addView(im, at(x, top, w, ph));
+                TextView t = Ui.text(this, 14, 600, Ui.TEXT); t.setText(p.get(i).title); t.setShadowLayer(dp(6), 0, 0, 0x66000000);
+                posterRow.addView(t, at(x + dp(4), top + ph + dp(4), w, -2));
+                x += w + g;
+            }
+        }
+        for (int i = 0; i < p.size(); i++) { // focus: a white ring and a small lift, like the dock
+            View im = posterRow.getChildAt(i * 2);
+            boolean f = row == STRIP && col == i;
+            im.setForeground(f ? Ui.focusRing(this, dp(14)) : null);
+            im.animate().scaleX(f ? 1.05f : 1f).scaleY(f ? 1.05f : 1f).setDuration(ms0()).start();
+        }
+    }
+
     boolean compactLook() { return "compact".equals(style(this)) && !TvViewer.simpleMode(this); }
 
     TextView bigClock, bigDate, cardsLabel;
@@ -1247,11 +1295,15 @@ public class Home extends Activity {
         greeting.setVisibility(View.INVISIBLE); clock.setVisibility(View.GONE);
         hero.block.setVisibility(View.INVISIBLE);
         bigClock.setText(clock.getText());
+        bigClock.setTextSize(posters().isEmpty() ? 120 : 72);
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
         String date = new SimpleDateFormat("EEEE, d MMMM", Locale.forLanguageTag(TvViewer.get(this).getLanguage())).format(new Date());
         bigDate.setText(date + (cur == null ? "" : "   ·   " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"))));
         cardsLabel.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.compact_channels"));
-        if (liveStrip.getVisibility() == View.VISIBLE) { cardsLabel.setVisibility(View.VISIBLE); cardsLabel.setY(liveStrip.getY() - dp(30)); } else cardsLabel.setVisibility(View.GONE);
+        boolean pst = posterRow != null && posterRow.getVisibility() == View.VISIBLE;
+        if (pst) cardsLabel.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.compact_for_you"));
+        if (pst && posterRow.getChildCount() > 0) { cardsLabel.setVisibility(View.VISIBLE); cardsLabel.setY(posterRow.getChildAt(0).getY() - dp(30)); }
+        else if (liveStrip.getVisibility() == View.VISIBLE) { cardsLabel.setVisibility(View.VISIBLE); cardsLabel.setY(liveStrip.getY() - dp(30)); } else cardsLabel.setVisibility(View.GONE);
     }
 
     TextView classicLine;
@@ -1321,9 +1373,9 @@ public class Home extends Activity {
                 stripTop = (int) Math.min(stripTop, dockTop - tileH * 0.25f - dp(52) - ch - dp(10));
             }
             if (cards && !dockTiles.isEmpty()) { // Compact: size the cards to the room between the Watch button and the app row
-                float top = Cfg.plain(this) ? H * 0.55f + dp(50) : H * 0.555f; // below the hero's Watch button (it sits inside hero.block, so its own Y is not on this grid)
+                float top = Cfg.plain(this) ? H * 0.55f + dp(50) : compactLook() && !posters().isEmpty() ? H * 0.40f : H * 0.555f; // posters: taller row, smaller clock // below the hero's Watch button (it sits inside hero.block, so its own Y is not on this grid)
                 float bottom = ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin - tileH * 0.15f - dp(14);
-                ch = Math.max(dp(48), Math.min(ch, bottom - top)); cw = Math.min(cw, ch * 16 / 9f);
+                ch = compactLook() && !posters().isEmpty() ? bottom - top : Math.max(dp(48), Math.min(ch, bottom - top)); cw = Math.min(cw, ch * 16 / 9f);
                 stripTop = (int) (bottom - ch);
             }
             float actionBottom = heroAction.getVisibility() == View.VISIBLE && heroAction.getHeight() > 0 ? heroAction.getY() + heroAction.getHeight() : 0;
@@ -1333,7 +1385,9 @@ public class Home extends Activity {
                 sp.leftMargin = (int) M; sp.topMargin = stripTop;
                 liveStrip.setLayoutParams(sp);
             }
-            if (stripTop >= 0) {
+            if (stripTop >= 0 && compactLook() && !posters().isEmpty()) { liveStrip.hide(); showPosters(stripTop, ch); } // Compact: posters instead of channel cards
+            else if (stripTop >= 0) {
+                if (posterRow != null) posterRow.setVisibility(View.GONE);
                 liveStrip.show(Live.cached, Cfg.plain(this) ? 6 : cards ? 4 : 5, cw, ch, dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
@@ -1860,6 +1914,7 @@ public class Home extends Activity {
                 if (classicTv) { exitClassicTv(); return true; } // OK on the full-screen TV brings the panel back
                 if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
+                else if (row == STRIP && compactLook() && !posters().isEmpty()) openPoster(col);
                 else if (row == STRIP) { if (col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
                 else if (col < chipActions.size()) chipActions.get(col).run();
