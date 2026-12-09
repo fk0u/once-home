@@ -1072,7 +1072,8 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
 /** True when the source that just became ready is a recording, not live: a finished HLS playlist (ENDLIST / VOD) or a live
  *  window whose position is more than 15 min in the past. Movies/VOD and non-HLS streams are never judged this way. */
 internal fun isRecording(player: ExoPlayer, s: M3u.Channel?): Boolean {
-    if (s == null || LocalTv.isVod(s) || player.currentManifest !is HlsManifest) return false
+    // channel 000 plays scheduled films (finished playlists) on purpose
+    if (s == null || LocalTv.isVod(s) || s.tvgId == "once.000" || player.currentManifest !is HlsManifest) return false
     val t = player.currentTimeline
     if (t.isEmpty) return false
     val w = t.getWindow(player.currentMediaItemIndex, Timeline.Window())

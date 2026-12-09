@@ -630,6 +630,7 @@ public class LiveTv extends Activity {
      *  Movies/VOD files are meant to be like that, and non-HLS streams carry no such information. */
     boolean isRecording() {
         if (index < 0 || source >= order.size() || LocalTv.INSTANCE.isVod(order.get(source))) return false;
+        if (index < list.size() && list.get(index) == ONCE_CHANNEL) return false; // 000 plays scheduled films on purpose
         if (!(player.getCurrentManifest() instanceof HlsManifest)) return false;
         Timeline t = player.getCurrentTimeline();
         if (t.isEmpty()) return false;
@@ -708,7 +709,7 @@ public class LiveTv extends Activity {
             int state = player.getPlaybackState();
             // paused on purpose, or paused for the adzan (audio focus), isn't stuck
             if (moving || !player.getPlayWhenReady() || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { lastPos = pos; stuckSince = now; }
-            if (!everReady && now - sourceStarted > 20_000) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
+            if (!everReady && now - sourceStarted > (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL ? 60_000 : 20_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
             // Buffering is ExoPlayer's job: give it 30 s. "Ready" but the picture not moving for 12 s = frozen.
             else if (lastPos >= 0 && now - stuckSince > (state == Player.STATE_BUFFERING ? 30_000 : 12_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "gambar macet → sambung ulang"); recover(); }
         }

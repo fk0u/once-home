@@ -427,6 +427,7 @@ object Playback {
     fun retry(c: Context) {
         val e = entry ?: return
         slate = null; retryIn = 0; sawRecording = false
+        if (Channel000.isOnce(e)) { playOnce(c.applicationContext, e); return } // ask the server again, not once://000
         val fallbackStream = tech.kousozo.tahoetv.core.OttEngine.findFallbackStream(e.channel)
         val raw = (listOf(e.channel) + e.alternates + listOfNotNull(fallbackStream)).distinctBy { it.url }
         val app = c.applicationContext
@@ -529,7 +530,7 @@ object Playback {
         runCatching { c.startService(android.content.Intent(c, PlaybackService::class.java)) }
         ui.postDelayed({ // never started → next source
             if (my == attempt && !everReady) { DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); next(c) }
-        }, 20_000)
+        }, if (Channel000.isOnce(e)) 60_000 else 20_000) // 000 joins a film mid-way: the seek takes longer
     }
 
     /** "1080p · H.264 · AAC" from the tracks playing. */
