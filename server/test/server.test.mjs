@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDb, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
+import { openDb, getConfig, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
 import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog } from "../src/app.mjs";
@@ -639,4 +639,15 @@ test("hospitality apps: admin sets APK URLs, public endpoint serves them, bad va
     assert.deepEqual(pol.onmusic, { url: "https://x.test/OnMusic.apk", sha256: "a".repeat(64) });
     assert.deepEqual(pol.karkade, { url: "", sha256: "" });
   } finally { await srv.close(); }
+});
+
+test("hospitality apps: legacy pairs without sha256 or https are served as unset", () => {
+  const db = openDb(":memory:");
+  db.prepare("INSERT OR REPLACE INTO admin_config (key, value, updated_at) VALUES (?, ?, ?)").run("hospitality_apps", JSON.stringify({
+    karkade: { url: "https://x.test/K.apk", sha256: "" },
+    onmusic: { url: "http://x.test/O.apk", sha256: "b".repeat(64) },
+  }), Date.now());
+  const cfg = getConfig(db);
+  assert.deepEqual(cfg.hospitality_apps.karkade, { url: "", sha256: "" });
+  assert.deepEqual(cfg.hospitality_apps.onmusic, { url: "", sha256: "" });
 });

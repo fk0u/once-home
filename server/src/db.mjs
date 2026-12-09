@@ -24,6 +24,11 @@ export const VERSION_PLATFORMS = ["tv", "phone", "desktop", "webos"];
 const DEFAULT_VERSION_POLICY = Object.fromEntries(VERSION_PLATFORMS.map((p) => [p, { min: "", blocked: [], message: "" }]));
 // ONCE+ Hospitality: the separate apps the launcher installs on tap. Empty url = the app's built-in default.
 export const HOSPITALITY_APPS = ["karkade", "onmusic"];
+/** Rows saved before checksums were required: a pair TVs would refuse (non-https or no sha256) is served as unset. */
+function safeHospitalityApp(v) {
+  const url = String(v.url || ""), sha256 = String(v.sha256 || "").toLowerCase();
+  return /^https:\/\/\S{4,500}$/.test(url) && /^[0-9a-f]{64}$/.test(sha256) ? { url, sha256 } : { url: "", sha256: "" };
+}
 const DEFAULT_HOSPITALITY_APPS = Object.fromEntries(HOSPITALITY_APPS.map((a) => [a, { url: "", sha256: "" }]));
 
 /**
@@ -148,7 +153,7 @@ export function getConfig(db) {
     ),
     feature_flags: map.feature_flags && typeof map.feature_flags === "object" ? map.feature_flags : {},
     hospitality_apps: Object.fromEntries(
-      HOSPITALITY_APPS.map((a) => [a, { ...DEFAULT_HOSPITALITY_APPS[a], ...((map.hospitality_apps || {})[a] || {}) }])
+      HOSPITALITY_APPS.map((a) => [a, safeHospitalityApp({ ...DEFAULT_HOSPITALITY_APPS[a], ...((map.hospitality_apps || {})[a] || {}) })])
     ),
   };
 }

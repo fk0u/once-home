@@ -30,7 +30,8 @@ final class Hosp {
 
     static String base(Context c) {
         String s = prefs(c).getString("server", "");
-        if (!s.startsWith("https://") && !(BuildConfig.DEBUG && s.startsWith("http://"))) s = ""; // older cleartext setting
+        // fail closed: a configured but invalid server must never send the hotel's token to another host
+        if (!s.isEmpty() && !RoomConfig.validServer(s)) throw new IllegalStateException("server tidak valid: daftarkan ulang TV dengan https://");
         if (s.isEmpty()) s = tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl();
         return s.replaceAll("/+$", "");
     }

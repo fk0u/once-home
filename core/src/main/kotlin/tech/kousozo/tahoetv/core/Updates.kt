@@ -227,7 +227,8 @@ object Updates {
                 val loc = c.getHeaderField("Location") ?: throw java.io.IOException("Redirect without Location")
                 val next = parsed.resolve(loc)
                 val nextScheme = next.scheme?.lowercase()
-                if (nextScheme != "http" && nextScheme != "https") {
+                // never downgrade: an https download must stay https through every redirect
+                if ((nextScheme != "http" && nextScheme != "https") || (scheme == "https" && nextScheme != "https")) {
                     c.disconnect()
                     throw java.io.IOException("Skema redirect tidak diizinkan: $nextScheme")
                 }
