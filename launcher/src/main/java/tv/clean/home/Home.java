@@ -307,7 +307,7 @@ public class Home extends Activity {
         // Top bar: greeting left, chips + clock right.
         greeting = Ui.eyebrow(this, Ui.TEXT_2);
         greeting.setMaxLines(1); greeting.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        root.addView(greeting, at(M, dp(Ui.SAFE_TOP + 12), W * 0.21f, -1)); // never reaches the chips on its right
+        root.addView(greeting, at(M, dp(Ui.SAFE_TOP + 12), W * 0.45f, -1)); // never reaches the chips on its right
         chips = new LinearLayout(this); chips.setGravity(Gravity.CENTER_VERTICAL);
         clock = Ui.text(this, 26, 300, Ui.TEXT);
         LinearLayout right = new LinearLayout(this); right.setGravity(Gravity.CENTER_VERTICAL);
@@ -601,10 +601,11 @@ public class Home extends Activity {
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
-        if (greeting != null) greeting.setTextSize(simple ? 15f : 12f);
-        if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this));
-        if (heroActionText != null) heroActionText.setTextSize(simple ? 18f : 15f);
-        if (tooltip != null) tooltip.setTextSize(simple ? 16f : 13f);
+        float ts = Ui.textScale(this); // Settings → Display → text size applies to the Home chrome too
+        if (greeting != null) greeting.setTextSize((simple ? 15f : 12f) * ts);
+        if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this) * ts);
+        if (heroActionText != null) heroActionText.setTextSize((simple ? 18f : 15f) * ts);
+        if (tooltip != null) tooltip.setTextSize((simple ? 16f : 13f) * ts);
         if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * (W / 1920f) * 1.08f);
     }
 
@@ -1135,12 +1136,23 @@ public class Home extends Activity {
         if (onLive) {
             float cw = Math.min(dp(170), (W - 2 * M - 4 * dp(14)) / 5f), ch = H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
-            if (sp.leftMargin != (int) M || sp.topMargin != (int) (H * 0.575f)) { // no requestLayout on every D-pad move
-                sp.leftMargin = (int) M; sp.topMargin = (int) (H * 0.575f);
+            // Above the magnified dock and its label: bigger tiles (simple mode, Classic) push the shelf up instead of under them
+            int stripTop = (int) (H * 0.575f);
+            if (!dockTiles.isEmpty()) {
+                int dockTop = ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin;
+                stripTop = (int) Math.min(stripTop, dockTop - tileH * 0.25f - dp(52) - ch - dp(10));
+            }
+            float actionBottom = heroAction.getVisibility() == View.VISIBLE && heroAction.getHeight() > 0 ? heroAction.getY() + heroAction.getHeight() : 0;
+            if (TvViewer.simpleMode(this) || stripTop < actionBottom + dp(8)) { liveStrip.hide(); stripTop = -1; } // no room: the dock alone, nothing on top of the Watch button
+            if (stripTop < 0) { /* hidden */ }
+            else if (sp.leftMargin != (int) M || sp.topMargin != stripTop) { // no requestLayout on every D-pad move
+                sp.leftMargin = (int) M; sp.topMargin = stripTop;
                 liveStrip.setLayoutParams(sp);
             }
-            liveStrip.show(Live.cached, 5, cw, ch, dp(14));
-            liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
+            if (stripTop >= 0) {
+                liveStrip.show(Live.cached, 5, cw, ch, dp(14));
+                liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
+            }
         } else liveStrip.hide();
         if (a != null) hero.context(a.banner, a.pkg); // the focused app's own artwork fills the background
         else hero.context(null);
@@ -1410,6 +1422,18 @@ public class Home extends Activity {
 
     /** [pkg] non-null: tell the Lean Engine which app was opened, only after startActivity succeeded. */
     void start(Intent i, String pkg) {
+        // System settings screens: many TVs map them to an empty stub (or nothing). Fall back to the main TV Settings.
+        String act = i.getAction();
+        if (i.getComponent() == null && i.getPackage() == null && act != null && act.startsWith("android.settings.")) {
+            android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            if (r == null || r.activityInfo == null || r.activityInfo.name.contains("Stub")) {
+                if (!android.provider.Settings.ACTION_SETTINGS.equals(act)) {
+                    toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.settings_fallback"));
+                    start(new Intent(android.provider.Settings.ACTION_SETTINGS), null);
+                } else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open"));
+                return;
+            }
+        }
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); overridePendingTransition(R.anim.page_in, R.anim.page_hold); Lean.opened(pkg); } catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
     }
 

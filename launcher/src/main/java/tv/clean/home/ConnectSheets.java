@@ -140,7 +140,7 @@ final class ConnectSheets {
             header("Rumah", HomeControl.enabled() ? "Perangkat" : "Kontrol rumah");
             if (!HomeControl.enabled()) {
                 add(new Sheets.Item(R.drawable.ic_mic, "Pakai tombol mic remote", "\"Hey Google, matikan lampu\" — Google Assistant bawaan TV", null).wide());
-                add(new Sheets.Item(R.drawable.ic_house, "Home Assistant", "Isi homeassistant.url & token di secrets.properties", null).wide());
+                add(new Sheets.Item(R.drawable.ic_house, "Home Assistant", tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(getContext()).getLanguage(), "tv.experimental_off"), null).wide());
                 return;
             }
             if (list == null || list.isEmpty()) { add(new Sheets.Item(R.drawable.ic_clock, status == null ? "" : status, null, null).wide()); return; }
