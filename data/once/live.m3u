@@ -407,18 +407,26 @@ https://astatv.karaa.web.id/api/s/3016.m3u8
 https://dsgtq5sngxkde.cloudfront.net/abcaus/512.m3u8
 #EXTINF:-1 group-title="News" tvg-id="Euronews.id" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/EuroNews.svg/2560px-EuroNews.svg.png",Euronews (Vision+)
 https://jmp2.uk/plu-61de96114757070008d33cae.m3u8
+#EXTINF:-1 group-title="News" tvg-id="TRT World" tvg-logo="https://static.mncnow.id/images/channel/ab7f9e6a/4023_r32.jpg",TRT World (Vision+)
+https://astatv.karaa.web.id/api/s/i10105.m3u8
 #EXTINF:-1 group-title="News" tvg-id="CNBC Asia" tvg-logo="https://www.mncvision.id/userfiles/image/channel/cnbc.png",CNBC Asia (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/cnbc/512.m3u8
+#EXTINF:-1 tvg-id="auto.cgtn" group-title="News",CGTN
+https://astatv.karaa.web.id/api/s/5483.m3u8
 #EXTINF:-1 group-title="News" tvg-id="Russia Today" tvg-logo="https://raw.githubusercontent.com/apistech/project/refs/heads/main/logo/imageCir_180x180-CL-RT_2025_10_24_15_49_57.jpg",Russia Today (Vision+)
 https://astatv.karaa.web.id/api/s/i10125.m3u8
 #EXTINF:-1 tvg-id="AlJazeera.qa@Arabic" group-title="News" tvg-logo="https://raw.githubusercontent.com/apistech/project/refs/heads/main/logo/image_ch_aljazeera.png",Al Jazeera Arabic
 #KODIPROP:inputstream.adaptive.stream_headers=Referer=https://www.dens.tv/|referrer=https://www.dens.tv/|Origin=https://www.dens.tv|User-Agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36|user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36
 #EXTHTTP:{"Referer":"https://www.dens.tv/","referrer":"https://www.dens.tv/","Origin":"https://www.dens.tv","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36","user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36"}
 https://op-flashcon-digdayahd-1.dens.tv/s/s16/index.m3u8
+#EXTINF:-1 tvg-id="auto.cnbc" tvg-name="CNBC" tvg-logo="https://astatv.karaa.web.id/api/lg?t=B4hOEt7qeHb_JZkKvQ8JhqhX26TxWAcBeQ7ajPWxr6ndPVocS88E5NsWcCKqpxYxTfzfg33ktzWGvsWMdPVtHktU7k0wiIc4NjOkCp-gcuxIoIPfQi0r1dRyfEiQhEOwq4XMNfIVdIKfV2c7N3JSEd-vbIaUnVctTBWae1jt_E4SeLpFXwSfersn14rlZLDMiMyA2V2eYElTf5DcBC_CkEJ2w07D0jqMy19Fs5ZSITw" group-title="Indonesia Channels",CNBC
+https://astatv.karaa.web.id/api/s/27.m3u8
 #EXTINF:-1 tvg-id="auto.abc.news" group-title="Australia" tvg-logo="https://raw.githubusercontent.com/jrpahe-del/Logo/refs/heads/main/abctv.png", ABC News
 https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8
 #EXTINF:-1 tvg-id="FOXNews.id" group-title="News" tvg-logo="https://www.visionplus.id/images/repository/721/627721-SQUARE-l.jpg",FOX News (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/foxnews/512.m3u8
+#EXTINF:-1 tvg-id="3017" tvg-name="Sky News Extra 2" tvg-logo="https://astatv.karaa.web.id/api/lg?t=mgQOa9-pk93z3GFqW7lR1RdCuaTvuEv931L9uSstH4UWJYCkhDtjBX143x_lgj8jwT2naBksbHyRYun5FdnxS4SEPvVFgdQ5sEHjH92l4j3XHu8uqyrN8iVKcxiHIWc-yyUNaSoHCGGTPDMefsoVTEbAlOaHOGYiIRoURwGacEymumGCScIlLztqTeAhODgjLTjsd2D3nQ5z0bql1suRr4X3RTbvdYjdwxP1J3vrg7U" group-title="Australia",Sky News Extra 2
+https://astatv.karaa.web.id/api/s/3017.m3u8
 #EXTINF:-1 tvg-id="bloomberg.originals" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Documentary",Bloomberg Originals (1080p)
 https://bloomberg.com/media-manifest/streams/qt.m3u8
 #EXTINF:-1 tvg-id="TNT Sports" tvg-logo="https://static-wbd-cdn.wbd.com/s3_assets/wp-content/uploads/2024/01/TNT-Sports-Logo.png" group-title="Sports",TNT Sports 1
@@ -475,6 +483,8 @@ https://otte.live.fly.ww.aiv-cdn.net/iad-nitro/live/clients/dash/enc/tepjqej1ys/
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=11c8c1c2ef0385cf1e64d44bb9c3a395:5769730ffbdc4b2fd8945929d9ace063
 https://otte.live.fly.ww.aiv-cdn.net/iad-nitro/live/clients/dash/enc/wybgz0orr8/out/v1/2f6d1612abd44f5883917f8a585b955f/cenc.mpd
+#EXTINF:-1 tvg-id="5396" tvg-name="DAZN Ringside" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hLQBB_u3T3x5UXXR2oN_8-g_8GHFLddy9kIKlnyHlyAQFR5gDndnKs3JZFXxKIFCq4SI4Alp138lvPRtbDVvbay4pcX3sxXZ736SYVTKYqzNXSrDZONZA6C512M4UQKqHRA7hlqQl9KtViAwlVTnIrAa97lkKctanP2zCJGXaJwaesKI7dyqb8IPSWQc9TAF7mjtvLwbFVLdg62OQHewIfijGJGel7MEZ4ZMaQ4QJwg" group-title="Sports",DAZN Ringside
+https://astatv.karaa.web.id/api/s/5396.m3u8
 #EXTINF:-1 tvg-id="92" tvg-name="beIN Sports XTRA [CH1]" tvg-logo="https://astatv.karaa.web.id/api/lg?t=7AylD4AKbeYZ3qWNZCIi7EbQ4CGLQaNZ5aCnQJOxdZEq9wB_La_9ManmfHRqIucR8JXpFZe-FyD0KGbCghmsOCQNamXRw0EqSj4JKV2iMXYBioW-zHu0saplMx6F5yUc2KknC07t7rtfpuIDNwdIsRAO54uldarQqOOADL2wr5OF6GLUynRA0VgzeJNZkNIC4IQtfFtUqsq6SyAXHeHJ0bCIqXe8IEHn6mVJi9U9Hls" group-title="Sports",beIN Sports XTRA [CH1]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0
 https://astatv.karaa.web.id/api/s/92.m3u8
