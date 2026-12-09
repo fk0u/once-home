@@ -10,6 +10,26 @@ final class Cfg {
 
     static SharedPreferences p(Context c) { if (app == null) app = c.getApplicationContext(); return app.getSharedPreferences("cfg", Context.MODE_PRIVATE); }
 
+    /** Lite mode: one switch for slow devices. Forces the LIGHT tier, no motion, no focus glow/shine/shadow,
+     *  no live video preview on Home and no per-second clock. */
+    static boolean lite(Context c) { return p(c).getBoolean("lite_mode", liteDefault(c)); }
+
+    private static Boolean liteDefault;
+    /** On by default on weak boxes (low-RAM flag or under ~1.6 GB), until the user switches it off. */
+    private static boolean liteDefault(Context c) {
+        if (liteDefault == null) {
+            boolean low = false;
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getApplicationContext().getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                low = am.isLowRamDevice() || (mi.totalMem > 0 && mi.totalMem < 1600L * 1024 * 1024);
+            }
+            liteDefault = low;
+        }
+        return liteDefault;
+    }
+
     /** Text setting: phone-set value, else the resource default. */
     static String s(Context c, String key, int res) {
         String v = p(c).getString(key, null);

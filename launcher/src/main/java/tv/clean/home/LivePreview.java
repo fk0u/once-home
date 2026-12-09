@@ -195,6 +195,7 @@ final class LivePreview {
 
     private void start(int my) {
         if (my != gen) return;
+        if (Cfg.lite(c)) { stop(); return; } // lite mode: the cover art stays, no video decoder on Home
         if (idx >= cands.size()) { stop(); return; }
         cancelHideSurface();
         activeGen = my;

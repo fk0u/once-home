@@ -30,7 +30,19 @@ final class TvGuard {
             return true;
         }
         UiModeManager ui = (UiModeManager) ctx.getSystemService(Context.UI_MODE_SERVICE);
-        return ui != null && ui.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION;
+        if (ui != null && ui.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) return true;
+        // Cheap AOSP TV boxes (e.g. Amlogic T982, Android 13) ship without the leanback feature but declare live TV,
+        // or build characteristics "tv", and never have a touchscreen. Phones and tablets always have one.
+        if (pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return false;
+        return pm.hasSystemFeature(PackageManager.FEATURE_LIVE_TV) || buildCharacteristics().contains("tv");
+    }
+
+    private static String buildCharacteristics() {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            Object v = sp.getMethod("get", String.class).invoke(null, "ro.build.characteristics");
+            return v == null ? "" : String.valueOf(v);
+        } catch (Throwable t) { return ""; }
     }
 
     /** Returns true and renders an access-blocked screen when launched outside Android TV. */

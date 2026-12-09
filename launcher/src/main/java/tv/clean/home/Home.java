@@ -729,7 +729,7 @@ public class Home extends Activity {
         java.util.TimeZone tz = Prayer.tz(this);
         drawClock();
         ui.removeCallbacks(secondTick);
-        if (Acct.clockSeconds(this)) ui.postDelayed(secondTick, 1000);
+        if (Acct.clockSeconds(this) && !Cfg.lite(this)) ui.postDelayed(secondTick, 1000);
         int h = Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY);
         String g = tech.kousozo.tahoetv.core.I18n.greeting(lang, h);
         String name = guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name);
@@ -1115,7 +1115,7 @@ public class Home extends Activity {
             hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_trending_yt", String.valueOf(trendIndex % trending.size() + 1)), v.title, v.channel + (v.views.isEmpty() ? "" : "  ·  " + v.views));
             String playVid = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_play_video");
             heroActionIcon.setImageResource(R.drawable.ic_play); heroActionText.setText(playVid); heroAction.setContentDescription(playVid);
-            if (row == 0) ui.postDelayed(trendTick, 7000); // hold still while the button is focused
+            if (row == 0 && !Cfg.lite(this)) ui.postDelayed(trendTick, 7000); // hold still while the button is focused
             return;
         }
         if (a != null && a.pkg.equals(Netflix.PKG) && !netflix.isEmpty()) {
@@ -1126,7 +1126,7 @@ public class Home extends Activity {
             hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_netflix_pop", String.valueOf(trendIndex % netflix.size() + 1)), v.title, v.channel);
             String openNf = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_open_netflix");
             heroActionIcon.setImageResource(R.drawable.ic_play); heroActionText.setText(openNf); heroAction.setContentDescription(openNf);
-            if (row == 0) ui.postDelayed(trendTick, 7000);
+            if (row == 0 && !Cfg.lite(this)) ui.postDelayed(trendTick, 7000);
             return;
         }
         boolean onLive = a != null && a.pkg.equals(LiveTv.PKG) && Live.cached != null && !Live.cached.isEmpty() && (row == 0 || row == -1 || row == STRIP);

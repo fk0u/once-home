@@ -62,6 +62,13 @@ final class Tile extends FrameLayout {
     /** Scale relative to the bottom edge (dock magnification grows upward). */
     void lift(float s, boolean focused, int ms) {
         scale = s;
+        if (Cfg.lite(getContext())) { // no animators, no elevation shadow, no glow or shine: just the ring
+            animate().cancel(); setScaleX(s); setScaleY(s); setTranslationZ(0);
+            glow.setAlpha(0f);
+            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusRing(getContext(), radius));
+            ring.setAlpha(focused ? 1f : 0f);
+            return;
+        }
         long d = Ui.dur(getContext(), ms);
         animate().scaleX(s).scaleY(s).translationZ(focused ? Ui.dp(getContext(), 18) : 0)
                 .setDuration(d).setInterpolator(Ui.out()).start();
