@@ -259,6 +259,8 @@ final class LivePreview {
         }
         player.setMediaSource(factory.createMediaSource(item.build()));
         player.setRepeatMode(LiveTv.ONCE_URL.equals(ch.getUrl()) ? androidx.media3.common.Player.REPEAT_MODE_ONE : androidx.media3.common.Player.REPEAT_MODE_OFF); // 000 loops
+        long at = Channel000.offsetMs(ch.getUrl()); // channel 000: join the programme at the second it is at
+        if (at > 0) player.seekTo(at);
         player.prepare(); player.play();
         if (timeout != null) ui.removeCallbacks(timeout);
         timeout = () -> { if (my == gen && !shown) next(my); };

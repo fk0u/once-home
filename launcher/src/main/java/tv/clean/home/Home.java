@@ -699,6 +699,7 @@ public class Home extends Activity {
     // ---------------------------------------------------------------- data
 
     void refreshData(boolean force) {
+        Channel000.refresh(this, null);
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
         Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
@@ -1172,7 +1173,12 @@ public class Home extends Activity {
     /** Classic channel numbers: 000 is the ONCE channel (always plays), then the viewer's channels from 001. */
     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> classicSources(int ch) {
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = new java.util.ArrayList<>();
-        if (ch <= 0 || Live.cached == null || ch > Live.cached.size()) { src.add(LiveTv.ONCE_CHANNEL.getChannel()); return src; }
+        if (ch <= 0 || Live.cached == null || ch > Live.cached.size()) { // 000: the Studio schedule, the ONCE intro loop behind it
+            tech.kousozo.tahoetv.core.M3u.Channel prog = Channel000.source();
+            if (prog != null) src.add(prog);
+            src.add(LiveTv.ONCE_CHANNEL.getChannel());
+            return src;
+        }
         tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(ch - 1);
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
         raw.add(en.getChannel()); raw.addAll(en.getAlternates());
@@ -1180,9 +1186,23 @@ public class Home extends Activity {
         return src;
     }
 
-    String classicName(int ch) { return ch <= 0 || Live.cached == null || ch > Live.cached.size() ? "ONCE" : Live.cached.get(ch - 1).getName(); }
+    String classicName(int ch) { return ch <= 0 || Live.cached == null || ch > Live.cached.size() ? Channel000.name() : Live.cached.get(ch - 1).getName(); }
 
+    String c000Url; // the channel-000 programme the player was given
+    final Runnable c000Next = () -> { if (classicTv && classicCh == 0) Channel000.refresh(this, () -> { if (classicTv && classicCh == 0) classicPlay(); }, true); }; // a programme ended: on to the next one
     private void classicPlay() {
+        if (classicCh == 0) { // the Studio schedule: fetch it, and follow it when the programme changes
+            Channel000.refresh(this, () -> {
+                tech.kousozo.tahoetv.core.M3u.Channel s = Channel000.source();
+                String u = s == null ? LiveTv.ONCE_URL : s.getUrl();
+                if (classicTv && classicCh == 0 && !u.equals(c000Url)) classicPlay();
+            });
+            ui.removeCallbacks(c000Next);
+            long left = Channel000.remainingMs();
+            if (left > 0) ui.postDelayed(c000Next, left + 1500);
+            tech.kousozo.tahoetv.core.M3u.Channel s = Channel000.source();
+            c000Url = s == null ? LiveTv.ONCE_URL : s.getUrl();
+        }
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = classicSources(classicCh);
         hero.previewChannels(src);
         hero.livePreview.loud(true);
@@ -1212,7 +1232,8 @@ public class Home extends Activity {
             root.addView(classicBar, bl);
         }
         classicNum.setText(String.format(java.util.Locale.ROOT, "%03d", classicCh));
-        classicChName.setText(classicName(classicCh));
+        String prog = classicCh == 0 ? Channel000.programTitle() : "";
+        classicChName.setText(prog.isEmpty() ? classicName(classicCh) : classicName(classicCh) + "  ·  " + prog);
         String date = new java.text.SimpleDateFormat("EEEE, d MMMM", new java.util.Locale(TvViewer.get(this).getLanguage())).format(new java.util.Date());
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
         String w = cur == null ? "" : "   ·   " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
