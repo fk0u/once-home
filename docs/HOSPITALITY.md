@@ -64,12 +64,14 @@ Hospital mode is not built yet.
 ## APK URLs (control plane)
 
 TVs install these silently when ONCE+ is device owner, so the TV refuses any APK without a SHA-256, any non-https
-URL, and any file whose package is not the expected app (checked before the install session is committed).
+URL, and any file whose package is not the expected app (checked before the install session is committed). An empty pair means "use the built-in default"; a pair saved before
+checksums were required is served as empty until it is re-entered with its SHA-256. Downloads never drop from https
+to http on a redirect.
 
 The launcher reads `GET /api/public/hospitality-apps` (cached on the TV, refreshed at start):
 
 ```json
-{ "karkade": { "url": "https://…/Karkade.apk", "sha256": "" }, "onmusic": { "url": "https://…/OnMusic.apk", "sha256": "" } }
+{ "karkade": { "url": "", "sha256": "" }, "onmusic": { "url": "https://…/OnMusic.apk", "sha256": "<64 hex chars>" } }
 ```
 
 Set them with the admin API (`PUT /api/admin/config`, https only; `sha256` **required** with every URL, 64 hex chars; a new URL never keeps the old hash):
