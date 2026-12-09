@@ -1,5 +1,6 @@
 import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
+import { createHospitality } from "./hospitality.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
@@ -300,8 +301,8 @@ export function createTahoeServer({
       return {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Credentials": "true",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hotel-Token",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
         Vary: "Origin",
       };
     }
@@ -384,6 +385,7 @@ export function createTahoeServer({
   }, 25_000);
   keepalive.unref();
 
+  const hospitality = createHospitality({ db, sendJson, readJsonBody, requireAdmin, addAudit });
   const tunnel = createTunnel();
   const tunnelPing = setInterval(() => tunnel.ping(), 25_000);
   tunnelPing.unref();
@@ -406,6 +408,7 @@ export function createTahoeServer({
 
     try {
       if (accounts && path.startsWith("/api/account") && (await accounts.handle(req, res, path, method, u))) return;
+      if ((path.startsWith("/api/hospitality") || path.startsWith("/api/admin/hospitality")) && (await hospitality.handle(req, res, path, method, u, cors))) return;
       // ------------------------------------------------------------- Health & Public
       if (method === "GET" && path === "/api/health") {
         return sendJson(res, 200, { ok: true, time: Date.now(), online_sse: sseClients.size }, cors);
