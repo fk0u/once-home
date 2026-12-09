@@ -41,6 +41,7 @@ final class Tile extends FrameLayout {
         boolean tall = h > w * 0.6f; // Classic ribbon tiles: the whole logo on its own colour, never cropped
         image.setScaleType(tall ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         image.setImageDrawable(app.banner);
+        if (app.module != null) image.setAlpha(0.4f); // not installed yet: dimmed until OK installs it
         image.setBackgroundColor(tall && app.banner != null ? (Ui.average(app.banner) | 0xFF000000) : 0xFF2C2C2E);
         Ui.clip(image, radius);
         addView(image, new LayoutParams((int) w, (int) h));

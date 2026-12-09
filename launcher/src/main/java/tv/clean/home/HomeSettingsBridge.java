@@ -79,7 +79,9 @@ final class HomeSettingsBridge {
                 !cfgP.getString("unsplash_key", "").isEmpty(),
                 !cfgP.getString("pexels_key", "").isEmpty()
         );
-        return snap.toJson();
+        JSONObject o = snap.toJson();
+        try { o.put("jioStreamUrl", cfgP.getString("jiostream_url", "")); } catch (Exception ignored) {}
+        return o;
     }
 
     static JSONObject apply(Home h, JSONObject p) {
@@ -142,6 +144,7 @@ final class HomeSettingsBridge {
             DeviceProfiler.setOverrideTier(h, manual);
         }
         if (p.has("playlistUrl")) { ce.putString("playlist_url", p.optString("playlistUrl", "").trim()); Live.cachedAt = 0L; }
+        if (p.has("jioStreamUrl")) { ce.putString("jiostream_url", JioStream.normalize(p.optString("jioStreamUrl", ""))); Live.cachedAt = 0L; }
         if (p.has("epgUrl")) { ce.putString("epg_url", p.optString("epgUrl", "").trim()); Live.cachedAt = 0L; }
         if (p.has("ottServerUrl")) {
             String u = p.optString("ottServerUrl", "").trim();

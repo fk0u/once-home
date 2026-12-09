@@ -37,7 +37,6 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".HospPlayer" android:exported="false" android:screenOrientation="sensorLandscape" android:theme="@style/HomeTheme"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
-        <receiver android:name=".AppInstaller$Done" android:exported="false" />
         <receiver android:name=".RoomConfig" android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
         <receiver android:name=".HotelAdmin" android:exported="true" android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/hotel_admin" />

@@ -265,6 +265,35 @@ async function defaultFetchCatalog() {
   return summarizeCatalog(await res.json());
 }
 
+/** Popular on Netflix in Indonesia (TMDB, provider 8) and trending YouTube videos, interleaved; each source needs its key
+ *  in the environment (TMDB_API_KEY, YOUTUBE_API_KEY) and is skipped without it. Images are public CDN URLs. */
+export async function defaultFetchPosters(env = process.env, fetchImpl = fetch) {
+  const nf = [], yt = [];
+  if (env.TMDB_API_KEY) {
+    const r = await fetchImpl(`https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(env.TMDB_API_KEY)}&with_watch_providers=8&watch_region=ID&sort_by=popularity.desc&language=id-ID&page=1`);
+    if (r.ok) for (const m of (await r.json()).results || []) {
+      if (!m.backdrop_path) continue;
+      nf.push({ id: `nf-${m.id}`, source: "netflix", title: String(m.title || m.name || ""), subtitle: String(m.release_date || "").slice(0, 4),
+        image: `https://image.tmdb.org/t/p/w780${m.backdrop_path}` });
+    }
+  }
+  if (env.YOUTUBE_API_KEY) {
+    const r = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&regionCode=ID&maxResults=12&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+    if (r.ok) for (const v of (await r.json()).items || []) {
+      const t = v.snippet?.thumbnails || {};
+      const img = (t.maxres || t.high || t.medium || {}).url;
+      if (!img) continue;
+      yt.push({ id: `yt-${v.id}`, source: "youtube", video_id: v.id, title: String(v.snippet.title || ""), subtitle: String(v.snippet.channelTitle || ""), image: img });
+    }
+  }
+  const out = [];
+  for (let i = 0; out.length < 12 && (i < nf.length || i < yt.length); i++) {
+    if (i < nf.length) out.push(nf[i]);
+    if (i < yt.length && out.length < 12) out.push(yt[i]);
+  }
+  return out;
+}
+
 export function createTahoeServer({
   db,
   sessionSecret,
@@ -275,6 +304,8 @@ export function createTahoeServer({
   channelsTtlMs = 15 * 60_000,
   secureCookies = true,
   accounts = null,
+  fetchPosters = defaultFetchPosters,
+  postersTtlMs = 6 * 60 * 60_000,
 }) {
   const limiter = new LoginLimiter();
   const sseClients = new Set();
@@ -288,6 +319,17 @@ export function createTahoeServer({
     return flags.join("; ");
   }
   let releaseCache = { at: 0, value: null };
+  let postersCache = { at: 0, value: null };
+  async function getCachedPosters() {
+    const now = Date.now();
+    if (postersCache.value && now - postersCache.at < postersTtlMs) return postersCache.value;
+    try {
+      postersCache = { at: now, value: { items: await fetchPosters(), updated_at: new Date(now).toISOString() } };
+    } catch {
+      // keep the stale list
+    }
+    return postersCache.value;
+  }
   let channelsCache = { at: 0, value: null };
 
   function corsHeaders(req) {
@@ -460,6 +502,13 @@ export function createTahoeServer({
       if (method === "GET" && path === "/api/public/hospitality-apps") {
         // ONCE+ Hospitality launchers read the Karkade / OnMusic APK URLs from here.
         return sendJson(res, 200, getConfig(db).hospitality_apps, { ...cors, "Cache-Control": "public, max-age=300" });
+      }
+
+      if (method === "GET" && path === "/api/public/posters") {
+        // The Compact home's "For you" row: the server holds the TMDB / YouTube keys, so apps (store builds too) need none.
+        const p = await getCachedPosters();
+        if (!p) return sendJson(res, 503, { error: "Posters unavailable" }, cors);
+        return sendJson(res, 200, p, { ...cors, "Cache-Control": "public, max-age=1800" });
       }
 
       if (method === "GET" && path === "/api/public/catalog") {

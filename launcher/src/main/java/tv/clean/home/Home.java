@@ -38,6 +38,7 @@ public class Home extends Activity {
 
     static final class App {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
+        AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
 
     final Handler ui = new Handler(Looper.getMainLooper());
@@ -69,7 +70,7 @@ public class Home extends Activity {
     JSONObject weather, phoneMedia;
     String launchedKidsAppLabel;
     long launchedKidsAtMs;
-    List<Trending.Video> trending = new ArrayList<>(), netflix = new ArrayList<>();
+    List<Trending.Video> trending = new ArrayList<>(), netflix = new ArrayList<>(), served = new ArrayList<>();
     int trendIndex;
     Companion companion;
     boolean gamepad, pendingCenterKey;
@@ -699,6 +700,9 @@ public class Home extends Activity {
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
         Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
+        AppInstaller.refreshCatalog(this); // download addresses of the built-in modules (Music, Karkade)
+        served = Posters.cached(this);
+        Posters.refresh(this, () -> { served = Posters.cached(this); renderHero(); }, ui);
         trending = Trending.cached(this);
         Trending.refresh(this, () -> { trending = Trending.cached(this); renderHero(); }, ui);
         netflix = Netflix.cached(this);
@@ -1230,6 +1234,7 @@ public class Home extends Activity {
 
     /** Compact posters: popular on Netflix (TMDB) and trending on YouTube, interleaved; empty without those keys (channel cards then). */
     List<Trending.Video> posters() {
+        if (!served.isEmpty()) return served.size() > 6 ? served.subList(0, 6) : served; // from the ONCE server, no keys needed
         List<Trending.Video> out = new ArrayList<>();
         for (int i = 0; out.size() < 6 && (i < netflix.size() || i < trending.size()); i++) {
             if (i < netflix.size()) out.add(netflix.get(i));
@@ -1241,7 +1246,7 @@ public class Home extends Activity {
     void openPoster(int i) {
         List<Trending.Video> p = posters(); if (i >= p.size()) return;
         Trending.Video v = p.get(i);
-        if (netflix.contains(v)) { App a = null; for (App x : all) if (x.pkg.equals(Netflix.PKG)) a = x; if (a != null) launch(a); else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
+        if (served.contains(v) ? "netflix".equals(v.channel) : netflix.contains(v)) { App a = null; for (App x : all) if (x.pkg.equals(Netflix.PKG)) a = x; if (a != null) launch(a); else toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
         else start(Trending.watch(v.id), Trending.YT);
     }
 
@@ -1476,6 +1481,13 @@ public class Home extends Activity {
 
     void launch(App a) { launch(a.launch, a, focusedTile()); }
 
+    /** A built-in module that is not installed: download and install it, then it opens from the same tile. */
+    boolean installModule(App a) {
+        if (a == null || a.module == null || a.module.installedPkg(this) != null) return false;
+        AppInstaller.install(this, a.module, s -> toast(s));
+        return true;
+    }
+
     // J1/J2 launch + return (draft by Gemini 4 Neon, reviewed and reworked: the launch itself is the system clip reveal)
     private static final long RETURN_MS = 300L;
     private static final float BANNER_SCALE_DELTA = 0.22f;
@@ -1606,6 +1618,7 @@ public class Home extends Activity {
 
     /** The system reveals the app out of its tile; the waiting overlay lets Home shrink it back on return. */
     void launch(Intent intent, App a, Tile from) {
+        if (installModule(a)) return;
         if (hero != null) hero.stopPreview();
         if (kids()) {
             tech.kousozo.tahoetv.core.KidsPolicy.EvalResult ev = Kids.evaluate(this);

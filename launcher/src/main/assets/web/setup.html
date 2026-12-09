@@ -194,6 +194,8 @@
       <h2>Siaran & API Key Opsional</h2>
       <label for="playlistUrl">URL Playlist M3U kustom</label>
       <input id="playlistUrl" type="url" placeholder="https://…/playlist.m3u">
+      <label for="jioStreamUrl">Server JioStream (JioTV Go) di jaringan rumah</label>
+      <input id="jioStreamUrl" type="url" placeholder="http://192.168.1.10:5001">
       <label for="epgUrl">URL EPG XMLTV kustom</label>
       <input id="epgUrl" type="url" placeholder="https://…/epg.xml">
       <label for="geminiKey">Gemini API Key (Asisten TV) <span id="bGemini" class="badge hidden">Terpasang</span></label>
@@ -282,6 +284,7 @@
     }
     $('playlistUrl').value = s.playlistUrl || '';
     $('epgUrl').value = s.epgUrl || '';
+    $('jioStreamUrl').value = s.jioStreamUrl || '';
     if (s.hasGeminiKey) $('bGemini').classList.remove('hidden');
     if (s.hasYoutubeKey) $('bYt').classList.remove('hidden');
     if (s.hasUnsplashKey) $('bUnsplash').classList.remove('hidden');
@@ -347,6 +350,7 @@
         kidsPolicy: kp,
         playlistUrl: $('playlistUrl').value.trim(),
         epgUrl: $('epgUrl').value.trim(),
+        jioStreamUrl: $('jioStreamUrl').value.trim(),
       };
       if ($('geminiKey').value.trim()) patch.geminiKey = $('geminiKey').value.trim();
       if ($('ytKey').value.trim()) patch.youtubeKey = $('ytKey').value.trim();

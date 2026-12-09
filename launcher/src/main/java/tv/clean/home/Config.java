@@ -15,7 +15,7 @@ import org.json.JSONObject;
  *    --ez pair true   → result data carries a fresh companion token, so the phone is paired without a code. */
 public class Config extends BroadcastReceiver {
     static final String[] KEYS = {"user_name", "city", "province", "playlist_url", "epg_url", "ott_server_url", "ott_user_agent", "latitude", "longitude", "avatar_url",
-            "gemini_key", "gemini_model", "youtube_key", "tmdb_key", "ha_url", "ha_token"};
+            "gemini_key", "gemini_model", "youtube_key", "tmdb_key", "ha_url", "ha_token", "jiostream_url"};
 
     @Override public void onReceive(Context c, Intent i) {
         JSONObject out = new JSONObject();

@@ -78,10 +78,21 @@ final class HomeDock {
             live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             live.banner = LiveTv.banner(h); live.color = Ui.average(live.banner);
             found.put(live.pkg, live);
+            // Built-in modules: installed ones carry ONCE's names; missing ones still show (dimmed) and install on OK
+            for (AppInstaller.App m : new AppInstaller.App[]{AppInstaller.ONMUSIC, AppInstaller.KARKADE}) {
+                String ip = m.installedPkg(h);
+                if (ip != null && found.containsKey(ip)) { found.get(ip).label = m.label; continue; }
+                Home.App a = new Home.App();
+                a.pkg = m.pkgs[0]; a.label = m.label; a.module = m; a.game = m == AppInstaller.KARKADE;
+                a.banner = Tile.iconBanner(h, h.getDrawable(m == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music), m.label);
+                a.color = Ui.average(a.banner);
+                found.put(a.pkg, a);
+            }
             if (h.kids()) found.keySet().retainAll(Kids.apps(h));
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();
             for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && d.size() < cap) d.add(a); }
+            for (Home.App a : found.values()) if (a.module != null && !d.contains(a) && d.size() < cap) d.add(a); // modules wait in the dock
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
             h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });

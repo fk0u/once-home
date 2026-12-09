@@ -37,7 +37,7 @@ final class AppInstaller {
     }
 
     static final App KARKADE = new App("karkade", "Karkade", BuildConfig.KARKADE_APK_URL, BuildConfig.KARKADE_APK_SHA256, ArcadeActivity.ARCADE_PKG, "tech.kousozo.tahoe.arcade");
-    static final App ONMUSIC = new App("onmusic", "OnMusic", BuildConfig.ONMUSIC_APK_URL, BuildConfig.ONMUSIC_APK_SHA256, "com.mochyy.mochymusic.tv");
+    static final App ONMUSIC = new App("onmusic", "Music", BuildConfig.ONMUSIC_APK_URL, BuildConfig.ONMUSIC_APK_SHA256, "com.mochyy.mochymusic.tv");
 
     private AppInstaller() {}
 
@@ -92,7 +92,8 @@ final class AppInstaller {
         // Silent installs need integrity: https only, and a SHA-256 for every APK (set together in the admin panel).
         if (!url.startsWith("https://")) { p.on(a.label + ": alamat unduhan harus https"); return; }
         if (!sha.matches("[0-9a-f]{64}")) { p.on(a.label + ": SHA-256 belum diatur di panel admin"); return; }
-        if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on("Izinkan ONCE+ memasang aplikasi, lalu tekan lagi"); return; }
+        if (!BuildConfig.SELF_UPDATE) { p.on(a.label + ": pasang dari toko aplikasi Anda"); return; } // store builds never install APKs themselves
+        if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on("Izinkan ONCE memasang aplikasi, lalu tekan lagi"); return; }
         p.on("Mengunduh " + a.label + "…");
         Net.bg.execute(() -> {
             try {

@@ -651,3 +651,17 @@ test("hospitality apps: legacy pairs without sha256 or https are served as unset
   assert.deepEqual(cfg.hospitality_apps.karkade, { url: "", sha256: "" });
   assert.deepEqual(cfg.hospitality_apps.onmusic, { url: "", sha256: "" });
 });
+
+test("public posters: served from the injected source and cached", async () => {
+  let calls = 0;
+  const items = [{ id: "nf-1", source: "netflix", title: "A", subtitle: "2026", image: "https://image.tmdb.org/t/p/w780/a.jpg" }];
+  const db = openDb(":memory:");
+  const srv = createTahoeServer({ db, sessionSecret: "x".repeat(32), secureCookies: false, fetchPosters: async () => { calls++; return items; } });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const a = await (await fetch(base + "/api/public/posters")).json();
+  await fetch(base + "/api/public/posters");
+  srv.close();
+  assert.deepEqual(a.items, items);
+  assert.equal(calls, 1);
+});
