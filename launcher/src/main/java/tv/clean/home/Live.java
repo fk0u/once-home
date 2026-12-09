@@ -296,6 +296,7 @@ public class Live extends Activity {
                         }
                         return kotlin.Unit.INSTANCE;
                     });
+                    rawAll = JioStream.append(c, rawAll); // the viewer's own JioStream server, when set
                     library = tech.kousozo.tahoetv.core.FilmLibrary.INSTANCE.group(rawAll);
                     List<LocalTv.Entry> l = vw.arrange(LocalTv.INSTANCE.arrange(
                             rawAll, nearProvince, vw.getCountries(), vw.getSort(), vw.getCity(), vw.getCountry()));

@@ -178,8 +178,10 @@ final class LivePreview {
     void focus(List<M3u.Channel> sources) {
         if (pending != null) ui.removeCallbacks(pending);
         List<M3u.Channel> ok = new ArrayList<>();
-        if (enabled(c) && sources != null) for (M3u.Channel ch : sources) {
-            if (ch != null && !ch.getUrl().isEmpty() && !ch.getDrm() && !Drm.isDash(ch.getUrl(), ch.getDrmType(), ch.getManifestType())) ok.add(ch);
+        if ((enabled(c) || Cfg.plain(c)) && sources != null) for (M3u.Channel ch : sources) { // Classic is the TV itself, not an optional preview
+            boolean drm = Drm.isDash(ch == null ? "" : ch.getUrl(), ch == null ? null : ch.getDrmType(), ch == null ? null : ch.getManifestType())
+                    || (ch != null && Drm.scheme(ch.getDrmType(), ch.getDrmKey()) != Drm.Scheme.NONE);
+            if (ch != null && !ch.getUrl().isEmpty() && (Cfg.plain(c) || !drm)) ok.add(ch); // Classic: DRM / DASH too
         }
         if (ok.isEmpty()) { stop(); return; }
         String key = ok.get(0).getUrl();
@@ -195,6 +197,7 @@ final class LivePreview {
 
     private void start(int my) {
         if (my != gen) return;
+        if (Cfg.lite(c) && !Cfg.plain(c)) { stop(); return; } // lite mode: the cover art stays, no video decoder on Home
         if (idx >= cands.size()) { stop(); return; }
         cancelHideSurface();
         activeGen = my;
@@ -207,10 +210,10 @@ final class LivePreview {
             DefaultLoadControl lc = new DefaultLoadControl.Builder().setBufferDurationsMs(light ? 1200 : 1500, light ? 3000 : 4000, 750, 1200).build();
             player = new ExoPlayer.Builder(c).setLoadControl(lc).build();
             player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                    .setMaxVideoSize(light ? 640 : 854, light ? 360 : 480).setMaxVideoBitrate(light ? 1_200_000 : 2_500_000).build());
+                    .setMaxVideoSize(Cfg.plain(c) ? 1280 : light ? 640 : 854, Cfg.plain(c) ? 720 : light ? 360 : 480).setMaxVideoBitrate(Cfg.plain(c) ? 4_000_000 : light ? 1_200_000 : 2_500_000).build()); // Classic: full-screen TV, up to 720p
             if (isSurface) player.setVideoSurfaceView((SurfaceView) view);
             else if (view instanceof TextureView) player.setVideoTextureView((TextureView) view);
-            player.setVolume(VOLUME);
+            player.setVolume(loud || Cfg.plain(c) ? 1f : VOLUME); if (badge != null && Cfg.plain(c)) badge.setVisibility(View.GONE);
             player.addListener(new Player.Listener() {
                 @Override public void onPlaybackStateChanged(int state) {
                     if (!isSurface && state == Player.STATE_READY && activeGen == gen && !shown) show();
@@ -228,8 +231,34 @@ final class LivePreview {
         HashMap<String, String> h = new HashMap<>(ch.getHeaders()); h.remove("User-Agent");
         http.setDefaultRequestProperties(h);
         MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(ch.getUrl()));
-        if (ch.getUrl().toLowerCase(Locale.ROOT).contains(".m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8);
-        player.setMediaSource(new DefaultMediaSourceFactory(http).createMediaSource(item.build()));
+        if (tech.kousozo.tahoetv.core.Drm.isDash(ch.getUrl(), ch.getDrmType(), ch.getManifestType())) item.setMimeType(MimeTypes.APPLICATION_MPD);
+        else if (ch.getUrl().toLowerCase(Locale.ROOT).contains(".m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8);
+        DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(http);
+        // DRM channels (ClearKey / Widevine), the same way the ONCE Live player opens them
+        tech.kousozo.tahoetv.core.Drm.Scheme scheme = tech.kousozo.tahoetv.core.Drm.scheme(ch.getDrmType(), ch.getDrmKey());
+        // A licence only means something for DASH: plain HLS from the broadcaster (Trans TV, Trans7) carries a ClearKey line it
+        // does not use, and honouring it forces the secure decoder, which fails on most boxes (a black picture)
+        boolean dash = tech.kousozo.tahoetv.core.Drm.isDash(ch.getUrl(), ch.getDrmType(), ch.getManifestType());
+        String jwk = dash ? tech.kousozo.tahoetv.core.Drm.toClearKeyJwk(ch.getDrmKey()) : null;
+        String licUrl = dash || scheme == tech.kousozo.tahoetv.core.Drm.Scheme.WIDEVINE || scheme == tech.kousozo.tahoetv.core.Drm.Scheme.PLAYREADY ? tech.kousozo.tahoetv.core.Drm.licenseUrl(ch.getDrmKey()) : null;
+        if (jwk != null) {
+            androidx.media3.exoplayer.drm.DefaultDrmSessionManager mgr = new androidx.media3.exoplayer.drm.DefaultDrmSessionManager.Builder()
+                    .setUuidAndExoMediaDrmProvider(androidx.media3.common.C.CLEARKEY_UUID, androidx.media3.exoplayer.drm.FrameworkMediaDrm.DEFAULT_PROVIDER)
+                    .setMultiSession(true)
+                    .build(new androidx.media3.exoplayer.drm.LocalMediaDrmCallback(jwk.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            factory.setDrmSessionManagerProvider(mi -> mgr);
+        } else if (licUrl != null && scheme != tech.kousozo.tahoetv.core.Drm.Scheme.NONE) {
+            java.util.UUID uuid = scheme == tech.kousozo.tahoetv.core.Drm.Scheme.WIDEVINE ? androidx.media3.common.C.WIDEVINE_UUID
+                    : scheme == tech.kousozo.tahoetv.core.Drm.Scheme.PLAYREADY ? androidx.media3.common.C.PLAYREADY_UUID : androidx.media3.common.C.CLEARKEY_UUID;
+            MediaItem.DrmConfiguration.Builder drmCfg = new MediaItem.DrmConfiguration.Builder(uuid).setLicenseUri(licUrl).setMultiSession(true);
+            if (!ch.getHeaders().isEmpty()) drmCfg.setLicenseRequestHeaders(ch.getHeaders());
+            item.setDrmConfiguration(drmCfg.build());
+            androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider prov = new androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider();
+            prov.setDrmHttpDataSourceFactory(http);
+            factory.setDrmSessionManagerProvider(prov);
+        }
+        player.setMediaSource(factory.createMediaSource(item.build()));
+        player.setRepeatMode(LiveTv.ONCE_URL.equals(ch.getUrl()) ? androidx.media3.common.Player.REPEAT_MODE_ONE : androidx.media3.common.Player.REPEAT_MODE_OFF); // 000 loops
         player.prepare(); player.play();
         if (timeout != null) ui.removeCallbacks(timeout);
         timeout = () -> { if (my == gen && !shown) next(my); };
@@ -287,7 +316,7 @@ final class LivePreview {
         } else {
             view.animate().alpha(1f).setDuration(d).start();
         }
-        if (badge != null) badge.animate().alpha(1f).setDuration(d).start();
+        if (badge != null && !Cfg.plain(c)) badge.animate().alpha(1f).setDuration(d).start();
     }
 
     private void hide(boolean hideSurfaceAfter) {
@@ -330,6 +359,16 @@ final class LivePreview {
     }
 
     /** Stop playback (screen left, or a full-screen player is about to open). */
+    boolean showing() { return shown; }
+
+    private boolean loud;
+    /** Classic full-screen TV: full volume and no "preview" badge; false = back to the quiet background preview. */
+    void loud(boolean on) {
+        loud = on;
+        if (player != null) player.setVolume(on || Cfg.plain(c) ? 1f : VOLUME);
+        if (badge != null) badge.setVisibility(on || Cfg.plain(c) ? View.GONE : View.VISIBLE);
+    }
+
     void stop() {
         gen++;
         if (pending != null) ui.removeCallbacks(pending);

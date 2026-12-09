@@ -118,8 +118,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 linkRow(I18n.get(lang, "tv.home_chip_connect_phone"), "", () -> { home.closeSheet(); home.openPair(); });
                 linkRow(AccountText.get(lang, "phones"), home.companion == null ? "" : String.valueOf(home.companion.pairedCount()), () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Phones(home)); });
                 toggleRow(I18n.get(lang, "tv.st_tunnel"), I18n.get(lang, "tv.st_tunnel_sub"), "@tunnel", true);
-                linkRow(I18n.get(lang, "tv.cc_assistant"), Assistant.enabled() ? "Gemini" : I18n.get(lang, "tv.cc_unset"), () -> { home.closeSheet(); home.openAssistant(); });
-                linkRow(I18n.get(lang, "tv.cc_smart_home"), HomeControl.enabled() ? "Home Assistant" : "Hey Google", () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Devices(home)); });
+                linkRow(I18n.get(lang, "tv.cc_assistant"), Assistant.enabled() ? "Gemini" : I18n.get(lang, "tv.experimental_off"), () -> { home.closeSheet(); home.openAssistant(); });
+                linkRow(I18n.get(lang, "tv.cc_smart_home"), HomeControl.enabled() ? "Home Assistant" : I18n.get(lang, "tv.experimental_off"), () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Devices(home)); });
                 break;
             case WIFI: dev.wifi(); break;
             case BLUETOOTH: dev.bluetooth(); break;
@@ -171,7 +171,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
-                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).apply(); home.closeSheet(); home.recreate(); });
+                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }
@@ -180,6 +180,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
+        boolean isHome = DefaultHome.isDefault(home);
+        linkRow(I18n.get(lang, isHome ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, "tv.default_home_sub"), () -> { if (!isHome) DefaultHome.ask(home); });
+        toggleRow(I18n.get(lang, "tv.lite_mode"), I18n.get(lang, "tv.lite_mode_sub"), "lite_mode", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);
         toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false);
@@ -209,7 +212,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     /** One row: title + caption on the left, a pill switch on the right. [key] null = simple mode. */
     private void toggleRow(String title, String sub, String key, boolean dflt) {
         final boolean tunnel = "@tunnel".equals(key); // lives in the companion's own prefs, not the launcher's
-        boolean on = key == null ? TvViewer.simpleMode(home) : tunnel ? (home.companion == null || home.companion.tunnelOn()) : "clock24".equals(key) ? Acct.clock24(home) : cfg.getBoolean(key, dflt);
+        boolean on = key == null ? TvViewer.simpleMode(home) : tunnel ? (home.companion == null || home.companion.tunnelOn()) : "clock24".equals(key) ? Acct.clock24(home) : "lite_mode".equals(key) ? Cfg.lite(home) : cfg.getBoolean(key, dflt);
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
         text.addView(tv(title, 30, 600, Ui.TEXT));
@@ -219,6 +222,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         row.setOnClickListener(v -> {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
+            else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
             int keepFocus = indexOfFocus();
             fill();

@@ -5,6 +5,19 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.2
+
+**ONCE v4.0.2** · Home lebih ringan, tiga gaya Home baru, dan modul Music serta Karkade bawaan.
+
+### Home
+- **Compact** bergaya tablet: jam besar di tengah, tanggal dan cuaca, baris poster "Untukmu" (Netflix dan YouTube), dan dock bulat.
+- **Classic** bergaya smart TV 2017: TV menyala langsung ke siaran langsung layar penuh, saluran 000 adalah ONCE, banner saluran saat pindah saluran, dan taskbar semua aplikasi.
+- Poster kini datang dari server ONCE, jadi semua versi (termasuk F-Droid) tidak perlu API key.
+- **Music** dan **Karkade** tampil redup di dock sampai dipasang; tekan OK untuk mengunduh dan memasangnya otomatis.
+- **JioStream**: isi alamat server JioTV Go di rumah (halaman setelan di HP) untuk menambah salurannya ke Live TV.
+- ONCE bisa jadi layar utama di lebih banyak TV dan box Android, termasuk box AOSP.
+- **Mode ringan** untuk TV dan box lambat.
+
 ### Baru
 - Tiga tampilan Home: Modern, Compact, Classic (Pengaturan → Tampilan).
 - Pengingat ibadah lintas agama: Islam, Kristen, Katolik, Buddha, Hindu, atau tanpa pengingat.
@@ -17,6 +30,10 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Jadwal TV menampilkan pesan gagal, bukan layar hitam, saat memori habis memuat panduan program (#197).
 - Jadwal TV kini membaca panduan program besar yang ditulis dalam satu baris (umum di panduan India) tanpa kehabisan memori (#197).
 - Tombol **Coba lagi** di Jadwal TV saat daftar saluran gagal dimuat.
+- Jeda sekitar 1 detik setiap tekan tombol remote sudah hilang.
+- Trans TV, Trans7, dan siaran lain yang sempat tidak bisa diputar kini jalan lagi.
+- Semua pilihan di Pengaturan kini berfungsi; yang belum selesai ditandai eksperimental.
+- Peringatan Play Protect berkurang; tersedia build F-Droid.
 
 ## 4.0.1
 

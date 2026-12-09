@@ -1,6 +1,6 @@
 {
   "id": "tech.kousozo.once.webos",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "vendor": "ONCE",
   "type": "web",
   "main": "index.html",

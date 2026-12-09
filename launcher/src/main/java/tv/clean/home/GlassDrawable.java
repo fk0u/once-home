@@ -2,6 +2,7 @@ package tv.clean.home;
 
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.content.res.Resources;
 
 /** Liquid-glass material without real-time blur (too costly on a 1 GB stick):
  *  tinted body, a soft sheen on the upper half, and a rim that is bright on top and fades down. */
@@ -27,14 +28,34 @@ final class GlassDrawable extends Drawable {
         rim.setShader(new LinearGradient(0, r.top, 0, r.bottom, new int[]{0x8CFFFFFF, 0x26FFFFFF, 0x14FFFFFF}, new float[]{0, 0.35f, 1}, Shader.TileMode.CLAMP));
     }
 
+    /** Classic home style: flat, opaque panels with small corners (a 2017 TV menu), no sheen, no see-through. */
+    static boolean solid;
+    private static final Paint flat = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static { edge.setStyle(Paint.Style.STROKE); edge.setColor(0xFF3A3F47); }
+
+    static int opaque(int argb) { // the colour as it would look over the Classic panel grey, fully opaque
+        int a = argb >>> 24, base = 0xFF23272E;
+        int r = (((argb >> 16) & 255) * a + ((base >> 16) & 255) * (255 - a)) / 255;
+        int g = (((argb >> 8) & 255) * a + ((base >> 8) & 255) * (255 - a)) / 255;
+        int b = ((argb & 255) * a + (base & 255) * (255 - a)) / 255;
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
     @Override public void draw(Canvas c) {
+        if (solid) {
+            float rr = Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density);
+            int al = flat.getAlpha(); flat.setColor(opaque(fill)); flat.setAlpha(al); // setColor resets alpha
+            c.drawRoundRect(r, rr, rr, flat);
+            edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge);
+            return;
+        }
         c.drawRoundRect(r, radius, radius, body);
         c.drawRoundRect(r, radius, radius, sheen);
         c.drawRoundRect(r, radius, radius, rim);
     }
 
-    @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), radius); }
-    @Override public void setAlpha(int a) { body.setAlpha(a); invalidateSelf(); }
+    @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), solid ? Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density) : radius); }
+    @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

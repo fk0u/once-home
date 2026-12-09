@@ -556,8 +556,9 @@ public class LiveTv extends Activity {
         }
         DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(http);
         Drm.Scheme scheme = Drm.scheme(c.getDrmType(), c.getDrmKey());
-        String jwk = Drm.toClearKeyJwk(c.getDrmKey());
-        String licUrl = Drm.licenseUrl(c.getDrmKey());
+        boolean dash = Drm.isDash(c.getUrl(), c.getDrmType(), c.getManifestType()); // HLS: ignore a stray ClearKey line (it would force the failing secure decoder)
+        String jwk = dash ? Drm.toClearKeyJwk(c.getDrmKey()) : null;
+        String licUrl = dash || scheme == Drm.Scheme.WIDEVINE || scheme == Drm.Scheme.PLAYREADY ? Drm.licenseUrl(c.getDrmKey()) : null;
         if (jwk != null) {
             DefaultDrmSessionManager mgr = new DefaultDrmSessionManager.Builder()
                     .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)

@@ -1,0 +1,29 @@
+# DRAFT, not submitted yet: fdroidserver reads `gradle:` as product flavours, but `fdroid` is a build type here, so this recipe
+# still needs a real `fdroid` flavour (or a custom build step running assembleFdroid) before it goes to fdroiddata.
+# Draft metadata for fdroiddata (metadata/tech.kousozo.once.home.yml). IzzyOnDroid can use the GitHub release APK of the same build.
+Categories:
+  - System
+License: GPL-3.0-only
+SourceCode: https://github.com/fk0u/once-home
+IssueTracker: https://github.com/fk0u/once-home/issues
+AntiFeatures:
+  NonFreeNet:
+    en-US: Live TV channels, weather and the channel guide come from third-party services.
+
+RepoType: git
+Repo: https://github.com/fk0u/once-home.git
+
+Builds:
+  - versionName: 4.0.2
+    versionCode: 54
+    commit: v4.0.2
+    subdir: launcher
+    gradle:
+      - fdroid
+    gradleprops:
+      - publicBuild
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 4.0.2
+CurrentVersionCode: 54

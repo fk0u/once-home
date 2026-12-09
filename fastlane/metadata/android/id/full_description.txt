@@ -1,0 +1,13 @@
+ONCE Home mengganti layar utama TV Anda dengan launcher yang bersih, cepat, dan nyaman dipakai dengan remote.
+
+<ul>
+<li>Aplikasi Anda dalam satu dock, plus layar Semua aplikasi</li>
+<li>ONCE Live: saluran TV gratis dengan jadwal acara</li>
+<li>Cuaca, jadwal salat, dan jam di layar utama</li>
+<li>Profil, termasuk profil Anak dengan batas waktu</li>
+<li>Mode ringan untuk TV stick 1 GB: tanpa animasi dan pratinjau live</li>
+<li>Pakai ponsel sebagai remote</li>
+<li>Berjalan di Android TV, Google TV, dan TV box AOSP (Android 8 ke atas)</li>
+</ul>
+
+Jadikan ONCE sebagai aplikasi utama dari Pengaturan → Aplikasi utama.

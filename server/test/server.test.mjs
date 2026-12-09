@@ -651,3 +651,32 @@ test("hospitality apps: legacy pairs without sha256 or https are served as unset
   assert.deepEqual(cfg.hospitality_apps.karkade, { url: "", sha256: "" });
   assert.deepEqual(cfg.hospitality_apps.onmusic, { url: "", sha256: "" });
 });
+
+test("public posters: served from the injected source and cached", async () => {
+  let calls = 0;
+  const items = [{ id: "nf-1", source: "netflix", title: "A", subtitle: "2026", image: "https://image.tmdb.org/t/p/w780/a.jpg" }];
+  const db = openDb(":memory:");
+  const srv = createTahoeServer({ db, sessionSecret: "x".repeat(32), secureCookies: false, fetchPosters: async () => { calls++; return items; } });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const base = `http://127.0.0.1:${srv.address().port}`;
+    const [a] = await Promise.all([fetch(base + "/api/public/posters").then((r) => r.json()), fetch(base + "/api/public/posters")]);
+    await fetch(base + "/api/public/posters");
+    assert.deepEqual(a.items, items);
+    assert.equal(calls, 1); // concurrent and later requests share one fetch
+  } finally {
+    srv.closeAllConnections?.();
+    await new Promise((r) => srv.close(r));
+    db.close();
+  }
+});
+
+test("posters: one failing provider does not hide the other", async () => {
+  const { defaultFetchPosters } = await import("../src/app.mjs");
+  const fake = async (url) => url.includes("themoviedb")
+    ? { ok: false, status: 500, json: async () => ({}) }
+    : { ok: true, json: async () => ({ items: [{ id: "v1", snippet: { title: "T", channelTitle: "C", thumbnails: { high: { url: "https://i.ytimg.com/a.jpg" } } } }] }) };
+  const out = await defaultFetchPosters({ TMDB_API_KEY: "k", YOUTUBE_API_KEY: "k" }, fake);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].source, "youtube");
+});

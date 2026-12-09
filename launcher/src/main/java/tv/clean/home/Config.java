@@ -15,7 +15,7 @@ import org.json.JSONObject;
  *    --ez pair true   → result data carries a fresh companion token, so the phone is paired without a code. */
 public class Config extends BroadcastReceiver {
     static final String[] KEYS = {"user_name", "city", "province", "playlist_url", "epg_url", "ott_server_url", "ott_user_agent", "latitude", "longitude", "avatar_url",
-            "gemini_key", "gemini_model", "youtube_key", "tmdb_key", "ha_url", "ha_token"};
+            "gemini_key", "gemini_model", "youtube_key", "tmdb_key", "ha_url", "ha_token", "jiostream_url"};
 
     @Override public void onReceive(Context c, Intent i) {
         JSONObject out = new JSONObject();
@@ -24,6 +24,7 @@ public class Config extends BroadcastReceiver {
             int n = 0;
             for (String k : KEYS) if (i.hasExtra(k)) { e.putString(k, i.getStringExtra(k)); n++; }
             e.apply();
+            if (i.hasExtra("jiostream_url") || i.hasExtra("playlist_url")) { Live.cached = null; Live.cachedAt = 0L; } // new source: reload now
             if (i.getBooleanExtra("chime_test", false)) Chime.noSignal("test-" + System.nanoTime()); // adb only: plays the no-signal tone
             if (i.hasExtra("apk_check")) out.put("apk_check", ApkCheck.describe(c, new java.io.File(i.getStringExtra("apk_check")))); // adb only
             if (i.hasExtra("avatar_url")) Avatar.reset(c);

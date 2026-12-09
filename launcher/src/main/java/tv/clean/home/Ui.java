@@ -118,7 +118,7 @@ final class Ui {
 
     /** System "remove animations" setting or the in-app "Reduce motion" toggle: 0 means skip motion. */
     static float motion(Context c) {
-        if (Cfg.p(c).getBoolean("reduce_motion", false)) return 0f;
+        if (Cfg.p(c).getBoolean("reduce_motion", false) || Cfg.lite(c)) return 0f;
         return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
     }
 
@@ -241,5 +241,10 @@ final class Ui {
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(text);
         b.append("   ").append(iconSpan(t.getContext(), res, t.getTextSize() * 1.05f, color, colorFixed(color)));
         return b;
+    }
+
+    /** A plain rounded rectangle: one fill, no shadow or blur (the Classic look). */
+    static android.graphics.drawable.GradientDrawable solidRound(int color, float radius) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadius(radius); return g;
     }
 }

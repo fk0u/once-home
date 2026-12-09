@@ -5,7 +5,7 @@
   'use strict';
   var BOOT = 3;
   // Written by webos/tools/manifest.js from gradle.properties and the file list; do not edit by hand.
-  var BUNDLED = '4.0.1';
+  var BUNDLED = '4.0.2';
   var BUNDLE = {"styles":["style.css"],"scripts":["js/lib.js","js/epg.js","js/slate.js","js/resume.js","js/i18n.js","js/ui.js","js/shell.js","js/data.js","js/update.js","js/preview.js","js/player.js","js/screens.js","js/setup.js","js/app.js"]};
 
   var PREFIX = 'tahoe.ota.f.';

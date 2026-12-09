@@ -113,6 +113,11 @@ final class About extends FrameLayout implements Sheet {
 
     void installLatest() {
         if (latest == null) return;
+        if (!BuildConfig.SELF_UPDATE) { // store build: hand the update to the store that installed ONCE
+            try { home.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + home.getPackageName())).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.update_via_store")); }
+            return;
+        }
         if (!ensureInstallPermission(home, status)) return;
         String lang = TvViewer.get(home).getLanguage();
         busy = true;

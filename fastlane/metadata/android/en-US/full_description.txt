@@ -1,0 +1,13 @@
+ONCE Home replaces your TV's home screen with a clean, fast launcher built for the remote.
+
+<ul>
+<li>Your apps in one dock, with a full Apps screen</li>
+<li>ONCE Live: free-to-air channels with a TV guide</li>
+<li>Weather, prayer times and a clock on the home screen</li>
+<li>Profiles, including a Kids profile with time limits</li>
+<li>Lite mode for 1 GB TV sticks: no animations, no live previews</li>
+<li>Pair your phone as a remote</li>
+<li>Works on Android TV, Google TV and AOSP TV boxes (Android 8 and newer)</li>
+</ul>
+
+Set ONCE as your home app from Settings → Default home app.

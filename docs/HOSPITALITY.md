@@ -71,7 +71,7 @@ to http on a redirect.
 The launcher reads `GET /api/public/hospitality-apps` (cached on the TV, refreshed at start):
 
 ```json
-{ "karkade": { "url": "https://github.com/fk0u/tahoe-arcade/releases/download/v2.0.0/TahoeArcade-Android-TV.apk", "sha256": "9352909a228bef5ef136b324bdcc5f7904ee5e91d3a1234a08d748ef830787a3" }, "onmusic": { "url": "", "sha256": "" } }
+{ "karkade": { "url": "https://github.com/fk0u/tahoe-arcade/releases/download/v2.0.0/TahoeArcade-Android-TV.apk", "sha256": "9352909a228bef5ef136b324bdcc5f7904ee5e91d3a1234a08d748ef830787a3" }, "onmusic": { "url": "https://github.com/fk0u/mochy-tv-lite/releases/download/tv-v1.0.0/Music-Android-TV.apk", "sha256": "e53b910ad21e03457cc9399ce43e6465daf617c6ec2f6c7b9385d69c0e018ea1" } }
 ```
 
 Set them with the admin API (`PUT /api/admin/config`, https only; `sha256` **required** with every URL, 64 hex chars; a new URL never keeps the old hash):
@@ -83,7 +83,7 @@ curl -X PUT https://once.kousozo.tech/api/admin/config -H "Authorization: Bearer
 
 Built-in fallbacks: Karkade = `fk0u/tahoe-arcade` **v2.0.0** `TahoeArcade-Android-TV.apk`, pinned with its SHA-256
 (bump both in `launcher/build.gradle` for a new release); OnMusic = the `-Ponmusic.apkUrl=…` and `-Ponmusic.apkSha256=…`
-Gradle properties (empty by default: `fk0u/mochy-tv-lite` has no release yet). Karkade is
+Gradle properties (default: the `tv-v1.0.0` release of `fk0u/mochy-tv-lite`, `Music-Android-TV.apk`, SHA-256 `e53b910ad21e03457cc9399ce43e6465daf617c6ec2f6c7b9385d69c0e018ea1`). Karkade is
 recognised under `tech.kousozo.once.arcade` and the older `tech.kousozo.tahoe.arcade`; OnMusic is
 `com.mochyy.mochymusic.tv`.
 
