@@ -1,2 +1,3 @@
 - Channel 000 is ONCE's own broadcast: programmes run on a schedule, every TV joins at the same moment
 - The channel banner shows the programme on air
+- Channel 000 also on the phone and in the browser, at the same second as the TV

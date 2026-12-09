@@ -1,2 +1,3 @@
 - Saluran 000 kini siaran ONCE sendiri: acara tayang sesuai jadwal, semua TV menonton momen yang sama
 - Banner saluran menampilkan acara yang sedang tayang
+- Saluran 000 juga di HP dan browser, di detik yang sama dengan TV

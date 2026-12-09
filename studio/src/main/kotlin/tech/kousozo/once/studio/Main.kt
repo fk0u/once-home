@@ -84,8 +84,9 @@ fun Studio() {
     }
     fun publish() = scope.launch {
         busy = true; status = "Menyiarkan…"
-        runCatching { withContext(Dispatchers.IO) { Api.save(cfg); Api.load() } }
-            .onSuccess { cfg = it.cfg; saved = it.cfg; onAir = it.onAir; guide = it.guide; status = "Tersimpan. TV mengikuti jadwal baru dalam ±15 detik." }
+        runCatching { withContext(Dispatchers.IO) { Api.save(cfg); val n = runCatching { Api.cachePlaylists(cfg) }.getOrDefault(0); Api.load() to n } }
+            .onSuccess { (it, n) -> cfg = it.cfg; saved = it.cfg; onAir = it.onAir; guide = it.guide
+                status = "Tersimpan. TV mengikuti jadwal baru dalam ±15 detik." + if (n > 0) " $n playlist disalin untuk web." else "" }
             .onFailure { status = "Gagal menyimpan: ${it.message}" }
         busy = false
     }

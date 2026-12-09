@@ -63,6 +63,38 @@ object Api {
         return onAirText(o.optJSONObject("preview"))
     }
 
+    /**
+     * Some video hosts refuse the ONCE server (datacenter blocks) and send no CORS, so browsers can't read their
+     * playlists. This Mac fetches every programme's .m3u8 (and the playlists it lists) and stores a copy on the server,
+     * which /watch then plays. Returns how many playlists were stored.
+     */
+    fun cachePlaylists(cfg: ChannelCfg): Int {
+        val lists = JSONObject()
+        fun fetch(url: String, depth: Int) {
+            if (depth > 2 || lists.has(url)) return
+            val r = runCatching { http.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(15))
+                .header("User-Agent", "Mozilla/5.0").build(), HttpResponse.BodyHandlers.ofString()) }.getOrNull() ?: return
+            val text = r.body()
+            if (r.statusCode() !in 200..299 || !text.startsWith("#EXTM3U")) return
+            lists.put(url, text)
+            var variant = false
+            for (line in text.lines().map { it.trim() }) {
+                if (line.startsWith("#")) {
+                    variant = line.startsWith("#EXT-X-STREAM-INF")
+                    Regex("URI=\"([^\"]+)\"").findAll(line).forEach { m -> val u = URI.create(url).resolve(m.groupValues[1]).toString(); if (".m3u8" in u) fetch(u, depth + 1) }
+                } else if (line.isNotEmpty()) {
+                    val u = runCatching { URI.create(url).resolve(line).toString() }.getOrNull()
+                    if (u != null && (variant || ".m3u8" in u)) fetch(u, depth + 1)
+                    variant = false
+                }
+            }
+        }
+        cfg.programs.map { it.url }.filter { ".m3u8" in it }.forEach { fetch(it, 0) }
+        check(http.send(req("/api/studio/channel000/hls").header("Content-Type", "application/json")
+            .PUT(HttpRequest.BodyPublishers.ofString(JSONObject().put("lists", lists).toString())).build(), HttpResponse.BodyHandlers.ofString()))
+        return lists.length()
+    }
+
     fun uploadLogo(file: File) {
         if (file.length() > 512 * 1024) throw ApiException("Logo maksimal 512 KB")
         check(http.send(req("/api/studio/channel000/logo").PUT(HttpRequest.BodyPublishers.ofFile(file.toPath())).build(), HttpResponse.BodyHandlers.ofString()))

@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onAir, guide, sanitizeChannel, toXmltv, createChannel000 } from "../src/channel000.mjs";
+import { rewritePlaylist } from "../src/channel000.mjs";
 import { openDb } from "../src/db.mjs";
 import { createTahoeServer } from "../src/app.mjs";
 
@@ -87,4 +88,14 @@ test("channel 000: studio stays off without a key", async () => {
   const res = { writeHead: (c2) => { code = c2; }, end: () => {} };
   await c.handle({ headers: {}, socket: {} }, res, "/api/studio/channel000", "GET", {}, "http://x");
   assert.equal(code, 404);
+});
+
+test("playlists for browsers: nested lists through the proxy, segments direct", () => {
+  const p = (x) => "P(" + x + ")";
+  const master = rewritePlaylist("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nindex-v1.m3u8\n", "https://h.example/s/a/master.m3u8", p);
+  assert.match(master, /^P\(https:\/\/h\.example\/s\/a\/index-v1\.m3u8\)$/m);
+  const media = rewritePlaylist('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="k.key"\n#EXTINF:10,\nseg1.ts\n#EXTINF:10,\nhttps://cdn.example/x.png\n', "https://h.example/s/a/index.m3u8", p);
+  assert.match(media, /URI="https:\/\/h\.example\/s\/a\/k\.key"/);
+  assert.match(media, /^https:\/\/h\.example\/s\/a\/seg1\.ts$/m);
+  assert.match(media, /^https:\/\/cdn\.example\/x\.png$/m);
 });
