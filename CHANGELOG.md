@@ -13,6 +13,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Acara tayang sesuai jadwal dari ONCE: semua TV menonton momen yang sama, langsung dari detik yang sedang tayang.
 - Acara berikutnya otomatis menyusul saat acara selesai; banner saluran menampilkan nama acara.
 - Saat tidak ada acara atau server tidak terjangkau, intro ONCE tetap tayang seperti biasa.
+- Saluran 000 juga ada di aplikasi HP (paling atas di tab Live) dan di browser ([once.kousozo.tech/watch](https://once.kousozo.tech/watch)), di detik yang sama dengan TV.
+- README baru: Bahasa Indonesia lebih dulu, lengkap dalam 9 bahasa, dengan tutorial pemasangan per perangkat.
 
 ## 4.0.2
 
