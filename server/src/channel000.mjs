@@ -34,6 +34,27 @@ export const DEFAULT_CHANNEL = {
 };
 
 /** Validates a config from Studio; returns { cfg } or { error }. */
+/**
+ * Browsers need CORS, which many video hosts don't send on playlists. The server passes channel 000's playlists on:
+ * nested playlists go back through [proxy], segments and keys become absolute and load straight from their host.
+ */
+export function rewritePlaylist(text, url, proxy) {
+  const abs = (x) => { try { return new URL(x, url).href; } catch { return x; } };
+  const isList = (x) => /\.m3u8?(\?|$)/i.test(x);
+  let variant = false;
+  return text.split(/\r?\n/).map((line) => {
+    const t = line.trim();
+    if (!t) return line;
+    if (t.startsWith("#")) {
+      variant = t.startsWith("#EXT-X-STREAM-INF");
+      return t.replace(/URI="([^"]+)"/g, (_m, x) => { const a = abs(x); return `URI="${t.startsWith("#EXT-X-MEDIA") || t.startsWith("#EXT-X-I-FRAME") || isList(a) ? proxy(a) : a}"`; });
+    }
+    const a = abs(t), list = variant || isList(a);
+    variant = false;
+    return list ? proxy(a) : a;
+  }).join("\n");
+}
+
 export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
   if (!input || typeof input !== "object") return { error: "Body must be an object" };
   const programs = [];
@@ -194,6 +215,10 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   if (enabled && existsSync(file)) {
     try { cfg = { ...DEFAULT_CHANNEL, ...JSON.parse(readFileSync(file, "utf8")) }; } catch { /* keep the default */ }
   }
+  // Playlists ONCE Studio fetched on the studio Mac, for hosts that refuse this server (datacenter blocks)
+  const hlsFile = enabled ? join(dataDir, "channel000-hls.json") : "";
+  let hlsCache = {};
+  if (enabled && existsSync(hlsFile)) { try { hlsCache = JSON.parse(readFileSync(hlsFile, "utf8")); } catch { /* none */ } }
   const save = () => {
     const tmp = file + ".tmp";
     writeFileSync(tmp, JSON.stringify(cfg), { mode: 0o600 });
@@ -240,8 +265,29 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     };
   }
 
+  /** A playlist may pass through only if it sits under a scheduled programme's folder (no open proxy). */
+  function allowed(u) {
+    if (!/^https?:\/\//i.test(u)) return false;
+    return cfg.programs.some((p) => p.url && u.startsWith(p.url.slice(0, p.url.lastIndexOf("/") + 1)));
+  }
+
   /** Returns true when it answered the request. */
   async function handle(req, res, path, method, cors, base) {
+    if (path === "/api/public/channel000/hls" && method === "GET") {
+      const u = new URL(req.url, "http://x").searchParams.get("u") || "";
+      if (!allowed(u)) { send(res, 403, { error: "Not a channel 000 programme" }, cors); return true; }
+      let text = null, at = u;
+      try {
+        const r = await fetch(u, { signal: AbortSignal.timeout(8000), redirect: "follow" });
+        const t = await r.text();
+        if (r.ok && t.length <= 2_000_000 && t.startsWith("#EXTM3U")) { text = t; at = r.url || u; }
+      } catch { /* the studio's copy below */ }
+      if (text == null && typeof hlsCache[u] === "string") text = hlsCache[u];
+      if (text == null) { send(res, 502, { error: "Programme playlist unavailable" }, cors); return true; }
+      res.writeHead(200, { "Content-Type": "application/vnd.apple.mpegurl", "Cache-Control": "public, max-age=5", ...cors });
+      res.end(rewritePlaylist(text, at, (x) => `${base}/api/public/channel000/hls?u=${encodeURIComponent(x)}`));
+      return true;
+    }
     if (path === "/api/public/channel000" && method === "GET") {
       send(res, 200, snapshot(base), { ...cors, "Cache-Control": "public, max-age=15" });
       return true;
@@ -284,6 +330,16 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
       if (r.error) { send(res, 400, { error: r.error }); return true; }
       cfg = r.cfg; save();
       send(res, 200, { ok: true, updated_at: cfg.updated_at, preview: snapshot(base) });
+      return true;
+    }
+    if (path === "/api/studio/channel000/hls" && method === "PUT") {
+      let lists;
+      try { lists = JSON.parse((await readBody(req, 5_000_000)).toString("utf8")).lists || {}; } catch { send(res, 400, { error: "Invalid JSON" }); return true; }
+      const keep = {};
+      for (const [u, t] of Object.entries(lists)) if (allowed(u) && typeof t === "string" && t.startsWith("#EXTM3U") && t.length <= 2_000_000) keep[u] = t;
+      hlsCache = keep;
+      writeFileSync(hlsFile, JSON.stringify(hlsCache), { mode: 0o600 });
+      send(res, 200, { ok: true, lists: Object.keys(keep).length });
       return true;
     }
     if (path === "/api/studio/channel000/logo" && method === "PUT") {

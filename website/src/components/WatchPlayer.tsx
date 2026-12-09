@@ -73,7 +73,8 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       video.loop = !now; // the intro loops; a programme ends and the next one follows
       const seek = () => { if (at > 1) try { video.currentTime = at; } catch { /* live stream: stays at its edge */ } };
       video.addEventListener("loadedmetadata", seek, { once: true, signal });
-      if (/\.m3u8(\?|$)/i.test(src)) play(src, user);
+      // through the server: many hosts send no CORS on playlists, which browsers then refuse
+      if (/\.m3u8(\?|$)/i.test(src)) play("/api/public/channel000/hls?u=" + encodeURIComponent(src), user);
       else { const mine = ++gen; video.src = src; video.play().catch(() => {}); if (mine !== gen) return; }
       if (now) onceTimer = window.setTimeout(() => { if (current?.once) playOnce(false); }, Math.max(5000, Date.parse(now.end) - Date.now() + 1500));
     });
