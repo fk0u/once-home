@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-09T22:31:15Z`
-- **Last Checked (WIB):** `2026-12-10 05:31:15 WIB`
-- **Batch Slot:** `45`
+- **Last Checked (UTC):** `2026-12-09T23:01:16Z`
+- **Last Checked (WIB):** `2026-12-10 06:01:16 WIB`
+- **Batch Slot:** `46`
 - **Servers Online:** `8/9`
 - **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `1554 ms`
+- **Average Live Latency:** `1544 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 84 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 28 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 93 ms | 2499 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 72 ms | 2451 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 67 ms | 123 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 66 ms | 93 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 87 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 132 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 316 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 326 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 109 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 162 ms | 2499 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 338 ms | 2451 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 171 ms | 123 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 156 ms | 92 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 509 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 223 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 97 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 287 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 311 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 514 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 518 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 525 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 530 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 540 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 553 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 558 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 560 ms |
-| Smithsonian Channel Pluto TV | `dhanytv` | 🟢 live | 200 | 595 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 610 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 274 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 389 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 404 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 491 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 520 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 522 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 533 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 569 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 612 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 616 ms |
 | TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 621 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 622 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 632 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 633 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 636 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 638 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 643 ms |
-| Sketchy AF | `dhanytv` | 🟢 live | 200 | 643 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 676 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 736 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 767 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 787 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1128 ms |
-| Skønne ombygninger | `dhanytv` | 🟢 live | 200 | 1475 ms |
-| South Park Armageddon | `dhanytv` | 🟢 live | 200 | 1545 ms |
-| South Park: Halloween | `dhanytv` | 🟢 live | 200 | 1580 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 1625 ms |
-| South Park: Colección Cartman | `dhanytv` | 🟢 live | 200 | 1634 ms |
-| South Park: Kenny Collection | `dhanytv` | 🟢 live | 200 | 1705 ms |
-| South Park Versión Original | `dhanytv` | 🟢 live | 200 | 1735 ms |
-| South Park: Colección Kenny | `dhanytv` | 🟢 live | 200 | 1763 ms |
-| South Park: Original Version | `dhanytv` | 🟢 live | 200 | 1773 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1790 ms |
-| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1815 ms |
-| South Park: Kyle Collection | `dhanytv` | 🟢 live | 200 | 1827 ms |
-| South Park | `dhanytv` | 🟢 live | 200 | 1981 ms |
-| Smurfarna | `dhanytv` | 🟢 live | 200 | 1999 ms |
-| South Park: Stan Collection | `dhanytv` | 🟢 live | 200 | 2002 ms |
-| Six Million Dollar Man | `dhanytv` | 🟢 live | 200 | 2014 ms |
-| South Park: Colección Stan | `dhanytv` | 🟢 live | 200 | 2018 ms |
-| South Park Rockin' Out | `dhanytv` | 🟢 live | 200 | 2020 ms |
-| Sony One Shark Tank México | `dhanytv` | 🟢 live | 200 | 2034 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2064 ms |
-| South Park: Butters Collection | `dhanytv` | 🟢 live | 200 | 2094 ms |
-| Smithsonian Channel Selects | `dhanytv` | 🟢 live | 200 | 2155 ms |
-| Soda | `dhanytv` | 🟢 live | 200 | 2167 ms |
-| Smølferne | `dhanytv` | 🟢 live | 200 | 2175 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2288 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 639 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 673 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 692 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 746 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 762 ms |
+| Star Trek: Fansens favoriter | `dhanytv` | 🟢 live | 200 | 775 ms |
+| Star Trek | `dhanytv` | 🟢 live | 200 | 793 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 802 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 812 ms |
+| Star Trek: Discovery | `dhanytv` | 🟢 live | 200 | 1135 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1143 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1335 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1337 ms |
+| SpongeBob | `dhanytv` | 🟢 live | 200 | 1356 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1365 ms |
+| Stingray Holidayscapes | `dhanytv` | 🟢 live | 200 | 1478 ms |
+| Streghe | `dhanytv` | 🟢 live | 200 | 1514 ms |
+| Strangely Addicting | `dhanytv` | 🟢 live | 200 | 1515 ms |
+| Stingray Éxitos Regional Mexicano | `dhanytv` | 🟢 live | 200 | 1530 ms |
+| Stargate | `dhanytv` | 🟢 live | 200 | 1552 ms |
+| Stugfixarna Norge | `dhanytv` | 🟢 live | 200 | 1615 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1701 ms |
+| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1789 ms |
+| Star Trek: Enterprise | `dhanytv` | 🟢 live | 200 | 1793 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1796 ms |
+| Stingray DJAZZ | `dhanytv` | 🟢 live | 200 | 1896 ms |
+| SPIEGEL TV | `dhanytv` | 🟢 live | 200 | 1914 ms |
+| Storage Wars by A&amp;E | `dhanytv` | 🟢 live | 200 | 1916 ms |
+| Star Trek: The Motion Pictures | `dhanytv` | 🟢 live | 200 | 1918 ms |
+| Storie Criminali | `dhanytv` | 🟢 live | 200 | 1919 ms |
+| Stand-up Comedy | `dhanytv` | 🟢 live | 200 | 1924 ms |
+| Star Trek: The Original Series | `dhanytv` | 🟢 live | 200 | 1934 ms |
+| Star Trek: Voyager | `dhanytv` | 🟢 live | 200 | 1935 ms |
+| Stingray Pop Mexicano 80's | `dhanytv` | 🟢 live | 200 | 1947 ms |
+| SpongeBob SquarePants | `dhanytv` | 🟢 live | 200 | 1980 ms |
+| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 1997 ms |
+| Stingray Época Dorada del Cine Mexicano | `dhanytv` | 🟢 live | 200 | 2012 ms |
+| Spike Pluto TV | `dhanytv` | 🟢 live | 200 | 2101 ms |
+| Spike Outdoors | `dhanytv` | 🟢 live | 200 | 2112 ms |
