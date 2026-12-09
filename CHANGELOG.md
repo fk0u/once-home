@@ -5,6 +5,15 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.3
+
+**ONCE v4.0.3** · Saluran 000 kini siaran ONCE sendiri.
+
+### Saluran 000
+- Acara tayang sesuai jadwal dari ONCE: semua TV menonton momen yang sama, langsung dari detik yang sedang tayang.
+- Acara berikutnya otomatis menyusul saat acara selesai; banner saluran menampilkan nama acara.
+- Saat tidak ada acara atau server tidak terjangkau, intro ONCE tetap tayang seperti biasa.
+
 ## 4.0.2
 
 **ONCE v4.0.2** · Home lebih ringan, tiga gaya Home baru, dan modul Music serta Karkade bawaan.
