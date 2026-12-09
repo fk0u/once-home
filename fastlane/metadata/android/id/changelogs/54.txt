@@ -1,0 +1,4 @@
+- Jauh lebih cepat di TV stick murah; ada Mode ringan
+- ONCE bisa dijadikan aplikasi utama di semua TV dan box
+- Semua pengaturan kini berfungsi; yang belum siap ditandai eksperimental
+- Izin lebih sedikit

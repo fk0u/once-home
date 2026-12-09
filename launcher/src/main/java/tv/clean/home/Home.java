@@ -93,7 +93,6 @@ public class Home extends Activity {
         if (PushHelper.isTv(this)) {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
         }
-        enableAppsKey();
         if (Build.VERSION.SDK_INT >= 33 && !PushHelper.isTv(this)
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                 && !prefs.getBoolean("asked_notif", false)) {
@@ -273,18 +272,6 @@ public class Home extends Activity {
                 loadApps();
             });
         }
-    }
-
-    /** This firmware drops accessibility services at boot; turn the Apps-button helper back on (WRITE_SECURE_SETTINGS). */
-    void enableAppsKey() {
-        String me = getPackageName() + "/" + Keys.class.getName();
-        try {
-            ContentResolver cr = getContentResolver();
-            String cur = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            if (cur == null || cur.isEmpty()) cur = me; else if (!cur.contains(me)) cur = cur + ":" + me;
-            Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, cur);
-            Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-        } catch (SecurityException ignored) {}
     }
 
     // ---------------------------------------------------------------- layout
