@@ -94,7 +94,7 @@ final class HomeDock {
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();
             for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && d.size() < cap) d.add(a); }
-            for (Home.App a : found.values()) if (a.builtin && !d.contains(a) && d.size() < cap) d.add(a); // built-in modules keep a dock spot, installed or not
+            for (Home.App a : found.values()) if (a.builtin && !d.contains(a) && d.size() < cap + 2) d.add(a); // built-in modules keep a dock spot, installed or not
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
             h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });
