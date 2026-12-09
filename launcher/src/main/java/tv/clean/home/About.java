@@ -25,7 +25,8 @@ import tech.kousozo.tahoetv.core.Updates;
 /** Pusat Kontrol → Tentang: version, the latest release's changelog, OTA installer, and pop-up update modal. */
 final class About extends FrameLayout implements Sheet {
     /** ONCE Live must never pick the Home APK (a different package). */
-    private static final java.util.List<String> ASSETS = BuildConfig.STANDALONE_MODE ? Updates.LIVE_ASSETS : Updates.LAUNCHER_ASSETS;
+    private static final java.util.List<String> ASSETS = BuildConfig.HOSPITALITY_MODE ? Updates.HOSPITALITY_ASSETS
+            : BuildConfig.STANDALONE_MODE ? Updates.LIVE_ASSETS : Updates.LAUNCHER_ASSETS;
     final Home home;
     final TextView status, notes;
     final ScrollView scroll;
