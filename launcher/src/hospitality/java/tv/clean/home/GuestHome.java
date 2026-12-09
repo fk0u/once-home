@@ -38,10 +38,11 @@ public class GuestHome extends Activity {
     private ImageView logo;
     private View defaultBanner, ch0Card;
     private Tile games, music;
+    private Hosp.Live live;
     private JSONObject bundle = new JSONObject();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable refresher = new Runnable() {
-        @Override public void run() { refresh(); ui.postDelayed(this, 5 * 60_000L); }
+        @Override public void run() { refresh(); ui.postDelayed(this, 15 * 60_000L); }
     };
     private final BroadcastReceiver pkgChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { refreshTiles(); }
@@ -170,9 +171,14 @@ public class GuestHome extends Activity {
         refreshTiles();
         ui.removeCallbacks(refresher);
         ui.post(refresher);
+        live = Hosp.Live.start(this, this::refresh); // dashboard changes show up within a second
     }
 
-    @Override protected void onPause() { ui.removeCallbacks(refresher); super.onPause(); }
+    @Override protected void onPause() {
+        ui.removeCallbacks(refresher);
+        if (live != null) { live.stop(); live = null; }
+        super.onPause();
+    }
 
     @Override protected void onDestroy() { unregisterReceiver(pkgChanged); super.onDestroy(); }
 

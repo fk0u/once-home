@@ -112,6 +112,68 @@ final class Hosp {
         } finally { h.disconnect(); }
     }
 
+    /**
+     * Instant updates: one background thread holds GET /api/hospitality/tv/events open (server-sent events). Each
+     * "changed" or "request" event calls onChange on the main thread. Reconnects with backoff; costs one idle socket.
+     */
+    static final class Live implements Runnable {
+        private final Context app;
+        private final Runnable onChange;
+        private volatile boolean running = true;
+        private volatile HttpURLConnection conn;
+        private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+
+        private Live(Context c, Runnable onChange) { this.app = c.getApplicationContext(); this.onChange = onChange; }
+
+        static Live start(Context c, Runnable onChange) {
+            Live l = new Live(c, onChange);
+            Thread t = new Thread(l, "once-hosp-live");
+            t.setDaemon(true);
+            t.start();
+            return l;
+        }
+
+        void stop() {
+            running = false;
+            HttpURLConnection h = conn;
+            if (h != null) new Thread(h::disconnect).start(); // disconnect may block on some TVs: not on the UI thread
+        }
+
+        @Override public void run() {
+            long backoff = 5000;
+            boolean first = true;
+            while (running) {
+                if (enrolled(app)) {
+                    try {
+                        HttpURLConnection h = (HttpURLConnection) new URL(base(app) + "/api/hospitality/tv/events?room=" + enc(room(app))).openConnection();
+                        conn = h;
+                        h.setConnectTimeout(8000);
+                        h.setReadTimeout(70_000); // server pings every 25 s
+                        h.setRequestProperty("X-Hotel-Token", token(app));
+                        h.setRequestProperty("Accept", "text/event-stream");
+                        h.setRequestProperty("User-Agent", "ONCE+");
+                        if (h.getResponseCode() == 200) {
+                            backoff = 5000;
+                            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8));
+                            String line;
+                            while (running && (line = r.readLine()) != null) {
+                                if (!line.startsWith("event:")) continue;
+                                String ev = line.substring(6).trim();
+                                // "hello" after a reconnect: we may have missed changes while offline
+                                if (ev.equals("changed") || ev.equals("request") || (ev.equals("hello") && !first)) ui.post(() -> { if (running) onChange.run(); });
+                                if (ev.equals("hello")) first = false;
+                            }
+                        } else if (h.getResponseCode() == 401) backoff = 300_000; // revoked token: try rarely
+                        h.disconnect();
+                    } catch (Exception ignored) { /* offline: retry below */ }
+                }
+                if (!running) break;
+                try { Thread.sleep(backoff); } catch (InterruptedException e) { break; }
+                backoff = Math.min(backoff * 2, 60_000);
+            }
+        }
+    }
+
     static String rupiah(long v) {
         return "Rp " + String.format(java.util.Locale.GERMANY, "%,d", v);
     }

@@ -122,7 +122,7 @@ Remove device owner (before uninstalling): `adb shell dpm remove-active-admin te
 2. Hotel: open the dashboard link, fill in Branding, Channel 0, Menu, Fasilitas, Info & promo, Video.
 3. Per TV: the provisioning steps below with the TV token and its room number.
 4. At check-in the front desk enters the guest's title and name under **Kamar & tamu**; at check-out, **Check-out**
-   clears it. The TV picks changes up within 5 minutes (or when the guest returns to the home screen).
+   clears it. The TV shows changes instantly: it keeps one event stream open (`GET /api/hospitality/tv/events`) and reloads its room data when the hotel saves content, edits that room's guest or updates one of its requests. A 15-minute poll is the fallback. Behind nginx, keep buffering off for that path (the server sends `X-Accel-Buffering: no`).
 
 ## Tested
 

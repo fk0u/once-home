@@ -121,6 +121,21 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
   const tvPosts = new RateWindow(30, 600_000); // per TV address: 30 orders / help calls per 10 minutes
   const bundleHits = new RateWindow(240, 600_000);
 
+  // Instant updates: each TV keeps one event stream open; any change for its hotel (or its room) sends "changed",
+  // and the TV re-fetches its bundle. Tiny payload, no data in the stream itself.
+  const streams = new Map(); // client id -> Set<{ room, res }>
+  const MAX_STREAMS_PER_CLIENT = 2000;
+  const notify = (clientId, room = null, what = "changed") => {
+    for (const s of streams.get(clientId) || []) {
+      if (room !== null && s.room !== room) continue;
+      try { s.res.write(`event: ${what}\ndata: {}\n\n`); } catch { /* closed; cleaned up on 'close' */ }
+    }
+  };
+  const ping = setInterval(() => {
+    for (const set of streams.values()) for (const s of set) { try { s.res.write(": ping\n\n"); } catch { /* gone */ } }
+  }, 25_000);
+  ping.unref?.();
+
   const clientBy = (col, token) => (token ? db.prepare(`SELECT * FROM hosp_clients WHERE ${col} = ? AND status != 'disabled'`).get(sha(token)) : null);
   const config = (c) => ({ ...DEFAULT_HOSP_CONFIG, ...parse(c.config, {}) });
   const publicClient = (c) => ({ id: c.id, name: c.name, kind: c.kind, plan: c.plan, status: c.status, created_at: c.created_at, updated_at: c.updated_at });
@@ -173,6 +188,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           const body = await readJsonBody(req);
           const status = ["active", "trial", "disabled"].includes(body.status) ? body.status : c.status;
           db.prepare("UPDATE hosp_clients SET status = ?, name = ?, updated_at = ? WHERE id = ?").run(status, str(body.name, 80) || c.name, Date.now(), c.id);
+          notify(c.id);
           addAudit(db, admin.username, "hospitality_client_updated", `${c.id} ${status}`);
           return sendJson(res, 200, { client: publicClient(db.prepare("SELECT * FROM hosp_clients WHERE id = ?").get(c.id)) }, cors), true;
         }
@@ -201,6 +217,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         const body = await readJsonBody(req);
         const cfg = cleanConfig(body.config || {});
         db.prepare("UPDATE hosp_clients SET config = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(cfg), Date.now(), c.id);
+        notify(c.id);
         return sendJson(res, 200, { config: cfg }, h), true;
       }
       const rm = path.match(/^\/api\/hospitality\/manage\/rooms\/([^/]+)$/);
@@ -213,10 +230,12 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
             ON CONFLICT(client_id, room) DO UPDATE SET guest_name = excluded.guest_name, guest_title = excluded.guest_title,
             checkout = excluded.checkout, updated_at = excluded.updated_at`)
             .run(c.id, room, str(body.guest_name, 80), str(body.guest_title, 20), str(body.checkout, 40), Date.now());
+          notify(c.id, room);
           return sendJson(res, 200, { ok: true }, h), true;
         }
         if (method === "DELETE") {
           db.prepare("DELETE FROM hosp_rooms WHERE client_id = ? AND room = ?").run(c.id, room);
+          notify(c.id, room);
           return sendJson(res, 200, { ok: true }, h), true;
         }
       }
@@ -227,12 +246,31 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         if (!r) return sendJson(res, 404, { error: "Unknown request" }, h), true;
         const status = STATUSES.includes(body.status) ? body.status : r.status;
         db.prepare("UPDATE hosp_requests SET status = ?, staff = ?, updated_at = ? WHERE id = ?").run(status, body.staff !== undefined ? str(body.staff, 60) : r.staff, Date.now(), r.id);
+        notify(c.id, r.room, "request");
         return sendJson(res, 200, { ok: true }, h), true;
       }
       return sendJson(res, 404, { error: "Not found" }, h), true;
     }
 
     // ------------------------------------------------------------------ TVs
+    if (path === "/api/hospitality/tv/events" && method === "GET") {
+      const h = { ...cors, "Cache-Control": "no-store" };
+      const c = clientBy("tv_hash", req.headers["x-hotel-token"]);
+      if (!c) return sendJson(res, 401, { error: "Unknown TV token" }, h), true;
+      const room = str(u.searchParams.get("room"), 12);
+      if (!ROOM.test(room)) return sendJson(res, 400, { error: "room required" }, h), true;
+      let set = streams.get(c.id);
+      if (!set) streams.set(c.id, (set = new Set()));
+      for (const old of set) if (old.room === room && old.ip === clientIp(req)) { set.delete(old); try { old.res.end(); } catch { /* gone */ } }
+      if (set.size >= MAX_STREAMS_PER_CLIENT) return sendJson(res, 429, { error: "Too many TVs connected" }, h), true;
+      res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive", "X-Accel-Buffering": "no", ...cors });
+      res.write("retry: 5000\nevent: hello\ndata: {}\n\n");
+      const s = { room, res, ip: clientIp(req) };
+      set.add(s);
+      req.on("close", () => { set.delete(s); if (!set.size) streams.delete(c.id); });
+      return true;
+    }
     if (path === "/api/hospitality/tv" || path === "/api/hospitality/tv/requests") {
       const h = { ...cors, "Cache-Control": "no-store" };
       const c = clientBy("tv_hash", req.headers["x-hotel-token"]);
@@ -285,5 +323,9 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
     return false;
   }
 
-  return { handle };
+  return { handle, notify, close: () => {
+    clearInterval(ping);
+    for (const set of streams.values()) for (const st of set) { try { st.res.end(); } catch { /* gone */ } }
+    streams.clear();
+  } };
 }

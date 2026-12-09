@@ -951,6 +951,7 @@ export function createTahoeServer({
     tunnel.closeAll(); clearInterval(tunnelPing);
     arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);
+    hospitality.close();
     for (const c of sseClients) {
       try {
         c.res.end();

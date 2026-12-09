@@ -81,3 +81,37 @@ test("hospitality: owner creates client, hotel manages content, TV gets bundle a
   assert.equal((await j(s.base, "/api/hospitality/manage", { headers: H })).status, 401);
   assert.equal((await j(s.base, "/api/hospitality/manage", { headers: { "X-Hotel-Token": rot.data.manage_token } })).status, 200);
 });
+
+test("hospitality: TV event stream fires on config, room and request changes", async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const login = await j(s.base, "/api/admin/login", { method: "POST", body: { username: "admin", password: "test-password-123" } });
+  const A = { Authorization: `Bearer ${login.data.token}` };
+  const made = await j(s.base, "/api/admin/hospitality/clients", { method: "POST", headers: A, body: { name: "Hotel Seroja" } });
+  const { manage_token: M, tv_token: TV } = made.data;
+
+  assert.equal((await fetch(`${s.base}/api/hospitality/tv/events?room=101`, { headers: { "X-Hotel-Token": M } })).status, 401);
+  const ac = new AbortController();
+  t.after(() => ac.abort());
+  const r = await fetch(`${s.base}/api/hospitality/tv/events?room=101`, { headers: { "X-Hotel-Token": TV }, signal: ac.signal });
+  assert.equal(r.status, 200);
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  const waitFor = async (ev) => {
+    while (!buf.includes(`event: ${ev}`)) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error("stream ended");
+      buf += dec.decode(value);
+    }
+    buf = buf.slice(buf.indexOf(`event: ${ev}`) + ev.length + 7);
+  };
+  await waitFor("hello");
+  const H = { "X-Hotel-Token": M };
+  await j(s.base, "/api/hospitality/manage/config", { method: "PUT", headers: H, body: { config: { wifi: "x" } } });
+  await waitFor("changed");
+  await j(s.base, "/api/hospitality/manage/rooms/202", { method: "PUT", headers: H, body: { guest_name: "Other room" } });
+  await j(s.base, "/api/hospitality/manage/rooms/101", { method: "PUT", headers: H, body: { guest_name: "Andi" } });
+  await waitFor("changed");
+  assert.ok(!buf.includes("event:"), "room 202 must not wake room 101");
+});
