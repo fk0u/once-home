@@ -1,6 +1,6 @@
 # Roadmap
 
-[← README](../../README.id.md) · [English](../ROADMAP.md) · Status terkini selalu ada di [milestone](https://github.com/fk0u/once-home/milestones) dan [semua issue terbuka](https://github.com/fk0u/once-home/issues).
+[← README](../../README.md) · [English](../ROADMAP.md) · Status terkini selalu ada di [milestone](https://github.com/fk0u/once-home/milestones) dan [semua issue terbuka](https://github.com/fk0u/once-home/issues).
 
 **Ritme rilis:** ONCE menargetkan rilis fitur **bulanan** dari `main` (mengikuti satu sumber versi di `gradle.properties`), dengan rilis tambalan cepat (`x.y.z`) untuk perbaikan keamanan, keandalan, atau siaran.
 

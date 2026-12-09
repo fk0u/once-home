@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {OnceChannel} from './OnceChannel';
 import {OnceSplash} from './OnceSplash';
 import {OnceSlate} from './OnceSlate';
+import {ReadmeHero, SPLASH, SLIDE} from './ReadmeHero';
 
 // Channel 000: a calm 60 s loop, 1280x720 at 30 fps (light enough for a 1 GB TV stick)
 export const Root: React.FC = () => (
@@ -12,5 +13,7 @@ export const Root: React.FC = () => (
     <Composition id="OnceSplash" component={OnceSplash} durationInFrames={53} fps={30} width={1920} height={1080} />
     {/* G2: 8 s loop over the "channel unavailable" card */}
     <Composition id="OnceSlate" component={OnceSlate} durationInFrames={240} fps={30} width={1280} height={720} />
+    {/* README banner: bumper + real screenshots, rendered to docs/readme/once-hero.gif */}
+    <Composition id="ReadmeHero" component={ReadmeHero} durationInFrames={SPLASH + 4 * SLIDE} fps={30} width={1280} height={640} />
   </>
 );
