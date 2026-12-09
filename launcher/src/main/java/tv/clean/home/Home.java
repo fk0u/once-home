@@ -432,7 +432,7 @@ public class Home extends Activity {
         Net.bg.execute(() -> {
             try {
                 tech.kousozo.tahoetv.core.Updates.Release r = tech.kousozo.tahoetv.core.Updates.latest();
-                boolean nu = tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) && r.hasAnyAsset(tech.kousozo.tahoetv.core.Updates.LAUNCHER_ASSETS);
+                boolean nu = tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) && r.hasAnyAsset(About.ASSETS);
                 // a fix release (3.8.0 → 3.8.1) is offered even in the middle of onboarding; it can be put off
                 boolean force = nu && tech.kousozo.tahoetv.core.ControlPlane.isMandatory(cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r)
                         && tech.kousozo.tahoetv.core.ControlPlane.shouldShowUpdateModal(getFilesDir(), cur, tech.kousozo.tahoetv.core.TahoeVersion.VERSION_CODE, r); // not within a day of "Later"
@@ -459,7 +459,7 @@ public class Home extends Activity {
             if (!block) return;
             try {
                 tech.kousozo.tahoetv.core.Updates.Release r = tech.kousozo.tahoetv.core.Updates.latest();
-                if (!tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) || !r.hasAnyAsset(tech.kousozo.tahoetv.core.Updates.LAUNCHER_ASSETS)) return;
+                if (!tech.kousozo.tahoetv.core.Updates.newer(r.getVersion(), cur) || !r.hasAnyAsset(About.ASSETS)) return;
                 prefs.edit().putString("upd_latest", r.getVersion()).putBoolean("must_update", true).apply();
                 runOnUiThread(() -> {
                     if (isFinishing()) return;

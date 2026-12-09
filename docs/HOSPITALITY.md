@@ -63,21 +63,25 @@ Hospital mode is not built yet.
 
 ## APK URLs (control plane)
 
+TVs install these silently when ONCE+ is device owner, so the TV refuses any APK without a SHA-256, any non-https
+URL, and any file whose package is not the expected app (checked before the install session is committed).
+
 The launcher reads `GET /api/public/hospitality-apps` (cached on the TV, refreshed at start):
 
 ```json
 { "karkade": { "url": "https://…/Karkade.apk", "sha256": "" }, "onmusic": { "url": "https://…/OnMusic.apk", "sha256": "" } }
 ```
 
-Set them with the admin API (`PUT /api/admin/config`, https only; `sha256` optional, 64 hex chars, verified after download):
+Set them with the admin API (`PUT /api/admin/config`, https only; `sha256` **required** with every URL, 64 hex chars; a new URL never keeps the old hash):
 
 ```bash
 curl -X PUT https://once.kousozo.tech/api/admin/config -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"hospitality_apps":{"onmusic":{"url":"https://github.com/fk0u/mochy-tv-lite/releases/download/vX/OnMusic.apk"}}}'
+  -d '{"hospitality_apps":{"onmusic":{"url":"https://github.com/fk0u/mochy-tv-lite/releases/download/vX/OnMusic.apk","sha256":"<64 hex>"}}}'
 ```
 
-Built-in fallbacks: Karkade = latest `fk0u/tahoe-arcade` release (`TahoeArcade-Android-TV.apk`); OnMusic = the
-`-Ponmusic.apkUrl=…` Gradle property (empty by default: `fk0u/mochy-tv-lite` has no release yet). Karkade is
+Built-in fallbacks: Karkade = `fk0u/tahoe-arcade` **v2.0.0** `TahoeArcade-Android-TV.apk`, pinned with its SHA-256
+(bump both in `launcher/build.gradle` for a new release); OnMusic = the `-Ponmusic.apkUrl=…` and `-Ponmusic.apkSha256=…`
+Gradle properties (empty by default: `fk0u/mochy-tv-lite` has no release yet). Karkade is
 recognised under `tech.kousozo.once.arcade` and the older `tech.kousozo.tahoe.arcade`; OnMusic is
 `com.mochyy.mochymusic.tv`.
 
@@ -109,7 +113,7 @@ adb install ONCE-Hospitality.apk
 adb shell dpm set-device-owner tech.kousozo.once.hospitality/tv.clean.home.HotelAdmin
 adb shell am broadcast -n tech.kousozo.once.hospitality/tv.clean.home.RoomConfig \
   --es token "ht_…(TV token from the Command Center)" --es room 101
-# optional, for a self-hosted control plane: --es server https://hotel-cp.example
+# optional, for a self-hosted control plane (https only; http:// is ignored): --es server https://hotel-cp.example
 adb shell input keyevent KEYCODE_HOME
 ```
 

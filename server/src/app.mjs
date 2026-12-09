@@ -874,9 +874,11 @@ export function createTahoeServer({
             const v = body.hospitality_apps[a], old = cur.hospitality_apps[a];
             if (!v || typeof v !== "object") { next[a] = old; continue; }
             const url = has(v, "url") ? String(v.url ?? "").trim() : old.url;
-            const sha = has(v, "sha256") ? String(v.sha256 ?? "").trim().toLowerCase() : old.sha256;
+            // a new URL never inherits the old URL's hash
+            const sha = has(v, "sha256") ? String(v.sha256 ?? "").trim().toLowerCase() : url === old.url ? old.sha256 : "";
             if (url && (!/^https:\/\/[^\s]{4,500}$/.test(url))) return sendJson(res, 400, { error: `invalid url for ${a} (https only)` }, cors);
             if (sha && !/^[0-9a-f]{64}$/.test(sha)) return sendJson(res, 400, { error: `invalid sha256 for ${a}` }, cors);
+            if (url && !sha) return sendJson(res, 400, { error: `sha256 required for ${a} (TVs install it silently)` }, cors);
             next[a] = { url, sha256: sha };
           }
           hospNext = next;
