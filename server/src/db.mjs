@@ -22,6 +22,9 @@ const DEFAULT_CHANNEL_OVERRIDES = {
 // the "please update" screen. Empty min = no minimum.
 export const VERSION_PLATFORMS = ["tv", "phone", "desktop", "webos"];
 const DEFAULT_VERSION_POLICY = Object.fromEntries(VERSION_PLATFORMS.map((p) => [p, { min: "", blocked: [], message: "" }]));
+// ONCE+ Hospitality: the separate apps the launcher installs on tap. Empty url = the app's built-in default.
+export const HOSPITALITY_APPS = ["karkade", "onmusic"];
+const DEFAULT_HOSPITALITY_APPS = Object.fromEntries(HOSPITALITY_APPS.map((a) => [a, { url: "", sha256: "" }]));
 
 /**
  * Embedded SQLite data store for ONCE devices, notifications, configs, and admin users.
@@ -144,6 +147,9 @@ export function getConfig(db) {
       VERSION_PLATFORMS.map((p) => [p, { ...DEFAULT_VERSION_POLICY[p], ...((map.version_policy || {})[p] || {}) }])
     ),
     feature_flags: map.feature_flags && typeof map.feature_flags === "object" ? map.feature_flags : {},
+    hospitality_apps: Object.fromEntries(
+      HOSPITALITY_APPS.map((a) => [a, { ...DEFAULT_HOSPITALITY_APPS[a], ...((map.hospitality_apps || {})[a] || {}) }])
+    ),
   };
 }
 
@@ -153,7 +159,7 @@ export function setConfig(db, key, val) {
       ? { ...DEFAULT_UPDATE_POLICY, ...val }
       : key === "channel_overrides"
         ? { ...DEFAULT_CHANNEL_OVERRIDES, ...val }
-        : val; // version_policy and feature_flags are validated whole by the caller
+        : val; // version_policy, feature_flags and hospitality_apps are validated whole by the caller
   db.prepare(
     `INSERT INTO admin_config (key, value, updated_at) VALUES (?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`

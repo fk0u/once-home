@@ -1,5 +1,6 @@
 import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
+import { createHospitality } from "./hospitality.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
@@ -20,6 +21,7 @@ import {
   setConfig,
   upsertDevice,
   VERSION_PLATFORMS,
+  HOSPITALITY_APPS,
 } from "./db.mjs";
 import {
   extractBearerOrCookie,
@@ -299,8 +301,8 @@ export function createTahoeServer({
       return {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Credentials": "true",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hotel-Token",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
         Vary: "Origin",
       };
     }
@@ -383,6 +385,7 @@ export function createTahoeServer({
   }, 25_000);
   keepalive.unref();
 
+  const hospitality = createHospitality({ db, sendJson, readJsonBody, requireAdmin, addAudit });
   const tunnel = createTunnel();
   const tunnelPing = setInterval(() => tunnel.ping(), 25_000);
   tunnelPing.unref();
@@ -405,6 +408,7 @@ export function createTahoeServer({
 
     try {
       if (accounts && path.startsWith("/api/account") && (await accounts.handle(req, res, path, method, u))) return;
+      if ((path.startsWith("/api/hospitality") || path.startsWith("/api/admin/hospitality")) && (await hospitality.handle(req, res, path, method, u, cors))) return;
       // ------------------------------------------------------------- Health & Public
       if (method === "GET" && path === "/api/health") {
         return sendJson(res, 200, { ok: true, time: Date.now(), online_sse: sseClients.size }, cors);
@@ -451,6 +455,11 @@ export function createTahoeServer({
       if (method === "GET" && path === "/api/public/version-policy") {
         // Apps compare their own version with this and show a "please update" screen when below min or blocked.
         return sendJson(res, 200, getConfig(db).version_policy, { ...cors, "Cache-Control": "public, max-age=60" });
+      }
+
+      if (method === "GET" && path === "/api/public/hospitality-apps") {
+        // ONCE+ Hospitality launchers read the Karkade / OnMusic APK URLs from here.
+        return sendJson(res, 200, getConfig(db).hospitality_apps, { ...cors, "Cache-Control": "public, max-age=300" });
       }
 
       if (method === "GET" && path === "/api/public/catalog") {
@@ -858,6 +867,20 @@ export function createTahoeServer({
             if (bad.length) return sendJson(res, 400, { error: `invalid version for ${p}: ${String(bad[0]).slice(0, 24)} (use numbers like 4.0.1)` }, cors);
           }
         }
+        let hospNext = null;
+        if (body.hospitality_apps && typeof body.hospitality_apps === "object") {
+          const next = {};
+          for (const a of HOSPITALITY_APPS) {
+            const v = body.hospitality_apps[a], old = cur.hospitality_apps[a];
+            if (!v || typeof v !== "object") { next[a] = old; continue; }
+            const url = has(v, "url") ? String(v.url ?? "").trim() : old.url;
+            const sha = has(v, "sha256") ? String(v.sha256 ?? "").trim().toLowerCase() : old.sha256;
+            if (url && (!/^https:\/\/[^\s]{4,500}$/.test(url))) return sendJson(res, 400, { error: `invalid url for ${a} (https only)` }, cors);
+            if (sha && !/^[0-9a-f]{64}$/.test(sha)) return sendJson(res, 400, { error: `invalid sha256 for ${a}` }, cors);
+            next[a] = { url, sha256: sha };
+          }
+          hospNext = next;
+        }
         if (body.update_policy && typeof body.update_policy === "object") {
           const up = body.update_policy, old = cur.update_policy;
           setConfig(db, "update_policy", {
@@ -898,6 +921,7 @@ export function createTahoeServer({
           }
           setConfig(db, "version_policy", next);
         }
+        if (hospNext) setConfig(db, "hospitality_apps", hospNext);
         if (body.feature_flags && typeof body.feature_flags === "object" && !Array.isArray(body.feature_flags)) {
           const flags = {};
           for (const [k, v] of Object.entries(body.feature_flags).slice(0, 50))
@@ -927,6 +951,7 @@ export function createTahoeServer({
     tunnel.closeAll(); clearInterval(tunnelPing);
     arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);
+    hospitality.close();
     for (const c of sseClients) {
       try {
         c.res.end();

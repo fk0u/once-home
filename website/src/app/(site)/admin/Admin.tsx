@@ -184,7 +184,7 @@ function Shell({ children, right }: { children?: ReactNode; right?: ReactNode })
       <div className="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
       <header className="nav">
         <a className="brand" href="/"><img src="/assets/logo-mark.svg" alt="" width="28" height="28" /><span>ONCE Admin</span></a>
-        <div className="nav-right"><a className="nav-pill" href="/">← Public site</a>{right}</div>
+        <div className="nav-right"><a className="nav-pill" href="/admin/hospitality">ONCE+ Hospitality</a><a className="nav-pill" href="/">← Public site</a>{right}</div>
       </header>
       <main className="admin-wrap">{children}</main>
     </>
