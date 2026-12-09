@@ -262,8 +262,6 @@ https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8
 https://live.cnnindonesia.com/livecnn/smil:cnntv/chunklist.m3u8
 #EXTINF:-1 tvg-id="Moji.id@SD" tvg-logo="https://thumbor.prod.vidiocdn.com/g7gTjD2Il1GI4DJULOZ1cv6NSj4=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/206/1823dc.png" group-title="Indonesia Channels",Moji TV (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/moji/512.m3u8
-#EXTINF:-1 tvg-id="JakTV.id" tvg-logo="https://www.visionplus.id/images/repository/598/598-LOGO-m.png" group-title="Local Channels",JAKTV (Vision +)
-https://astatv.karaa.web.id/api/s/23.m3u8
 #EXTINF:-1 tvg-id="28" tvg-name="BTV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=rv8DG2jN3Nrfdziri3i8-UgoOk6frY2JgwOWVAQi6qr1mlxCIgboDscxi-aSyPNHFSVWB61mCEPNXVhq60tkahmX2ensJVB4bNrw5Lc5kkF6K6pF5CUpwcJNManBS63Hf_zDOuAvhajN5Yhs8ECC8dMR4iYt6xeuJVk1Zo8zKdVBFGqHCAmPZEhCgRwLBB7RdQWlTbIBoVHsE4T_BOW9Z_nFnp1keiXDjsfSNQ99zrs" group-title="Indonesia Channels",BTV
 https://astatv.karaa.web.id/api/s/28.m3u8
 #EXTINF:-1 tvg-id="IDXChannel.id@SD" tvg-logo="https://www.mncvision.id/userfiles/image/channel/iBcm_IDX.jpg" group-title="Indonesia Channels",IDX (Vision+)
