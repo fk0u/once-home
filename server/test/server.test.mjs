@@ -632,7 +632,9 @@ test("hospitality apps: admin sets APK URLs, public endpoint serves them, bad va
     const put = (b) => fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(b) });
     assert.equal((await put({ hospitality_apps: { onmusic: { url: "http://x.test/a.apk" } } })).status, 400, "http rejected");
     assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/a.apk", sha256: "nothex" } } })).status, 400);
+    assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/a.apk" } } })).status, 400, "url without sha256 rejected");
     assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/OnMusic.apk", sha256: "A".repeat(64) } } })).status, 200);
+    assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/Other.apk" } } })).status, 400, "new url does not inherit the old hash");
     const pol = await (await fetch(`${srv.base}/api/public/hospitality-apps`)).json();
     assert.deepEqual(pol.onmusic, { url: "https://x.test/OnMusic.apk", sha256: "a".repeat(64) });
     assert.deepEqual(pol.karkade, { url: "", sha256: "" });

@@ -30,6 +30,7 @@ final class Hosp {
 
     static String base(Context c) {
         String s = prefs(c).getString("server", "");
+        if (!s.startsWith("https://") && !(BuildConfig.DEBUG && s.startsWith("http://"))) s = ""; // older cleartext setting
         if (s.isEmpty()) s = tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl();
         return s.replaceAll("/+$", "");
     }

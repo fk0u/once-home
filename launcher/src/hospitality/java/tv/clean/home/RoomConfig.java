@@ -16,7 +16,14 @@ public class RoomConfig extends BroadcastReceiver {
         if (i.getStringExtra("token") != null || i.getStringExtra("room") != null) e.remove("bundle"); // another hotel or room: drop the old bundle
         for (String k : new String[]{"token", "room", "server", "hotel", "wifi", "welcome"}) {
             String v = i.getStringExtra(k);
-            if (v != null) e.putString(k, v.length() > 200 ? v.substring(0, 200) : v.trim());
+            if (v == null) continue;
+            v = (v.length() > 200 ? v.substring(0, 200) : v).trim();
+            // the TV token and guest orders travel to this server: never in cleartext
+            if (k.equals("server") && !v.isEmpty() && !(v.startsWith("https://") || (BuildConfig.DEBUG && v.startsWith("http://")))) {
+                android.util.Log.w("ONCE+", "RoomConfig: server must be https://, ignored");
+                continue;
+            }
+            e.putString(k, v);
         }
         e.apply();
     }

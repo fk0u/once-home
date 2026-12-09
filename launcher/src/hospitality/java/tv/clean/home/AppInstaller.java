@@ -27,15 +27,17 @@ final class AppInstaller {
     interface Progress { void on(String text); }
 
     static final class App {
-        final String id, label, defaultUrl;
+        final String id, label, defaultUrl, defaultSha;
         final String[] pkgs; // current id first; older builds may still ship an earlier one
-        App(String id, String label, String defaultUrl, String... pkgs) { this.id = id; this.pkgs = pkgs; this.label = label; this.defaultUrl = defaultUrl; }
+        App(String id, String label, String defaultUrl, String defaultSha, String... pkgs) {
+            this.id = id; this.pkgs = pkgs; this.label = label; this.defaultUrl = defaultUrl; this.defaultSha = defaultSha;
+        }
         /** The installed package of this app, or null. */
         String installedPkg(Context c) { for (String p : pkgs) if (installed(c, p)) return p; return null; }
     }
 
-    static final App KARKADE = new App("karkade", "Karkade", BuildConfig.KARKADE_APK_URL, ArcadeActivity.ARCADE_PKG, "tech.kousozo.tahoe.arcade");
-    static final App ONMUSIC = new App("onmusic", "OnMusic", BuildConfig.ONMUSIC_APK_URL, "com.mochyy.mochymusic.tv");
+    static final App KARKADE = new App("karkade", "Karkade", BuildConfig.KARKADE_APK_URL, BuildConfig.KARKADE_APK_SHA256, ArcadeActivity.ARCADE_PKG, "tech.kousozo.tahoe.arcade");
+    static final App ONMUSIC = new App("onmusic", "OnMusic", BuildConfig.ONMUSIC_APK_URL, BuildConfig.ONMUSIC_APK_SHA256, "com.mochyy.mochymusic.tv");
 
     private AppInstaller() {}
 
@@ -75,23 +77,28 @@ final class AppInstaller {
         });
     }
 
-    static String url(Context c, App a) {
+    /** {url, sha256}: the control plane's pair if it set a URL, else the built-in pair. Never mixes the two. */
+    static String[] source(Context c, App a) {
         String u = prefs(c).getString("url_" + a.id, "");
-        return u.isEmpty() ? a.defaultUrl : u;
+        if (u.isEmpty()) return new String[]{a.defaultUrl, a.defaultSha};
+        return new String[]{u, prefs(c).getString("sha_" + a.id, "")};
     }
 
     /** Downloads and installs [a]; reports progress on the UI thread via [p]. */
     static void install(android.app.Activity act, App a, Progress p) {
-        String url = url(act, a);
+        String[] src = source(act, a);
+        String url = src[0], sha = src[1] == null ? "" : src[1].trim().toLowerCase();
         if (url == null || url.isEmpty()) { p.on(a.label + ": alamat unduhan belum diatur di panel admin"); return; }
+        // Silent installs need integrity: https only, and a SHA-256 for every APK (set together in the admin panel).
+        if (!url.startsWith("https://")) { p.on(a.label + ": alamat unduhan harus https"); return; }
+        if (!sha.matches("[0-9a-f]{64}")) { p.on(a.label + ": SHA-256 belum diatur di panel admin"); return; }
         if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on("Izinkan ONCE+ memasang aplikasi, lalu tekan lagi"); return; }
-        String sha = prefs(act).getString("sha_" + a.id, "");
         p.on("Mengunduh " + a.label + "…");
         Net.bg.execute(() -> {
             try {
                 File apk = new File(act.getCacheDir(), "hosp-" + a.id + ".apk");
                 int[] last = {-1};
-                tech.kousozo.tahoetv.core.Updates.download(url, apk, sha.isEmpty() ? null : sha, pct -> {
+                tech.kousozo.tahoetv.core.Updates.download(url, apk, sha, pct -> {
                     if (pct == last[0]) return kotlin.Unit.INSTANCE;
                     last[0] = pct;
                     act.runOnUiThread(() -> p.on("Mengunduh " + a.label + " " + pct + "%"));
@@ -106,6 +113,14 @@ final class AppInstaller {
     }
 
     private static void commit(Context c, File apk, App a) throws Exception {
+        // The file must be the app we meant to install (one of a.pkgs), whatever the catalog URL served.
+        android.content.pm.PackageInfo info = c.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+        boolean ok = false;
+        if (info != null) for (String p : a.pkgs) ok |= p.equals(info.packageName);
+        if (!ok) {
+            apk.delete();
+            throw new SecurityException("paket tidak dikenal (" + (info == null ? "bukan APK" : info.packageName) + ")");
+        }
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setInstallReason(PackageManager.INSTALL_REASON_USER);
