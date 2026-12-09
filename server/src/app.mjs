@@ -1,6 +1,7 @@
 import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
+import { createChannel000 } from "./channel000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
@@ -313,6 +314,7 @@ export function createTahoeServer({
   secureCookies = true,
   accounts = null,
   fetchPosters = defaultFetchPosters,
+  channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
 }) {
   const limiter = new LoginLimiter();
@@ -466,6 +468,11 @@ export function createTahoeServer({
 
     try {
       if (accounts && path.startsWith("/api/account") && (await accounts.handle(req, res, path, method, u))) return;
+      if (path.startsWith("/api/public/channel000") || path.startsWith("/api/studio/channel000")) {
+        const proto = String(req.headers["x-forwarded-proto"] || (secureCookies ? "https" : "http")).split(",")[0].trim();
+        const base = `${proto}://${req.headers["x-forwarded-host"] || req.headers.host || "localhost"}`;
+        if (await channel000.handle(req, res, path, method, cors, base)) return;
+      }
       if ((path.startsWith("/api/hospitality") || path.startsWith("/api/admin/hospitality")) && (await hospitality.handle(req, res, path, method, u, cors))) return;
       // ------------------------------------------------------------- Health & Public
       if (method === "GET" && path === "/api/health") {

@@ -126,6 +126,7 @@ public class LiveTv extends Activity {
     }
 
     @Override protected void onCreate(Bundle b) {
+        Channel000.refresh(this, null);
         super.onCreate(b);
         Diag.install(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -448,7 +449,16 @@ public class LiveTv extends Activity {
     private long activeRecapStartMs = 0L;
     private String activeRecapChannelId = "", activeRecapChannelName = "", activeRecapShow = "";
     List<M3u.Channel> order = new ArrayList<>();
-    List<M3u.Channel> streams() { return order; }
+    final Runnable c000Next = () -> { if (!isFinishing() && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) Channel000.refresh(this, () -> { source = 0; play(true); }, true); };
+    List<M3u.Channel> streams() {
+        if (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) { // 000: the Studio schedule first, the intro loop behind it
+            M3u.Channel prog = Channel000.source();
+            if (prog != null && (order.isEmpty() || !order.get(0).getUrl().equals(prog.getUrl()))) {
+                List<M3u.Channel> o = new ArrayList<>(); o.add(prog); o.add(ONCE_CHANNEL.getChannel()); order = o;
+            }
+        }
+        return order;
+    }
 
     void flushRecapSession() {
         if (activeRecapStartMs <= 0L || activeRecapChannelName.isEmpty()) return;
@@ -582,6 +592,10 @@ public class LiveTv extends Activity {
         rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L;
         statsVideoDecoder = ""; statsAudioDecoder = "";
         player.setRepeatMode(ONCE_URL.equals(order.get(source).getUrl()) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF); // 000 loops
+        long at = Channel000.offsetMs(c.getUrl()); // channel 000: join the programme at the second it is at
+        if (at > 0) player.seekTo(at);
+        ui.removeCallbacks(c000Next);
+        if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         sourceStarted = System.currentTimeMillis(); everReady = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());

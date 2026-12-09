@@ -3,6 +3,7 @@ import { openDb } from "./db.mjs";
 import { ensureBootstrapAdmin, resetAdminPassword } from "./auth.mjs";
 import { createTahoeServer } from "./app.mjs";
 import { createAccounts } from "./accounts.mjs";
+import { createChannel000 } from "./channel000.mjs";
 import { dirname } from "node:path";
 
 const HOST = process.env.HOST || "127.0.0.1";
@@ -36,9 +37,14 @@ const accounts = createAccounts({
 });
 console.log(`[tahoe-server] accounts: ${accounts.enabled ? accounts.mode : "off (no TAHOE_DATA_KEY)"}`);
 
+// Channel 000 (ONCE Studio): editing stays off unless CHANNEL000_TOKEN is set.
+const channel000 = createChannel000({ dataDir: process.env.TAHOE_DATA_DIR || dirname(DB_PATH), token: process.env.CHANNEL000_TOKEN || "" });
+console.log(`[tahoe-server] channel 000 studio: ${process.env.CHANNEL000_TOKEN ? "on" : "off (no CHANNEL000_TOKEN)"}`);
+
 const server = createTahoeServer({
   db,
   accounts,
+  channel000,
   sessionSecret: SESSION_SECRET,
   secureCookies: process.env.TAHOE_INSECURE_COOKIES !== "1",
 });
