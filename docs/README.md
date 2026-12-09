@@ -36,6 +36,7 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 | Document | What it covers |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, the live TV pipeline, phone ↔ TV link, control plane, build and CI |
+| [HOSPITALITY.md](HOSPITALITY.md) | ONCE+ Hospitality variant: guest home, install-on-tap apps, device-owner provisioning |
 | [adr/](adr/) | Architecture Decision Records (ADRs): why the project is built the way it is |
 | [ADMIN.md](ADMIN.md) | Website pages, admin dashboard, control plane HTTP API, privacy |
 | [SOURCES.md](SOURCES.md) | Channel sources, filtering rules, 7-day takedown policy |

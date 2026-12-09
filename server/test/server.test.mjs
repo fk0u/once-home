@@ -622,3 +622,19 @@ test("usage totals: push-stream time sums per day without device ids, analytics 
   const cols = db.prepare("PRAGMA table_info(usage_daily)").all().map((c) => c.name);
   assert.ok(!cols.includes("device_id"));
 });
+
+test("hospitality apps: admin sets APK URLs, public endpoint serves them, bad values rejected", async () => {
+  const srv = await startTestServer();
+  try {
+    const empty = await (await fetch(`${srv.base}/api/public/hospitality-apps`)).json();
+    assert.deepEqual(empty.karkade, { url: "", sha256: "" });
+    const token = await adminLogin(srv.base);
+    const put = (b) => fetch(`${srv.base}/api/admin/config`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(b) });
+    assert.equal((await put({ hospitality_apps: { onmusic: { url: "http://x.test/a.apk" } } })).status, 400, "http rejected");
+    assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/a.apk", sha256: "nothex" } } })).status, 400);
+    assert.equal((await put({ hospitality_apps: { onmusic: { url: "https://x.test/OnMusic.apk", sha256: "A".repeat(64) } } })).status, 200);
+    const pol = await (await fetch(`${srv.base}/api/public/hospitality-apps`)).json();
+    assert.deepEqual(pol.onmusic, { url: "https://x.test/OnMusic.apk", sha256: "a".repeat(64) });
+    assert.deepEqual(pol.karkade, { url: "", sha256: "" });
+  } finally { await srv.close(); }
+});

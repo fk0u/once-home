@@ -22,6 +22,10 @@ android {
         versionCode project.property("tahoe.versionCode").toString().toInteger()
         versionName project.property("tahoe.version").toString()
         buildConfigField "boolean", "STANDALONE_MODE", "false"
+        buildConfigField "boolean", "HOSPITALITY_MODE", "false"
+        // ONCE+ Hospitality defaults; the control plane (/api/public/hospitality-apps) overrides them at runtime.
+        buildConfigField "String", "KARKADE_APK_URL", "\"https://github.com/fk0u/tahoe-arcade/releases/latest/download/TahoeArcade-Android-TV.apk\""
+        buildConfigField "String", "ONMUSIC_APK_URL", "\"" + (project.findProperty("onmusic.apkUrl") ?: "") + "\""
         buildConfigField "String", "YOUTUBE_API_KEY", secret("youtube.apiKey")
         buildConfigField "String", "GEMINI_API_KEY", secret("gemini.apiKey")
         buildConfigField "String", "TMDB_API_KEY", secret("tmdb.apiKey")
@@ -58,6 +62,12 @@ android {
             buildConfigField "boolean", "STANDALONE_MODE", "true"
             matchingFallbacks = ["release"]
         }
+        // ONCE+ Hospitality: hotel / guest-house home screen (GuestHome) with install-on-tap Karkade and OnMusic.
+        hospitality {
+            initWith release
+            buildConfigField "boolean", "HOSPITALITY_MODE", "true"
+            matchingFallbacks = ["release"]
+        }
     }
     lint { abortOnError false }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
@@ -67,6 +77,7 @@ android {
 // The standalone build is ONCE Live, its own app for people who keep their own launcher (GitHub releases).
 androidComponents {
     onVariants(selector().withBuildType("standalone")) { it.applicationId.set("tech.kousozo.once.live") }
+    onVariants(selector().withBuildType("hospitality")) { it.applicationId.set("tech.kousozo.once.hospitality") }
 }
 
 dependencies {

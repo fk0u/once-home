@@ -20,6 +20,7 @@ import {
   setConfig,
   upsertDevice,
   VERSION_PLATFORMS,
+  HOSPITALITY_APPS,
 } from "./db.mjs";
 import {
   extractBearerOrCookie,
@@ -453,6 +454,11 @@ export function createTahoeServer({
         return sendJson(res, 200, getConfig(db).version_policy, { ...cors, "Cache-Control": "public, max-age=60" });
       }
 
+      if (method === "GET" && path === "/api/public/hospitality-apps") {
+        // ONCE+ Hospitality launchers read the Karkade / OnMusic APK URLs from here.
+        return sendJson(res, 200, getConfig(db).hospitality_apps, { ...cors, "Cache-Control": "public, max-age=300" });
+      }
+
       if (method === "GET" && path === "/api/public/catalog") {
         const c = await getCachedCatalog();
         if (!c) return sendJson(res, 503, { error: "Catalogue unavailable" }, cors);
@@ -858,6 +864,20 @@ export function createTahoeServer({
             if (bad.length) return sendJson(res, 400, { error: `invalid version for ${p}: ${String(bad[0]).slice(0, 24)} (use numbers like 4.0.1)` }, cors);
           }
         }
+        let hospNext = null;
+        if (body.hospitality_apps && typeof body.hospitality_apps === "object") {
+          const next = {};
+          for (const a of HOSPITALITY_APPS) {
+            const v = body.hospitality_apps[a], old = cur.hospitality_apps[a];
+            if (!v || typeof v !== "object") { next[a] = old; continue; }
+            const url = has(v, "url") ? String(v.url ?? "").trim() : old.url;
+            const sha = has(v, "sha256") ? String(v.sha256 ?? "").trim().toLowerCase() : old.sha256;
+            if (url && (!/^https:\/\/[^\s]{4,500}$/.test(url))) return sendJson(res, 400, { error: `invalid url for ${a} (https only)` }, cors);
+            if (sha && !/^[0-9a-f]{64}$/.test(sha)) return sendJson(res, 400, { error: `invalid sha256 for ${a}` }, cors);
+            next[a] = { url, sha256: sha };
+          }
+          hospNext = next;
+        }
         if (body.update_policy && typeof body.update_policy === "object") {
           const up = body.update_policy, old = cur.update_policy;
           setConfig(db, "update_policy", {
@@ -898,6 +918,7 @@ export function createTahoeServer({
           }
           setConfig(db, "version_policy", next);
         }
+        if (hospNext) setConfig(db, "hospitality_apps", hospNext);
         if (body.feature_flags && typeof body.feature_flags === "object" && !Array.isArray(body.feature_flags)) {
           const flags = {};
           for (const [k, v] of Object.entries(body.feature_flags).slice(0, 50))
