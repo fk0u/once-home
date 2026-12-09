@@ -31,6 +31,7 @@ public class RoomConfig extends BroadcastReceiver {
     /** https://host[:port][/path] (http only in debug builds), with a real host. */
     static boolean validServer(String v) {
         try {
+            if (v.indexOf('?') >= 0 || v.indexOf('#') >= 0) return false; // API paths are appended to it
             java.net.URI u = new java.net.URI(v);
             boolean scheme = "https".equals(u.getScheme()) || (BuildConfig.DEBUG && "http".equals(u.getScheme()));
             return scheme && u.getHost() != null && !u.getHost().isEmpty() && u.getQuery() == null && u.getUserInfo() == null;

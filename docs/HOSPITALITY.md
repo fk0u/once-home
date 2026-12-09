@@ -71,7 +71,7 @@ to http on a redirect.
 The launcher reads `GET /api/public/hospitality-apps` (cached on the TV, refreshed at start):
 
 ```json
-{ "karkade": { "url": "", "sha256": "" }, "onmusic": { "url": "https://…/OnMusic.apk", "sha256": "<64 hex chars>" } }
+{ "karkade": { "url": "https://github.com/fk0u/tahoe-arcade/releases/download/v2.0.0/TahoeArcade-Android-TV.apk", "sha256": "9352909a228bef5ef136b324bdcc5f7904ee5e91d3a1234a08d748ef830787a3" }, "onmusic": { "url": "", "sha256": "" } } }
 ```
 
 Set them with the admin API (`PUT /api/admin/config`, https only; `sha256` **required** with every URL, 64 hex chars; a new URL never keeps the old hash):
