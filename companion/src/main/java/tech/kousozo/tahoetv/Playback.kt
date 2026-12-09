@@ -365,6 +365,7 @@ object Playback {
         MobileLivePreview.syncProbeGate()
         Channels.remember(c, e)
         Account.publishNowPlaying(c, e.channel.channelId, e.channel.url, e.name)
+        if (Channel000.isOnce(e)) { playOnce(c.applicationContext, e); return }
         val fallbackStream = tech.kousozo.tahoetv.core.OttEngine.findFallbackStream(e.channel)
         val raw = (listOf(e.channel) + e.alternates + listOfNotNull(fallbackStream)).distinctBy { it.url }
         val app = c.applicationContext
@@ -386,6 +387,26 @@ object Playback {
                 }
             }, "tahoe-rank").apply { isDaemon = true }.start()
         }
+    }
+
+    /** Channel 000: ask the server what is on air, play it from that second, and follow on to the next programme. */
+    private var onceNext: Runnable? = null
+    private var onceSeekMs = 0L
+    private fun playOnce(app: Context, e: LocalTv.Entry) {
+        onceNext?.let { ui.removeCallbacks(it) }; onceNext = null
+        val my = ++attempt
+        Thread({
+            val on = Channel000.now()
+            ui.post {
+                if (!Channel000.isOnce(entry) || attempt != my) return@post
+                streams = listOf(e.channel.copy(url = on.url, name = on.title ?: on.name))
+                source = 0; onceSeekMs = on.offsetMs
+                start(app)
+                player?.repeatMode = if (on.title == null) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                if (on.endsAt > 0) onceNext = Runnable { if (Channel000.isOnce(entry)) playOnce(app, e) }
+                    .also { ui.postDelayed(it, maxOf(5000L, on.endsAt - System.currentTimeMillis() + 1500)) }
+            }
+        }, "once-000").apply { isDaemon = true }.start()
     }
 
     /** Previous/next channel in [list] (what the TV Live screen shows). */
@@ -502,6 +523,7 @@ object Playback {
         val tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(latency, isTight, false)
         val show = nowOn(Channels.epg, e, java.time.Instant.now())?.title
         p.setMediaSource(StreamSource.build(s, tuning, StreamSource.Meta(show ?: e.name, e.name, e.channel.logo)))
+        if (Channel000.isOnce(e) && onceSeekMs > 1000) { p.seekTo(onceSeekMs); onceSeekMs = 0 } else p.repeatMode = Player.REPEAT_MODE_OFF
         p.prepare(); p.play()
         // the system media controls (notification, lock screen, headset buttons) follow the playing channel
         runCatching { c.startService(android.content.Intent(c, PlaybackService::class.java)) }

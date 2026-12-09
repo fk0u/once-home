@@ -5,7 +5,11 @@ import { useEffect, useRef } from "react";
 import type HlsType from "hls.js";
 import { $, $$, I18N, onLangButtons, pickLang, setDocLang } from "@/lib/dom";
 
-type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string };
+type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string; once?: boolean };
+// Channel 000: ONCE's own broadcast, programmed in ONCE Studio. The browser joins the programme on air at the same second as
+// the TVs; nothing on air: the ONCE intro loop.
+type OnAir = { title: string; url: string; offset: number; end: string; category?: string } | null;
+const ONCE_INTRO = "https://once.kousozo.tech/channel/once-000.mp4";
 
 const EN_EXTRA: Record<string, string> = {
   "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
@@ -46,6 +50,35 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   const playable = () => channels.filter((c) => c.stream);
   const li = (text: string) => { const el = document.createElement("li"); el.className = "dl-sub"; el.textContent = text; return el; };
 
+  // ------------------------------------------------------------ channel 000
+  const onceChannel: Channel = { name: "000 · ONCE", group: "ONCE", stream: "once", once: true, logo: "/assets/logo-mark.svg" };
+  let onceTimer = 0;
+  fetch("/api/public/channel000", { signal }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d) return;
+    onceChannel.name = "000 · " + (d.name || "ONCE");
+    if (d.logo_url) onceChannel.logo = d.logo_url;
+    renderList();
+  }).catch(() => {});
+
+  function playOnce(user: boolean) {
+    clearTimeout(onceTimer);
+    const asked = Date.now();
+    fetch("/api/public/channel000", { signal, cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => {
+      if (signal.aborted || !current?.once) return;
+      const now: OnAir = d?.now || null;
+      const grp = q(".w-group"); grp.dataset.dynamic = "1";
+      grp.textContent = now ? now.title + (now.category ? " · " + now.category : "") : (d?.tagline || "ONCE");
+      const src = now ? now.url : ONCE_INTRO;
+      const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
+      video.loop = !now; // the intro loops; a programme ends and the next one follows
+      const seek = () => { if (at > 1) try { video.currentTime = at; } catch { /* live stream: stays at its edge */ } };
+      video.addEventListener("loadedmetadata", seek, { once: true, signal });
+      if (/\.m3u8(\?|$)/i.test(src)) play(src, user);
+      else { const mine = ++gen; video.src = src; video.play().catch(() => {}); if (mine !== gen) return; }
+      if (now) onceTimer = window.setTimeout(() => { if (current?.once) playOnce(false); }, Math.max(5000, Date.parse(now.end) - Date.now() + 1500));
+    });
+  }
+
   let loadReq = 0;
   function load() {
     const mine = ++loadReq; // only the latest search may fill the list
@@ -57,6 +90,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
         groups = data.groups || [];
         // channels the browser can play first; the rest stay visible but marked "app only"
         channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
+        if (!group && (!s || "000 once".includes(decodeURIComponent(s).toLowerCase()))) channels.unshift(onceChannel);
         renderGroups(); renderList();
         const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
         if (!current && want) {
@@ -124,11 +158,13 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     stop();
     if (!c.stream) { q(".w-live").hidden = true; message(t("w.cant"), true); return; }
     message(t("w.loading"), false);
+    if (c.once) { playOnce(user); return; }
     play(c.stream, user);
   }
 
   function stop() {
     gen++;
+    clearTimeout(onceTimer); video.loop = false;
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute("src"); video.load();
   }

@@ -1145,7 +1145,7 @@ object Channels {
                         ui.post {
                             if (mine == generation) {
                                 all = priorityList
-                                entries = PhoneRegion.viewer.arrange(priorityList)
+                                entries = listOf(Channel000.entry()) + PhoneRegion.viewer.arrange(priorityList)
                             }
                         }
                     }
@@ -1162,7 +1162,7 @@ object Channels {
             ui.post {
                 if (mine == generation) {
                     all = list
-                    entries = PhoneRegion.viewer.arrange(list)
+                    entries = listOf(Channel000.entry()) + PhoneRegion.viewer.arrange(list)
                 }
             }
             tech.kousozo.tahoetv.core.PopularityScraper.prefetchAsync(viewer.countries, list.map { it.name }) {
@@ -1189,7 +1189,7 @@ object Channels {
     /** Every loaded channel, before the viewer's categories and order ([entries] is what the screens show). */
     private var all: List<LocalTv.Entry>? = null
     /** Categories or favourite order changed: re-apply them without reloading. */
-    fun rearrange() { if (entries != null) all?.let { entries = PhoneRegion.viewer.arrange(it) } }
+    fun rearrange() { if (entries != null) all?.let { entries = listOf(Channel000.entry()) + PhoneRegion.viewer.arrange(it) } }
 
     /** Favourite channels (stream URLs), kept on this phone. */
     var favs by mutableStateOf<Set<String>>(emptySet()); private set
