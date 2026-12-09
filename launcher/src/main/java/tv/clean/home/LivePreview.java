@@ -211,7 +211,7 @@ final class LivePreview {
                     .setMaxVideoSize(light ? 640 : 854, light ? 360 : 480).setMaxVideoBitrate(light ? 1_200_000 : 2_500_000).build());
             if (isSurface) player.setVideoSurfaceView((SurfaceView) view);
             else if (view instanceof TextureView) player.setVideoTextureView((TextureView) view);
-            player.setVolume(VOLUME);
+            player.setVolume(loud || Cfg.plain(c) ? 1f : VOLUME); if (badge != null && Cfg.plain(c)) badge.setVisibility(View.GONE);
             player.addListener(new Player.Listener() {
                 @Override public void onPlaybackStateChanged(int state) {
                     if (!isSurface && state == Player.STATE_READY && activeGen == gen && !shown) show();
@@ -288,7 +288,7 @@ final class LivePreview {
         } else {
             view.animate().alpha(1f).setDuration(d).start();
         }
-        if (badge != null) badge.animate().alpha(1f).setDuration(d).start();
+        if (badge != null && !Cfg.plain(c)) badge.animate().alpha(1f).setDuration(d).start();
     }
 
     private void hide(boolean hideSurfaceAfter) {
@@ -331,6 +331,14 @@ final class LivePreview {
     }
 
     /** Stop playback (screen left, or a full-screen player is about to open). */
+    private boolean loud;
+    /** Classic full-screen TV: full volume and no "preview" badge; false = back to the quiet background preview. */
+    void loud(boolean on) {
+        loud = on;
+        if (player != null) player.setVolume(on || Cfg.plain(c) ? 1f : VOLUME);
+        if (badge != null) badge.setVisibility(on || Cfg.plain(c) ? View.GONE : View.VISIBLE);
+    }
+
     void stop() {
         gen++;
         if (pending != null) ui.removeCallbacks(pending);

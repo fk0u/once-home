@@ -222,7 +222,7 @@ public class Home extends Activity {
         refreshData(false);
         Lean.reap(this); // the app the viewer just left: suspend it
         if (mediaHome != null && mediaHome.getVisibility() == View.VISIBLE) mediaHome.onOpened(); // clock + greeting are for now
-        if (previewAllowed()) renderHero(); // back from onboarding or an app: the live picture starts again
+        if (previewAllowed()) { renderHero(); classicAuto(0); } // back from onboarding or an app: the live picture starts again
     }
 
     @Override public void onTrimMemory(int level) {
@@ -403,6 +403,7 @@ public class Home extends Activity {
         if (mc()) { mediaHome.refresh(); mediaHome.focusFirst(); }
         maybeWhatsNew();
         maybeCheckUpdate();
+        classicAuto(0);
         ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 3000);
     }
 
@@ -743,6 +744,10 @@ public class Home extends Activity {
         padRowsView.removeAllViews();
         dockTiles.clear(); padTiles.clear(); padRows.clear(); padRowTop.clear(); focused = null;
         dock.clear(); dock.addAll(d); all.clear(); all.addAll(everything);
+        if (Cfg.plain(this)) { // Classic: a taskbar with every app, pinned ones first
+            java.util.Set<String> pinned = new java.util.HashSet<>(); for (App a0 : d) pinned.add(a0.pkg);
+            for (App a0 : everything) if (!pinned.contains(a0.pkg)) dock.add(a0);
+        }
 
         // Dock geometry. Default: centred glass shelf. Compact (new-style smart TV): a plain row of rounded app tiles,
         // left-aligned under a row of channel cards. Classic (old smart-TV ribbon): flush tall tiles on a solid band at the bottom edge.
@@ -751,7 +756,7 @@ public class Home extends Activity {
         float pad = cls ? 0 : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
         float bandX = (W - bandW) / 2, bandY = H - dp(30) - bandH;
         if (cmp) { bandX = M - pad; bandY = H - dp(22) - bandH; }
-        if (cls) { bandX = 0; bandW = W; bandY = H * 0.6f; bandH = H - bandY; } // Classic: one solid panel over the bottom half, live TV above it
+        if (cls) { bandX = 0; bandW = W; bandY = H * 0.55f; bandH = H - bandY; } // Classic: one solid panel over the bottom half, live TV above it
         dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? null : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
@@ -962,6 +967,13 @@ public class Home extends Activity {
             Tile t = dockTiles.get(i);
             if (t.scale != s || (dist == 0) != (t == focused)) t.lift(s, dist == 0, ms);
         }
+        if (Cfg.plain(this) && !dockTiles.isEmpty()) {
+            float step = tileW + gap, room = W - 2 * M - tileW * 0.2f;
+            int c0 = row == 0 ? col : Math.min(lastDockCol, dockTiles.size() - 1);
+            float shift = Math.max(0, Math.min((c0 + 1) * step - room + step, dockTiles.size() * step - room));
+            for (Tile t : dockTiles) t.setTranslationX(-shift);
+            classicInfo();
+        }
         Tile ft = focusedTile();
         if (row == 0 && ft != null && !idle && "tvos".equals(dst)) { // Compact / Classic: no floating name, like the new TV homes
             tooltip.setText(ft.app.label);
@@ -991,7 +1003,7 @@ public class Home extends Activity {
         float shift = inPad && firstPadRow > 1 ? -(padRowTop.get(firstPadRow - 1) - padTop) : 0;
         setPadVisible(inPad, ms);
         padRowsView.animate().translationY(inPad ? shift : dp(40)).setDuration(ms).setInterpolator(Ui.out()).start();
-        dockLayer.animate().alpha(inPad ? 0 : 1).translationY(inPad ? dp(40) : 0).setDuration(ms).start();
+        dockLayer.animate().alpha(inPad ? 0 : 1).translationY(classicTv ? H : inPad ? dp(40) : 0).setDuration(ms).start();
         hero.block.animate().alpha(inPad ? 0 : 1).setDuration(ms).start();
         renderHero();
     }
@@ -1092,6 +1104,75 @@ public class Home extends Activity {
     static final int STRIP = -10;
 
     /** The shelf exists while the dock's Live TV tile is the selected app. */
+    boolean classicTv; int classicCh;
+
+    /** Classic: the TV behind the panel becomes full screen in place (no ONCE Live screen): the panel swipes down. */
+    void enterClassicTv() { 
+        if (Live.cached == null || Live.cached.isEmpty()) return;
+        if (row == STRIP) classicCh = Math.min(col, Live.cached.size() - 1); else classicCh = Math.min(classicCh, Live.cached.size() - 1);
+        classicTv = true;
+        long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220; // the one motion Classic keeps: a short swipe
+        dockLayer.animate().translationY(H).setDuration(d).start();
+        ((View) chips.getParent()).animate().translationY(-dp(140)).setDuration(d).start();
+        clock.animate().alpha(0f).setDuration(d).start();
+        classicPlay();
+    }
+
+    void exitClassicTv() { 
+        classicTv = false;
+        long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220;
+        dockLayer.animate().translationY(0).setDuration(d).start();
+        ((View) chips.getParent()).animate().translationY(0).setDuration(d).start();
+        clock.animate().alpha(1f).setDuration(d).start();
+        idle = false; if (row != STRIP) { row = 0; col = 0; } // focus on ONCE Live: OK goes straight back to the full-screen TV
+        render(false); // the TV keeps playing, with sound, behind the panel
+    }
+
+    boolean classicSkipAuto;
+    /** Classic: like a TV from before 2020, turning it on (or coming back from an app) shows the broadcast itself, full screen. */
+    void classicAuto(int tries) {
+        if (!Cfg.plain(this) || classicTv) return;
+        if (classicSkipAuto) { classicSkipAuto = false; return; }
+        if (!resumed || sheet != null || profiles != null || Live.cached == null || Live.cached.isEmpty()) {
+            if (tries < 30) ui.postDelayed(() -> classicAuto(tries + 1), 1000); // channels still loading
+            return;
+        }
+        row = 0; col = 0; enterClassicTv();
+    }
+
+    void classicZap(int dir) {
+        int n = Live.cached.size();
+        classicCh = ((classicCh + dir) % n + n) % n;
+        toast(String.format(java.util.Locale.ROOT, "%03d  %s", classicCh + 1, Live.cached.get(classicCh).getName()));
+        classicPlay();
+    }
+
+    private void classicPlay() {
+        tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(classicCh);
+        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>(), src = new java.util.ArrayList<>();
+        raw.add(en.getChannel()); raw.addAll(en.getAlternates());
+        for (tech.kousozo.tahoetv.core.M3u.Channel c0 : tech.kousozo.tahoetv.core.SourceHealth.order(raw))
+            if (!c0.getDrm() && !tech.kousozo.tahoetv.core.Drm.isDash(c0.getUrl(), c0.getDrmType(), c0.getManifestType())) src.add(c0);
+        if (src.isEmpty()) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); return; }
+        hero.previewChannels(src);
+        hero.livePreview.loud(true);
+    }
+
+    TextView classicLine;
+    /** Classic: one line over the panel: the focused app (or channel), then the time and the weather. */
+    void classicInfo() {
+        if (classicLine == null) {
+            classicLine = Ui.text(this, 16, 600, Ui.TEXT);
+            dockLayer.addView(classicLine, at(M, H * 0.55f + dp(14), W - 2 * M, -2));
+        }
+        App a = row == 0 ? focusedApp() : null;
+        String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : "";
+        String time = clock == null ? "" : clock.getText().toString(); // the same clock as the top corner (region time zone)
+        org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        String w = cur == null ? "" : "  ·  " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
+        classicLine.setText((name.isEmpty() ? "" : name + "      ") + time + w);
+    }
+
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty()) return false;
         if (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
@@ -1142,7 +1223,7 @@ public class Home extends Activity {
                 stripTop = (int) Math.min(stripTop, dockTop - tileH * 0.25f - dp(52) - ch - dp(10));
             }
             if (cards && !dockTiles.isEmpty()) { // Compact: size the cards to the room between the Watch button and the app row
-                float top = Cfg.plain(this) ? H * 0.6f + dp(18) : H * 0.555f; // below the hero's Watch button (it sits inside hero.block, so its own Y is not on this grid)
+                float top = Cfg.plain(this) ? H * 0.55f + dp(50) : H * 0.555f; // below the hero's Watch button (it sits inside hero.block, so its own Y is not on this grid)
                 float bottom = ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin - tileH * 0.15f - dp(14);
                 ch = Math.max(dp(48), Math.min(ch, bottom - top)); cw = Math.min(cw, ch * 16 / 9f);
                 stripTop = (int) (bottom - ch);
@@ -1159,11 +1240,12 @@ public class Home extends Activity {
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
         } else liveStrip.hide();
+        if (classicTv) return; // full-screen TV: the channel stays as zapped
         if (Cfg.plain(this)) { // Classic: live TV fills the screen behind the panel, channel 1 of the viewer's country unless a card is focused
             hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
             java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = new java.util.ArrayList<>();
             if (Live.cached != null) {
-                int from = row == STRIP && col < Live.cached.size() ? col : 0;
+                int from = row == STRIP && col < Live.cached.size() ? col : Math.min(classicCh, Live.cached.size() - 1);
                 for (int i = from; i < Live.cached.size() && src.size() < 6; i++) {
                     tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(i);
                     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
@@ -1593,6 +1675,10 @@ public class Home extends Activity {
             return true;
         }
         if (profiles != null && k != KeyEvent.KEYCODE_HOME) return profiles.key(e);
+        if (classicTv && sheet == null) { // Classic full-screen TV owns the remote before any focused view sees it
+            if (e.getAction() == KeyEvent.ACTION_DOWN) return onKeyDown(k, e);
+            if (e.getAction() == KeyEvent.ACTION_UP) return onKeyUp(k, e);
+        }
         if (root != null && root.findFocus() != null) updateFocusBlocking();
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (k) {
@@ -1632,6 +1718,13 @@ public class Home extends Activity {
             if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the ONCE launcher
             return super.onKeyDown(k, e);
         }
+        if (classicTv) switch (k) { // Classic full-screen TV: up/down change channel, Back brings the panel back
+            case KeyEvent.KEYCODE_BACK: exitClassicTv(); return true;
+            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_CHANNEL_UP: classicZap(1); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_CHANNEL_DOWN: classicZap(-1); return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: if (e.getRepeatCount() == 0) { pendingCenterKey = true; e.startTracking(); } return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: return true;
+        }
         if (idle && row == 0) switch (k) { // just after boot nothing is chosen: the first press picks the dock app, it doesn't move past it
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
@@ -1670,6 +1763,8 @@ public class Home extends Activity {
             boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
             pendingCenterKey = false;
             if (fire) {
+                if (classicTv) { exitClassicTv(); return true; } // OK on the full-screen TV brings the panel back
+                if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
                 else if (row == STRIP) { if (col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
@@ -1686,6 +1781,7 @@ public class Home extends Activity {
         updateFocusBlocking();
         closeSheet();
         closeMediaCenter();
+        if (Cfg.plain(this)) { classicSkipAuto = true; if (classicTv) exitClassicTv(); } // Home button on the TV picture: the panel slides up over it
         if (Intent.ACTION_ALL_APPS.equals(i.getAction())) openPad();
         else toDock(); // Home: always back to the dock
     }
