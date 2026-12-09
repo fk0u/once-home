@@ -1,6 +1,6 @@
 # Berkontribusi ke ONCE
 
-[← README](../../README.id.md) · [English](../../CONTRIBUTING.md)
+[← README](../../README.md) · [English](../../CONTRIBUTING.md)
 
 Terima kasih sudah mau membantu! ONCE adalah proyek open source (GPL-3.0) milik komunitas dan **siapa pun boleh ikut**. Kontribusi apa pun diterima: laporan bug, saluran yang bermasalah, terjemahan, desain, dokumentasi, atau kode.
 

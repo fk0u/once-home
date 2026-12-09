@@ -1,6 +1,6 @@
 # Arsitektur
 
-[← README](../../README.id.md) · [English](../ARCHITECTURE.md)
+[← README](../../README.md) · [English](../ARCHITECTURE.md)
 
 ## Modul
 
