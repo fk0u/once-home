@@ -713,6 +713,7 @@ public class Home extends Activity {
         SimpleDateFormat cf = new SimpleDateFormat(Acct.clockPattern(this), Locale.forLanguageTag(TvViewer.get(this).getLanguage()));
         cf.setTimeZone(Prayer.tz(this));
         clock.setText(cf.format(new Date()));
+        if (bigClock != null) bigClock.setText(clock.getText());
     }
 
     void tick() {
@@ -756,9 +757,9 @@ public class Home extends Activity {
         boolean cmp = "compact".equals(st), cls = "classic".equals(st);
         float pad = cls ? 0 : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
         float bandX = (W - bandW) / 2, bandY = H - dp(30) - bandH;
-        if (cmp) { bandX = M - pad; bandY = H - dp(22) - bandH; }
+        if (cmp) { bandW = Math.min(bandW, W - 2 * M); bandX = (W - bandW) / 2; bandY = H - dp(24) - bandH; } // Compact: a rounded app bar, centred
         if (cls) { bandX = 0; bandW = W; bandY = H * 0.55f; bandH = H - bandY; } // Classic: one solid panel over the bottom half, live TV above it
-        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? null : new GlassDrawable(dp(26), 0x52141417, dp(1)));
+        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
         dockBand.setLayoutParams(bl);
@@ -968,12 +969,12 @@ public class Home extends Activity {
             Tile t = dockTiles.get(i);
             if (t.scale != s || (dist == 0) != (t == focused)) t.lift(s, dist == 0, ms);
         }
-        if (Cfg.plain(this) && !dockTiles.isEmpty()) {
-            float step = tileW + gap, room = W - 2 * M - tileW * 0.2f;
+        if ((Cfg.plain(this) || compactLook()) && !dockTiles.isEmpty()) {
+            float step = tileW + gap, room = compactLook() ? W - 2 * M - dp(32) : W - 2 * M - tileW * 0.2f;
             int c0 = row == 0 ? col : Math.min(lastDockCol, dockTiles.size() - 1);
             float shift = Math.max(0, Math.min((c0 + 1) * step - room + step, dockTiles.size() * step - room));
             for (Tile t : dockTiles) t.setTranslationX(-shift);
-            classicInfo();
+            if (Cfg.plain(this)) classicInfo();
         }
         Tile ft = focusedTile();
         if (row == 0 && ft != null && !idle && "tvos".equals(dst)) { // Compact / Classic: no floating name, like the new TV homes
@@ -1119,7 +1120,7 @@ public class Home extends Activity {
         classicPlay();
     }
 
-    void exitClassicTv() { classicNotice(null); if (classicCheck != null) ui.removeCallbacks(classicCheck); 
+    void exitClassicTv() { hideBanner.run(); classicNotice(null); if (classicCheck != null) ui.removeCallbacks(classicCheck); 
         classicTv = false;
         long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220;
         dockLayer.animate().translationY(0).setDuration(d).start();
@@ -1156,7 +1157,7 @@ public class Home extends Activity {
     void classicZap(int dir) {
         int n = Live.cached.size() + 1; // 000 is the ONCE channel
         classicCh = ((classicCh + dir) % n + n) % n;
-        toast(String.format(java.util.Locale.ROOT, "%03d  %s", classicCh, classicName(classicCh)));
+        classicBanner();
         classicPlay();
     }
 
@@ -1177,11 +1178,39 @@ public class Home extends Activity {
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = classicSources(classicCh);
         hero.previewChannels(src);
         hero.livePreview.loud(true);
-        classicNotice(null);
+        classicNotice(null); classicBanner();
         final int ch = classicCh;
         ui.removeCallbacks(classicCheck);
         classicCheck = () -> { if (classicTv && classicCh == ch && !hero.livePreview.showing()) classicNotice(String.format(java.util.Locale.ROOT, "%03d  %s", ch, classicName(ch))); };
         ui.postDelayed(classicCheck, 15000);
+    }
+
+    LinearLayout classicBar; TextView classicNum, classicChName, classicMeta;
+    final Runnable hideBanner = () -> { if (classicBar != null) classicBar.setVisibility(View.GONE); };
+    /** Classic: the channel banner of a 2017 TV: big number, channel name, then date, time and weather, for 4 seconds. */
+    void classicBanner() {
+        if (classicBar == null) {
+            classicBar = new LinearLayout(this); classicBar.setGravity(Gravity.CENTER_VERTICAL);
+            classicBar.setPadding((int) dp(24), (int) dp(14), (int) dp(28), (int) dp(14));
+            classicBar.setBackground(Ui.solidRound(0xF21B2A35, dp(6)));
+            classicNum = Ui.text(this, 40, 700, 0xFFFFC233);
+            LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
+            classicChName = Ui.text(this, 22, 700, Ui.TEXT); classicMeta = Ui.text(this, 14, 500, 0xFFB8C4CC);
+            col.addView(classicChName); col.addView(classicMeta);
+            classicBar.addView(classicNum);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.leftMargin = (int) dp(20); classicBar.addView(col, cl);
+            FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+            bl.leftMargin = bl.rightMargin = (int) M; bl.bottomMargin = (int) dp(36);
+            root.addView(classicBar, bl);
+        }
+        classicNum.setText(String.format(java.util.Locale.ROOT, "%03d", classicCh));
+        classicChName.setText(classicName(classicCh));
+        String date = new java.text.SimpleDateFormat("EEEE, d MMMM", new java.util.Locale(TvViewer.get(this).getLanguage())).format(new java.util.Date());
+        org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        String w = cur == null ? "" : "   ·   " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
+        classicMeta.setText(date + "   ·   " + (clock == null ? "" : clock.getText()) + w);
+        classicBar.setVisibility(View.VISIBLE); classicBar.bringToFront();
+        ui.removeCallbacks(hideBanner); ui.postDelayed(hideBanner, 4000);
     }
 
     Runnable classicCheck; TextView classicMsg;
@@ -1198,6 +1227,33 @@ public class Home extends Activity {
         classicMsg.setVisibility(View.VISIBLE); classicMsg.bringToFront();
     }
 
+    boolean compactLook() { return "compact".equals(style(this)) && !TvViewer.simpleMode(this); }
+
+    TextView bigClock, bigDate, cardsLabel;
+    /** Compact: a large clock in the middle of the wallpaper with the date and weather above it (no hero text). */
+    void compactChrome() {
+        if (!compactLook()) return;
+        if (bigClock == null) {
+            LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER_HORIZONTAL);
+            bigDate = Ui.text(this, 18, 500, Ui.TEXT); bigDate.setShadowLayer(dp(6), 0, 0, 0x66000000);
+            bigClock = Ui.text(this, 120, 200, Ui.TEXT); bigClock.setIncludeFontPadding(false); bigClock.setShadowLayer(dp(10), 0, 0, 0x55000000);
+            bigDate.setGravity(Gravity.CENTER); bigClock.setGravity(Gravity.CENTER);
+            box.addView(bigDate, new LinearLayout.LayoutParams(-1, -2)); box.addView(bigClock, new LinearLayout.LayoutParams(-1, -2));
+            FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP); bl.topMargin = (int) (H * 0.12f);
+            root.addView(box, 1, bl);
+            cardsLabel = Ui.text(this, 15, 600, Ui.TEXT); cardsLabel.setShadowLayer(dp(6), 0, 0, 0x66000000);
+            dockLayer.addView(cardsLabel, at(M, 0, W - 2 * M, -2));
+        }
+        greeting.setVisibility(View.INVISIBLE); clock.setVisibility(View.GONE);
+        hero.block.setVisibility(View.INVISIBLE);
+        bigClock.setText(clock.getText());
+        org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        String date = new SimpleDateFormat("EEEE, d MMMM", Locale.forLanguageTag(TvViewer.get(this).getLanguage())).format(new Date());
+        bigDate.setText(date + (cur == null ? "" : "   ·   " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"))));
+        cardsLabel.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.compact_channels"));
+        if (liveStrip.getVisibility() == View.VISIBLE) { cardsLabel.setVisibility(View.VISIBLE); cardsLabel.setY(liveStrip.getY() - dp(30)); } else cardsLabel.setVisibility(View.GONE);
+    }
+
     TextView classicLine;
     /** Classic: one line over the panel: the focused app (or channel), then the time and the weather. */
     void classicInfo() {
@@ -1210,7 +1266,8 @@ public class Home extends Activity {
         String time = clock == null ? "" : clock.getText().toString(); // the same clock as the top corner (region time zone)
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
         String w = cur == null ? "" : "  ·  " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
-        classicLine.setText((name.isEmpty() ? "" : name + "      ") + time + w);
+        String date = new java.text.SimpleDateFormat("EEE, d MMM", new java.util.Locale(TvViewer.get(this).getLanguage())).format(new java.util.Date());
+        classicLine.setText((name.isEmpty() ? "" : name + "      ") + date + "  ·  " + time + w);
     }
 
     boolean stripAvailable() {
@@ -1223,6 +1280,7 @@ public class Home extends Activity {
     final Runnable trendTick = () -> { trendIndex++; renderHero(); };
 
     void renderHero() {
+        if (compactLook()) ui.post(this::compactChrome); // after this pass has placed the cards
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
         ui.removeCallbacks(trendTick);
