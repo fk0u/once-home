@@ -208,7 +208,7 @@ public class Lock extends DreamService {
         final float S;
 
         Profiles(Context c, String lastApp, android.graphics.drawable.Drawable lastIcon, String current, Pick onPick) {
-            super(c, new int[]{0xB3000000, 0x8C000000, 0xB3000000});
+            super(c, Cfg.plain(c) ? new int[]{0xFF15181D, 0xFF1D2127, 0xFF15181D} : new int[]{0xB3000000, 0x8C000000, 0xB3000000}); // Classic: a solid screen
             this.onPick = onPick;
             S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
             String lang2 = TvViewer.get(c).getLanguage();

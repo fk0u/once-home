@@ -256,6 +256,7 @@ final class LivePreview {
             factory.setDrmSessionManagerProvider(prov);
         }
         player.setMediaSource(factory.createMediaSource(item.build()));
+        player.setRepeatMode(LiveTv.ONCE_URL.equals(ch.getUrl()) ? androidx.media3.common.Player.REPEAT_MODE_ONE : androidx.media3.common.Player.REPEAT_MODE_OFF); // 000 loops
         player.prepare(); player.play();
         if (timeout != null) ui.removeCallbacks(timeout);
         timeout = () -> { if (my == gen && !shown) next(my); };

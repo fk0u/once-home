@@ -81,6 +81,7 @@ public class Home extends Activity {
     // ---------------------------------------------------------------- lifecycle
 
     @Override protected void onCreate(Bundle b) {
+        GlassDrawable.solid = Cfg.plain(this); // Classic: every panel flat and opaque
         super.onCreate(b);
         Logos.init(getCacheDir());
         bootStartMs = android.os.SystemClock.elapsedRealtime();
@@ -1109,7 +1110,7 @@ public class Home extends Activity {
     /** Classic: the TV behind the panel becomes full screen in place (no ONCE Live screen): the panel swipes down. */
     void enterClassicTv() { 
         if (Live.cached == null || Live.cached.isEmpty()) return;
-        if (row == STRIP) classicCh = Math.min(col, Live.cached.size() - 1); else classicCh = Math.min(classicCh, Live.cached.size() - 1);
+        if (row == STRIP) classicCh = col + 1; else classicCh = Math.min(classicCh, Live.cached.size());
         classicTv = true;
         long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220; // the one motion Classic keeps: a short swipe
         dockLayer.animate().translationY(H).setDuration(d).start();
@@ -1153,25 +1154,33 @@ public class Home extends Activity {
     }
 
     void classicZap(int dir) {
-        int n = Live.cached.size();
+        int n = Live.cached.size() + 1; // 000 is the ONCE channel
         classicCh = ((classicCh + dir) % n + n) % n;
-        toast(String.format(java.util.Locale.ROOT, "%03d  %s", classicCh + 1, Live.cached.get(classicCh).getName()));
+        toast(String.format(java.util.Locale.ROOT, "%03d  %s", classicCh, classicName(classicCh)));
         classicPlay();
     }
 
-    private void classicPlay() {
-        tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(classicCh);
-        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>(), src = new java.util.ArrayList<>();
+    /** Classic channel numbers: 000 is the ONCE channel (always plays), then the viewer's channels from 001. */
+    java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> classicSources(int ch) {
+        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = new java.util.ArrayList<>();
+        if (ch <= 0 || Live.cached == null || ch > Live.cached.size()) { src.add(LiveTv.ONCE_CHANNEL.getChannel()); return src; }
+        tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(ch - 1);
+        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
         raw.add(en.getChannel()); raw.addAll(en.getAlternates());
-        for (tech.kousozo.tahoetv.core.M3u.Channel c0 : officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw)))
-            src.add(c0); // the background player opens DRM / DASH channels too
-        if (src.isEmpty()) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); return; }
+        src.addAll(officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw)));
+        return src;
+    }
+
+    String classicName(int ch) { return ch <= 0 || Live.cached == null || ch > Live.cached.size() ? "ONCE" : Live.cached.get(ch - 1).getName(); }
+
+    private void classicPlay() {
+        java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = classicSources(classicCh);
         hero.previewChannels(src);
         hero.livePreview.loud(true);
         classicNotice(null);
         final int ch = classicCh;
         ui.removeCallbacks(classicCheck);
-        classicCheck = () -> { if (classicTv && classicCh == ch && !hero.livePreview.showing()) classicNotice(String.format(java.util.Locale.ROOT, "%03d  %s", ch + 1, Live.cached.get(ch).getName())); };
+        classicCheck = () -> { if (classicTv && classicCh == ch && !hero.livePreview.showing()) classicNotice(String.format(java.util.Locale.ROOT, "%03d  %s", ch, classicName(ch))); };
         ui.postDelayed(classicCheck, 15000);
     }
 
@@ -1272,20 +1281,10 @@ public class Home extends Activity {
             }
         } else liveStrip.hide();
         if (classicTv) return; // full-screen TV: the channel stays as zapped
-        if (Cfg.plain(this)) { // Classic: live TV fills the screen behind the panel, channel 1 of the viewer's country unless a card is focused
+        if (Cfg.plain(this)) { // Classic: live TV fills the screen behind the panel: the current channel unless a card is focused
             hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
-            java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = new java.util.ArrayList<>();
-            if (Live.cached != null) {
-                int from = row == STRIP && col < Live.cached.size() ? col : Math.min(classicCh, Live.cached.size() - 1);
-                for (int i = from; i < Live.cached.size() && src.size() < 6; i++) {
-                    tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(i);
-                    java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new java.util.ArrayList<>();
-                    raw.add(en.getChannel()); raw.addAll(en.getAlternates());
-                    for (tech.kousozo.tahoetv.core.M3u.Channel c0 : officialFirst(tech.kousozo.tahoetv.core.SourceHealth.order(raw)))
-                        src.add(c0); // the background player opens DRM / DASH channels too
-                }
-            }
-            if (row <= 0 && sheet == null && profiles == null && !src.isEmpty()) hero.previewChannels(src); else hero.stopPreview();
+            java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = classicSources(row == STRIP ? col + 1 : classicCh);
+            if (row <= 0 && sheet == null && profiles == null && !src.isEmpty()) { hero.previewChannels(src); hero.livePreview.loud(true); } else hero.stopPreview();
             return;
         }
         if (a != null) hero.context(a.banner, a.pkg); // the focused app's own artwork fills the background
@@ -1794,6 +1793,12 @@ public class Home extends Activity {
             boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
             pendingCenterKey = false;
             if (fire) {
+                if (classicTv && classicMsg != null && classicMsg.getVisibility() == View.VISIBLE) { // the Home player could not: the ONCE Live player can
+                    java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> s0 = classicSources(classicCh);
+                    classicNotice(null); hero.stopPreview(); classicSkipAuto = true;
+                    start(new Intent(this, LiveTv.class).putExtra("url", s0.isEmpty() ? LiveTv.ONCE_URL : s0.get(0).getUrl()));
+                    return true;
+                }
                 if (classicTv) { exitClassicTv(); return true; } // OK on the full-screen TV brings the panel back
                 if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }

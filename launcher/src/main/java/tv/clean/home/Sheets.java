@@ -56,7 +56,7 @@ final class Sheets {
         Grid(Home h, int widthDp, int gravity) {
             super(h);
             home = h; d = Ui.dp(h, 1); S = h.W / 1920f; fromEnd = (gravity & Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.END;
-            setBackgroundColor(0x9915100D); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
+            setBackgroundColor(Cfg.plain(getContext()) ? 0xFF15181D : 0x9915100D); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
             panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding(Math.round(48 * S), Math.round(48 * S), Math.round(48 * S), Math.round(48 * S));
             setClickable(true);
