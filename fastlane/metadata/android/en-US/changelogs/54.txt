@@ -1,4 +1,4 @@
 - Much faster on low-end TV sticks; new Lite mode
-- ONCE can be set as the home app on any TV or box
+- ONCE can be set as the home app on more TVs and boxes, including AOSP TV boxes
 - Every setting now takes effect; unfinished ones are marked experimental
 - Fewer permissions

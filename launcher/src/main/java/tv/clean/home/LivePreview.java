@@ -178,8 +178,10 @@ final class LivePreview {
     void focus(List<M3u.Channel> sources) {
         if (pending != null) ui.removeCallbacks(pending);
         List<M3u.Channel> ok = new ArrayList<>();
-        if (enabled(c) && sources != null) for (M3u.Channel ch : sources) {
-            if (ch != null && !ch.getUrl().isEmpty() && (Cfg.plain(c) || !Drm.isDash(ch.getUrl(), ch.getDrmType(), ch.getManifestType()))) ok.add(ch); // Classic is the TV itself: DRM / DASH too
+        if ((enabled(c) || Cfg.plain(c)) && sources != null) for (M3u.Channel ch : sources) { // Classic is the TV itself, not an optional preview
+            boolean drm = Drm.isDash(ch == null ? "" : ch.getUrl(), ch == null ? null : ch.getDrmType(), ch == null ? null : ch.getManifestType())
+                    || (ch != null && Drm.scheme(ch.getDrmType(), ch.getDrmKey()) != Drm.Scheme.NONE);
+            if (ch != null && !ch.getUrl().isEmpty() && (Cfg.plain(c) || !drm)) ok.add(ch); // Classic: DRM / DASH too
         }
         if (ok.isEmpty()) { stop(); return; }
         String key = ok.get(0).getUrl();
@@ -238,7 +240,7 @@ final class LivePreview {
         // does not use, and honouring it forces the secure decoder, which fails on most boxes (a black picture)
         boolean dash = tech.kousozo.tahoetv.core.Drm.isDash(ch.getUrl(), ch.getDrmType(), ch.getManifestType());
         String jwk = dash ? tech.kousozo.tahoetv.core.Drm.toClearKeyJwk(ch.getDrmKey()) : null;
-        String licUrl = dash ? tech.kousozo.tahoetv.core.Drm.licenseUrl(ch.getDrmKey()) : null;
+        String licUrl = dash || scheme == tech.kousozo.tahoetv.core.Drm.Scheme.WIDEVINE || scheme == tech.kousozo.tahoetv.core.Drm.Scheme.PLAYREADY ? tech.kousozo.tahoetv.core.Drm.licenseUrl(ch.getDrmKey()) : null;
         if (jwk != null) {
             androidx.media3.exoplayer.drm.DefaultDrmSessionManager mgr = new androidx.media3.exoplayer.drm.DefaultDrmSessionManager.Builder()
                     .setUuidAndExoMediaDrmProvider(androidx.media3.common.C.CLEARKEY_UUID, androidx.media3.exoplayer.drm.FrameworkMediaDrm.DEFAULT_PROVIDER)

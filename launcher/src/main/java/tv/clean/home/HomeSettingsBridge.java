@@ -144,7 +144,7 @@ final class HomeSettingsBridge {
             DeviceProfiler.setOverrideTier(h, manual);
         }
         if (p.has("playlistUrl")) { ce.putString("playlist_url", p.optString("playlistUrl", "").trim()); Live.cachedAt = 0L; }
-        if (p.has("jioStreamUrl")) { ce.putString("jiostream_url", JioStream.normalize(p.optString("jioStreamUrl", ""))); Live.cachedAt = 0L; }
+        if (p.has("jioStreamUrl")) { ce.putString("jiostream_url", JioStream.normalize(p.optString("jioStreamUrl", ""))); Live.cached = null; Live.cachedAt = 0L; }
         if (p.has("epgUrl")) { ce.putString("epg_url", p.optString("epgUrl", "").trim()); Live.cachedAt = 0L; }
         if (p.has("ottServerUrl")) {
             String u = p.optString("ottServerUrl", "").trim();

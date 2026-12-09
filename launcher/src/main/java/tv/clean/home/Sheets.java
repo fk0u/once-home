@@ -514,7 +514,8 @@ final class Sheets {
                 add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());
             else add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.dock_full"), I18n.get(lang, "tv.dock_remove_one", String.valueOf(HomeDock.dockSlotCap(h))), null).wide());
             Item info = new Item(R.drawable.ic_info, I18n.get(lang, "tv.info"), null, () -> { h.closeSheet(); h.start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg))); });
-            if (app.system) add(info.wide());
+            if (app.module != null) { /* not installed yet: no app info or uninstall, OK installs it */ }
+            else if (app.system) add(info.wide());
             else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
         }
 

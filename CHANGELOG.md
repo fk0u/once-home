@@ -15,7 +15,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Poster kini datang dari server ONCE, jadi semua versi (termasuk F-Droid) tidak perlu API key.
 - **Music** dan **Karkade** tampil redup di dock sampai dipasang; tekan OK untuk mengunduh dan memasangnya otomatis.
 - **JioStream**: isi alamat server JioTV Go di rumah (halaman setelan di HP) untuk menambah salurannya ke Live TV.
-- ONCE bisa jadi layar utama di semua TV dan box Android, termasuk box AOSP.
+- ONCE bisa jadi layar utama di lebih banyak TV dan box Android, termasuk box AOSP.
 - **Mode ringan** untuk TV dan box lambat.
 
 ### Baru

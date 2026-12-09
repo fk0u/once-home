@@ -15,7 +15,7 @@ final class JioStream {
     static String normalize(String u) {
         u = u == null ? "" : u.trim();
         if (u.isEmpty()) return "";
-        if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://" + u;
+        if (!u.matches("(?i)^https?://.*")) u = "http://" + u;
         u = u.replaceAll("/playlist\\.m3u.*$", "").replaceAll("/+$", "");
         return u;
     }

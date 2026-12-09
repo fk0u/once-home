@@ -268,24 +268,32 @@ async function defaultFetchCatalog() {
 /** Popular on Netflix in Indonesia (TMDB, provider 8) and trending YouTube videos, interleaved; each source needs its key
  *  in the environment (TMDB_API_KEY, YOUTUBE_API_KEY) and is skipped without it. Images are public CDN URLs. */
 export async function defaultFetchPosters(env = process.env, fetchImpl = fetch) {
-  const nf = [], yt = [];
-  if (env.TMDB_API_KEY) {
-    const r = await fetchImpl(`https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(env.TMDB_API_KEY)}&with_watch_providers=8&watch_region=ID&sort_by=popularity.desc&language=id-ID&page=1`);
-    if (r.ok) for (const m of (await r.json()).results || []) {
-      if (!m.backdrop_path) continue;
-      nf.push({ id: `nf-${m.id}`, source: "netflix", title: String(m.title || m.name || ""), subtitle: String(m.release_date || "").slice(0, 4),
-        image: `https://image.tmdb.org/t/p/w780${m.backdrop_path}` });
-    }
-  }
-  if (env.YOUTUBE_API_KEY) {
-    const r = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&regionCode=ID&maxResults=12&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
-    if (r.ok) for (const v of (await r.json()).items || []) {
+  // Each source on its own, with a time limit: one slow or broken provider never hides the other
+  const get = async (url) => {
+    const r = await fetchImpl(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  };
+  const tmdb = async () => {
+    if (!env.TMDB_API_KEY) return [];
+    const j = await get(`https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(env.TMDB_API_KEY)}&with_watch_providers=8&watch_region=ID&sort_by=popularity.desc&language=id-ID&page=1`);
+    return (j.results || []).filter((m) => m.backdrop_path).map((m) => ({ id: `nf-${m.id}`, source: "netflix", title: String(m.title || m.name || ""),
+      subtitle: String(m.release_date || "").slice(0, 4), image: `https://image.tmdb.org/t/p/w780${m.backdrop_path}` }));
+  };
+  const youtube = async () => {
+    if (!env.YOUTUBE_API_KEY) return [];
+    const j = await get(`https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&regionCode=ID&maxResults=12&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+    const out = [];
+    for (const v of j.items || []) {
       const t = v.snippet?.thumbnails || {};
       const img = (t.maxres || t.high || t.medium || {}).url;
-      if (!img) continue;
-      yt.push({ id: `yt-${v.id}`, source: "youtube", video_id: v.id, title: String(v.snippet.title || ""), subtitle: String(v.snippet.channelTitle || ""), image: img });
+      if (img) out.push({ id: `yt-${v.id}`, source: "youtube", video_id: v.id, title: String(v.snippet.title || ""), subtitle: String(v.snippet.channelTitle || ""), image: img });
     }
-  }
+    return out;
+  };
+  const [a, b] = await Promise.allSettled([tmdb(), youtube()]);
+  if (a.status === "rejected" && b.status === "rejected") throw a.reason;
+  const nf = a.status === "fulfilled" ? a.value : [], yt = b.status === "fulfilled" ? b.value : [];
   const out = [];
   for (let i = 0; out.length < 12 && (i < nf.length || i < yt.length); i++) {
     if (i < nf.length) out.push(nf[i]);
@@ -320,14 +328,22 @@ export function createTahoeServer({
   }
   let releaseCache = { at: 0, value: null };
   let postersCache = { at: 0, value: null };
+  let postersInFlight = null; // many TVs on a cold cache share one upstream refresh
   async function getCachedPosters() {
     const now = Date.now();
     if (postersCache.value && now - postersCache.at < postersTtlMs) return postersCache.value;
-    try {
-      postersCache = { at: now, value: { items: await fetchPosters(), updated_at: new Date(now).toISOString() } };
-    } catch {
-      // keep the stale list
+    if (!postersInFlight) {
+      postersInFlight = (async () => {
+        try {
+          postersCache = { at: now, value: { items: await fetchPosters(), updated_at: new Date(now).toISOString() } };
+        } catch {
+          // keep the stale list
+        } finally {
+          postersInFlight = null;
+        }
+      })();
     }
+    await postersInFlight;
     return postersCache.value;
   }
   let channelsCache = { at: 0, value: null };

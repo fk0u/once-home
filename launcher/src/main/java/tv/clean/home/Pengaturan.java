@@ -222,7 +222,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         row.setOnClickListener(v -> {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
-            else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); return; }
+            else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
             int keepFocus = indexOfFocus();
             fill();

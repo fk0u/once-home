@@ -37,7 +37,13 @@ final class TvGuard {
         return pm.hasSystemFeature(PackageManager.FEATURE_LIVE_TV) || buildCharacteristics().contains("tv");
     }
 
-    private static String buildCharacteristics() {
+    private static String characteristics;
+    private static String buildCharacteristics() { // read once per process: this runs on every key press
+        if (characteristics == null) characteristics = readCharacteristics();
+        return characteristics;
+    }
+
+    private static String readCharacteristics() {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             Object v = sp.getMethod("get", String.class).invoke(null, "ro.build.characteristics");

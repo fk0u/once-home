@@ -1,3 +1,5 @@
+# DRAFT, not submitted yet: fdroidserver reads `gradle:` as product flavours, but `fdroid` is a build type here, so this recipe
+# still needs a real `fdroid` flavour (or a custom build step running assembleFdroid) before it goes to fdroiddata.
 # Draft metadata for fdroiddata (metadata/tech.kousozo.once.home.yml). IzzyOnDroid can use the GitHub release APK of the same build.
 Categories:
   - System

@@ -185,6 +185,7 @@ public class Home extends Activity {
         HomeDock.flushKidsAppUsage(this);
         tick(); checkGamepad(); markRunning();
         warmChannels();
+        if (classicTv) ui.postDelayed(() -> { if (resumed && classicTv) classicPlay(); }, 300); // onPause stopped the TV: pick the channel up again
         if (TvViewer.done(this) && profiles == null && sheet == null) ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 4000);
         if (kids()) HomeSettingsBridge.enforceKidsAllowance(this);
         if (transition != null) { // coming back from an app: shrink launch overlay back to its tile, or fade if gone
@@ -715,10 +716,11 @@ public class Home extends Activity {
 
     private void drawClock() {
         if (clock == null) return;
-        SimpleDateFormat cf = new SimpleDateFormat(Acct.clockPattern(this), Locale.forLanguageTag(TvViewer.get(this).getLanguage()));
+        SimpleDateFormat cf = new SimpleDateFormat(Acct.clockPattern(this, !Cfg.lite(this)), Locale.forLanguageTag(TvViewer.get(this).getLanguage()));
         cf.setTimeZone(Prayer.tz(this));
         clock.setText(cf.format(new Date()));
         if (bigClock != null) bigClock.setText(clock.getText());
+        if (Cfg.plain(this) && classicLine != null) classicInfo(); // Classic's time and weather line follows the clock
     }
 
     void tick() {
@@ -1259,13 +1261,15 @@ public class Home extends Activity {
         posterRow.setVisibility(View.VISIBLE);
         float g = dp(14), cap = dp(22), ph = h - cap, total = W - 2 * M;
         float wide = total * 0.42f, narrow = (total - wide - g * (p.size() - 1)) / Math.max(1, p.size() - 1);
-        if (posterRow.getChildCount() != p.size() * 2) {
+        StringBuilder ids = new StringBuilder(); for (Trending.Video v : p) ids.append(v.id).append('|');
+        if (!ids.toString().equals(posterRow.getTag())) { // new list (not just a new count): rebuild
+            posterRow.setTag(ids.toString());
             posterRow.removeAllViews();
             float x = M;
             for (int i = 0; i < p.size(); i++) {
                 float w = i == 0 ? wide : narrow;
                 ImageView im = new ImageView(this); im.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                im.setImageBitmap(android.graphics.BitmapFactory.decodeFile(p.get(i).thumb.getPath()));
+                loadPoster(im, p.get(i).thumb, (int) w);
                 im.setBackgroundColor(0xFF2C2C2E); Ui.clip(im, dp(14));
                 posterRow.addView(im, at(x, top, w, ph));
                 TextView t = Ui.text(this, 14, 600, Ui.TEXT); t.setText(p.get(i).title); t.setShadowLayer(dp(6), 0, 0, 0x66000000);
@@ -1280,6 +1284,20 @@ public class Home extends Activity {
             im.animate().scaleX(f ? 1.05f : 1f).scaleY(f ? 1.05f : 1f).setDuration(ms0()).start();
         }
     }
+
+    /** Decodes a poster off the main thread, sampled down to about its on-screen width (low-end sticks: little heap). */
+    void loadPoster(ImageView im, java.io.File f, int width) {
+        Net.local.execute(() -> {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            int sample = 1; while (o.outWidth / (sample * 2) >= width) sample *= 2;
+            o = new android.graphics.BitmapFactory.Options(); o.inSampleSize = sample; o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (b != null) ui.post(() -> { if (im.isAttachedToWindow() || im.getParent() != null) im.setImageBitmap(b); });
+        });
+    }
+
+    final Runnable compactPass = this::compactChrome;
 
     boolean compactLook() { return "compact".equals(style(this)) && !TvViewer.simpleMode(this); }
 
@@ -1338,7 +1356,7 @@ public class Home extends Activity {
     final Runnable trendTick = () -> { trendIndex++; renderHero(); };
 
     void renderHero() {
-        if (compactLook()) ui.post(this::compactChrome); // after this pass has placed the cards
+        if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
         ui.removeCallbacks(trendTick);
@@ -1397,7 +1415,7 @@ public class Home extends Activity {
                 liveStrip.show(Live.cached, Cfg.plain(this) ? 6 : cards ? 4 : 5, cw, ch, dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
-        } else liveStrip.hide();
+        } else { liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE); }
         if (classicTv) return; // full-screen TV: the channel stays as zapped
         if (Cfg.plain(this)) { // Classic: live TV fills the screen behind the panel: the current channel unless a card is focused
             hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
@@ -1921,7 +1939,7 @@ public class Home extends Activity {
             if (fire) {
                 if (classicTv && classicMsg != null && classicMsg.getVisibility() == View.VISIBLE) { // the Home player could not: the ONCE Live player can
                     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> s0 = classicSources(classicCh);
-                    classicNotice(null); hero.stopPreview(); classicSkipAuto = true;
+                    exitClassicTv(); hero.stopPreview(); classicSkipAuto = true;
                     start(new Intent(this, LiveTv.class).putExtra("url", s0.isEmpty() ? LiveTv.ONCE_URL : s0.get(0).getUrl()));
                     return true;
                 }

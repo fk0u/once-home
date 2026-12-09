@@ -44,7 +44,7 @@ final class GlassDrawable extends Drawable {
     @Override public void draw(Canvas c) {
         if (solid) {
             float rr = Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density);
-            flat.setColor(opaque(fill));
+            int al = flat.getAlpha(); flat.setColor(opaque(fill)); flat.setAlpha(al); // setColor resets alpha
             c.drawRoundRect(r, rr, rr, flat);
             edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge);
             return;
@@ -55,7 +55,7 @@ final class GlassDrawable extends Drawable {
     }
 
     @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), solid ? Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density) : radius); }
-    @Override public void setAlpha(int a) { body.setAlpha(a); invalidateSelf(); }
+    @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

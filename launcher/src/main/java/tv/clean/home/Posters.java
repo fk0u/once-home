@@ -12,6 +12,7 @@ import org.json.JSONObject;
  *  so every build, store ones included, gets posters without keys of its own. Images are cached in cache/posters. */
 final class Posters {
     static final long TTL = 6 * 60 * 60_000L;
+    private static final java.util.concurrent.atomic.AtomicBoolean busy = new java.util.concurrent.atomic.AtomicBoolean();
     private Posters() {}
 
     /** Cached posters whose image is on disk; [Trending.Video.channel] holds the source ("netflix" / "youtube"). */
@@ -36,7 +37,8 @@ final class Posters {
 
     static void refresh(Context c, Runnable done, android.os.Handler ui) {
         SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
-        if (System.currentTimeMillis() - p.getLong("posters_at", 0) < TTL && !cached(c).isEmpty()) return;
+        if (System.currentTimeMillis() - p.getLong("posters_at", 0) < TTL) return; // also after an empty answer (server without keys)
+        if (!busy.compareAndSet(false, true)) return; // a refresh is already downloading into the same folder
         Net.bg.execute(() -> {
             try {
                 String base = tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "");
@@ -52,7 +54,8 @@ final class Posters {
                 }
                 p.edit().putString("posters", js).putLong("posters_at", System.currentTimeMillis()).apply();
                 ui.post(done);
-            } catch (Exception ignored) {} // offline or server without keys: channel cards stay
+            } catch (Exception ignored) { // offline: channel cards stay, try again on a later return to Home
+            } finally { busy.set(false); }
         });
     }
 

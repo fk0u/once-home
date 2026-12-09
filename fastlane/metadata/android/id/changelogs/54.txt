@@ -1,4 +1,4 @@
 - Jauh lebih cepat di TV stick murah; ada Mode ringan
-- ONCE bisa dijadikan aplikasi utama di semua TV dan box
+- ONCE bisa dijadikan aplikasi utama di lebih banyak TV dan box, termasuk box AOSP
 - Semua pengaturan kini berfungsi; yang belum siap ditandai eksperimental
 - Izin lebih sedikit

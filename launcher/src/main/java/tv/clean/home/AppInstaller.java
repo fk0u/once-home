@@ -53,7 +53,11 @@ final class AppInstaller {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("hospitality", 0); }
 
     /** Fetches the URL table from the control plane and caches it; quiet on failure (cached / default URLs stay). */
+    private static long catalogAt;
     static void refreshCatalog(Context c) {
+        long now = System.currentTimeMillis();
+        if (now - catalogAt < 6 * 60 * 60_000L) return; // Home calls this on every return
+        catalogAt = now;
         Net.bg.execute(() -> {
             HttpURLConnection h = null;
             try {
@@ -86,13 +90,17 @@ final class AppInstaller {
 
     /** Downloads and installs [a]; reports progress on the UI thread via [p]. */
     static void install(android.app.Activity act, App a, Progress p) {
+        if (!BuildConfig.SELF_UPDATE) { // store builds never install APKs themselves: open the store listing
+            try { act.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + a.pkgs[0])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { p.on(a.label + ": pasang dari toko aplikasi Anda"); }
+            return;
+        }
         String[] src = source(act, a);
         String url = src[0], sha = src[1] == null ? "" : src[1].trim().toLowerCase();
         if (url == null || url.isEmpty()) { p.on(a.label + ": alamat unduhan belum diatur di panel admin"); return; }
         // Silent installs need integrity: https only, and a SHA-256 for every APK (set together in the admin panel).
         if (!url.startsWith("https://")) { p.on(a.label + ": alamat unduhan harus https"); return; }
         if (!sha.matches("[0-9a-f]{64}")) { p.on(a.label + ": SHA-256 belum diatur di panel admin"); return; }
-        if (!BuildConfig.SELF_UPDATE) { p.on(a.label + ": pasang dari toko aplikasi Anda"); return; } // store builds never install APKs themselves
         if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on("Izinkan ONCE memasang aplikasi, lalu tekan lagi"); return; }
         p.on("Mengunduh " + a.label + "…");
         Net.bg.execute(() -> {
@@ -133,7 +141,7 @@ final class AppInstaller {
                 while ((n = i.read(b)) > 0) o.write(b, 0, n);
                 s.fsync(o);
             }
-            Intent done = new Intent(c, Done.class).setPackage(c.getPackageName()).putExtra("label", a.label).putExtra("file", apk.getAbsolutePath());
+            Intent done = new Intent(c, Done.class).setPackage(c.getPackageName()).putExtra("label", a.label).putExtra("file", apk.getAbsolutePath()).putExtra("pkg", info.packageName);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             s.commit(PendingIntent.getBroadcast(c, id, done, flags).getIntentSender());
         }
@@ -150,6 +158,12 @@ final class AppInstaller {
             }
             String f = i.getStringExtra("file");
             if (f != null) new File(f).delete(); // free the cache on a 1 GB stick
+            if (st == PackageInstaller.STATUS_SUCCESS) { // installed from its tile: open it, as the viewer asked for the app
+                String pkg = i.getStringExtra("pkg");
+                Intent open = pkg == null ? null : c.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+                if (open == null && pkg != null) open = c.getPackageManager().getLaunchIntentForPackage(pkg);
+                if (open != null) try { c.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+            }
             String msg = st == PackageInstaller.STATUS_SUCCESS ? label + " siap dipakai"
                     : label + " gagal dipasang: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             android.util.Log.i("ONCE+", msg);
