@@ -571,9 +571,10 @@ public class Home extends Activity {
         String style = style(this);
         boolean compact = "compact".equals(style) && !simple;
         padPerRow = compact ? 7 : 5; // Compact: seven smaller Launchpad tiles per row instead of the Figma five
-        tileW = dp(simple ? 146 : "compact".equals(style) ? 96 : "classic".equals(style) ? 132 : 118);
-        gap = dp(simple ? 18 : "compact".equals(style) ? 12 : "classic".equals(style) ? 20 : 16);
-        tileH = tileW * 9 / 16;
+        boolean classic = "classic".equals(style) && !simple;
+        tileW = dp(simple ? 146 : compact ? 104 : classic ? 150 : 118);
+        gap = dp(simple ? 18 : compact ? 12 : classic ? 0 : 16);
+        tileH = classic ? tileW * 0.8f : tileW * 9 / 16; // Classic: the tall, flush tiles of the old TV ribbon
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
         padGap = 32 * fs;
@@ -743,16 +744,22 @@ public class Home extends Activity {
         dockTiles.clear(); padTiles.clear(); padRows.clear(); padRowTop.clear(); focused = null;
         dock.clear(); dock.addAll(d); all.clear(); all.addAll(everything);
 
-        // Dock geometry
-        float pad = dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
+        // Dock geometry. Default: centred glass shelf. Compact (new-style smart TV): a plain row of rounded app tiles,
+        // left-aligned under a row of channel cards. Classic (old smart-TV ribbon): flush tall tiles on a solid band at the bottom edge.
+        String st = TvViewer.simpleMode(this) ? "tvos" : style(this);
+        boolean cmp = "compact".equals(st), cls = "classic".equals(st);
+        float pad = cls ? 0 : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
         float bandX = (W - bandW) / 2, bandY = H - dp(30) - bandH;
+        if (cmp) { bandX = M - pad; bandY = H - dp(22) - bandH; }
+        if (cls) { bandX = 0; bandW = W; bandY = H - bandH; }
+        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xF2101010) : cmp ? null : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
         dockBand.setLayoutParams(bl);
         for (int i = 0; i < dock.size(); i++) {
             final int dockIdx = i;
             App appItem = dock.get(i);
-            Tile t = new Tile(this, appItem, tileW, tileH);
+            Tile t = cls ? new Tile(this, appItem, tileW, tileH, 0) : cmp ? new Tile(this, appItem, tileW, tileH, dp(14)) : new Tile(this, appItem, tileW, tileH);
             t.setClickable(true);
             t.setFocusable(false); t.setFocusableInTouchMode(false);
             t.setOnClickListener(v -> { row = 0; col = dockIdx; render(true); launch(appItem.launch, appItem, t); });
@@ -837,7 +844,7 @@ public class Home extends Activity {
 
     int rows() { return padRows.size(); }
     int rowLen(int r) {
-        if (r == STRIP) return Math.min(5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) return Math.min("compact".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() ? 0 : 1;
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
@@ -946,15 +953,17 @@ public class Home extends Activity {
         for (int i = 0; i < chipViews.size(); i++) focusPill(chipViews.get(i), row == -2 && col == i, ms);
         focusPill(heroAction, row == -1, ms);
 
-        // Dock magnification: focused 1.25, neighbours 1.1, others 1.
+        // Dock magnification: focused 1.25, neighbours 1.1, others 1 (Compact: focused 1.15 only; Classic: a small lift only).
+        String dst = TvViewer.simpleMode(this) ? "tvos" : style(this);
+        float fScale = "compact".equals(dst) ? 1.15f : "classic".equals(dst) ? 1.06f : 1.25f, nScale = "tvos".equals(dst) ? 1.1f : 1f;
         for (int i = 0; i < dockTiles.size(); i++) {
             int dist = row == 0 && !idle ? Math.abs(i - col) : 99;
-            float s = dist == 0 ? 1.25f : dist == 1 ? 1.1f : 1f;
+            float s = dist == 0 ? fScale : dist == 1 ? nScale : 1f;
             Tile t = dockTiles.get(i);
             if (t.scale != s || (dist == 0) != (t == focused)) t.lift(s, dist == 0, ms);
         }
         Tile ft = focusedTile();
-        if (row == 0 && ft != null && !idle) {
+        if (row == 0 && ft != null && !idle && !"compact".equals(dst)) { // Compact: no floating name, like the new TV homes
             tooltip.setText(ft.app.label);
             tooltip.measure(0, 0);
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) ft.getLayoutParams();
@@ -1085,6 +1094,7 @@ public class Home extends Activity {
     /** The shelf exists while the dock's Live TV tile is the selected app. */
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty()) return false;
+        if ("compact".equals(style(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
         int i = row == 0 ? col : Math.min(lastDockCol, dock.size() - 1);
         return i < dock.size() && dock.get(i).pkg.equals(LiveTv.PKG);
     }
@@ -1119,9 +1129,11 @@ public class Home extends Activity {
             if (row == 0 && !Cfg.lite(this)) ui.postDelayed(trendTick, 7000);
             return;
         }
-        boolean onLive = a != null && a.pkg.equals(LiveTv.PKG) && Live.cached != null && !Live.cached.isEmpty() && (row == 0 || row == -1 || row == STRIP);
+        boolean onLive = a != null && a.pkg.equals(LiveTv.PKG) && Live.cached != null && !Live.cached.isEmpty() && (row == 0 || row == -1 || row == STRIP)
+                || ("compact".equals(style(this)) && !TvViewer.simpleMode(this) && Live.cached != null && !Live.cached.isEmpty() && row <= 0 && !mc());
         if (onLive) {
-            float cw = Math.min(dp(170), (W - 2 * M - 4 * dp(14)) / 5f), ch = H * 0.11f;
+            boolean cards = "compact".equals(style(this)) && !TvViewer.simpleMode(this);
+            float cw = cards ? (W - 2 * M - 3 * dp(14)) / 4f : Math.min(dp(170), (W - 2 * M - 4 * dp(14)) / 5f), ch = cards ? cw * 9 / 16f : H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
             // Above the magnified dock and its label: bigger tiles (simple mode, Classic) push the shelf up instead of under them
             int stripTop = (int) (H * 0.575f);
@@ -1129,15 +1141,21 @@ public class Home extends Activity {
                 int dockTop = ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin;
                 stripTop = (int) Math.min(stripTop, dockTop - tileH * 0.25f - dp(52) - ch - dp(10));
             }
+            if (cards && !dockTiles.isEmpty()) { // Compact: size the cards to the room between the Watch button and the app row
+                float top = H * 0.555f; // below the hero's Watch button (it sits inside hero.block, so its own Y is not on this grid)
+                float bottom = ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin - tileH * 0.15f - dp(14);
+                ch = Math.max(dp(48), Math.min(ch, bottom - top)); cw = Math.min(cw, ch * 16 / 9f);
+                stripTop = (int) (bottom - ch);
+            }
             float actionBottom = heroAction.getVisibility() == View.VISIBLE && heroAction.getHeight() > 0 ? heroAction.getY() + heroAction.getHeight() : 0;
-            if (TvViewer.simpleMode(this) || stripTop < actionBottom + dp(8)) { liveStrip.hide(); stripTop = -1; } // no room: the dock alone, nothing on top of the Watch button
+            if (TvViewer.simpleMode(this) || "classic".equals(style(this)) || stripTop < actionBottom + dp(8)) { liveStrip.hide(); stripTop = -1; } // no room: the dock alone, nothing on top of the Watch button
             if (stripTop < 0) { /* hidden */ }
             else if (sp.leftMargin != (int) M || sp.topMargin != stripTop) { // no requestLayout on every D-pad move
                 sp.leftMargin = (int) M; sp.topMargin = stripTop;
                 liveStrip.setLayoutParams(sp);
             }
             if (stripTop >= 0) {
-                liveStrip.show(Live.cached, 5, cw, ch, dp(14));
+                liveStrip.show(Live.cached, cards ? 4 : 5, cw, ch, dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
         } else liveStrip.hide();

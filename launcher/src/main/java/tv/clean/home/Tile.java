@@ -38,9 +38,10 @@ final class Tile extends FrameLayout {
         gl.leftMargin = (int) (-w * 0.4f); gl.topMargin = (int) (-h * 0.5f);
         addView(glow, gl);
         image = new ImageView(c);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        boolean tall = h > w * 0.6f; // Classic ribbon tiles: the whole logo on its own colour, never cropped
+        image.setScaleType(tall ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         image.setImageDrawable(app.banner);
-        image.setBackgroundColor(0xFF2C2C2E);
+        image.setBackgroundColor(tall && app.banner != null ? (Ui.average(app.banner) | 0xFF000000) : 0xFF2C2C2E);
         Ui.clip(image, radius);
         addView(image, new LayoutParams((int) w, (int) h));
         shine = new Shine(c);
