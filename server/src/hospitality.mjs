@@ -131,7 +131,25 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
       try { s.res.write(`event: ${what}\ndata: {}\n\n`); } catch { /* closed; cleaned up on 'close' */ }
     }
   };
+  // Staff alerts: every open hotel dashboard holds one stream; new orders / help calls and status changes are pushed
+  // the moment they happen, with the request itself, so the dashboard can ring and update without polling.
+  const staff = new Map(); // client id -> Set<res>
+  const MAX_STAFF_STREAMS = 50;
+  const staffNotify = (clientId, ev, data) => {
+    for (const r of staff.get(clientId) || []) { try { r.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch { /* gone */ } }
+  };
+  // Streams authenticate once at connect: when a token is rotated or the hotel disabled/deleted, end them so the old
+  // token stops receiving anything at once (they reconnect and get 401).
+  const closeStreams = (clientId, { staffToo = true, tvToo = true } = {}) => {
+    if (staffToo) { for (const r of staff.get(clientId) || []) { try { r.end(); } catch { /* gone */ } } staff.delete(clientId); }
+    if (tvToo) { for (const s of streams.get(clientId) || []) { try { s.res.end(); } catch { /* gone */ } } streams.delete(clientId); }
+  };
+  const requestById = (id) => {
+    const r = db.prepare("SELECT * FROM hosp_requests WHERE id = ?").get(id);
+    return r ? { ...r, payload: parse(r.payload, {}) } : null;
+  };
   const ping = setInterval(() => {
+    for (const set of staff.values()) for (const r of set) { try { r.write(": ping\n\n"); } catch { /* gone */ } }
     for (const set of streams.values()) for (const s of set) { try { s.res.write(": ping\n\n"); } catch { /* gone */ } }
   }, 25_000);
   ping.unref?.();
@@ -182,6 +200,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           const t = newToken(which === "tv" ? "ht_" : "hm_");
           db.prepare(`UPDATE hosp_clients SET ${which === "tv" ? "tv_hash" : "manage_hash"} = ?, updated_at = ? WHERE id = ?`).run(sha(t), Date.now(), c.id);
           addAudit(db, admin.username, "hospitality_token_rotated", `${c.id} ${which}`);
+          closeStreams(c.id, { staffToo: which === "manage", tvToo: which === "tv" });
           return sendJson(res, 200, { [which === "tv" ? "tv_token" : "manage_token"]: t }, cors), true;
         }
         if (method === "PATCH" && !m[2]) {
@@ -189,11 +208,13 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           const status = ["active", "trial", "disabled"].includes(body.status) ? body.status : c.status;
           db.prepare("UPDATE hosp_clients SET status = ?, name = ?, updated_at = ? WHERE id = ?").run(status, str(body.name, 80) || c.name, Date.now(), c.id);
           notify(c.id);
+          if (status === "disabled") closeStreams(c.id);
           addAudit(db, admin.username, "hospitality_client_updated", `${c.id} ${status}`);
           return sendJson(res, 200, { client: publicClient(db.prepare("SELECT * FROM hosp_clients WHERE id = ?").get(c.id)) }, cors), true;
         }
         if (method === "DELETE" && !m[2]) {
           db.prepare("DELETE FROM hosp_clients WHERE id = ?").run(c.id);
+          closeStreams(c.id);
           addAudit(db, admin.username, "hospitality_client_deleted", `${c.id} ${c.name}`);
           return sendJson(res, 200, { ok: true }, cors), true;
         }
@@ -247,7 +268,19 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         const status = STATUSES.includes(body.status) ? body.status : r.status;
         db.prepare("UPDATE hosp_requests SET status = ?, staff = ?, updated_at = ? WHERE id = ?").run(status, body.staff !== undefined ? str(body.staff, 60) : r.staff, Date.now(), r.id);
         notify(c.id, r.room, "request");
+        staffNotify(c.id, "updated", requestById(r.id));
         return sendJson(res, 200, { ok: true }, h), true;
+      }
+      if (method === "GET" && path === "/api/hospitality/manage/events") {
+        let set = staff.get(c.id);
+        if (!set) staff.set(c.id, (set = new Set()));
+        if (set.size >= MAX_STAFF_STREAMS) return sendJson(res, 429, { error: "Too many dashboards open" }, h), true;
+        res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive", "X-Accel-Buffering": "no", ...cors });
+        res.write("retry: 3000\nevent: hello\ndata: {}\n\n");
+        set.add(res);
+        req.on("close", () => { set.delete(res); if (!set.size && staff.get(c.id) === set) staff.delete(c.id); });
+        return true;
       }
       return sendJson(res, 404, { error: "Not found" }, h), true;
     }
@@ -268,7 +301,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
       res.write("retry: 5000\nevent: hello\ndata: {}\n\n");
       const s = { room, res, ip: clientIp(req) };
       set.add(s);
-      req.on("close", () => { set.delete(s); if (!set.size) streams.delete(c.id); });
+      req.on("close", () => { set.delete(s); if (!set.size && streams.get(c.id) === set) streams.delete(c.id); });
       return true;
     }
     if (path === "/api/hospitality/tv" || path === "/api/hospitality/tv/requests") {
@@ -316,6 +349,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         const now = Date.now();
         const id = db.prepare("INSERT INTO hosp_requests (client_id, room, kind, payload, created_at, updated_at) VALUES (?,?,?,?,?,?)")
           .run(c.id, room, kind, JSON.stringify(payload), now, now).lastInsertRowid;
+        staffNotify(c.id, "new", requestById(Number(id)));
         return sendJson(res, 201, { id: Number(id), status: "new" }, h), true;
       }
       if (method === "POST" && path === "/api/hospitality/tv") return sendJson(res, 405, { error: "Method not allowed" }, h), true;
@@ -326,6 +360,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
   return { handle, notify, close: () => {
     clearInterval(ping);
     for (const set of streams.values()) for (const st of set) { try { st.res.end(); } catch { /* gone */ } }
-    streams.clear();
+    for (const set of staff.values()) for (const r of set) { try { r.end(); } catch { /* gone */ } }
+    streams.clear(); staff.clear();
   } };
 }

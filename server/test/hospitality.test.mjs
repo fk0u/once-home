@@ -115,3 +115,46 @@ test("hospitality: TV event stream fires on config, room and request changes", a
   await waitFor("changed");
   assert.ok(!buf.includes("event:"), "room 202 must not wake room 101");
 });
+
+test("hospitality: dashboard event stream gets new requests and status changes at once", async (t) => {
+  const s = await start();
+  t.after(s.close);
+  const login = await j(s.base, "/api/admin/login", { method: "POST", body: { username: "admin", password: "test-password-123" } });
+  const A = { Authorization: `Bearer ${login.data.token}` };
+  const { manage_token: M, tv_token: TV } = (await j(s.base, "/api/admin/hospitality/clients", { method: "POST", headers: A, body: { name: "Hotel Melati" } })).data;
+
+  assert.equal((await fetch(`${s.base}/api/hospitality/manage/events`, { headers: { "X-Hotel-Token": TV } })).status, 401);
+  const ac = new AbortController();
+  t.after(() => ac.abort());
+  const r = await fetch(`${s.base}/api/hospitality/manage/events`, { headers: { "X-Hotel-Token": M }, signal: ac.signal });
+  assert.equal(r.status, 200);
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  const next = async (ev) => {
+    for (;;) {
+      const at = buf.indexOf(`event: ${ev}\ndata: `);
+      if (at >= 0) {
+        const end = buf.indexOf("\n\n", at);
+        if (end > 0) { const data = JSON.parse(buf.slice(at + ev.length + 14, end)); buf = buf.slice(end + 2); return data; }
+      }
+      const { value, done } = await reader.read();
+      if (done) throw new Error("stream ended");
+      buf += dec.decode(value);
+    }
+  };
+  await next("hello");
+  const sos = await j(s.base, "/api/hospitality/tv/requests?room=305", { method: "POST", headers: { "X-Hotel-Token": TV }, body: { kind: "help", id: "emergency" } });
+  assert.equal(sos.status, 201);
+  const got = await next("new");
+  assert.equal(got.id, sos.data.id); assert.equal(got.room, "305"); assert.equal(got.payload.urgent, true);
+  const patched = await j(s.base, `/api/hospitality/manage/requests/${sos.data.id}`, { method: "PATCH", headers: { "X-Hotel-Token": M }, body: { status: "in_progress", staff: "Budi" } });
+  assert.equal(patched.status, 200);
+  const upd = await next("updated");
+  assert.equal(upd.status, "in_progress"); assert.equal(upd.staff, "Budi");
+
+  // rotating the dashboard link ends the open stream at once
+  const clientId = (await j(s.base, "/api/admin/hospitality/clients", { headers: A })).data.clients[0].id;
+  assert.equal((await j(s.base, `/api/admin/hospitality/clients/${clientId}/rotate`, { method: "POST", headers: A, body: { which: "manage" } })).status, 200);
+  for (;;) { const { done } = await reader.read(); if (done) break; }
+  assert.equal((await fetch(`${s.base}/api/hospitality/manage/events`, { headers: { "X-Hotel-Token": M } })).status, 401);
+});
