@@ -81,7 +81,9 @@ final class HomeDock {
             // Built-in modules: installed ones carry ONCE's names; missing ones still show (dimmed) and install on OK
             for (AppInstaller.App m : new AppInstaller.App[]{AppInstaller.ONMUSIC, AppInstaller.KARKADE}) {
                 String ip = m.installedPkg(h);
-                if (ip != null && found.containsKey(ip)) { found.get(ip).label = m.label; found.get(ip).builtin = true; continue; }
+                if (ip != null && found.containsKey(ip)) { Home.App x = found.get(ip); x.label = m.label; x.builtin = true;
+                    try { x.banner = Tile.iconBanner(h, pm.getApplicationIcon(ip), m.label); x.color = Ui.average(x.banner); } catch (Exception ignored) {} // our name, not the app's own banner
+                    continue; }
                 Home.App a = new Home.App();
                 a.pkg = m.pkgs[0]; a.label = m.label; a.module = m; a.builtin = true; a.game = m == AppInstaller.KARKADE;
                 a.banner = Tile.iconBanner(h, h.getDrawable(m == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music), m.label);
