@@ -131,7 +131,19 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
       try { s.res.write(`event: ${what}\ndata: {}\n\n`); } catch { /* closed; cleaned up on 'close' */ }
     }
   };
+  // Staff alerts: every open hotel dashboard holds one stream; new orders / help calls and status changes are pushed
+  // the moment they happen, with the request itself, so the dashboard can ring and update without polling.
+  const staff = new Map(); // client id -> Set<res>
+  const MAX_STAFF_STREAMS = 50;
+  const staffNotify = (clientId, ev, data) => {
+    for (const r of staff.get(clientId) || []) { try { r.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch { /* gone */ } }
+  };
+  const requestById = (id) => {
+    const r = db.prepare("SELECT * FROM hosp_requests WHERE id = ?").get(id);
+    return r ? { ...r, payload: parse(r.payload, {}) } : null;
+  };
   const ping = setInterval(() => {
+    for (const set of staff.values()) for (const r of set) { try { r.write(": ping\n\n"); } catch { /* gone */ } }
     for (const set of streams.values()) for (const s of set) { try { s.res.write(": ping\n\n"); } catch { /* gone */ } }
   }, 25_000);
   ping.unref?.();
@@ -247,7 +259,19 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         const status = STATUSES.includes(body.status) ? body.status : r.status;
         db.prepare("UPDATE hosp_requests SET status = ?, staff = ?, updated_at = ? WHERE id = ?").run(status, body.staff !== undefined ? str(body.staff, 60) : r.staff, Date.now(), r.id);
         notify(c.id, r.room, "request");
+        staffNotify(c.id, "updated", requestById(r.id));
         return sendJson(res, 200, { ok: true }, h), true;
+      }
+      if (method === "GET" && path === "/api/hospitality/manage/events") {
+        let set = staff.get(c.id);
+        if (!set) staff.set(c.id, (set = new Set()));
+        if (set.size >= MAX_STAFF_STREAMS) return sendJson(res, 429, { error: "Too many dashboards open" }, h), true;
+        res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive", "X-Accel-Buffering": "no", ...cors });
+        res.write("retry: 3000\nevent: hello\ndata: {}\n\n");
+        set.add(res);
+        req.on("close", () => { set.delete(res); if (!set.size) staff.delete(c.id); });
+        return true;
       }
       return sendJson(res, 404, { error: "Not found" }, h), true;
     }
@@ -316,6 +340,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
         const now = Date.now();
         const id = db.prepare("INSERT INTO hosp_requests (client_id, room, kind, payload, created_at, updated_at) VALUES (?,?,?,?,?,?)")
           .run(c.id, room, kind, JSON.stringify(payload), now, now).lastInsertRowid;
+        staffNotify(c.id, "new", requestById(Number(id)));
         return sendJson(res, 201, { id: Number(id), status: "new" }, h), true;
       }
       if (method === "POST" && path === "/api/hospitality/tv") return sendJson(res, 405, { error: "Method not allowed" }, h), true;
@@ -326,6 +351,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
   return { handle, notify, close: () => {
     clearInterval(ping);
     for (const set of streams.values()) for (const st of set) { try { st.res.end(); } catch { /* gone */ } }
-    streams.clear();
+    for (const set of staff.values()) for (const r of set) { try { r.end(); } catch { /* gone */ } }
+    streams.clear(); staff.clear();
   } };
 }

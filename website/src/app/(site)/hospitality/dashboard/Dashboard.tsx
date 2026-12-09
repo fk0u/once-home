@@ -1,7 +1,7 @@
 "use client";
 // ONCE+ hotel dashboard. The link from the owner carries ?t=<manage token>; it is kept in sessionStorage and removed
 // from the address bar at once, then sent as X-Hotel-Token. Everything the TVs in the rooms show comes from here.
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 type Field = { key: string; label: string; type?: "text" | "url" | "number" | "area" | "select" | "bool"; options?: string[] };
 type Item = Record<string, string | number | boolean>;
@@ -32,6 +32,71 @@ const LISTS: Record<string, { key: keyof Config; fields: Field[]; blank: Item; h
   Menu: { key: "menu", hint: "Harga di pesanan selalu diambil dari sini.", fields: [{ key: "category", label: "Kategori" }, { key: "name", label: "Nama" }, { key: "desc", label: "Keterangan" }, { key: "price", label: "Harga (Rp)", type: "number" }, { key: "image", label: "Foto", type: "url" }, { key: "available", label: "Tersedia", type: "bool" }], blank: { category: "Makanan", name: "", desc: "", price: 0, image: "", available: true } },
   Bantuan: { key: "help", hint: "Tombol di layar Bantuan. Tombol darurat selalu ada.", fields: [{ key: "id", label: "Kode" }, { key: "title", label: "Judul" }, { key: "desc", label: "Keterangan" }], blank: { id: "", title: "", desc: "" } },
 };
+
+// ---- staff alerts -------------------------------------------------------------------------------------------------
+// One streamed fetch (X-Hotel-Token can't ride on EventSource) to /api/hospitality/manage/events. "new" rings and
+// notifies at once; an emergency keeps ringing until someone takes it. Browsers only allow sound/notifications after a
+// click, so staff press "Aktifkan suara" once per device (remembered).
+const SOUND_KEY = "once-hotel-sound";
+let audio: AudioContext | null = null;
+function beep(urgent: boolean) {
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+    const notes = urgent ? [880, 660, 880, 660] : [660, 990];
+    notes.forEach((f, i) => {
+      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + i * 0.22;
+      o.type = urgent ? "square" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(urgent ? 0.25 : 0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + 0.21);
+    });
+  } catch { /* no audio on this browser */ }
+}
+const describe = (r: Req) => r.kind === "order"
+  ? `Pesanan kamar ${r.room}: ${(r.payload.items || []).map((i) => `${i.name} ×${i.qty}`).join(", ")}`
+  : `${r.payload.urgent ? "DARURAT" : "Bantuan"} kamar ${r.room}: ${r.payload.title || ""}`;
+
+function useStaffAlerts(token: string | null, onNew: (r: Req) => void, onUpdated: (r: Req) => void, onResync: () => void) {
+  const [live, setLive] = useState(false);
+  const cb = useRef({ onNew, onUpdated, onResync });
+  cb.current = { onNew, onUpdated, onResync };
+  useEffect(() => {
+    if (!token) return;
+    let stop = false, ctrl: AbortController | null = null, first = true, wait = 2000;
+    (async () => {
+      while (!stop) {
+        try {
+          ctrl = new AbortController();
+          const res = await fetch("/api/hospitality/manage/events", { headers: { "X-Hotel-Token": token }, cache: "no-store", signal: ctrl.signal });
+          if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+          const reader = res.body.getReader(), dec = new TextDecoder();
+          let buf = "";
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let end;
+            while ((end = buf.indexOf("\n\n")) >= 0) {
+              const block = buf.slice(0, end); buf = buf.slice(end + 2);
+              const ev = /^event: (.+)$/m.exec(block)?.[1], data = /^data: (.+)$/m.exec(block)?.[1];
+              if (ev === "hello") { setLive(true); wait = 2000; if (!first) cb.current.onResync(); first = false; }
+              else if ((ev === "new" || ev === "updated") && data) {
+                const r = JSON.parse(data) as Req;
+                if (ev === "new") cb.current.onNew(r); else cb.current.onUpdated(r);
+              }
+            }
+          }
+        } catch { /* offline or aborted: retry */ }
+        setLive(false);
+        if (stop) break;
+        await new Promise((ok) => setTimeout(ok, wait));
+        wait = Math.min(wait * 2, 30_000);
+      }
+    })();
+    return () => { stop = true; ctrl?.abort(); };
+  }, [token]);
+  return live;
+}
 
 function useToken() {
   const [t, setT] = useState<string | null>(null);
@@ -66,14 +131,50 @@ export default function Dashboard() {
   }, [api, dirty]);
 
   useEffect(() => { if (token) load(); }, [token, load]);
-  // new orders and help calls show up within 10 s
+  const refreshRequests = useCallback(async () => {
+    try { const r = await api<{ requests: Req[] }>("/api/hospitality/manage/requests"); setData((d) => (d ? { ...d, requests: r.requests } : d)); } catch { /* next time */ }
+  }, [api]);
+
+  // live alerts; a slow poll stays as a safety net
+  const [sound, setSound] = useState(false);
+  const [fresh, setFresh] = useState<number[]>([]); // ids that arrived while this page was open, highlighted until handled
+  useEffect(() => { setSound(localStorage.getItem(SOUND_KEY) === "1"); }, []);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  const live = useStaffAlerts(token,
+    (r) => {
+      setData((d) => (d ? { ...d, requests: [r, ...d.requests.filter((x) => x.id !== r.id)] } : d));
+      setFresh((f) => [...f, r.id]);
+      if (soundRef.current) beep(!!r.payload.urgent);
+      if (soundRef.current && "Notification" in window && Notification.permission === "granted" && document.hidden)
+        new Notification(r.payload.urgent ? "🚨 DARURAT" : "ONCE+ · permintaan baru", { body: describe(r), tag: `req-${r.id}`, requireInteraction: !!r.payload.urgent });
+    },
+    (r) => setData((d) => (d ? { ...d, requests: d.requests.map((x) => (x.id === r.id ? r : x)) } : d)),
+    refreshRequests);
   useEffect(() => {
     if (!token) return;
-    const id = setInterval(async () => {
-      try { const r = await api<{ requests: Req[] }>("/api/hospitality/manage/requests"); setData((d) => (d ? { ...d, requests: r.requests } : d)); } catch { /* next tick */ }
-    }, 10_000);
+    const id = setInterval(refreshRequests, live ? 120_000 : 15_000);
     return () => clearInterval(id);
-  }, [token, api]);
+  }, [token, live, refreshRequests]);
+  // an emergency nobody has taken keeps ringing every 4 s
+  const unanswered = (data?.requests || []).filter((r) => r.payload.urgent && r.status === "new").length;
+  useEffect(() => {
+    if (!unanswered || !sound) return;
+    const id = setInterval(() => beep(true), 4000);
+    return () => clearInterval(id);
+  }, [unanswered, sound]);
+  // tab title shows waiting requests, so a background tab still catches the eye
+  const waiting = (data?.requests || []).filter((r) => r.status === "new").length;
+  useEffect(() => {
+    const base = "ONCE+ Dashboard Hotel";
+    document.title = waiting ? `(${waiting}) ${unanswered ? "🚨 " : ""}${base}` : base;
+  }, [waiting, unanswered]);
+  async function enableSound() {
+    beep(false);
+    if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch { /* ignored */ } }
+    localStorage.setItem(SOUND_KEY, "1"); setSound(true);
+  }
+  function muteSound() { localStorage.setItem(SOUND_KEY, "0"); setSound(false); }
 
   if (token === null) return null;
   if (!token || (err && !data)) return (
@@ -90,7 +191,7 @@ export default function Dashboard() {
   }
   async function setReq(r: Req, status: string) {
     const staff = status === "in_progress" && !r.staff ? window.prompt("Nama staf yang menangani?", "") || "" : r.staff;
-    try { await api(`/api/hospitality/manage/requests/${r.id}`, { method: "PATCH", body: JSON.stringify({ status, staff }) }); load(); }
+    try { await api(`/api/hospitality/manage/requests/${r.id}`, { method: "PATCH", body: JSON.stringify({ status, staff }) }); setFresh((f) => f.filter((x) => x !== r.id)); refreshRequests(); }
     catch (e) { window.alert("Gagal: " + (e as Error).message); }
   }
 
@@ -115,10 +216,21 @@ export default function Dashboard() {
           <div className="kpi-card"><small>Channel 0</small><b>{cfg.channel0.length ? "Tayang" : "Kosong"}</b><span className="dl-sub">{cfg.channel0.length} item</span></div>
         </div>
         <section className="card" style={{ marginTop: 20 }}>
-          <h3>Pesanan & bantuan (diperbarui tiap 10 detik)</h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <h3 style={{ margin: 0, flex: 1 }}>Pesanan & bantuan</h3>
+            <span className="pill" title={live ? "Permintaan baru muncul seketika" : "Menyambung ulang; daftar tetap diperbarui tiap 15 detik"}>
+              <span className="dot" style={{ background: live ? "#34c759" : "#ff9f0a" }} />{live ? "Langsung" : "Menyambung…"}
+            </span>
+            {sound
+              ? <button className="nav-pill" type="button" onClick={muteSound}>🔔 Suara aktif</button>
+              : <button className="btn primary small" type="button" onClick={enableSound}>🔕 Aktifkan suara & notifikasi</button>}
+          </div>
           {!data.requests.length && <p className="dl-sub">Belum ada permintaan.</p>}
           {data.requests.map((r) => (
-            <div key={r.id} className="bar-row" style={{ display: "flex", gap: 14, alignItems: "center", padding: "10px 0", borderTop: "1px solid rgba(255,255,255,.06)", opacity: r.status === "done" || r.status === "cancelled" ? 0.5 : 1 }}>
+            <div key={r.id} className="bar-row" style={{ display: "flex", gap: 14, alignItems: "center", padding: "10px 8px", borderTop: "1px solid rgba(255,255,255,.06)", borderRadius: 10,
+              opacity: r.status === "done" || r.status === "cancelled" ? 0.5 : 1,
+              background: r.payload.urgent && r.status === "new" ? "rgba(255,69,58,.18)" : fresh.includes(r.id) && r.status === "new" ? "rgba(255,159,10,.12)" : undefined,
+              outline: r.payload.urgent && r.status === "new" ? "1px solid rgba(255,69,58,.6)" : undefined }}>
               <b style={{ color: cfg.branding.accent, minWidth: 56 }}>{r.room}</b>
               <div style={{ flex: 1 }}>
                 <div>{r.payload.urgent ? "🚨 " : ""}{r.kind === "order" ? `Pesanan: ${(r.payload.items || []).map((i) => `${i.name} ×${i.qty}`).join(", ")} · ${rp(r.payload.total || 0)}` : `Bantuan: ${r.payload.title}`}</div>
