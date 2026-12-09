@@ -28,8 +28,8 @@ android {
         // Pinned to one release + its SHA-256: device-owner TVs install silently, so never "latest" without a hash.
         buildConfigField "String", "KARKADE_APK_URL", "\"https://github.com/fk0u/tahoe-arcade/releases/download/v2.0.0/TahoeArcade-Android-TV.apk\""
         buildConfigField "String", "KARKADE_APK_SHA256", "\"9352909a228bef5ef136b324bdcc5f7904ee5e91d3a1234a08d748ef830787a3\""
-        buildConfigField "String", "ONMUSIC_APK_URL", "\"" + (project.findProperty("onmusic.apkUrl") ?: "") + "\""
-        buildConfigField "String", "ONMUSIC_APK_SHA256", "\"" + (project.findProperty("onmusic.apkSha256") ?: "") + "\""
+        buildConfigField "String", "ONMUSIC_APK_URL", "\"" + (project.findProperty("onmusic.apkUrl") ?: "https://github.com/fk0u/mochy-tv-lite/releases/download/tv-v1.0.0/Music-Android-TV.apk") + "\""
+        buildConfigField "String", "ONMUSIC_APK_SHA256", "\"" + (project.findProperty("onmusic.apkSha256") ?: "e53b910ad21e03457cc9399ce43e6465daf617c6ec2f6c7b9385d69c0e018ea1") + "\""
         buildConfigField "String", "YOUTUBE_API_KEY", secret("youtube.apiKey")
         buildConfigField "String", "GEMINI_API_KEY", secret("gemini.apiKey")
         buildConfigField "String", "TMDB_API_KEY", secret("tmdb.apiKey")
