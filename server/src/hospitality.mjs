@@ -138,6 +138,12 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
   const staffNotify = (clientId, ev, data) => {
     for (const r of staff.get(clientId) || []) { try { r.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch { /* gone */ } }
   };
+  // Streams authenticate once at connect: when a token is rotated or the hotel disabled/deleted, end them so the old
+  // token stops receiving anything at once (they reconnect and get 401).
+  const closeStreams = (clientId, { staffToo = true, tvToo = true } = {}) => {
+    if (staffToo) { for (const r of staff.get(clientId) || []) { try { r.end(); } catch { /* gone */ } } staff.delete(clientId); }
+    if (tvToo) { for (const s of streams.get(clientId) || []) { try { s.res.end(); } catch { /* gone */ } } streams.delete(clientId); }
+  };
   const requestById = (id) => {
     const r = db.prepare("SELECT * FROM hosp_requests WHERE id = ?").get(id);
     return r ? { ...r, payload: parse(r.payload, {}) } : null;
@@ -194,6 +200,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           const t = newToken(which === "tv" ? "ht_" : "hm_");
           db.prepare(`UPDATE hosp_clients SET ${which === "tv" ? "tv_hash" : "manage_hash"} = ?, updated_at = ? WHERE id = ?`).run(sha(t), Date.now(), c.id);
           addAudit(db, admin.username, "hospitality_token_rotated", `${c.id} ${which}`);
+          closeStreams(c.id, { staffToo: which === "manage", tvToo: which === "tv" });
           return sendJson(res, 200, { [which === "tv" ? "tv_token" : "manage_token"]: t }, cors), true;
         }
         if (method === "PATCH" && !m[2]) {
@@ -201,11 +208,13 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           const status = ["active", "trial", "disabled"].includes(body.status) ? body.status : c.status;
           db.prepare("UPDATE hosp_clients SET status = ?, name = ?, updated_at = ? WHERE id = ?").run(status, str(body.name, 80) || c.name, Date.now(), c.id);
           notify(c.id);
+          if (status === "disabled") closeStreams(c.id);
           addAudit(db, admin.username, "hospitality_client_updated", `${c.id} ${status}`);
           return sendJson(res, 200, { client: publicClient(db.prepare("SELECT * FROM hosp_clients WHERE id = ?").get(c.id)) }, cors), true;
         }
         if (method === "DELETE" && !m[2]) {
           db.prepare("DELETE FROM hosp_clients WHERE id = ?").run(c.id);
+          closeStreams(c.id);
           addAudit(db, admin.username, "hospitality_client_deleted", `${c.id} ${c.name}`);
           return sendJson(res, 200, { ok: true }, cors), true;
         }
@@ -270,7 +279,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
           Connection: "keep-alive", "X-Accel-Buffering": "no", ...cors });
         res.write("retry: 3000\nevent: hello\ndata: {}\n\n");
         set.add(res);
-        req.on("close", () => { set.delete(res); if (!set.size) staff.delete(c.id); });
+        req.on("close", () => { set.delete(res); if (!set.size && staff.get(c.id) === set) staff.delete(c.id); });
         return true;
       }
       return sendJson(res, 404, { error: "Not found" }, h), true;
@@ -292,7 +301,7 @@ export function createHospitality({ db, sendJson, readJsonBody, requireAdmin, ad
       res.write("retry: 5000\nevent: hello\ndata: {}\n\n");
       const s = { room, res, ip: clientIp(req) };
       set.add(s);
-      req.on("close", () => { set.delete(s); if (!set.size) streams.delete(c.id); });
+      req.on("close", () => { set.delete(s); if (!set.size && streams.get(c.id) === set) streams.delete(c.id); });
       return true;
     }
     if (path === "/api/hospitality/tv" || path === "/api/hospitality/tv/requests") {

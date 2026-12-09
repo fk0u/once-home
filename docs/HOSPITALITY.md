@@ -124,7 +124,8 @@ Remove device owner (before uninstalling): `adb shell dpm remove-active-admin te
 
 The dashboard keeps one live connection (`GET /api/hospitality/manage/events`, manage token in `X-Hotel-Token`). A new
 order or help call appears the moment the TV sends it; status changes made on one staff screen show on all others.
-Press **Aktifkan suara & notifikasi** once per computer: new requests then chime, and an emergency rings every 4 s
+Press **Aktifkan suara & notifikasi** once per browser (it is remembered; allow notifications when the browser asks,
+and after a reload click anywhere once so the browser lets the sound play): new requests then chime, and an emergency rings every 4 s
 until someone presses **Kerjakan**. With the tab in the background, the browser shows a notification and the tab title
 counts waiting requests, e.g. `(2) 🚨`. If the connection drops, the list still refreshes every 15 s.
 

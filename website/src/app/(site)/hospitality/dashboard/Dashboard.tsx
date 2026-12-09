@@ -11,7 +11,7 @@ type Config = {
   channel0: Item[]; vod: Item[]; promos: Item[]; info: Item[]; facilities: Item[]; menu: Item[]; help: Item[];
 };
 type Room = { room: string; guest_name: string; guest_title: string; checkout: string; last_seen_at: number | null };
-type Req = { id: number; room: string; kind: "order" | "help"; status: string; staff: string; created_at: number;
+type Req = { id: number; room: string; kind: "order" | "help"; status: string; staff: string; created_at: number; updated_at?: number;
   payload: { items?: { name: string; qty: number; price: number }[]; total?: number; title?: string; note?: string; urgent?: boolean } };
 type Data = { client: { name: string; kind: string; plan: string }; config: Config; rooms: Room[]; requests: Req[] };
 
@@ -51,6 +51,18 @@ function beep(urgent: boolean) {
       o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + 0.21);
     });
   } catch { /* no audio on this browser */ }
+}
+/** Browsers keep audio suspended until a user gesture: resume it on the first click/key after a reload. */
+function unlockAudioOnGesture() {
+  const go = () => { try { audio = audio || new AudioContext(); void audio.resume(); } catch { /* no audio */ } };
+  window.addEventListener("pointerdown", go, { once: true });
+  window.addEventListener("keydown", go, { once: true });
+}
+/** Merge two request lists by id, keeping the newer copy of each (a slow snapshot never undoes a live event). */
+function mergeReqs(a: Req[], b: Req[]): Req[] {
+  const m = new Map<number, Req>();
+  for (const r of [...a, ...b]) { const o = m.get(r.id); if (!o || (r.updated_at || 0) >= (o.updated_at || 0)) m.set(r.id, r); }
+  return [...m.values()].sort((x, y) => y.created_at - x.created_at).slice(0, 100);
 }
 const describe = (r: Req) => r.kind === "order"
   ? `Pesanan kamar ${r.room}: ${(r.payload.items || []).map((i) => `${i.name} ×${i.qty}`).join(", ")}`
@@ -117,6 +129,7 @@ export default function Dashboard() {
   const [tab, setTab] = useState<Tab>("Ringkasan");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const early = useRef<Req[]>([]); // live events that arrive before the first snapshot
 
   const api = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     const res = await fetch(path, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", "X-Hotel-Token": token || "", ...(init.headers || {}) } });
@@ -126,30 +139,40 @@ export default function Dashboard() {
   }, [token]);
 
   const load = useCallback(async () => {
-    try { const d = await api<Data>("/api/hospitality/manage"); setData(d); setErr(""); setCfg((c) => (c && dirty ? c : d.config)); }
+    try {
+      const d = await api<Data>("/api/hospitality/manage");
+      setData((old) => ({ ...d, requests: mergeReqs(d.requests, [...(old?.requests || []), ...early.current]) }));
+      early.current = [];
+      setErr(""); setCfg((c) => (c && dirty ? c : d.config));
+    }
     catch (e) { setErr((e as Error).message); }
   }, [api, dirty]);
 
   useEffect(() => { if (token) load(); }, [token, load]);
   const refreshRequests = useCallback(async () => {
-    try { const r = await api<{ requests: Req[] }>("/api/hospitality/manage/requests"); setData((d) => (d ? { ...d, requests: r.requests } : d)); } catch { /* next time */ }
+    try { const r = await api<{ requests: Req[] }>("/api/hospitality/manage/requests"); setData((d) => (d ? { ...d, requests: mergeReqs(r.requests, d.requests) } : d)); } catch { /* next time */ }
   }, [api]);
 
   // live alerts; a slow poll stays as a safety net
   const [sound, setSound] = useState(false);
   const [fresh, setFresh] = useState<number[]>([]); // ids that arrived while this page was open, highlighted until handled
-  useEffect(() => { setSound(localStorage.getItem(SOUND_KEY) === "1"); }, []);
+  useEffect(() => {
+    const on = localStorage.getItem(SOUND_KEY) === "1";
+    setSound(on);
+    if (on) unlockAudioOnGesture();
+  }, []);
   const soundRef = useRef(sound);
   soundRef.current = sound;
   const live = useStaffAlerts(token,
     (r) => {
-      setData((d) => (d ? { ...d, requests: [r, ...d.requests.filter((x) => x.id !== r.id)] } : d));
+      setData((d) => { if (!d) { early.current.push(r); return d; } return { ...d, requests: mergeReqs(d.requests, [r]) }; });
       setFresh((f) => [...f, r.id]);
       if (soundRef.current) beep(!!r.payload.urgent);
       if (soundRef.current && "Notification" in window && Notification.permission === "granted" && document.hidden)
-        new Notification(r.payload.urgent ? "🚨 DARURAT" : "ONCE+ · permintaan baru", { body: describe(r), tag: `req-${r.id}`, requireInteraction: !!r.payload.urgent });
+        try { new Notification(r.payload.urgent ? "🚨 DARURAT" : "ONCE+ · permintaan baru", { body: describe(r), tag: `req-${r.id}`, requireInteraction: !!r.payload.urgent }); }
+        catch { /* e.g. Android Chrome: sound + title still alert */ }
     },
-    (r) => setData((d) => (d ? { ...d, requests: d.requests.map((x) => (x.id === r.id ? r : x)) } : d)),
+    (r) => setData((d) => { if (!d) { early.current.push(r); return d; } return { ...d, requests: mergeReqs(d.requests, [r]) }; }),
     refreshRequests);
   useEffect(() => {
     if (!token) return;

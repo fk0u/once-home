@@ -147,7 +147,14 @@ test("hospitality: dashboard event stream gets new requests and status changes a
   assert.equal(sos.status, 201);
   const got = await next("new");
   assert.equal(got.id, sos.data.id); assert.equal(got.room, "305"); assert.equal(got.payload.urgent, true);
-  await j(s.base, `/api/hospitality/manage/requests/${sos.data.id}`, { method: "PATCH", headers: { "X-Hotel-Token": M }, body: { status: "in_progress", staff: "Budi" } });
+  const patched = await j(s.base, `/api/hospitality/manage/requests/${sos.data.id}`, { method: "PATCH", headers: { "X-Hotel-Token": M }, body: { status: "in_progress", staff: "Budi" } });
+  assert.equal(patched.status, 200);
   const upd = await next("updated");
   assert.equal(upd.status, "in_progress"); assert.equal(upd.staff, "Budi");
+
+  // rotating the dashboard link ends the open stream at once
+  const clientId = (await j(s.base, "/api/admin/hospitality/clients", { headers: A })).data.clients[0].id;
+  assert.equal((await j(s.base, `/api/admin/hospitality/clients/${clientId}/rotate`, { method: "POST", headers: A, body: { which: "manage" } })).status, 200);
+  for (;;) { const { done } = await reader.read(); if (done) break; }
+  assert.equal((await fetch(`${s.base}/api/hospitality/manage/events`, { headers: { "X-Hotel-Token": M } })).status, 401);
 });
