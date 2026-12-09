@@ -180,6 +180,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
+        boolean isHome = DefaultHome.isDefault(home);
+        linkRow(I18n.get(lang, isHome ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, "tv.default_home_sub"), () -> { if (!isHome) DefaultHome.ask(home); });
         toggleRow(I18n.get(lang, "tv.lite_mode"), I18n.get(lang, "tv.lite_mode_sub"), "lite_mode", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);

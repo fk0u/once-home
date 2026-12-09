@@ -183,6 +183,7 @@ public class Home extends Activity {
         HomeDock.flushKidsAppUsage(this);
         tick(); checkGamepad(); markRunning();
         warmChannels();
+        if (TvViewer.done(this) && profiles == null && sheet == null) ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 4000);
         if (kids()) HomeSettingsBridge.enforceKidsAllowance(this);
         if (transition != null) { // coming back from an app: shrink launch overlay back to its tile, or fade if gone
             View t = transition; transition = null;
@@ -415,6 +416,7 @@ public class Home extends Activity {
         if (mc()) { mediaHome.refresh(); mediaHome.focusFirst(); }
         maybeWhatsNew();
         maybeCheckUpdate();
+        ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 3000);
     }
 
     private boolean whatsNewChecked;
