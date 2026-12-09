@@ -118,7 +118,7 @@ final class Ui {
 
     /** System "remove animations" setting or the in-app "Reduce motion" toggle: 0 means skip motion. */
     static float motion(Context c) {
-        if (Cfg.p(c).getBoolean("reduce_motion", false)) return 0f;
+        if (Cfg.p(c).getBoolean("reduce_motion", false) || Cfg.lite(c)) return 0f;
         return Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
     }
 

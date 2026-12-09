@@ -264,15 +264,28 @@ object CountryCatalog {
     fun featuredNames(country: String, limit: Int = 4): List<String> =
         PopularityScraper.topChannelNames(country, limit)
 
+    // Home calls this on every D-pad move while ONCE Live is focused. Scoring every channel (regex + lookups) took
+    // ~1 s per key press on TV boxes, so the answer is cached until the channel list, country or language changes.
+    @Volatile private var subtitleCache: Triple<List<LocalTv.Entry>, String, String>? = null
+    @Volatile private var subtitleValue: String = ""
+
     @JvmStatic
     fun featuredSubtitle(entries: List<LocalTv.Entry>, country: String, language: String): String {
+        subtitleCache?.let { (e, c, l) -> if (e === entries && c == country && l == language) return subtitleValue }
+        val value = computeFeaturedSubtitle(entries, country, language)
+        subtitleValue = value
+        subtitleCache = Triple(entries, country, language)
+        return value
+    }
+
+    private fun computeFeaturedSubtitle(entries: List<LocalTv.Entry>, country: String, language: String): String {
+        val countries = listOf(country)
         val names = if (entries.isNotEmpty()) {
             entries.asSequence()
-                .sortedByDescending {
-                    PopularityScraper.score(it.name, listOf(country), it.category) +
-                        if (it.category == LocalTv.Category.National) 50.0 else 0.0
-                }
-                .map { it.name }
+                .map { it to PopularityScraper.score(it.name, countries, it.category) +
+                    if (it.category == LocalTv.Category.National) 50.0 else 0.0 } // scored once each, not per comparison
+                .sortedByDescending { it.second }
+                .map { it.first.name }
                 .distinct()
                 .take(4)
                 .toList()

@@ -76,7 +76,8 @@ final class DeviceProfiler {
                 widthPx, heightPx, refreshHz, hdr, hwHevc, hwAv1, hwAc3
         );
         SharedPreferences prefs = app.getSharedPreferences("home", Context.MODE_PRIVATE);
-        DeviceProfile.Tier manual = DeviceProfile.Tier.of(prefs.getString("device_tier_override", null));
+        DeviceProfile.Tier manual = Cfg.lite(app) ? DeviceProfile.Tier.LIGHT
+                : DeviceProfile.Tier.of(prefs.getString("device_tier_override", null));
         DeviceProfile.Profile profile = DeviceProfile.classify(specs, manual);
         cached = profile;
         SourceHealth.setProbeConcurrency(profile.getProbeConcurrency());
