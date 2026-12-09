@@ -186,6 +186,7 @@ final class Hero extends FrameLayout {
     }
 
     void maybeRefreshApiWallpaper(boolean force) {
+        if (Cfg.plain(getContext())) return;
         Context ctx = getContext();
         SharedPreferences p = ctx.getSharedPreferences("home", Context.MODE_PRIVATE);
         WallpaperProvider.Source src = WallpaperProvider.Source.fromKey(p.getString("wall_source", "auto"));
@@ -217,6 +218,14 @@ final class Hero extends FrameLayout {
     }
 
     void refreshWallpaperSettings() {
+        if (Cfg.plain(getContext())) { // Classic: one solid colour, no wallpaper bitmaps decoded or kept
+            ui.removeCallbacks(rotate);
+            back.setImageDrawable(null); front.setImageDrawable(null); back.animate().cancel(); front.animate().cancel();
+            back.setScaleX(1f); back.setScaleY(1f); wallBitmap = null; artCache.evictAll();
+            setBackgroundColor(0xFF101012); attribution.setVisibility(GONE);
+            return;
+        }
+        setBackgroundColor(0);
         int customMin = getContext().getSharedPreferences("home", Context.MODE_PRIVATE).getInt("hero_rotate_min", 0);
         if (customMin > 0) rotateMinutes = Math.max(1, customMin);
         loadWalls();
@@ -245,6 +254,7 @@ final class Hero extends FrameLayout {
     }
 
     void showWall(boolean fade) {
+        if (Cfg.plain(getContext())) return;
         ui.removeCallbacks(rotate);
         if (walls.isEmpty()) {
             currentAttr = "";
@@ -272,6 +282,7 @@ final class Hero extends FrameLayout {
 
     /** Show a contextual image (null = back to the wallpaper). */
     void context(File f) {
+        if (Cfg.plain(getContext())) return;
         contextual = f == null ? null : f.getPath();
         updateAttributionView();
         if (f == null) { if (wallBitmap != null) crossfade(wallBitmap, "wall", true); return; }
@@ -281,6 +292,7 @@ final class Hero extends FrameLayout {
 
     /** The focused app's artwork as the background: its banner, scaled down then up for a soft blur, darkened a little. */
     void context(android.graphics.drawable.Drawable art, String key) {
+        if (Cfg.plain(getContext())) return;
         if (art == null) { context(null); return; }
         String k = "app:" + key;
         contextual = k;
@@ -297,7 +309,7 @@ final class Hero extends FrameLayout {
     /** Predictive focus (Lean Engine B3): prepare the next tile's background in the direction the viewer is moving,
      *  so the crossfade starts the moment focus lands there. Only fills the cache; never shows anything. */
     void prefetch(android.graphics.drawable.Drawable art, String key) {
-        if (art == null || key == null || LiveTv.PKG.equals(key)) return;
+        if (art == null || key == null || LiveTv.PKG.equals(key) || Cfg.plain(getContext())) return;
         String k = "app:" + key;
         if (artCache.get(k) == null) { prefetching = k; render(art, k, false); }
     }

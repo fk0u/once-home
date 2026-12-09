@@ -12,7 +12,10 @@ final class Cfg {
 
     /** Lite mode: one switch for slow devices. Forces the LIGHT tier, no motion, no focus glow/shine/shadow,
      *  no live video preview on Home and no per-second clock. */
-    static boolean lite(Context c) { return p(c).getBoolean("lite_mode", liteDefault(c)); }
+    static boolean lite(Context c) { return plain(c) || p(c).getBoolean("lite_mode", liteDefault(c)); }
+
+    /** Classic home style: the low-power look. Solid background (no photos in memory), no motion, no live previews. */
+    static boolean plain(Context c) { return "classic".equals(p(c).getString("home_style", "tvos")) && !TvViewer.simpleMode(c); }
 
     private static Boolean liteDefault;
     /** On by default on weak boxes (low-RAM flag or under ~1.6 GB), until the user switches it off. */

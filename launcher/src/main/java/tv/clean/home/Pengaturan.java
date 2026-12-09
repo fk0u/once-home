@@ -171,7 +171,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
-                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).apply(); home.closeSheet(); home.recreate(); });
+                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }

@@ -242,4 +242,9 @@ final class Ui {
         b.append("   ").append(iconSpan(t.getContext(), res, t.getTextSize() * 1.05f, color, colorFixed(color)));
         return b;
     }
+
+    /** A plain rounded rectangle: one fill, no shadow or blur (the Classic look). */
+    static android.graphics.drawable.GradientDrawable solidRound(int color, float radius) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(color); g.setCornerRadius(radius); return g;
+    }
 }
