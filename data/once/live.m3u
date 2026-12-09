@@ -34,6 +34,9 @@ https://stream.carubantv.id/hls/0/stream.m3u8
 #EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
+#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -1114,6 +1117,8 @@ https://astatv.karaa.web.id/api/s/7178.m3u8
 https://astatv.karaa.web.id/api/s/7179.m3u8
 #EXTINF:-1 tvg-id="7180" tvg-name="NRT Sport" tvg-logo="" group-title="Sports",NRT Sport
 https://astatv.karaa.web.id/api/s/7180.m3u8
+#EXTINF:-1 tvg-id="7181" tvg-name="One 2" tvg-logo="" group-title="Sports",One 2
+https://astatv.karaa.web.id/api/s/7181.m3u8
 #EXTINF:-1 tvg-id="7183" tvg-name="ORF Sport+" tvg-logo="" group-title="Sports",ORF Sport+
 https://astatv.karaa.web.id/api/s/7183.m3u8
 #EXTINF:-1 tvg-id="7185" tvg-name="Pac-12 Insider" tvg-logo="" group-title="Sports",Pac-12 Insider
