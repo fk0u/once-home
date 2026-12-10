@@ -101,6 +101,16 @@ jobs:
       - name: Build (public, no API keys)
         shell: bash
         run: ./gradlew --no-daemon -PpublicBuild :desktop:${{ matrix.task }}
+      # The Debian package was called tahoe-tv up to 4.0.4; it is "once" now. Replaces/Conflicts make apt swap the old one out.
+      - name: Deb replaces tahoe-tv
+        if: runner.os == 'Linux'
+        run: |
+          set -e
+          deb=$(ls desktop/build/compose/binaries/main/deb/*.deb)
+          d=$(mktemp -d); dpkg-deb -R "$deb" "$d"
+          printf 'Replaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' >> "$d/DEBIAN/control"
+          grep -q '^Package: once$' "$d/DEBIAN/control"
+          dpkg-deb --root-owner-group -b "$d" "$deb"
       # Windows Authenticode (#55): a code-signing certificate as a base64 .pfx in MSI_CERT_PFX_B64 + MSI_CERT_PASSWORD.
       - name: Sign the MSI
         if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v') && env.PFX_B64 != ''

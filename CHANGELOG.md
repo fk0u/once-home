@@ -5,6 +5,25 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.5
+
+**ONCE v4.0.5** · Mode Ringan tanpa efek kaca dan jauh lebih hemat memori (cocok untuk TV/STB RAM 512 MB), layar sambutan baru saat pertama pasang, dan perbaikan crash di Android 6.
+
+### Mode Ringan
+- Semua panel kini datar dan padat (tanpa efek kaca/liquid glass), wallpaper tidak berganti-ganti.
+- TV/STB dengan RAM 512–768 MB otomatis selalu memakai Mode Ringan, dengan buffer video dan cache gambar yang lebih kecil. Pemakaian memori Beranda turun dari ±150 MB ke ±72 MB.
+
+### Pengaturan awal
+- Layar sambutan baru: logo ONCE, perkiraan waktu (± 2 menit) dan panduan tombol remote.
+- Bilah kemajuan per langkah dan petunjuk tombol di bawah layar, dengan latar foto yang menenangkan.
+
+### Desktop
+- Paket Linux kini bernama `once` (dulu `tahoe-tv`) dan otomatis menggantikan paket lama saat dipasang.
+
+### Perbaikan Android 6
+- Unduh pembaruan dari dalam aplikasi tidak lagi membuat aplikasi tertutup sendiri.
+- Beberapa fungsi (logo, cuaca, avatar, kesehatan sumber) yang membutuhkan Android 7+ kini punya jalur untuk Android 6.
+
 ## 4.0.4
 
 **ONCE v4.0.4** · Aplikasi TV kini jalan di Android 6, dan saluran 000 benar-benar memutar film.

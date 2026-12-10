@@ -86,7 +86,7 @@ compose.desktop {
                 iconFile.set(project.file("icons/tahoe.ico"))
             }
             linux {
-                packageName = "tahoe-tv"
+                packageName = "once"
                 debMaintainer = "kousozo <support@kousozo.tech>"
                 menuGroup = "AudioVideo;Video;TV;"
                 appCategory = "Video"
