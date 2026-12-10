@@ -105,13 +105,17 @@ jobs:
       - name: Deb replaces tahoe-tv
         if: runner.os == 'Linux'
         run: |
-          set -e
-          deb=$(ls desktop/build/compose/binaries/main/deb/*.deb)
-          d=$(mktemp -d); dpkg-deb -R "$deb" "$d"
-          c="$d/DEBIAN/control"; body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
-          printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
-          grep -q '^Package: once$' "$d/DEBIAN/control"
-          dpkg-deb --root-owner-group -b "$d" "$deb"
+          # Best effort: if this fails the original deb is kept (a warning, not a broken release).
+          deb=$(ls desktop/build/compose/binaries/main/deb/*.deb | head -1)
+          d=$(mktemp -d)
+          if dpkg-deb -R "$deb" "$d"; then
+            c="$d/DEBIAN/control"; echo "--- control before ---"; cat "$c"
+            body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
+            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
+            echo "--- control after ---"; cat "$c"
+            if fakeroot dpkg-deb -b "$d" "$deb.new" || dpkg-deb --root-owner-group -b "$d" "$deb.new"; then mv "$deb.new" "$deb"; dpkg-deb -f "$deb" Package Replaces
+            else echo "::warning::could not repackage the deb; shipping it without Replaces: tahoe-tv"; fi
+          else echo "::warning::could not unpack the deb"; fi
       # Windows Authenticode (#55): a code-signing certificate as a base64 .pfx in MSI_CERT_PFX_B64 + MSI_CERT_PASSWORD.
       - name: Sign the MSI
         if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v') && env.PFX_B64 != ''

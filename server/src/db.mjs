@@ -116,6 +116,27 @@ export function openDb(dbPath) {
       PRIMARY KEY (day, platform, app_role)
     );
 
+    -- Crash reports and "send log" reports from apps. The log text is redacted on the device (no stream URLs,
+    -- tokens or query strings). signature groups the same crash across devices.
+    CREATE TABLE IF NOT EXISTS device_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      device_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      app_role TEXT NOT NULL DEFAULT '',
+      platform TEXT NOT NULL DEFAULT '',
+      app_version TEXT NOT NULL DEFAULT '',
+      version_code INTEGER NOT NULL DEFAULT 0,
+      device_model TEXT NOT NULL DEFAULT '',
+      os_version TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL DEFAULT '',
+      signature TEXT NOT NULL DEFAULT '',
+      log TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open',
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS device_reports_created ON device_reports (created_at);
+    CREATE INDEX IF NOT EXISTS device_reports_sig ON device_reports (signature);
+
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       actor TEXT NOT NULL,
@@ -485,5 +506,93 @@ export function getAnalytics(db, days = 30) {
     last_seen_by_day: activeByDay,
     by_country: byCountry,
     by_os: byOs,
+  };
+}
+
+export const REPORT_KINDS = ["crash", "error", "user"];
+const REPORT_MAX_PER_DEVICE_DAY = 20;
+const REPORT_KEEP_DAYS = 90;
+
+/** First exception line of a stack ("java.lang.NoSuchMethodError: …" + first app frame), so one crash on many
+ *  devices is one issue. User reports have no signature. */
+export function reportSignature(kind, message, log) {
+  if (kind === "user") return "";
+  const text = String(log || "");
+  const ex = (text.match(/^\s*((?:[a-z][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error)[^\n]{0,160})/m) || [])[1] || String(message || "").slice(0, 160);
+  const frame = (text.match(/^\s*at\s+((?:tv\.clean|tech\.kousozo)[^\s(]+)/m) || [])[1] || "";
+  return (ex.replace(/\d{3,}/g, "#").replace(/@[0-9a-f]+/gi, "@#").trim() + (frame ? " @ " + frame : "")).slice(0, 300);
+}
+
+/** Saves one report. Returns null when this device already sent its daily share. Old reports are trimmed. */
+export function insertReport(db, r, at = Date.now()) {
+  const dayAgo = at - 86_400_000;
+  const n = db.prepare("SELECT COUNT(*) AS n FROM device_reports WHERE device_id = ? AND created_at >= ?").get(r.device_id, dayAgo).n;
+  if (Number(n) >= REPORT_MAX_PER_DEVICE_DAY) return null;
+  const sig = reportSignature(r.kind, r.message, r.log);
+  const info = db.prepare(
+    `INSERT INTO device_reports (device_id, kind, app_role, platform, app_version, version_code, device_model, os_version, message, signature, log, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(r.device_id, r.kind, r.app_role || "", r.platform || "", r.app_version || "", r.version_code || 0, r.device_model || "", r.os_version || "", r.message || "", sig, r.log || "", at);
+  db.prepare("DELETE FROM device_reports WHERE created_at < ?").run(at - REPORT_KEEP_DAYS * 86_400_000);
+  return Number(info.lastInsertRowid);
+}
+
+export function listReports(db, { kind = "", status = "", search = "", limit = 50, offset = 0 } = {}) {
+  const where = [], args = [];
+  if (kind) { where.push("kind = ?"); args.push(kind); }
+  if (status) { where.push("status = ?"); args.push(status); }
+  if (search) { where.push("(message LIKE ? OR device_model LIKE ? OR device_id LIKE ? OR app_version LIKE ? OR signature LIKE ?)"); for (let i = 0; i < 5; i++) args.push(`%${search}%`); }
+  const w = where.length ? "WHERE " + where.join(" AND ") : "";
+  const lim = Math.max(1, Math.min(200, Number(limit) || 50)), off = Math.max(0, Number(offset) || 0);
+  const items = db.prepare(
+    `SELECT id, device_id, kind, app_role, platform, app_version, version_code, device_model, os_version, message, signature, status, created_at
+     FROM device_reports ${w} ORDER BY created_at DESC LIMIT ? OFFSET ?`
+  ).all(...args, lim, off);
+  const total = Number(db.prepare(`SELECT COUNT(*) AS n FROM device_reports ${w}`).get(...args).n);
+  return { items, total };
+}
+
+export function getReport(db, id) {
+  return db.prepare("SELECT * FROM device_reports WHERE id = ?").get(Number(id)) || null;
+}
+
+export function setReportStatus(db, id, status) {
+  if (!["open", "resolved", "ignored"].includes(status)) return false;
+  const r = getReport(db, id);
+  if (!r) return false;
+  // resolving one crash resolves every report with the same signature
+  if (r.signature) db.prepare("UPDATE device_reports SET status = ? WHERE signature = ?").run(status, r.signature);
+  else db.prepare("UPDATE device_reports SET status = ? WHERE id = ?").run(status, r.id);
+  return true;
+}
+
+export function deleteReport(db, id) {
+  return Number(db.prepare("DELETE FROM device_reports WHERE id = ?").run(Number(id)).changes) > 0;
+}
+
+/** Report totals and the biggest open crashes, for /stats. */
+export function getReportSummary(db, at = Date.now()) {
+  const d1 = at - 86_400_000, d7 = at - 7 * 86_400_000;
+  const t = db.prepare(
+    `SELECT SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS last_24h,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS last_7d,
+            SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open,
+            SUM(CASE WHEN kind = 'crash' AND created_at >= ? THEN 1 ELSE 0 END) AS crashes_7d,
+            COUNT(DISTINCT CASE WHEN kind = 'crash' AND created_at >= ? THEN device_id END) AS crashed_devices_7d
+     FROM device_reports`
+  ).get(d1, d7, d7, d7);
+  const topIssues = db.prepare(
+    `SELECT signature, MAX(id) AS latest_id, kind, COUNT(*) AS count, COUNT(DISTINCT device_id) AS devices,
+            MAX(created_at) AS last_at, MIN(created_at) AS first_at, GROUP_CONCAT(DISTINCT app_version) AS versions
+     FROM device_reports WHERE status = 'open' AND signature != '' GROUP BY signature ORDER BY devices DESC, count DESC LIMIT 15`
+  ).all();
+  const byDay = db.prepare(
+    `SELECT strftime('%Y-%m-%d', created_at / 1000, 'unixepoch') AS day, kind, COUNT(*) AS count
+     FROM device_reports WHERE created_at >= ? GROUP BY day, kind ORDER BY day`
+  ).all(at - 30 * 86_400_000);
+  return {
+    last_24h: Number(t.last_24h || 0), last_7d: Number(t.last_7d || 0), open: Number(t.open || 0),
+    crashes_7d: Number(t.crashes_7d || 0), crashed_devices_7d: Number(t.crashed_devices_7d || 0),
+    top_issues: topIssues, by_day: byDay,
   };
 }

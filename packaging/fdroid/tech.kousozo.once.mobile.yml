@@ -9,7 +9,7 @@ SourceCode: https://github.com/fk0u/once-home
 IssueTracker: https://github.com/fk0u/once-home/issues
 AntiFeatures:
   Tracking:
-    en-US: Sends an anonymous device ID, device model, Android and app version, country and language to once.kousozo.tech for update notices and announcements.
+    en-US: Sends an anonymous device ID, device model, Android and app version, country and language to once.kousozo.tech for update notices and announcements, plus crash reports (error and redacted recent log; can be turned off in Settings).
   NonFreeNet:
     en-US: Live TV channels and the channel guide come from third-party services.
 

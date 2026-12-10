@@ -22,7 +22,8 @@ kecuali F-Droid yang membangun dan menandatangani sendiri.
 
 Fitur yang wajib diungkapkan di toko yang menanyakannya (F-Droid menyebutnya *anti-feature*):
 - **Tracking:** ONCE mengirim ID perangkat anonim, model, versi Android dan aplikasi, negara, dan bahasa ke
-  once.kousozo.tech, untuk notifikasi pembaruan dan pengumuman.
+  once.kousozo.tech, untuk notifikasi pembaruan dan pengumuman, serta laporan crash (pesan error dan log terakhir yang
+  sudah disensor; bisa dimatikan di Pengaturan).
 - **NonFreeNet:** saluran TV, panduan acara, dan cuaca berasal dari layanan pihak ketiga.
 
 ## 1. GitHub ✅

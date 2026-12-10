@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDb, getConfig, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
+import { openDb, getConfig, reportSignature, insertReport, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
-import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes } from "../src/app.mjs";
+import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes, summarizeDownloads } from "../src/app.mjs";
 
 async function startTestServer() {
   const db = openDb(":memory:");
@@ -28,6 +28,11 @@ async function startTestServer() {
       ],
     }),
     fetchCatalog: async () => ({ channels: 3, countries: 2 }),
+    fetchDownloads: async () => summarizeDownloads([
+      { tag_name: "v4.0.5", published_at: "2026-12-10T00:00:00Z", assets: [
+        { name: "ONCE-Android-TV.apk", download_count: 10 }, { name: "ONCE-Phone-and-Tablet.apk", download_count: 4 },
+        { name: "ONCE-windows.msi", download_count: 2 }, { name: "SHA256SUMS", download_count: 99 }] },
+    ]),
     fetchChannelPreview: async () => [
       { name: "TVRI Nasional", group: "Nasional", logo: "", format: "HLS", drm: false, source: "test", stream: "https://tvri.example/live.m3u8" },
       { name: "RCTI", group: "Entertainment", logo: "", format: "DASH", drm: true, source: "test" },
@@ -686,4 +691,54 @@ test("appNotes: apps get only what changed, not the download guide", () => {
   assert.equal(appNotes(body), "**ONCE v4.0.4**\n\n### STB\n- x");
   assert.equal(appNotes("**ONCE v4.0.3**\n- y"), "**ONCE v4.0.3**\n- y"); // older releases: whole body
   assert.equal(appNotes(null), "");
+});
+
+test("reportSignature groups the same crash and ignores user reports", () => {
+  const log = "boom\njava.lang.NoSuchMethodError: No virtual method getContentLengthLong()J in class 123456\n\tat tech.kousozo.tahoetv.core.Updates.downloadOnce(Updates.kt:240)\n";
+  const a = reportSignature("crash", "", log), b = reportSignature("crash", "", log.replace("123456", "987654"));
+  assert.equal(a, b);
+  assert.match(a, /NoSuchMethodError.*@ tech\.kousozo\.tahoetv\.core\.Updates\.downloadOnce/);
+  assert.equal(reportSignature("user", "help", log), "");
+});
+
+test("insertReport caps reports per device per day", () => {
+  const db = openDb(":memory:");
+  for (let i = 0; i < 20; i++) assert.ok(insertReport(db, { device_id: "dev-12345678", kind: "error", message: "x" }));
+  assert.equal(insertReport(db, { device_id: "dev-12345678", kind: "error", message: "x" }), null);
+  assert.ok(insertReport(db, { device_id: "other-12345678", kind: "error", message: "x" }));
+});
+
+test("device reports reach /api/admin/reports and /api/admin/stats", async () => {
+  const srv = await startTestServer();
+  try {
+    const post = (b) => fetch(`${srv.base}/api/devices/report`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+    assert.equal((await post({ device_id: "x" })).status, 400);
+    const crash = "java.lang.IllegalStateException: bad\n\tat tv.clean.home.Home.onCreate(Home.java:1)";
+    for (const d of ["tv-aaaaaaaa", "tv-bbbbbbbb"]) {
+      const r = await post({ device_id: d, kind: "crash", app_role: "tv_home", platform: "android_tv", app_version: "4.0.5", version_code: 57, device_model: "ZTE B860H", log: crash });
+      assert.equal(r.status, 200);
+    }
+    assert.equal((await post({ device_id: "ph-cccccccc", kind: "user", message: "Channel tidak jalan", log: "..." })).status, 200);
+
+    assert.equal((await fetch(`${srv.base}/api/admin/stats`)).status, 401);
+    const { token } = await (await fetch(`${srv.base}/api/admin/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "SuperSecretPass123!" }) })).json();
+    const auth = { Authorization: `Bearer ${token}` };
+    const stats = await (await fetch(`${srv.base}/api/admin/stats`, { headers: auth })).json();
+    assert.equal(stats.downloads.total, 16);
+    assert.equal(stats.downloads.by_kind[0].kind, "Android TV (APK)");
+    assert.equal(stats.reports.crashed_devices_7d, 2);
+    assert.equal(stats.reports.top_issues.length, 1);
+    assert.equal(stats.reports.top_issues[0].devices, 2);
+
+    const list = await (await fetch(`${srv.base}/api/admin/reports?kind=crash`, { headers: auth })).json();
+    assert.equal(list.total, 2);
+    const one = await (await fetch(`${srv.base}/api/admin/reports/${list.items[0].id}`, { headers: auth })).json();
+    assert.match(one.log, /IllegalStateException/);
+    const put = await fetch(`${srv.base}/api/admin/reports/${one.id}`, { method: "PUT", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolved" }) });
+    assert.equal(put.status, 200);
+    const open = await (await fetch(`${srv.base}/api/admin/reports?kind=crash&status=open`, { headers: auth })).json();
+    assert.equal(open.total, 0); // both reports share the signature
+  } finally {
+    await srv.close();
+  }
 });

@@ -184,6 +184,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         linkRow(I18n.get(lang, isHome ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, "tv.default_home_sub"), () -> { if (!isHome) DefaultHome.ask(home); });
         toggleRow(I18n.get(lang, "tv.lite_mode"), I18n.get(lang, "tv.lite_mode_sub"), "lite_mode", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
+        toggleRow(I18n.get(lang, "diag.crash_reports"), I18n.get(lang, "diag.crash_reports_sub"), "crash_reports", true);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);
         toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false);
         toggleRow(AccountText.get(lang, "greeting"), "", "greeting_on", true);

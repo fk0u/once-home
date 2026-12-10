@@ -236,6 +236,28 @@ object ControlPlane {
         return HeartbeatResult(pol, ov, notifs, release)
     }
 
+    /** Sends a crash or "send log" report to the ONCE team (/api/devices/report). The log is DiagLog text, already
+     *  redacted (no stream URLs with tokens, no query strings). Blocking: call it off the main thread. */
+    @JvmStatic
+    fun sendReport(profile: DeviceProfile, kind: String, message: String, log: String): Boolean = runCatching {
+        val payload = JSONObject()
+            .put("device_id", profile.deviceId).put("kind", kind)
+            .put("app_role", profile.appRole).put("platform", profile.platform)
+            .put("app_version", profile.appVersion).put("version_code", profile.versionCode)
+            .put("device_model", profile.deviceModel).put("os_version", profile.osVersion)
+            .put("message", message.take(500)).put("log", log.takeLast(48_000))
+        requestJson("POST", "/api/devices/report", payload).optBoolean("ok", false)
+    }.getOrDefault(false)
+
+    /** If the previous run crashed, sends that crash once (in the background) and forgets it. */
+    @JvmStatic
+    fun flushCrash(profile: DeviceProfile) {
+        val crash = DiagLog.pendingCrash() ?: return
+        Thread({
+            if (sendReport(profile, "crash", crash.lineSequence().firstOrNull().orEmpty(), crash)) DiagLog.clearPendingCrash()
+        }, "once-crash-report").apply { isDaemon = true }.start()
+    }
+
     @JvmStatic
     fun pollPending(storageDir: File?, profile: DeviceProfile): List<PushNotification> {
         val dir = storageDir ?: defaultStorageDir()

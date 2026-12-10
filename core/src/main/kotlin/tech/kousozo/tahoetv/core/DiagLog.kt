@@ -28,7 +28,11 @@ object DiagLog {
         add("app", "--- dibuka ---")
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            runCatching { add("crash", "${t.name}: ${stack(e)}"); save() }
+            runCatching {
+                add("crash", "${t.name}: ${stack(e)}"); save()
+                // the next start sends this to the ONCE team (ControlPlane.flushCrash), if crash reports are on
+                File(f.path + ".crash").writeText("${e.javaClass.name}: ${redact(e.message ?: "")}\n" + redact(stack(e)) + "\n-- log --\n" + lines.toList().takeLast(150).joinToString("\n"))
+            }
             prev?.uncaughtException(t, e)
         }
     }
@@ -49,6 +53,10 @@ object DiagLog {
         savedAt = System.currentTimeMillis()
         file?.let { f -> runCatching { f.parentFile?.mkdirs(); f.writeText(lines.joinToString("\n")) } }
     }
+
+    /** The crash the previous run ended with, not yet sent; null when there is none. */
+    @JvmStatic @Synchronized fun pendingCrash(): String? = file?.let { File(it.path + ".crash") }?.takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
+    @JvmStatic @Synchronized fun clearPendingCrash() { file?.let { File(it.path + ".crash").delete() } }
 
     @JvmStatic @Synchronized fun text(): String = lines.joinToString("\n")
 

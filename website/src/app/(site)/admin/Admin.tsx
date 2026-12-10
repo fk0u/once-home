@@ -23,6 +23,10 @@ type Analytics = {
   by_country: { country: string; count: number; active_30d: number }[];
   by_os: { platform: string; os_version: string; count: number }[];
 };
+type Issue = { signature: string; latest_id: number; kind: string; count: number; devices: number; last_at: number; first_at: number; versions: string };
+type ReportSummary = { last_24h: number; last_7d: number; open: number; crashes_7d: number; crashed_devices_7d: number; top_issues: Issue[]; by_day: { day: string; kind: string; count: number }[] };
+type Stats = { downloads: { total: number; by_kind: { kind: string; downloads: number }[] } | null; reports: ReportSummary };
+type Report = { id: number; device_id: string; kind: string; app_role: string; platform: string; app_version: string; version_code: number; device_model: string; os_version: string; message: string; signature: string; status: string; created_at: number; log?: string };
 type Notification = { id: number; title: string; kind: string; target_platform?: string; target_role?: string; delivered_count?: number; opened_count?: number };
 type Config = {
   update_policy: { force_modal?: boolean; min_version_code?: number; recommended_version?: string; modal_title?: string; modal_message?: string };
@@ -44,7 +48,7 @@ type Health = {
   bot: { checked_at_utc: string; summary: Record<string, number>; servers: { id: string; name: string; kind: string; status: string; latency_ms: number; http_code: number; channels_found: number; note: string }[] } | null;
 };
 
-const TABS = ["Overview", "Downloads", "Usage", "Devices", "Countries", "Health", "Live", "Push & config"] as const;
+const TABS = ["Overview", "Issues & logs", "Downloads", "Usage", "Devices", "Countries", "Health", "Live", "Push & config"] as const;
 type Tab = (typeof TABS)[number];
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -115,13 +119,14 @@ function DayChart({ rows, days, format = n }: { rows: { day: string; value: numb
 }
 
 // ------------------------------------------------------------------ the console
-export default function Admin() {
+export default function Admin({ title = "ONCE dashboard" }: { title?: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [tab, setTab] = useState<Tab>("Overview");
   const [ov, setOv] = useState<AdminOverview | null>(null);
   const [an, setAn] = useState<Analytics | null>(null);
   const [anErr, setAnErr] = useState("");
+  const [stats, setStats] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
 
   const load = useCallback(async () => {
@@ -130,6 +135,7 @@ export default function Admin() {
       if ((e as { status?: number }).status === 401) { setMe(null); return; }
       setErr((e as Error).message);
     }
+    api<Stats>("/api/admin/stats").then(setStats).catch(() => setStats(null)); // older control plane: no downloads / issues summary
     try { setAn(await api<Analytics>("/api/admin/analytics?days=30")); setAnErr(""); } catch (e) {
       setAn(null);
       setAnErr((e as { status?: number }).status === 404 ? "This control plane is older than the analytics endpoint: update server/ to see usage." : (e as Error).message);
@@ -155,7 +161,7 @@ export default function Admin() {
     >
       <div className="admin-head">
         <div>
-          <h1>ONCE dashboard</h1>
+          <h1>{title}</h1>
           <p className="dl-sub">Signed in as {me.username} · session valid until {new Date(me.expires_at).toLocaleDateString()}</p>
         </div>
         {ov && <span className="pill"><span className="dot" />{n(ov.overview.online_sse)} online now</span>}
@@ -166,7 +172,8 @@ export default function Admin() {
         ))}
       </div>
       {err && <p className="dl-sub admin-err">Could not load the fleet: {err}</p>}
-      {tab === "Overview" && <OverviewTab ov={ov?.overview} an={an} anErr={anErr} />}
+      {tab === "Overview" && <OverviewTab ov={ov?.overview} an={an} anErr={anErr} stats={stats} openIssues={() => setTab("Issues & logs")} />}
+      {tab === "Issues & logs" && <IssuesTab summary={stats?.reports} reload={load} />}
       {tab === "Downloads" && <DownloadsTab />}
       {tab === "Usage" && <UsageTab an={an} anErr={anErr} ov={ov?.overview} />}
       {tab === "Devices" && <DevicesTab ov={ov?.overview} an={an} />}
@@ -218,7 +225,7 @@ function Login({ onIn }: { onIn: (m: Me) => void }) {
 }
 
 // ------------------------------------------------------------------ tabs
-function OverviewTab({ ov, an, anErr }: { ov?: Overview; an: Analytics | null; anErr: string }) {
+function OverviewTab({ ov, an, anErr, stats, openIssues }: { ov?: Overview; an: Analytics | null; anErr: string; stats: Stats | null; openIssues: () => void }) {
   if (!ov) return <Empty>Loading…</Empty>;
   return (
     <>
@@ -231,7 +238,12 @@ function OverviewTab({ ov, an, anErr }: { ov?: Overview; an: Analytics | null; a
         <Kpi label="Online now" value={n(ov.online_sse)} hint="open push connections" />
         <Kpi label="Active time · 30 days" value={an ? dur(an.usage_total_seconds) : "—"} hint={an ? `${n(an.usage_sessions)} connections` : anErr || undefined} />
         <Kpi label="Average connection" value={an ? dur(an.avg_session_seconds) : "—"} />
+        <Kpi label="All downloads" value={stats?.downloads ? n(stats.downloads.total) : "—"} hint="GitHub release files, all versions" />
+        <Kpi label="Crashes · 7 days" value={stats ? n(stats.reports.crashes_7d) : "—"} hint={stats ? `${n(stats.reports.crashed_devices_7d)} devices` : undefined} />
       </div>
+      {stats && stats.reports.open > 0 && (
+        <p className="dl-sub"><button className="nav-pill" type="button" onClick={openIssues}>⚠ {n(stats.reports.open)} open reports from devices →</button></p>
+      )}
       <div className="split-2">
         <Card title="Platforms"><Bars items={ov.by_platform.map((p) => ({ label: `${p.platform} · ${n(p.active_24h)} active 24 h`, value: p.count }))} /></Card>
         <Card title="Top countries" sub="The country set in the app, not looked up from an address.">
@@ -651,6 +663,111 @@ function PushTab({ ov, reload }: { ov: AdminOverview; reload: () => Promise<void
           </div>
         </Card>
       </div>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ issues & logs
+const KIND_LABEL: Record<string, string> = { crash: "Crash", error: "Error", user: "User report" };
+const ago = (t: number) => {
+  const m = Math.round((Date.now() - t) / 60_000);
+  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+};
+
+/** Crash reports and "send log" reports from TVs, phones and desktops: the biggest open crashes first, then every report,
+ *  with the redacted log one click away. Resolving a crash resolves every report with the same signature. */
+function IssuesTab({ summary, reload }: { summary?: ReportSummary; reload: () => Promise<void> }) {
+  const [kind, setKind] = useState("");
+  const [status, setStatus] = useState("open");
+  const [q, setQ] = useState("");
+  const [list, setList] = useState<{ items: Report[]; total: number } | null>(null);
+  const [err, setErr] = useState("");
+  const [open, setOpen] = useState<Report | null>(null);
+
+  const fetchList = useCallback(async () => {
+    const p = new URLSearchParams({ kind, status, q, limit: "100" });
+    try { setList(await api<{ items: Report[]; total: number }>(`/api/admin/reports?${p}`)); setErr(""); } catch (e) { setErr((e as Error).message); }
+  }, [kind, status, q]);
+  useEffect(() => { const t = setTimeout(fetchList, 250); return () => clearTimeout(t); }, [fetchList]);
+
+  const show = async (id: number) => { try { setOpen(await api<Report>(`/api/admin/reports/${id}`)); } catch (e) { window.alert((e as Error).message); } };
+  const setSt = (r: Report, st: string) => act(`Mark ${r.signature ? "every report of this crash" : "this report"} as ${st}?`,
+    () => api(`/api/admin/reports/${r.id}`, { method: "PUT", body: JSON.stringify({ status: st }) }),
+    async () => { setOpen(null); await fetchList(); await reload(); });
+
+  return (
+    <>
+      <div className="kpi-grid">
+        <Kpi label="Reports · 24 h" value={summary ? n(summary.last_24h) : "—"} />
+        <Kpi label="Reports · 7 days" value={summary ? n(summary.last_7d) : "—"} />
+        <Kpi label="Open" value={summary ? n(summary.open) : "—"} />
+        <Kpi label="Crashes · 7 days" value={summary ? n(summary.crashes_7d) : "—"} hint={summary ? `${n(summary.crashed_devices_7d)} devices` : undefined} />
+      </div>
+      <div className="split-2">
+        <Card title="Reports per day" sub="Crashes, errors and user reports over the last 30 days.">
+          <DayChart rows={Object.entries((summary?.by_day || []).reduce<Record<string, number>>((a, r) => ({ ...a, [r.day]: (a[r.day] || 0) + r.count }), {})).map(([day, value]) => ({ day, value }))} days={30} />
+        </Card>
+        <Card title="Top open crashes" sub="Grouped by the first exception line; most affected devices first.">
+          {!summary?.top_issues.length ? <Empty>No open crashes. 🎉</Empty> : summary.top_issues.map((i) => (
+            <button key={i.signature} type="button" className="issue-row" onClick={() => show(i.latest_id)}>
+              <code>{i.signature}</code>
+              <span className="dl-sub">{n(i.devices)} devices · {n(i.count)} reports · v{i.versions} · last {ago(i.last_at)}</span>
+            </button>
+          ))}
+        </Card>
+      </div>
+      <div className="card" style={{ marginTop: 20 }}>
+        <h3>All reports</h3>
+        <div className="toolbar" style={{ marginTop: 12 }}>
+          <input className="input grow" type="search" placeholder="Search message, model, device id, version" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="">Every kind</option><option value="crash">Crashes</option><option value="error">Errors</option><option value="user">User reports</option>
+          </select>
+          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="open">Open</option><option value="resolved">Resolved</option><option value="ignored">Ignored</option><option value="">Any status</option>
+          </select>
+        </div>
+        <div className="table-wrap">
+          <table className="data">
+            <thead><tr><th>When</th><th>Kind</th><th>Message</th><th>Device</th><th>App</th><th></th></tr></thead>
+            <tbody>
+              {err ? <tr><td colSpan={6} className="dl-sub admin-err">Could not load reports: {err}</td></tr>
+                : list === null ? <tr><td colSpan={6} className="dl-sub">Loading…</td></tr>
+                : !list.items.length ? <tr><td colSpan={6} className="dl-sub">No reports match.</td></tr>
+                : list.items.map((r) => (
+                  <tr key={r.id}>
+                    <td title={new Date(r.created_at).toLocaleString()}>{ago(r.created_at)}</td>
+                    <td>{KIND_LABEL[r.kind] || r.kind}</td>
+                    <td className="msg">{r.message || r.signature || "—"}</td>
+                    <td>{r.device_model || "—"}<br /><span className="dl-sub">{r.platform} {r.os_version}</span></td>
+                    <td>{r.app_version || "—"}</td>
+                    <td><button className="nav-pill" type="button" onClick={() => show(r.id)}>Open log</button></td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        {list && list.total > list.items.length && <p className="dl-sub">Showing the newest {list.items.length} of {n(list.total)}.</p>}
+      </div>
+      {open && (
+        <div className="card log-view" style={{ marginTop: 20 }}>
+          <div className="admin-head">
+            <h3>#{open.id} · {KIND_LABEL[open.kind] || open.kind} · {open.status}</h3>
+            <div className="toolbar">
+              <button className="nav-pill" type="button" onClick={() => navigator.clipboard?.writeText(open.log || "")}>Copy log</button>
+              {open.status !== "resolved" && <button className="nav-pill" type="button" onClick={() => setSt(open, "resolved")}>Resolve</button>}
+              {open.status !== "ignored" && <button className="nav-pill" type="button" onClick={() => setSt(open, "ignored")}>Ignore</button>}
+              {open.status !== "open" && <button className="nav-pill" type="button" onClick={() => setSt(open, "open")}>Reopen</button>}
+              <button className="btn danger small" type="button" onClick={() => act("Delete this report?", () => api(`/api/admin/reports/${open.id}`, { method: "DELETE" }), async () => { setOpen(null); await fetchList(); await reload(); })}>Delete</button>
+              <button className="nav-pill" type="button" onClick={() => setOpen(null)}>Close</button>
+            </div>
+          </div>
+          <p className="dl-sub">{new Date(open.created_at).toLocaleString()} · {open.device_model} · {open.platform} {open.os_version} · {open.app_role} {open.app_version} ({open.version_code}) · device {open.device_id}</p>
+          {open.message && <p>{open.message}</p>}
+          {open.signature && <p><code>{open.signature}</code></p>}
+          <pre className="log-pre">{open.log || "(no log attached)"}</pre>
+        </div>
+      )}
     </>
   );
 }

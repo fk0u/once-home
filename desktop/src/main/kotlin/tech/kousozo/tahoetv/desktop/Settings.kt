@@ -27,6 +27,9 @@ object Settings {
     var reduceMotion: Boolean
         get() = pref("reduce_motion", "false").state.value == "true"
         set(v) { pref("reduce_motion", "false").set(v.toString()); ThemePrefs.reduceMotion = v }
+    var crashReports: Boolean
+        get() = pref("crash_reports", "true").state.value == "true"
+        set(v) { pref("crash_reports", "true").set(v.toString()) }
     fun applyAppearance() { ThemePrefs.mode = themeMode; ThemePrefs.highContrast = highContrast; ThemePrefs.reduceMotion = reduceMotion }
 
     var name
