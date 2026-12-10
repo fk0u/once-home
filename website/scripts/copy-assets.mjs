@@ -9,10 +9,10 @@ const docs = join(site, "..", "docs");
 const out = join(site, "public", "assets");
 mkdirSync(join(out, "shots"), { recursive: true });
 // a missing folder fails the build instead of shipping broken images
-for (const dir of ["tv", "web", "v2", "mobile-v4", "v3"]) {
+for (const dir of ["tv", "web", "v2", "mobile-v4", "v3", "v4"]) {
   cpSync(join(docs, "screenshots", dir), join(out, "shots", dir), { recursive: true });
 }
-for (const f of ["readme/hero.svg", "brand/logo-mark.svg", "brand/app-icon-1024.png"]) {
+for (const f of ["readme/hero.svg", "readme/install-tutorial.mp4", "brand/logo-mark.svg", "brand/app-icon-1024.png"]) {
   cpSync(join(docs, f), join(out, f.split("/").pop()));
 }
 console.log("public/assets ready");

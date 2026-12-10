@@ -28,6 +28,7 @@ async function startTestServer() {
       ],
     }),
     fetchCatalog: async () => ({ channels: 3, countries: 2 }),
+    fetchProject: async () => ({ repo: "fk0u/once-home", stars: 189, forks: 3, contributors: [{ login: "fk0u", contributions: 10 }], reporters: [], weeks: null }),
     fetchDownloads: async () => summarizeDownloads([
       { tag_name: "v4.0.5", published_at: "2026-12-10T00:00:00Z", assets: [
         { name: "ONCE-Android-TV.apk", download_count: 10 }, { name: "ONCE-Phone-and-Tablet.apk", download_count: 4 },
@@ -742,3 +743,21 @@ test("device reports reach /api/admin/reports and /api/admin/stats", async () =>
     await srv.close();
   }
 });
+
+test("public stats include downloads; /api/public/project serves the cached GitHub facts", async () => {
+  const srv = await startTestServer();
+  try {
+    const st = await (await fetch(`${srv.base}/api/public/stats`)).json();
+    assert.equal(st.downloads.total, 16);
+    assert.equal(typeof st.active_30d, "number");
+    const r = await fetch(`${srv.base}/api/public/project`);
+    assert.equal(r.status, 200);
+    const p = await r.json();
+    assert.equal(p.stars, 189);
+    assert.equal(p.contributors[0].login, "fk0u");
+    assert.ok(p.updated_at);
+  } finally {
+    await srv.close();
+  }
+});
+

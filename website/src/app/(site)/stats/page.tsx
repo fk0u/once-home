@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Admin from "../admin/Admin";
+import Stats from "@/components/ed/Stats";
 
-// /stats: the same signed-in dashboard as /admin (users, downloads, issues and device logs), opened under its own address.
-export const metadata: Metadata = { title: "ONCE Stats", robots: { index: false, follow: false } };
+// Public: users, downloads, GitHub activity and contributors. The signed-in dashboard (issues, device logs) is /admin.
+export const metadata: Metadata = { title: "ONCE · Public stats", description: "Live ONCE numbers: devices, downloads, GitHub stars, weekly commits and contributors." };
 
-export default function StatsPage() {
-  return <Admin title="ONCE stats" />;
+export default function Page() {
+  return <Stats />;
 }

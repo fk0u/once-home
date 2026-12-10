@@ -3,6 +3,7 @@ import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
+import { fetchProject as defaultFetchProject } from "./project.mjs";
 import http from "node:http";
 import { createHash } from "node:crypto";
 import { URL } from "node:url";
@@ -386,6 +387,7 @@ export function createTahoeServer({
   channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
   fetchDownloads = defaultFetchDownloads,
+  fetchProject = () => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", projectCache.value),
   downloadsTtlMs = 60 * 60_000,
 }) {
   const limiter = new LoginLimiter();
@@ -396,6 +398,17 @@ export function createTahoeServer({
   const heartbeatIp = new RateWindow(120, 10 * 60_000);
   /** Crash and log reports per address (the per-device daily cap is in insertReport). */
   const reportIp = new RateWindow(30, 60 * 60_000);
+  let projectCache = { at: 0, value: null };
+  let projectInFlight = null;
+  async function getCachedProject() {
+    if (projectCache.value && Date.now() - projectCache.at < downloadsTtlMs) return projectCache.value;
+    if (!projectInFlight) projectInFlight = (async () => {
+      try { projectCache = { at: Date.now(), value: { ...(await fetchProject()), updated_at: new Date().toISOString() } }; }
+      catch { /* keep the stale numbers */ } finally { projectInFlight = null; }
+    })();
+    await projectInFlight;
+    return projectCache.value;
+  }
   let downloadsCache = { at: 0, value: null };
   async function getCachedDownloads() {
     if (downloadsCache.value && Date.now() - downloadsCache.at < downloadsTtlMs) return downloadsCache.value;
@@ -577,6 +590,9 @@ export function createTahoeServer({
             total_installed: overview.total_installed,
             active_24h: overview.active_24h,
             active_7d: overview.active_7d,
+            active_30d: overview.active_30d,
+            countries: overview.by_country.filter((c) => c.country !== "UNKNOWN").length,
+            downloads: await getCachedDownloads(),
             online_now: overview.online_sse,
             platforms: overview.by_platform,
             roles: overview.by_role,
@@ -595,6 +611,11 @@ export function createTahoeServer({
           },
           cors
         );
+      }
+
+      if (method === "GET" && path === "/api/public/project") {
+        const p = await getCachedProject();
+        return p ? sendJson(res, 200, p, { ...cors, "Cache-Control": "public, max-age=600" }) : sendJson(res, 503, { error: "GitHub unavailable" }, cors);
       }
 
       if (method === "GET" && path === "/api/public/version-policy") {
