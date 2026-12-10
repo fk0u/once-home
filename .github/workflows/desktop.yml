@@ -108,7 +108,8 @@ jobs:
           set -e
           deb=$(ls desktop/build/compose/binaries/main/deb/*.deb)
           d=$(mktemp -d); dpkg-deb -R "$deb" "$d"
-          printf 'Replaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' >> "$d/DEBIAN/control"
+          c="$d/DEBIAN/control"; body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
+          printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
           grep -q '^Package: once$' "$d/DEBIAN/control"
           dpkg-deb --root-owner-group -b "$d" "$deb"
       # Windows Authenticode (#55): a code-signing certificate as a base64 .pfx in MSI_CERT_PFX_B64 + MSI_CERT_PASSWORD.
