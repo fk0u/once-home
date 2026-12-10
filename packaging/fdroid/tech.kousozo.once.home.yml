@@ -1,12 +1,15 @@
-# DRAFT, not submitted yet: fdroidserver reads `gradle:` as product flavours, but `fdroid` is a build type here, so this recipe
-# still needs a real `fdroid` flavour (or a custom build step running assembleFdroid) before it goes to fdroiddata.
-# Draft metadata for fdroiddata (metadata/tech.kousozo.once.home.yml). IzzyOnDroid can use the GitHub release APK of the same build.
+# Metadata for fdroiddata (metadata/tech.kousozo.once.home.yml): the ONCE TV app (home screen + live TV).
+# -PfdroidBuild turns off the in-app updater; -PpublicBuild leaves out every private API key.
+# IzzyOnDroid can ship the GitHub release APK instead (same package, same code).
 Categories:
   - System
+  - Multimedia
 License: GPL-3.0-only
 SourceCode: https://github.com/fk0u/once-home
 IssueTracker: https://github.com/fk0u/once-home/issues
 AntiFeatures:
+  Tracking:
+    en-US: Sends an anonymous device ID, device model, Android and app version, country and language to once.kousozo.tech for update notices and announcements.
   NonFreeNet:
     en-US: Live TV channels, weather and the channel guide come from third-party services.
 
@@ -19,9 +22,10 @@ Builds:
     commit: v4.0.4
     subdir: launcher
     gradle:
-      - fdroid
+      - yes
     gradleprops:
       - publicBuild
+      - fdroidBuild
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$

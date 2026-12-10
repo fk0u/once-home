@@ -24,8 +24,12 @@ android {
         targetSdk 34
         versionCode project.property("tahoe.versionCode").toString().toInteger()
         versionName project.property("tahoe.version").toString()
+        // F-Droid builds (-PfdroidBuild): no in-app updater, the store updates the app.
+        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") ? "false" : "true"
         buildConfigField "String", "ACCOUNT_URL", "\"" + (secrets.getProperty("account.url") ?: "") + "\""
     }
+    // No Google-encrypted dependency block in the APK: F-Droid / IzzyOnDroid can't read it and flag it.
+    dependenciesInfo { includeInApk false; includeInBundle false }
     buildFeatures { compose true; buildConfig true }
     signingConfigs {
         release {

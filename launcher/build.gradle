@@ -23,7 +23,8 @@ android {
         versionName project.property("tahoe.version").toString()
         buildConfigField "boolean", "STANDALONE_MODE", "false"
         buildConfigField "boolean", "HOSPITALITY_MODE", "false"
-        buildConfigField "boolean", "SELF_UPDATE", "true"
+        // -PfdroidBuild: the F-Droid build server runs assembleRelease; the store updates the app, not ONCE itself.
+        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") ? "false" : "true"
         // ONCE+ Hospitality defaults; the control plane (/api/public/hospitality-apps) overrides them at runtime.
         // Pinned to one release + its SHA-256: device-owner TVs install silently, so never "latest" without a hash.
         buildConfigField "String", "KARKADE_APK_URL", "\"https://github.com/fk0u/tahoe-arcade/releases/download/v2.0.0/TahoeArcade-Android-TV.apk\""
@@ -37,6 +38,8 @@ android {
         buildConfigField "String", "HA_URL", secret("homeassistant.url")
         buildConfigField "String", "HA_TOKEN", secret("homeassistant.token")
     }
+    // No Google-encrypted dependency block in the APK: F-Droid / IzzyOnDroid can't read it and flag it.
+    dependenciesInfo { includeInApk false; includeInBundle false }
     buildFeatures { buildConfig true }
     signingConfigs {
         release {

@@ -147,6 +147,7 @@ object PushHelper {
     }
 
     fun checkUpdateModal(c: Context) {
+        if (!BuildConfig.SELF_UPDATE) return // F-Droid / store builds: the store updates the app
         val appCtx = c.applicationContext
         Thread({
             val prof = profile(appCtx)

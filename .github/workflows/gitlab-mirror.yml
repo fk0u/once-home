@@ -1,0 +1,43 @@
+name: Mirror to GitLab
+
+# Copies every branch and tag to GitLab (code only; releases stay on GitHub). Does nothing until the repository has
+# a GITLAB_TOKEN secret (a GitLab project access token with write_repository) and, optionally, a GITLAB_REPO variable
+# (default: fk0u/once-home). The GitLab project must exist and allow force-push to its protected branches.
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for the token
+        id: gate
+        env:
+          TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "No GITLAB_TOKEN secret, skipping the mirror."; fi
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - if: steps.gate.outputs.ok == 'true'
+        name: Push branches and tags
+        env:
+          TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          REPO: ${{ vars.GITLAB_REPO || 'fk0u/once-home' }}
+        run: |
+          git fetch --prune --tags origin '+refs/heads/*:refs/remotes/origin/*'
+          git remote set-head origin -d 2>/dev/null || true   # no "HEAD" branch on GitLab
+          git push --force --prune "https://oauth2:${TOKEN}@gitlab.com/${REPO}.git" \
+            'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*' 2>&1 | sed "s/${TOKEN}/***/g"

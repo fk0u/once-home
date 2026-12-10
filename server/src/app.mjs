@@ -33,6 +33,14 @@ import {
   verifyPassword,
 } from "./auth.mjs";
 
+
+/** The release page opens with a "which file do I download?" guide for people; the apps only want what changed,
+ *  which follows the "## Apa yang baru" heading. Bodies without that heading (older releases) are kept whole. */
+export function appNotes(body) {
+  const text = String(body || "");
+  const m = /^## Apa yang baru[^\n]*\n/m.exec(text);
+  return m ? text.slice(m.index + m[0].length).trim() : text;
+}
 const ALLOWED_ROLES = new Set(["tv_home", "phone_remote", "desktop"]);
 const ALLOWED_PLATFORMS = new Set([
   "android_tv",
@@ -162,7 +170,7 @@ async function defaultFetchRelease() {
   return {
     version: String(rel.tag_name || "").replace(/^v/, ""),
     tag_name: rel.tag_name || "",
-    notes: String(rel.body || ""),
+    notes: appNotes(rel.body),
     page: String(rel.html_url || `https://github.com/${GITHUB_REPO}/releases`),
     date: String(rel.published_at || "").slice(0, 10),
     assets,
