@@ -11,5 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE}/`, priority: 1, ...home },
     { url: `${SITE}/watch`, changeFrequency: "daily" },
+    { url: `${SITE}/install`, changeFrequency: "monthly" },
+    { url: `${SITE}/stats`, changeFrequency: "daily" },
+    { url: `${SITE}/roadmap`, changeFrequency: "monthly" },
   ];
 }
