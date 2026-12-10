@@ -105,6 +105,7 @@ public class Home extends Activity {
         }
         PushHelper.scheduleBackgroundPoll(this);
         if (Cfg.p(this).getBoolean("crash_reports", true)) ControlPlane.flushCrash(PushHelper.profile(this)); // the last run's crash, once
+        if (Cfg.p(this).getBoolean("crash_reports", true)) ExitReports.flush(this, PushHelper.profile(this)); // freezes / native crashes, Android 11+
         pushStream = ControlPlane.startPushStream(getFilesDir(), PushHelper.profile(this), new ControlPlane.PushListener() {
             @Override public void onNotification(ControlPlane.PushNotification n) {
                 PushHelper.showSystemNotification(Home.this, n);
