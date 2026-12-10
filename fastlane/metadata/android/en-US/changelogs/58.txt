@@ -1,1 +1,1 @@
-Google TV fixes: after install the phone checks ONCE is really running and gives the TV its own launcher back if not; Restore is always available; send the TV log from the phone; freezes and native crashes are now reported.
+Google TV fixes: after install the phone checks ONCE is really running and gives the TV its own launcher back if not; Restore is always available; send the TV log from the phone. On Android 11+, freezes, native crashes and low-memory kills are now reported automatically (can be turned off in Settings).

@@ -54,6 +54,8 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     var disableStock by mutableStateOf(true)
 
     val log = mutableStateListOf<String>()
+    var tvLogSending by mutableStateOf(false); private set
+    var tvLogResult by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
 
     init { scan() }
@@ -166,13 +168,21 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                     }
                     if (home == TvAdb.PKG && !healthy(t)) {
                         // ONCE is Home but isn't running in front (black screen, crash or freeze on this TV): give the
-                        // TV its own launcher back at once, and send the TV log so the cause can be fixed.
-                        TvAdb.STOCK_LAUNCHERS.filter { it in t.packages() }.forEach { t.sh("pm enable $it") }
-                        t.sh("cmd package set-home-activity " + (TvAdb.STOCK_LAUNCHERS.firstOrNull { it in t.packages() } ?: TvAdb.PKG))
-                        t.sh("input keyevent KEYCODE_HOME")
-                        record -= TvAdb.STOCK_LAUNCHERS.toSet(); prefs.edit().putStringSet(key, record).apply()
-                        say("! ONCE belum bisa jalan normal di TV ini. Launcher bawaan dikembalikan; ONCE tetap ada di daftar aplikasi.")
-                        sendTvLog()
+                        // TV its own launcher back at once. The TV log is sent only if the user taps "Send TV log".
+                        val stock = TvAdb.STOCK_LAUNCHERS.filter { it in t.packages() }
+                        stock.forEach { t.sh("pm enable $it") }
+                        val comp = stock.firstNotNullOfOrNull { pkg ->
+                            t.sh("cmd package resolve-activity --brief --components -a android.intent.action.MAIN -c android.intent.category.HOME $pkg")
+                                .lines().map { it.trim() }.lastOrNull { it.startsWith("$pkg/") }
+                        }
+                        if (comp != null) {
+                            t.sh("cmd package set-home-activity $comp")
+                            t.sh("input keyevent KEYCODE_HOME")
+                            record -= TvAdb.STOCK_LAUNCHERS.toSet(); prefs.edit().putStringSet(key, record).apply()
+                            say("! ONCE belum bisa jalan normal di TV ini. Launcher bawaan dikembalikan; ONCE tetap ada di daftar aplikasi. Tekan \"Kirim log TV\" agar kami bisa memperbaikinya.")
+                        } else {
+                            say("! ONCE belum bisa jalan normal di TV ini, dan launcher bawaan tidak ditemukan. Tekan \"Pulihkan TV ke bawaan\" atau \"Kirim log TV\".")
+                        }
                     }
                     val res = t.configure(cfg, pair = true)
                     say("✓ Personalisasi tersimpan (${res.optInt("updated")} setelan)")
@@ -209,8 +219,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
             Thread.sleep(3000)
             val up = t.sh("pidof ${TvAdb.PKG}").trim().isNotEmpty()
             val front = t.foregroundApp() == TvAdb.PKG
-            val anr = t.sh("dumpsys activity processes | grep -c 'notResponding=true\\|crashing=true'").trim().toIntOrNull() ?: 0
-            if (up && front && anr == 0) {
+            if (up && front) {
                 Thread.sleep(5000) // still alive a little later (crash loops die within seconds)
                 return t.sh("pidof ${TvAdb.PKG}").trim().isNotEmpty() && t.foregroundApp() == TvAdb.PKG
             }
@@ -223,7 +232,8 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
      *  to the ONCE team as a "user" report, for TVs that show a black screen and can't open ONCE's own Send log. */
     fun sendTvLog() {
         val t = tv ?: return
-        busy = true
+        if (tvLogSending) return
+        tvLogSending = true; tvLogResult = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val pkg = TvAdb.PKG
@@ -236,9 +246,10 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                 val text = listOf(head, home, mem, "--- exit-info", exits, "--- logcat", lines).joinToString("\n")
                 val profile = PushHelper.profile(getApplication()).copy(deviceModel = t.sh("getprop ro.product.model").trim(), osVersion = t.sh("getprop ro.build.version.release").trim(), appRole = "tv_home", platform = "android_tv")
                 val ok = tech.kousozo.tahoetv.core.ControlPlane.sendReport(profile, "user", "TV log via phone · " + t.sh("getprop ro.product.model").trim(), text)
-                say(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, if (ok) "setup.tv_log_sent" else "setup.tv_log_fail"))
-            } catch (e: Exception) { say("✗ ${e.message}") }
-            finally { withContext(Dispatchers.Main) { busy = false } }
+                val r = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, if (ok) "setup.tv_log_sent" else "setup.tv_log_fail")
+                withContext(Dispatchers.Main) { tvLogResult = r }
+            } catch (e: Exception) { withContext(Dispatchers.Main) { tvLogResult = "✗ ${e.message}" } }
+            finally { withContext(Dispatchers.Main) { tvLogSending = false } }
         }
     }
 

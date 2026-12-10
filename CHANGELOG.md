@@ -11,7 +11,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ### Pasang lewat HP
 - Pasang ulang kini selalu menyalakan kembali launcher bawaan TV terlebih dahulu.
-- Setelah dipasang, HP memeriksa apakah ONCE benar-benar tampil di TV. Kalau tidak (layar hitam, macet, atau crash), launcher bawaan otomatis dikembalikan dan ONCE tetap bisa dibuka dari daftar aplikasi.
+- Setelah dipasang, HP memeriksa apakah ONCE benar-benar tampil di TV. Kalau tidak (layar hitam, macet, atau crash), launcher bawaan otomatis dikembalikan dan ONCE tetap bisa dibuka dari daftar aplikasi. Log TV hanya dikirim bila kamu menekan "Kirim log TV".
 - Tombol "Pulihkan TV ke bawaan" kini selalu ada, juga setelah ONCE dihapus dari TV.
 - Tombol baru "Kirim log TV ke tim ONCE" untuk membantu kami memperbaiki masalah di TV kamu.
 

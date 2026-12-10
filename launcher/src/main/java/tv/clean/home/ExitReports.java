@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.util.List;
 
 import tech.kousozo.tahoetv.core.ControlPlane;
+import tech.kousozo.tahoetv.core.DiagLog;
 import tech.kousozo.tahoetv.core.ControlPlane.DeviceProfile;
 
 /**
@@ -26,29 +27,31 @@ final class ExitReports {
             try {
                 ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
                 SharedPreferences p = Cfg.p(c);
-                long seen = p.getLong("exit_seen", 0), newest = seen;
-                List<ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(null, 0, 5);
+                long seen = p.getLong("exit_seen", 0);
+                List<ApplicationExitInfo> list = new java.util.ArrayList<>(am.getHistoricalProcessExitReasons(null, 0, 0));
+                java.util.Collections.reverse(list); // oldest first, so the watermark only moves past what was sent
                 for (ApplicationExitInfo e : list) {
                     if (e.getTimestamp() <= seen) continue;
-                    newest = Math.max(newest, e.getTimestamp());
-                    String why = reason(e.getReason());
-                    if (why == null) continue; // normal exits, user stops, updates
-                    String msg = why + " · " + e.getProcessName() + " · " + String.valueOf(e.getDescription());
-                    String log = msg + "\nimportance=" + e.getImportance() + " pss=" + e.getPss() + "kB rss=" + e.getRss() + "kB\n" + trace(e);
-                    ControlPlane.sendReport(profile, "crash", msg, log);
+                    String why = reason(e.getReason(), e.getStatus());
+                    if (why != null) { // normal exits, user stops and updates are skipped
+                        String msg = DiagLog.redact(why + " · " + e.getProcessName() + " · " + e.getDescription());
+                        String log = msg + "\nimportance=" + e.getImportance() + " pss=" + e.getPss() + "kB rss=" + e.getRss() + "kB\n" + DiagLog.redact(trace(e));
+                        if (!ControlPlane.sendReport(profile, "crash", msg, log)) break; // offline: retry on the next start
+                    }
+                    seen = e.getTimestamp();
+                    p.edit().putLong("exit_seen", seen).apply();
                 }
-                if (newest > seen) p.edit().putLong("exit_seen", newest).apply();
             } catch (Throwable t) {
-                tech.kousozo.tahoetv.core.DiagLog.add("error", "exit reports: " + t);
+                DiagLog.add("error", "exit reports: " + t);
             }
         }, "once-exit-report").start();
     }
 
-    private static String reason(int r) {
+    private static String reason(int r, int status) {
+        if (r == ApplicationExitInfo.REASON_SIGNALED && status == 9) return "Killed: SIGKILL (often low memory)";
         switch (r) {
             case ApplicationExitInfo.REASON_ANR: return "ANR (app froze)";
             case ApplicationExitInfo.REASON_CRASH_NATIVE: return "Native crash";
-            case ApplicationExitInfo.REASON_CRASH: return "Crash";
             case ApplicationExitInfo.REASON_LOW_MEMORY: return "Killed: low memory";
             case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "Killed: excessive resource use";
             case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "Initialization failure";

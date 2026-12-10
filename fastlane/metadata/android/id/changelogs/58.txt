@@ -1,1 +1,1 @@
-Perbaikan Google TV: setelah pasang, HP memeriksa ONCE benar-benar jalan dan mengembalikan launcher bawaan bila tidak; tombol Pulihkan selalu ada; kirim log TV dari HP; aplikasi macet dan crash native kini terlaporkan.
+Perbaikan Google TV: setelah pasang, HP memeriksa ONCE benar-benar jalan dan mengembalikan launcher bawaan bila tidak; tombol Pulihkan selalu ada; kirim log TV dari HP. Di Android 11+, aplikasi macet, crash native dan penutupan karena memori penuh kini dilaporkan otomatis (bisa dimatikan di Setelan).
