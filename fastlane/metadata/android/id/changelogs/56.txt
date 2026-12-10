@@ -1,0 +1,1 @@
+Aplikasi TV kini jalan di Android 6 ke atas (STB lama seperti ZTE B860H / HG680-P). HTTPS diperbaiki untuk Android 6–7.0. Saluran 000 kini memutar film terjadwal di HP dan TV, tanpa "tidak ada sinyal".

@@ -15,7 +15,7 @@
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=downloads&color=3DDC84"></a>
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
-  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Android TV 6+" src="https://img.shields.io/badge/Android%20TV-6%2B-3DDC84?logo=android&logoColor=white">
   <img alt="9 languages" src="https://img.shields.io/badge/languages-9-9B5DE5">
 </p>
 
@@ -117,6 +117,8 @@ flowchart TD
 <br>
 
 **You need:** an Android phone and the TV on the same Wi-Fi.
+
+> **Android version:** the TV app runs on **Android 6 and newer**, including older set-top boxes like the ZTE B860H and Fiberhome HG680-P. The phone app needs Android 8 or newer. On very old boxes some channels (HEVC or high bitrate) may not play because of the hardware.
 
 | Step | On the TV 📺 | On the phone 📱 |
 |---|---|---|

@@ -1,0 +1,1 @@
+The TV app now runs on Android 6 and newer (older set-top boxes like the ZTE B860H / HG680-P). HTTPS fixed on Android 6–7.0. Channel 000 now plays scheduled films on phone and TV, no more "no signal".

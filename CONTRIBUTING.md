@@ -25,7 +25,7 @@ Code structure and flows: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). All docs
 
 ## Code guidelines
 - **Light enough for a 1 GB TV:** the launcher uses Android Views (not Compose), no real-time blur, no heavy polling. Measure before adding a dependency.
-- **`minSdk 26` (Android 8), tested on Android 9.** Avoid newer APIs without a version check (e.g. `InputStream.readNBytes` only exists from Android 13).
+- **TV app `minSdk 23` (Android 6, with core library desugaring), phone app `minSdk 26` (Android 8); tested on Android 6 and 9.** Guard Android 7+ APIs with `Build.VERSION.SDK_INT` in `:launcher`; `java.time` is fine (desugared). Avoid newer APIs without a version check (e.g. `InputStream.readNBytes` only exists from Android 13).
 - Logic used by more than one app goes in `:core` (pure JVM, no Android APIs), with tests.
 - UI text: short and clear. Strings live in `:core` (`I18n`, `OnboardingText`, and `core/src/main/resources/i18n/*.json`) for all 9 languages; new screens must localize all copy.
 - Screenshots & PR media: use the real app with real data, but never include real faces, personal photos, or personal names — crop or blur them first ([#99](https://github.com/fk0u/once-home/issues/99)).

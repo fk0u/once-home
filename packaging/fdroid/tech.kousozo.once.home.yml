@@ -14,9 +14,9 @@ RepoType: git
 Repo: https://github.com/fk0u/once-home.git
 
 Builds:
-  - versionName: 4.0.3
-    versionCode: 55
-    commit: v4.0.3
+  - versionName: 4.0.4
+    versionCode: 56
+    commit: v4.0.4
     subdir: launcher
     gradle:
       - fdroid
@@ -25,5 +25,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 4.0.3
-CurrentVersionCode: 55
+CurrentVersion: 4.0.4
+CurrentVersionCode: 56

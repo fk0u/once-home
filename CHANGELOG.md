@@ -5,6 +5,21 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.4
+
+**ONCE v4.0.4** · Aplikasi TV kini jalan di Android 6, dan saluran 000 benar-benar memutar film.
+
+### STB Android 6
+- Aplikasi TV sekarang bisa dipasang di **Android 6 ke atas** (sebelumnya Android 8). STB lama seperti ZTE B860H dan Fiberhome HG680-P kini bisa jadi layar utama ONCE. Aplikasi HP tetap Android 8 ke atas.
+- Android 6–7.0 tidak mengenal sertifikat Let's Encrypt, jadi koneksi HTTPS selalu gagal. ONCE kini membawa sertifikat akarnya sendiri untuk versi itu.
+- Ikon, huruf, suara adzan, dan notifikasi punya jalur cadangan untuk Android lama.
+- Di STB tua, beberapa saluran (HEVC atau bitrate tinggi) bisa tidak jalan karena batas hardware-nya.
+
+### Saluran 000
+- Di HP dan TV, film terjadwal tidak lagi dianggap "rekaman" lalu dilewati, jadi tidak muncul "tidak ada sinyal" lagi.
+- Bergabung di tengah film diberi waktu 60 detik untuk mulai (saluran lain tetap 20 detik).
+- HP: coba ulang otomatis kini menanyakan server apa yang sedang tayang.
+
 ## 4.0.3
 
 **ONCE v4.0.3** · Saluran 000 kini siaran ONCE sendiri.

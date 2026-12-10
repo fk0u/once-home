@@ -1796,7 +1796,7 @@ public class LiveTv extends Activity {
                         });
                     }
                 };
-                cm.registerDefaultNetworkCallback(netCallback);
+                if (android.os.Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(netCallback); // Android 6: no auto-retry on reconnect
             }
         } catch (Exception ignored) {}
         if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
