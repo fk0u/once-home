@@ -64,7 +64,7 @@ final class HomeDock {
                     a.pkg = ai.packageName; a.label = String.valueOf(ri.loadLabel(pm));
                     a.system = (ai.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
                     a.game = GAME_APPS.contains(a.pkg) || a.label.toLowerCase(Locale.ROOT).contains("chiaki")
-                            || ai.applicationInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME;
+                            || (android.os.Build.VERSION.SDK_INT >= 26 && ai.applicationInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME);
                     a.launch = new Intent(Intent.ACTION_MAIN).addCategory(cat).setClassName(ai.packageName, ai.name)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                     Drawable bn = ai.loadBanner(pm);

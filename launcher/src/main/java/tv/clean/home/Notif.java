@@ -32,7 +32,7 @@ final class Notif {
         View v = card(c, icon, app, title, text);
         float d = c.getResources().getDisplayMetrics().density;
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams((int) (360 * d), -2,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                android.os.Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.END; lp.x = (int) (24 * d); lp.y = (int) (40 * d);

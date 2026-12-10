@@ -413,21 +413,34 @@ final class Prayer {
         } catch (Exception e) { return false; }
     }
 
-    static android.media.AudioFocusRequest focusRequest;
+    static Object focusRequest; // AudioFocusRequest on Android 8+, the legacy listener below on 6–7
     static AudioManager focusAm;
+    private static final AudioManager.OnAudioFocusChangeListener LEGACY_FOCUS = f -> {};
 
     static void focus(Context c, boolean take) {
         AudioManager am = focusAm = (AudioManager) c.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
+        if (android.os.Build.VERSION.SDK_INT < 26) {
+            if (take) { am.requestAudioFocus(LEGACY_FOCUS, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT); focusRequest = LEGACY_FOCUS; }
+            else if (focusRequest != null) { am.abandonAudioFocus(LEGACY_FOCUS); focusRequest = null; }
+            return;
+        }
         if (take) {
-            focusRequest = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
-            am.requestAudioFocus(focusRequest);
-        } else if (focusRequest != null) { am.abandonAudioFocusRequest(focusRequest); focusRequest = null; }
+            focusRequest = r;
+            am.requestAudioFocus(r);
+        } else if (focusRequest != null) { abandon(am); }
+    }
+
+    private static void abandon(AudioManager am) {
+        if (android.os.Build.VERSION.SDK_INT >= 26 && focusRequest != LEGACY_FOCUS) am.abandonAudioFocusRequest((android.media.AudioFocusRequest) focusRequest);
+        else am.abandonAudioFocus(LEGACY_FOCUS);
+        focusRequest = null;
     }
 
     static void stop() {
         if (player != null) { try { player.release(); } catch (Exception ignored) {} player = null; }
-        if (focusRequest != null && focusAm != null) { focusAm.abandonAudioFocusRequest(focusRequest); focusRequest = null; } // others resume
+        if (focusRequest != null && focusAm != null) abandon(focusAm); // others resume
     }
 
     // ---- sheet: editorial detail on the left, timeline list on the right ----

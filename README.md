@@ -15,7 +15,7 @@
   <a href="https://github.com/fk0u/once-home/releases"><img alt="Unduhan" src="https://img.shields.io/github/downloads/fk0u/once-home/total?label=unduhan&color=3DDC84"></a>
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Bintang" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="LICENSE"><img alt="Lisensi GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
-  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Android TV 6+" src="https://img.shields.io/badge/Android%20TV-6%2B-3DDC84?logo=android&logoColor=white">
   <img alt="9 bahasa" src="https://img.shields.io/badge/bahasa-9-9B5DE5">
 </p>
 
@@ -117,6 +117,8 @@ flowchart TD
 <br>
 
 **Yang kamu butuhkan:** HP Android dan TV di Wi-Fi yang sama.
+
+> **Versi Android:** aplikasi TV jalan di **Android 6 ke atas**, termasuk STB lama seperti ZTE B860H dan Fiberhome HG680-P. Aplikasi HP butuh Android 8 ke atas. Di STB tua, beberapa saluran (HEVC atau bitrate tinggi) bisa tidak jalan karena batas hardware-nya.
 
 | Langkah | Di TV 📺 | Di HP 📱 |
 |---|---|---|

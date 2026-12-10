@@ -21,4 +21,4 @@ not covered yet.
 - One fix applies to all apps; tests run fast on the JVM without an emulator.
 - Android-only runtime concerns (UI, ExoPlayer) stay in each app, so some glue code repeats. TV setup over ADB is
   shared because the phone and desktop both run it.
-- `:core` must avoid Java APIs newer than Android 8 (`minSdk 26`) because the Android apps use it too.
+- `:core` must avoid Java APIs newer than Android 8 (`minSdk 26`) because the Android apps use it too; the TV app (`minSdk 23`) gets `java.time` and friends through core library desugaring.

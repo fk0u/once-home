@@ -37,7 +37,10 @@ final class Ui {
     static Typeface font(Context c, int wght) {
         Typeface t = fonts.get(wght);
         if (t == null) {
-            try { t = new Typeface.Builder(c.getAssets(), "Quicksand.ttf").setFontVariationSettings("'wght' " + wght).build(); }
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 26) t = new Typeface.Builder(c.getAssets(), "Quicksand.ttf").setFontVariationSettings("'wght' " + wght).build();
+                else t = Typeface.create(Typeface.createFromAsset(c.getAssets(), "Quicksand.ttf"), wght >= 600 ? Typeface.BOLD : Typeface.NORMAL); // Android 6–7: no variable weights
+            }
             catch (Exception e) { t = Typeface.DEFAULT; }
             fonts.put(wght, t);
         }
@@ -166,7 +169,14 @@ final class Ui {
     static android.view.animation.Interpolator drawer() { return DRAWER; }
 
     /** Text colour that reads on top of `bg`. */
-    static int onColor(int bg) { return Color.luminance(bg) > 0.55f ? INK : TEXT; }
+    static int onColor(int bg) { return luminance(bg) > 0.55 ? INK : TEXT; }
+
+    /** Relative luminance (same formula as Color.luminance, which needs Android 7). */
+    static double luminance(int c) {
+        double r = lin(Color.red(c)), g = lin(Color.green(c)), b = lin(Color.blue(c));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    private static double lin(int v) { double x = v / 255.0; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }
 
     /** Saturated, bright version of a colour, for glows. */
     static int vivid(int c) {
