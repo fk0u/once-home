@@ -108,6 +108,7 @@ function Body() {
         <SectionHead n="04" kicker={t({ id: "Kalau ada masalah", en: "If something goes wrong" })} title={t({ id: <>Kami <em>membantu</em>.</>, en: <>We’ll <em>help</em>.</> })} />
         <div className="ed-note reveal"><b>{t({ id: "TV tidak ditemukan?", en: "TV not found?" })}</b> {t({ id: "Pastikan satu Wi-Fi, lalu ketik alamat IP TV (Setelan → Jaringan) di tab Pasang.", en: "Check you’re on one Wi-Fi, then type the TV’s IP (Settings → Network) in the Install tab." })}</div>
         <div className="ed-note reveal"><b>{t({ id: "Ingin kembali seperti semula?", en: "Want the old TV back?" })}</b> {t({ id: "Tab Pasang → Pulihkan TV ke bawaan. Semua bisa dikembalikan.", en: "Install tab → Restore the TV to stock. Everything is reversible." })}</div>
+        <div className="ed-note reveal"><b>{t({ id: "Layar hitam di Google TV?", en: "Black screen on Google TV?" })}</b> {t({ id: "Ada langkah lengkapnya di ", en: "Full steps on the " })}<a href="/help#masalah">{t({ id: "halaman Bantuan", en: "Help page" })}</a>.</div>
         <div className="ed-note reveal"><b>{t({ id: "Masih macet?", en: "Still stuck?" })}</b> {t({ id: "Kirim log dari menu Profil di aplikasi, atau ", en: "Send a log from the app’s Profile menu, or " })}<a href={`https://github.com/${REPO}/issues/new/choose`}>{t({ id: "buka issue di GitHub", en: "open a GitHub issue" })}</a>.</div>
       </section>
     </>
