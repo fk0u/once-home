@@ -17,6 +17,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Layar sambutan baru: logo ONCE, perkiraan waktu (± 2 menit) dan panduan tombol remote.
 - Bilah kemajuan per langkah dan petunjuk tombol di bawah layar, dengan latar foto yang menenangkan.
 
+### Desktop
+- Paket Linux kini bernama `once` (dulu `tahoe-tv`) dan otomatis menggantikan paket lama saat dipasang.
+
 ### Perbaikan Android 6
 - Unduh pembaruan dari dalam aplikasi tidak lagi membuat aplikasi tertutup sendiri.
 - Beberapa fungsi (logo, cuaca, avatar, kesehatan sumber) yang membutuhkan Android 7+ kini punya jalur untuk Android 6.
