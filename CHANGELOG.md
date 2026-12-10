@@ -5,6 +5,19 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.6
+
+**ONCE v4.0.6** · Perbaikan untuk Google TV (TCL, Xiaomi TV Box S Gen 3): layar tidak lagi tertinggal hitam, dan launcher bawaan selalu bisa dikembalikan.
+
+### Pasang lewat HP
+- Pasang ulang kini selalu menyalakan kembali launcher bawaan TV terlebih dahulu.
+- Setelah dipasang, HP memeriksa apakah ONCE benar-benar tampil di TV. Kalau tidak (layar hitam, macet, atau crash), launcher bawaan otomatis dikembalikan dan ONCE tetap bisa dibuka dari daftar aplikasi. Log TV hanya dikirim bila kamu menekan "Kirim log TV".
+- Tombol "Pulihkan TV ke bawaan" kini selalu ada, juga setelah ONCE dihapus dari TV.
+- Tombol baru "Kirim log TV ke tim ONCE" untuk membantu kami memperbaiki masalah di TV kamu.
+
+### Laporan masalah
+- Di Android 11 ke atas, aplikasi yang macet (ANR), crash native, atau ditutup karena memori penuh kini ikut terlaporkan otomatis (bisa dimatikan di Setelan).
+
 ## 4.0.5
 
 **ONCE v4.0.5** · Mode Ringan tanpa efek kaca dan jauh lebih hemat memori (cocok untuk TV/STB RAM 512 MB), layar sambutan baru saat pertama pasang, dan perbaikan crash di Android 6.

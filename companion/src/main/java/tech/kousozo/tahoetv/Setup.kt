@@ -89,7 +89,9 @@ fun SetupScreen(onExit: () -> Unit, m: SetupModel = viewModel()) {
             Page(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.step", 3), tv.model,
                 "Android ${tv.release} (SDK ${tv.sdk})" + (if (tv.lowRam) " · ${tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.low_ram")}" else "") + (m.version?.let { "\n${tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.installed_note", it)}" } ?: "")) {
                 if (tv.sdk < 26) Note(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.sdk_low"), Icons.Rounded.Info)
-                if (m.version != null) IconRow { RoundGlass(Icons.Rounded.Restore, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.restore_btn"), tint = Tahoe.Bad) { confirm = true } }
+                IconRow { RoundGlass(Icons.Rounded.Restore, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.restore_btn"), tint = Tahoe.Bad) { confirm = true } }
+                IconRow { RoundGlass(Icons.Rounded.BugReport, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.tv_log_btn"), enabled = !m.tvLogSending) { m.sendTvLog() } }
+                m.tvLogResult?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Label) }
                 Section(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_title"))
                 Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "setup.debloat_sub"), color = Tahoe.Dim, fontSize = TypeScale.Label)
                 val items = TvAdb.CATALOG.filter { it.pkg in m.debloat }
