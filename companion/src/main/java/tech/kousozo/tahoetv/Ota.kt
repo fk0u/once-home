@@ -177,6 +177,7 @@ fun WhatsNewDialog() {
 
 @Composable
 fun UpdateCard() {
+    if (!BuildConfig.SELF_UPDATE) return // F-Droid / store builds: the store updates the app
     val c = LocalContext.current
     val lang = PhoneRegion.language
     val current = remember { runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull().orEmpty() }

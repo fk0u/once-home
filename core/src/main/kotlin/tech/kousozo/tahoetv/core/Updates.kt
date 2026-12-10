@@ -88,7 +88,7 @@ object Updates {
                 if (assets.isNotEmpty()) {
                     return Release(
                         version = version,
-                        notes = o.optString("notes"),
+                        notes = appNotes(o.optString("notes")),
                         page = o.optString("page", PAGE),
                         date = o.optString("date"),
                         assets = assets,
@@ -103,7 +103,14 @@ object Updates {
         }
         val o = JSONObject(Web.get("https://api.github.com/repos/$REPO/releases/latest", 8000))
         val assets = o.optJSONArray("assets")?.let { a -> (0 until a.length()).associate { a.getJSONObject(it).let { x -> x.getString("name") to x.getString("browser_download_url") } } }.orEmpty()
-        return Release(o.getString("tag_name").removePrefix("v"), o.optString("body"), o.optString("html_url", PAGE), o.optString("published_at").take(10), assets)
+        return Release(o.getString("tag_name").removePrefix("v"), appNotes(o.optString("body")), o.optString("html_url", PAGE), o.optString("published_at").take(10), assets)
+    }
+
+    /** The release page opens with a "which file do I download?" guide for people; the apps show only what changed,
+     *  the part after the "## Apa yang baru" heading. Older bodies without that heading are kept whole. */
+    @JvmStatic fun appNotes(body: String): String {
+        val m = Regex("(?m)^## Apa yang baru[^\n]*\n").find(body) ?: return body
+        return body.substring(m.range.last + 1).trim()
     }
 
     /** Semantic-version order: "2.10.0" > "2.9.3", and a pre-release sorts below its release ("3.6.0-beta.1" < "3.6.0"),

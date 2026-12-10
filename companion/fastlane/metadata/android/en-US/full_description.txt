@@ -1,0 +1,10 @@
+<p>ONCE is a calm, free and open-source TV app. This is the phone and tablet app.</p>
+<ul>
+<li><b>Watch live TV</b> on your phone: free channels from your country, a channel guide and favourites</li>
+<li><b>Remote for your TV</b>: control ONCE on your Android TV or TV box over Wi-Fi, with a keyboard and voice search</li>
+<li><b>Install ONCE on your TV</b> from the phone: it finds the TV on your Wi-Fi and installs the TV app for you, no computer needed</li>
+<li>Prayer times, weather and a kids profile</li>
+<li>No ads, no account needed</li>
+</ul>
+<p>Channels come from public sources on the internet; availability depends on those sources.</p>
+<p>Also available: ONCE for TV (home screen + live TV, Android 6 and newer), LG webOS, Windows, macOS, Linux and the web at once.kousozo.tech.</p>

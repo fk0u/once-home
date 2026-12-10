@@ -155,4 +155,10 @@ class UpdatesTest {
         assertFalse(Updates.isPatchFix("3.8.0", "3.8.1"))       // older candidate
         assertFalse(Updates.isPatchFix("garbage", "3.8.0"))
     }
+
+    @Test fun appNotesDropsTheDownloadGuide() {
+        val body = "## 📥 File mana?\n\n| a | b |\n\n---\n\n## Apa yang baru\n\n**ONCE v4.0.4**\n\n- x\n"
+        assertEquals("**ONCE v4.0.4**\n\n- x", Updates.appNotes(body))
+        assertEquals("**ONCE v4.0.3**\n- y", Updates.appNotes("**ONCE v4.0.3**\n- y"))
+    }
 }

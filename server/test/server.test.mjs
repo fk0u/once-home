@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { openDb, getConfig, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
-import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog } from "../src/app.mjs";
+import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes } from "../src/app.mjs";
 
 async function startTestServer() {
   const db = openDb(":memory:");
@@ -679,4 +679,11 @@ test("posters: one failing provider does not hide the other", async () => {
   const out = await defaultFetchPosters({ TMDB_API_KEY: "k", YOUTUBE_API_KEY: "k" }, fake);
   assert.equal(out.length, 1);
   assert.equal(out[0].source, "youtube");
+});
+
+test("appNotes: apps get only what changed, not the download guide", () => {
+  const body = "## 📥 File mana?\n\n| a | b |\n\n---\n\n## Apa yang baru\n\n**ONCE v4.0.4**\n\n### STB\n- x\n";
+  assert.equal(appNotes(body), "**ONCE v4.0.4**\n\n### STB\n- x");
+  assert.equal(appNotes("**ONCE v4.0.3**\n- y"), "**ONCE v4.0.3**\n- y"); // older releases: whole body
+  assert.equal(appNotes(null), "");
 });

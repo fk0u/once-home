@@ -1,0 +1,10 @@
+<p>ONCE adalah aplikasi TV yang tenang, gratis, dan open source. Ini aplikasi untuk HP dan tablet.</p>
+<ul>
+<li><b>Nonton TV live</b> di HP: saluran gratis dari negaramu, panduan acara, dan favorit</li>
+<li><b>Remote untuk TV</b>: kendalikan ONCE di Android TV atau TV box lewat Wi-Fi, lengkap dengan keyboard dan pencarian suara</li>
+<li><b>Pasang ONCE ke TV</b> dari HP: TV di Wi-Fi-mu ditemukan otomatis dan aplikasi TV dipasangkan, tanpa komputer</li>
+<li>Jadwal sholat, cuaca, dan profil anak</li>
+<li>Tanpa iklan, tanpa wajib akun</li>
+</ul>
+<p>Saluran berasal dari sumber publik di internet; ketersediaannya tergantung sumber tersebut.</p>
+<p>Juga tersedia: ONCE untuk TV (layar utama + TV live, Android 6 ke atas), LG webOS, Windows, macOS, Linux, dan web di once.kousozo.tech.</p>
