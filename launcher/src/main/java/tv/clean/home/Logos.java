@@ -10,7 +10,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 /** Pure data-layer channel logo cache & downloader (~200 px downscaled bitmaps). UI binding lives in [Ui.bindLogo]. */
 final class Logos {
@@ -32,7 +31,7 @@ final class Logos {
         return url == null ? null : cache.get(url);
     }
 
-    static void fetchAsync(String url, Consumer<Bitmap> onLoaded) {
+    static void fetchAsync(String url, Cb<Bitmap> onLoaded) {
         if (url == null || url.isEmpty()) return;
         Bitmap hit = cache.get(url);
         if (hit != null) {

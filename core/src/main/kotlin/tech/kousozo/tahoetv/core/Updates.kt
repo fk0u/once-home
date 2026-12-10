@@ -237,7 +237,7 @@ object Updates {
                 return@repeat
             }
             if (c.responseCode !in 200..299) throw java.io.IOException("HTTP ${c.responseCode}")
-            val total = c.contentLengthLong
+            val total = c.getHeaderField("Content-Length")?.trim()?.toLongOrNull() ?: -1L // contentLengthLong is API 24
             if (total > 0) {
                 val free = parent.usableSpace
                 if (free > 0 && free < total + 2L * 1024L * 1024L) {

@@ -265,7 +265,7 @@ final class Hero extends FrameLayout {
             }
             return;
         }
-        ui.postDelayed(rotate, rotateMinutes * 60_000L);
+        if (!Cfg.lite(getContext())) ui.postDelayed(rotate, rotateMinutes * 60_000L); // Lite: one wallpaper, no crossfades
         String path = walls.get(wallIndex % walls.size());
         String attr = attributions.getOrDefault(path, "");
         decode(path, bm -> {
@@ -323,6 +323,7 @@ final class Hero extends FrameLayout {
     static int artBudget(Context c) {
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return 3 * 1024 * 1024;
+        if (Cfg.tiny(c)) return 1536 * 1024; // 512 MB boxes: about one poster
         android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
         return am.isLowRamDevice() || mi.totalMem <= 1536L * 1024 * 1024 ? 3 * 1024 * 1024 : 10 * 1024 * 1024;
     }
@@ -388,7 +389,7 @@ final class Hero extends FrameLayout {
 
     static final java.util.concurrent.ExecutorService decoder = java.util.concurrent.Executors.newSingleThreadExecutor(); // never queued behind network I/O
 
-    void decode(String path, java.util.function.Consumer<Bitmap> done) {
+    void decode(String path, Cb<Bitmap> done) {
         decoder.execute(() -> {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true; BitmapFactory.decodeFile(path, o);

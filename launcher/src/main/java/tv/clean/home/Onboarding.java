@@ -467,7 +467,7 @@ public class Onboarding extends Activity {
         r.setSingleLine(); r.setEllipsize(android.text.TextUtils.TruncateAt.END);
         final int end = tail != 0 ? tail : selected ? R.drawable.ic_check : 0;
         // the icons are tinted like the text, so they are redrawn when focus flips the text between light and dark
-        final java.util.function.IntFunction<CharSequence> build = color -> {
+        final IntFn<CharSequence> build = color -> {
             CharSequence label = icon == 0 ? text : Ui.iconText(r, icon, color, text);
             return end == 0 ? label : Ui.textIcon(r, label, end, color);
         };

@@ -44,7 +44,7 @@ final class MediaHome extends FrameLayout {
     private TextView watchBtn;
     private int shown = -1;
     private final java.util.Map<String, Runnable> snapBinders = new java.util.HashMap<>();
-    private final java.util.function.Consumer<String> snapCb = key -> { Runnable r = snapBinders.get(key); if (r != null) r.run(); };
+    private final Cb<String> snapCb = key -> { Runnable r = snapBinders.get(key); if (r != null) r.run(); };
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();

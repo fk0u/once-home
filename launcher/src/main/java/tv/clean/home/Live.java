@@ -256,13 +256,13 @@ public class Live extends Activity {
     }
 
     /** Channel list + guide, cached for 6 h and shared with the Live TV player. Callbacks run on the main thread. */
-    static void fetch(android.content.Context c, java.util.function.Consumer<List<LocalTv.Entry>> list,
-                      java.util.function.Consumer<Epg> guide, Runnable failed) { fetch(c, false, list, guide, failed); }
+    static void fetch(android.content.Context c, Cb<List<LocalTv.Entry>> list,
+                      Cb<Epg> guide, Runnable failed) { fetch(c, false, list, guide, failed); }
 
     /** [listOnly] = just the channel list (no guide, no stream probing, no popularity lookup): Home uses it so the hero can preview
      *  a channel before the Live TV screen was ever opened, without weighing on a 1 GB stick. */
-    static void fetch(android.content.Context c, boolean listOnly, java.util.function.Consumer<List<LocalTv.Entry>> list,
-                      java.util.function.Consumer<Epg> guide, Runnable failed) {
+    static void fetch(android.content.Context c, boolean listOnly, Cb<List<LocalTv.Entry>> list,
+                      Cb<Epg> guide, Runnable failed) {
         Handler main = new Handler(Looper.getMainLooper());
         SourceHealth.init(new java.io.File(c.getCacheDir(), "source-health.tsv"), new java.io.File(c.getFilesDir(), "source-banned.txt")); // bans: durable
         Sources.initCache(c.getCacheDir());
