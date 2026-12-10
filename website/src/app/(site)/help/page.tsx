@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Help from "@/components/ed/Help";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "ONCE · Bantuan & FAQ",
-  description: "Jawaban untuk pertanyaan yang paling sering: perangkat yang didukung, cara unduh, Play Protect, layar hitam di Google TV, dan cara kembali ke launcher bawaan.",
+  title: "ONCE · Help & FAQ",
+  description: "Answers to the most common questions: supported devices, downloads, Play Protect, the Google TV black screen, and getting the stock launcher back.",
+  alternates: { canonical: `${SITE}/help` },
 };
 
 export default function Page() {

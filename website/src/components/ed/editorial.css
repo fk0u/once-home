@@ -201,4 +201,4 @@
 .ed .ed-faq details[open] summary::after { content: "–"; }
 .ed .ed-faq details > div { margin-top: 12px; line-height: 1.65; max-width: 72ch; opacity: .88; }
 .ed .ed-faq ol { padding-left: 1.2em; margin: 0; display: grid; gap: 8px; }
-.ed .ed-faq code { word-break: break-all; }
+.ed .ed-faq code { overflow-wrap: anywhere; }
