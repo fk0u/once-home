@@ -1,0 +1,3 @@
+• Lite mode without glass effects, much lighter on memory (fits 512 MB TVs)
+• New welcome screen and remote guide on first setup
+• Android 6 crash fixes

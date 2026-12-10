@@ -1,0 +1,3 @@
+• Mode Ringan tanpa efek kaca, lebih hemat memori (cocok untuk TV RAM 512 MB)
+• Layar sambutan dan panduan remote saat pertama pasang
+• Perbaikan crash di Android 6
