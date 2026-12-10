@@ -93,11 +93,8 @@ object SourceHealth {
             target.parentFile?.mkdirs()
             val tmp = File(target.parentFile, "${target.name}.tmp")
             tmp.writeText(content)
-            try {
-                Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
+            // rename(2) in the same folder is atomic and works on every Android version (java.nio.file needs API 26)
+            if (!tmp.renameTo(target)) { target.writeText(content); tmp.delete() }
         }
     }
 

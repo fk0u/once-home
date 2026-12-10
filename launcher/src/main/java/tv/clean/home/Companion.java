@@ -432,7 +432,7 @@ final class Companion extends NanoWSD {
 
     /** One message from a paired controller, from the local socket or the tunnel. Answers go through [reply];
      *  false means the sender speaks a protocol we can't (a socket then closes). */
-    boolean process(String text, java.util.function.Consumer<String> reply) {
+    boolean process(String text, Cb<String> reply) {
             Protocol.Decoded dec = Protocol.decode(text);
             if (dec == null) {
                 reply.accept(Protocol.error("", "bad_json", "unrecognized message", "s-" + serverSeq.incrementAndGet()).toString());

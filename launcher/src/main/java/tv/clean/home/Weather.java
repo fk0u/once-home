@@ -25,7 +25,7 @@ final class Weather {
     }
 
     /** Fetch when stale; `done` runs on the caller's handler with the JSON (cached or fresh). */
-    static void refresh(Context c, SharedPreferences p, boolean force, java.util.function.Consumer<JSONObject> done, android.os.Handler ui) {
+    static void refresh(Context c, SharedPreferences p, boolean force, Cb<JSONObject> done, android.os.Handler ui) {
         String cached = p.getString("weather2", null);
         if (cached != null) try { done.accept(new JSONObject(cached)); } catch (Exception ignored) {}
         if (!force && System.currentTimeMillis() - p.getLong("weather2_at", 0) < TTL) return;

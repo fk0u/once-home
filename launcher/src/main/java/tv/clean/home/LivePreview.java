@@ -66,7 +66,7 @@ final class LivePreview {
     private Runnable pending, timeout, snapJob, hideSurfaceJob;
 
     /** A picture of [channelUrl] was just saved (UI thread): Home refreshes that card. */
-    static volatile java.util.function.Consumer<String> snapListener;
+    static volatile Cb<String> snapListener;
 
     private static String sha1(String s) {
         try {
@@ -133,7 +133,7 @@ final class LivePreview {
             java.io.File dir = new java.io.File(c.getCacheDir(), "snaps"); dir.mkdirs();
             java.io.File out = new java.io.File(dir, sha1(key) + ".jpg");
             try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) { bm.compress(Bitmap.CompressFormat.JPEG, 72, os); }
-            java.util.function.Consumer<String> l = snapListener;
+            Cb<String> l = snapListener;
             if (l != null) l.accept(key);
         } finally {
             if (!bm.isRecycled()) bm.recycle();

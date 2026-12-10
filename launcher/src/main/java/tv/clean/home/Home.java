@@ -83,7 +83,8 @@ public class Home extends Activity {
     // ---------------------------------------------------------------- lifecycle
 
     @Override protected void onCreate(Bundle b) {
-        GlassDrawable.solid = Cfg.plain(this); // Classic: every panel flat and opaque
+        GlassDrawable.solid = Cfg.lite(this); // Classic and Lite: every panel flat and opaque, no glass gradients
+        GlassDrawable.warm = !Cfg.plain(this); // Lite keeps ONCE's warm colours; Classic its grey
         super.onCreate(b);
         Logos.init(getCacheDir());
         bootStartMs = android.os.SystemClock.elapsedRealtime();

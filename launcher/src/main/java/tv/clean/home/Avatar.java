@@ -15,7 +15,7 @@ final class Avatar {
     static void reset(Context c) { cached = null; file(c).delete(); }
 
     /** Calls `done` on the main thread with the photo (cached immediately if present, fetched otherwise). */
-    static void load(Context c, java.util.function.Consumer<Bitmap> done) {
+    static void load(Context c, Cb<Bitmap> done) {
         if (cached != null) { done.accept(cached); return; }
         File f = file(c);
         String url = Cfg.s(c, "avatar_url", R.string.avatar_url);

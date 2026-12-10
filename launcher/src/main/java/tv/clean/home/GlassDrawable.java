@@ -30,11 +30,13 @@ final class GlassDrawable extends Drawable {
 
     /** Classic home style: flat, opaque panels with small corners (a 2017 TV menu), no sheen, no see-through. */
     static boolean solid;
+    /** Lite mode (solid, not Classic): the same flat panels on ONCE's warm cocoa instead of Classic's grey. */
+    static boolean warm;
     private static final Paint flat = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-    static { edge.setStyle(Paint.Style.STROKE); edge.setColor(0xFF3A3F47); }
+    static { edge.setStyle(Paint.Style.STROKE); }
 
-    static int opaque(int argb) { // the colour as it would look over the Classic panel grey, fully opaque
-        int a = argb >>> 24, base = 0xFF23272E;
+    static int opaque(int argb) { // the colour as it would look over the panel base, fully opaque
+        int a = argb >>> 24, base = warm ? 0xFF241C18 : 0xFF23272E;
         int r = (((argb >> 16) & 255) * a + ((base >> 16) & 255) * (255 - a)) / 255;
         int g = (((argb >> 8) & 255) * a + ((base >> 8) & 255) * (255 - a)) / 255;
         int b = ((argb & 255) * a + (base & 255) * (255 - a)) / 255;
@@ -46,6 +48,7 @@ final class GlassDrawable extends Drawable {
             float rr = Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density);
             int al = flat.getAlpha(); flat.setColor(opaque(fill)); flat.setAlpha(al); // setColor resets alpha
             c.drawRoundRect(r, rr, rr, flat);
+            edge.setColor(warm ? 0xFF3D332D : 0xFF3A3F47); edge.setAlpha(al);
             edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge);
             return;
         }
@@ -57,5 +60,5 @@ final class GlassDrawable extends Drawable {
     @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), solid ? Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density) : radius); }
     @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
-    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    @Override public int getOpacity() { return solid && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
 }

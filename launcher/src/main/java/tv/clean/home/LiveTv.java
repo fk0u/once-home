@@ -209,8 +209,9 @@ public class LiveTv extends Activity {
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(initTuning.getMinBufferMs(), initTuning.getMaxBufferMs(),
                         initTuning.getBufferForPlaybackMs(), initTuning.getBufferForPlaybackAfterRebufferMs())
-                .setPrioritizeTimeOverSizeThresholds(true)
-                .setBackBuffer(initTuning.getMinBufferMs() > 16_000 ? 20_000 : 10_000, true) // pause / rewind without refetching
+                .setPrioritizeTimeOverSizeThresholds(!Cfg.tiny(this))
+                .setTargetBufferBytes(Cfg.tiny(this) ? 8 * 1024 * 1024 : C.LENGTH_UNSET) // 512 MB boxes: cap the buffer at 8 MB
+                .setBackBuffer(Cfg.tiny(this) ? 0 : initTuning.getMinBufferMs() > 16_000 ? 20_000 : 10_000, true) // pause / rewind without refetching
                 .build();
         // Remember how fast this TV's connection was: the next channel starts at the right quality straight away (no ramp-up stalls),
         // and nothing is capped — adaptive quality still goes as high as the stream allows.
