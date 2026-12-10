@@ -183,26 +183,26 @@ jobs:
       - name: Build Android APKs (public, no API keys)
         shell: bash
         run: |
-          ./gradlew --no-daemon -PpublicBuild :launcher:assembleRelease :launcher:assembleStandalone :launcher:assembleHospitality :companion:assembleRelease
+          ./gradlew --no-daemon -PpublicBuild :launcher:assembleRelease :launcher:assembleStandalone :companion:assembleRelease
           mkdir -p dist
           cp launcher/build/outputs/apk/release/launcher-release.apk dist/ONCE-Android-TV.apk
-          cp launcher/build/outputs/apk/standalone/launcher-standalone.apk dist/ONCE-Android-TV-Standalone.apk
           cp launcher/build/outputs/apk/standalone/launcher-standalone.apk dist/ONCE-Live-Android-TV.apk
-          cp launcher/build/outputs/apk/hospitality/launcher-hospitality.apk dist/ONCE-Hospitality-Android-TV.apk
           cp companion/build/outputs/apk/release/companion-release.apk dist/ONCE-Phone-and-Tablet.apk
           (cd dist && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ONCE-android-apks
           path: dist/*
-      # Release notes = this version's section of CHANGELOG.md (also shown inside the apps).
+      # Release notes = a plain "which file do I download?" guide, then this version's section of CHANGELOG.md
+      # (the changelog part is also shown inside the apps). ONCE+ Hospitality is not released publicly.
       - if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
           v="${GITHUB_REF_NAME#v}"
           vb="${v%%-*}"
-          awk -v v="$v" -v vb="$vb" '$0 ~ "^## " {p = ($2 == v || $2 == vb)} p && !/^## /' CHANGELOG.md > release-notes.md
-          test -s release-notes.md || echo "ONCE $v" > release-notes.md
+          awk -v v="$v" -v vb="$vb" '$0 ~ "^## " {p = ($2 == v || $2 == vb)} p && !/^## /' CHANGELOG.md > changes.md
+          test -s changes.md || echo "ONCE $v" > changes.md
+          { cat .github/release-guide.md; echo "## Apa yang baru"; cat changes.md; } > release-notes.md
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:

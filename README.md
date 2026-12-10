@@ -97,6 +97,8 @@ Lebih banyak di [`docs/screenshots/`](docs/screenshots/README.md).
 
 ## Pasang dalam 3 menit
 
+> 🎬 **[Tonton video panduan instalasi (±70 detik)](docs/readme/install-tutorial.mp4)**, termasuk cara melewati peringatan Play Protect.
+
 > **Pilih perangkatmu**, lalu buka langkahnya. Semua file berasal dari
 > [rilis terbaru](https://github.com/fk0u/once-home/releases/latest).
 

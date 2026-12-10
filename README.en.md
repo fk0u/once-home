@@ -97,6 +97,8 @@ More in [`docs/screenshots/`](docs/screenshots/README.md).
 
 ## Install in 3 minutes
 
+> 🎬 **[Watch the install video (~70 s, Indonesian)](docs/readme/install-tutorial.mp4)**, including how to get past the Play Protect warning.
+
 > **Pick your device**, then open its steps. Every file comes from the
 > [latest release](https://github.com/fk0u/once-home/releases/latest).
 

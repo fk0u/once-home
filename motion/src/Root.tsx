@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {InstallTutorial, INSTALL_TUTORIAL_FRAMES} from './InstallTutorial';
 import {OnceChannel} from './OnceChannel';
 import {OnceSplash} from './OnceSplash';
 import {OnceSlate} from './OnceSlate';
@@ -15,5 +16,6 @@ export const Root: React.FC = () => (
     <Composition id="OnceSlate" component={OnceSlate} durationInFrames={240} fps={30} width={1280} height={720} />
     {/* README banner: bumper + real screenshots, rendered to docs/readme/once-hero.gif */}
     <Composition id="ReadmeHero" component={ReadmeHero} durationInFrames={SPLASH + 4 * SLIDE} fps={30} width={1280} height={640} />
+      <Composition id="InstallTutorial" component={InstallTutorial} durationInFrames={INSTALL_TUTORIAL_FRAMES} fps={30} width={1280} height={720} />
   </>
 );
