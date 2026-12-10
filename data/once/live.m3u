@@ -36,12 +36,6 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
-#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -53,16 +47,12 @@ https://tvstreamcast.com/tawaftv.m3u8
 https://live.efarinatv.com/hls/bgtaufikganteng.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id@SD" tvg-logo="https://i.imgur.com/sXsAcZ3.png" group-title="General",Garuda TV (1080p)
 https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8
-#EXTINF:-1 tvg-id="GTV.id@HD" tvg-logo="https://i.imgur.com/jjuKnYs.png" group-title="General",GTV (Indonesia) HD (1080p)
-http://202.150.172.59/GTVHD/index.m3u8
 #EXTINF:-1 tvg-id="IAmChannel.id@SD" tvg-logo="https://i.imgur.com/Gg6OcGT.png" http-referrer="https://iamchannel.org/" group-title="Religious",I Am Channel (576p)
 #EXTVLCOPT:http-referrer=https://iamchannel.org/
 https://61146e7ab7a66.streamlock.net:8089/tes/1/chunklist.m3u8
 #EXTINF:-1 tvg-id="IndonesianaTV.id@SD" tvg-logo="https://i.imgur.com/192wiS1.png" http-referrer="https://indonesiana.tv/" group-title="Entertainment",Indonesiana.TV (720p)
 #EXTVLCOPT:http-referrer=https://indonesiana.tv/
 https://tvstreamcast.com/indonesiana.m3u8
-#EXTINF:-1 tvg-id="Indosiar.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Indosiar_2015.svg/960px-Indosiar_2015.svg.png" group-title="General",Indosiar HD (1080p)
-http://202.150.172.59/Indosiar/index.m3u8
 #EXTINF:-1 tvg-id="JambiTV.id@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/1/15/Jambi_TV.png" group-title="General",Jambi TV
 https://jambitv.globaldigitalcore.com/hls/sah5tu7Eiveepohyieyie3OoteL2anga.m3u8
 #EXTINF:-1 tvg-id="JawaPosTV.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Jawa_Pos_TV_2024.svg/960px-Jawa_Pos_TV_2024.svg.png" group-title="General",Jawa Pos TV Jakarta (720p)
@@ -108,8 +98,6 @@ http://122.248.43.242:1935/PONTV/_definst_/myStream/playlist.m3u8
 #EXTINF:-1 tvg-id="RadarLampungTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/4/42/Logo_RadarTV_Lampung.png" http-referrer="https://radartvnews.com/live-streaming/" group-title="Undefined",Radar Lampung TV (480p)
 #EXTVLCOPT:http-referrer=https://radartvnews.com/live-streaming/
 https://www.streaming.radartv.co.id/hls/test.m3u8
-#EXTINF:-1 tvg-id="RCTI.id@HD" tvg-logo="https://i.imgur.com/iLFx8ia.png" group-title="General",RCTI HD (1080p)
-http://202.150.172.59/RCTIHD/index.m3u8
 #EXTINF:-1 tvg-id="RCTV.id@SD" tvg-logo="https://i.imgur.com/CyIlt0y.png" http-referrer="https://www.radarcirebon.tv/livestreaming/" group-title="Undefined",RCTV (Indonesia) (720p) [Not 24/7]
 #EXTVLCOPT:http-referrer=https://www.radarcirebon.tv/livestreaming/
 https://v10.siar.us/rctv/live/playlist.m3u8
@@ -127,8 +115,6 @@ https://sampit-tv.siar.us/live/sampit-tv.m3u8
 #EXTINF:-1 tvg-id="SangajiTV.id@SD" tvg-logo="https://i.imgur.com/4rTNT8F.png" http-referrer="https://sangajitv.co.id/" group-title="Undefined",Sangaji TV (720p)
 #EXTVLCOPT:http-referrer=https://sangajitv.co.id/
 https://cdn.adyadigitalteknologi.com:8090/vod/relay.m3u8
-#EXTINF:-1 tvg-id="SCTV.id@SD" tvg-logo="https://i.imgur.com/EMmOvnQ.png" group-title="General",SCTV
-http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SMTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/id/6/6e/Logo_SMTV_Sumedang.png" http-referrer="https://smtv.digital/" group-title="Undefined",SMTV (720p)
 #EXTVLCOPT:http-referrer=https://smtv.digital/
 https://e.siar.us/live/smtv.m3u8
@@ -192,8 +178,6 @@ https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8
 https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Gorontalo" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Gorontalo (480p)
 https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8
-#EXTINF:-1 tvg-id="TVRI.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI HD (1080p)
-http://202.150.172.59/TVRI/index.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jakarta" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jakarta (576i) [Not 24/7]
 https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8
 #EXTINF:-1 tvg-id="TVRI.id@Jambi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/TVRILogo2019.svg/960px-TVRILogo2019.svg.png" group-title="General",TVRI Jambi (720p) [Not 24/7]
@@ -2473,6 +2457,12 @@ https://astatv.karaa.web.id/api/s/5963.m3u8
 https://astatv.karaa.web.id/api/s/5676.m3u8
 #EXTINF:-1 tvg-id="5675" tvg-name="MasterChef Colombia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uaVv2QSI4yRla7Sk7K7rNWVsvd3Mu8rcwTq_AZ3eg9HppqTszkxUfPKYNjNlb7rrpb3CMsCoKmo7yPLGKytj8C7gloYcex5BJa0-GiRSNeJ52vUfl8D3SzZegXPgnFNyRkrFb7yZffd2qcbJ_K2hwfgLRsyfwCr2N58drzqb3FYLKJY" group-title="Entertainment",MasterChef Colombia
 https://astatv.karaa.web.id/api/s/5675.m3u8
+#EXTINF:-1 tvg-id="6228" tvg-name="MasterChef Danmarks største madtalenter" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hZ5GE8dIOFEyRMEoI_DSpQcKLudN8bOeLA-OfWmNIHtBcyYFHJkOeoVlfRnwy0RMdo1BVaJ5qCwBv4zCkZA3VHbXQeg6Ad4zQDsI_DdDRP-HNNM_DJct0hMqzZPd0lxmRMhdQMlP5YXF4-R1gcSLgPqWTir-" group-title="Entertainment",MasterChef Danmarks største madtalenter
+https://astatv.karaa.web.id/api/s/6228.m3u8
+#EXTINF:-1 tvg-id="6241" tvg-name="Masterchef Jul" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Ia7nnhAuMgaviRdVFmHaUmT9xW1P7FZ--H8qorpPo-8DQF-m7hROKVuQBAYlBHav0B76p1_KMCc6-5Ef1agEEXUdJ0bWQz8JzlAWs2NlHmboXKLD_9Z91NTdrOhD-T_mjg9tUMVQTyVjIRTrnLbQYn8VhHWR" group-title="Entertainment",Masterchef Jul
+https://astatv.karaa.web.id/api/s/6241.m3u8
+#EXTINF:-1 tvg-id="5527" tvg-name="MasterChef México" tvg-logo="https://astatv.karaa.web.id/api/lg?t=IfMLOnBDB1nlyurIauDV8cCQjZY9W3WxQAZQ70oodEVPck6Uf9SJRUfRtl4zEzT_CoUcTWv5EeIV28fMXJbI7S5Dy6WnU_k-4bfHtIgfprqPi0heH13LpsX-pCrJo9nb0sF_UhgkAeVskpY1sxFuWlKNov6b6uBRHP-vKq2Jd_2_wp0" group-title="Entertainment",MasterChef México
+https://astatv.karaa.web.id/api/s/5527.m3u8
 #EXTINF:-1 tvg-id="6871" tvg-name="MLB" tvg-logo="https://astatv.karaa.web.id/api/lg?t=JvlmhkY_4jIz9LX3EQPr_s0cw7h-ujWlJEy5lTmlpKkvVCA1U216MmzlCFIIpXuINdFURyoiRM5Rr5HgV5zgL_Tl1bwMExeJExm2rh3uaJjnmSAmzWPASEqCGDqn2ZOyM_vrHVf9PriBaCZOhN-0IhywUkKR" group-title="Entertainment",MLB
 https://astatv.karaa.web.id/api/s/6871.m3u8
 #EXTINF:-1 tvg-id="5931" tvg-name="Modern Marvels" tvg-logo="https://astatv.karaa.web.id/api/lg?t=7rkM3PiPgOzvx6zNx8f5K1C8e5O6HejxrjcKQaWcQjeMTH6cvMkryMuXCsT2nHU6XyWM4qgxxLsYY5zo_Tr1SpvigG8K1Y-86iNMWYzVRDOsKf1TqDzjCd9UH4NRHcr7szo6JBLp0fCyRFVJsjhMqMLIi7Fi" group-title="Entertainment",Modern Marvels
