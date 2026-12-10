@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", id: "Beranda", en: "Home" },
   { href: "/install", id: "Pasang", en: "Install" },
   { href: "/stats", id: "Statistik", en: "Stats" },
+  { href: "/help", id: "Bantuan", en: "Help" },
   { href: "/roadmap", id: "Rencana", en: "Roadmap" },
   { href: "/watch", id: "Tonton", en: "Watch" },
 ];
