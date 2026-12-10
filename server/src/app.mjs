@@ -400,20 +400,24 @@ export function createTahoeServer({
   const reportIp = new RateWindow(30, 60 * 60_000);
   let projectCache = { at: 0, value: null };
   let projectInFlight = null;
+  let projectRetryAt = 0;
   async function getCachedProject() {
     if (projectCache.value && Date.now() - projectCache.at < downloadsTtlMs) return projectCache.value;
+    if (Date.now() < projectRetryAt) return projectCache.value;
     if (!projectInFlight) projectInFlight = (async () => {
       try { projectCache = { at: Date.now(), value: { ...(await fetchProject()), updated_at: new Date().toISOString() } }; }
-      catch { /* keep the stale numbers */ } finally { projectInFlight = null; }
+      catch { projectRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ } finally { projectInFlight = null; }
     })();
     await projectInFlight;
     return projectCache.value;
   }
   let downloadsCache = { at: 0, value: null };
+  let downloadsRetryAt = 0;
   async function getCachedDownloads() {
     if (downloadsCache.value && Date.now() - downloadsCache.at < downloadsTtlMs) return downloadsCache.value;
+    if (Date.now() < downloadsRetryAt) return downloadsCache.value; // GitHub failed lately: don't spend the rate limit
     try { downloadsCache = { at: Date.now(), value: { ...(await fetchDownloads()), updated_at: new Date().toISOString() } }; }
-    catch { /* keep the stale numbers */ }
+    catch { downloadsRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ }
     return downloadsCache.value;
   }
   function adminCookie(token) {
