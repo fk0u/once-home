@@ -11,6 +11,8 @@
 
 - [Overview](#overview)
 - [Prerequisites](#prerequisites)
+- [Video](#video)
+- [Play Protect](#play-protect)
 - [Install from your phone](#install-from-your-phone)
 - [Install from a computer](#install-from-a-computer)
 - [Desktop app](#desktop-app)
@@ -43,6 +45,20 @@ For an Android TV:
   1. Open **Settings → Device Preferences → About**.
   2. Select **Build** 7 times until it says you are a developer.
   3. Open **Settings → Device Preferences → Developer options** and turn on **USB debugging**.
+
+## Video
+
+A ~70 s guide (in Indonesian): picking the right file, installing the phone app, getting past the Play Protect warning, and putting ONCE on the TV from the phone.
+
+[▶️ Watch the install video](readme/install-tutorial.mp4)
+
+## Play Protect
+
+ONCE isn't from the Play Store, so Android may show **"Blocked by Play Protect"** or **"Unknown app"**. ONCE is free and open source; the code is in this repo.
+
+1. Tap **More details → Install anyway**. This is the recommended way: Play Protect stays on.
+2. **Only if there is no "Install anyway" button:** open **Play Store → profile picture → Play Protect → ⚙️**, turn off **Scan apps with Play Protect**, install ONCE, then **turn it back on**.
+3. Only download from the [official release](https://github.com/fk0u/once-home/releases/latest) or [once.kousozo.tech](https://once.kousozo.tech).
 
 ## Install from your phone
 

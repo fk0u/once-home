@@ -13,7 +13,7 @@ then offer the update.
 | Artifact | Platform |
 |---|---|
 | `ONCE-Android-TV.apk` | Android TV launcher |
-| `ONCE-Live-Android-TV.apk` (= `ONCE-Android-TV-Standalone.apk`) | Live TV only, installed next to the stock launcher (`tech.kousozo.once.live`) |
+| `ONCE-Live-Android-TV.apk` | Live TV only, installed next to the stock launcher (`tech.kousozo.once.live`) |
 | `ONCE-TV-Suite-Bundle.zip` | All APKs in one zip |
 | `ONCE-Phone-and-Tablet.apk` | Android phone and tablet |
 | `ONCE-macos-arm64.dmg`, `ONCE-macos-intel.dmg` | macOS |

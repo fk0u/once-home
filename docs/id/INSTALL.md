@@ -11,6 +11,8 @@
 
 - [Gambaran](#gambaran)
 - [Persiapan](#persiapan)
+- [Video](#video)
+- [Play Protect](#play-protect)
 - [Pasang dari HP](#pasang-dari-hp)
 - [Pasang dari komputer](#pasang-dari-komputer)
 - [Aplikasi desktop](#aplikasi-desktop)
@@ -38,6 +40,20 @@ Semua file ada di halaman [rilis terbaru](https://github.com/fk0u/once-home/rele
   1. Buka **Setelan → Preferensi Perangkat → Tentang**.
   2. Pilih **Build** 7 kali sampai muncul tulisan Anda sudah menjadi developer.
   3. Buka **Setelan → Preferensi Perangkat → Opsi developer**, lalu nyalakan **USB debugging**.
+
+## Video
+
+Video panduan ±70 detik: memilih file yang tepat, memasang aplikasi HP, melewati peringatan Play Protect, lalu memasang ONCE ke TV dari HP.
+
+[▶️ Tonton video panduan](../readme/install-tutorial.mp4)
+
+## Play Protect
+
+ONCE tidak dari Play Store, jadi Android bisa menampilkan **"Diblokir oleh Play Protect"** atau **"Aplikasi tidak dikenal"**. ONCE gratis dan open source; kodenya bisa dicek di repo ini.
+
+1. Ketuk **Detail lainnya → Tetap instal**. Ini cara yang disarankan: Play Protect tetap menyala.
+2. **Hanya jika tombol "Tetap instal" tidak ada:** buka **Play Store → foto profil → Play Protect → ⚙️**, matikan **Pindai aplikasi dengan Play Protect**, pasang ONCE, lalu **nyalakan lagi**. Jangan biarkan mati: Play Protect melindungi HP dari aplikasi berbahaya.
+3. Pastikan file diunduh dari [rilis resmi](https://github.com/fk0u/once-home/releases/latest) atau [once.kousozo.tech](https://once.kousozo.tech), bukan dari grup atau situs lain.
 
 ## Pasang dari HP
 
