@@ -188,6 +188,7 @@ private fun SendLog() {
         GhostButton(tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.log_save"), Icons.Rounded.BugReport) {
             saved = runCatching {
                 val text = desktopReport()
+                Thread { tech.kousozo.tahoetv.core.ControlPlane.sendReport(DesktopPush.profile(), "user", "Kirim log (desktop)", text) }.apply { isDaemon = true }.start()
                 val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"))
                 val out = java.io.File(System.getProperty("user.home"), "Downloads/ONCE-log-$stamp.txt").apply { parentFile.mkdirs(); writeText(text) }
                 java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(text), null)
@@ -207,6 +208,9 @@ private fun SendLog() {
         }
     }
     saved?.let { Text(it, color = Tahoe.Dim, fontSize = 13.sp) }
+    var crashOn by remember { mutableStateOf(Settings.crashReports) }
+    SwitchRow(tech.kousozo.tahoetv.core.I18n.get(lang, "diag.crash_reports"), crashOn) { crashOn = !crashOn; Settings.crashReports = crashOn }
+    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "diag.crash_reports_sub"), color = Tahoe.Dim, fontSize = 12.sp)
 }
 
 private fun desktopReport(): String = tech.kousozo.tahoetv.core.DiagLog.report(

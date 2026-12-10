@@ -104,6 +104,7 @@ public class Home extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 901);
         }
         PushHelper.scheduleBackgroundPoll(this);
+        if (Cfg.p(this).getBoolean("crash_reports", true)) ControlPlane.flushCrash(PushHelper.profile(this)); // the last run's crash, once
         pushStream = ControlPlane.startPushStream(getFilesDir(), PushHelper.profile(this), new ControlPlane.PushListener() {
             @Override public void onNotification(ControlPlane.PushNotification n) {
                 PushHelper.showSystemNotification(Home.this, n);

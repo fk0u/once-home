@@ -23,6 +23,13 @@ import {
   upsertDevice,
   VERSION_PLATFORMS,
   HOSPITALITY_APPS,
+  REPORT_KINDS,
+  insertReport,
+  listReports,
+  getReport,
+  setReportStatus,
+  deleteReport,
+  getReportSummary,
 } from "./db.mjs";
 import {
   extractBearerOrCookie,
@@ -55,6 +62,60 @@ const GITHUB_REPO = "fk0u/once-home";
 const MAX_BODY_BYTES = 64 * 1024;
 const DEFAULT_PLAYLIST_URL = "https://iptv-org.github.io/iptv/countries/id.m3u";
 const DHANY_PLAYLIST_URL = "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u";
+
+/** Download counts of every GitHub release: total, per release and per file kind (TV, phone, desktop…). */
+export async function defaultFetchDownloads() {
+  const releases = [];
+  for (let page = 1; page <= 5; page++) {
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100&page=${page}`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "ONCE-ControlPlane" },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) throw new Error(`GitHub ${r.status}`);
+    const list = await r.json();
+    releases.push(...list);
+    if (list.length < 100) break;
+  }
+  return summarizeDownloads(releases);
+}
+
+/** Groups a release file into what people would call it. */
+export function assetKind(name) {
+  const n = String(name).toLowerCase();
+  if (n.endsWith(".sha256") || n === "sha256sums" || n.endsWith(".txt")) return null;
+  if (n.includes("live") && n.endsWith(".apk")) return "Live TV (APK)";
+  if (n.includes("hospitality")) return "Hospitality (APK)";
+  if (n.includes("phone") || n.includes("companion") || n.includes("mobile")) return "Phone (APK)";
+  if (n.endsWith(".apk")) return "Android TV (APK)";
+  if (n.endsWith(".ipk")) return "LG webOS";
+  if (n.endsWith(".dmg")) return "macOS";
+  if (n.endsWith(".msi") || n.endsWith(".exe")) return "Windows";
+  if (n.endsWith(".deb") || n.endsWith(".appimage") || n.endsWith(".rpm")) return "Linux";
+  if (n.endsWith(".zip")) return "TV Suite (zip)";
+  return "Other";
+}
+
+export function summarizeDownloads(releases) {
+  let total = 0;
+  const byKind = {}, byRelease = [];
+  for (const rel of releases || []) {
+    if (rel.draft) continue;
+    let relTotal = 0;
+    for (const a of rel.assets || []) {
+      const kind = assetKind(a.name);
+      if (!kind) continue;
+      const c = Number(a.download_count) || 0;
+      relTotal += c; byKind[kind] = (byKind[kind] || 0) + c;
+    }
+    total += relTotal;
+    byRelease.push({ tag: String(rel.tag_name || ""), date: String(rel.published_at || "").slice(0, 10), downloads: relTotal });
+  }
+  return {
+    total,
+    by_kind: Object.entries(byKind).map(([kind, downloads]) => ({ kind, downloads })).sort((a, b) => b.downloads - a.downloads),
+    by_release: byRelease.slice(0, 30),
+  };
+}
 
 function sanitizeStr(v, max = 160) {
   return String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim().slice(0, max);
@@ -324,6 +385,8 @@ export function createTahoeServer({
   fetchPosters = defaultFetchPosters,
   channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
+  fetchDownloads = defaultFetchDownloads,
+  downloadsTtlMs = 60 * 60_000,
 }) {
   const limiter = new LoginLimiter();
   const sseClients = new Set();
@@ -331,6 +394,15 @@ export function createTahoeServer({
   const MAX_SSE = 5000;
   /** Heartbeats per address: a home with a few TVs and phones stays far below; a script inventing device ids does not. */
   const heartbeatIp = new RateWindow(120, 10 * 60_000);
+  /** Crash and log reports per address (the per-device daily cap is in insertReport). */
+  const reportIp = new RateWindow(30, 60 * 60_000);
+  let downloadsCache = { at: 0, value: null };
+  async function getCachedDownloads() {
+    if (downloadsCache.value && Date.now() - downloadsCache.at < downloadsTtlMs) return downloadsCache.value;
+    try { downloadsCache = { at: Date.now(), value: { ...(await fetchDownloads()), updated_at: new Date().toISOString() } }; }
+    catch { /* keep the stale numbers */ }
+    return downloadsCache.value;
+  }
   function adminCookie(token) {
     const flags = [`tahoe_admin=${encodeURIComponent(token)}`, "Path=/", "HttpOnly", "SameSite=Strict", `Max-Age=${7 * 24 * 3600}`];
     if (secureCookies) flags.push("Secure");
@@ -630,6 +702,28 @@ export function createTahoeServer({
         );
       }
 
+      if (method === "POST" && path === "/api/devices/report") {
+        const body = await readJsonBody(req);
+        const deviceId = sanitizeStr(body.device_id, 80).replace(/[^a-zA-Z0-9._:-]/g, "");
+        if (deviceId.length < 8) return sendJson(res, 400, { error: "Valid device_id required" }, cors);
+        const kind = REPORT_KINDS.includes(body.kind) ? body.kind : "error";
+        if (!reportIp.hit(clientIp(req))) return sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "3600" });
+        const id = insertReport(db, {
+          device_id: deviceId,
+          kind,
+          app_role: ALLOWED_ROLES.has(body.app_role) ? body.app_role : "",
+          platform: ALLOWED_PLATFORMS.has(body.platform) ? body.platform : "",
+          app_version: sanitizeStr(body.app_version, 32),
+          version_code: Math.max(0, Math.min(999_999, Number(body.version_code) || 0)),
+          device_model: sanitizeStr(body.device_model, 80),
+          os_version: sanitizeStr(body.os_version, 64),
+          message: sanitizeStr(body.message, 500),
+          log: typeof body.log === "string" ? body.log.slice(-48_000) : "",
+        });
+        if (id == null) return sendJson(res, 429, { error: "Daily report limit reached" }, cors);
+        return sendJson(res, 200, { ok: true, id }, cors);
+      }
+
       if (method === "GET" && path === "/api/push/pending") {
         const deviceId = sanitizeStr(u.searchParams.get("device_id"), 80);
         if (deviceId.length < 8) return sendJson(res, 400, { error: "device_id required" }, cors);
@@ -834,6 +928,48 @@ export function createTahoeServer({
         if (!admin) return;
         const days = Math.max(1, Math.min(365, Number(u.searchParams.get("days")) || 30));
         return sendJson(res, 200, getAnalytics(db, days), cors);
+      }
+
+      if (method === "GET" && path === "/api/admin/stats") {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const days = Math.max(1, Math.min(365, Number(u.searchParams.get("days")) || 30));
+        return sendJson(res, 200, {
+          overview: getFleetOverview(db, sseClients.size),
+          analytics: getAnalytics(db, days),
+          downloads: await getCachedDownloads(),
+          reports: getReportSummary(db),
+          latest_release: await getCachedRelease(),
+        }, cors);
+      }
+
+      if (method === "GET" && path === "/api/admin/reports") {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const p = (k) => sanitizeStr(u.searchParams.get(k), 80);
+        return sendJson(res, 200, listReports(db, { kind: p("kind"), status: p("status"), search: p("q"), limit: Number(p("limit")) || 50, offset: Number(p("offset")) || 0 }), cors);
+      }
+
+      if (path.startsWith("/api/admin/reports/")) {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const id = Number(path.slice("/api/admin/reports/".length));
+        if (!Number.isInteger(id) || id < 1) return sendJson(res, 400, { error: "Bad id" }, cors);
+        if (method === "GET") {
+          const r = getReport(db, id);
+          return r ? sendJson(res, 200, r, cors) : sendJson(res, 404, { error: "Not found" }, cors);
+        }
+        if (method === "PUT" || method === "PATCH") {
+          const body = await readJsonBody(req);
+          if (!setReportStatus(db, id, String(body.status || ""))) return sendJson(res, 400, { error: "Bad status or id" }, cors);
+          addAudit(db, admin.username, "report.status", `${id} → ${body.status}`);
+          return sendJson(res, 200, { ok: true }, cors);
+        }
+        if (method === "DELETE") {
+          if (!deleteReport(db, id)) return sendJson(res, 404, { error: "Not found" }, cors);
+          addAudit(db, admin.username, "report.delete", String(id));
+          return sendJson(res, 200, { ok: true }, cors);
+        }
       }
 
       if (method === "GET" && path === "/api/admin/devices") {

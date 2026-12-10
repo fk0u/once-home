@@ -1166,7 +1166,20 @@ fun ReportPage() {
         AccentPillButton(I18n.get(lang, "report.submit_btn"), fullWidth = true) {
             val chName = pickedEntry?.name ?: I18n.get(lang, "report.channel_any")
             tech.kousozo.tahoetv.core.DiagLog.add("user", "Issue: ${types[selectedType]} | Channel: $chName | Note: $detail")
-            Report.send(c) { note -> Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
+            Report.send(c, "${types[selectedType]} · $chName · $detail".take(500)) { note -> Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
+        }
+        var crashOn by remember { mutableStateOf(Report.crashReportsOn(c)) }
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).background(Tahoe.Surface)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(I18n.get(lang, "diag.crash_reports"), fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
+                Text(I18n.get(lang, "diag.crash_reports_sub"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+            }
+            FigmaSwitch(crashOn, { crashOn = it; Report.setCrashReports(c, it) })
         }
     }
 }

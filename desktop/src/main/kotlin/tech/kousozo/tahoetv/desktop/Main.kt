@@ -78,6 +78,7 @@ fun main(args: Array<String>) {
     args.firstOrNull { it.startsWith("--whatsnew-from=") }?.substringAfter('=')?.let { DeskNav.whatsNewFrom = it }
     args.firstOrNull { it.startsWith("--screen=") }?.substringAfter('=')?.let { n -> Screen.entries.firstOrNull { it.name.equals(n, true) }?.let { startScreen = it } }
     tech.kousozo.tahoetv.core.DiagLog.install(java.io.File(System.getProperty("user.home"), ".tahoetv/diag.log"))
+    if ("--selftest" !in args && Settings.crashReports) runCatching { tech.kousozo.tahoetv.core.ControlPlane.flushCrash(DesktopPush.profile()) } // the last run's crash, once
     // `ONCE --selftest [report]`: check the core paths without a window (CI on Windows/macOS, support)
     if (args.firstOrNull() == "--selftest") kotlin.system.exitProcess(if (SelfTest.run(args.getOrNull(1)) == 0) 0 else 1)
     Recordings.onFinished = { j ->

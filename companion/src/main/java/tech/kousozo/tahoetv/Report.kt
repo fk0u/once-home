@@ -10,9 +10,16 @@ import tech.kousozo.tahoetv.core.DiagLog
 import tech.kousozo.tahoetv.core.TvLink
 
 /** "Kirim log": this phone's diagnostic log plus the paired TV's (fetched from the TV), handed to Android's share
- *  sheet (WhatsApp, email, Drive…). Nothing is uploaded anywhere by the app itself. */
+ *  sheet (WhatsApp, email, Drive…), and sent to the ONCE team (/stats) so it can be looked at without a chat.
+ *  The logs are redacted on the device: no stream URLs with tokens, no query strings. */
 object Report {
-    fun install(c: Context) = DiagLog.install(File(c.filesDir, "diag.log"))
+    fun install(c: Context) {
+        DiagLog.install(File(c.filesDir, "diag.log"))
+        if (crashReportsOn(c)) tech.kousozo.tahoetv.core.ControlPlane.flushCrash(PushHelper.profile(c.applicationContext)) // the last run's crash, once
+    }
+
+    fun crashReportsOn(c: Context) = Sync.prefs(c).getBoolean("crash_reports", true)
+    fun setCrashReports(c: Context, on: Boolean) = Sync.prefs(c).edit().putBoolean("crash_reports", on).apply()
 
     private fun version(c: Context) = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull() ?: "?"
 
@@ -36,7 +43,7 @@ object Report {
 
     /** Builds both reports off the main thread, then opens the share sheet. [done] gets a note for the user
      *  (e.g. the TV couldn't be reached, so only the phone's log went), or null. */
-    fun send(c: Context, done: (String?) -> Unit = {}) {
+    fun send(c: Context, message: String = "", done: (String?) -> Unit = {}) {
         val app = c.applicationContext
         val p = Sync.prefs(app)
         val host = p.getString("host", "").orEmpty(); val token = p.getString("token", "").orEmpty()
@@ -48,13 +55,14 @@ object Report {
             // the share sheet carries text; keep it well under Android's ~1 MB limit for an intent
             // each report capped on its own (keeping its header), so a long TV log can't push the phone's out
             val text = cap(phone(app), 80_000) + (if (tv.isNotEmpty()) "\n\n" + cap(tv, 120_000) else "")
+            val sent = tech.kousozo.tahoetv.core.ControlPlane.sendReport(PushHelper.profile(app), "user", message.ifBlank { "Kirim log" }, text)
             Handler(Looper.getMainLooper()).post {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_SUBJECT, "Log ONCE")
                     .putExtra(Intent.EXTRA_TEXT, text)
                 runCatching { c.startActivity(Intent.createChooser(send, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "report.share_title")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     .onFailure { note = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "report.no_app") }
-                done(note)
+                done(note ?: if (sent) tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "diag.sent_team") else null)
             }
         }.start()
     }
