@@ -57,6 +57,14 @@ public class Live extends Activity {
 
     float dp(float v) { return Ui.dp(this, v); }
 
+    /** ONCE Live looks: modern = list + detail panel, grid = programme guide, simple = straight to the player, big and CH+/CH−. */
+    static final String[] LAYOUTS = {"modern", "grid", "simple"};
+    static String layout(android.content.Context c) {
+        String v = c.getSharedPreferences("live", MODE_PRIVATE).getString("live_layout", "modern");
+        return java.util.Arrays.asList(LAYOUTS).contains(v) ? v : "modern";
+    }
+    LiveGrid grid; // non-null in the grid layout
+
     /** The Figma frame is drawn on 1920 x 1080; everything is scaled from that grid. */
     float S = 1f;
     LocalTv.Entry cur; // the channel shown in the detail panel
@@ -99,6 +107,11 @@ public class Live extends Activity {
         String lang = vw.getLanguage();
         hm = DateTimeFormatter.ofPattern("HH.mm").withZone(vw.getZone());
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
+        String look = layout(this);
+        if ("simple".equals(look)) { // Classic TV: no guide screen, the set just shows the last channel
+            startActivity(new Intent(this, LiveTv.class)); finish(); return;
+        }
+        if ("grid".equals(look)) { grid = new LiveGrid(this); setContentView(grid.build()); load(); return; }
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF07080D);
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
@@ -225,7 +238,7 @@ public class Live extends Activity {
                     sub.setText(subtitle(Cfg.p(this).getString("province", "")));
                     ready(l);
                 },
-                e -> { buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
+                e -> { if (grid != null) { grid.show(all); return; } buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
                 () -> {
                     // fetch() reports list and guide failures here; with channels on screen only the guide is missing
                     if (!all.isEmpty()) return;
@@ -353,6 +366,7 @@ public class Live extends Activity {
 
     void ready(List<LocalTv.Entry> l) {
         all = Kids.channels(this, l); // kids profile: kids' and documentary channels only
+        if (grid != null) { grid.show(all); return; }
         filterCat();
         if (!subLoaded) { subLoaded = true; sub.setText(subtitle(Cfg.p(this).getString("province", ""))); }
     }
@@ -411,12 +425,21 @@ public class Live extends Activity {
         }
     }
 
+    /** Rows that exist; more are added as focus nears the end (a 2,600-channel list built at once froze the stick). */
+    int builtRows;
+    static final int ROW_BATCH = 30;
+
     void buildRows() {
         rows.removeAllViews();
+        builtRows = 0;
+        appendRows(40);
+    }
+
+    void appendRows(int count) {
         Instant now = Instant.now();
-        int n = 0;
-        for (LocalTv.Entry e : list) {
-            n++;
+        int end = Math.min(list.size(), builtRows + count);
+        for (int n = builtRows + 1; n <= end; n++) {
+            LocalTv.Entry e = list.get(n - 1);
             Epg.Programme p = onAir(e, now);
             LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(px(20), px(14), px(20), px(14));
@@ -455,13 +478,14 @@ public class Live extends Activity {
             r.setOnFocusChangeListener((v, f) -> {
                 r.setBackground(f ? box(0xFFFFFFFF, 18, 0, 0) : box(0x0AFFFFFF, 18, 0, 0));
                 fnm.setTextColor(f ? Ui.INK : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA61A1411 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x801A1411 : 0x80FFFFFF);
-                if (f) { detail(e); preview.focus(previewSources(e)); }
+                if (f) { detail(e); preview.focus(previewSources(e)); if (rows.indexOfChild(r) >= builtRows - 8) appendRows(ROW_BATCH); }
             });
             r.setOnClickListener(v -> watch(e));
             r.setOnLongClickListener(v -> { channelDetail(e); return true; });
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.bottomMargin = px(8);
             rows.addView(r, rlp);
         }
+        builtRows = Math.max(builtRows, end);
     }
 
     Epg.Programme onAir(LocalTv.Entry e, Instant now) {
@@ -694,7 +718,7 @@ public class Live extends Activity {
     }
 
     @Override protected void onPause() { super.onPause(); if (preview != null) preview.stop(); }
-    @Override protected void onDestroy() { if (preview != null) preview.release(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Home.gamepadToRemote(e.getKeyCode());
@@ -703,7 +727,7 @@ public class Live extends Activity {
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
-        if (code == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0) { cycleSort(); return true; }
+        if (code == KeyEvent.KEYCODE_MENU && e.getRepeatCount() == 0) { if (grid == null) cycleSort(); return true; }
         if ((code == KeyEvent.KEYCODE_INFO || code == KeyEvent.KEYCODE_PROG_RED) && e.getRepeatCount() == 0) {
             View f = getCurrentFocus();
             if (f != null && f.getTag() instanceof LocalTv.Entry) { channelDetail((LocalTv.Entry) f.getTag()); return true; }
