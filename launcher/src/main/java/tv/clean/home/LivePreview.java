@@ -158,13 +158,14 @@ final class LivePreview {
         if (badge != null) badge.setAlpha(0f);
     }
 
-    /** On by default, except on LIGHT-tier / Lite devices (1 GB sticks), where the viewer can still switch it on. */
+    /** On by default, except on LIGHT-tier devices and in Mode ringan (which keeps Home video off anyway). Classic is the TV itself: always on. */
     static boolean enabled(Context c) {
         return Cfg.p(c).getBoolean("live_preview", defaultOn(c));
     }
 
     static boolean defaultOn(Context c) {
-        return !Cfg.lite(c) && DeviceProfiler.current(c).getDetectedTier() != DeviceProfile.Tier.LIGHT;
+        if (Cfg.plain(c)) return true;
+        return !Cfg.lite(c) && DeviceProfiler.current(c).getActiveTier() != DeviceProfile.Tier.LIGHT;
     }
 
     private boolean light() { return DeviceProfiler.current(c).getActiveTier() == DeviceProfile.Tier.LIGHT; }
