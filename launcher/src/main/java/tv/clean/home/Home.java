@@ -1134,6 +1134,8 @@ public class Home extends Activity {
         greeting.setVisibility(v); ((View) chips.getParent()).setVisibility(v);
         hero.block.setVisibility(v); dockLayer.setVisibility(v);
         if (!show && liveStrip != null) liveStrip.hide();
+        if (minBox != null) minBox.setVisibility(v); // Minimal's clock block belongs to the launcher Home, not to ONCE Live
+        if (show && minimal(this)) minimalChrome();
     }
 
     void openMediaCenter() {

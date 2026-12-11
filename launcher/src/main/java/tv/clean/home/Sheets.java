@@ -338,13 +338,15 @@ final class Sheets {
         /** tvOS 26: no sheet, just glass controls floating under the top bar on the right. */
         static void dock(Grid g) {
             float S = g.S;
-            g.base = 0x33FFFFFF;
-            g.scroll.setBackground(null); g.scroll.setClipToOutline(false);
-            g.panel.setPadding(Math.round(8 * S), Math.round(8 * S), Math.round(8 * S), Math.round(24 * S));
+            g.base = 0x26FFFFFF;
+            // one solid card on the right, kept clear of the dock: it scrolls instead of running into the app row
+            g.scroll.setBackground(new GlassDrawable(40 * S, 0xEB1C1714, Math.max(1f, S)));
+            g.panel.setPadding(Math.round(24 * S), Math.round(24 * S), Math.round(24 * S), Math.round(24 * S));
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) g.scroll.getLayoutParams();
-            lp.width = Math.round(600 * S); lp.topMargin = Math.round(140 * S); lp.rightMargin = Math.round(96 * S);
-            g.roundSize = Math.round(96 * S);
-            g.setBackgroundColor(0xA615100D);
+            lp.gravity = Gravity.END | Gravity.TOP;
+            lp.width = Math.round(620 * S); lp.topMargin = Math.round(120 * S); lp.bottomMargin = Math.round(56 * S); lp.rightMargin = Math.round(96 * S);
+            g.roundSize = Math.round(84 * S);
+            g.setBackgroundColor(0xD90E0A08); // the Home behind is dimmed enough that the dock does not compete with the panel
         }
 
         @Override void fill() {
