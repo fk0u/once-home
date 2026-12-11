@@ -425,12 +425,21 @@ public class Live extends Activity {
         }
     }
 
+    /** Rows that exist; more are added as focus nears the end (a 2,600-channel list built at once froze the stick). */
+    int builtRows;
+    static final int ROW_BATCH = 30;
+
     void buildRows() {
         rows.removeAllViews();
+        builtRows = 0;
+        appendRows(40);
+    }
+
+    void appendRows(int count) {
         Instant now = Instant.now();
-        int n = 0;
-        for (LocalTv.Entry e : list) {
-            n++;
+        int end = Math.min(list.size(), builtRows + count);
+        for (int n = builtRows + 1; n <= end; n++) {
+            LocalTv.Entry e = list.get(n - 1);
             Epg.Programme p = onAir(e, now);
             LinearLayout r = new LinearLayout(this); r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(px(20), px(14), px(20), px(14));
@@ -469,13 +478,14 @@ public class Live extends Activity {
             r.setOnFocusChangeListener((v, f) -> {
                 r.setBackground(f ? box(0xFFFFFFFF, 18, 0, 0) : box(0x0AFFFFFF, 18, 0, 0));
                 fnm.setTextColor(f ? Ui.INK : 0xFFFFFFFF); fpr.setTextColor(f ? 0xA61A1411 : 0xA6FFFFFF); fnum.setTextColor(f ? 0x801A1411 : 0x80FFFFFF);
-                if (f) { detail(e); preview.focus(previewSources(e)); }
+                if (f) { detail(e); preview.focus(previewSources(e)); if (rows.indexOfChild(r) >= builtRows - 8) appendRows(ROW_BATCH); }
             });
             r.setOnClickListener(v -> watch(e));
             r.setOnLongClickListener(v -> { channelDetail(e); return true; });
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.bottomMargin = px(8);
             rows.addView(r, rlp);
         }
+        builtRows = Math.max(builtRows, end);
     }
 
     Epg.Programme onAir(LocalTv.Entry e, Instant now) {

@@ -109,6 +109,7 @@ final class LiveGrid {
     final Runnable ticker = this::tick;
 
     void show(List<LocalTv.Entry> list) {
+        if (list != chans) chanCells.clear(); // a new list: old cells (and their logos) can go
         chans = list;
         int focusRow = 0;
         View f = a.getCurrentFocus();
@@ -130,22 +131,25 @@ final class LiveGrid {
         int gen = ++generation;
         Instant now = Instant.now(), from = Instant.ofEpochMilli(start()), to = Instant.ofEpochMilli(start() + SPAN);
         View[] want = {null};
-        // only the rows around the focus are built now; the rest follow in small batches so the screen opens at once (a stick
-        // with hundreds of channels froze long enough to be killed)
-        int first = Math.min(chans.size(), Math.max(BATCH, row + BATCH));
-        for (int i = 0; i < first; i++) addRow(i, row, atX, now, from, to, want);
-        if (first < chans.size()) a.ui.post(new Runnable() { int i = first; @Override public void run() {
-            if (gen != generation || a.isFinishing()) return;
-            int end = Math.min(chans.size(), i + BATCH);
-            for (; i < end; i++) addRow(i, -1, -1, now, from, to, want);
-            if (i < chans.size()) a.ui.post(this);
-        }});
+        // only the rows up to just past the focus exist; more are added as focus nears the end (extend()). Building all
+        // 2,600 channels made ~65k views and ~700 MB on a 1 GB stick.
+        built = Math.min(chans.size(), Math.max(BATCH, row + BATCH));
+        for (int i = 0; i < built; i++) addRow(i, row, atX, now, from, to, want);
         tick();
         if (want[0] != null) { View w = want[0]; w.post(w::requestFocus); }
     }
 
     static final int BATCH = 20;
-    int generation;
+    int generation, built;
+
+    /** Focus reached row [row]: make sure a screenful of rows exists below it. */
+    void extend(int row) {
+        if (row < built - 8 || built >= chans.size()) return;
+        Instant now = Instant.now(), from = Instant.ofEpochMilli(start()), to = Instant.ofEpochMilli(start() + SPAN);
+        int end = Math.min(chans.size(), built + BATCH);
+        for (int i = built; i < end; i++) addRow(i, -1, -1, now, from, to, new View[1]);
+        built = end;
+    }
 
     void addRow(int i, int row, int atX, Instant now, Instant from, Instant to, View[] want) {
         {
@@ -218,7 +222,7 @@ final class LiveGrid {
         b.setOnFocusChangeListener((v, f) -> {
             b.setBackground(f ? a.box(0xFFFFFFFF, 8, 0, 0) : a.box(bg, 8, 0x14FFFFFF, 1));
             t1.setTextColor(f ? Ui.INK : 0xFFFFFFFF); t2.setTextColor(f ? 0x991A1411 : 0x80FFFFFF);
-            if (f) focus(e, p);
+            if (f) { focus(e, p); extend(row); }
         });
         b.setOnClickListener(v -> a.watch(e));
         b.setOnLongClickListener(v -> { a.channelDetail(e); return true; });
