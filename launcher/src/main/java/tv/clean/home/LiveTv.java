@@ -170,6 +170,11 @@ public class LiveTv extends Activity {
 
         osd = buildOsd();
         root.addView(osd, new FrameLayout.LayoutParams(-1, -1));
+        simple = "simple".equals(Live.layout(this));
+        if (simple) { // Classic TV: the big band replaces the usual banner and its control pills
+            osd.setVisibility(View.GONE);
+            band = buildBand(); root.addView(band, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        }
 
         numOverlay = Ui.text(this, 52, 700, Ui.TEXT);
         numOverlay.setPadding((int) dp(30), (int) dp(16), (int) dp(30), (int) dp(16));
@@ -728,7 +733,65 @@ public class LiveTv extends Activity {
         if (ctrlFocus >= 0) setCtrlFocus(-1);
     }
 
+    // ------------------------------------------------------------------ Classic TV (simple) band
+
+    /** Classic TV layout: one big band at the bottom, number + name + what's on, and the CH+/CH− keys spelled out. */
+    boolean simple;
+    LinearLayout band;
+    TextView sNum, sName, sNow;
+    FrameLayout sTrack; View sFill;
+    final Runnable hideBand = () -> { if (band != null) band.animate().alpha(0).setDuration(Ui.MED).start(); };
+
+    LinearLayout buildBand() {
+        S = getResources().getDisplayMetrics().widthPixels / 1920f;
+        String lang = TvViewer.get(this).getLanguage();
+        LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setPadding(px(80), px(40), px(80), px(56));
+        b.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF2000000, 0xCC000000, 0x00000000}));
+        sNum = otv("", 72, 700, 0xFF1C1613); sNum.setGravity(Gravity.CENTER);
+        sNum.setPadding(px(28), px(10), px(28), px(10)); sNum.setBackground(obox(0xFFFFFFFF, 24));
+        b.addView(sNum);
+        LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL);
+        sName = otv("", 72, 700, 0xFFFFFFFF);
+        sNow = otv("", 38, 500, 0xE6FFFFFF);
+        mid.addView(sName); LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = px(8); mid.addView(sNow, nl);
+        // a thin "how far into the programme" line, inside the band: one layer, nothing stacked over it
+        sTrack = new FrameLayout(this); sTrack.setBackground(obox(0x33FFFFFF, 3));
+        sFill = new View(this); sFill.setBackground(obox(Ui.ACCENT, 3));
+        sTrack.addView(sFill, new FrameLayout.LayoutParams(0, -1));
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(px(720), px(6)); tl.topMargin = px(16); mid.addView(sTrack, tl);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(0, -2, 1); ml.setMarginStart(px(40)); b.addView(mid, ml);
+        LinearLayout keys = new LinearLayout(this); keys.setOrientation(LinearLayout.VERTICAL); keys.setGravity(Gravity.START);
+        keys.addView(otv("▲  " + I18n.get(lang, "tv.simple_ch_up"), 36, 600, 0xFFFFFFFF));
+        TextView dn = otv("▼  " + I18n.get(lang, "tv.simple_ch_down"), 36, 600, 0xFFFFFFFF);
+        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.topMargin = px(10); keys.addView(dn, kl);
+        TextView ok = otv("OK  " + I18n.get(lang, "tv.simple_list"), 28, 500, 0xB3FFFFFF);
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, -2); ol.topMargin = px(10); keys.addView(ok, ol);
+        b.addView(keys);
+        b.setAlpha(0);
+        return b;
+    }
+
+    void showBand() {
+        if (index < 0 || band == null) return;
+        LocalTv.Entry e = list.get(index);
+        sNum.setText(String.valueOf(index == 0 ? 0 : index));
+        sName.setText(e.getName());
+        Instant now = Instant.now();
+        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        Epg.Programme p = !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
+        DateTimeFormatter fmt = hm();
+        sNow.setText(p != null ? fmt.format(p.getStart()) + "–" + fmt.format(p.getStop()) + "   " + p.getTitle()
+                : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), e.getCategory()));
+        float f = p == null ? 0 : Math.max(0, Math.min(1, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond())));
+        sTrack.setVisibility(p == null ? View.GONE : View.VISIBLE);
+        sFill.getLayoutParams().width = (int) (px(720) * f); sFill.requestLayout();
+        band.animate().cancel(); band.setAlpha(1);
+        ui.removeCallbacks(hideBand); ui.postDelayed(hideBand, 8000);
+    }
+
     void showBanner() {
+        if (simple) { showBand(); return; }
         if (index < 0) return;
         String lang = TvViewer.get(this).getLanguage();
         LocalTv.Entry e = list.get(index);
@@ -836,7 +899,7 @@ public class LiveTv extends Activity {
     final List<Runnable> ctrlActs = new ArrayList<>();
     int ctrlFocus = -1;
 
-    boolean osdShown() { return osd != null && osd.getAlpha() > 0.05f; }
+    boolean osdShown() { return osd != null && osd.getVisibility() == View.VISIBLE && osd.getAlpha() > 0.05f; }
 
     void setCtrlFocus(int i) {
         ctrlFocus = i;
@@ -1211,6 +1274,11 @@ public class LiveTv extends Activity {
         if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
                 || code == KeyEvent.KEYCODE_CHANNEL_UP || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { // every zap drops a half-typed number
             ui.removeCallbacks(tuneTyped); typed = 0; typedAny = false; if (numOverlay != null) numOverlay.setVisibility(View.GONE);
+        }
+        if (simple) switch (code) { // Classic TV: ▲ is CH+, like the number going up on an old set
+            case KeyEvent.KEYCODE_DPAD_UP: tune(index + 1); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: tune(index - 1); return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: showBand(); return true;
         }
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: tune(index - 1); return true;

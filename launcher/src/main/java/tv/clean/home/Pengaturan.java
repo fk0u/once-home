@@ -105,6 +105,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             case 1: dev.sound(); toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false); break;
             case 2:
                 linkRow(I18n.get(lang, "ui.channel_languages"), "", () -> { home.closeSheet(); home.openSheet(new Sheets.ChannelLanguages(home)); });
+                liveLayoutRow();
                 toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", true);
                 playbackRows();
                 linkRow(I18n.get(lang, "tv.region_language"), "", () -> { home.closeSheet(); home.startActivity(new Intent(home, Onboarding.class)); });
@@ -299,6 +300,17 @@ final class Pengaturan extends FrameLayout implements Sheet {
             int next = cur == 0 ? 4 : cur + 1;
             if (next > max) home.prefs.edit().remove("dock_slots").apply(); else home.prefs.edit().putInt("dock_slots", next).apply();
             home.loadApps(); refill();
+        });
+    }
+
+    /** ONCE Live look: Modern (list + detail), Grid (programme guide) or Classic TV (big, CH+/CH−). Steps on OK. */
+    private void liveLayoutRow() {
+        String cur = Live.layout(home);
+        linkRow(I18n.get(lang, "tv.live_layout"), I18n.get(lang, "tv.live_layout_" + cur) + " · " + I18n.get(lang, "tv.live_layout_" + cur + "_sub"), () -> {
+            int i = java.util.Arrays.asList(Live.LAYOUTS).indexOf(cur);
+            home.getSharedPreferences("live", android.content.Context.MODE_PRIVATE).edit()
+                    .putString("live_layout", Live.LAYOUTS[(i + 1) % Live.LAYOUTS.length]).apply();
+            refill();
         });
     }
 

@@ -1602,7 +1602,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(
                     Live.cached != null ? Live.cached : Collections.emptyList(),
                     TvViewer.get(this).getCountry(), lang);
-            if (row == STRIP && col < Live.cached.size()) { // a channel of the shelf is focused: the hero becomes that channel
+            if (row == STRIP && Live.cached != null && col < Live.cached.size()) { // a channel of the shelf is focused: the hero becomes that channel
                 tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(col);
                 hero.text(tech.kousozo.tahoetv.core.OnboardingText.INSTANCE.category(lang, en.getCategory()), en.getName(), sub);
                 java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw1 = new java.util.ArrayList<>();
