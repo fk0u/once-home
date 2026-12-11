@@ -10,7 +10,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
   - **Modern**: daftar dengan panel detail, seperti sebelumnya.
   - **Grid**: jadwal acara per jam. Pratinjau dan info acara di atas, satu baris per saluran dengan acara di garis waktu 2 jam, dan garis "sekarang". ◀ ▶ menggeser jendela waktu per jam, OK menonton.
   - **TV Klasik**: langsung ke saluran terakhir, ramah lansia. Satu band besar berisi nomor, nama saluran, acara dan garis progres. ▲ = CH+, ▼ = CH−, OK membuka daftar saluran.
-- Perbaikan: Home tidak lagi crash pada pergantian menit sebelum daftar saluran dimuat.
+- **Lebih ringan di TV stick 1 GB**: pemutar pratinjau langsung dilepas saat Home tertutup aplikasi lain atau saat pratinjau dimatikan, jam dan karusel berhenti di latar belakang, data Home tidak dimuat ulang setiap kali kembali (maksimal sekali per menit), dan baris poster tidak dimuat di Mode Lite. Pratinjau langsung dan Mode Lite kini mati/menyala otomatis di perangkat kelas ringan (tetap bisa diubah di Pengaturan). Memperbaiki crash Home saat daftar saluran belum termuat.
 - **Tampilan Minimal** (Pengaturan → Tampilan & teks): hanya wallpaper di belakang, tanpa gambar aplikasi saat fokus berpindah. Di atas dock ada jam besar, tanggal Masehi dan Hijriah, cuaca, serta jadwal adzan berikutnya. Profil dan Pusat Kontrol menyatu dalam satu pil di kiri atas (#272).
 - **6 tema Home**: tvOS (kaca, default), Material (Material Design 3), Klasik (datar, Apple TV 2013), Ringkas (ala One UI), Mac, dan Minimal. Hanya tvOS yang memakai efek kaca. Tema lain memakai panel datar yang lebih ringan untuk TV low-end.
 - **Tema Mac**: widget ala macOS (cuaca dengan suhu tertinggi/terendah, kalender, adzan, now playing) dan Dock berikon persegi kecil di tengah.

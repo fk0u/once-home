@@ -158,9 +158,13 @@ final class LivePreview {
         if (badge != null) badge.setAlpha(0f);
     }
 
-    /** On by default everywhere (the viewer can turn it off in Control Center). Light 1 GB sticks get a smaller picture instead of none. */
+    /** On by default, except on LIGHT-tier / Lite devices (1 GB sticks), where the viewer can still switch it on. */
     static boolean enabled(Context c) {
-        return Cfg.p(c).getBoolean("live_preview", true);
+        return Cfg.p(c).getBoolean("live_preview", defaultOn(c));
+    }
+
+    static boolean defaultOn(Context c) {
+        return !Cfg.lite(c) && DeviceProfiler.current(c).getDetectedTier() != DeviceProfile.Tier.LIGHT;
     }
 
     private boolean light() { return DeviceProfiler.current(c).getActiveTier() == DeviceProfile.Tier.LIGHT; }
@@ -183,7 +187,7 @@ final class LivePreview {
                     || (ch != null && Drm.scheme(ch.getDrmType(), ch.getDrmKey()) != Drm.Scheme.NONE);
             if (ch != null && !ch.getUrl().isEmpty() && (Cfg.plain(c) || !drm)) ok.add(ch); // Classic: DRM / DASH too
         }
-        if (ok.isEmpty()) { stop(); return; }
+        if (ok.isEmpty()) { release(); return; } // off, or nothing playable: free the decoder too, not just pause it
         String key = ok.get(0).getUrl();
         if (key.equals(currentKey) && player != null && shown) return;
         final int my = ++gen;
@@ -197,7 +201,7 @@ final class LivePreview {
 
     private void start(int my) {
         if (my != gen) return;
-        if (Cfg.lite(c) && !Cfg.plain(c)) { stop(); return; } // lite mode: the cover art stays, no video decoder on Home
+        if (Cfg.lite(c) && !Cfg.plain(c)) { release(); return; } // lite mode: the cover art stays, no video decoder on Home
         if (idx >= cands.size()) { stop(); return; }
         cancelHideSurface();
         activeGen = my;

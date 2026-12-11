@@ -238,6 +238,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override protected void onStop() {
         super.onStop();
+        if (hero != null) hero.releasePreview(); // behind an app: give the video decoder and its buffers back (1 GB sticks)
         // Home is hidden now: the launch overlay becomes the app's card, ready to shrink back into its tile on return
         if (launchOverlay != null && transition != null) transition.setAlpha(1f);
     }
@@ -245,6 +246,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override protected void onPause() {
         resumed = false;
         if (hero != null) hero.stopPreview();
+        ui.removeCallbacks(secondTick); ui.removeCallbacks(trendTick); // no clock or carousel redraws behind an app
         if (mediaHome != null) mediaHome.pause(); // behind an app or LiveTv: no clock/greeting work off screen
         super.onPause();
     }
@@ -776,14 +778,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     // ---------------------------------------------------------------- data
 
+    private long lastRefreshMs;
     void refreshData(boolean force) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (!force && lastRefreshMs != 0 && now - lastRefreshMs < 60_000) return; // zapping in and out of apps: once a minute is plenty
+        lastRefreshMs = now;
         Channel000.refresh(this, null);
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
         Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
         AppInstaller.refreshCatalog(this); // download addresses of the built-in modules (Music, Karkade)
-        served = Posters.cached(this);
-        Posters.refresh(this, () -> { served = Posters.cached(this); renderHero(); }, ui);
+        served = Cfg.lite(this) ? new ArrayList<>() : Posters.cached(this);
+        if (!Cfg.lite(this)) Posters.refresh(this, () -> { served = Posters.cached(this); renderHero(); }, ui);
         trending = Trending.cached(this);
         Trending.refresh(this, () -> { trending = Trending.cached(this); renderHero(); }, ui);
         netflix = Netflix.cached(this);
@@ -805,7 +811,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void tick() {
-        if (clock == null) return;
+        if (clock == null || !resumed) return; // hidden: onResume ticks once on the way back
         String lang = TvViewer.get(this).getLanguage();
         Date now = new Date();
         java.util.TimeZone tz = Prayer.tz(this);
@@ -1344,6 +1350,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     /** Compact posters: popular on Netflix (TMDB) and trending on YouTube, interleaved; empty without those keys (channel cards then). */
     List<Trending.Video> posters() {
+        if (Cfg.lite(this)) return Collections.emptyList(); // Lite: no poster row (big bitmaps on a 1 GB stick)
         if (!served.isEmpty()) return served.size() > 6 ? served.subList(0, 6) : served; // from the ONCE server, no keys needed
         List<Trending.Video> out = new ArrayList<>();
         for (int i = 0; out.size() < 6 && (i < netflix.size() || i < trending.size()); i++) {
@@ -1602,8 +1609,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(
                     Live.cached != null ? Live.cached : Collections.emptyList(),
                     TvViewer.get(this).getCountry(), lang);
-            if (row == STRIP && Live.cached != null && col < Live.cached.size()) { // a channel of the shelf is focused: the hero becomes that channel
-                tech.kousozo.tahoetv.core.LocalTv.Entry en = Live.cached.get(col);
+            java.util.List<tech.kousozo.tahoetv.core.LocalTv.Entry> chans = Live.cached; // a background reload can swap or clear it
+            if (row == STRIP && chans != null && col < chans.size()) { // a channel of the shelf is focused: the hero becomes that channel
+                tech.kousozo.tahoetv.core.LocalTv.Entry en = chans.get(col);
                 hero.text(tech.kousozo.tahoetv.core.OnboardingText.INSTANCE.category(lang, en.getCategory()), en.getName(), sub);
                 java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw1 = new java.util.ArrayList<>();
                 raw1.add(en.getChannel()); raw1.addAll(en.getAlternates());
