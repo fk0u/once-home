@@ -157,10 +157,14 @@ final class Pengaturan extends FrameLayout implements Sheet {
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
         { // home look: three cards like the text size ones
-            LinearLayout looks = new LinearLayout(home);
+            LinearLayout looks = null;
             String curS = cfg.getString("home_style", "tvos");
-            String[] sids = {"tvos", "compact", "classic", "minimal"};
+            String[] sids = {"tvos", "material", "classic", "compact", "mac", "minimal"}; // two rows of three
             for (int i = 0; i < sids.length; i++) {
+                if (i % 3 == 0) {
+                    looks = new LinearLayout(home);
+                    LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(i == 0 ? 20 : 16); panel.addView(looks, ll);
+                }
                 final String id = sids[i];
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
@@ -172,10 +176,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
                 c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i > 0) lp.setMarginStart(px(16));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }
-            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(20); panel.addView(looks, ll);
         }
         { // font: three cards, each name drawn in its own font
             LinearLayout fonts = new LinearLayout(home);

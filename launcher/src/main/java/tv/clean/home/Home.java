@@ -83,8 +83,7 @@ public class Home extends Activity {
     // ---------------------------------------------------------------- lifecycle
 
     @Override protected void onCreate(Bundle b) {
-        GlassDrawable.solid = Cfg.lite(this); // Classic and Lite: every panel flat and opaque, no glass gradients
-        GlassDrawable.warm = !Cfg.plain(this); // Lite keeps ONCE's warm colours; Classic its grey
+        GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
         Logos.init(getCacheDir());
         bootStartMs = android.os.SystemClock.elapsedRealtime();
@@ -380,6 +379,7 @@ public class Home extends Activity {
      *  the first time creates one. Also opened from Control Center ("Ganti profil"). */
     void showProfiles() {
         if (profiles != null) return;
+        if (macBar != null) { macBar.setVisibility(View.GONE); if (macWid != null) macWid.setVisibility(View.GONE); }
         closeSheet();
         String[] last = HomeDock.recentApp(this);
         Drawable lastIcon = null;
@@ -583,6 +583,7 @@ public class Home extends Activity {
         tileW = dp(simple ? 146 : compact ? 104 : classic ? 92 : 118);
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
         tileH = tileW * 9 / 16;
+        if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); } // Mac: small square app icons, like a real MacBook Dock
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
         padGap = 32 * fs;
@@ -593,7 +594,19 @@ public class Home extends Activity {
     }
 
     /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
-    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) ? "tvos" : s; } // Minimal is tvOS underneath, with its own chrome
+    /** The surface skin of the chosen look. Lite mode on the default look falls back to flat warm panels. */
+    static int skinFor(android.content.Context c) {
+        switch (Cfg.p(c).getString("home_style", "tvos")) {
+            case "material": return GlassDrawable.MATERIAL;
+            case "classic": return GlassDrawable.FLAT2013;
+            case "compact": return GlassDrawable.ONEUI;
+            case "mac": return GlassDrawable.MAC;
+            case "minimal": return GlassDrawable.LITE;
+            default: return Cfg.lite(c) ? GlassDrawable.LITE : GlassDrawable.GLASS;
+        }
+    }
+
+    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "material".equals(s) || "mac".equals(s) ? "tvos" : s; } // Minimal, Material and Mac share the tvOS layout, with their own surfaces and chrome
 
     /** Minimal (#272): only the wallpaper, a clock/date/weather/prayer block above the dock, and a profile + Control Center pill. */
     static boolean minimal(android.content.Context c) { return "minimal".equals(Cfg.p(c).getString("home_style", "tvos")); }
@@ -786,6 +799,7 @@ public class Home extends Activity {
         clock.setText(cf.format(new Date()));
         if (bigClock != null) bigClock.setText(clock.getText());
         if (minClock != null) minClock.setText(clock.getText());
+        if (macRight != null && macLook(this)) macChrome();
         if (Cfg.plain(this) && classicLine != null) classicInfo(); // Classic's time and weather line follows the clock
     }
 
@@ -828,19 +842,19 @@ public class Home extends Activity {
         // Dock geometry. Default: centred glass shelf. Compact (new-style smart TV): a plain row of rounded app tiles,
         // left-aligned under a row of channel cards. Classic (old smart-TV ribbon): flush tall tiles on a solid band at the bottom edge.
         String st = TvViewer.simpleMode(this) ? "tvos" : style(this);
-        boolean cmp = "compact".equals(st), cls = "classic".equals(st);
-        float pad = cls ? 0 : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
-        float bandX = (W - bandW) / 2, bandY = H - dp(30) - bandH;
+        boolean cmp = "compact".equals(st), cls = "classic".equals(st), mac = macLook(this) && !TvViewer.simpleMode(this);
+        float pad = cls ? 0 : mac ? dp(10) : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
+        float bandX = (W - bandW) / 2, bandY = H - (mac ? dp(14) : dp(30)) - bandH;
         if (cmp) { bandW = Math.min(bandW, W - 2 * M); bandX = (W - bandW) / 2; bandY = H - dp(24) - bandH; } // Compact: a rounded app bar, centred
         if (cls) { bandX = 0; bandW = W; bandY = H * 0.55f; bandH = H - bandY; } // Classic: one solid panel over the bottom half, live TV above it
-        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
+        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : mac ? new GlassDrawable(dp(22), 0xB82C2C2E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
         dockBand.setLayoutParams(bl);
         for (int i = 0; i < dock.size(); i++) {
             final int dockIdx = i;
             App appItem = dock.get(i);
-            Tile t = cls ? new Tile(this, appItem, tileW, tileH, dp(6)) : cmp ? new Tile(this, appItem, tileW, tileH, dp(14)) : new Tile(this, appItem, tileW, tileH);
+            Tile t = cls ? new Tile(this, appItem, tileW, tileH, dp(6)) : cmp ? new Tile(this, appItem, tileW, tileH, dp(14)) : mac ? new Tile(this, appItem, tileW, tileH, dp(15)) : new Tile(this, appItem, tileW, tileH);
             t.setClickable(true);
             t.setFocusable(false); t.setFocusableInTouchMode(false);
             t.setOnClickListener(v -> { row = 0; col = dockIdx; render(true); launch(appItem.launch, appItem, t); });
@@ -1446,7 +1460,108 @@ public class Home extends Activity {
 
     final Runnable trendTick = () -> { trendIndex++; renderHero(); };
 
+    static boolean macLook(android.content.Context c) { return "mac".equals(Cfg.p(c).getString("home_style", "tvos")); }
+
+    LinearLayout macBar; TextView macApp, macRight;
+    /** Mac: a macOS-style menu bar across the top: the focused app's name and menus on the left;
+     *  phone now-playing, weather, date and time on the right. The chips move under it. */
+    void macChrome() {
+        if (macBar == null) {
+            macBar = new LinearLayout(this); macBar.setGravity(Gravity.CENTER_VERTICAL);
+            macBar.setPadding((int) dp(20), 0, (int) dp(20), 0);
+            macBar.setBackgroundColor(0xF01C1C1E);
+            TextView logo = Ui.text(this, 16, 700, Ui.TEXT); logo.setText("◉");
+            macApp = Ui.text(this, 15, 700, Ui.TEXT); macApp.setPadding((int) dp(18), 0, (int) dp(22), 0);
+            macBar.addView(logo); macBar.addView(macApp);
+            String lang = TvViewer.get(this).getLanguage();
+            for (String k : new String[]{"tv.mac_menu_file", "tv.mac_menu_view", "tv.mac_menu_help"}) {
+                TextView m = Ui.text(this, 15, 500, Ui.TEXT_2); m.setText(tech.kousozo.tahoetv.core.I18n.get(lang, k)); m.setPadding(0, 0, (int) dp(22), 0);
+                macBar.addView(m);
+            }
+            macRight = Ui.text(this, 15, 500, Ui.TEXT); macRight.setGravity(Gravity.END); macRight.setSingleLine();
+            macBar.addView(macRight, new LinearLayout.LayoutParams(0, -2, 1));
+            root.addView(macBar, new FrameLayout.LayoutParams(-1, (int) dp(36), Gravity.TOP));
+            FrameLayout.LayoutParams tl = (FrameLayout.LayoutParams) topBar.getLayoutParams();
+            tl.topMargin = (int) dp(Ui.SAFE_TOP + 28); topBar.setLayoutParams(tl);
+            FrameLayout.LayoutParams gl = (FrameLayout.LayoutParams) greeting.getLayoutParams();
+            gl.topMargin = (int) dp(Ui.SAFE_TOP + 40); greeting.setLayoutParams(gl);
+        }
+        clock.setVisibility(View.GONE); // the time lives in the menu bar
+        macBar.setVisibility(mc() || profiles != null || sheet != null ? View.GONE : View.VISIBLE); // not over the profile picker or a panel
+        if (macBar.getVisibility() == View.VISIBLE) macBar.bringToFront();
+        App a = row == 0 ? focusedApp() : null;
+        macApp.setText(a != null ? a.label : "ONCE");
+        String lang = TvViewer.get(this).getLanguage();
+        StringBuilder r = new StringBuilder();
+        if (phoneMedia != null && !phoneMedia.optString("title").isEmpty()) r.append("♪ ").append(phoneMedia.optString("title")).append("      ");
+        JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        if (cur != null) r.append(Math.round(cur.optDouble("temperature_2m"))).append("° ").append(Weather.text(this, cur.optInt("weather_code"))).append("      ");
+        SimpleDateFormat df = new SimpleDateFormat("EEE d MMM", Locale.forLanguageTag(lang)); df.setTimeZone(Prayer.tz(this));
+        r.append(df.format(new Date())).append("   ").append(clock.getText());
+        macRight.setText(r.toString());
+        macWidgets(lang, cur);
+    }
+
+    LinearLayout macWid;
+    /** Mac: macOS Sonoma/Sequoia-style desktop widgets on the right: weather with today's high/low,
+     *  a calendar day, the next prayer, and phone now-playing when there is one. */
+    void macWidgets(String lang, JSONObject cur) {
+        if (macWid == null) {
+            macWid = new LinearLayout(this); macWid.setOrientation(LinearLayout.VERTICAL);
+            FrameLayout.LayoutParams wl = new FrameLayout.LayoutParams((int) dp(250), -2, Gravity.END | Gravity.TOP);
+            wl.topMargin = (int) dp(Ui.SAFE_TOP + 86); wl.rightMargin = (int) M;
+            root.addView(macWid, wl);
+        }
+        macWid.removeAllViews();
+        macWid.setVisibility(macBar.getVisibility());
+        if (cur != null) {
+            LinearLayout w = macCard(0xFF2F6FB8);
+            TextView t = Ui.text(this, 12, 700, 0xD9FFFFFF); t.setText(Weather.text(this, cur.optInt("weather_code"))); w.addView(t);
+            TextView big = Ui.text(this, 40, 300, 0xFFFFFFFF); big.setText(Math.round(cur.optDouble("temperature_2m")) + "°"); w.addView(big);
+            JSONObject d = weather.optJSONObject("daily");
+            if (d != null && d.optJSONArray("temperature_2m_max") != null && d.optJSONArray("temperature_2m_min") != null) {
+                TextView hl = Ui.text(this, 12, 500, 0xD9FFFFFF);
+                hl.setText("H:" + Math.round(d.optJSONArray("temperature_2m_max").optDouble(0)) + "°  L:" + Math.round(d.optJSONArray("temperature_2m_min").optDouble(0)) + "°");
+                w.addView(hl);
+            }
+        }
+        { // calendar: weekday in red, big day number, month (+ Hijri)
+            LinearLayout cal = macCard(0xFFF2F2F7);
+            Date now = new Date(); Locale loc = Locale.forLanguageTag(lang);
+            SimpleDateFormat f = new SimpleDateFormat("EEEE", loc); f.setTimeZone(Prayer.tz(this));
+            TextView wd = Ui.text(this, 12, 700, 0xFFE5484D); wd.setText(f.format(now).toUpperCase(loc)); cal.addView(wd);
+            f = new SimpleDateFormat("d", loc); f.setTimeZone(Prayer.tz(this));
+            TextView dn = Ui.text(this, 40, 400, 0xFF1C1C1E); dn.setText(f.format(now)); cal.addView(dn);
+            f = new SimpleDateFormat("MMMM yyyy", loc); f.setTimeZone(Prayer.tz(this));
+            TextView mo = Ui.text(this, 12, 500, 0xFF6E6E73); mo.setText(f.format(now)); cal.addView(mo);
+        }
+        Object[] n = Prayer.next(this);
+        if (n != null) {
+            LinearLayout pr = macCard(0xFF3A3A3C);
+            TextView a = Ui.text(this, 12, 700, 0xFF8EE3A8); a.setText(prayerLine()); pr.addView(a);
+            TextView b = Ui.text(this, 14, 500, 0xFFFFFFFF); b.setText(Prayer.countdown(this, (Long) n[1])); pr.addView(b);
+        }
+        if (phoneMedia != null && !phoneMedia.optString("title").isEmpty()) {
+            LinearLayout np = macCard(0xFF5B2A86);
+            TextView a = Ui.text(this, 11, 700, 0xD9FFFFFF); a.setText("♪  " + tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music").toUpperCase()); np.addView(a);
+            TextView b = Ui.text(this, 15, 700, 0xFFFFFFFF); b.setText(phoneMedia.optString("title")); b.setSingleLine(); b.setEllipsize(android.text.TextUtils.TruncateAt.END); np.addView(b);
+            String ar = phoneMedia.optString("artist");
+            if (!ar.isEmpty()) { TextView c = Ui.text(this, 12, 500, 0xD9FFFFFF); c.setText(ar); c.setSingleLine(); np.addView(c); }
+        }
+    }
+
+    LinearLayout macCard(int color) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding((int) dp(16), (int) dp(12), (int) dp(16), (int) dp(12));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(color); g.setCornerRadius(dp(20)); c.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = (int) dp(12);
+        macWid.addView(c, lp);
+        return c;
+    }
+
     void renderHero() {
+        if (macLook(this) && hero != null) macChrome();
         if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
@@ -1829,6 +1944,7 @@ public class Home extends Activity {
     void openSheet(View v) {
         if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return; // the update screen stays on top
         if (hero != null) hero.stopPreview();
+        if (macBar != null) { macBar.setVisibility(View.GONE); if (macWid != null) macWid.setVisibility(View.GONE); }
         closeSheet();
         pendingCenterKey = false;
         sheetView = v; sheet = (Sheet) v;
