@@ -202,6 +202,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             }
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
+        if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
@@ -254,6 +255,27 @@ final class Pengaturan extends FrameLayout implements Sheet {
             fill();
             if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
         });
+    }
+
+    /** Minimal (#272): where the clock sits, how big, which lines show, and which side the pill is on. Each row steps on OK. */
+    private void minimalRows() {
+        String pos = cfg.getString("min_pos", "left"), size = cfg.getString("min_size", "m"), pill = cfg.getString("min_pill", "left");
+        String[] poss = {"left", "center", "top"}, sizes = {"s", "m", "l"}, pills = {"left", "right"};
+        linkRow(I18n.get(lang, "tv.min_pos"), I18n.get(lang, "tv.min_pos_" + pos), () -> step("min_pos", poss, pos));
+        linkRow(I18n.get(lang, "tv.min_size"), I18n.get(lang, "tv.min_size_" + size), () -> step("min_size", sizes, size));
+        linkRow(I18n.get(lang, "tv.min_pill"), I18n.get(lang, "tv.min_pill_" + pill), () -> step("min_pill", pills, pill));
+        String sub = I18n.get(lang, "tv.style_minimal");
+        toggleRow(I18n.get(lang, "tv.min_greet"), sub, "min_greet", false);
+        toggleRow(I18n.get(lang, "tv.min_hijri"), sub, "min_hijri", true);
+        toggleRow(I18n.get(lang, "tv.min_weather"), sub, "min_weather", true);
+        toggleRow(I18n.get(lang, "tv.min_prayer"), sub, "min_prayer", true);
+    }
+
+    private void step(String key, String[] values, String cur) {
+        int i = java.util.Arrays.asList(values).indexOf(cur);
+        cfg.edit().putString(key, values[(i + 1) % values.length]).apply();
+        home.minimalChrome(); // the Home behind the panel follows at once
+        refill();
     }
 
     /** Video quality, stream latency and subtitle size: a row that steps to the next value on OK and shows the current one. */

@@ -7,6 +7,12 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ### TV
 - **Tampilan Minimal** (Pengaturan → Tampilan & teks): hanya wallpaper di belakang, tanpa gambar aplikasi saat fokus berpindah. Di atas dock ada jam besar, tanggal Masehi dan Hijriah, cuaca, serta jadwal adzan berikutnya. Profil dan Pusat Kontrol menyatu dalam satu pil di kiri atas (#272).
+- **Atur Tampilan Minimal sesukamu** (muncul di Pengaturan → Tampilan & teks saat Minimal dipilih):
+  - Posisi jam: kiri bawah, tengah, atau kiri atas.
+  - Ukuran jam: kecil, sedang, atau besar.
+  - Pil profil & kontrol: kiri atas atau kanan atas.
+  - Nyala/matikan sapaan, tanggal Hijriah, cuaca, dan jadwal adzan.
+- **Pusat Kontrol lebih rapi**: kini satu kartu solid di kanan, dan Home di belakangnya diredupkan.
 - **Pilihan huruf**: Quicksand, Sistem, atau Serif untuk Home, Pengaturan dan menu launcher (belum termasuk Arcade).
 
 ## 4.0.6

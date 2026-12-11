@@ -677,38 +677,59 @@ public class Home extends Activity {
     }
 
     LinearLayout musicChip, topBar;
-    LinearLayout minBox; TextView minClock, minDate, minInfo;
+    LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
 
     /** Minimal: wallpaper only, the time block above the dock, the chips joined into one pill at the top left. */
     void minimalChrome() {
+        android.content.SharedPreferences c = Cfg.p(this);
+        String pos = c.getString("min_pos", "left"), pill = c.getString("min_pill", "left");
+        float size = "s".equals(c.getString("min_size", "m")) ? 60 : "l".equals(c.getString("min_size", "m")) ? 124 : 88;
         if (minBox == null) {
             minBox = new LinearLayout(this); minBox.setOrientation(LinearLayout.VERTICAL);
-            minClock = Ui.text(this, 88 * Acct.clockScale(this), 200, Ui.TEXT); minClock.setIncludeFontPadding(false);
+            minGreet = Ui.text(this, 22, 500, Ui.TEXT_2);
+            minClock = Ui.text(this, 88, 200, Ui.TEXT); minClock.setIncludeFontPadding(false);
             minDate = Ui.text(this, 22, 600, Ui.TEXT); minInfo = Ui.text(this, 18, 500, Ui.TEXT_2);
-            for (TextView t : new TextView[]{minClock, minDate, minInfo}) t.setShadowLayer(dp(8), 0, 0, 0x88000000);
-            minBox.addView(minClock); minBox.addView(minDate);
-            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); il.topMargin = (int) dp(6); minBox.addView(minInfo, il);
+            for (TextView t : new TextView[]{minGreet, minClock, minDate, minInfo}) t.setShadowLayer(dp(8), 0, 0, 0x88000000);
+            minBox.addView(minGreet, new LinearLayout.LayoutParams(-1, -2)); minBox.addView(minClock, new LinearLayout.LayoutParams(-1, -2)); minBox.addView(minDate, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-1, -2); il.topMargin = (int) dp(6); minBox.addView(minInfo, il);
             root.addView(minBox, 1, new FrameLayout.LayoutParams((int) (W - 2 * M), -2, Gravity.BOTTOM | Gravity.START)); // fixed width: a later, longer date never gets cut
-            // the chips become one pill on the left
-            FrameLayout.LayoutParams tl = (FrameLayout.LayoutParams) topBar.getLayoutParams();
-            tl.gravity = Gravity.TOP | Gravity.START; tl.leftMargin = (int) M; tl.rightMargin = 0; topBar.setLayoutParams(tl);
             chips.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
             chips.setBackground(new GlassDrawable(dp(26), Ui.GLASS, dp(1)));
         }
         greeting.setVisibility(View.INVISIBLE); clock.setVisibility(View.GONE);
+        // the chips pill: top left (default) or top right
+        FrameLayout.LayoutParams tl = (FrameLayout.LayoutParams) topBar.getLayoutParams();
+        int pg = Gravity.TOP | ("right".equals(pill) ? Gravity.END : Gravity.START);
+        if (tl.gravity != pg) { tl.gravity = pg; tl.leftMargin = "right".equals(pill) ? 0 : (int) M; tl.rightMargin = "right".equals(pill) ? (int) M : 0; topBar.setLayoutParams(tl); }
+        // the time block: bottom left above the dock (default), centred over the wallpaper, or top left under the pill
         int dockTop = dockTiles.isEmpty() ? (int) (H * 0.8f) : ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin;
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) minBox.getLayoutParams();
-        int bottom = (int) (H - dockTop + tileH * 0.3f + dp(60)); // clear of the magnified dock and its name label
-        if (bl.leftMargin != (int) M || bl.bottomMargin != bottom) { bl.leftMargin = (int) M; bl.bottomMargin = bottom; minBox.setLayoutParams(bl); }
+        boolean centre = "center".equals(pos), top = "top".equals(pos);
+        int g = centre ? Gravity.CENTER : top ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.START;
+        int tm = top ? (int) dp(Ui.SAFE_TOP + 72) : 0;
+        int bm = centre ? (H - dockTop) / 2 : top ? 0 : (int) (H - dockTop + tileH * 0.3f + dp(60)); // clear of the magnified dock and its name label
+        int lm = centre ? 0 : (int) M;
+        if (bl.gravity != g || bl.topMargin != tm || bl.bottomMargin != bm || bl.leftMargin != lm) { bl.gravity = g; bl.topMargin = tm; bl.bottomMargin = bm; bl.leftMargin = lm; minBox.setLayoutParams(bl); }
+        int tg = centre ? Gravity.CENTER_HORIZONTAL : Gravity.START;
+        for (TextView t : new TextView[]{minGreet, minClock, minDate, minInfo}) if (t.getGravity() != tg) t.setGravity(tg);
+        float cs = size * Acct.clockScale(this) * Ui.textScale(this);
+        if (Math.abs(minClock.getTextSize() - cs * getResources().getDisplayMetrics().scaledDensity) > 1) minClock.setTextSize(cs);
         String lang = TvViewer.get(this).getLanguage();
         java.util.TimeZone tz = Prayer.tz(this);
         minClock.setText(clock.getText());
+        boolean greet = c.getBoolean("min_greet", false);
+        if (greet) { // its own switch, independent of the classic greeting setting
+            String hello = tech.kousozo.tahoetv.core.I18n.greeting(lang, Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY));
+            String name = guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name);
+            minGreet.setText(name.isEmpty() ? hello : hello + ", " + name);
+        }
+        minGreet.setVisibility(greet ? View.VISIBLE : View.GONE);
         SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.forLanguageTag(lang)); df.setTimeZone(tz);
-        String hijri = Hijri.today(lang, tz);
+        String hijri = c.getBoolean("min_hijri", true) ? Hijri.today(lang, tz) : "";
         minDate.setText(df.format(new Date()) + (hijri.isEmpty() ? "" : "   ·   " + hijri));
-        JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        JSONObject cur = weather == null || !c.getBoolean("min_weather", true) ? null : weather.optJSONObject("current");
         String w = cur == null ? "" : Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
-        Object[] n = Prayer.next(this);
+        Object[] n = c.getBoolean("min_prayer", true) ? Prayer.next(this) : null;
         String p = n == null ? "" : prayerLine() + "  (" + Prayer.countdown(this, (Long) n[1]) + ")";
         minInfo.setText(w.isEmpty() ? p : p.isEmpty() ? w : w + "   ·   " + p);
         minInfo.setVisibility(minInfo.getText().length() == 0 ? View.GONE : View.VISIBLE);
