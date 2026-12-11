@@ -28,28 +28,67 @@ final class GlassDrawable extends Drawable {
         rim.setShader(new LinearGradient(0, r.top, 0, r.bottom, new int[]{0x8CFFFFFF, 0x26FFFFFF, 0x14FFFFFF}, new float[]{0, 0.35f, 1}, Shader.TileMode.CLAMP));
     }
 
-    /** Classic home style: flat, opaque panels with small corners (a 2017 TV menu), no sheen, no see-through. */
+    /** Surface skins (#272 follow-up). Only the default look (tvOS) is liquid glass; every other look draws
+     *  flat, opaque surfaces, which are also cheaper on 1 GB sticks. */
+    static final int GLASS = 0, LITE = 1, MATERIAL = 2, FLAT2013 = 3, ONEUI = 4, MAC = 5;
+    static int skin = GLASS;
+    /** True for every skin but glass: kept for callers that only ask "flat or not". */
     static boolean solid;
-    /** Lite mode (solid, not Classic): the same flat panels on ONCE's warm cocoa instead of Classic's grey. */
-    static boolean warm;
     private static final Paint flat = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     static { edge.setStyle(Paint.Style.STROKE); }
 
+    static void skin(int s) { skin = s; solid = s != GLASS; }
+
+    /** The panel colour each skin mixes translucent fills onto. */
+    static int base() {
+        switch (skin) {
+            case MATERIAL: return 0xFF2B2930; // Material 3 dark surface container
+            case FLAT2013: return 0xFF2E3238; // 2013 Apple TV: flat slate
+            case ONEUI: return 0xFF1F1F23;    // One UI: near-black cards
+            case MAC: return 0xFF2C2C2E;      // macOS dark window
+            default: return 0xFF241C18;       // Lite: ONCE's warm cocoa
+        }
+    }
+
     static int opaque(int argb) { // the colour as it would look over the panel base, fully opaque
-        int a = argb >>> 24, base = warm ? 0xFF241C18 : 0xFF23272E;
+        int a = argb >>> 24, base = base();
         int r = (((argb >> 16) & 255) * a + ((base >> 16) & 255) * (255 - a)) / 255;
         int g = (((argb >> 8) & 255) * a + ((base >> 8) & 255) * (255 - a)) / 255;
         int b = ((argb & 255) * a + (base & 255) * (255 - a)) / 255;
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
+    /** Corner radius per skin: Material and One UI keep big round corners, 2013 is nearly square, Mac and Lite in between. */
+    float corner() {
+        float dp = Resources.getSystem().getDisplayMetrics().density;
+        boolean round = r.height() > 0 && radius >= r.height() / 2f - 1; // circles and pills stay round in every skin but 2013
+        if (round && skin != FLAT2013) return radius;
+        switch (skin) {
+            case MATERIAL: return radius;                      // M3 shapes: as designed (pills stay pills)
+            case ONEUI: return Math.max(radius, Math.min(24 * dp, r.height() / 2));
+            case FLAT2013: return Math.min(radius, 4 * dp);
+            case MAC: return Math.min(radius, 12 * dp);
+            default: return Math.min(radius, 10 * dp);
+        }
+    }
+
+    /** Hairline edge colour, or 0 for none (Material and One UI use tone, not lines). */
+    static int edgeColor() {
+        switch (skin) {
+            case MAC: return 0xFF48484A;
+            case LITE: return 0xFF3D332D;
+            case FLAT2013: return 0x00000000;
+            default: return 0;
+        }
+    }
+
     @Override public void draw(Canvas c) {
-        if (solid) {
-            float rr = Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density);
+        if (skin != GLASS) {
+            float rr = corner();
             int al = flat.getAlpha(); flat.setColor(opaque(fill)); flat.setAlpha(al); // setColor resets alpha
             c.drawRoundRect(r, rr, rr, flat);
-            edge.setColor(warm ? 0xFF3D332D : 0xFF3A3F47); edge.setAlpha(al);
-            edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge);
+            int ec = edgeColor();
+            if (ec != 0) { edge.setColor(ec); edge.setAlpha(al); edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge); }
             return;
         }
         c.drawRoundRect(r, radius, radius, body);
@@ -57,7 +96,7 @@ final class GlassDrawable extends Drawable {
         c.drawRoundRect(r, radius, radius, rim);
     }
 
-    @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), solid ? Math.min(radius, 10 * Resources.getSystem().getDisplayMetrics().density) : radius); }
+    @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), skin != GLASS ? corner() : radius); }
     @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
     @Override public int getOpacity() { return solid && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
