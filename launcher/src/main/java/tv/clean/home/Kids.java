@@ -127,6 +127,7 @@ final class Kids {
         String s = hex(salt);
         prefs(c).edit().putString("kids_salt", s).putString("kids_pin", hash(s, pin))
                 .remove("kids_pin_fails").remove("kids_pin_until").apply();
+        Cfg.p(c).edit().putBoolean("profile_kids", true).apply(); // setting Kids up turns its profile on
     }
 
     static boolean checkPin(Context c, String pin) {

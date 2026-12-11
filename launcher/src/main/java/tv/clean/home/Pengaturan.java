@@ -111,6 +111,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 break;
             case 3:
                 accountRow();
+                profileRows();
                 linkRow(I18n.get(lang, "tv.cc_kids_profile"), "", () -> { home.closeSheet(); home.openSheet(new ParentalSheets.KidsSetup(home)); });
                 linkRow(I18n.get(lang, "recap.title"), "", () -> { home.closeSheet(); home.openSheet(new ParentalSheets.Recap(home)); });
                 break;
@@ -205,6 +206,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             }
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
+        dockRow();
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         // simple mode lives in the viewer settings, the rest in the shared prefs
@@ -228,6 +230,33 @@ final class Pengaturan extends FrameLayout implements Sheet {
     }
 
     /** Account status: signed in (OK signs out) or how to sign in. Signing in happens on the phone. */
+    /** Profiles: switch now, rename the main one, and choose which profiles exist and whether to ask at start-up. */
+    private void profileRows() {
+        linkRow(I18n.get(lang, "tv.cc_switch_profile"), "", () -> { home.closeSheet(); home.showProfiles(); });
+        String name = Cfg.s(home, "user_name", R.string.user_name);
+        linkRow(I18n.get(lang, "tv.prof_name"), name, this::renameProfile);
+        if (home.kids()) return; // a child can't add or remove profiles
+        toggleRow(I18n.get(lang, "tv.prof_kids"), I18n.get(lang, "tv.prof_kids_sub"), "profile_kids", Lock.Profiles.kidsOn(home));
+        toggleRow(I18n.get(lang, "tv.prof_guest"), I18n.get(lang, "tv.prof_guest_sub"), "profile_guest", false);
+        if (Lock.Profiles.kidsOn(home) || Lock.Profiles.guestOn(home))
+            toggleRow(I18n.get(lang, "tv.prof_picker"), I18n.get(lang, "tv.prof_picker_sub"), "profile_picker", true);
+    }
+
+    private void renameProfile() {
+        android.widget.EditText e = new android.widget.EditText(home);
+        e.setSingleLine(); e.setText(Cfg.s(home, "user_name", R.string.user_name)); e.setSelectAllOnFocus(true);
+        new android.app.AlertDialog.Builder(home)
+                .setTitle(I18n.get(lang, "tv.prof_name"))
+                .setView(e)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    cfg.edit().putString("user_name", e.getText().toString().trim()).apply();
+                    Acct.push(home); // signed-in accounts keep the name in sync
+                    home.buildChips(); home.render(false); refill();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void accountRow() {
         if (Acct.linked(home)) linkRow(AccountText.get(lang, "title"), AccountText.get(lang, "signed_as", Acct.email(home)) + " · " + AccountText.get(lang, "signout"), () -> { Acct.unlink(home, true); refill(); });
         else linkRow(AccountText.get(lang, "title"), AccountText.get(lang, "to_tv"), () -> { home.closeSheet(); home.openPair(); });
@@ -259,6 +288,17 @@ final class Pengaturan extends FrameLayout implements Sheet {
             int keepFocus = indexOfFocus();
             fill();
             if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
+        });
+    }
+
+    /** How many apps the dock holds: Auto (fits the screen) or 4 up to the screen's maximum. Steps on OK. */
+    private void dockRow() {
+        int max = HomeDock.screenMax(home);
+        int cur = home.prefs.contains("dock_slots") ? Math.min(max, home.prefs.getInt("dock_slots", max)) : 0;
+        linkRow(I18n.get(lang, "tv.dock_count"), cur == 0 ? I18n.get(lang, "tv.dock_auto", String.valueOf(Math.min(home.dockSize, max))) : String.valueOf(cur), () -> {
+            int next = cur == 0 ? 4 : cur + 1;
+            if (next > max) home.prefs.edit().remove("dock_slots").apply(); else home.prefs.edit().putInt("dock_slots", next).apply();
+            home.loadApps(); refill();
         });
     }
 

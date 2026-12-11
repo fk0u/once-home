@@ -200,8 +200,27 @@ public class Lock extends DreamService {
         interface Pick { void pick(String profile); }
         /** Warm taupe for the guest card: mid-tone so the white focus ring stays visible (LIGHT_SURFACE_HI was too close to white). */
         static final int GUEST_TILE = 0xFFB8A99C;
-        static final String[] KEYS = {"main", Kids.PROFILE, "guest"}; // the Figma order: me, kids, guest
-        final LinearLayout[] cards = new LinearLayout[3];
+        static final String[] ALL = {"main", Kids.PROFILE, "guest"}; // the Figma order: me, kids, guest
+        final String[] KEYS;
+        final LinearLayout[] cards;
+
+        /** Kids shows once it has been set up (a PIN), or when switched on in Settings → Profiles. */
+        static boolean kidsOn(Context c) { return Cfg.p(c).getBoolean("profile_kids", Kids.hasPin(c)); }
+        /** Guest is off until switched on in Settings → Profiles. */
+        static boolean guestOn(Context c) { return Cfg.p(c).getBoolean("profile_guest", false); }
+        /** "Who's watching?" at start-up: only when there is more than one profile, unless switched off. */
+        static boolean pickerOn(Context c) { return (kidsOn(c) || guestOn(c)) && Cfg.p(c).getBoolean("profile_picker", true); }
+        static String[] enabled(Context c) {
+            java.util.List<String> l = new java.util.ArrayList<>(); l.add("main");
+            if (kidsOn(c)) l.add(Kids.PROFILE);
+            if (guestOn(c)) l.add("guest");
+            return l.toArray(new String[0]);
+        }
+        /** The profile to open without asking: the last one if it is still on, else the main one. */
+        static String startProfile(Context c, String current) {
+            for (String k : enabled(c)) if (k.equals(current)) return current;
+            return "main";
+        }
         int sel = 0;
         boolean okDown;
         final Pick onPick;
@@ -221,14 +240,21 @@ public class Lock extends DreamService {
             LinearLayout row = new LinearLayout(c); row.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL); row.setClipChildren(false);
             String name = Cfg.s(c, "user_name", R.string.user_name);
             String me = name.isEmpty() ? tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_me") : name;
-            cards[0] = card(c, initials(me), Ui.ACCENT, me, null);
-            String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
-            cards[1] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), tech.kousozo.tahoetv.core.Brand.PINE, kidsLbl,
-                    tech.kousozo.tahoetv.core.I18n.get(lang2, Kids.hasPin(c) ? "tv.lock_pin_locked" : "tv.lock_kids_badge"));
-            cards[2] = card(c, "+", GUEST_TILE, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_guest"), null);
+            java.util.List<String> keys = new java.util.ArrayList<>(java.util.Arrays.asList(enabled(c)));
+            if (!keys.contains(current)) keys.add(current); // the profile in use always has its card
+            KEYS = keys.toArray(new String[0]);
+            cards = new LinearLayout[KEYS.length];
+            for (int i = 0; i < KEYS.length; i++) {
+                if ("main".equals(KEYS[i])) cards[i] = card(c, initials(me), Ui.ACCENT, me, null);
+                else if (Kids.PROFILE.equals(KEYS[i])) {
+                    String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
+                    cards[i] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), tech.kousozo.tahoetv.core.Brand.PINE, kidsLbl,
+                            tech.kousozo.tahoetv.core.I18n.get(lang2, Kids.hasPin(c) ? "tv.lock_pin_locked" : "tv.lock_kids_badge"));
+                } else cards[i] = card(c, "+", GUEST_TILE, tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_guest"), null);
+            }
             Ui.direction(this);
             for (int i = 0; i < KEYS.length; i++) if (KEYS[i].equals(current)) sel = i;
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < KEYS.length; i++) {
                 final int idx = i;
                 cards[i].setClickable(true);
                 cards[i].setFocusable(false);
@@ -287,7 +313,7 @@ public class Lock extends DreamService {
         void render() {
             long d = Ui.dur(getContext(), Ui.MED);
             int ringColor = Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Color.WHITE;
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < cards.length; i++) {
                 boolean f = i == sel;
                 cards[i].animate().scaleX(f ? 1f : 0.9f).scaleY(f ? 1f : 0.9f).alpha(f ? 1f : 0.6f).setDuration(d).setInterpolator(Ui.out()).start();
                 View p = cards[i].getChildAt(0);
@@ -302,7 +328,7 @@ public class Lock extends DreamService {
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 if (e.getRepeatCount() == 0) {
                     if (k == KeyEvent.KEYCODE_DPAD_LEFT && sel > 0) { sel--; render(); }
-                    if (k == KeyEvent.KEYCODE_DPAD_RIGHT && sel < 2) { sel++; render(); }
+                    if (k == KeyEvent.KEYCODE_DPAD_RIGHT && sel < cards.length - 1) { sel++; render(); }
                     if (isOk(k)) okDown = true;
                 }
             } else if (e.getAction() == KeyEvent.ACTION_UP && isOk(k)) {

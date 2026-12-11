@@ -9,6 +9,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **Tampilan Minimal** (Pengaturan → Tampilan & teks): hanya wallpaper di belakang, tanpa gambar aplikasi saat fokus berpindah. Di atas dock ada jam besar, tanggal Masehi dan Hijriah, cuaca, serta jadwal adzan berikutnya. Profil dan Pusat Kontrol menyatu dalam satu pil di kiri atas (#272).
 - **6 tema Home**: tvOS (kaca, default), Material (Material Design 3), Klasik (datar, Apple TV 2013), Ringkas (ala One UI), Mac, dan Minimal. Hanya tvOS yang memakai efek kaca. Tema lain memakai panel datar yang lebih ringan untuk TV low-end.
 - **Tema Mac**: widget ala macOS (cuaca dengan suhu tertinggi/terendah, kalender, adzan, now playing) dan Dock berikon persegi kecil di tengah.
+- **Dock menyesuaikan layar**: maksimal 6 aplikasi di TV Stick 1080p (lebih banyak di layar lebih lebar), termasuk aplikasi bawaan. Jumlahnya bisa diatur di Pengaturan → Tampilan & teks.
+- **Profil lebih sederhana**: bawaannya cukup satu profil, dan TV langsung masuk ke Home tanpa ditanya "Siapa yang menonton?". Profil Anak baru muncul setelah disiapkan (PIN). Profil Tamu bisa dinyalakan sendiri. Di Pengaturan → Profil & anak sekarang ada Ganti profil, Nama profil (bisa diubah langsung dari TV), Pakai profil Anak/Tamu, dan Tanya siapa yang menonton saat TV menyala.
 - **Komponen per tema**: sapaan, info aplikasi (judul & tombol), daftar saluran, jam, dan widget bisa dinyalakan atau dimatikan per tema di Pengaturan → Tampilan & teks. Tiap tema punya bawaan sendiri; Mac misalnya tanpa info aplikasi dan tanpa daftar saluran.
 - **Atur Tampilan Minimal sesukamu** (muncul di Pengaturan → Tampilan & teks saat Minimal dipilih):
   - Posisi jam: kiri bawah, tengah, atau kiri atas.

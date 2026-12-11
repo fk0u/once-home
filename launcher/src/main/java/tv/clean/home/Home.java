@@ -368,7 +368,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         applyLayoutMetrics();
         applyTextScale();
 
-        showProfiles(); // boot: "Siapa yang menonton?"
+        if (Lock.Profiles.pickerOn(this)) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
+        else { String sp = Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
         Splash.show(this, root, () -> {}); // animated start-up, once per launch of the launcher
         buildChips();
         tick();
