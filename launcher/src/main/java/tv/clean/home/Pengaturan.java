@@ -205,6 +205,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             }
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
+        partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
@@ -253,11 +254,20 @@ final class Pengaturan extends FrameLayout implements Sheet {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
+            else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
             int keepFocus = indexOfFocus();
             fill();
             if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
         });
+    }
+
+    /** One switch per part the current theme offers; defaults come from the theme's folder. */
+    private void partRows() {
+        tv.clean.home.theme.Theme t = tv.clean.home.theme.Theme.of(home);
+        String sub = I18n.get(lang, "tv.style_" + t.id());
+        for (tv.clean.home.theme.Part p : t.offered())
+            toggleRow(I18n.get(lang, "tv.part_" + p.key), sub, "part_" + t.id() + "_" + p.key, t.defaults().contains(p));
     }
 
     /** Minimal (#272): where the clock sits, how big, which lines show, and which side the pill is on. Each row steps on OK. */
