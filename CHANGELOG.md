@@ -6,6 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- **Kebijakan privasi, Syarat & ketentuan, dan Tentang**: ada di semua aplikasi dan di situs. Di TV: Pengaturan → Tentang (ringkasan + QR ke teks lengkap). Di HP: halaman Bantuan. Di desktop: Pengaturan. Di webOS: Tentang. Di situs: once.kousozo.tech/privacy, /terms, /about, dengan link di footer setiap halaman.
 - **Tampilan Minimal** (Pengaturan → Tampilan & teks): hanya wallpaper di belakang, tanpa gambar aplikasi saat fokus berpindah. Di atas dock ada jam besar, tanggal Masehi dan Hijriah, cuaca, serta jadwal adzan berikutnya. Profil dan Pusat Kontrol menyatu dalam satu pil di kiri atas (#272).
 - **6 tema Home**: tvOS (kaca, default), Material (Material Design 3), Klasik (datar, Apple TV 2013), Ringkas (ala One UI), Mac, dan Minimal. Hanya tvOS yang memakai efek kaca. Tema lain memakai panel datar yang lebih ringan untuk TV low-end.
 - **Tema Mac**: widget ala macOS (cuaca dengan suhu tertinggi/terendah, kalender, adzan, now playing) dan Dock berikon persegi kecil di tengah.

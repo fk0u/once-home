@@ -128,6 +128,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
             default:
                 linkRow(I18n.get(lang, "tv.cc_about"), About.version(home), () -> { home.closeSheet(); home.openSheet(new About(home)); });
                 linkRow(I18n.get(lang, "device.title"), "", () -> { home.closeSheet(); home.openSheet(new ConnectSheets.DeviceInfo(home)); });
+                for (String doc : new String[]{"privacy", "terms", "about"})
+                    linkRow(I18n.get(lang, "legal." + doc + "_title"), "", () -> { home.closeSheet(); home.openSheet(new LegalSheet(home, doc)); });
                 linkRow(I18n.get(lang, "tv.cc_send_log"), I18n.get(lang, "tv.cc_send_log_sub"), () -> { home.closeSheet(); home.sendLog(); });
                 linkRow(I18n.get(lang, "tv.st_system"), I18n.get(lang, "tv.st_system_sub"), () -> home.start(new Intent(android.provider.Settings.ACTION_SETTINGS)));
         }

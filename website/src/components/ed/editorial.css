@@ -202,3 +202,9 @@
 .ed .ed-faq details > div { margin-top: 12px; line-height: 1.65; max-width: 72ch; opacity: .88; }
 .ed .ed-faq ol { padding-left: 1.2em; margin: 0; display: grid; gap: 8px; }
 .ed .ed-faq code { overflow-wrap: anywhere; }
+
+/* legal pages: plain readable prose */
+.ed-legal { max-width: 46rem; }
+.ed-legal p, .ed-legal li { font-size: 1.05rem; line-height: 1.65; margin: 0 0 1em; }
+.ed-legal ul { padding-left: 1.2em; margin: 0 0 1em; }
+.ed-legal li { margin-bottom: .6em; }
