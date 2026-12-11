@@ -58,6 +58,8 @@
         <activity android:name=".Onboarding" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <activity android:name=".LiveSetup" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".Live" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".ArcadeActivity" android:exported="false" android:screenOrientation="sensorLandscape"
