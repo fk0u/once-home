@@ -15,5 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/stats`, changeFrequency: "daily" },
     { url: `${SITE}/help`, changeFrequency: "weekly" },
     { url: `${SITE}/roadmap`, changeFrequency: "monthly" },
+    { url: `${SITE}/about`, changeFrequency: "yearly" },
+    { url: `${SITE}/privacy`, changeFrequency: "yearly" },
+    { url: `${SITE}/terms`, changeFrequency: "yearly" },
   ];
 }

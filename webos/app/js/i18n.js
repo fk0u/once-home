@@ -33,7 +33,7 @@
       sortPopularity: 'Populer', sortAsc: 'A–Z', sortDesc: 'Z–A', on: 'Aktif', builtIn: 'Bawaan', unset: 'Belum diatur', done: 'Selesai', skip: 'Lewati', continue_: 'Lanjut', back: 'Kembali', cancel: 'Batal', clear: 'Bersihkan', cleared: 'Riwayat dihapus', reloading: 'Memuat ulang…', badUrl: 'Alamat harus diawali http:// atau https://',
       obLang: 'Pilih bahasa', obName: 'Siapa namamu?', obCity: 'Di kota mana kamu tinggal?', obCountries: 'Saluran dari negara mana?', obCats: 'Apa yang suka kamu tonton?', obPrayer: 'Tampilkan waktu salat?', obReady: 'Siap menonton', yes: 'Ya', no: 'Tidak', notFound: 'Kota tidak ditemukan', searching: 'Mencari…',
       updateTitle: 'ONCE %1 tersedia', updateBody: 'Versi terpasang %1.', later: 'Nanti', upToDate: 'Sudah versi terbaru (%1)', checkFailed: 'Tidak bisa memeriksa pembaruan',
-      about: 'ONCE untuk webOS %1. TV langsung, jadwal, film & series. Sumber terbuka di github.com/fk0u/once-home', exitAsk: 'Keluar dari ONCE?', exit: 'Keluar', prayer: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' }
+      about: 'ONCE untuk webOS %1. TV langsung, jadwal, film & series. Sumber terbuka di github.com/fk0u/once-home. Kebijakan privasi: once.kousozo.tech/privacy · Syarat & ketentuan: once.kousozo.tech/terms', exitAsk: 'Keluar dari ONCE?', exit: 'Keluar', prayer: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' }
     },
     en: {
       history: 'History', today: 'Today', yesterday: 'Yesterday', historyHint: 'OK watch again · Red remove from history', emptyHistory: 'Nothing watched yet.',
@@ -65,7 +65,7 @@
       sortPopularity: 'Popular', sortAsc: 'A–Z', sortDesc: 'Z–A', on: 'On', builtIn: 'Built-in', unset: 'Not set', done: 'Done', skip: 'Skip', continue_: 'Continue', back: 'Back', cancel: 'Cancel', clear: 'Clear', cleared: 'History cleared', reloading: 'Reloading…', badUrl: 'The address must start with http:// or https://',
       obLang: 'Choose a language', obName: 'What is your name?', obCity: 'Which city do you live in?', obCountries: 'Channels from which countries?', obCats: 'What do you like to watch?', obPrayer: 'Show prayer times?', obReady: 'Ready to watch', yes: 'Yes', no: 'No', notFound: 'City not found', searching: 'Searching…',
       updateTitle: 'ONCE %1 is available', updateBody: 'Installed version %1.', later: 'Later', upToDate: 'You have the latest version (%1)', checkFailed: 'Could not check for updates',
-      about: 'ONCE for webOS %1. Live TV, guide, movies & series. Open source at github.com/fk0u/once-home', exitAsk: 'Leave ONCE?', exit: 'Exit', prayer: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
+      about: 'ONCE for webOS %1. Live TV, guide, movies & series. Open source at github.com/fk0u/once-home. Privacy policy: once.kousozo.tech/privacy · Terms of use: once.kousozo.tech/terms', exitAsk: 'Leave ONCE?', exit: 'Exit', prayer: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
     },
     zh: {
       history: '观看记录', today: '今天', yesterday: '昨天', historyHint: '确认键再看 · 红色键从记录中删除', emptyHistory: '还没有观看记录。',
@@ -97,7 +97,7 @@
       sortPopularity: '热门', sortAsc: 'A–Z', sortDesc: 'Z–A', on: '开启', builtIn: '内置', unset: '未设置', done: '完成', skip: '跳过', continue_: '继续', back: '返回', cancel: '取消', clear: '清空', cleared: '已清除记录', reloading: '正在重新加载…', badUrl: '地址必须以 http:// 或 https:// 开头',
       obLang: '选择语言', obName: '你叫什么名字？', obCity: '你住在哪个城市？', obCountries: '想看哪些国家的频道？', obCats: '你喜欢看什么？', obPrayer: '显示礼拜时间吗？', obReady: '可以开始观看了', yes: '是', no: '否', notFound: '找不到该城市', searching: '正在搜索…',
       updateTitle: 'ONCE %1 可用', updateBody: '当前版本 %1。', later: '稍后', upToDate: '已是最新版本（%1）', checkFailed: '无法检查更新',
-      about: 'ONCE webOS 版 %1。直播、节目单、电影和剧集。开源：github.com/fk0u/once-home', exitAsk: '要退出 ONCE 吗？', exit: '退出', prayer: { Fajr: '晨礼', Dhuhr: '晌礼', Asr: '晡礼', Maghrib: '昏礼', Isha: '宵礼' }
+      about: 'ONCE webOS 版 %1。直播、节目单、电影和剧集。开源：github.com/fk0u/once-home。隐私政策：once.kousozo.tech/privacy · 使用条款：once.kousozo.tech/terms', exitAsk: '要退出 ONCE 吗？', exit: '退出', prayer: { Fajr: '晨礼', Dhuhr: '晌礼', Asr: '晡礼', Maghrib: '昏礼', Isha: '宵礼' }
     }
   };
   var api = {

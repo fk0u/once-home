@@ -55,6 +55,7 @@ export function Footer() {
         <div><small>{t({ id: "Produk", en: "Product" })}</small><Link href="/install">{t({ id: "Panduan pasang", en: "Install guide" })}</Link><a href={RELEASES + "/latest"}>{t({ id: "Rilis terbaru", en: "Latest release" })}</a><Link href="/watch">{t({ id: "Tonton di browser", en: "Watch in the browser" })}</Link></div>
         <div><small>{t({ id: "Terbuka", en: "Open" })}</small><Link href="/stats">{t({ id: "Statistik publik", en: "Public stats" })}</Link><Link href="/roadmap">{t({ id: "Rencana", en: "Roadmap" })}</Link><a href={`https://github.com/${REPO}`}>GitHub</a></div>
         <div><small>{t({ id: "Bantuan", en: "Help" })}</small><a href={`https://github.com/${REPO}/issues/new/choose`}>{t({ id: "Laporkan masalah", en: "Report a problem" })}</a><a href="https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n">WhatsApp</a></div>
+        <div><small>{t({ id: "Legal", en: "Legal" })}</small><Link href="/about">{t({ id: "Tentang ONCE", en: "About ONCE" })}</Link><Link href="/privacy">{t({ id: "Kebijakan privasi", en: "Privacy policy" })}</Link><Link href="/terms">{t({ id: "Syarat & ketentuan", en: "Terms of use" })}</Link></div>
       </div>
       <p className="ed-foot-fine">GPL-3.0 · {t({ id: "Tanpa iklan, tanpa akun.", en: "No ads, no account." })} · kousozo · Indonesia</p>
     </footer>

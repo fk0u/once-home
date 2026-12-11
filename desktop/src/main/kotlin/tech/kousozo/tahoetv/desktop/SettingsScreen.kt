@@ -206,6 +206,11 @@ private fun SendLog() {
             runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) }
                 .onFailure { saved = tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.browser_fail", url) }
         }
+        for (doc in listOf("privacy", "terms", "about")) GhostButton(tech.kousozo.tahoetv.core.I18n.get(lang, "legal.${doc}_title"), Icons.Rounded.OpenInBrowser) {
+            val url = "https://once.kousozo.tech/$doc"
+            runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) }
+                .onFailure { saved = tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.browser_fail", url) }
+        }
     }
     saved?.let { Text(it, color = Tahoe.Dim, fontSize = 13.sp) }
     var crashOn by remember { mutableStateOf(Settings.crashReports) }
