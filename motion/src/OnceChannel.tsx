@@ -3,10 +3,13 @@ import {AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig, 
 import {RING, DOT} from './enso';
 
 const font = new FontFace('Quicksand', `url(${staticFile('Quicksand.ttf')})`, {weight: '300 700'});
-if (typeof document !== 'undefined') {
-  const wait = delayRender('Quicksand'); // hold every frame until the font is in
-  font.load().then(() => { document.fonts.add(font); continueRender(wait); });
-}
+// Hold frames until the font is in, but only while this composition renders (Root imports every file).
+const useQuicksand = () => {
+  const [wait] = React.useState(() => delayRender('Quicksand'));
+  React.useEffect(() => {
+    font.load().then(() => document.fonts.add(font)).catch(() => {}).finally(() => continueRender(wait));
+  }, [wait]);
+};
 
 const LINES = [
   ['ONCE', 'Rumah yang tenang untuk TV-mu'],
@@ -15,6 +18,7 @@ const LINES = [
 ];
 
 export const OnceChannel: React.FC = () => {
+  useQuicksand();
   const f = useCurrentFrame();
   const {durationInFrames: D, fps} = useVideoConfig();
   const t = f / D; // 0..1, the loop ends where it starts

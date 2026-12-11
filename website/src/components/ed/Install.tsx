@@ -6,9 +6,10 @@ import { Page, SectionHead } from "./parts";
 import { usePublicStats } from "./data";
 import { ASSETS, latestDownload, RELEASES, REPO, type AssetKey } from "@/lib/site";
 
-type Tab = "tv" | "phone" | "desktop" | "webos";
+type Tab = "tv" | "stb" | "phone" | "desktop" | "webos";
 const TABS: { k: Tab; id: string; en: string; hash: string[] }[] = [
   { k: "tv", id: "Android TV", en: "Android TV", hash: ["tv"] },
+  { k: "stb", id: "STB / TV box lama", en: "Older set-top box", hash: ["stb"] },
   { k: "phone", id: "HP Android", en: "Android phone", hash: ["phone"] },
   { k: "desktop", id: "Mac · Windows · Linux", en: "Mac · Windows · Linux", hash: ["macArm", "desktop"] },
   { k: "webos", id: "LG webOS", en: "LG webOS", hash: ["webos"] },
@@ -38,6 +39,18 @@ function Steps({ tab }: { tab: Tab }) {
         <li><div><h3>{t({ id: "Matikan debugging, selesai", en: "Turn debugging off, done" })}</h3><p>{t({ id: "ONCE Home sekarang layar utama TV, dan HP-mu sudah jadi remote.", en: "ONCE Home is now the TV’s home screen, and your phone is its remote." })}</p></div></li>
       </ol>
       <p className="ed-muted">{t({ id: "Lebih suka dari komputer (adb)? ", en: "Prefer a computer (adb)? " })}<a href={`https://github.com/${REPO}/blob/main/docs/INSTALL.md#install-from-a-computer`}>{t({ id: "Panduan lengkap di GitHub →", en: "Full guide on GitHub →" })}</a></p>
+    </>
+  );
+  if (tab === "stb") return (
+    <>
+      <div className="ed-files"><File k="tv" main label={t({ id: "Jadi layar utama", en: "As the home screen" })} /><File k="tvLive" label={t({ id: "Aplikasi TV saja", en: "TV app only" })} /></div>
+      <ol className="ed-steps" style={{ marginTop: 50 }}>
+        <li><div><h3>{t({ id: "Lewat flashdisk", en: "From a USB stick" })}</h3><p>{t({ id: "Salin APK ke flashdisk, colokkan ke STB, buka lewat pengelola file.", en: "Copy the APK to a USB stick, plug it into the box, open it from the file manager." })}</p></div></li>
+        <li><div><h3>{t({ id: "Atau lewat Downloader", en: "Or with Downloader" })}</h3><p>{t({ id: <>Pasang aplikasi Downloader, ketik <code>once.kousozo.tech</code>, pilih file untuk TV.</>, en: <>Install the Downloader app, type <code>once.kousozo.tech</code>, pick the TV file.</> })}</p></div></li>
+        <li><div><h3>{t({ id: "Izinkan sumber tidak dikenal", en: "Allow unknown sources" })}</h3><p>{t({ id: "Untuk aplikasi yang membuka APK tadi, lalu pilih Pasang.", en: "For the app that opened the APK, then choose Install." })}</p></div></li>
+        <li><div><h3>{t({ id: "Tekan Home → ONCE Home → Selalu", en: "Press Home → ONCE Home → Always" })}</h3><p>{t({ id: "Tidak muncul pilihannya? Pakai cara lewat HP di tab Android TV.", en: "No such choice? Use the phone method in the Android TV tab." })}</p></div></li>
+      </ol>
+      <p className="ed-muted">{t({ id: "Jalan mulai Android 6 dan RAM 512 MB; Mode Ringan menyala otomatis.", en: "Runs from Android 6 and 512 MB of RAM; Lite mode turns on by itself." })}</p>
     </>
   );
   if (tab === "phone") return (
@@ -72,9 +85,17 @@ function Steps({ tab }: { tab: Tab }) {
   );
 }
 
+type Vid = "tv" | "stb" | "phone" | "desktop";
+const VIDS: { k: Vid; id: string; en: string }[] = [
+  { k: "tv", id: "Android TV (lewat HP)", en: "Android TV (from a phone)" }, { k: "stb", id: "STB / TV box lama", en: "Older set-top box" },
+  { k: "phone", id: "HP Android", en: "Android phone" }, { k: "desktop", id: "Komputer", en: "Computer" },
+];
+
 function Body() {
   const t = useT(); const { lang } = useLang();
-  const [tab, setTab] = useState<Tab>("tv");
+  const [tab, setTabState] = useState<Tab>("tv");
+  const [vid, setVid] = useState<Vid>("tv");
+  const setTab = (k: Tab) => { setTabState(k); setVid(k === "webos" ? "tv" : k); };
   useEffect(() => {
     const h = location.hash.slice(1);
     const m = TABS.find((x) => x.hash.includes(h));
@@ -89,7 +110,9 @@ function Body() {
       </section>
       <section className="ed-section ed-wrap">
         <SectionHead n="01" kicker={t({ id: "Video", en: "Video" })} title={t({ id: <>Tonton <em>sekali</em>, langsung paham.</>, en: <>Watch <em>once</em>, and you’re set.</> })} />
-        <div className="ed-video reveal"><video src="/assets/install-tutorial.mp4" controls preload="metadata" playsInline /></div>
+        <div className="ed-tabs" role="tablist">{VIDS.map((x) => <button key={x.k} role="tab" aria-selected={vid === x.k} className={vid === x.k ? "on" : ""} onClick={() => setVid(x.k)}>{x[lang]}</button>)}</div>
+        <div className="ed-video reveal"><video key={vid} src={`/assets/tutorial-${vid}.mp4`} controls preload="metadata" playsInline /></div>
+        <p className="ed-muted" style={{ marginTop: 14, fontSize: 13 }}>{t({ id: "Dengan narasi suara dan teks. Suara: ElevenLabs.", en: "Narrated, with captions (Indonesian). Voice: ElevenLabs." })}</p>
       </section>
       <section className="ed-section ed-wrap" id="unduh">
         <SectionHead n="02" kicker={t({ id: "Langkah demi langkah", en: "Step by step" })} title={t({ id: <>Pilih <em>perangkatmu</em>.</>, en: <>Pick your <em>device</em>.</> })} />
