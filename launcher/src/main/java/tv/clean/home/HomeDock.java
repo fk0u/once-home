@@ -22,7 +22,15 @@ final class HomeDock {
     static String dockKey(Home h) { return h.guest() ? "dock_guest" : "dock"; }
 
     static int dockSlotCap(Home h) {
-        return Math.max(3, Math.min(12, h.prefs.getInt("dock_slots", h.dockSize)));
+        int max = screenMax(h);
+        return Math.max(3, Math.min(max, h.prefs.getInt("dock_slots", Math.min(h.dockSize, max))));
+    }
+
+    /** The most apps the dock holds on this screen: 6 on a 1080p stick (960 dp wide), more on wider TVs. */
+    static int screenMax(android.content.Context c) {
+        float wdp = c.getResources().getConfiguration().screenWidthDp;
+        if (wdp <= 0) wdp = c.getResources().getDisplayMetrics().widthPixels / c.getResources().getDisplayMetrics().density;
+        return wdp < 1100 ? 6 : wdp < 1500 ? 8 : 10;
     }
 
     static List<String> dockPackages(Home h) {
@@ -94,7 +102,8 @@ final class HomeDock {
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();
             for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && d.size() < cap) d.add(a); }
-            for (Home.App a : found.values()) if (a.builtin && !d.contains(a) && d.size() < cap + 2) d.add(a); // built-in modules keep a dock spot, installed or not
+            for (Home.App a : found.values()) if (a.builtin && !d.contains(a)) d.add(a); // built-in modules keep a dock spot, installed or not
+            for (int i = d.size() - 1; d.size() > cap && i >= 0; i--) if (!d.get(i).builtin && !LiveTv.PKG.equals(d.get(i).pkg)) d.remove(i); // the cap is the whole dock: drop the last regular apps
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
             h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });
