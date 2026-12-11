@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {InstallTutorial, INSTALL_TUTORIAL_FRAMES} from './InstallTutorial';
 import {OnceChannel} from './OnceChannel';
+import {Tutorial, videoFrames, FPS} from './tutorial/Tutorial';
 import {OnceSplash} from './OnceSplash';
 import {OnceSlate} from './OnceSlate';
 import {ReadmeHero, SPLASH, SLIDE} from './ReadmeHero';
@@ -17,5 +18,8 @@ export const Root: React.FC = () => (
     {/* README banner: bumper + real screenshots, rendered to docs/readme/once-hero.gif */}
     <Composition id="ReadmeHero" component={ReadmeHero} durationInFrames={SPLASH + 4 * SLIDE} fps={30} width={1280} height={640} />
       <Composition id="InstallTutorial" component={InstallTutorial} durationInFrames={INSTALL_TUTORIAL_FRAMES} fps={30} width={1280} height={720} />
+    {(['tv', 'stb', 'phone', 'desktop'] as const).map((v) => (
+      <Composition key={v} id={`Tutorial-${v}`} component={Tutorial} defaultProps={{video: v}} durationInFrames={videoFrames(v)} fps={FPS} width={1920} height={1080} />
+    ))}
   </>
 );

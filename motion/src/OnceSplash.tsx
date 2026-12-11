@@ -4,12 +4,13 @@ import {AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame, useVideo
 // G1: the ensō splash as a film, same geometry and beats as launcher Enso.java / Splash.java
 // (docs/brand/once/motion.html#splash). The film ends on the finished frame; the launcher does the exit zoom + fade.
 const font = new FontFace('Quicksand', `url(${staticFile('Quicksand.ttf')})`, {weight: '300 700'});
-if (typeof document !== 'undefined') {
-  const wait = delayRender('Quicksand');
-  font.load().then(() => document.fonts.add(font))
-    .catch((e) => console.error('Quicksand failed to load, rendering with the fallback font', e))
-    .finally(() => continueRender(wait));
-}
+// Hold frames until the font is in, but only while this composition renders (Root imports every file).
+const useQuicksand = () => {
+  const [wait] = React.useState(() => delayRender('Quicksand'));
+  React.useEffect(() => {
+    font.load().then(() => document.fonts.add(font)).catch(() => {}).finally(() => continueRender(wait));
+  }, [wait]);
+};
 
 const START = -28, SWEEP = 316; // gap from -72° to -28°, the stroke runs clockwise
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -22,6 +23,7 @@ const out = Easing.bezier(0.23, 1, 0.32, 1);
 const overshoot = (t: number, s = 1.4) => { const x = t - 1; return x * x * ((s + 1) * x + s) + 1; };
 
 export const OnceSplash: React.FC = () => {
+  useQuicksand();
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const ms = (f / fps) * 1000;
