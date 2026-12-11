@@ -158,9 +158,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
         { // home look: three cards like the text size ones
             LinearLayout looks = new LinearLayout(home);
-            String curS = Home.style(home);
-            String[] sids = {"tvos", "compact", "classic"};
-            for (int i = 0; i < 3; i++) {
+            String curS = cfg.getString("home_style", "tvos");
+            String[] sids = {"tvos", "compact", "classic", "minimal"};
+            for (int i = 0; i < sids.length; i++) {
                 final String id = sids[i];
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
@@ -176,6 +176,30 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 looks.addView(c, lp);
             }
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(20); panel.addView(looks, ll);
+        }
+        { // font: three cards, each name drawn in its own font
+            LinearLayout fonts = new LinearLayout(home);
+            String curF = Ui.fontName(home);
+            String[] fids = {"quicksand", "system", "serif"};
+            android.graphics.Typeface[] faces = {null, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
+            for (int i = 0; i < fids.length; i++) {
+                final String id = fids[i];
+                boolean sel = id.equals(curF);
+                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
+                c.setPadding(px(8), px(20), px(8), px(20));
+                android.widget.TextView name = tv(I18n.get(lang, "tv.font_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT);
+                if (faces[i] != null) name.setTypeface(android.graphics.Typeface.create(faces[i], android.graphics.Typeface.BOLD));
+                c.addView(name);
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = px(8);
+                c.addView(tv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.setBackground(card(sel, false));
+                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
+                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
+                c.setOnClickListener(v -> { cfg.edit().putString("ui_font", id).commit(); home.closeSheet(); home.recreate(); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(130), 1); if (i > 0) lp.setMarginStart(px(16));
+                fonts.addView(c, lp);
+            }
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);

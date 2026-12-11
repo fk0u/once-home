@@ -304,7 +304,7 @@ public class Home extends Activity {
         root.addView(greeting, at(M, dp(Ui.SAFE_TOP + 12), W * 0.45f, -1)); // never reaches the chips on its right
         chips = new LinearLayout(this); chips.setGravity(Gravity.CENTER_VERTICAL);
         clock = Ui.text(this, 26, 300, Ui.TEXT);
-        LinearLayout right = new LinearLayout(this); right.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout right = topBar = new LinearLayout(this); right.setGravity(Gravity.CENTER_VERTICAL);
         right.addView(chips);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.leftMargin = (int) dp(18);
         right.addView(clock, cl);
@@ -593,7 +593,10 @@ public class Home extends Activity {
     }
 
     /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
-    static String style(android.content.Context c) { return Cfg.p(c).getString("home_style", "tvos"); }
+    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) ? "tvos" : s; } // Minimal is tvOS underneath, with its own chrome
+
+    /** Minimal (#272): only the wallpaper, a clock/date/weather/prayer block above the dock, and a profile + Control Center pill. */
+    static boolean minimal(android.content.Context c) { return "minimal".equals(Cfg.p(c).getString("home_style", "tvos")); }
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
@@ -639,7 +642,7 @@ public class Home extends Activity {
         addChip(R.drawable.ic_toggles, null, this::openControl).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.control_center"));
         LinearLayout av = new LinearLayout(this);
         av.setPadding((int) dp(3), (int) dp(3), (int) dp(3), (int) dp(3));
-        av.setBackground(new GlassDrawable(dp(20), Ui.GLASS, dp(1)));
+        av.setBackground(minimal(this) ? null : new GlassDrawable(dp(20), Ui.GLASS, dp(1)));
         av.addView(Avatar.view(this, 30, !guest() && !kids()));
         av.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_switch_profile"));
         av.setClickable(true);
@@ -654,7 +657,8 @@ public class Home extends Activity {
     LinearLayout addChip(int icon, String text, Runnable action) {
         LinearLayout c = new LinearLayout(this); c.setGravity(Gravity.CENTER_VERTICAL);
         c.setPadding((int) dp(12), (int) dp(8), (int) dp(text == null ? 12 : 15), (int) dp(8));
-        if ("classic".equals(style(this))) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(dp(8)); g.setColor(0xCC1C1613); c.setBackground(g); }
+        if (minimal(this)) c.setBackground(null);
+        else if ("classic".equals(style(this))) { android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(dp(8)); g.setColor(0xCC1C1613); c.setBackground(g); }
         else c.setBackground(new GlassDrawable(dp(18), Ui.GLASS, dp(1)));
         c.setClickable(true);
         c.setFocusable(false); c.setFocusableInTouchMode(false);
@@ -672,7 +676,43 @@ public class Home extends Activity {
         return c;
     }
 
-    LinearLayout musicChip;
+    LinearLayout musicChip, topBar;
+    LinearLayout minBox; TextView minClock, minDate, minInfo;
+
+    /** Minimal: wallpaper only, the time block above the dock, the chips joined into one pill at the top left. */
+    void minimalChrome() {
+        if (minBox == null) {
+            minBox = new LinearLayout(this); minBox.setOrientation(LinearLayout.VERTICAL);
+            minClock = Ui.text(this, 88, 200, Ui.TEXT); minClock.setIncludeFontPadding(false);
+            minDate = Ui.text(this, 22, 600, Ui.TEXT); minInfo = Ui.text(this, 18, 500, Ui.TEXT_2);
+            for (TextView t : new TextView[]{minClock, minDate, minInfo}) t.setShadowLayer(dp(8), 0, 0, 0x88000000);
+            minBox.addView(minClock); minBox.addView(minDate);
+            LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); il.topMargin = (int) dp(6); minBox.addView(minInfo, il);
+            root.addView(minBox, 1, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START));
+            // the chips become one pill on the left
+            FrameLayout.LayoutParams tl = (FrameLayout.LayoutParams) topBar.getLayoutParams();
+            tl.gravity = Gravity.TOP | Gravity.START; tl.leftMargin = (int) M; tl.rightMargin = 0; topBar.setLayoutParams(tl);
+            chips.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
+            chips.setBackground(new GlassDrawable(dp(26), Ui.GLASS, dp(1)));
+        }
+        greeting.setVisibility(View.INVISIBLE); clock.setVisibility(View.GONE);
+        int dockTop = dockTiles.isEmpty() ? (int) (H * 0.8f) : ((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin;
+        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) minBox.getLayoutParams();
+        int bottom = (int) (H - dockTop + tileH * 0.3f + dp(60)); // clear of the magnified dock and its name label
+        if (bl.leftMargin != (int) M || bl.bottomMargin != bottom) { bl.leftMargin = (int) M; bl.bottomMargin = bottom; minBox.setLayoutParams(bl); }
+        String lang = TvViewer.get(this).getLanguage();
+        java.util.TimeZone tz = Prayer.tz(this);
+        minClock.setText(clock.getText());
+        SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.forLanguageTag(lang)); df.setTimeZone(tz);
+        String hijri = Hijri.today(lang, tz);
+        minDate.setText(df.format(new Date()) + (hijri.isEmpty() ? "" : "   ·   " + hijri));
+        JSONObject cur = weather == null ? null : weather.optJSONObject("current");
+        String w = cur == null ? "" : Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
+        Object[] n = Prayer.next(this);
+        String p = n == null ? "" : prayerLine() + "  (" + Prayer.countdown(this, (Long) n[1]) + ")";
+        minInfo.setText(w.isEmpty() ? p : p.isEmpty() ? w : w + "   ·   " + p);
+        minInfo.setVisibility(minInfo.getText().length() == 0 ? View.GONE : View.VISIBLE);
+    }
 
     void updateChips() {
         if (musicChip != null && phoneMedia != null) {
@@ -724,6 +764,7 @@ public class Home extends Activity {
         cf.setTimeZone(Prayer.tz(this));
         clock.setText(cf.format(new Date()));
         if (bigClock != null) bigClock.setText(clock.getText());
+        if (minClock != null) minClock.setText(clock.getText());
         if (Cfg.plain(this) && classicLine != null) classicInfo(); // Classic's time and weather line follows the clock
     }
 
@@ -865,7 +906,7 @@ public class Home extends Activity {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
         if (r == STRIP) return Math.min(Cfg.plain(this) ? 6 : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
-        if (r == -1) return dock.isEmpty() ? 0 : 1;
+        if (r == -1) return dock.isEmpty() || minimal(this) ? 0 : 1; // Minimal has no hero button
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
     }
 
@@ -1056,7 +1097,9 @@ public class Home extends Activity {
         if (f && Ui.highContrast(this)) {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
-            if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
+            if (minimal(this) && chipViews.contains(p)) { // Minimal: chips sit inside one pill, only the focused one lights up
+                p.setBackground(f ? new GlassDrawable(dp(22), 0xF2FFF6EC, dp(1)) : null);
+            } else if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
                 android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(); gd.setCornerRadius(dp(8));
                 gd.setColor(f ? 0xF2FFF6EC : 0xCC1C1613); p.setBackground(gd);
             } else {
@@ -1371,7 +1414,7 @@ public class Home extends Activity {
     }
 
     boolean stripAvailable() {
-        if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty()) return false;
+        if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty() || minimal(this)) return false;
         if (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
         int i = row == 0 ? col : Math.min(lastDockCol, dock.size() - 1);
         return i < dock.size() && dock.get(i).pkg.equals(LiveTv.PKG);
@@ -1383,6 +1426,14 @@ public class Home extends Activity {
         if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
         if (hero == null) return;
         if (mc() && row < 1) return; // the Figma Home drives the hero
+        if (minimal(this)) { // wallpaper only: no app artwork, previews, hero text or channel shelf
+            ui.removeCallbacks(trendTick);
+            liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE);
+            hero.stopPreview(); hero.context(null);
+            hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
+            minimalChrome();
+            return;
+        }
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         heroAction.setVisibility(a == null ? View.GONE : View.VISIBLE);
