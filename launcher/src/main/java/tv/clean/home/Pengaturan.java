@@ -158,16 +158,16 @@ final class Pengaturan extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
         { // home look: three cards like the text size ones
             LinearLayout looks = new LinearLayout(home);
-            String curS = Home.style(home);
-            String[] sids = {"tvos", "compact", "classic"};
-            for (int i = 0; i < 3; i++) {
+            String curS = cfg.getString("home_style", "tvos");
+            String[] sids = {"tvos", "compact", "classic", "minimal"};
+            for (int i = 0; i < sids.length; i++) {
                 final String id = sids[i];
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
                 c.setPadding(px(8), px(24), px(8), px(24));
-                c.addView(tv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT));
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = px(8);
-                c.addView(tv(I18n.get(lang, "tv.style_" + id + "_sub"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
+                c.addView(ctv(I18n.get(lang, "tv.style_" + id + "_sub"), 18, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
@@ -176,6 +176,31 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 looks.addView(c, lp);
             }
             LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(20); panel.addView(looks, ll);
+        }
+        { // font: three cards, each name drawn in its own font
+            LinearLayout fonts = new LinearLayout(home);
+            String curF = Ui.fontName(home);
+            String[] fids = {"quicksand", "system", "serif"};
+            android.graphics.Typeface quick; try { quick = android.graphics.Typeface.createFromAsset(home.getAssets(), "Quicksand.ttf"); } catch (RuntimeException e) { quick = null; }
+            android.graphics.Typeface[] faces = {quick, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
+            for (int i = 0; i < fids.length; i++) {
+                final String id = fids[i];
+                boolean sel = id.equals(curF);
+                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
+                c.setPadding(px(8), px(20), px(8), px(20));
+                android.widget.TextView name = ctv(I18n.get(lang, "tv.font_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT);
+                if (faces[i] != null) name.setTypeface(android.graphics.Typeface.create(faces[i], android.graphics.Typeface.BOLD));
+                c.addView(name, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
+                c.addView(ctv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.setBackground(card(sel, false));
+                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
+                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
+                c.setOnClickListener(v -> { cfg.edit().putString("ui_font", id).commit(); home.closeSheet(); home.recreate(); });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(130), 1); if (i > 0) lp.setMarginStart(px(16));
+                fonts.addView(c, lp);
+            }
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
@@ -314,6 +339,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
     // ------------------------------------------------------------------ helpers
 
     private int px(float v) { return Math.round(v * S); }
+
+    /** A card label: centred in the card's full width. */
+    private TextView ctv(String s, float sizePx, int wght, int color) { TextView t = tv(s, sizePx, wght, color); t.setGravity(Gravity.CENTER); return t; }
 
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);

@@ -34,15 +34,25 @@ final class Ui {
 
     static final SparseArray<Typeface> fonts = new SparseArray<>();
 
+    /** Settings → Display → font: "quicksand" (default), "system" or "serif". */
+    static String fontName(Context c) { return Cfg.p(c).getString("ui_font", "quicksand"); }
+
     static Typeface font(Context c, int wght) {
-        Typeface t = fonts.get(wght);
+        String name = fontName(c);
+        int key = wght + ("system".equals(name) ? 10000 : "serif".equals(name) ? 20000 : 0);
+        Typeface t = fonts.get(key);
         if (t == null) {
             try {
-                if (android.os.Build.VERSION.SDK_INT >= 26) t = new Typeface.Builder(c.getAssets(), "Quicksand.ttf").setFontVariationSettings("'wght' " + wght).build();
+                if (!"quicksand".equals(name)) {
+                    Typeface fam = "serif".equals(name) ? Typeface.SERIF : Typeface.SANS_SERIF;
+                    t = android.os.Build.VERSION.SDK_INT >= 28 ? Typeface.create(fam, Math.max(100, Math.min(900, wght)), false)
+                            : Typeface.create(fam, wght >= 600 ? Typeface.BOLD : Typeface.NORMAL);
+                }
+                else if (android.os.Build.VERSION.SDK_INT >= 26) t = new Typeface.Builder(c.getAssets(), "Quicksand.ttf").setFontVariationSettings("'wght' " + wght).build();
                 else t = Typeface.create(Typeface.createFromAsset(c.getAssets(), "Quicksand.ttf"), wght >= 600 ? Typeface.BOLD : Typeface.NORMAL); // Android 6–7: no variable weights
             }
             catch (Exception e) { t = Typeface.DEFAULT; }
-            fonts.put(wght, t);
+            fonts.put(key, t);
         }
         return t;
     }

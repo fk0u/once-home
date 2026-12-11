@@ -5,6 +5,10 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+### TV
+- **Tampilan Minimal** (Pengaturan → Tampilan & teks): hanya wallpaper di belakang, tanpa gambar aplikasi saat fokus berpindah. Di atas dock ada jam besar, tanggal Masehi dan Hijriah, cuaca, serta jadwal adzan berikutnya. Profil dan Pusat Kontrol menyatu dalam satu pil di kiri atas (#272).
+- **Pilihan huruf**: Quicksand, Sistem, atau Serif untuk Home, Pengaturan dan menu launcher (belum termasuk Arcade).
+
 ## 4.0.6
 
 **ONCE v4.0.6** · Perbaikan untuk Google TV (TCL, Xiaomi TV Box S Gen 3): layar tidak lagi tertinggal hitam, dan launcher bawaan selalu bisa dikembalikan.
