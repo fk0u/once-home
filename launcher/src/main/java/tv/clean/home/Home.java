@@ -688,7 +688,7 @@ public class Home extends Activity {
             for (TextView t : new TextView[]{minClock, minDate, minInfo}) t.setShadowLayer(dp(8), 0, 0, 0x88000000);
             minBox.addView(minClock); minBox.addView(minDate);
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); il.topMargin = (int) dp(6); minBox.addView(minInfo, il);
-            root.addView(minBox, 1, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START));
+            root.addView(minBox, 1, new FrameLayout.LayoutParams((int) (W - 2 * M), -2, Gravity.BOTTOM | Gravity.START)); // fixed width: a later, longer date never gets cut
             // the chips become one pill on the left
             FrameLayout.LayoutParams tl = (FrameLayout.LayoutParams) topBar.getLayoutParams();
             tl.gravity = Gravity.TOP | Gravity.START; tl.leftMargin = (int) M; tl.rightMargin = 0; topBar.setLayoutParams(tl);

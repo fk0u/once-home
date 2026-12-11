@@ -165,9 +165,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
                 c.setPadding(px(8), px(24), px(8), px(24));
-                c.addView(tv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT));
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = px(8);
-                c.addView(tv(I18n.get(lang, "tv.style_" + id + "_sub"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
+                c.addView(ctv(I18n.get(lang, "tv.style_" + id + "_sub"), 18, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
@@ -188,11 +188,11 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 boolean sel = id.equals(curF);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
                 c.setPadding(px(8), px(20), px(8), px(20));
-                android.widget.TextView name = tv(I18n.get(lang, "tv.font_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT);
+                android.widget.TextView name = ctv(I18n.get(lang, "tv.font_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT);
                 if (faces[i] != null) name.setTypeface(android.graphics.Typeface.create(faces[i], android.graphics.Typeface.BOLD));
-                c.addView(name);
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = px(8);
-                c.addView(tv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(name, new LinearLayout.LayoutParams(-1, -2));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
+                c.addView(ctv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
@@ -339,6 +339,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
     // ------------------------------------------------------------------ helpers
 
     private int px(float v) { return Math.round(v * S); }
+
+    /** A card label: centred in the card's full width. */
+    private TextView ctv(String s, float sizePx, int wght, int color) { TextView t = tv(s, sizePx, wght, color); t.setGravity(Gravity.CENTER); return t; }
 
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
