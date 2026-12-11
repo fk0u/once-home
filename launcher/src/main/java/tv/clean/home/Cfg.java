@@ -43,8 +43,7 @@ final class Cfg {
             if (am != null) {
                 android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
                 am.getMemoryInfo(mi);
-                low = am.isLowRamDevice() || (mi.totalMem > 0 && mi.totalMem < 1600L * 1024 * 1024)
-                        || Runtime.getRuntime().availableProcessors() <= 2 || android.os.Build.VERSION.SDK_INT <= 25; // same rule as DeviceProfile's LIGHT tier
+                low = am.isLowRamDevice() || (mi.totalMem > 0 && mi.totalMem < 1600L * 1024 * 1024);
             }
             liteDefault = low;
         }
