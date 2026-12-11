@@ -107,6 +107,7 @@ public class Live extends Activity {
         String lang = vw.getLanguage();
         hm = DateTimeFormatter.ofPattern("HH.mm").withZone(vw.getZone());
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
+        if (LiveSetup.needed(this)) { startActivity(new Intent(this, LiveSetup.class)); finish(); return; } // first open: pick a look, or skip
         String look = layout(this);
         if ("simple".equals(look)) { // Classic TV: no guide screen, the set just shows the last channel
             startActivity(new Intent(this, LiveTv.class)); finish(); return;

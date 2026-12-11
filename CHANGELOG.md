@@ -6,6 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- TV: ONCE Live asks once which look to use (Modern, Grid, Classic TV) with sketches, and can be skipped. Onboarding gains "Choose your look" and "ONCE Live" steps with previews, "Skip the rest" on optional steps, "Skip setup" on the welcome screen, and ▶ jumps from a list to Next.
 - **Tiga tampilan ONCE Live** (Pengaturan → Saluran & wilayah → Tampilan ONCE Live):
   - **Modern**: daftar dengan panel detail, seperti sebelumnya.
   - **Grid**: jadwal acara per jam. Pratinjau dan info acara di atas, satu baris per saluran dengan acara di garis waktu 2 jam, dan garis "sekarang". ◀ ▶ menggeser jendela waktu per jam, OK menonton.

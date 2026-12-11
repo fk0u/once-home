@@ -31,7 +31,7 @@ import tech.kousozo.tahoetv.core.Web;
 /** First run on the TV (#77): the same 10 steps and texts as the phone and desktop, made for the remote — big rows,
  *  D-pad focus, OK to choose. Language comes first. Can also be filled from a paired phone (it sends its choices). */
 public class Onboarding extends Activity {
-    enum Step { LANGUAGE, COUNTRY, CITY, TIMEZONE, PRAYER, COUNTRIES, CATEGORIES, FAVORITES, ORDER, SUMMARY }
+    enum Step { LANGUAGE, COUNTRY, CITY, TIMEZONE, PRAYER, COUNTRIES, CATEGORIES, FAVORITES, ORDER, LOOK, LIVE, SUMMARY }
 
     /** The choices being made (Viewer is immutable; built at the end). */
     String language, country, city = "", region = "", timeZone = "";
@@ -60,6 +60,20 @@ public class Onboarding extends Activity {
         return t;
     }
     String t(String k) { return OnboardingText.INSTANCE.get(language, k); }
+    String i(String k) { return tech.kousozo.tahoetv.core.I18n.get(language, k); }
+    /** Chosen in the look steps; written to the prefs only when setup is finished (or skipped). */
+    String homeStyle, liveLayout; boolean livePreview;
+    /** Steps that can be passed over: everything after the language and home country, except the summary. */
+    boolean optional() { return step.ordinal() > Step.COUNTRY.ordinal() && step != Step.SUMMARY; }
+
+    void finishSetup() {
+        TvViewer.save(this, build());
+        Cfg.p(this).edit().putString("home_style", homeStyle).putBoolean("live_preview", livePreview).commit();
+        getSharedPreferences("live", MODE_PRIVATE).edit().putString("live_layout", liveLayout).putBoolean("setup_done", true).apply();
+        DeviceProfiler.refresh(this);
+        if (Home.live != null) Home.live.recreate(); // the new look shows as soon as this closes
+        finish();
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -70,6 +84,7 @@ public class Onboarding extends Activity {
             kotlin.Pair<String, String> s = Region.suggest(Locale.getDefault());
             load(Viewer.suggested(s.getFirst(), s.getSecond()));
         }
+        homeStyle = Cfg.p(this).getString("home_style", "tvos"); liveLayout = Live.layout(this); livePreview = LivePreview.enabled(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.NIGHT);
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
@@ -113,6 +128,17 @@ public class Onboarding extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Home.gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
+        if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_RIGHT && footer != null && footer.getChildCount() > 0) {
+            View f = getCurrentFocus(); // ▶ on a row: straight to Next, without scrolling past 200 countries
+            if (f instanceof TextView && !(f instanceof EditText) && f.getParent() == list) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
+        }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && footer != null && footer.getChildCount() > 0) {
+            View f = getCurrentFocus(); // ▼ from the last row or a search box at the end: go to the buttons instead of nowhere
+            View next = f == null ? null : android.view.FocusFinder.getInstance().findNextFocus((android.view.ViewGroup) getWindow().getDecorView(), f, View.FOCUS_DOWN);
+            if (f != null && f.getParent() == list && (next == null || next.getParent() != list)) { // a search box would eat ▼ for its cursor
+                footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true;
+            }
+        }
         return super.dispatchKeyEvent(e);
     }
 
@@ -201,7 +227,7 @@ public class Onboarding extends Activity {
         }
         legend.setText(hint("legend"));
         String[] ts = keys();
-        title.setText(t(ts[0])); sub.setText(t(ts[1]));
+        title.setText(ts[0].startsWith("ob.") ? i(ts[0]) : t(ts[0])); sub.setText(ts[1].startsWith("ob.") ? i(ts[1]) : t(ts[1]));
         switch (step) {
             case LANGUAGE:
                 for (String l : Region.INSTANCE.getLANGUAGES()) row(OnboardingText.INSTANCE.getLANGUAGE_NAMES().get(l), 0, l.equals(language), () -> { language = l; postRender(); });
@@ -236,15 +262,23 @@ public class Onboarding extends Activity {
                 break;
             case FAVORITES: favoritesStep(); break;
             case ORDER: orderStep(); break;
+            case LOOK: lookStep(); break;
+            case LIVE: liveStep(); break;
             case SUMMARY: summary(); break;
         }
+        if (optional()) { sub.setText(sub.getText() + "\n" + i("ob.optional")); button(i("ob.skip_rest"), false, () -> { focusKey = null; step = Step.SUMMARY; render(); }); }
         if (step.ordinal() > 0) button(t("back"), false, () -> go(-1));
-        if (step == Step.SUMMARY) button(t("done"), true, () -> { TvViewer.save(this, build()); finish(); });
+        if (step == Step.SUMMARY) button(t("done"), true, this::finishSetup);
         else button(step == Step.CITY && lat == null ? t("skip") : t("next"), true, () -> go(1));
         // focus the chosen row, else the first
         View first = null, chosen = null;
         for (int i = 0; i < list.getChildCount(); i++) {
             View c = list.getChildAt(i);
+            if (c instanceof LinearLayout && !c.isFocusable()) { // a row of look cards: look inside it
+                LinearLayout g = (LinearLayout) c;
+                for (int j = 0; j < g.getChildCount(); j++) { View cc = g.getChildAt(j); if (first == null) first = cc; if (chosen == null && Boolean.TRUE.equals(cc.getTag())) chosen = cc; }
+                continue;
+            }
             if (!c.isFocusable()) continue;
             if (first == null) first = c;
             if (chosen == null && Boolean.TRUE.equals(c.getTag())) chosen = c;
@@ -264,6 +298,8 @@ public class Onboarding extends Activity {
             case CATEGORIES: return new String[]{"cats.title", "cats.sub"};
             case FAVORITES: return new String[]{"favs.title", "favs.sub"};
             case ORDER: return new String[]{"order.title", "order.sub"};
+            case LOOK: return new String[]{"ob.look_title", "ob.look_sub"};
+            case LIVE: return new String[]{"ob.live_title", "ob.live_sub"};
             default: return new String[]{"summary.title", "summary.sub"};
         }
     }
@@ -314,6 +350,7 @@ public class Onboarding extends Activity {
         LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2); btl.topMargin = px(56); w.addView(btns, btl);
         LinearLayout saved = footer; footer = btns; // reuse the footer button style
         button(tech.kousozo.tahoetv.core.I18n.get(language, "qr.setup_web_btn"), false, () -> { root.removeView(w); showSetupQr(); });
+        button(i("ob.skip_setup"), false, this::finishSetup); // the suggested language, country and looks are fine as they are
         button(hint("start"), true, () -> { root.removeView(w); render(); });
         footer = saved;
         root.addView(w, new FrameLayout.LayoutParams(-1, -1));
@@ -333,8 +370,8 @@ public class Onboarding extends Activity {
             case "key_ok": return id ? "Pilih / centang" : zh ? "选择" : "Select";
             case "key_back": return id ? "Kembali" : zh ? "返回" : "Back";
             case "start": return id ? "Mulai" : zh ? "开始" : "Get started";
-            case "legend": return id ? "▲▼ pindah  ·  OK pilih  ·  ↩ kembali  ·  Lanjut ada di kanan bawah" : zh ? "▲▼ 移动  ·  OK 选择  ·  ↩ 返回  ·  “下一步”在右下角"
-                    : "▲▼ move  ·  OK select  ·  ↩ back  ·  Next is at the bottom right";
+            case "legend": return id ? "▲▼ pindah  ·  OK pilih  ·  ↩ kembali  ·  ▶ ke tombol Lanjut" : zh ? "▲▼ 移动  ·  OK 选择  ·  ↩ 返回  ·  ▶ 跳到“下一步”"
+                    : "▲▼ move  ·  OK select  ·  ↩ back  ·  ▶ jump to Next";
             default: return "";
         }
     }
@@ -530,8 +567,38 @@ public class Onboarding extends Activity {
                 {"sum.channels", flags()},
                 {"sum.cats", categories.isEmpty() ? t("sum.all") : cats()},
                 {"sum.favs", favorites.isEmpty() ? t("sum.none") : String.valueOf(favorites.size())},
+                {"ob.look_title", i("tv.style_" + homeStyle)},
+                {"ob.live_title", i("tv.live_layout_" + liveLayout)},
         };
-        for (String[] r : rows) note(t(r[0]) + ":  " + r[1]);
+        for (String[] r : rows) note((r[0].startsWith("ob.") ? i(r[0]) : t(r[0])) + ":  " + r[1]);
+    }
+
+    /** Home looks as cards with a sketch, two per row (the right column is 740 wide). */
+    void lookStep() {
+        cardGrid(new String[]{"tvos", "material", "classic", "compact", "mac", "minimal"}, "tv.style_", homeStyle, id -> homeStyle = id);
+    }
+
+    void liveStep() {
+        cardGrid(Live.LAYOUTS, "tv.live_layout_", liveLayout, id -> liveLayout = id);
+        row(i("tv.live_preview") + (livePreview ? "  ●" : "  ○"), 0, false, "preview", () -> { livePreview = !livePreview; postRender(); });
+    }
+
+    interface Pick { void on(String id); }
+
+    void cardGrid(String[] ids, String prefix, String cur, Pick pick) {
+        LinearLayout row = null;
+        for (int k = 0; k < ids.length; k++) {
+            if (k % 2 == 0) {
+                row = new LinearLayout(this);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2); rl.bottomMargin = px(20); list.addView(row, rl);
+            }
+            String id = ids[k];
+            LinearLayout c = LiveSetup.card(this, S, id, i(prefix + id), i(prefix + id + "_sub"), id.equals(cur), () -> { focusKey = id; pick.on(id); postRender(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1); if (k % 2 == 1) lp.leftMargin = px(20);
+            row.addView(c, lp);
+            if (id.equals(focusKey)) c.post(c::requestFocus);
+        }
+        if (ids.length % 2 == 1) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1)); // keep the last card half wide
     }
 
     String flags() { StringBuilder s = new StringBuilder(); for (String c : countries) s.append(Region.flag(c)).append(' ').append(Region.name(c, language)).append("   "); return s.toString().trim(); }
