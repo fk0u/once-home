@@ -21,6 +21,6 @@ final class Hijri {
             int m = c.get(android.icu.util.IslamicCalendar.MONTH);
             boolean id = lang.startsWith("id") || lang.startsWith("ms");
             return c.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH) + " " + (id ? ID : EN)[m] + " " + c.get(android.icu.util.IslamicCalendar.YEAR) + (id ? " H" : " AH");
-        } catch (Throwable t) { return ""; }
+        } catch (RuntimeException e) { return ""; }
     }
 }

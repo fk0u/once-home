@@ -683,7 +683,7 @@ public class Home extends Activity {
     void minimalChrome() {
         if (minBox == null) {
             minBox = new LinearLayout(this); minBox.setOrientation(LinearLayout.VERTICAL);
-            minClock = Ui.text(this, 88, 200, Ui.TEXT); minClock.setIncludeFontPadding(false);
+            minClock = Ui.text(this, 88 * Acct.clockScale(this), 200, Ui.TEXT); minClock.setIncludeFontPadding(false);
             minDate = Ui.text(this, 22, 600, Ui.TEXT); minInfo = Ui.text(this, 18, 500, Ui.TEXT_2);
             for (TextView t : new TextView[]{minClock, minDate, minInfo}) t.setShadowLayer(dp(8), 0, 0, 0x88000000);
             minBox.addView(minClock); minBox.addView(minDate);
@@ -782,6 +782,7 @@ public class Home extends Activity {
         greeting.setText(!Acct.greeting(this) ? "" : name.isEmpty() ? g : g + ", " + name);
         updateChips();
         if (row != 0 || focusedApp() == null) renderHero();
+        else if (minimal(this) && minBox != null) minimalChrome(); // date and prayer countdown stay current while an app is focused
         if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::prayerLoaded, ui);
     }
 

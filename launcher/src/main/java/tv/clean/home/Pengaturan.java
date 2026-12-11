@@ -181,7 +181,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
             LinearLayout fonts = new LinearLayout(home);
             String curF = Ui.fontName(home);
             String[] fids = {"quicksand", "system", "serif"};
-            android.graphics.Typeface[] faces = {null, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
+            android.graphics.Typeface quick; try { quick = android.graphics.Typeface.createFromAsset(home.getAssets(), "Quicksand.ttf"); } catch (RuntimeException e) { quick = null; }
+            android.graphics.Typeface[] faces = {quick, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
             for (int i = 0; i < fids.length; i++) {
                 final String id = fids[i];
                 boolean sel = id.equals(curF);
