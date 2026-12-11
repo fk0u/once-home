@@ -1260,6 +1260,16 @@ fun HelpCenterPage() {
             Text(I18n.get(lang, "help.ask_github"), fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint, modifier = Modifier.size(18.dp))
         }
+        // Privacy policy, terms and about: the full text is on the website
+        for (doc in listOf("privacy", "terms", "about")) Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(22.dp))
+                .clickable { open(c, "https://once.kousozo.tech/$doc") }.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(I18n.get(lang, "legal.${doc}_title"), fontSize = TypeScale.Body, color = Tahoe.Dim, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
