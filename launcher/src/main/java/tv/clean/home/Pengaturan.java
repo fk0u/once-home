@@ -105,7 +105,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             case 1: dev.sound(); toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false); break;
             case 2:
                 linkRow(I18n.get(lang, "ui.channel_languages"), "", () -> { home.closeSheet(); home.openSheet(new Sheets.ChannelLanguages(home)); });
-                toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", true);
+                toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", LivePreview.defaultOn(home));
                 playbackRows();
                 linkRow(I18n.get(lang, "tv.region_language"), "", () -> { home.closeSheet(); home.startActivity(new Intent(home, Onboarding.class)); });
                 break;
