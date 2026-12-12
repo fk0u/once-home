@@ -38,6 +38,7 @@ final class MediaHome extends FrameLayout {
     private final TextView greeting, eyebrow, title, desc, clock;
     private final View liveBadge, hint;
     private final LinearLayout cards;
+    private final Look L;
     private final HorizontalScrollView scroller;
     private final List<LocalTv.Entry> entries = new ArrayList<>();
     private final List<View> cardViews = new ArrayList<>();
@@ -57,13 +58,14 @@ final class MediaHome extends FrameLayout {
         this.S = width / 1920f;
         this.lang = TvViewer.get(home).getLanguage();
         Context c = home;
+        L = Look.of(home);
         setClipChildren(false); setClipToPadding(false);
 
         // scrim: exactly the two gradients of the design
         View scrim = new View(c);
         scrim.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                grad(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x8008080D, 0x0015100D, 0x1A08080D, 0xFF15100D}, new float[]{0f, 0.18f, 0.5f, 0.75f}),
-                grad(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF208080D, 0xB308080D, 0x0015100D}, new float[]{0f, 0.38f, 0.7f})}));
+                grad(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x80000000 | (L.deep & 0xFFFFFF), L.base & 0xFFFFFF, 0x1A000000 | (L.deep & 0xFFFFFF), L.base}, new float[]{0f, 0.18f, 0.5f, 0.75f}),
+                grad(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF2000000 | (L.deep & 0xFFFFFF), 0xB3000000 | (L.deep & 0xFFFFFF), L.base & 0xFFFFFF}, new float[]{0f, 0.38f, 0.7f})}));
         addView(scrim, new LayoutParams(-1, -1));
 
         // ---- top bar (x112 y56 w1696 h64)
@@ -81,7 +83,7 @@ final class MediaHome extends FrameLayout {
         bar.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
         LinearLayout nav = new LinearLayout(c); nav.setGravity(Gravity.CENTER_VERTICAL);
         nav.setPadding(px(8), px(8), px(8), px(8));
-        nav.setBackground(pill(0x14FFFFFF, 0x1FFFFFFF, px(1)));
+        nav.setBackground(box(L.navBg, L.navStroke, L.navStroke == 0 ? 0 : px(1), L.navR));
         addTab(nav, I18n.get(lang, "tv.mh_tab_home"), true, null);
         addTab(nav, I18n.get(lang, "tv.mh_tab_media"), false, () -> home.start(new Intent(home, LiveTv.class)));
         addTab(nav, I18n.get(lang, "tv.mh_tab_schedule"), false, () -> home.start(new Intent(home, Live.class)));
@@ -103,7 +105,7 @@ final class MediaHome extends FrameLayout {
         LinearLayout copy = new LinearLayout(c); copy.setOrientation(LinearLayout.VERTICAL); copy.setClipChildren(false);
         LinearLayout line1 = new LinearLayout(c); line1.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout live = new LinearLayout(c); live.setGravity(Gravity.CENTER_VERTICAL);
-        live.setPadding(px(12), px(6), px(15), px(6)); live.setBackground(pill(0xFFD92D20, 0, 0));
+        live.setPadding(px(12), px(6), px(15), px(6)); live.setBackground(box(L.live, 0, 0, Math.min(999, L.btnR)));
         View dot = new View(c); GradientDrawable dd = new GradientDrawable(); dd.setShape(GradientDrawable.OVAL); dd.setColor(Color.WHITE); dot.setBackground(dd);
         live.addView(dot, new LinearLayout.LayoutParams(px(9), px(9)));
         TextView lt = tv(I18n.get(lang, "tv.mh_live"), 16.5f, 600, Color.WHITE); lt.setLetterSpacing(0.12f); lt.setPadding(px(9), 0, 0, 0);
@@ -113,7 +115,7 @@ final class MediaHome extends FrameLayout {
         eyebrow = tv("", 21, 600, 0xCCFFFFFF); eyebrow.setLetterSpacing(0.1f); eyebrow.setPadding(px(12), 0, 0, 0);
         line1.addView(eyebrow);
         copy.addView(line1);
-        title = tv("", 96, 700, Color.WHITE); title.setLetterSpacing(-0.02f); title.setIncludeFontPadding(false);
+        title = tv("", 96, L.bold ? 800 : 700, Color.WHITE); title.setLetterSpacing(-0.02f); title.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2); tl.topMargin = px(22);
         copy.addView(title, tl);
         desc = tv("", 24, 400, 0xBFFFFFFF); desc.setSingleLine(false); desc.setMaxLines(2); desc.setLineSpacing(0, 1.15f);
@@ -205,11 +207,11 @@ final class MediaHome extends FrameLayout {
         col.setFocusable(true); col.setClickable(true); col.setClipChildren(false);
         col.setAlpha(0.72f);
         FrameLayout thumb = new FrameLayout(c);
-        int bg = Tile.blend(0xFF1B2440, 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF), 0.35f);
-        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, Tile.blend(bg, 0xFF17110E, 0.7f)});
-        gd.setCornerRadius(px(20));
+        int bg = Tile.blend(L.cardTint, 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF), 0.35f);
+        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{bg, Tile.blend(bg, L.base, 0.7f)});
+        gd.setCornerRadius(px(L.cardR));
         thumb.setBackground(gd);
-        Ui.clip(thumb, px(20));
+        Ui.clip(thumb, px(L.cardR));
         ImageView snap = new ImageView(c); snap.setScaleType(ImageView.ScaleType.CENTER_CROP); // a real frame of the channel, when one was captured
         thumb.addView(snap, new LayoutParams(-1, -1));
         ImageView logo = new ImageView(c); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -240,7 +242,7 @@ final class MediaHome extends FrameLayout {
             View track = new View(c); track.setBackground(pill(0x33FFFFFF, 0, 0));
             LayoutParams tp = new LayoutParams(px(320), px(4)); tp.leftMargin = px(20); tp.topMargin = px(184);
             thumb.addView(track, tp);
-            View fill = new View(c); fill.setBackground(pill(Ui.ACCENT, 0, 0));
+            View fill = new View(c); fill.setBackground(pill(L.track, 0, 0));
             LayoutParams fp = new LayoutParams(Math.max(px(4), (int) (px(320) * f)), px(4)); fp.leftMargin = px(20); fp.topMargin = px(184);
             thumb.addView(fill, fp);
         }
@@ -248,7 +250,7 @@ final class MediaHome extends FrameLayout {
         FrameLayout wrap = new FrameLayout(c); wrap.setClipChildren(false);
         View glow = new View(c);
         GradientDrawable gg = new GradientDrawable(); gg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x66FFB066, 0x00FFB066}); // radius = the glow view's half height, so no hard edge
+        gg.setGradientRadius(px(165)); gg.setColors(new int[]{0x66000000 | (L.glow & 0xFFFFFF), L.glow & 0xFFFFFF}); // radius = the glow view's half height, so no hard edge
         glow.setBackground(gg); glow.setAlpha(0f);
         LayoutParams glp = new LayoutParams(px(560), px(330)); glp.leftMargin = -px(100); glp.topMargin = -px(64);
         wrap.addView(glow, glp);
@@ -264,8 +266,8 @@ final class MediaHome extends FrameLayout {
         col.addView(sub2, s2);
         col.setOnFocusChangeListener((v, f) -> {
             col.setAlpha(f ? 1f : 0.72f);
-            GradientDrawable ring = new GradientDrawable(); ring.setCornerRadius(px(20)); ring.setColor(Color.TRANSPARENT);
-            if (f) ring.setStroke(px(6), Color.WHITE);
+            GradientDrawable ring = new GradientDrawable(); ring.setCornerRadius(px(L.cardR)); ring.setColor(Color.TRANSPARENT);
+            if (f) ring.setStroke(px(L.ringW), L.ring);
             thumb.setForeground(f ? ring : null);
             glow.animate().alpha(f ? 1f : 0f).setDuration(Ui.dur(home, Ui.FAST)).start();
             if (f) { showChannel(index, true); scroller.post(() -> scroller.smoothScrollTo(Math.max(0, col.getLeft() - px(10)), 0)); }
@@ -301,14 +303,15 @@ final class MediaHome extends FrameLayout {
     }
 
     private void addTab(LinearLayout nav, String label, boolean active, Runnable action) {
-        TextView t = tv(label, 21, 500, active ? Ui.INK : 0xBFFFFFFF);
+        boolean flat = (L.tabOn >>> 24) == 0; // 2013: the active tab is bright text, not a filled pill
+        TextView t = tv(label, 21, active && (flat || L.bold) ? 700 : 500, active ? L.tabOnText : 0xBFFFFFFF);
         t.setPadding(px(20), px(13), px(20), px(13));
-        t.setBackground(pill(active ? 0xFFFFFFFF : 0, 0, 0));
+        t.setBackground(box(active ? L.tabOn : 0, 0, 0, L.tabR));
         t.setFocusable(true); t.setClickable(true);
         t.setOnFocusChangeListener((v, f) -> {
-            GradientDrawable g = pill(active ? 0xFFFFFFFF : f ? 0x33FFFFFF : 0, f ? 0xFFFFFFFF : 0, f ? px(3) : 0);
+            GradientDrawable g = box(f ? (active && !flat ? L.tabOn : L.tabFocus) : active ? L.tabOn : 0, f ? L.ring : 0, f ? px(3) : 0, L.tabR);
             t.setBackground(g);
-            t.setTextColor(active ? Ui.INK : f ? Color.WHITE : 0xBFFFFFFF);
+            t.setTextColor(active ? L.tabOnText : f ? Color.WHITE : 0xBFFFFFFF);
         });
         if (action != null) t.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); if (nav.getChildCount() > 0) lp.setMarginStart(px(6));
@@ -322,7 +325,7 @@ final class MediaHome extends FrameLayout {
         c.setBackground(pill(rest, 0, 0));
         c.setFocusable(true); c.setClickable(true);
         c.setOnClickListener(v -> action.run());
-        c.setOnFocusChangeListener((v, f) -> c.setBackground(pill(f ? 0x40FFFFFF : rest, f ? 0xFFFFFFFF : 0, f ? px(3) : 0)));
+        c.setOnFocusChangeListener((v, f) -> c.setBackground(pill(f ? 0x40FFFFFF : rest, f ? L.ring : 0, f ? px(3) : 0)));
         ImageView i = Ui.icon(home, icon, 20, Color.WHITE);
         c.addView(i, new LinearLayout.LayoutParams(px(26), px(26)));
         TextView t = null;
@@ -333,18 +336,18 @@ final class MediaHome extends FrameLayout {
     }
 
     private TextView button(String label, boolean primary, int icon, Runnable action) {
-        TextView b = tv(label, primary ? 25.3f : 24.2f, 500, primary ? 0xFF1C1613 : Ui.TEXT);
+        TextView b = tv(label, primary ? 25.3f : 24.2f, L.bold ? 700 : 500, primary ? L.btnText : Ui.TEXT);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(primary ? 32 : 30), px(primary ? 19 : 18), px(primary ? 38 : 36), px(primary ? 19 : 18));
         if (icon != 0) {
             android.graphics.drawable.Drawable d = getResources().getDrawable(icon, null).mutate();
-            d.setTint(0xFF1C1613); d.setBounds(0, 0, px(28), px(28));
+            d.setTint(L.btnText); d.setBounds(0, 0, px(28), px(28));
             b.setCompoundDrawables(d, null, null, null); b.setCompoundDrawablePadding(px(16));
         }
-        b.setBackground(pill(primary ? Ui.TEXT : 0x17FFFFFF, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2)));
+        b.setBackground(box(primary ? L.btn : L.btn2, primary ? 0 : 0x33FFFFFF, primary ? 0 : px(2), L.btnR));
         b.setFocusable(true); b.setClickable(true);
         b.setOnFocusChangeListener((v, f) -> {
-            b.setBackground(pill(primary ? Ui.TEXT : f ? 0x40FFFFFF : 0x17FFFFFF, f ? Ui.ACCENT : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2)));
+            b.setBackground(box(primary ? L.btn : f ? 0x40FFFFFF : L.btn2, f ? L.ring : primary ? 0 : 0x33FFFFFF, f ? px(4) : primary ? 0 : px(2), L.btnR));
         });
         b.setOnClickListener(v -> action.run());
         return b;
@@ -430,6 +433,38 @@ final class MediaHome extends FrameLayout {
         if (android.os.Build.VERSION.SDK_INT >= 29) g.setColors(colors, stops);
         return g;
     }
+
+    /** The look's palette for the ONCE Live home: the same layout, restyled per theme (tvOS glass, Material 3 Expressive, Mac, 2013, One UI). */
+    static final class Look {
+        int navBg = 0x14FFFFFF, navStroke = 0x1FFFFFFF, navR = 999, tabOn = 0xFFFFFFFF, tabOnText = Ui.INK, tabR = 999, tabFocus = 0x33FFFFFF;
+        int cardR = 20, ring = 0xFFFFFFFF, ringW = 6, glow = 0xFFFFB066, btn = Ui.TEXT, btnText = 0xFF1C1613, btnR = 999, btn2 = 0x17FFFFFF;
+        int base = 0xFF15100D, deep = 0xFF08080D, cardTint = 0xFF1B2440, live = 0xFFD92D20, track = Ui.ACCENT;
+        boolean bold;
+        static Look of(Context c) {
+            Look l = new Look();
+            switch (Cfg.p(c).getString("home_style", "tvos")) {
+                case "material": // Material 3 Expressive: tonal surfaces, primary-filled active tab and button, extra-large shapes
+                    l.navBg = 0xFF2B2930; l.navStroke = 0; l.tabOn = 0xFFD0BCFF; l.tabOnText = 0xFF381E72; l.tabFocus = 0xFF4A4458;
+                    l.cardR = 28; l.ring = 0xFFD0BCFF; l.glow = 0xFFB69DF8; l.btn = 0xFFD0BCFF; l.btnText = 0xFF381E72; l.btn2 = 0xFF4A4458;
+                    l.base = 0xFF141218; l.deep = 0xFF0F0D13; l.cardTint = 0xFF4F378B; l.live = 0xFFB3261E; l.track = 0xFFD0BCFF; l.bold = true; break;
+                case "mac": // macOS: a segmented control, system blue, 12pt corners
+                    l.navBg = 0xCC2C2C2E; l.navStroke = 0x26FFFFFF; l.navR = 12; l.tabOn = 0xFF636366; l.tabOnText = 0xFFFFFFFF; l.tabR = 8; l.tabFocus = 0x400A84FF;
+                    l.cardR = 12; l.ring = 0xFF0A84FF; l.ringW = 5; l.glow = 0xFF0A84FF; l.btn = 0xFF0A84FF; l.btnText = 0xFFFFFFFF; l.btnR = 12; l.btn2 = 0x33FFFFFF;
+                    l.base = 0xFF161618; l.deep = 0xFF0B0B0D; l.cardTint = 0xFF2C2C2E; l.live = 0xFFFF453A; l.track = 0xFF0A84FF; break;
+                case "classic": // 2013 Apple TV: a flat text menu, near-square slate cards, blue glow
+                    l.navBg = 0; l.navStroke = 0; l.tabOn = 0x00FFFFFF; l.tabOnText = 0xFFFFFFFF; l.tabR = 4; l.tabFocus = 0x403D8EF0;
+                    l.cardR = 4; l.ring = 0xFF8CC4FF; l.ringW = 4; l.glow = 0xFF3D8EF0; l.btn = 0xFF3D8EF0; l.btnText = 0xFFFFFFFF; l.btnR = 6; l.btn2 = 0x26FFFFFF;
+                    l.base = 0xFF141518; l.deep = 0xFF050506; l.cardTint = 0xFF2A2D33; l.live = 0xFFD92D20; l.track = 0xFF3D8EF0; break;
+                case "compact": // One UI: solid rounded surfaces, bold type, blue accent
+                    l.navBg = 0xFF242428; l.navStroke = 0; l.tabOn = 0xFFFFFFFF; l.tabOnText = 0xFF000000; l.tabFocus = 0xFF3A3A40;
+                    l.cardR = 26; l.ring = 0xFFFFFFFF; l.ringW = 5; l.glow = 0xFF3E91FF; l.btn = 0xFF3E91FF; l.btnText = 0xFFFFFFFF; l.btnR = 26; l.btn2 = 0xFF2C2C30;
+                    l.base = 0xFF000000; l.deep = 0xFF000000; l.cardTint = 0xFF1F2A44; l.live = 0xFFFF4A3D; l.track = 0xFF3E91FF; l.bold = true; break;
+            }
+            return l;
+        }
+    }
+
+    private GradientDrawable box(int fill, int stroke, int strokePx, int r) { GradientDrawable g = pill(fill, stroke, strokePx); g.setCornerRadius(px(r)); return g; }
 
     private GradientDrawable pill(int fill, int stroke, int strokePx) {
         GradientDrawable g = new GradientDrawable();

@@ -6,6 +6,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- TV: The ONCE Live home follows the look too: tab bar, buttons, cards, focus ring, glow and page tint per theme (Material 3 Expressive lilac, Mac segmented control and system blue, 2013 flat menu, One UI blue). Theme widgets no longer cover it.
+- TV: Compact (One UI) look: the Dock and the Apps screen show squircle app icons, eight to a row; headings use heavier type (Material too); Live, Schedule, Movies, Search and Recordings pages take the look's colours, and primary buttons use the look's accent.
+- TV: ONCE now installs on 32-bit Intel (x86) boxes and Android TV emulators (it was refused with "no matching ABIs").
 - TV: Looks now restyle the whole app, not just a few parts. Each look sets its own accent, focus ring, corner radius and full-screen page colours, so Settings and every sheet follow it.
   - **Mac**: every app banner becomes a macOS-style app icon (Dock and App Library), and the App Library is a Launchpad grid: seven big icons to a row, centred, over the dimmed wallpaper. Focus is system blue.
   - **Material**: Material 3 Expressive throughout: violet tonal surfaces, extra-large shapes, a lilac focus ring, and a springy shape morph that rounds the focused app into a pill.
