@@ -47,7 +47,11 @@ const server = createTahoeServer({
   channel000,
   sessionSecret: SESSION_SECRET,
   secureCookies: process.env.TAHOE_INSECURE_COOKIES !== "1",
+  // Device tokens (4.0.7+): off | soft (default, count only) | enforce (401 without a valid token)
+  deviceAuthMode: process.env.ONCE_DEVICE_AUTH || "soft",
+  deviceSecret: process.env.ONCE_DEVICE_SECRET || "",
 });
+console.log(`[tahoe-server] device auth: ${process.env.ONCE_DEVICE_AUTH || "soft"}`);
 
 server.listen(PORT, HOST, () => {
   console.log(`[tahoe-server] listening on http://${HOST}:${PORT} (db=${DB_PATH})`);

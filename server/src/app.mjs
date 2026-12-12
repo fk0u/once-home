@@ -3,9 +3,10 @@ import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
+import { createDeviceAuth } from "./device-auth.mjs";
 import { fetchProject as defaultFetchProject } from "./project.mjs";
 import http from "node:http";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { URL } from "node:url";
 import {
   ackNotification,
@@ -389,7 +390,32 @@ export function createTahoeServer({
   fetchDownloads = defaultFetchDownloads,
   fetchProject = () => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", projectCache.value),
   downloadsTtlMs = 60 * 60_000,
+  deviceAuthMode = "soft",
+  deviceSecret = "",
 }) {
+  // Device tokens: a dedicated secret when given, otherwise one derived from the session secret (stable while that is).
+  const deviceAuth = createDeviceAuth({
+    db,
+    secret: deviceSecret || createHmac("sha256", String(sessionSecret)).update("once-device-secret").digest("hex"),
+    mode: deviceAuthMode,
+  });
+  /** Device registrations per address: a home registers a handful; a script inventing ids is stopped here. */
+  const registerIp = new RateWindow(30, 60 * 60_000);
+  /** Device calls per device id, on top of the per-address limits. */
+  const perDevice = new RateWindow(240, 10 * 60_000);
+  /** Runs the device check for a device route; sends the refusal and returns null when the call must stop. */
+  function deviceGate(req, res, cors, claimedId) {
+    const r = deviceAuth.check(req, claimedId);
+    if (!r.allow) {
+      sendJson(res, r.status, { error: r.error, reason: r.reason || "" }, cors);
+      return null;
+    }
+    if (r.deviceId && !perDevice.hit(r.deviceId)) {
+      sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "600" });
+      return null;
+    }
+    return r;
+  }
   const limiter = new LoginLimiter();
   const sseClients = new Set();
   /** One push stream per device (a reconnect replaces the old one), and a ceiling for all of them. */
@@ -458,7 +484,7 @@ export function createTahoeServer({
       return {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Credentials": "true",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hotel-Token",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Hotel-Token, X-Once-Device, X-Once-Token, X-Once-App",
         "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
         Vary: "Origin",
       };
@@ -670,12 +696,20 @@ export function createTahoeServer({
       }
 
       // ------------------------------------------------------------- Device Heartbeat & Push
+      if (method === "POST" && path === "/api/devices/register") {
+        if (!registerIp.hit(clientIp(req))) return sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "3600" });
+        const body = await readJsonBody(req);
+        const r = deviceAuth.register(body.device_id);
+        return sendJson(res, r.status, r.body, cors);
+      }
+
       if (method === "POST" && path === "/api/devices/heartbeat") {
         const body = await readJsonBody(req);
         const deviceId = sanitizeStr(body.device_id, 80).replace(/[^a-zA-Z0-9._:-]/g, "");
         if (deviceId.length < 8) {
           return sendJson(res, 400, { error: "Valid device_id required" }, cors);
         }
+        if (!deviceGate(req, res, cors, deviceId)) return;
         const role = ALLOWED_ROLES.has(body.app_role) ? body.app_role : "desktop";
         const platform = ALLOWED_PLATFORMS.has(body.platform) ? body.platform : "linux";
         const ip = clientIp(req);
@@ -731,6 +765,7 @@ export function createTahoeServer({
         const body = await readJsonBody(req);
         const deviceId = sanitizeStr(body.device_id, 80).replace(/[^a-zA-Z0-9._:-]/g, "");
         if (deviceId.length < 8) return sendJson(res, 400, { error: "Valid device_id required" }, cors);
+        if (!deviceGate(req, res, cors, deviceId)) return;
         const kind = REPORT_KINDS.includes(body.kind) ? body.kind : "error";
         if (!reportIp.hit(clientIp(req))) return sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "3600" });
         const id = insertReport(db, {
@@ -752,6 +787,7 @@ export function createTahoeServer({
       if (method === "GET" && path === "/api/push/pending") {
         const deviceId = sanitizeStr(u.searchParams.get("device_id"), 80);
         if (deviceId.length < 8) return sendJson(res, 400, { error: "device_id required" }, cors);
+        if (!deviceGate(req, res, cors, deviceId)) return;
         const existing = db.prepare("SELECT * FROM devices WHERE device_id = ?").get(deviceId);
         const dev = existing || {
           device_id: deviceId,
@@ -777,6 +813,7 @@ export function createTahoeServer({
         const notifId = Number(body.notification_id || 0);
         const status = sanitizeStr(body.status || "delivered", 16);
         if (!deviceId || notifId <= 0) return sendJson(res, 400, { error: "device_id and notification_id required" }, cors);
+        if (!deviceGate(req, res, cors, deviceId)) return;
         const ok = ackNotification(db, notifId, deviceId, status);
         return sendJson(res, 200, { ok }, cors);
       }
@@ -784,6 +821,7 @@ export function createTahoeServer({
       if (method === "GET" && path === "/api/push/stream") {
         const deviceId = sanitizeStr(u.searchParams.get("device_id"), 80);
         if (deviceId.length < 8) return sendJson(res, 400, { error: "device_id required" }, cors);
+        if (!deviceGate(req, res, cors, deviceId)) return;
         const stored = db.prepare("SELECT * FROM devices WHERE device_id = ?").get(deviceId);
         const dev = stored || {
           device_id: deviceId,
@@ -1008,6 +1046,27 @@ export function createTahoeServer({
           offset: Number(u.searchParams.get("offset") || 0),
         });
         return sendJson(res, 200, result, cors);
+      }
+
+      if (method === "GET" && path === "/api/admin/device-auth") {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        return sendJson(res, 200, { ...deviceAuth.stats(), blocked: deviceAuth.listBlocked() }, cors);
+      }
+
+      if (method === "POST" && /^\/api\/admin\/devices\/[^/]+\/(block|unblock)$/.test(path)) {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const parts = path.split("/");
+        const targetId = decodeURIComponent(parts[4]);
+        const action = parts[5];
+        const body = action === "block" ? await readJsonBody(req) : {};
+        const ok = action === "block" ? deviceAuth.block(targetId, sanitizeStr(body.reason, 200)) : deviceAuth.unblock(targetId);
+        if (ok && action === "block") {
+          for (const c of sseClients) if (c.device?.device_id === targetId) { try { c.res.end(); } catch {} sseClients.delete(c); }
+        }
+        addAudit(db, admin.username, `device_${action}`, `device_id=${targetId}`);
+        return sendJson(res, ok ? 200 : 404, { ok }, cors);
       }
 
       if (method === "DELETE" && path.startsWith("/api/admin/devices/")) {

@@ -94,6 +94,7 @@ object ControlPlane {
     fun deviceId(storageDir: File? = null): String {
         val dir = storageDir ?: defaultStorageDir()
         dir.mkdirs()
+        authDir = dir
         val f = File(dir, "device_id")
         if (f.isFile) {
             val existing = runCatching { f.readText().trim() }.getOrNull().orEmpty()
@@ -223,7 +224,7 @@ object ControlPlane {
             .put("lang", profile.lang)
             .put("last_notification_id", lastNotificationId(dir))
 
-        val res = runCatching { requestJson("POST", "/api/devices/heartbeat", payload) }.getOrNull() ?: return null
+        val res = runCatching { deviceRequest("POST", "/api/devices/heartbeat", payload, profile.deviceId, profile.appRole) }.getOrNull() ?: return null
         if (!res.optBoolean("ok", false)) return null
         val pol = res.optJSONObject("update_policy")?.let(::parsePolicy) ?: currentPolicy
         val ov = res.optJSONObject("channel_overrides")?.let(::parseOverrides) ?: currentOverrides
@@ -246,7 +247,7 @@ object ControlPlane {
             .put("app_version", profile.appVersion).put("version_code", profile.versionCode)
             .put("device_model", profile.deviceModel).put("os_version", profile.osVersion)
             .put("message", message.take(500)).put("log", log.takeLast(48_000))
-        requestJson("POST", "/api/devices/report", payload).optBoolean("ok", false)
+        deviceRequest("POST", "/api/devices/report", payload, profile.deviceId, profile.appRole).optBoolean("ok", false)
     }.getOrDefault(false)
 
     /** If the previous run crashed, sends that crash once (in the background) and forgets it. */
@@ -264,7 +265,7 @@ object ControlPlane {
         val since = lastNotificationId(dir)
         val q = "device_id=${enc(profile.deviceId)}&platform=${enc(profile.platform)}&app_role=${enc(profile.appRole)}" +
             "&version_code=${profile.versionCode}&country=${enc(profile.country)}&since=$since"
-        val res = runCatching { requestJson("GET", "/api/push/pending?$q", null) }.getOrNull() ?: return emptyList()
+        val res = runCatching { deviceRequest("GET", "/api/push/pending?$q", null, profile.deviceId, profile.appRole) }.getOrNull() ?: return emptyList()
         res.optJSONObject("update_policy")?.let { pol ->
             val parsed = parsePolicy(pol)
             val ov = res.optJSONObject("channel_overrides")?.let(::parseOverrides) ?: currentOverrides
@@ -283,7 +284,7 @@ object ControlPlane {
             .put("device_id", deviceId)
             .put("notification_id", notificationId)
             .put("status", status)
-        return runCatching { requestJson("POST", "/api/push/ack", payload).optBoolean("ok", false) }.getOrDefault(false)
+        return runCatching { deviceRequest("POST", "/api/push/ack", payload, deviceId).optBoolean("ok", false) }.getOrDefault(false)
     }
 
     @JvmStatic
@@ -336,6 +337,7 @@ object ControlPlane {
                         readTimeout = 70_000
                         setRequestProperty("Accept", "text/event-stream")
                         setRequestProperty("User-Agent", "TahoeTV/${profile.appVersion}")
+                        deviceHeaders(profile.deviceId, profile.appRole).forEach { (k, v) -> setRequestProperty(k, v) }
                         if (since > 0) setRequestProperty("Last-Event-ID", since.toString())
                     }
                     activeCon[0] = con
@@ -369,6 +371,8 @@ object ControlPlane {
                                 }
                             }
                         }
+                    } else if (con.responseCode == 401) {
+                        forgetDeviceToken(profile.deviceId) // the server's secret changed: register again next round
                     }
                     con.disconnect()
                 } catch (_: Throwable) {
@@ -668,7 +672,82 @@ object ControlPlane {
         if (err.isNotBlank()) throw IllegalStateException(err)
     }
 
-    private fun requestJson(method: String, pathAndQuery: String, body: JSONObject?, bearer: String? = null): JSONObject {
+    // ========================================================================= Device token (4.0.7+)
+
+    /** Where device_id lives; the signed token is kept next to it as "<id> <token>". */
+    @Volatile
+    private var authDir: File? = null
+    private val deviceTokens = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile
+    private var registerFailedAt = 0L
+    private const val REGISTER_RETRY_MS = 30 * 60_000L
+
+    /** The server's signature for [deviceId], registering once when there is none yet. Null when offline or the server
+     *  does not know registration yet (then calls go without a token, which a server in soft mode still serves). */
+    private fun deviceToken(deviceId: String): String? {
+        if (deviceId.isBlank()) return null
+        deviceTokens[deviceId]?.let { return it }
+        val file = authDir?.let { File(it, "device_token") }
+        val saved = file?.takeIf { it.isFile }?.let { runCatching { it.readText().trim() }.getOrNull() }
+            ?.split(' ', limit = 2)
+        if (saved != null && saved.size == 2 && saved[0] == deviceId && saved[1].isNotBlank()) {
+            deviceTokens[deviceId] = saved[1]
+            return saved[1]
+        }
+        if (System.currentTimeMillis() - registerFailedAt < REGISTER_RETRY_MS) return null
+        val res = runCatching {
+            requestJson("POST", "/api/devices/register", JSONObject().put("device_id", deviceId)
+                .put("app_version", TahoeVersion.VERSION).put("version_code", TahoeVersion.VERSION_CODE))
+        }.getOrNull()
+        val token = res?.optString("device_token").orEmpty()
+        if (token.isBlank()) {
+            registerFailedAt = System.currentTimeMillis()
+            return null
+        }
+        deviceTokens[deviceId] = token
+        file?.let { runCatching { atomicWriteText(it, "$deviceId $token", privateOnly = true) } }
+        return token
+    }
+
+    private fun forgetDeviceToken(deviceId: String) {
+        deviceTokens.remove(deviceId)
+        registerFailedAt = 0L
+        authDir?.let { runCatching { File(it, "device_token").delete() } }
+    }
+
+    /** Tests only: forget cached tokens and the registration back-off. */
+    internal fun resetDeviceAuth() {
+        deviceTokens.clear()
+        registerFailedAt = 0L
+    }
+
+    /** Headers that identify this install to the ONCE server: X-Once-Device, X-Once-Token (when registered), X-Once-App. */
+    @JvmStatic
+    fun deviceHeaders(deviceId: String, appRole: String = ""): Map<String, String> {
+        val h = LinkedHashMap<String, String>()
+        if (deviceId.isBlank()) return h
+        h["X-Once-Device"] = deviceId
+        deviceToken(deviceId)?.let { h["X-Once-Token"] = it }
+        h["X-Once-App"] = "${appRole.ifBlank { "app" }}/${TahoeVersion.VERSION} (${TahoeVersion.VERSION_CODE})"
+        return h
+    }
+
+    /** A device call: sends the device headers, and when the server no longer accepts the token (its secret changed),
+     *  registers again and retries once. */
+    private fun deviceRequest(method: String, pathAndQuery: String, body: JSONObject?, deviceId: String, appRole: String = ""): JSONObject {
+        val first = requestJson(method, pathAndQuery, body, headers = deviceHeaders(deviceId, appRole))
+        if (first.optString("error") != "device_auth_required") return first
+        forgetDeviceToken(deviceId)
+        return requestJson(method, pathAndQuery, body, headers = deviceHeaders(deviceId, appRole))
+    }
+
+    private fun requestJson(
+        method: String,
+        pathAndQuery: String,
+        body: JSONObject?,
+        bearer: String? = null,
+        headers: Map<String, String> = emptyMap(),
+    ): JSONObject {
         val url = URI(baseUrl.trimEnd('/') + pathAndQuery).toURL()
         val con = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = method
@@ -678,6 +757,7 @@ object ControlPlane {
             setRequestProperty("User-Agent", "TahoeTV/${TahoeVersion.VERSION}")
             setRequestProperty("Accept", "application/json")
             if (!bearer.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $bearer")
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
             if (body != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
