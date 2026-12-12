@@ -51,7 +51,8 @@ object PlayPrefs {
     @JvmStatic
     @JvmOverloads
     @Suppress("UNUSED_PARAMETER")
-    fun isShortWindowStream(url: String, channelName: String = ""): Boolean = SHORT_WINDOW_HOSTS.containsMatchIn(url)
+    fun isShortWindowStream(url: String, channelName: String = ""): Boolean =
+        runCatching { java.net.URI(url.trim()).host }.getOrNull()?.let { SHORT_WINDOW_HOSTS.containsMatchIn(it) } ?: false
 
     @JvmStatic
     @JvmOverloads

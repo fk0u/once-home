@@ -434,7 +434,7 @@ public class Live extends Activity {
         rows.removeAllViews();
         builtRows = 0;
         appendRows(16); // what fits on screen now; the rest of the first page on the next frame, so slow sticks stay responsive (ANR @ Live.t)
-        rows.post(() -> { if (builtRows < 40 && !isFinishing()) appendRows(40 - builtRows); });
+        rows.post(() -> { if (builtRows < 40 && !isFinishing() && !isDestroyed()) appendRows(40 - builtRows); });
     }
 
     void appendRows(int count) {

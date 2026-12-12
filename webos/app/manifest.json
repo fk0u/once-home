@@ -32,9 +32,9 @@
     "js/data.js": "9aaf966c0452bf6b448fdeea0a330a3ee0d7ad99c267b4c2cfb698c71bb12375",
     "js/update.js": "f9bea40f1a73928fb6d882f576ecfbbeee504a16efefc802a3f25d1151af01b4",
     "js/preview.js": "399df820c5eb26f502929f9e01e7bd8043fecb8d3823b4695a22916bf02e76ef",
-    "js/player.js": "c438b7920dafde8ccf436903e62d0e6e19a99965491ef719a25d897bcc8a9202",
+    "js/player.js": "bdfd6360697b1ef629f84caafd3421a80bde6a1875a3f1387363ba96e23fd018",
     "js/screens.js": "6663bb192fe1effc170998a1b6b6409d171af519c867168b63acd3cc305917d4",
-    "js/setup.js": "abc11b466e93288d466b3b45e7cce82ad415bc4519f9e8208a4115058e21b80a",
+    "js/setup.js": "6d2eed13227994be59a0f966d8985ceb5ae0eccb5010fca8b58dc66d4c0908de",
     "js/app.js": "f013ad07bf3dad53ffcb0842f75bad89111a716fb38b7ada362f2fb3054ba586"
   }
 }

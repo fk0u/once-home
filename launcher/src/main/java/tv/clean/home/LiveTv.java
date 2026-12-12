@@ -807,8 +807,8 @@ public class LiveTv extends Activity {
             int state = player.getPlaybackState();
             // paused on purpose, or paused for the adzan (audio focus), isn't stuck
             if (moving || !player.getPlayWhenReady() || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { lastPos = pos; stuckSince = now; }
-            if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; }
-            keepLatency(now); // a minute of picture: the next hiccup gets the full budget again
+            if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; } // a minute of picture: the next hiccup gets the full budget again
+            keepLatency(now);
             if (!everReady && now - sourceStarted > (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL ? 60_000 : 20_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
             // Buffering is ExoPlayer's job: give it 20 s. "Ready" but the picture not moving for 12 s = frozen.
             else if (lastPos >= 0 && now - stuckSince > (state == Player.STATE_BUFFERING ? 20_000 : 12_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "gambar macet → sambung ulang"); recover(); }
@@ -1947,7 +1947,7 @@ public class LiveTv extends Activity {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
         }
-        if (live == this) live = null; if (player != null) player.pause(); if (Home.live != null) Home.live.pushState();
+        if (live == this) live = null; if (player != null) { player.pause(); timeshifted = true; } // resuming later continues where it stopped, like a pause if (Home.live != null) Home.live.pushState();
     }
     @Override protected void onRestart() {
         super.onRestart();

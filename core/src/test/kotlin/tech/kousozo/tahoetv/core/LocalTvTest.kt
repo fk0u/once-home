@@ -56,7 +56,7 @@ class LocalTvTest {
         val az = LocalTv.arrange(raw, "Kalimantan Timur", sortMode = LocalTv.SortMode.NameAsc)
         assertEquals(listOf("iNews", "Kompas TV", "Metro TV", "NET", "RCTI", "TVRI"), az.take(6).map { it.name })
         val za = LocalTv.arrange(raw, "Kalimantan Timur", sortMode = LocalTv.SortMode.NameDesc)
-        assertEquals(setOf("iNews", "Kompas TV", "Metro TV", "NET", "RCTI", "TVRI"), za.take(6).map { it.name }.toSet())
+        assertEquals(listOf("TVRI", "RCTI", "NET", "Metro TV", "Kompas TV", "iNews"), za.take(6).map { it.name })
     }
 
     @Test fun classifiesInternationalPlaylistsWithoutIndonesianBias() {

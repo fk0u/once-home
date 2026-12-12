@@ -69,6 +69,7 @@ class IssueEnhancementsTest {
         assertFalse(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "MNCTV"))
         assertFalse(PlayPrefs.isShortWindowStream("https://qtv.my.id/vision/rcti.m3u8", "RCTI HD"))
         assertFalse(PlayPrefs.isShortWindowStream("https://ott-balancer.tvri.go.id/live.m3u8", "TVRI"))
+        assertFalse(PlayPrefs.isShortWindowStream("https://cdn.example.com/relay/mncplay/live.m3u8?src=rctiplus", "RCTI"))
 
         val lightStd = PlayPrefs.tuningFor(PlayPrefs.Latency.Standard, tightWindow = false, lightDevice = true)
         assertTrue(lightStd.maxBufferMs <= 30_000)

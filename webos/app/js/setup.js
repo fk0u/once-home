@@ -146,7 +146,7 @@
         [S.setCountries, c.countries.join(', '), function () { choose(app, S.setCountries, countryOptions(), c.countries, function (v) { c.countries = v.length ? v : ['ID']; changed(true); }, true); }],
         [S.setCats, c.cats.map(function (x) { return S.cats[x]; }).join(', ') || S.unset, function () { choose(app, S.setCats, catOptions(app), c.cats, function (v) { c.cats = v; changed(); app.resort(); }, true); }],
         [S.setSort, S[c.sort === 'asc' ? 'sortAsc' : c.sort === 'desc' ? 'sortDesc' : 'sortPopularity'], function () { c.sort = c.sort === 'popularity' ? 'asc' : c.sort === 'asc' ? 'desc' : 'popularity'; changed(); app.resort(); }],
-        [S.setLatency, S.latency[c.latency] || S.latency.standard, function () { var o = ['low', 'standard', 'stable']; c.latency = o[(o.indexOf(c.latency) + 1) % o.length]; changed(); }],
+        [S.setLatency, S.latency[c.latency] || S.latency.standard, function () { var o = ['low', 'standard', 'stable'], i = o.indexOf(c.latency); c.latency = o[((i < 0 ? 1 : i) + 1) % o.length]; changed(); }],
         [S.setPlaylist, c.playlist || S.builtIn, function () { text(app, S.setPlaylist, c.playlist, true, function (v) { if (v && !/^https?:\/\//i.test(v)) return app.toast(S.badUrl); c.playlist = v; changed(true); }); }],
         [S.setReload, null, function () { app.toast(S.reloading); app.reload(); }],
         [S.setAsk, onoff(c.askProfile), function () { c.askProfile = !c.askProfile; changed(); }],
