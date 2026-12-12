@@ -2,6 +2,7 @@ package tv.clean.home;
 
 import android.content.Context;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -44,6 +45,27 @@ final class LiveStrip extends LinearLayout {
                 name.setText(e.getName()); name.setShadowLayer(0, 0, 0, 0);
                 card.addView(name, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
                 name.setPadding(8, 0, 8, (int) Ui.dp(c, 8));
+                if (Cfg.plain(c)) { // Classic 2013: slate poster cards standing on a mirror floor
+                    card.setBackground(Ui.solidRound(0xFF2A2D33, Ui.dp(c, 4)));
+                    LinearLayout col = new LinearLayout(c); col.setOrientation(VERTICAL); col.setClipChildren(false);
+                    col.addView(card, new LayoutParams((int) cardW, (int) cardH));
+                    FrameLayout mirror = new FrameLayout(c);
+                    ImageView rl = new ImageView(c); rl.setScaleType(ImageView.ScaleType.FIT_CENTER); TextView rf = Ui.text(c, 18, 700, Ui.TEXT_2); rf.setGravity(Gravity.CENTER);
+                    mirror.setBackground(Ui.solidRound(0xFF2A2D33, Ui.dp(c, 4)));
+                    mirror.addView(rf, new FrameLayout.LayoutParams(-1, -1)); mirror.addView(rl, ll);
+                    Ui.bindLogo(e.getChannel().getLogo(), rl, rf, e.getName());
+                    mirror.setScaleY(-1f); mirror.setAlpha(0.28f);
+                    View fade = new View(c); fade.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00141518, 0xFF141518}));
+                    FrameLayout reflect = new FrameLayout(c);
+                    reflect.addView(mirror, new FrameLayout.LayoutParams((int) cardW, (int) cardH));
+                    reflect.addView(fade, new FrameLayout.LayoutParams((int) cardW, (int) (cardH * 0.2f)));
+                    LayoutParams rp = new LayoutParams((int) cardW, (int) (cardH * 0.2f)); rp.topMargin = (int) Ui.dp(c, 3);
+                    reflect.setClipBounds(new android.graphics.Rect(0, 0, (int) cardW, (int) (cardH * 0.2f))); col.addView(reflect, rp);
+                    LayoutParams lp = new LayoutParams((int) cardW, -2);
+                    if (i > 0) lp.setMarginStart((int) gap);
+                    addView(col, lp);
+                    continue;
+                }
                 LayoutParams lp = new LayoutParams((int) cardW, (int) cardH);
                 if (i > 0) lp.setMarginStart((int) gap);
                 addView(card, lp);
@@ -66,6 +88,7 @@ final class LiveStrip extends LinearLayout {
         for (int i = 0; i < getChildCount(); i++) {
             if (focusIdx != Integer.MIN_VALUE && i != idx && i != focusIdx) continue;
             android.view.View v = getChildAt(i);
+            if (v instanceof LinearLayout) v = ((LinearLayout) v).getChildAt(0); // Classic: the card above its reflection
             boolean f = i == idx;
             v.setBackground(bg(v, f));
             v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(ms).start();
@@ -81,7 +104,7 @@ final class LiveStrip extends LinearLayout {
         Object[] d;
         if (t instanceof Object[]) d = (Object[]) t;
         else {
-            android.graphics.drawable.Drawable glass = v.getBackground() instanceof GlassDrawable ? v.getBackground() : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1));
+            android.graphics.drawable.Drawable glass = v.getBackground() != null ? v.getBackground() : new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)); // the card's own surface
             d = new Object[]{glass, null, hc};
             v.setTag(R.id.strip_bg, d);
         }

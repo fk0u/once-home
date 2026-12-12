@@ -28,7 +28,7 @@ final class Tile extends FrameLayout {
         setClipChildren(false); setClipToPadding(false);
         glow = new View(c);
         glow.setAlpha(0f);
-        int gc = app.banner == null ? 0xFF5A8CFF : Ui.average(app.banner);
+        int gc = GlassDrawable.skin == GlassDrawable.FLAT2013 ? 0xFF3D8EF0 : app.banner == null ? 0xFF5A8CFF : Ui.average(app.banner); // 2013 focus: a blue glow
         android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
         gd.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
         gd.setGradientRadius(h * 0.98f); // fits the glow view's half-height so no hard edge shows
@@ -42,9 +42,16 @@ final class Tile extends FrameLayout {
         image.setScaleType(tall ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         image.setImageDrawable(app.banner);
         if (app.module != null) image.setAlpha(0.4f); // not installed yet: dimmed until OK installs it
-        image.setBackgroundColor(tall && app.banner != null ? (Ui.average(app.banner) | 0xFF000000) : 0xFF2C2C2E);
+        image.setBackgroundColor(app.icon ? 0 : tall && app.banner != null ? (Ui.average(app.banner) | 0xFF000000) : 0xFF2C2C2E);
+        if (app.icon) image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Ui.clip(image, radius);
         addView(image, new LayoutParams((int) w, (int) h));
+        if (GlassDrawable.skin == GlassDrawable.FLAT2013) { // 2013: a glass gloss over the top half of every tile
+            View gloss = new View(c);
+            android.graphics.drawable.GradientDrawable gg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x40FFFFFF, 0x0AFFFFFF});
+            gloss.setBackground(gg); Ui.clip(gloss, radius);
+            addView(gloss, new LayoutParams((int) w, (int) (h * 0.5f)));
+        }
         shine = new Shine(c);
         Ui.clip(shine, radius);
         addView(shine, new LayoutParams((int) w, (int) h));
@@ -83,6 +90,25 @@ final class Tile extends FrameLayout {
             ring.animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).start();
         }
         if (focused && d > 0) shine.sweep();
+        if (GlassDrawable.skin == GlassDrawable.MATERIAL && !app.icon) morph(focused, d);
+    }
+
+    /** M3 Expressive shape morph: the focused tile rounds toward a pill, and settles back when focus leaves. */
+    float corner = -1; android.animation.ValueAnimator morphAnim;
+    void morph(boolean focused, long d) {
+        float from = corner < 0 ? radius : corner, to = focused ? Math.min(h / 2f, radius * 2.2f) : radius;
+        if (from == to) return;
+        if (morphAnim != null) morphAnim.cancel();
+        if (d <= 0) { setCorner(to); return; }
+        morphAnim = android.animation.ValueAnimator.ofFloat(from, to);
+        morphAnim.setDuration(d + 120); morphAnim.setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)); // expressive spring
+        morphAnim.addUpdateListener(a -> setCorner((float) a.getAnimatedValue()));
+        morphAnim.start();
+    }
+    void setCorner(float r) {
+        corner = r;
+        Ui.clip(image, r); Ui.clip(shine, r);
+        if (ring.getBackground() instanceof android.graphics.drawable.GradientDrawable) ((android.graphics.drawable.GradientDrawable) ring.getBackground()).setCornerRadius(r);
     }
 
     void running(boolean on) { dot.animate().alpha(on ? 1 : 0).setDuration(Ui.FAST).start(); }
@@ -127,6 +153,50 @@ final class Tile extends FrameLayout {
         tp.setColor(0xE6FFFFFF); tp.setTextSize(22); tp.setTypeface(Ui.font(c, 500)); tp.setTextAlign(Paint.Align.CENTER);
         String l = label.length() > 22 ? label.substring(0, 21) + "…" : label;
         cv.drawText(l, 160, 146, tp);
+        return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+    }
+
+    /** Mac look: the app's icon as a macOS app icon, a rounded square in the icon's own colour with the
+     *  icon centred on it (TV icons come in every shape; this gives the Dock and Launchpad one shape). */
+    static Drawable macIcon(Context c, Drawable icon) {
+        int S = 192; float pad = S * 0.06f, r = S * 0.225f;
+        Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        int avg = icon == null ? 0xFF3A3A3C : Ui.average(icon);
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setShader(new LinearGradient(0, pad, 0, S - pad, blend(avg, 0xFFFFFFFF, 0.18f), blend(avg, 0xFF000000, 0.25f), Shader.TileMode.CLAMP));
+        RectF sq = new RectF(pad, pad, S - pad, S - pad);
+        cv.drawRoundRect(sq, r, r, bg);
+        if (icon != null) {
+            // full-bleed icons (opaque to the corners) fill the whole shape; round or small ones sit on the tinted square
+            Bitmap probe = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+            icon.setBounds(0, 0, S, S); icon.draw(new Canvas(probe));
+            boolean full = Color.alpha(probe.getPixel((int) (S * 0.12f), (int) (S * 0.12f))) > 200 && Color.alpha(probe.getPixel(S / 2, (int) (S * 0.03f))) > 200;
+            probe.recycle();
+            int in = full ? (int) pad : (int) (S * 0.17f);
+            int w = icon.getIntrinsicWidth(), h = icon.getIntrinsicHeight();
+            int box = S - 2 * in, iw = box, ih = box;
+            if (!full && w > 0 && h > 0 && w != h) { if (w > h) ih = box * h / w; else iw = box * w / h; } // wide banners-as-icons keep their shape
+            int l = (S - iw) / 2, t = (S - ih) / 2;
+            icon.setBounds(l, t, l + iw, t + ih);
+            cv.save(); Path clip = new Path(); clip.addRoundRect(sq, r, r, Path.Direction.CW); cv.clipPath(clip);
+            icon.draw(cv); cv.restore();
+        }
+        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG); rim.setStyle(Paint.Style.STROKE); rim.setStrokeWidth(2); rim.setColor(0x33FFFFFF);
+        cv.drawRoundRect(sq, r, r, rim);
+        return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+    }
+
+    /** Classic 2013 menu tile for apps without a banner: a vivid gradient in the icon's colour with the icon centred. */
+    static Drawable classicBanner(Context c, Drawable icon) {
+        Bitmap bm = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        int avg = icon == null ? 0xFF6E7781 : Ui.average(icon);
+        float[] hsv = new float[3]; Color.colorToHSV(avg, hsv); hsv[1] = Math.max(hsv[1], 0.55f); hsv[2] = Math.max(hsv[2], 0.75f);
+        int vivid = Color.HSVToColor(hsv);
+        Paint bg = new Paint(); bg.setShader(new LinearGradient(0, 0, 0, 180, blend(vivid, 0xFFFFFFFF, 0.15f), blend(vivid, 0xFF000000, 0.35f), Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, 320, 180, bg);
+        if (icon != null) { icon.setBounds(110, 40, 210, 140); icon.draw(cv); }
         return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
     }
 

@@ -38,6 +38,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     static final class App {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
+        boolean icon; // banner is a square app icon (Mac look), drawn on its own transparent corners
         boolean builtin; // Music / Karkade, installed or not
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
@@ -83,6 +84,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     // ---------------------------------------------------------------- lifecycle
 
     @Override protected void onCreate(Bundle b) {
+        Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
         GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
         Logos.init(getCacheDir());
@@ -347,7 +349,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         // Launchpad
         padScrim = new View(this);
-        padScrim.setBackgroundColor(0xFA050508); // near-solid: the launcher home must not show through the Apps screen padScrim.setAlpha(0); padScrim.setVisibility(View.GONE);
+        padScrim.setBackgroundColor(macLook(this) ? 0xC70A0A10 : 0xFA050508); // Mac: Launchpad dims the wallpaper instead of hiding it; // near-solid: the launcher home must not show through the Apps screen padScrim.setAlpha(0); padScrim.setVisibility(View.GONE);
         padScrim.setClickable(true);
         padScrim.setFocusable(false); padScrim.setFocusableInTouchMode(false);
         padScrim.setOnClickListener(v -> {
@@ -365,6 +367,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         padSub = Ui.text(this, 19, 500, 0x9EFFF6EC); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
         padSub.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.apps_hint"));
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
+        if (macLook(this) && !TvViewer.simpleMode(this)) { // Launchpad: title and hint centred over the grid
+            padTitle.setGravity(Gravity.CENTER); padSub.setGravity(Gravity.CENTER);
+            padTitle.setLayoutParams(at(0, 64 * (W / 1920f), W, -1)); padSub.setLayoutParams(at(0, 128 * (W / 1920f), W, -1));
+        }
         padRowsView = new FrameLayout(this); padRowsView.setClipChildren(false);
         pad.addView(padRowsView, new FrameLayout.LayoutParams(-1, -1));
         applyLayoutMetrics();
@@ -586,7 +592,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         tileW = dp(simple ? 146 : compact ? 104 : classic ? 92 : 118);
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
         tileH = tileW * 9 / 16;
-        if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); } // Mac: small square app icons, like a real MacBook Dock
+        if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); }
+        if (classic) { gap = dp(20); tileW = (W - 2 * dp(56) - 4 * gap) / 5f; tileH = tileW * 0.56f; } // Classic 2013: five glossy tiles across the screen // Mac: small square app icons, like a real MacBook Dock
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
         padGap = 32 * fs;
@@ -594,6 +601,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         padTileH = (compact ? 119 : 170) * fs;
         padLeft = 112 * fs; padTop = 200 * fs;
         padStep = padTileH + 81 * fs;
+        if (macLook(this) && !simple) { // Mac: a Launchpad grid of big square icons, seven to a row, centred
+            padPerRow = 7; padTileW = padTileH = 150 * fs; padGap = 74 * fs;
+            padLeft = (W - 7 * padTileW - 6 * padGap) / 2f; padTop = 220 * fs;
+            padStep = padTileH + 96 * fs;
+        }
     }
 
     /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
@@ -853,8 +865,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         float pad = cls ? 0 : mac ? dp(10) : dp(16), bandW = dock.size() * tileW + Math.max(0, dock.size() - 1) * gap + 2 * pad, bandH = tileH + 2 * pad;
         float bandX = (W - bandW) / 2, bandY = H - (mac ? dp(14) : dp(30)) - bandH;
         if (cmp) { bandW = Math.min(bandW, W - 2 * M); bandX = (W - bandW) / 2; bandY = H - dp(24) - bandH; } // Compact: a rounded app bar, centred
-        if (cls) { bandX = 0; bandW = W; bandY = H * 0.55f; bandH = H - bandY; } // Classic: one solid panel over the bottom half, live TV above it
-        dockBand.setBackground(cls ? new android.graphics.drawable.ColorDrawable(0xEB15222B) : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : mac ? new GlassDrawable(dp(22), 0xB82C2C2E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
+        if (cls) { bandX = 0; bandW = W; bandY = 0; bandH = H; } // Classic 2013: the whole screen is the glossy black stage (no live TV behind)
+        classicStage(cls);
+        dockBand.setBackground(cls ? null : cmp ? new GlassDrawable(dp(30), 0x8C1A1A1E, dp(1)) : mac ? new GlassDrawable(dp(22), 0xB82C2C2E, dp(1)) : new GlassDrawable(dp(26), 0x52141417, dp(1)));
         FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) dockBand.getLayoutParams();
         bl.width = (int) bandW; bl.height = (int) bandH; bl.leftMargin = (int) bandX; bl.topMargin = (int) bandY;
         dockBand.setLayoutParams(bl);
@@ -866,7 +879,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             t.setFocusable(false); t.setFocusableInTouchMode(false);
             t.setOnClickListener(v -> { row = 0; col = dockIdx; render(true); launch(appItem.launch, appItem, t); });
             t.setOnLongClickListener(v -> { row = 0; col = dockIdx; render(true); openAppMenu(); return true; });
-            dockLayer.addView(t, at((cls ? M : bandX) + pad + i * (tileW + gap), cls ? H - dp(26) - tileH : bandY + pad, tileW, tileH + dp(16)));
+            dockLayer.addView(t, at((cls ? M : bandX) + pad + i * (tileW + gap), cls ? H * 0.56f : bandY + pad, tileW, tileH + (cls ? dp(40) : dp(16))));
+            if (cls) { // 2013: the name in white under every tile
+                TextView nm = Ui.text(this, 15, 700, Ui.TEXT); nm.setGravity(Gravity.CENTER); nm.setSingleLine(); nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                nm.setText(appItem.label); nm.setTag("label");
+                FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams((int) tileW, -2); nl.topMargin = (int) (tileH + dp(10)); t.addView(nm, nl);
+            }
             dockTiles.add(t);
         }
         tooltip.bringToFront();
@@ -880,6 +898,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         for (int i = 0; i < everything.size(); i += perRow) y = addPadRow(everything.subList(i, Math.min(everything.size(), i + perRow)), y);
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();
+        if (Cfg.plain(this)) ui.post(this::renderHero); // Classic: the top shelf is up as soon as the menu is
 
         if (keep != null && (row == 0 || row >= 1)) { // focus follows the app a sheet just moved, pinned or unpinned
             boolean pinned = !keepWasDock && find(keep, false) != null; // just pinned from the launchpad: follow it to the dock
@@ -908,7 +927,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         for (int i = 0; i < apps.size(); i++) {
             final int colIdx = i;
             App appItem = apps.get(i);
-            Tile t = new Tile(this, appItem, padTileW, padTileH, 32 * (W / 1920f));
+            Tile t = new Tile(this, appItem, padTileW, padTileH, (appItem.icon ? 36 : 32) * (W / 1920f));
             t.setClickable(true);
             t.setFocusable(false); t.setFocusableInTouchMode(false);
             t.setOnClickListener(v -> { row = padRowIdx; col = colIdx; render(true); launch(appItem.launch, appItem, t); });
@@ -922,7 +941,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             // the app's real name (banners are not always lettered); a pin icon marks the ones in the Dock
             label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, 0xCCFFF6EC, appItem.label) : appItem.label);
             label.setGravity(Gravity.CENTER); label.setTag("label");
-            FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams((int) padTileW, -2); ll.topMargin = (int) (padTileH + 16 * (W / 1920f));
+            FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams((int) (padTileW + (appItem.icon ? padGap : 0)), -2); // Launchpad names may run under the gap
+            if (appItem.icon) ll.leftMargin = (int) (-padGap / 2); ll.topMargin = (int) (padTileH + 16 * (W / 1920f));
             t.addView(label, ll);
             tiles.add(t);
         }
@@ -947,7 +967,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int rows() { return padRows.size(); }
     int rowLen(int r) {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
-        if (r == STRIP) return Math.min(Cfg.plain(this) ? 6 : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.HERO) ? 0 : 1; // no hero button in Minimal, or when the theme hides the hero
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
@@ -1214,6 +1234,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (Live.cached == null || Live.cached.isEmpty()) return;
         if (row == STRIP) classicCh = col + 1; else classicCh = Math.min(classicCh, Live.cached.size());
         classicTv = true;
+        if (stage != null) stage.setVisibility(View.GONE); // the picture is behind the stage
         long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220; // the one motion Classic keeps: a short swipe
         dockLayer.animate().translationY(H).setDuration(d).start();
         ((View) chips.getParent()).animate().translationY(-dp(140)).setDuration(d).start();
@@ -1223,6 +1244,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     void exitClassicTv() { hideBanner.run(); classicNotice(null); if (classicCheck != null) ui.removeCallbacks(classicCheck); 
         classicTv = false;
+        if (stage != null) stage.setVisibility(View.VISIBLE);
         long d = Ui.dur(this, Ui.MED) > 0 ? Ui.MED : 220;
         dockLayer.animate().translationY(0).setDuration(d).start();
         ((View) chips.getParent()).animate().translationY(0).setDuration(d).start();
@@ -1246,7 +1268,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     boolean classicSkipAuto;
     /** Classic: like a TV from before 2020, turning it on (or coming back from an app) shows the broadcast itself, full screen. */
     void classicAuto(int tries) {
+        // Classic 2013 no longer plays a channel behind the menu: it only waits for the channel list to fill the top shelf
         if (!Cfg.plain(this) || classicTv) return;
+        if (Live.cached == null || Live.cached.isEmpty()) { if (tries < 30) ui.postDelayed(() -> classicAuto(tries + 1), 1000); return; }
+        renderHero();
+        if (true) return;
         if (classicSkipAuto) { classicSkipAuto = false; return; }
         if (!resumed || sheet != null || profiles != null || Live.cached == null || Live.cached.isEmpty()) {
             if (tries < 30) ui.postDelayed(() -> classicAuto(tries + 1), 1000); // channels still loading
@@ -1444,12 +1470,31 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         else if (liveStrip.getVisibility() == View.VISIBLE) { cardsLabel.setVisibility(View.VISIBLE); cardsLabel.setY(liveStrip.getY() - dp(30)); } else cardsLabel.setVisibility(View.GONE);
     }
 
+    /** Width the theme's widget column takes beside the channel cards (0 when widgets are off, or in Mac where the Dock is low). */
+    float widgetsRoom() {
+        if (macLook(this) || TvViewer.simpleMode(this)) return 0;
+        tv.clean.home.theme.Theme t = curTheme();
+        if (!t.offered().contains(tv.clean.home.theme.Part.WIDGETS) || !part(tv.clean.home.theme.Part.WIDGETS)) return 0;
+        String sz = tv.clean.home.theme.Widgets.size(this);
+        return dp(230 * ("s".equals(sz) ? 0.85f : "l".equals(sz) ? 1.15f : 1f)) + dp(24);
+    }
+
+    /** How many poster cards fit on the Classic top shelf. */
+    int classicShelfCount() { float cw = H * 0.29f * 0.68f, g = dp(22); return Math.max(1, (int) ((W - 2 * M + g) / (cw + g))); }
+
+    View stage;
+    /** Classic 2013: the glossy stage sits right above the wallpaper layer, under the top bar, shelf and tiles. */
+    void classicStage(boolean on) {
+        if (on && stage == null) { stage = new View(this); stage.setBackground(new ClassicStage(H * 0.47f)); root.addView(stage, root.indexOfChild(hero) + 1, new FrameLayout.LayoutParams(-1, -1)); }
+        else if (!on && stage != null) { root.removeView(stage); stage = null; }
+    }
+
     TextView classicLine;
     /** Classic: one line over the panel: the focused app (or channel), then the time and the weather. */
     void classicInfo() {
         if (classicLine == null) {
-            classicLine = Ui.text(this, 16, 600, Ui.TEXT);
-            dockLayer.addView(classicLine, at(M, H * 0.55f + dp(14), W - 2 * M, -2));
+            classicLine = Ui.text(this, 15, 700, 0xFFD6D9DE); // 2013: the shelf header ("Top Movies") sits over the posters
+            dockLayer.addView(classicLine, at(M, H * 0.065f, W - 2 * M, -2));
         }
         App a = row == 0 ? focusedApp() : null;
         String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : "";
@@ -1534,6 +1579,17 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (hero != null) themeSync();
         if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
         if (hero == null) return;
+        if (Cfg.plain(this) && !classicTv && row < 1 && !dockTiles.isEmpty()) { // Classic 2013: a still stage, the shelf always up top
+            ui.removeCallbacks(trendTick);
+            hero.stopPreview(); hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
+            if (Live.cached == null || Live.cached.isEmpty() || !part(tv.clean.home.theme.Part.CHANNELS)) { liveStrip.hide(); return; }
+            float ch = H * 0.29f, cw = ch * 0.68f, g = dp(22);
+            FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
+            if (sp.topMargin != (int) (H * 0.13f)) { sp.leftMargin = (int) M; sp.topMargin = (int) (H * 0.13f); liveStrip.setLayoutParams(sp); }
+            liveStrip.show(Live.cached, classicShelfCount(), cw, ch, g);
+            liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
+            return;
+        }
         if (mc() && row < 1) return; // the Figma Home drives the hero
         if (minimal(this)) { // wallpaper only: no app artwork, previews, hero text or channel shelf
             ui.removeCallbacks(trendTick);
@@ -1573,7 +1629,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (onLive && !part(tv.clean.home.theme.Part.CHANNELS)) onLive = false; // the theme (or the user) turned the channel list off
         if (onLive) {
             boolean cards = !"tvos".equals(style(this)) && !TvViewer.simpleMode(this);
-            float cw = cards ? (W - 2 * M - (Cfg.plain(this) ? 5 : 3) * dp(14)) / (Cfg.plain(this) ? 6f : 4f) : Math.min(dp(170), (W - 2 * M - 4 * dp(14)) / 5f), ch = cards ? cw * 9 / 16f : H * 0.11f;
+            float cw = cards ? (W - 2 * M - widgetsRoom() - (Cfg.plain(this) ? 5 : 3) * dp(14)) / (Cfg.plain(this) ? 6f : 4f) : Math.min(dp(170), (W - 2 * M - widgetsRoom() - 4 * dp(14)) / 5f), ch = cards ? cw * 9 / 16f : H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
             // Above the magnified dock and its label: bigger tiles (simple mode, Classic) push the shelf up instead of under them
             int stripTop = (int) (H * 0.575f);
@@ -1594,10 +1650,14 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 sp.leftMargin = (int) M; sp.topMargin = stripTop;
                 liveStrip.setLayoutParams(sp);
             }
+            if (Cfg.plain(this) && !dockTiles.isEmpty()) { // Classic 2013: the top shelf, poster cards over a reflective floor
+                ch = H * 0.29f; cw = ch * 0.68f; stripTop = (int) (H * 0.12f);
+                if (sp.topMargin != stripTop) { sp.leftMargin = (int) M; sp.topMargin = stripTop; liveStrip.setLayoutParams(sp); }
+            }
             if (stripTop >= 0 && compactLook() && !posters().isEmpty()) { liveStrip.hide(); showPosters(stripTop, ch); } // Compact: posters instead of channel cards
             else if (stripTop >= 0) {
                 if (posterRow != null) posterRow.setVisibility(View.GONE);
-                liveStrip.show(Live.cached, Cfg.plain(this) ? 6 : cards ? 4 : 5, cw, ch, dp(14));
+                liveStrip.show(Live.cached, Cfg.plain(this) ? (int) ((W - 2 * M + dp(22)) / (cw + dp(22))) : cards ? 4 : 5, cw, ch, Cfg.plain(this) ? dp(22) : dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
         } else { liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE); }
@@ -1605,13 +1665,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (Cfg.plain(this)) { // Classic: live TV fills the screen behind the panel: the current channel unless a card is focused
             hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
             java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> src = classicSources(row == STRIP ? col + 1 : classicCh);
-            if (row <= 0 && sheet == null && profiles == null && !src.isEmpty()) { hero.previewChannels(src); hero.livePreview.loud(true); } else hero.stopPreview();
+            hero.stopPreview(); // 2013: a still stage, the picture starts when a channel is chosen
             return;
         }
-        if (a != null) hero.context(a.banner, a.pkg); // the focused app's own artwork fills the background
+        if (a != null) hero.context(a.icon ? null : a.banner, a.pkg); // the focused app's own artwork fills the background
         else hero.context(null);
         App next = travel == 0 ? null : appAt(row, col + travel);
-        if (next != null) hero.prefetch(next.banner, next.pkg); // predictive: ready before focus gets there
+        if (next != null && !next.icon) hero.prefetch(next.banner, next.pkg); // predictive: ready before focus gets there
         if (a != null && a.pkg.equals(LiveTv.PKG)) {
             String lang = TvViewer.get(this).getLanguage();
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(
