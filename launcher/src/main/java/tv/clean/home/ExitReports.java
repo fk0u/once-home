@@ -72,9 +72,10 @@ final class ExitReports {
         for (int i = lines.length - 1; i >= 0 && n < 40; i--) {
             String l = lines[i];
             if (l.length() < 19) continue;
-            try { long t = f.parse(l.substring(0, 19)).getTime(); if (t > at + 1000 || t < at - 10 * 60_000L) continue; } catch (Exception ex) { continue; }
+            try { long t = f.parse(l.substring(0, 19)).getTime(); if (t > at + 1000 || t < at - 60_000L) continue; } catch (Exception ex) { continue; }
             out.insert(0, l + "\n"); n++;
         }
+        if (out.length() > 6000) out.delete(0, out.length() - 6000); // keep the report's header and trace inside the upload limit
         return n == 0 ? "" : "\n-- log before the exit --\n" + out;
     }
 

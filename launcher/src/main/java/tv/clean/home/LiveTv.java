@@ -623,7 +623,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
-        sourceStarted = System.currentTimeMillis(); everReady = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
+        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
     }
@@ -753,7 +753,8 @@ public class LiveTv extends Activity {
         if (!everReady || retries >= 4) { nextSource(); return; }
         retries++; stuckSince = System.currentTimeMillis(); lastPos = -1; readySince = -1L;
         loading.setText(""); loading.setVisibility(View.VISIBLE);
-        ui.postDelayed(() -> { if (player == null || isFinishing()) return;
+        final int seq = tuneSeq, src = source;
+        ui.postDelayed(() -> { if (player == null || isFinishing() || seq != tuneSeq || src != source) return; // another channel or source since
             // frozen while "buffering"/"ready" (e.g. after Wi-Fi came back): prepare() alone is a no-op there, so every retry
             // did nothing until the source was given up; stop() first makes it a real reconnect, like pressing Try again
             if (player.getPlaybackState() != Player.STATE_IDLE) player.stop();
