@@ -12,5 +12,5 @@ public final class MacTheme extends Theme {
     @Override public String id() { return "mac"; }
     @Override public EnumSet<Part> defaults() { return EnumSet.of(Part.GREETING, Part.CLOCK, Part.WIDGETS); }
     @Override public EnumSet<Part> offered() { return EnumSet.of(Part.GREETING, Part.HERO, Part.CHANNELS, Part.CLOCK, Part.WIDGETS); }
-    @Override public List<Component> components() { return Collections.singletonList(new MacWidgets()); }
+    @Override public List<Component> components() { return Collections.singletonList(new tv.clean.home.theme.Widgets("mac")); }
 }

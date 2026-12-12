@@ -172,7 +172,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 final String id = sids[i];
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
-                c.setPadding(px(8), px(24), px(8), px(24));
+                c.setPadding(px(12), px(14), px(12), px(18));
+                android.view.View pv = new android.view.View(home); pv.setBackground(new LookPreview(id)); // a small sketch of the look
+                LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(176), px(99)); pl.bottomMargin = px(10); c.addView(pv, pl);
                 c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
                 LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
                 c.addView(ctv(I18n.get(lang, "tv.style_" + id + "_sub"), 18, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
@@ -180,7 +182,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
                 c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(150), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(250), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }
         }
@@ -212,6 +214,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         dockRow();
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
+        widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
@@ -286,6 +289,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
+            else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
             int keepFocus = indexOfFocus();
@@ -322,6 +326,26 @@ final class Pengaturan extends FrameLayout implements Sheet {
         String sub = I18n.get(lang, "tv.style_" + t.id());
         for (tv.clean.home.theme.Part p : t.offered())
             toggleRow(I18n.get(lang, "tv.part_" + p.key), sub, "part_" + t.id() + "_" + p.key, t.defaults().contains(p));
+    }
+
+    /** Widget options, shared by every theme with widgets. Side and size step on OK; each widget has a switch. */
+    private void widgetRows() {
+        tv.clean.home.theme.Theme t = tv.clean.home.theme.Theme.of(home);
+        if (!t.offered().contains(tv.clean.home.theme.Part.WIDGETS) || !t.on(home, tv.clean.home.theme.Part.WIDGETS)) return;
+        String side = tv.clean.home.theme.Widgets.side(home), size = tv.clean.home.theme.Widgets.size(home);
+        linkRow(I18n.get(lang, "tv.w_side"), I18n.get(lang, "tv.w_side_" + side), () -> wstep("w_side", new String[]{"right", "left"}, side));
+        linkRow(I18n.get(lang, "tv.w_size"), I18n.get(lang, "tv.min_size_" + size), () -> wstep("w_size", new String[]{"s", "m", "l"}, size));
+        String sub = I18n.get(lang, "tv.part_widgets");
+        for (String w : new String[]{"weather", "calendar", "prayer", "media"}) toggleRow(I18n.get(lang, "tv.w_" + w), sub, "w_" + w, true);
+    }
+
+    private void wstep(String key, String[] values, String cur) {
+        int i = java.util.Arrays.asList(values).indexOf(cur);
+        cfg.edit().putString(key, values[(i + 1) % values.length]).apply();
+        home.themeReset(); // side and size are read when the widgets are built
+        int keepFocus = indexOfFocus();
+        fill();
+        if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
     }
 
     /** Minimal (#272): where the clock sits, how big, which lines show, and which side the pill is on. Each row steps on OK. */

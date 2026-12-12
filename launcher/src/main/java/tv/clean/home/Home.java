@@ -1490,6 +1490,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         return theme;
     }
 
+    /** Rebuild the theme's components (an option read at build time changed), then re-apply it. */
+    void themeReset() {
+        for (tv.clean.home.theme.Component c : themeParts) c.detach(this);
+        themeParts.clear(); theme = null;
+        themeSync();
+    }
+
     /** Re-apply the theme: swap its components if it changed, then show or hide every part. */
     void themeSync() {
         curTheme();
@@ -1499,8 +1506,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void themeShow(boolean want) {
-        boolean free = want && sheet == null && profiles == null && !mc() && row < 1 && !TvViewer.simpleMode(this);
-        for (tv.clean.home.theme.Component c : themeParts) c.show(free && part(c.part()));
+        boolean free = want && sheet == null && profiles == null && row < 1 && !TvViewer.simpleMode(this);
+        for (tv.clean.home.theme.Component c : themeParts) // widgets also sit beside tvOS's media hero; other parts give way to it
+            c.show(free && (!mc() || c.part() == tv.clean.home.theme.Part.WIDGETS) && part(c.part()));
     }
 
     void themeUpdate() { for (tv.clean.home.theme.Component c : themeParts) c.update(this); }
