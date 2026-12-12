@@ -4,7 +4,7 @@
   var Resume = window.TahoeResume, U = window.TahoeUi, D = window.TahoeData, E = window.TahoeEpg, Text = window.TahoeText, Setup = window.TahoeSetup, Screens = window.TahoeScreens, Player = window.TahoePlayer, Update = window.TahoeUpdate, Preview = window.TahoePreview;
   var KEY = U.KEY, $ = U.$, el = U.el, add = U.add, clear = U.clear, store = U.store;
 
-  var DEFAULTS = { lang: null, name: '', city: '', lat: null, lon: null, country: '', countries: ['ID'], cats: [], prayer: true, playlist: '', sort: 'popularity', askProfile: false, pin: null, kidsMinutes: 0, setupDone: false, preview: true, autoUpdate: true, aspect: 'fit' };
+  var DEFAULTS = { lang: null, name: '', city: '', lat: null, lon: null, country: '', countries: ['ID'], cats: [], prayer: true, playlist: '', sort: 'popularity', askProfile: false, pin: null, kidsMinutes: 0, setupDone: false, preview: true, autoUpdate: true, aspect: 'fit', latency: 'standard' };
   var all = [], allFilms = [];
   var modals = [], screen = null, screenId = 'home', zone = 'page', menuAt = 0, sleepAt = 0, sleepMinutes = 0, bonus = 0;
 

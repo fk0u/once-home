@@ -47,6 +47,18 @@ class LocalTvTest {
         assertEquals(1, rcti.alternates.size)       // the other one is kept as a backup
     }
 
+    @Test fun wholeNationalBlockComesFirstInEverySortMode() {
+        val raw = listOf(ch("Balikpapan TV"), ch("Metro TV"), ch("NET."), ch("CNN International", "News"), ch("TVRI Nasional"),
+            ch("RCTI"), ch("Kompas TV"), ch("iNews TV"))
+        val pop = LocalTv.arrange(raw, "Kalimantan Timur")
+        // national in remote-button order (RCTI, TVRI, iNews, Metro TV, Kompas TV, NET), then near you, then the rest
+        assertEquals(listOf("RCTI", "TVRI", "iNews", "Metro TV", "Kompas TV", "NET", "Balikpapan TV", "CNN International"), pop.map { it.name })
+        val az = LocalTv.arrange(raw, "Kalimantan Timur", sortMode = LocalTv.SortMode.NameAsc)
+        assertEquals(listOf("iNews", "Kompas TV", "Metro TV", "NET", "RCTI", "TVRI"), az.take(6).map { it.name })
+        val za = LocalTv.arrange(raw, "Kalimantan Timur", sortMode = LocalTv.SortMode.NameDesc)
+        assertEquals(listOf("TVRI", "RCTI", "NET", "Metro TV", "Kompas TV", "iNews"), za.take(6).map { it.name })
+    }
+
     @Test fun classifiesInternationalPlaylistsWithoutIndonesianBias() {
         val us = listOf(
             M3u.Channel("ABC News (1080p)", "https://example.com/abc.m3u8", "https://example.com/abc.png", "News"),

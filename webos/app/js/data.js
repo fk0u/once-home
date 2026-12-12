@@ -66,12 +66,13 @@
     });
   }
 
-  /** National first, then the categories the viewer likes, then the rest; or by name. */
+  /** National first, then the categories the viewer likes, then the rest; or national first, then by name. */
   function sorted(live, cfg) {
     var l = live.slice();
     function name(a, b) { var x = a.name.toLowerCase(), y = b.name.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; }
-    if (cfg.sort === 'asc') return l.sort(name);
-    if (cfg.sort === 'desc') return l.sort(function (a, b) { return name(b, a); });
+    function nat(e) { return e.cat === 'national' ? 0 : 1; } // the national block leads every order
+    if (cfg.sort === 'asc') return l.sort(function (a, b) { return nat(a) - nat(b) || name(a, b); });
+    if (cfg.sort === 'desc') return l.sort(function (a, b) { return nat(a) - nat(b) || name(b, a); });
     function group(e) { if (e.cat === 'national') return 0; var f = cfg.cats.indexOf(e.cat); return f >= 0 ? 1 + f : 100 + L.CATS.indexOf(e.cat); }
     return l.sort(function (a, b) { return group(a) - group(b) || a.rank - b.rank || name(a, b); });
   }

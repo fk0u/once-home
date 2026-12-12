@@ -3,11 +3,12 @@
 (function (root) {
   'use strict';
   var U = root.TahoeUi, E = root.TahoeEpg, Slate = root.TahoeSlate, Text = root.TahoeText;
-  var KEY = U.KEY, $ = U.$, el = U.el, add = U.add, clear = U.clear;
+  var L = root.TahoeLib, KEY = U.KEY, $ = U.$, el = U.el, add = U.add, clear = U.clear;
 
   var app, video, playing = null, list = [], at = 0, source = 0, previous = null, open = false;
   var timer = 0, osdTimer = 0, watchdog = 0, slateTimer = 0, recentTimer = 0, lastTime = -1, stuck = 0;
   var failed = false, tries = 0, seconds = 0, panel = null, resumeAt = 0, position = 0, savedAt = 0, sound = null, audio = null, toneAt = {};
+  var synced = false, timeshift = false, driftAt = 0; // broadcast latency: lined up after tuning; viewer paused on purpose
 
   function S() { return app.S; }
 
@@ -27,7 +28,7 @@
 
   var attempts = 0;
   function tune() {
-    failed = false; stuck = 0; lastTime = -1; clearTimeout(timer); clearInterval(slateTimer); silence();
+    failed = false; stuck = 0; lastTime = -1; synced = false; timeshift = false; clearTimeout(timer); clearInterval(slateTimer); silence();
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
     status(attempts ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
@@ -214,10 +215,23 @@
     if (k === KEY.RIGHT || k === KEY.GREEN) return optionPanel(0);
     if (k === KEY.YELLOW) return recall();
     if (k === KEY.RED && !playing.vod) return app.toggleFav(playing.key);
-    if (k === KEY.PLAY) return play();
-    if (k === KEY.PAUSE) return video.pause();
+    if (k === KEY.PLAY) { if (timeshift) { timeshift = false; synced = false; play(); return; } return play(); } // back to the chosen distance from live
+    if (k === KEY.PAUSE) { if (!playing.vod) timeshift = true; return video.pause(); }
     if (k >= 48 && k <= 57) return number(k - 48);
     showOsd();
+  }
+
+  /** Keeps a live channel at the chosen distance from live (Realtime / Standard / Stable): lined up once it plays, and
+   *  brought back when stalls have pushed it well past that distance. Never after the viewer paused. Streams whose
+   *  window the TV does not expose (no seekable range) are left as they are. */
+  function keepLatency(first) {
+    if (!playing || playing.vod || timeshift || video.paused || !video.seekable || !video.seekable.length) return false;
+    var now = Date.now();
+    if (!first && now - driftAt < 30000) return true;
+    var s = video.seekable, last = s.length - 1, end = s.end(last); // one range: a gap between ranges is not seekable
+    var to = L.liveSeek(s.start(last), end, video.currentTime, L.LATENCY[app.cfg.latency] || L.LATENCY.standard, first);
+    if (to !== null && isFinite(to)) { driftAt = now; try { video.currentTime = to; } catch (e) { } }
+    return true;
   }
 
   function init(a) {
@@ -225,6 +239,7 @@
     video.addEventListener('playing', function () {
       clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
       if (playing) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
+      if (!synced) synced = keepLatency(true); // no window yet: the watchdog tries again
     });
     video.addEventListener('loadedmetadata', function () { if (resumeAt > 0 && resumeAt < video.duration - 5) video.currentTime = resumeAt; resumeAt = 0; });
     video.addEventListener('timeupdate', function () { saveResume(false); });
@@ -241,6 +256,7 @@
       if (video.currentTime === lastTime) { if (++stuck >= 4) { stuck = 0; if (!playing.vod && playing.streams.length > 1) source = (source + 1) % playing.streams.length; tune(); } }
       else stuck = 0;
       lastTime = video.currentTime;
+      if (synced) keepLatency(false); else synced = keepLatency(true);
     }, 5000);
     document.addEventListener('visibilitychange', function () { // another app on top: let go of the stream
       if (!open) return;
