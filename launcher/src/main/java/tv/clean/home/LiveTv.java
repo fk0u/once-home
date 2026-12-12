@@ -274,7 +274,7 @@ public class LiveTv extends Activity {
                         play(false);
                         return;
                     }
-                    player.seekToDefaultPosition(); player.prepare(); player.play(); return;
+                    if (player != null) { player.seekToDefaultPosition(); player.prepare(); player.play(); } return;
                 }
                 if (!hasInternet()) {
                     tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak ada koneksi internet → tampilkan slate cek jaringan");
@@ -702,7 +702,7 @@ public class LiveTv extends Activity {
         if (!everReady || retries >= 3) { nextSource(); return; }
         retries++; stuckSince = System.currentTimeMillis(); lastPos = -1;
         loading.setText(""); loading.setVisibility(View.VISIBLE);
-        ui.postDelayed(() -> { player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true; }, 1000);
+        ui.postDelayed(() -> { if (player == null || isFinishing()) return; player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true; }, 1000); // closed in the meantime: the player is gone (NPE in v4.0.6)
     }
 
     long lastPos = -1, stuckSince;
@@ -1082,10 +1082,10 @@ public class LiveTv extends Activity {
     }
 
     void refreshRow(int k, Epg.Programme next) {
-        guideDirty = true;
-        if (guide.getVisibility() != View.VISIBLE || k < 0 || k >= allRows.length) return;
+        // only a row that can't be updated in place makes the next guide open rebuild every row (that rebuild was the ANR)
+        if (guide.getVisibility() != View.VISIBLE || k < 0 || k >= allRows.length) { guideDirty = true; return; }
         View rowView = allRows[k];
-        if (rowView == null) return;
+        if (rowView == null) return; // not built yet: it is built with fresh data when the guide scrolls to it
         LocalTv.Entry e = list.get(k);
         TextView star = rowView.findViewWithTag("star");
         if (star != null) star.setVisibility(favs().contains(e.getChannel().getUrl()) ? View.VISIBLE : View.GONE);
@@ -1163,12 +1163,12 @@ public class LiveTv extends Activity {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 toggleFav(k);
-                refreshRow(k, next);
+                refreshRow(k, next); guideDirty = true; // the ★ / recent sections hold copies of this row
                 return true;
             }
             if (code == KeyEvent.KEYCODE_MENU) {
                 remind(k, next);
-                refreshRow(k, next);
+                refreshRow(k, next); guideDirty = true; // the ★ / recent sections hold copies of this row
                 return true;
             }
             return false;

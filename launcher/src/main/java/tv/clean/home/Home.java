@@ -1289,6 +1289,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void classicZap(int dir) {
+        if (Live.cached == null) return; // the list was dropped (low memory): nothing to zap through
         int n = Live.cached.size() + 1; // 000 is the ONCE channel
         classicCh = ((classicCh + dir) % n + n) % n;
         classicBanner();
@@ -2204,7 +2205,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
                 else if (row == STRIP && compactLook() && !posters().isEmpty()) openPoster(col);
-                else if (row == STRIP) { if (col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
+                else if (row == STRIP) { if (Live.cached != null && col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
                 else if (col < chipActions.size()) chipActions.get(col).run();
             }

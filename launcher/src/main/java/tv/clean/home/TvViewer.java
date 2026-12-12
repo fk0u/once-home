@@ -9,7 +9,15 @@ import tech.kousozo.tahoetv.core.Viewer;
 final class TvViewer {
     private TvViewer() {}
 
-    static Viewer get(Context c) { return Viewer.fromJson(Cfg.p(c).getString("viewer", null)); }
+    private static String lastJson; private static Viewer last;
+    /** Parsed once per saved value: Home's clock tick and every channel row ask for it, and parsing the JSON each time
+     *  froze the main thread on slow boxes (ANRs @ TvViewer.get / Live.buildRows in v4.0.6). Viewer is immutable. */
+    static synchronized Viewer get(Context c) {
+        String js = Cfg.p(c).getString("viewer", null);
+        if (last != null && (js == null ? lastJson == null : js.equals(lastJson))) return last;
+        last = Viewer.fromJson(js); lastJson = js;
+        return last;
+    }
 
     /** Done on this TV, or set up before onboarding existed (the phone already configured a city): don't ask again. */
     static boolean done(Context c) {

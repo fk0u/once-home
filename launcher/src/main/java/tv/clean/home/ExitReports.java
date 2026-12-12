@@ -33,6 +33,9 @@ final class ExitReports {
                 for (ApplicationExitInfo e : list) {
                     if (e.getTimestamp() <= seen) continue;
                     String why = reason(e.getReason(), e.getStatus());
+                    // a kill while ONCE sat in the background (cached) is Android reclaiming memory for the app in front,
+                    // not a crash: those were most of the "Killed" reports and buried the real ones (v4.0.6)
+                    if (why != null && why.startsWith("Killed") && e.getImportance() >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) why = null;
                     if (why != null) { // normal exits, user stops and updates are skipped
                         String msg = DiagLog.redact(why + " · " + e.getProcessName() + " · " + e.getDescription());
                         String log = msg + "\nimportance=" + e.getImportance() + " pss=" + e.getPss() + "kB rss=" + e.getRss() + "kB\n" + DiagLog.redact(trace(e));
