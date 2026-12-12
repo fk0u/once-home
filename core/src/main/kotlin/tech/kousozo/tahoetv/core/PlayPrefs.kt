@@ -43,13 +43,15 @@ object PlayPrefs {
     )
 
     private val SHORT_WINDOW_HOSTS = Regex("""rplus\.|rctiplus|inisemar|visionplus|mncnow|mncplay|metube""", RegexOption.IGNORE_CASE)
-    private val SHORT_WINDOW_CHANNELS = Regex("""\b(rcti|mnctv|mnc tv|gtv|global tv|inews)\b""", RegexOption.IGNORE_CASE)
 
-    /** True for streams known to publish very short HLS live sliding windows (8-12s), such as MNC group feeds. */
+    /** True for stream hosts known to publish very short HLS live sliding windows (8-12s), such as the MNC group's own
+     *  feeds. Decided by the host only: RCTI / MNCTV / GTV / iNews are also carried by servers with normal windows, and
+     *  matching them by name made the chosen latency do nothing on those channels. A source that still falls behind its
+     *  window drops to the stream's own live edge by itself (behind-live-window recovery). */
     @JvmStatic
     @JvmOverloads
-    fun isShortWindowStream(url: String, channelName: String = ""): Boolean =
-        SHORT_WINDOW_HOSTS.containsMatchIn(url) || SHORT_WINDOW_CHANNELS.containsMatchIn(channelName)
+    @Suppress("UNUSED_PARAMETER")
+    fun isShortWindowStream(url: String, channelName: String = ""): Boolean = SHORT_WINDOW_HOSTS.containsMatchIn(url)
 
     @JvmStatic
     @JvmOverloads

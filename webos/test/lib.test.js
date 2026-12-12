@@ -56,3 +56,17 @@ test('free filter and title matching', () => {
   assert.strictEqual(L.titleMatches('Agak Laen', 'Agak Laen'), true);
   assert.strictEqual(L.titleMatches('13 Bomb Di Jakarta', '13 Bombs'), false);
 });
+
+test('liveSeek lines a live stream up at the chosen latency and corrects only real drift', () => {
+  // 60 s window ending at 1000: Standard (20 s) lines up at 980
+  assert.strictEqual(L.liveSeek(940, 1000, 999, L.LATENCY.standard, true), 980);
+  assert.strictEqual(L.liveSeek(940, 1000, 981, L.LATENCY.standard, true), null); // already there
+  // a 9 s window (Trans TV) plays as far back as it can: 4 s from the window start
+  assert.strictEqual(L.liveSeek(991, 1000, 999, L.LATENCY.stable, true), 995);
+  // later: small drift stays, drift past the slack (max(10, target/2)) comes back
+  assert.strictEqual(L.liveSeek(900, 1000, 975, L.LATENCY.standard, false), null);
+  assert.strictEqual(L.liveSeek(900, 1000, 960, L.LATENCY.standard, false), 980);
+  assert.strictEqual(L.liveSeek(900, 1000, 940, L.LATENCY.stable, false), 965);
+  // no window: leave it
+  assert.strictEqual(L.liveSeek(0, 0, 5, 20, true), null);
+});

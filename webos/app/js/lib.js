@@ -263,7 +263,20 @@
     return common / Math.max(q.length, t.length) >= 0.6 || (common === q.length && t.length <= q.length + 2);
   }
 
-  var api = { CATS: CATS, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
+  /** Seconds behind the newest segment per broadcast-latency choice (same as the Android apps). */
+  var LATENCY = { low: 8, standard: 20, stable: 35 };
+  /** Where a live stream should jump so it plays `target` s behind the newest segment of its window (seekable
+   *  start..end), or null to stay. Never closer than 4 s to the window start (a window shorter than the target plays as
+   *  far back as it can without falling off it). first: just started, line up now; later only a drift past the slack
+   *  (stalls push playback back) is corrected. */
+  function liveSeek(start, end, now, target, first) {
+    if (!(end > start) || !(target > 0) || !(now >= 0)) return null;
+    var want = Math.min(target, Math.max(0, end - start - 4)), off = end - now;
+    if (first) return Math.abs(off - want) > 3 ? end - want : null;
+    return off > want + Math.max(10, target / 2) ? end - want : null;
+  }
+
+  var api = { CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
     library: library, arrange: arrange, category: category, titleMatches: titleMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TahoeLib = api;
 })(this);

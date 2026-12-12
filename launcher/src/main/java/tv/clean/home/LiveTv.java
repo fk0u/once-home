@@ -683,14 +683,15 @@ public class LiveTv extends Activity {
     /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
     boolean timeshifted; long lastDriftFix;
 
-    /** How far behind the live edge we play. Streams without a broadcast clock (no EXT-X-PROGRAM-DATE-TIME, e.g. TVRI)
-     *  report no live offset at all, so it is measured from the live window instead. */
+    /** How far behind the live edge we play, measured from the live window (newest segment minus position). The
+     *  player's own live offset compares the broadcast clock (EXT-X-PROGRAM-DATE-TIME) with the TV's clock: streams without
+     *  that clock (TVRI, CNN Indonesia) report nothing, and a server whose clock is off made RCTI show "4 min ago" while it
+     *  played at the edge. Falls back to the player's value only when the window length is unknown. */
     long liveEdgeOffsetMs() {
         if (player == null || !player.isCurrentMediaItemLive()) return C.TIME_UNSET;
-        long off = player.getCurrentLiveOffset();
-        if (off != C.TIME_UNSET) return off;
         long dur = player.getDuration(), pos = player.getCurrentPosition();
-        return dur != C.TIME_UNSET && dur > 0 ? Math.max(0, dur - pos) : C.TIME_UNSET;
+        if (dur != C.TIME_UNSET && dur > 0) return Math.max(0, dur - pos);
+        return player.getCurrentLiveOffset();
     }
 
     /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a

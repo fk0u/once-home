@@ -65,8 +65,9 @@ class IssueEnhancementsTest {
         assertEquals(0L, tightLow.targetOffsetMs) // 0L delegates to ExoPlayer's native HLS live edge to avoid BEHIND_LIVE_WINDOW loops
         assertTrue(tightLow.maxPlaybackSpeed <= 1.02f)
         assertTrue(PlayPrefs.isShortWindowStream("https://rplus.inisemar.my.id/gtv.m3u8", "GTV"))
-        assertTrue(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "MNCTV"))
-        assertTrue(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "RCTI HD"))
+        // by host only: the same channels on other servers follow the chosen latency
+        assertFalse(PlayPrefs.isShortWindowStream("https://example.com/live.m3u8", "MNCTV"))
+        assertFalse(PlayPrefs.isShortWindowStream("https://qtv.my.id/vision/rcti.m3u8", "RCTI HD"))
         assertFalse(PlayPrefs.isShortWindowStream("https://ott-balancer.tvri.go.id/live.m3u8", "TVRI"))
 
         val lightStd = PlayPrefs.tuningFor(PlayPrefs.Latency.Standard, tightWindow = false, lightDevice = true)
