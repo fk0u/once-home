@@ -27,8 +27,8 @@ Sudah diimplementasikan dan diuji, belum dirilis:
 2. **Header di setiap panggilan perangkat** (heartbeat, laporan, push pending/ack/stream):
    `X-Once-Device`, `X-Once-Token`, `X-Once-App` (peran/versi). Semua lewat `ControlPlane` di `:core`, jadi TV, HP, dan desktop ikut sekaligus. Token disimpan di berkas `device_token` di samping `device_id`.
 3. **Mode server** `ONCE_DEVICE_AUTH`: `off` · `soft` (bawaan: dihitung, tetap dilayani) · `enforce` (401 tanpa token sah). Token juga harus cocok dengan `device_id` di body/query.
-4. **Pemulihan otomatis**: kalau server menjawab `device_auth_required` (mis. rahasia diganti), aplikasi mendaftar ulang dan mencoba sekali lagi.
-5. **Admin**: `GET /api/admin/device-auth` (hitungan ok/missing/invalid/mismatch/blocked/registered + daftar blokir), `POST /api/admin/devices/:id/block` dan `/unblock`. ID yang diblokir mendapat 403 dan stream push-nya diputus.
+4. **Pemulihan otomatis**: kalau server menjawab `device_auth_required` (hanya di mode `enforce`, mis. setelah rahasia diganti), aplikasi mendaftar ulang dan mencoba sekali lagi. Di mode `soft` token lama hanya tercatat sebagai `invalid`.
+5. **Admin**: `GET /api/admin/device-auth` (hitungan ok/missing/invalid/mismatch/blocked/registered + daftar blokir), `POST /api/admin/devices/:id/block` dan `/unblock`. ID yang diblokir mendapat 403 dan stream push-nya diputus (di mode `soft` dan `enforce`; mode `off` mengabaikan blokir).
 6. **Batas laju per perangkat**: 240 panggilan / 10 menit per ID yang tokennya sah, di atas batas per IP.
 7. **Nilai mode salah** (mis. `enforced`) membuat server menolak start, dan log start menyebut asal rahasia (khusus, turunan, atau acak).
 

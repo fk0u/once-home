@@ -103,7 +103,9 @@ export function createDeviceAuth({ db, secret, mode = "soft" }) {
   }
 
   function unblock(deviceId) {
-    return Number(db.prepare("DELETE FROM blocked_devices WHERE device_id = ?").run(String(deviceId)).changes || 0) > 0;
+    const id = cleanDeviceId(deviceId);
+    if (!id) return false;
+    return Number(db.prepare("DELETE FROM blocked_devices WHERE device_id = ?").run(id).changes || 0) > 0;
   }
 
   function listBlocked(limit = 200) {
