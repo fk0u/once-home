@@ -792,6 +792,26 @@ test("device tokens: register signs the id, soft mode still serves apps without 
   } finally { await srv.close(); }
 });
 
+test("device tokens: a forged header id cannot dodge a block, and only verified calls spend a device's budget", async () => {
+  const srv = await startTestServer();
+  try {
+    const victim = "victim-device-0001";
+    const tok = await adminLogin(srv.base);
+    await fetch(`${srv.base}/api/admin/devices/blocked-dev-0001/block`, { method: "POST", headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" }, body: "{}" });
+    assert.equal((await hb(srv.base, "blocked-dev-0001", { "X-Once-Device": "other-dev-00001", "X-Once-Token": "x" })).status, 403);
+    // 250 unverified calls naming the victim (push acks have no per-address limit) do not use up its 240-call budget
+    for (let i = 0; i < 250; i++) {
+      await fetch(`${srv.base}/api/push/ack`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_id: victim, notification_id: 1 }) });
+    }
+    const reg = await (await fetch(`${srv.base}/api/devices/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_id: victim }) })).json();
+    assert.equal((await hb(srv.base, victim, { "X-Once-Device": victim, "X-Once-Token": reg.device_token })).status, 200);
+  } finally { await srv.close(); }
+});
+
+test("an unknown ONCE_DEVICE_AUTH value stops the server instead of weakening it", () => {
+  assert.throws(() => createTahoeServer({ db: openDb(":memory:"), sessionSecret: "s".repeat(32), deviceAuthMode: "enforced" }), /off, soft or enforce/);
+});
+
 test("device tokens: enforce mode refuses missing, forged and mismatched tokens; blocked ids get 403", async () => {
   const srv = await startTestServer({ deviceAuthMode: "enforce", deviceSecret: "d".repeat(64) });
   try {
@@ -824,10 +844,11 @@ test("device tokens: enforce mode refuses missing, forged and mismatched tokens;
 test("device registrations are rate-limited per address", async () => {
   const srv = await startTestServer();
   try {
-    let last = 0;
+    const codes = [];
     for (let i = 0; i < 32; i++) {
-      last = (await fetch(`${srv.base}/api/devices/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_id: "reg-spam-" + String(i).padStart(4, "0") }) })).status;
+      codes.push((await fetch(`${srv.base}/api/devices/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_id: "reg-spam-" + String(i).padStart(4, "0") }) })).status);
     }
-    assert.equal(last, 429);
+    assert.deepEqual(codes.slice(0, 30), Array(30).fill(200), "a home's registrations go through");
+    assert.deepEqual(codes.slice(30), [429, 429]);
   } finally { await srv.close(); }
 });

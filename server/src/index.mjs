@@ -51,7 +51,10 @@ const server = createTahoeServer({
   deviceAuthMode: process.env.ONCE_DEVICE_AUTH || "soft",
   deviceSecret: process.env.ONCE_DEVICE_SECRET || "",
 });
-console.log(`[tahoe-server] device auth: ${process.env.ONCE_DEVICE_AUTH || "soft"}`);
+const deviceSecretSource = process.env.ONCE_DEVICE_SECRET ? "ONCE_DEVICE_SECRET"
+  : process.env.TAHOE_SESSION_SECRET ? "derived from TAHOE_SESSION_SECRET"
+  : "random at every start: tokens stop verifying after a restart, set ONCE_DEVICE_SECRET";
+console.log(`[tahoe-server] device auth: ${process.env.ONCE_DEVICE_AUTH || "soft"} (secret: ${deviceSecretSource})`);
 
 server.listen(PORT, HOST, () => {
   console.log(`[tahoe-server] listening on http://${HOST}:${PORT} (db=${DB_PATH})`);

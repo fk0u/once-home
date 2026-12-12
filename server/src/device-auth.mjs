@@ -8,9 +8,11 @@
  *   X-Once-Token:  <HMAC-SHA256(secret, "once-device:v1:" + uuid), base64url>
  *   X-Once-App:    tv_home/4.0.7 (59)        (informational)
  *
- * The token is derived, not stored, so the server keeps no token table and can verify without a database read. It proves
- * the id was issued by this server (ids cannot be invented after enforcement starts); it is not an attestation of the app,
- * since the code is open and registration is open too. Registration is rate-limited per IP, and an admin can block an id.
+ * The token is derived, not stored, so the server keeps no token table and can verify without a database read. Registration
+ * is open (the code is open too), so a token only proves the caller registered that id, not that it is the real app or
+ * the device's owner: anyone who knows an id can register it. Ids are random UUIDs that are never shown publicly, which is
+ * what keeps them hard to guess. The value is clean statistics, per-device limits and blocking, not access control.
+ * Registration is rate-limited per IP, and an admin can block an id.
  *
  * Modes (ONCE_DEVICE_AUTH): "off" ignores the headers, "soft" (default) counts missing or wrong ones but serves the call,
  * "enforce" answers 401 to calls without a valid token. Blocked ids get 403 in every mode except "off".
@@ -37,7 +39,9 @@ export function verifyDeviceToken(secret, deviceId, token) {
 }
 
 export function createDeviceAuth({ db, secret, mode = "soft" }) {
-  const m = DEVICE_AUTH_MODES.has(mode) ? mode : "soft";
+  // A typo must not quietly turn "enforce" into something weaker.
+  if (!DEVICE_AUTH_MODES.has(mode)) throw new Error(`ONCE_DEVICE_AUTH must be off, soft or enforce (got "${mode}")`);
+  const m = mode;
   db.exec(`
     CREATE TABLE IF NOT EXISTS blocked_devices (
       device_id TEXT PRIMARY KEY,
@@ -53,18 +57,20 @@ export function createDeviceAuth({ db, secret, mode = "soft" }) {
   }
 
   /**
-   * Checks a device call. `claimedId` is the device_id the request carries in its body or query (older apps send only
-   * that). Returns { allow, status, error, deviceId } where deviceId is the id the server should use.
+   * Checks a device call. `claimedId` is the device_id the request carries in its body or query, which is the id the
+   * route acts on (older apps send only that). Returns { allow, status, error, deviceId, verified }: deviceId is the id
+   * the route uses, verified is true only when a valid token for exactly that id came with the call.
    */
   function check(req, claimedId = "") {
     const claimed = cleanDeviceId(claimedId);
-    if (m === "off") return { allow: true, deviceId: claimed };
+    if (m === "off") return { allow: true, deviceId: claimed, verified: false };
     const hdrId = cleanDeviceId(req.headers["x-once-device"]);
     const token = String(req.headers["x-once-token"] || "");
-    const id = hdrId || claimed;
-    if (isBlocked(id)) {
+    const id = claimed || hdrId;
+    // Both ids: a blocked device must not get through by naming another id in the header, or the other way round.
+    if (isBlocked(claimed) || isBlocked(hdrId)) {
       stats.blocked++;
-      return { allow: false, status: 403, error: "device_blocked", deviceId: id };
+      return { allow: false, status: 403, error: "device_blocked", deviceId: id, verified: false };
     }
     let problem = "";
     if (!hdrId || !token) problem = "missing";
@@ -72,11 +78,11 @@ export function createDeviceAuth({ db, secret, mode = "soft" }) {
     else if (claimed && claimed !== hdrId) problem = "mismatch";
     if (!problem) {
       stats.ok++;
-      return { allow: true, deviceId: hdrId };
+      return { allow: true, deviceId: hdrId, verified: true };
     }
     stats[problem]++;
-    if (m === "enforce") return { allow: false, status: 401, error: "device_auth_required", reason: problem, deviceId: id };
-    return { allow: true, deviceId: id };
+    if (m === "enforce") return { allow: false, status: 401, error: "device_auth_required", reason: problem, deviceId: id, verified: false };
+    return { allow: true, deviceId: id, verified: false };
   }
 
   function register(deviceId) {

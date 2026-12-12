@@ -401,7 +401,8 @@ export function createTahoeServer({
   });
   /** Device registrations per address: a home registers a handful; a script inventing ids is stopped here. */
   const registerIp = new RateWindow(30, 60 * 60_000);
-  /** Device calls per device id, on top of the per-address limits. */
+  /** Device calls per verified device id, on top of the per-address limits. Only calls with a valid token count, so
+   *  nobody can spend another device's budget by sending its id without the token. */
   const perDevice = new RateWindow(240, 10 * 60_000);
   /** Runs the device check for a device route; sends the refusal and returns null when the call must stop. */
   function deviceGate(req, res, cors, claimedId) {
@@ -410,7 +411,7 @@ export function createTahoeServer({
       sendJson(res, r.status, { error: r.error, reason: r.reason || "" }, cors);
       return null;
     }
-    if (r.deviceId && !perDevice.hit(r.deviceId)) {
+    if (r.verified && !perDevice.hit(r.deviceId)) {
       sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "600" });
       return null;
     }

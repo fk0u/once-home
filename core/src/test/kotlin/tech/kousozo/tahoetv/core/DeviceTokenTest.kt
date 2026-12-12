@@ -16,7 +16,6 @@ class DeviceTokenTest {
     @Test
     fun registersOnceSendsHeadersAndReRegistersWhenTheServerRejectsTheToken() {
         val dir = Files.createTempDirectory("once-token").toFile()
-        dir.deleteOnExit()
         val registrations = AtomicInteger()
         val seen = Collections.synchronizedList(ArrayList<Pair<String?, String?>>())
         val rejectNext = AtomicInteger(0)
@@ -54,6 +53,7 @@ class DeviceTokenTest {
             ControlPlane.baseUrl = prev
             ControlPlane.resetDeviceAuth()
             server.stop(0)
+            dir.deleteRecursively()
         }
     }
 }

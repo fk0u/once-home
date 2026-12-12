@@ -1,5 +1,7 @@
 # Rencana backend 4.0.7: penguatan dan optimisasi
 
+> **Last updated:** 2026-12-13 · **Owner:** [@fk0u](https://github.com/fk0u)
+
 [← Roadmap](ROADMAP.md) · Status: **rencana**, belum dirilis. Tidak ada rilis atau kenaikan versi sampai rencana ini disetujui.
 
 Dokumen ini memetakan kondisi server ONCE saat ini, lalu langkah penguatan (keamanan, keandalan) dan optimisasi (beban, biaya, akurasi data) untuk 4.0.7. Angka di bawah diambil dari kode di `server/` dan dasbor admin per 12 Des 2026.
@@ -27,7 +29,8 @@ Sudah diimplementasikan dan diuji, belum dirilis:
 3. **Mode server** `ONCE_DEVICE_AUTH`: `off` · `soft` (bawaan: dihitung, tetap dilayani) · `enforce` (401 tanpa token sah). Token juga harus cocok dengan `device_id` di body/query.
 4. **Pemulihan otomatis**: kalau server menjawab `device_auth_required` (mis. rahasia diganti), aplikasi mendaftar ulang dan mencoba sekali lagi.
 5. **Admin**: `GET /api/admin/device-auth` (hitungan ok/missing/invalid/mismatch/blocked/registered + daftar blokir), `POST /api/admin/devices/:id/block` dan `/unblock`. ID yang diblokir mendapat 403 dan stream push-nya diputus.
-6. **Batas laju per perangkat**: 240 panggilan / 10 menit per ID, di atas batas per IP.
+6. **Batas laju per perangkat**: 240 panggilan / 10 menit per ID yang tokennya sah, di atas batas per IP.
+7. **Nilai mode salah** (mis. `enforced`) membuat server menolak start, dan log start menyebut asal rahasia (khusus, turunan, atau acak).
 
 Yang sengaja **tidak** dikunci: `/api/public/*` (situs, `/watch`, saluran 000 di browser) dan `live.m3u` (salinannya publik di GitHub). webOS belum memanggil API perangkat, jadi belum perlu header.
 
@@ -41,7 +44,7 @@ Yang sengaja **tidak** dikunci: `/api/public/*` (situs, `/watch`, saluran 000 di
 | 4. Version-policy: minimum 4.0.7 untuk TV/HP/desktop | Layar wajib-update sudah tampil di versi lama |
 | 5. `ONCE_DEVICE_AUTH=enforce` | Laporan 401 tidak melonjak di 24 jam pertama |
 
-Batasannya: karena kode terbuka dan registrasi terbuka, token membuktikan ID **diterbitkan server ini**, bukan bahwa pemanggilnya aplikasi asli. Gunanya untuk statistik yang bersih, batas laju per perangkat, dan blokir, bukan DRM.
+Batasannya: kode dan registrasi sama-sama terbuka, jadi token hanya membuktikan bahwa pemanggil sudah mendaftarkan ID itu, bukan bahwa ia aplikasi asli atau pemilik perangkat. Siapa pun yang tahu sebuah ID bisa mendaftarkannya; yang membuatnya sulit ditebak adalah ID berupa UUID acak yang tidak pernah ditampilkan publik. Gunanya untuk statistik yang bersih, batas laju per perangkat (hanya panggilan bertoken sah yang dihitung), dan blokir, bukan kontrol akses. Mengganti rahasia di mode `soft` tidak memicu daftar ulang; aplikasi baru mendaftar ulang saat server menolak tokennya (mode `enforce`).
 
 ## Fase B: penguatan
 

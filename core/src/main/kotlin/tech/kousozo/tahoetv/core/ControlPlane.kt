@@ -332,12 +332,14 @@ object ControlPlane {
                     val q = "device_id=${enc(profile.deviceId)}&platform=${enc(profile.platform)}&app_role=${enc(profile.appRole)}" +
                         "&version_code=${profile.versionCode}&country=${enc(profile.country)}&since=$since"
                     val u = URI(baseUrl.trimEnd('/') + "/api/push/stream?$q").toURL()
+                    var streamHeaders: Map<String, String> = emptyMap()
                     val con = (u.openConnection() as HttpURLConnection).apply {
                         connectTimeout = 10_000
                         readTimeout = 70_000
                         setRequestProperty("Accept", "text/event-stream")
                         setRequestProperty("User-Agent", "TahoeTV/${profile.appVersion}")
-                        deviceHeaders(profile.deviceId, profile.appRole).forEach { (k, v) -> setRequestProperty(k, v) }
+                        streamHeaders = deviceHeaders(profile.deviceId, profile.appRole)
+                        streamHeaders.forEach { (k, v) -> setRequestProperty(k, v) }
                         if (since > 0) setRequestProperty("Last-Event-ID", since.toString())
                     }
                     activeCon[0] = con
@@ -371,7 +373,7 @@ object ControlPlane {
                                 }
                             }
                         }
-                    } else if (con.responseCode == 401) {
+                    } else if (con.responseCode == 401 && "X-Once-Token" in streamHeaders) {
                         forgetDeviceToken(profile.deviceId) // the server's secret changed: register again next round
                     }
                     con.disconnect()
@@ -735,8 +737,10 @@ object ControlPlane {
     /** A device call: sends the device headers, and when the server no longer accepts the token (its secret changed),
      *  registers again and retries once. */
     private fun deviceRequest(method: String, pathAndQuery: String, body: JSONObject?, deviceId: String, appRole: String = ""): JSONObject {
-        val first = requestJson(method, pathAndQuery, body, headers = deviceHeaders(deviceId, appRole))
-        if (first.optString("error") != "device_auth_required") return first
+        val headers = deviceHeaders(deviceId, appRole)
+        val first = requestJson(method, pathAndQuery, body, headers = headers)
+        // Only a token the server refused is worth replacing; without one, registration is already backing off.
+        if (first.optString("error") != "device_auth_required" || "X-Once-Token" !in headers) return first
         forgetDeviceToken(deviceId)
         return requestJson(method, pathAndQuery, body, headers = deviceHeaders(deviceId, appRole))
     }

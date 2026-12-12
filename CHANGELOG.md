@@ -48,9 +48,6 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ### Desktop
 - Desktop: Fixed a crash in the guide timeline when a programme starts in the last minutes of the window.
 
-### Server
-- Server: Apps on TV, phone and desktop now identify themselves with a signed device token. Each install registers its random device id once (`POST /api/devices/register`) and sends `X-Once-Device`, `X-Once-Token` and `X-Once-App` with heartbeats, reports and push calls; it registers again by itself if the server's secret changes. The server starts in soft mode (`ONCE_DEVICE_AUTH=soft`: calls without a token are counted, still served) so 4.0.6 and older keep working; `enforce` refuses them. Admins can see the counts (`/api/admin/device-auth`) and block or unblock a device id. Public pages, the web player and the playlist stay open. Plan for the rest of the backend work: docs/ROADMAP-BACKEND-4.0.7.md.
-
 ## 4.0.6
 
 **ONCE v4.0.6** · Perbaikan untuk Google TV (TCL, Xiaomi TV Box S Gen 3): layar tidak lagi tertinggal hitam, dan launcher bawaan selalu bisa dikembalikan.
