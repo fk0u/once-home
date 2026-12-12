@@ -85,7 +85,7 @@ public class Onboarding extends Activity {
             load(Viewer.suggested(s.getFirst(), s.getSecond()));
         }
         homeStyle = Cfg.p(this).getString("home_style", "tvos"); liveLayout = Live.layout(this); livePreview = LivePreview.enabled(this);
-        FrameLayout root = new FrameLayout(this);
+        FrameLayout root = new FrameLayout(this); pageRoot = root;
         root.setBackgroundColor(Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM);
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
         backdrop(root);
@@ -216,7 +216,7 @@ public class Onboarding extends Activity {
     // ------------------------------------------------------------------ rendering
 
     void render() {
-        stepLabel.setTextColor(Ui.ACCENT); sub.setTextColor(Ui.a(0xCC, Ui.SOFT)); legend.setTextColor(Ui.a(0xB3, Ui.SOFT)); tintScrim(); // a look picked in the look step restyles setup right away
+        stepLabel.setTextColor(Ui.ACCENT); sub.setTextColor(Ui.a(0xCC, Ui.SOFT)); legend.setTextColor(Ui.a(0xB3, Ui.SOFT)); if (pageRoot != null) pageRoot.setBackgroundColor(Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM); tintScrim(); // a look picked in the look step restyles setup right away
         list.removeAllViews(); footer.removeAllViews(); scroll.scrollTo(0, 0);
         if (focusKey == null) query = ""; // a new step: its search box is empty, so is the filter
         stepLabel.setText(t("step").replace("%s", (step.ordinal() + 1) + "/" + Step.values().length).toUpperCase(Locale.ROOT));
@@ -326,7 +326,7 @@ public class Onboarding extends Activity {
         } catch (Throwable ignored) { } // out of memory on a tiny box: the night colour is fine
     }
 
-    View backScrim;
+    View backScrim; FrameLayout pageRoot;
     /** The wallpaper scrim takes the page colour of the look being set up. */
     void tintScrim() {
         if (backScrim != null) backScrim.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
