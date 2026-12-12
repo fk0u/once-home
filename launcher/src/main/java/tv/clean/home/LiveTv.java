@@ -1103,6 +1103,7 @@ public class LiveTv extends Activity {
             sub.setTextColor(reminded ? Ui.ACCENT : Ui.TEXT_3);
             sub.setText(reminded ? Ui.iconText(sub, R.drawable.ic_bell, Ui.ACCENT, hm().format(next.getStart()) + "  " + next.getTitle())
                     : p != null ? p.getTitle() : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), e.getCategory()));
+            rowView.setContentDescription(k + ". " + e.getName() + ", " + sub.getText()); // screen readers hear the new state
         }
     }
 

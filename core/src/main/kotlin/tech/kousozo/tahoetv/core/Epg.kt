@@ -195,7 +195,7 @@ class Epg private constructor(
                                 val t = title
                                 val s = startInst
                                 val e = stopInst
-                                if (cid != null && name != null && t != null && !PLACEHOLDER.matches(t) && s != null && e != null) {
+                                if (cid != null && name != null && t != null && !PLACEHOLDER.matches(t) && s != null && e != null && e > s) { // empty/backwards: not counted against the caps
                                     if ((windowStart == null || e > windowStart) && (windowEnd == null || s < windowEnd)) {
                                         val prog = Programme(s, e, t, desc)
                                         val list = out.getOrPut(name) { mutableListOf() }
