@@ -926,8 +926,6 @@ https://astatv.karaa.web.id/api/s/7103.m3u8
 https://webstream.multistream.it/memfs/e2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8
 #EXTINF:-1 tvg-id="7104" tvg-name="ACL Cornhole TV" tvg-logo="" group-title="Sports",ACL Cornhole TV
 https://astatv.karaa.web.id/api/s/7104.m3u8
-#EXTINF:-1 tvg-id="ado.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Sports",ADO TV (720p)
-https://strhls.streamakaci.tv/ortb/ortb2-multi/playlist.m3u8
 #EXTINF:-1 tvg-id="auto.africa24.sport" group-title="Sports",Africa24 Sport
 https://astatv.karaa.web.id/api/s/7105.m3u8
 #EXTINF:-1 tvg-id="7106" tvg-name="American Ninja Warrior" tvg-logo="" group-title="Sports",American Ninja Warrior
