@@ -28,7 +28,6 @@ object LocalTv {
     data class Entry(val channel: M3u.Channel, val name: String, val category: Category, val near: Boolean,
                      val partTime: Boolean, val geoBlocked: Boolean, val rank: Int, val alternates: List<M3u.Channel> = emptyList())
 
-    /** National free-to-air in the usual remote-button order; index = rank. */
     /** The main national channels, in this order, always at the top of every list. */
     val PRIORITY = listOf("trans tv", "trans7", "rcti", "mnctv", "gtv", "sctv", "antv", "indosiar", "tvone", "btv", "rtv",
         "cnn indonesia", "cnbc indonesia")
@@ -42,7 +41,9 @@ object LocalTv {
         "mdtv net" to "MDTV", "rajawali tv" to "RTV", "rrinet" to "RRI Net", "rri net" to "RRI Net", "mnc tv" to "MNCTV", "global tv" to "GTV", "transtv" to "Trans TV", "trans 7" to "Trans7",
         "trans 7 tv" to "Trans7", "kompastv" to "Kompas TV", "metrotv" to "Metro TV", "moji tv" to "Moji", "berita satu" to "BeritaSatu",
         "magna tv" to "Magna Channel", "magna channel" to "Magna Channel", "jek tv" to "Jek TV", "cnn indonesia" to "CNN Indonesia",
-        "tvone" to "tvOne", "sctv" to "SCTV", "rcti" to "RCTI", "antv" to "ANTV", "gtv" to "GTV", "inews" to "iNews", "indosiar" to "Indosiar")
+        "tvone" to "tvOne", "sctv" to "SCTV", "rcti" to "RCTI", "antv" to "ANTV", "gtv" to "GTV", "inews" to "iNews", "indosiar" to "Indosiar",
+        "inews tv" to "iNews", "net." to "NET", "net tv" to "NET", "jaktv" to "Jak TV", "nusantaratv" to "Nusantara TV", "garudatv" to "Garuda TV",
+        "beritasatu tv" to "BeritaSatu")
 
     /** TVRI regional names come in English (iptv-org) and Indonesian (others); Indonesian wins. */
     private val TVRI_ID = mapOf("east java" to "Jawa Timur", "central java" to "Jawa Tengah", "west java" to "Jawa Barat",
@@ -487,11 +488,12 @@ object LocalTv {
         // Precompute rank/popularity/lowercase once per entry so TimSort comparisons stay O(1).
         return when (sortMode) {
             SortMode.NameAsc -> entries.map { NameSortKey(it, countryRank(it.channel.countryCode), it.name.lowercase()) }
-                .sortedWith(compareBy({ it.cRank }, { it.lower }, { it.e.partTime }))
+                .sortedWith(compareBy({ it.cRank }, { it.e.category != Category.National }, { it.lower }, { it.e.partTime })) // national block first, A-Z inside
                 .map { it.e }
             SortMode.NameDesc -> entries.map { NameSortKey(it, countryRank(it.channel.countryCode), it.name.lowercase()) }
                 .sortedWith(
                     compareBy<NameSortKey> { it.cRank }
+                        .thenBy { it.e.category != Category.National }
                         .thenByDescending { it.lower }
                         .thenBy { it.e.partTime }
                 )
@@ -506,9 +508,11 @@ object LocalTv {
             }.sortedWith(
                 compareBy<PopSortKey>(
                     { it.cRank },
-                    { it.e.rank >= PRIORITY.size },
+                    // national TV first, all of it (not only the PRIORITY channels), in the usual remote-button order;
+                    // then channels near you, then the rest by popularity
+                    { it.e.category != Category.National },
+                    { if (it.e.category == Category.National) it.e.rank else Int.MAX_VALUE },
                     { !it.e.near },
-                    { if (it.e.rank < PRIORITY.size) it.e.rank else Int.MAX_VALUE },
                     { it.negPop },
                     { it.e.category.ordinal },
                     { it.e.partTime },

@@ -209,8 +209,9 @@ public class LiveTv extends Activity {
         Ui.direction(root);
         setContentView(root);
 
+        builtLatency = tech.kousozo.tahoetv.core.PlayPrefs.Latency.of(prefs.getString("latency", null));
         tech.kousozo.tahoetv.core.PlayPrefs.PlaybackTuning initTuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(
-                tech.kousozo.tahoetv.core.PlayPrefs.Latency.of(prefs.getString("latency", null)),
+                builtLatency,
                 false,
                 DeviceProfiler.current(this).getActiveTier() == tech.kousozo.tahoetv.core.DeviceProfile.Tier.LIGHT);
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
@@ -220,7 +221,7 @@ public class LiveTv extends Activity {
                 // and time first held ~300 MB, and 1–2 GB sticks were killed in the foreground at 230 MB–1.1 GB (v4.0.6 reports).
                 // 1 GB → 32 MB, 2 GB → 64 MB, 3 GB+ → 96 MB: still a minute of an 8 Mbps HD stream; 512 MB boxes keep 8 MB.
                 .setPrioritizeTimeOverSizeThresholds(false)
-                .setTargetBufferBytes(bufferCapBytes())
+                .setTargetBufferBytes(bufferCapBytes(builtLatency))
                 .setBackBuffer(Cfg.tiny(this) ? 0 : initTuning.getMinBufferMs() > 16_000 ? 20_000 : 10_000, true) // pause / rewind without refetching
                 .build();
         // Remember how fast this TV's connection was: the next channel starts at the right quality straight away (no ramp-up stalls),
@@ -623,7 +624,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
-        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
+        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
     }
@@ -669,22 +670,49 @@ public class LiveTv extends Activity {
     /** Rewind / fast-forward within what the server keeps (the live window); past the live edge it jumps back to live. */
     void seekRel(long ms) {
         if (player == null || index < 0) return;
-        long pos = player.getCurrentPosition(), off = player.getCurrentLiveOffset();
+        long pos = player.getCurrentPosition(), off = liveEdgeOffsetMs();
         boolean live = player.isCurrentMediaItemLive();
         // forward: decided by the live offset (live streams often report no duration); back within the cushion = live again
-        if (ms > 0 && live && (off == C.TIME_UNSET || off - ms <= targetOffsetMs + 8_000)) player.seekToDefaultPosition();
-        else player.seekTo(Math.max(0, pos + ms));
+        if (ms > 0 && live && (off == C.TIME_UNSET || off - ms <= targetOffsetMs + 8_000)) { player.seekToDefaultPosition(); timeshifted = false; }
+        else { player.seekTo(Math.max(0, pos + ms)); if (ms < 0) timeshifted = true; }
         player.play(); showBanner();
     }
 
     /** How far behind live the current source aims to play (the chosen latency). */
     private long targetOffsetMs = 20_000;
+    /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
+    boolean timeshifted; long lastDriftFix;
+
+    /** How far behind the live edge we play. Streams without a broadcast clock (no EXT-X-PROGRAM-DATE-TIME, e.g. TVRI)
+     *  report no live offset at all, so it is measured from the live window instead. */
+    long liveEdgeOffsetMs() {
+        if (player == null || !player.isCurrentMediaItemLive()) return C.TIME_UNSET;
+        long off = player.getCurrentLiveOffset();
+        if (off != C.TIME_UNSET) return off;
+        long dur = player.getDuration(), pos = player.getCurrentPosition();
+        return dur != C.TIME_UNSET && dur > 0 ? Math.max(0, dur - pos) : C.TIME_UNSET;
+    }
+
+    /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
+     *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
+     *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
+    void keepLatency(long now) {
+        if (timeshifted || !everReady || targetOffsetMs <= 0 || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
+        long off = liveEdgeOffsetMs();
+        if (off == C.TIME_UNSET || now - lastDriftFix < 30_000) return;
+        long slack = Math.max(10_000, targetOffsetMs / 2);
+        if (off > targetOffsetMs + slack) {
+            lastDriftFix = now;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "tertinggal " + (off / 1000) + " dtk dari siaran (target " + (targetOffsetMs / 1000) + ") → kembali ke jarak latensi");
+            player.seekToDefaultPosition();
+        }
+    }
 
     /** "● LIVE", or how far behind the live point we are (after a rewind or a pause). */
     String liveLabel() {
         String lang = TvViewer.get(this).getLanguage();
         if (player == null || !player.getPlayWhenReady()) return I18n.get(lang, "tv.live_paused"); // the pause icon is drawn next to it by the caller
-        long off = player.getCurrentLiveOffset();
+        long off = liveEdgeOffsetMs();
         if (off == C.TIME_UNSET || off < targetOffsetMs + 20_000) return "● LIVE";
         long sec = Math.max(0, off - targetOffsetMs) / 1000; // the chosen latency is the normal cushion
         return sec >= 60 ? I18n.get(lang, "tv.live_min_sec_ago", String.valueOf(sec / 60), String.valueOf(sec % 60))
@@ -713,13 +741,19 @@ public class LiveTv extends Activity {
 
     void nextSource() { if (source < order.size()) SourceHealth.report(order.get(source).getUrl(), false); source++; play(); }
 
-    int bufferCapBytes() {
-        if (Cfg.tiny(this)) return 8 * 1024 * 1024;
+    /** The latency the player's buffer sizes were built for: they are fixed when the player is made. */
+    tech.kousozo.tahoetv.core.PlayPrefs.Latency builtLatency;
+
+    /** RAM-sized cap, scaled by the chosen latency so each mode keeps its promise: Stable holds 1.5x (its 40 s+ buffer
+     *  fits a high-bitrate stream), Realtime 0.75x (it only ever buffers up to ~8 s behind live). */
+    int bufferCapBytes(tech.kousozo.tahoetv.core.PlayPrefs.Latency lat) {
+        float k = lat == tech.kousozo.tahoetv.core.PlayPrefs.Latency.Stable ? 1.5f : lat == tech.kousozo.tahoetv.core.PlayPrefs.Latency.Low ? 0.75f : 1f;
+        if (Cfg.tiny(this)) return (int) (8 * 1024 * 1024 * k);
         android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
         long total = 0;
         if (am != null) { android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); total = mi.totalMem; }
-        long cap = total > 0 ? total / 32 : 32L * 1024 * 1024;
-        return (int) Math.max(24L * 1024 * 1024, Math.min(96L * 1024 * 1024, cap));
+        long cap = (long) ((total > 0 ? total / 32 : 32L * 1024 * 1024) * k);
+        return (int) Math.max(24L * 1024 * 1024, Math.min(144L * 1024 * 1024, cap));
     }
 
     boolean everReady; int retries;
@@ -728,6 +762,7 @@ public class LiveTv extends Activity {
      *  Two stalls within 90 s cap the video bitrate a step (75%) below what was playing; a new channel clears it. */
     void onRebuffered() {
         long now = System.currentTimeMillis();
+        if (now - lastDriftFix < 10_000) return; // our own jump back to the latency distance, not a slow connection
         quickRebuffers = now - lastRebufferAt < 90_000 ? quickRebuffers + 1 : 1;
         lastRebufferAt = now;
         if (quickRebuffers < 2 || player == null) return;
@@ -771,7 +806,8 @@ public class LiveTv extends Activity {
             int state = player.getPlaybackState();
             // paused on purpose, or paused for the adzan (audio focus), isn't stuck
             if (moving || !player.getPlayWhenReady() || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { lastPos = pos; stuckSince = now; }
-            if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; } // a minute of picture: the next hiccup gets the full budget again
+            if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; }
+            keepLatency(now); // a minute of picture: the next hiccup gets the full budget again
             if (!everReady && now - sourceStarted > (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL ? 60_000 : 20_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
             // Buffering is ExoPlayer's job: give it 20 s. "Ready" but the picture not moving for 12 s = frozen.
             else if (lastPos >= 0 && now - stuckSince > (state == Player.STATE_BUFFERING ? 20_000 : 12_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "gambar macet → sambung ulang"); recover(); }
@@ -1033,7 +1069,7 @@ public class LiveTv extends Activity {
         band.addView(progressTrack, pl);
         LinearLayout controls = new LinearLayout(this); controls.setGravity(Gravity.CENTER_VERTICAL);
         pauseBtn = controlPill(I18n.get(lang, "tv.po_pause"), true, () -> {
-            if (player != null) { player.setPlayWhenReady(!player.getPlayWhenReady()); showBanner(); } });
+            if (player != null) { if (player.getPlayWhenReady()) timeshifted = true; player.setPlayWhenReady(!player.getPlayWhenReady()); showBanner(); } });
         controls.addView(pauseBtn);
         String[] labels = {I18n.get(lang, "tv.live_sub_lbl"), I18n.get(lang, "tv.live_audio_lbl"), I18n.get(lang, "tv.live_record_btn"), I18n.get(lang, "tv.fav_short"), I18n.get(lang, "stats.btn_info")};
         Runnable[] acts = {() -> cycleTrack(C.TRACK_TYPE_TEXT), () -> cycleTrack(C.TRACK_TYPE_AUDIO), this::toggleLocalRecord, () -> toggleFav(index), this::toggleTechPanel};
@@ -1360,7 +1396,7 @@ public class LiveTv extends Activity {
             case KeyEvent.KEYCODE_MENU: openGuide(); return true;
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE:
                 if (player != null) { boolean pause = code == KeyEvent.KEYCODE_MEDIA_PAUSE || (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && player.getPlayWhenReady());
-                    if (pause) player.pause(); else { player.play(); if (code == KeyEvent.KEYCODE_MEDIA_PLAY) player.seekToDefaultPosition(); } showBanner(); }
+                    if (pause) { player.pause(); timeshifted = true; } else { player.play(); if (code == KeyEvent.KEYCODE_MEDIA_PLAY) { player.seekToDefaultPosition(); timeshifted = false; } } showBanner(); }
                 return true;
             case KeyEvent.KEYCODE_MEDIA_REWIND: seekRel(-30_000); return true;
             case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: seekRel(30_000); return true;
@@ -1517,7 +1553,7 @@ public class LiveTv extends Activity {
         Format vf = player != null ? player.getVideoFormat() : null;
         Format af = player != null ? player.getAudioFormat() : null;
         double bufSec = player != null ? Math.max(0.0, player.getBufferedPosition() - player.getCurrentPosition()) / 1000.0 : 0.0;
-        long offMs = player != null ? player.getCurrentLiveOffset() : C.TIME_UNSET;
+        long offMs = liveEdgeOffsetMs();
         double offSec = offMs == C.TIME_UNSET ? Double.NaN : Math.max(0.0, offMs) / 1000.0;
         long liveRebuf = bufferingSince > 0 ? rebufferMs + (System.currentTimeMillis() - bufferingSince) : rebufferMs;
         int br = vf != null && vf.bitrate > 0 ? vf.bitrate / 1000 : 0;
@@ -1911,6 +1947,16 @@ public class LiveTv extends Activity {
             netCallback = null;
         }
         if (live == this) live = null; if (player != null) player.pause(); if (Home.live != null) Home.live.pushState();
+    }
+    @Override protected void onRestart() {
+        super.onRestart();
+        // the latency was changed in Settings while the player waited behind it: buffer sizes are fixed per player,
+        // so rebuild it (the channel is restored from "last") instead of mixing the new offset with the old buffer
+        if (builtLatency != null && builtLatency != tech.kousozo.tahoetv.core.PlayPrefs.Latency.of(prefs.getString("latency", null))) {
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "latensi diganti → pemutar dibuat ulang");
+            getIntent().removeExtra("url"); getIntent().removeExtra("channelId"); // come back on the channel that was playing
+            recreate();
+        }
     }
     @Override protected void onStart() {
         super.onStart();

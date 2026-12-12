@@ -65,11 +65,12 @@ object PlayPrefs {
             latency == Latency.Stable -> 0.94f
             else -> 0.96f
         }
+        // every mode may catch up a little (1.00 meant Stable/Standard could only fall further behind after a stall)
         val maxSpeed = when {
             tightWindow -> 1.02f
-            latency == Latency.Stable -> 1.00f
-            latency == Latency.Standard -> 1.00f
-            else -> 1.02f
+            latency == Latency.Stable -> 1.01f
+            latency == Latency.Standard -> 1.02f
+            else -> 1.03f
         }
         val baseMinBuf = when (latency) {
             Latency.Low -> if (lightDevice) 10_000 else 14_000
