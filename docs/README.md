@@ -55,6 +55,7 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 |---|---|
 | [ROADMAP.md](ROADMAP.md) · [id/ROADMAP.md](id/ROADMAP.md) | Long-term direction |
 | [ROADMAP-4.0.2.md](ROADMAP-4.0.2.md) | The next fix release |
+| [ROADMAP-BACKEND-4.0.7.md](ROADMAP-BACKEND-4.0.7.md) | Backend hardening and optimisation for 4.0.7 (device tokens, backups, caching, channel reliability) |
 | [archive/](archive/) | Old plans and handoffs, kept for history. Don't rely on them |
 
 ## Writing rules for these docs
