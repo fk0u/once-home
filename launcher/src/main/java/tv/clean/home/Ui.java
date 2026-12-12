@@ -19,7 +19,7 @@ final class Ui {
     static final int GLASS = 0x5C17171A, GLASS_STRONG = 0xE6141417, GLASS_FOCUS = 0x47FFFFFF;
     // Brand colours live in core Brand (shared with the phone and desktop apps; docs/brand/BRAND.md).
     static final int INK = Brand.INK;
-    static final int ACCENT = Brand.CYAN, ON_ACCENT = Brand.ON_CYAN, LIVE = Brand.LIVE, GOOD = Brand.PINE, SUN = Brand.SUN, NIGHT = Brand.NIGHT;
+    static final int LIVE = Brand.LIVE, GOOD = Brand.PINE, SUN = Brand.SUN, NIGHT = Brand.NIGHT;
 
     // Type scale: Apple HIG tvOS sizes (px at 1080p) halved to dp on this 2x display:
     // Title1 76 → 38, Title3 48 → 24, Body 29 → 15, Caption 23 → 12. DISPLAY is the lock/sheet clock.
@@ -29,7 +29,24 @@ final class Ui {
     static final float SAFE_TOP = 30, SAFE_SIDE = 56;
 
     // Radii (dp) and motion (ms).
-    static final float R_SMALL = 12, R_MED = 18, R_LARGE = 28;
+    static final float R_MED = 18, R_LARGE = 28;
+    // Theme tokens: set once per launch by applyTheme(), so every screen (Home, sheets, Settings, Live) follows the look.
+    static int ACCENT = Brand.CYAN, ON_ACCENT = Brand.ON_CYAN, RING = Brand.FOCUS_RING;
+    static float R_SMALL = 12;
+    static int BG_TOP = 0xFF2A211C, BG_BOTTOM = 0xFF15100D; // full-screen pages (Settings): ONCE cocoa unless the look has its own
+
+    /** The look's accent, focus ring and small radius: tvOS (ONCE ember, white ring), Material 3 Expressive (lilac primary,
+     *  extra-large shapes), Mac (system blue), Classic 2013 (Apple TV blue glow, tight corners), Compact (One UI blue). */
+    static void applyTheme(Context c) {
+        String s = Cfg.p(c).getString("home_style", "tvos");
+        ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
+        switch (s) {
+            case "material": ACCENT = 0xFFD0BCFF; ON_ACCENT = 0xFF381E72; RING = 0xFFD0BCFF; R_SMALL = 24; BG_TOP = 0xFF2D2638; BG_BOTTOM = 0xFF141218; break;
+            case "mac": ACCENT = 0xFF0A84FF; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF0A84FF; BG_TOP = 0xFF2C2C2E; BG_BOTTOM = 0xFF161618; break;
+            case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
+            case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;
+        }
+    }
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
 
     static final SparseArray<Typeface> fonts = new SparseArray<>();
@@ -151,7 +168,7 @@ final class Ui {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setCornerRadius(radius);
         g.setColor(highContrast(c) ? 0x33FFD60A : GLASS_FOCUS);
-        g.setStroke((int) dp(c, tech.kousozo.tahoetv.core.Brand.FOCUS_RING_DP), highContrast(c) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : tech.kousozo.tahoetv.core.Brand.FOCUS_RING);
+        g.setStroke((int) dp(c, tech.kousozo.tahoetv.core.Brand.FOCUS_RING_DP), highContrast(c) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : RING);
         return g;
     }
 

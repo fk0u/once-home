@@ -29,6 +29,7 @@ public final class LegacyTls extends ContentProvider {
 
     @Override public boolean onCreate() {
         if (Build.VERSION.SDK_INT <= 24) install(getContext());
+        Ui.applyTheme(getContext()); // process start: Live and other screens opened without Home still get the look's tokens
         return true;
     }
 

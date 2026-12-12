@@ -42,7 +42,7 @@ final class GlassDrawable extends Drawable {
     /** The panel colour each skin mixes translucent fills onto. */
     static int base() {
         switch (skin) {
-            case MATERIAL: return 0xFF2B2930; // Material 3 dark surface container
+            case MATERIAL: return 0xFF2D2638; // Material 3 Expressive: a richer, violet-tinted surface container
             case FLAT2013: return 0xFF2E3238; // 2013 Apple TV: flat slate
             case ONEUI: return 0xFF1F1F23;    // One UI: near-black cards
             case MAC: return 0xFF2C2C2E;      // macOS dark window
@@ -64,7 +64,7 @@ final class GlassDrawable extends Drawable {
         boolean round = r.height() > 0 && radius >= r.height() / 2f - 1; // circles and pills stay round in every skin but 2013
         if (round && skin != FLAT2013) return radius;
         switch (skin) {
-            case MATERIAL: return radius;                      // M3 shapes: as designed (pills stay pills)
+            case MATERIAL: return Math.max(radius, Math.min(28 * dp, r.height() / 2)); // M3 Expressive: extra-large rounded shapes
             case ONEUI: return Math.max(radius, Math.min(24 * dp, r.height() / 2));
             case FLAT2013: return Math.min(radius, 4 * dp);
             case MAC: return Math.min(radius, 12 * dp);

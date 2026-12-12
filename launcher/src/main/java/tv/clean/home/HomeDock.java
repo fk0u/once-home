@@ -58,8 +58,21 @@ final class HomeDock {
         loadApps(h);
     }
 
+    /** Mac look: replace the app's banner with its icon, drawn as a macOS app icon. */
+    static void iconize(Home h, PackageManager pm, Home.App a) {
+        Drawable ic = null;
+        try {
+            if (LiveTv.PKG.equals(a.pkg)) ic = h.getApplicationInfo().loadIcon(pm); // ONCE Live: ONCE's own icon
+            else if (a.module != null) ic = h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music);
+            else ic = pm.getApplicationIcon(a.pkg);
+        } catch (Exception ignored) {}
+        a.banner = Tile.macIcon(h, ic); a.icon = true; a.color = Ui.average(a.banner);
+    }
+
     static void loadApps(Home h) {
         final String keep = h.focusedApp() == null ? null : h.focusedApp().pkg;
+        final boolean mac = Home.macLook(h) && !TvViewer.simpleMode(h); // Mac: every banner becomes an app icon
+        final boolean cls = Cfg.plain(h); // Classic 2013: apps without a banner get a vivid glossy tile
         Net.local.execute(() -> {
             if (h.isDestroyed()) return;
             PackageManager pm = h.getPackageManager();
@@ -76,7 +89,7 @@ final class HomeDock {
                     a.launch = new Intent(Intent.ACTION_MAIN).addCategory(cat).setClassName(ai.packageName, ai.name)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                     Drawable bn = ai.loadBanner(pm);
-                    a.banner = bn != null ? bn : Tile.iconBanner(h, ri.loadIcon(pm), a.label);
+                    a.banner = bn != null ? bn : cls ? Tile.classicBanner(h, ri.loadIcon(pm)) : Tile.iconBanner(h, ri.loadIcon(pm), a.label);
                     a.color = Ui.average(a.banner);
                     found.put(a.pkg, a);
                 }
@@ -90,14 +103,16 @@ final class HomeDock {
             for (AppInstaller.App m : new AppInstaller.App[]{AppInstaller.ONMUSIC, AppInstaller.KARKADE}) {
                 String ip = m.installedPkg(h);
                 if (ip != null && found.containsKey(ip)) { Home.App x = found.get(ip); x.label = m.label; x.builtin = true;
-                    try { x.banner = Tile.iconBanner(h, pm.getApplicationIcon(ip), m.label); x.color = Ui.average(x.banner); } catch (Exception ignored) {} // our name, not the app's own banner
+                    try { x.banner = cls ? Tile.classicBanner(h, pm.getApplicationIcon(ip)) : Tile.iconBanner(h, pm.getApplicationIcon(ip), m.label); x.color = Ui.average(x.banner); } catch (Exception ignored) {} // our name, not the app's own banner
                     continue; }
                 Home.App a = new Home.App();
                 a.pkg = m.pkgs[0]; a.label = m.label; a.module = m; a.builtin = true; a.game = m == AppInstaller.KARKADE;
-                a.banner = Tile.iconBanner(h, h.getDrawable(m == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music), m.label);
+                Drawable mi = h.getDrawable(m == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music);
+                a.banner = cls ? Tile.classicBanner(h, mi) : Tile.iconBanner(h, mi, m.label);
                 a.color = Ui.average(a.banner);
                 found.put(a.pkg, a);
             }
+            if (mac) for (Home.App a : found.values()) iconize(h, pm, a);
             if (h.kids()) found.keySet().retainAll(Kids.apps(h));
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();

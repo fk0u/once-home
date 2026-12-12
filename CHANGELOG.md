@@ -6,6 +6,11 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- TV: Looks now restyle the whole app, not just a few parts. Each look sets its own accent, focus ring, corner radius and full-screen page colours, so Settings and every sheet follow it.
+  - **Mac**: every app banner becomes a macOS-style app icon (Dock and App Library), and the App Library is a Launchpad grid: seven big icons to a row, centred, over the dimmed wallpaper. Focus is system blue.
+  - **Material**: Material 3 Expressive throughout: violet tonal surfaces, extra-large shapes, a lilac focus ring, and a springy shape morph that rounds the focused app into a pill.
+  - **Classic**: the 2013 Apple TV menu: a slate top shelf of channel cards on a mirror floor, a bright horizon line, a glossy black stage, and five big glossy tiles with white names, focused with a blue glow. No live picture behind the menu any more; OK on a channel still opens it full screen.
+- TV: Widgets (weather, calendar, prayer, now playing) now work in tvOS, Material and Compact too, each in its own style (glass, tonal M3, One UI cards). New options under Display & text: widget side, widget size, and a switch per widget. The look picker in Settings shows a sketch of each look. Material now follows Material 3 Expressive: violet-tinted surfaces, extra-large rounded shapes, and widgets with vivid containers, mixed shapes (cut corner, squircle, pill, leaf) and bold numbers.
 - TV: ONCE Live asks once which look to use (Modern, Grid, Classic TV) with sketches, and can be skipped. Onboarding gains "Choose your look" and "ONCE Live" steps with previews, "Skip the rest" on optional steps, "Skip setup" on the welcome screen, and ▶ jumps from a list to Next.
 - **Tiga tampilan ONCE Live** (Pengaturan → Saluran & wilayah → Tampilan ONCE Live):
   - **Modern**: daftar dengan panel detail, seperti sebelumnya.
