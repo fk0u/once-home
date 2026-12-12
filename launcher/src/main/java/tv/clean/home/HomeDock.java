@@ -71,7 +71,7 @@ final class HomeDock {
 
     static void loadApps(Home h) {
         final String keep = h.focusedApp() == null ? null : h.focusedApp().pkg;
-        final boolean mac = Home.macLook(h) && !TvViewer.simpleMode(h); // Mac: every banner becomes an app icon
+        final boolean mac = Home.iconLook(h) && !TvViewer.simpleMode(h); // Mac and One UI: every banner becomes an app icon
         final boolean cls = Cfg.plain(h); // Classic 2013: apps without a banner get a vivid glossy tile
         Net.local.execute(() -> {
             if (h.isDestroyed()) return;

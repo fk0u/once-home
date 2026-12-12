@@ -58,7 +58,7 @@ android {
     }
     buildTypes {
         release {
-            ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86_64" }
+            ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64" } // x86: 32-bit Intel boxes and Android TV emulators
             // Keep R8 disabled to preserve Kotlin 2.4 :core metadata and Media3 FFmpeg JNI callbacks.
             minifyEnabled false
             shrinkResources false

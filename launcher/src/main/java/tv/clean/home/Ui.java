@@ -37,6 +37,9 @@ final class Ui {
 
     /** The look's accent, focus ring and small radius: tvOS (ONCE ember, white ring), Material 3 Expressive (lilac primary,
      *  extra-large shapes), Mac (system blue), Classic 2013 (Apple TV blue glow, tight corners), Compact (One UI blue). */
+    static boolean HEAVY;
+    /** Filled (primary) button colours and button corner radius per look: tvOS keeps its warm white pill, the others use their accent. */
+    static int PRIMARY = 0xFFFFF6EC, ON_PRIMARY = 0xFF1C1613, R_BTN = 999;
     static void applyTheme(Context c) {
         String s = Cfg.p(c).getString("home_style", "tvos");
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
@@ -46,6 +49,11 @@ final class Ui {
             case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
             case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;
         }
+        boolean tv = "tvos".equals(s) || "minimal".equals(s);
+        PRIMARY = tv ? TEXT : ACCENT; ON_PRIMARY = tv ? 0xFF1C1613 : ON_ACCENT;
+        R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : 999;
+        HEAVY = "material".equals(s) || "compact".equals(s); // Material 3 Expressive and One UI set headings in heavier type
+        GlassDrawable.skin(Home.skinFor(c)); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
 
@@ -91,7 +99,7 @@ final class Ui {
 
     static TextView text(Context c, float sp, int wght, int color) {
         TextView t = new TextView(c);
-        t.setTextSize(sp * textScale(c)); t.setTypeface(font(c, wght)); t.setTextColor(color);
+        t.setTextSize(sp * textScale(c)); t.setTypeface(font(c, HEAVY && wght >= 600 ? Math.min(900, wght + 150) : wght)); t.setTextColor(color);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setIncludeFontPadding(false);
         t.setShadowLayer(dp(c, 10), 0, dp(c, 1), 0x66000000);

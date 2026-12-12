@@ -593,6 +593,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
         tileH = tileW * 9 / 16;
         if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); }
+        if (compact) { tileW = tileH = dp(70); gap = dp(16); } // One UI: an app bar of squircle icons
         if (classic) { gap = dp(20); tileW = (W - 2 * dp(56) - 4 * gap) / 5f; tileH = tileW * 0.56f; } // Classic 2013: five glossy tiles across the screen // Mac: small square app icons, like a real MacBook Dock
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid
         float fs = W / 1920f;
@@ -605,6 +606,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             padPerRow = 7; padTileW = padTileH = 150 * fs; padGap = 74 * fs;
             padLeft = (W - 7 * padTileW - 6 * padGap) / 2f; padTop = 220 * fs;
             padStep = padTileH + 96 * fs;
+        }
+        if (compact) { // One UI apps screen: a dense, left-aligned grid of squircle icons, eight to a row
+            padPerRow = 8; padTileW = padTileH = 132 * fs; padGap = (W - 2 * 112 * fs - 8 * padTileW) / 7f;
+            padLeft = 112 * fs; padTop = 210 * fs; padStep = padTileH + 92 * fs;
         }
     }
 
@@ -874,7 +879,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         for (int i = 0; i < dock.size(); i++) {
             final int dockIdx = i;
             App appItem = dock.get(i);
-            Tile t = cls ? new Tile(this, appItem, tileW, tileH, dp(6)) : cmp ? new Tile(this, appItem, tileW, tileH, dp(14)) : mac ? new Tile(this, appItem, tileW, tileH, dp(15)) : new Tile(this, appItem, tileW, tileH);
+            Tile t = cls ? new Tile(this, appItem, tileW, tileH, dp(6)) : cmp ? new Tile(this, appItem, tileW, tileH, dp(20)) : mac ? new Tile(this, appItem, tileW, tileH, dp(15)) : new Tile(this, appItem, tileW, tileH);
             t.setClickable(true);
             t.setFocusable(false); t.setFocusableInTouchMode(false);
             t.setOnClickListener(v -> { row = 0; col = dockIdx; render(true); launch(appItem.launch, appItem, t); });
@@ -1198,6 +1203,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hero.block.setVisibility(v); dockLayer.setVisibility(v);
         if (!show && liveStrip != null) liveStrip.hide();
         if (minBox != null) minBox.setVisibility(v); // Minimal's clock block belongs to the launcher Home, not to ONCE Live
+        if (bigClock != null) ((View) bigClock.getParent()).setVisibility(v); // so does Compact's big clock
         if (show && minimal(this)) minimalChrome();
     }
 
@@ -1515,6 +1521,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     final Runnable trendTick = () -> { trendIndex++; renderHero(); };
 
     static boolean macLook(android.content.Context c) { return "mac".equals(Cfg.p(c).getString("home_style", "tvos")); }
+    /** Mac and Compact (One UI) show every app as an icon instead of a banner. */
+    static boolean iconLook(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "mac".equals(s) || "compact".equals(s); }
 
     // ---------------------------------------------------------------- theme components (theme/<id>/)
 
@@ -1552,8 +1560,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     void themeShow(boolean want) {
         boolean free = want && sheet == null && profiles == null && row < 1 && !TvViewer.simpleMode(this);
-        for (tv.clean.home.theme.Component c : themeParts) // widgets also sit beside tvOS's media hero; other parts give way to it
-            c.show(free && (!mc() || c.part() == tv.clean.home.theme.Part.WIDGETS) && part(c.part()));
+        for (tv.clean.home.theme.Component c : themeParts)
+            c.show(free && !mc() && part(c.part())); // the ONCE Live home has its own hero and cards: every part gives way to it
     }
 
     void themeUpdate() { for (tv.clean.home.theme.Component c : themeParts) c.update(this); }

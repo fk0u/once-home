@@ -88,13 +88,13 @@ public class Live extends Activity {
 
     /** Pill button of the detail panel: [primary] = white, others glass with a hairline border; cyan ring while focused. */
     TextView panelButton(String label, boolean primary, Runnable action) {
-        TextView b = t(label, 21, 500, primary ? 0xFF1C1613 : Ui.TEXT); // 21 x the TV boost = the design's 24, and all three buttons fit the panel
+        TextView b = t(label, 21, 500, primary ? Ui.ON_PRIMARY : Ui.TEXT); // 21 x the TV boost = the design's 24, and all three buttons fit the panel
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(24), px(18), px(24), px(18));
-        b.setBackground(box(primary ? Ui.TEXT : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f));
+        b.setBackground(box(primary ? Ui.PRIMARY : 0x17FFFFFF, Ui.R_BTN, 0x33FFFFFF, primary ? 0 : 1.5f));
         b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? Ui.TEXT : 0x40FFFFFF, 999, Ui.ACCENT, 4)
-                : box(primary ? Ui.TEXT : 0x17FFFFFF, 999, 0x33FFFFFF, primary ? 0 : 1.5f)));
+        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? Ui.PRIMARY : 0x40FFFFFF, Ui.R_BTN, Ui.ACCENT, 4)
+                : box(primary ? Ui.PRIMARY : 0x17FFFFFF, Ui.R_BTN, 0x33FFFFFF, primary ? 0 : 1.5f)));
         b.setOnClickListener(v -> action.run());
         return b;
     }
@@ -114,7 +114,7 @@ public class Live extends Activity {
         }
         if ("grid".equals(look)) { grid = new LiveGrid(this); setContentView(grid.build()); load(); return; }
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF07080D);
+        root.setBackgroundColor("tvos".equals(Cfg.p(this).getString("home_style", "tvos")) ? 0xFF07080D : Ui.BG_BOTTOM); // other looks: their own page colour
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(px(112), px(60), px(112), px(60));
         LinearLayout head = new LinearLayout(this); head.setGravity(Gravity.CENTER_VERTICAL);
@@ -197,7 +197,7 @@ public class Live extends Activity {
         pv.addView(tex, new FrameLayout.LayoutParams(-1, -1));
         TextView badge = t(I18n.get(lang, "tv.mh_live"), 14.3f, 600, 0xFFFFFFFF); badge.setLetterSpacing(0.12f);
         badge.setPadding(px(13), px(5), px(13), px(5));
-        badge.setBackground(box(0xFFD92D20, 999, 0, 0));
+        badge.setBackground(box(0xFFD92D20, Ui.R_BTN, 0, 0));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); bl.setMarginStart(px(16)); bl.topMargin = px(16);
         pv.addView(badge, bl);
         preview = new LivePreview(this, tex, badge);
@@ -564,7 +564,7 @@ public class Live extends Activity {
         logoBox.setBackground(box(0xFFFFFFFF, 36, 0, 0));
         Ui.clip(logoBox, px(36));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        TextView fb = t("", 30, 600, 0xFF1C1613); fb.setGravity(Gravity.CENTER);
+        TextView fb = t("", 30, 600, Ui.ON_PRIMARY); fb.setGravity(Gravity.CENTER);
         logoBox.addView(fb, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-1, -1); ll.setMargins(px(18), px(18), px(18), px(18));
         logoBox.addView(logo, ll);
@@ -574,7 +574,7 @@ public class Live extends Activity {
         p.addView(name, lp(24));
         LinearLayout meta = new LinearLayout(this); meta.setGravity(Gravity.CENTER_VERTICAL);
         TextView liveB = t("LIVE", 21, 600, 0xFFFFFFFF); liveB.setLetterSpacing(0.12f);
-        liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(0xFFD92D20, 999, 0, 0));
+        liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(0xFFD92D20, Ui.R_BTN, 0, 0));
         meta.addView(liveB);
         int sources = 1 + e.getAlternates().size();
         TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCFFF6EC);
@@ -641,16 +641,16 @@ public class Live extends Activity {
 
     /** Figma "TV Button": pill, 36 x 22 padding, icon + label; white when primary, glass otherwise, cyan ring when focused. */
     TextView detailButton(String label, boolean primary, int icon, Runnable action) {
-        TextView b = t(label, 24, 600, primary ? 0xFF1C1613 : Ui.TEXT);
+        TextView b = t(label, 24, 600, primary ? Ui.ON_PRIMARY : Ui.TEXT);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(36), px(22), px(36), px(22));
         android.graphics.drawable.Drawable d = getResources().getDrawable(icon, null).mutate();
-        d.setTint(primary ? 0xFF1C1613 : Ui.TEXT); d.setBounds(0, 0, px(28), px(28));
+        d.setTint(primary ? Ui.ON_PRIMARY : Ui.TEXT); d.setBounds(0, 0, px(28), px(28));
         b.setCompoundDrawables(d, null, null, null); b.setCompoundDrawablePadding(px(14));
-        b.setBackground(box(primary ? 0xFFFFFFFF : 0x24FFFFFF, 999, 0, 0));
+        b.setBackground(box(primary ? Ui.PRIMARY : 0x24FFFFFF, Ui.R_BTN, 0, 0));
         b.setFocusable(true); b.setFocusableInTouchMode(true); b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? 0xFFFFFFFF : 0x47FFFFFF, 999, Ui.highContrast(this) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT, 5)
-                : box(primary ? 0xFFFFFFFF : 0x24FFFFFF, 999, 0, 0)));
+        b.setOnFocusChangeListener((v, f) -> b.setBackground(f ? box(primary ? Ui.PRIMARY : 0x47FFFFFF, Ui.R_BTN, Ui.highContrast(this) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT, 5)
+                : box(primary ? Ui.PRIMARY : 0x24FFFFFF, Ui.R_BTN, 0, 0)));
         b.setOnClickListener(v -> action.run());
         return b;
     }
