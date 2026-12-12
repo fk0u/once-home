@@ -75,7 +75,8 @@ export function createDeviceAuth({ db, secret, mode = "soft" }) {
     let problem = "";
     if (!hdrId || !token) problem = "missing";
     else if (!verifyDeviceToken(secret, hdrId, token)) problem = "invalid";
-    else if (claimed && claimed !== hdrId) problem = "mismatch";
+    // a malformed body id cleans to "": still a claim, and not the header's id
+    else if (String(claimedId ?? "").trim() !== "" && claimed !== hdrId) problem = "mismatch";
     if (!problem) {
       stats.ok++;
       return { allow: true, deviceId: hdrId, verified: true };

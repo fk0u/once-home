@@ -827,6 +827,7 @@ test("device tokens: enforce mode refuses missing, forged and mismatched tokens;
     const pend = await fetch(`${srv.base}/api/push/pending?device_id=${id}`, { headers: h });
     assert.equal(pend.status, 200);
     assert.equal((await fetch(`${srv.base}/api/push/pending?device_id=${id}`)).status, 401);
+    assert.equal((await fetch(`${srv.base}/api/push/pending?device_id=bad%20id%20%21%21%21`, { headers: h })).status, 401, "a malformed id is still a claim");
 
     const tok = await adminToken(srv.base);
     const auth = { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" };
