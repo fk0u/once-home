@@ -44,8 +44,8 @@ final class Splash extends FrameLayout {
         this.onDone = onDone;
         S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
         setClickable(true); setFocusable(false);
-        // Cocoa → Ember, the same evening room as the app icon
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A211C, 0xFF15100D, 0xFF15100D});
+        // the look's page colours (cocoa in the default look, the same evening room as the app icon)
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM, Ui.BG_BOTTOM});
         setBackground(bg);
 
         stack = new LinearLayout(c); stack.setOrientation(LinearLayout.VERTICAL); stack.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -67,7 +67,7 @@ final class Splash extends FrameLayout {
     private int px(float v) { return Math.round(v * S); }
 
     private void play(boolean motion) {
-        if (motion && BrandFilm.capable(getContext())) { playFilm(); return; }
+        if (motion && Ui.WARM && BrandFilm.capable(getContext())) { playFilm(); return; }
         playNative(motion);
     }
 

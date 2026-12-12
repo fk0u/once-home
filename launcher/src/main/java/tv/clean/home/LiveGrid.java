@@ -39,7 +39,7 @@ final class LiveGrid {
 
     View build() {
         FrameLayout root = new FrameLayout(a);
-        root.setBackgroundColor(0xFF07080D);
+        root.setBackgroundColor(Ui.DEEP);
         a.root = root;
         LinearLayout page = new LinearLayout(a); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(px(64), px(48), px(64), px(32));
@@ -220,8 +220,8 @@ final class LiveGrid {
         b.setFocusable(true); b.setFocusableInTouchMode(true);
         b.setTag(new Object[]{e, p, row});
         b.setOnFocusChangeListener((v, f) -> {
-            b.setBackground(f ? a.box(0xFFFFFFFF, 8, 0, 0) : a.box(bg, 8, 0x14FFFFFF, 1));
-            t1.setTextColor(f ? Ui.INK : 0xFFFFFFFF); t2.setTextColor(f ? 0x991A1411 : 0x80FFFFFF);
+            b.setBackground(f ? a.box(Ui.PRIMARY, Ui.R_SMALL, 0, 0) : a.box(bg, Ui.R_SMALL, 0x14FFFFFF, 1));
+            t1.setTextColor(f ? Ui.ON_PRIMARY : 0xFFFFFFFF); t2.setTextColor(f ? Ui.a(0x99, Ui.ON_PRIMARY) : 0x80FFFFFF);
             if (f) { focus(e, p); extend(row); }
         });
         b.setOnClickListener(v -> a.watch(e));

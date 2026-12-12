@@ -615,14 +615,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
     /** The surface skin of the chosen look. Lite mode on the default look falls back to flat warm panels. */
-    static int skinFor(android.content.Context c) {
-        switch (Cfg.p(c).getString("home_style", "tvos")) {
+    static int skinFor(android.content.Context c) { return skinFor(Cfg.p(c).getString("home_style", "tvos"), Cfg.lite(c)); }
+    static int skinFor(String style, boolean lite) {
+        switch (style) {
             case "material": return GlassDrawable.MATERIAL;
             case "classic": return GlassDrawable.FLAT2013;
             case "compact": return GlassDrawable.ONEUI;
             case "mac": return GlassDrawable.MAC;
             case "minimal": return GlassDrawable.LITE;
-            default: return Cfg.lite(c) ? GlassDrawable.LITE : GlassDrawable.GLASS;
+            default: return lite ? GlassDrawable.LITE : GlassDrawable.GLASS;
         }
     }
 
