@@ -24,7 +24,12 @@ class Epg private constructor(
         val fromId = tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
             byId[id.lowercase()] ?: byId[norm(id)]
         }
-        return (fromId ?: byName[norm(channelName)]).orEmpty().filter { it.stop > now }
+        val all = (fromId ?: byName[norm(channelName)]).orEmpty()
+        // lists are sorted and non-overlapping (see dedup), so stops ascend too: binary search, and a view instead of a copy.
+        // The TV guide calls this for every row on the main thread (an ANR on a 1 GB box with long guides).
+        var lo = 0; var hi = all.size
+        while (lo < hi) { val mid = (lo + hi) ushr 1; if (all[mid].stop > now) hi = mid else lo = mid + 1 }
+        return if (lo == 0) all else all.subList(lo, all.size)
     }
 
     /** Now + upcoming programmes for a parsed [M3u.Channel]. */
@@ -51,8 +56,14 @@ class Epg private constructor(
         private val NORM_NONALNUM = Regex("[^a-z0-9]")
 
         /** "Metro TV HD", "METRO TV" and "MetroTV" all become "metrotv". */
-        fun norm(s: String) = s.lowercase().replace(NORM_QUALITY, "")
-            .replace(NORM_BRACKETS, "").replace(NORM_NONALNUM, "")
+        fun norm(s: String): String {
+            NORM_CACHE[s]?.let { return it }
+            val n = s.lowercase().replace(NORM_QUALITY, "").replace(NORM_BRACKETS, "").replace(NORM_NONALNUM, "")
+            if (NORM_CACHE.size > 8192) NORM_CACHE.clear() // channel names repeat; bounded so a huge guide can't grow it forever
+            NORM_CACHE[s] = n
+            return n
+        }
+        private val NORM_CACHE = ConcurrentHashMap<String, String>()
 
         /** Longest record kept; a run this long with no line break or closing tag is malformed and skipped. */
         internal const val MAX_RECORD = 256 * 1024
@@ -184,7 +195,7 @@ class Epg private constructor(
                                 val t = title
                                 val s = startInst
                                 val e = stopInst
-                                if (cid != null && name != null && t != null && !PLACEHOLDER.matches(t) && s != null && e != null) {
+                                if (cid != null && name != null && t != null && !PLACEHOLDER.matches(t) && s != null && e != null && e > s) { // empty/backwards: not counted against the caps
                                     if ((windowStart == null || e > windowStart) && (windowEnd == null || s < windowEnd)) {
                                         val prog = Programme(s, e, t, desc)
                                         val list = out.getOrPut(name) { mutableListOf() }
@@ -210,7 +221,7 @@ class Epg private constructor(
                 }
             }
             fun dedup(map: Map<String, MutableList<Programme>>): Map<String, List<Programme>> =
-                map.mapValues { (_, l) -> l.sortedBy { it.start }.fold(mutableListOf<Programme>()) { acc, p -> if (acc.isEmpty() || p.start >= acc.last().stop) acc += p; acc } }
+                map.mapValues { (_, l) -> l.filter { it.stop > it.start }.sortedBy { it.start }.fold(mutableListOf<Programme>()) { acc, p -> if (acc.isEmpty() || p.start >= acc.last().stop) acc += p; acc } }
             Epg(dedup(out), dedup(outById))
         }.getOrElse { if (it is OutOfMemoryError) throw it; EMPTY } // #197: let the screen report OOM
 

@@ -6,6 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- TV: Fixed the top crashes and freezes reported from v4.0.6: opening the channel guide or the ONCE Live list no longer freezes slow boxes (setup choices are read once instead of re-parsed for every row, guide lookups are faster, the guide is not rebuilt on every open, channel monograms are cached); a crash when a reconnect fired after leaving the player; Home crashes when the channel list was dropped. Kills while ONCE sat in the background (Android freeing memory for another app) are no longer reported as crashes.
 - TV: Setup search boxes (countries, favourites, time zone) no longer trap the remote: the keyboard opens on OK instead of on focus, and ▼ hides the keyboard and moves to the first result, or to the buttons when there are none.
 - TV: Setup and the TV player follow the look too. Onboarding, the ONCE Live first-run picker and the splash take the look's page colour, accent, buttons and card shapes, and picking a look in setup restyles setup right away so you see it before you finish. The full-screen player's control bar, channel number boxes, LIVE badge, channel list and the Grid guide's focused programme use the look's colours and shapes. The rendered splash film plays only in the default look; other looks get the drawn splash in their own colours.
 - TV: The ONCE Live home follows the look too: tab bar, buttons, cards, focus ring, glow and page tint per theme (Material 3 Expressive lilac, Mac segmented control and system blue, 2013 flat menu, One UI blue). Theme widgets no longer cover it.
@@ -36,6 +37,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
   - Nyala/matikan sapaan, tanggal Hijriah, cuaca, dan jadwal adzan.
 - **Pusat Kontrol lebih rapi**: kini satu kartu solid di kanan, dan Home di belakangnya diredupkan.
 - **Pilihan huruf**: Quicksand, Sistem, atau Serif untuk Home, Pengaturan dan menu launcher (belum termasuk Arcade).
+
+### Desktop
+- Desktop: Fixed a crash in the guide timeline when a programme starts in the last minutes of the window.
 
 ## 4.0.6
 

@@ -725,7 +725,7 @@ private fun EpgTimelinePane(
                             } else {
                                 visible.forEach { p ->
                                     val stMin = ((p.start.epochSecond - winStart.epochSecond) / 60.0).toFloat().coerceIn(0f, totalMinutes.toFloat())
-                                    val enMin = ((p.stop.epochSecond - winStart.epochSecond) / 60.0).toFloat().coerceIn(stMin + 8f, totalMinutes.toFloat())
+                                    val enMin = ((p.stop.epochSecond - winStart.epochSecond) / 60.0).toFloat().coerceIn(minOf(stMin + 8f, totalMinutes.toFloat()), totalMinutes.toFloat()) // a programme starting in the window's last 8 min: empty range crashed (v4.0.6)
                                     val airing = p.start <= now && p.stop > now
                                     Box(
                                         Modifier.offset(x = pxPerMin * stMin).width(pxPerMin * (enMin - stMin) - 3.dp).fillMaxHeight()
