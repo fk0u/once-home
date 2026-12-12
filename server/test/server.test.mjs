@@ -763,10 +763,7 @@ test("public stats include downloads; /api/public/project serves the cached GitH
 });
 
 
-async function adminToken(base) {
-  const r = await fetch(`${base}/api/admin/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "SuperSecretPass123!" }) });
-  return (await r.json()).token;
-}
+const adminToken = adminLogin;
 
 const hb = (base, id, headers = {}) => fetch(`${base}/api/devices/heartbeat`, {
   method: "POST", headers: { "Content-Type": "application/json", ...headers },
