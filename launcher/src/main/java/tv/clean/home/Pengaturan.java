@@ -186,12 +186,13 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 looks.addView(c, lp);
             }
         }
-        { // font: three cards, each name drawn in its own font
+        { // font: four cards, each name drawn in its own font
             LinearLayout fonts = new LinearLayout(home);
             String curF = Ui.fontName(home);
-            String[] fids = {"quicksand", "system", "serif"};
+            String[] fids = {"quicksand", "outfit", "system", "serif"};
             android.graphics.Typeface quick; try { quick = android.graphics.Typeface.createFromAsset(home.getAssets(), "Quicksand.ttf"); } catch (RuntimeException e) { quick = null; }
-            android.graphics.Typeface[] faces = {quick, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
+            android.graphics.Typeface outfit; try { outfit = android.graphics.Typeface.createFromAsset(home.getAssets(), "Outfit.ttf"); } catch (RuntimeException e) { outfit = null; }
+            android.graphics.Typeface[] faces = {quick, outfit, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
             for (int i = 0; i < fids.length; i++) {
                 final String id = fids[i];
                 boolean sel = id.equals(curF);
@@ -292,6 +293,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
+            if (key != null && (key.startsWith("min_") || key.startsWith("clean_") || key.startsWith("sport_"))) home.minimalChrome(); // Clean behind the panel follows at once
             int keepFocus = indexOfFocus();
             fill();
             if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
@@ -348,18 +350,18 @@ final class Pengaturan extends FrameLayout implements Sheet {
         if (keepFocus >= 0 && keepFocus < panel.getChildCount()) panel.getChildAt(keepFocus).requestFocus();
     }
 
-    /** Minimal (#272): where the clock sits, how big, which lines show, and which side the pill is on. Each row steps on OK. */
+    /** Clean (#272): the background, which header lines show, and the Game Day panel with its leagues. */
     private void minimalRows() {
-        String pos = cfg.getString("min_pos", "left"), size = cfg.getString("min_size", "m"), pill = cfg.getString("min_pill", "left");
-        String[] poss = {"left", "center", "top"}, sizes = {"s", "m", "l"}, pills = {"left", "right"};
-        linkRow(I18n.get(lang, "tv.min_pos"), I18n.get(lang, "tv.min_pos_" + pos), () -> step("min_pos", poss, pos));
-        linkRow(I18n.get(lang, "tv.min_size"), I18n.get(lang, "tv.min_size_" + size), () -> step("min_size", sizes, size));
-        linkRow(I18n.get(lang, "tv.min_pill"), I18n.get(lang, "tv.min_pill_" + pill), () -> step("min_pill", pills, pill));
+        String bg = cfg.getString("clean_bg", "glow");
+        linkRow(I18n.get(lang, "tv.clean_bg"), I18n.get(lang, "tv.clean_bg_" + bg), () -> { cfg.edit().putString("clean_bg", "glow".equals(bg) ? "wall" : "glow").commit(); home.closeSheet(); home.recreate(); });
         String sub = I18n.get(lang, "tv.style_minimal");
-        toggleRow(I18n.get(lang, "tv.min_greet"), sub, "min_greet", false);
+        toggleRow(I18n.get(lang, "tv.min_greet"), sub, "min_greet", true);
         toggleRow(I18n.get(lang, "tv.min_hijri"), sub, "min_hijri", true);
         toggleRow(I18n.get(lang, "tv.min_weather"), sub, "min_weather", true);
         toggleRow(I18n.get(lang, "tv.min_prayer"), sub, "min_prayer", true);
+        toggleRow(I18n.get(lang, "tv.clean_sports"), I18n.get(lang, "tv.clean_sports_sub"), "clean_sports", true);
+        if (cfg.getBoolean("clean_sports", true))
+            for (String[] l : Sports.LEAGUES) toggleRow(l[1], I18n.get(lang, "tv.sport_" + l[2]), "sport_" + l[0], Sports.on(home, l[0]));
     }
 
     private void step(String key, String[] values, String cur) {

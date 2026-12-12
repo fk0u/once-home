@@ -347,6 +347,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
+        if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
         padScrim = new View(this);
@@ -687,6 +688,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         chips.addView(av, lp); chipViews.add(av); chipActions.add(this::showProfiles);
         updateChips();
         chipCol = Math.min(chipCol, chipViews.size() - 1);
+        if (clean != null) clean.buildPills(); // the profile photo and the network name may have changed
     }
 
     LinearLayout addChip(int icon, String text, Runnable action) {
@@ -712,10 +714,24 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     LinearLayout musicChip, topBar;
+    /** The Clean look (#272): its own home screen over the wallpaper layer; null in every other look. */
+    CleanHome clean;
+    boolean cleanOn() { return clean != null && !mcOpen && sheet == null && profiles == null && !classicTv; }
+
+    /** Clean: Home's own chrome stays out of sight; the glow look hides the wallpaper too. */
+    void cleanChrome() {
+        if (clean == null || mcOpen) return;
+        greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
+        dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
+        if (minBox != null) minBox.setVisibility(View.GONE);
+        hero.setVisibility("wall".equals(Cfg.p(this).getString("clean_bg", "glow")) ? View.VISIBLE : View.INVISIBLE);
+        clean.setVisibility(View.VISIBLE);
+    }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
 
     /** Minimal: wallpaper only, the time block above the dock, the chips joined into one pill at the top left. */
     void minimalChrome() {
+        if (clean != null) { cleanChrome(); clean.refresh(); return; }
         android.content.SharedPreferences c = Cfg.p(this);
         String pos = c.getString("min_pos", "left"), pill = c.getString("min_pill", "left");
         float size = "s".equals(c.getString("min_size", "m")) ? 60 : "l".equals(c.getString("min_size", "m")) ? 124 : 88;
@@ -917,6 +933,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         clampFocus();
         HomeDock.markRunning(this);
         updateFocusBlocking();
+        if (clean != null) clean.setApps(dock);
         render(false);
     }
 
@@ -1054,7 +1071,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
     }
 
-    void openPad() { if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = Math.min(lastPadRow, rows()); col = DockGrid.clampCol(lastPadCol, rowLen(row)); firstPadRow = 1; render(true); }
+    void openPad() { if (clean != null) { clean.openLibrary(); return; } if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = Math.min(lastPadRow, rows()); col = DockGrid.clampCol(lastPadCol, rowLen(row)); firstPadRow = 1; render(true); }
     void toDock() { if (dock.isEmpty()) return; if (row >= 1) { lastPadRow = row; lastPadCol = col; } row = 0; col = Math.min(lastDockCol, dock.size() - 1); render(true); }
 
     void render(boolean animate) {
@@ -1205,6 +1222,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hero.block.setVisibility(v); dockLayer.setVisibility(v);
         if (!show && liveStrip != null) liveStrip.hide();
         if (minBox != null) minBox.setVisibility(v); // Minimal's clock block belongs to the launcher Home, not to ONCE Live
+        if (clean != null) { clean.setVisibility(v); if (!show) hero.setVisibility(View.VISIBLE); }
         if (bigClock != null) ((View) bigClock.getParent()).setVisibility(v); // so does Compact's big clock
         if (show && minimal(this)) minimalChrome();
     }
@@ -2158,6 +2176,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: if (e.getRepeatCount() == 0) { pendingCenterKey = true; e.startTracking(); } return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: return true;
         }
+        if (cleanOn() && clean.keyDown(k, e)) return true; // Clean drives its own focus
         if (idle && row == 0) switch (k) { // just after boot nothing is chosen: the first press picks the dock app, it doesn't move past it
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
@@ -2183,6 +2202,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override public boolean onKeyLongPress(int k, KeyEvent e) {
         if (!TvGuard.isAndroidTv(this)) return super.onKeyLongPress(k, e);
+        if (cleanOn() && clean.keyLong(k)) return true;
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && row >= 0) { pendingCenterKey = false; openAppMenu(); return true; }
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && row == -1) { pendingCenterKey = false; row = 0; col = lastDockCol; openAppMenu(); return true; }
         return super.onKeyLongPress(k, e);
@@ -2192,6 +2212,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (Splash.active) return true;
         if (!TvGuard.isAndroidTv(this)) return super.onKeyUp(k, e);
         if (mediaOn()) return super.onKeyUp(k, e);
+        if (cleanOn() && clean.keyUp(k, e)) return true;
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
             boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
             pendingCenterKey = false;
@@ -2223,7 +2244,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         closeMediaCenter();
         if (Cfg.plain(this)) { classicSkipAuto = true; if (classicTv) exitClassicTv(); } // Home button on the TV picture: the panel slides up over it
         if (Intent.ACTION_ALL_APPS.equals(i.getAction())) openPad();
-        else toDock(); // Home: always back to the dock
+        else { toDock(); if (clean != null) clean.home(); } // Home: always back to the dock
     }
 
     // ---------------------------------------------------------------- companion (phone) & sleep timer

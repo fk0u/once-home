@@ -677,6 +677,36 @@ test("public posters: served from the injected source and cached", async () => {
   }
 });
 
+test("public sports: one upstream refresh for every TV, cached", async () => {
+  let calls = 0;
+  const games = [{ id: "4790", league: "Liga 1", home: "Persija", away: "Bali United", hs: "3", as: "0", event: "Persija vs Bali United", at: 1, done: true }];
+  const db = openDb(":memory:");
+  const srv = createTahoeServer({ db, sessionSecret: "x".repeat(32), secureCookies: false, fetchSports: async () => { calls++; return games; } });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const base = `http://127.0.0.1:${srv.address().port}`;
+    const [a] = await Promise.all([fetch(base + "/api/public/sports").then((r) => r.json()), fetch(base + "/api/public/sports")]);
+    await fetch(base + "/api/public/sports");
+    assert.deepEqual(a.games, games);
+    assert.equal(calls, 1);
+  } finally {
+    srv.closeAllConnections?.();
+    await new Promise((r) => srv.close(r));
+    db.close();
+  }
+});
+
+test("sports: parses the free API, skips empty leagues, fails only when every call failed", async () => {
+  const { defaultFetchSports } = await import("../src/sports.mjs");
+  const fake = async (url) => url.includes("id=4790") && url.includes("past")
+    ? { ok: true, json: async () => ({ events: [{ strHomeTeam: "Persija Jakarta", strAwayTeam: "Bali United", intHomeScore: "3", intAwayScore: "0", strEvent: "Persija Jakarta vs Bali United", strTimestamp: "2026-12-12T12:00:00" }] }) }
+    : { ok: true, json: async () => ({ events: null }) };
+  const out = await defaultFetchSports(fake, 0);
+  assert.equal(out.length, 1);
+  assert.deepEqual([out[0].league, out[0].hs, out[0].as, out[0].done, out[0].at], ["Liga 1", "3", "0", true, Date.parse("2026-12-12T12:00:00Z")]);
+  await assert.rejects(defaultFetchSports(async () => ({ ok: false, status: 429 }), 0), /unavailable/);
+});
+
 test("posters: one failing provider does not hide the other", async () => {
   const { defaultFetchPosters } = await import("../src/app.mjs");
   const fake = async (url) => url.includes("themoviedb")
