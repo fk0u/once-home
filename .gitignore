@@ -36,3 +36,4 @@ dist/
 docs/test-recordings/
 packaging/out/
 !data/once/live.m3u
+motion/node_modules
