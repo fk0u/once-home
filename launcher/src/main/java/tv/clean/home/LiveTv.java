@@ -624,7 +624,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
-        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
+        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleChecked = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
     }
@@ -681,7 +681,7 @@ public class LiveTv extends Activity {
     /** How far behind live the current source aims to play (the chosen latency). */
     private long targetOffsetMs = 20_000;
     /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
-    boolean timeshifted; long lastDriftFix;
+    boolean timeshifted, staleChecked; long lastDriftFix;
 
     /** How far behind the live edge we play, measured from the live window (newest segment minus position). The
      *  player's own live offset compares the broadcast clock (EXT-X-PROGRAM-DATE-TIME) with the TV's clock: streams without
@@ -697,6 +697,19 @@ public class LiveTv extends Activity {
     /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
      *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
      *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
+    /** Some relay servers hand out a cached playlist that is minutes old (seen: astatv for RCTI / MNCTV): the player runs
+     *  out of segments, stalls, then sits minutes behind. Ten seconds after a source plays, its newest segment is compared
+     *  with the broadcast clock; more than 90 s old and another source is left → that one. Once per source. */
+    void checkStalePlaylist(long now) {
+        if (staleChecked || !everReady || readySince < 0 || now - readySince < 10_000) return;
+        staleChecked = true;
+        if (source + 1 >= order.size() || !player.isCurrentMediaItemLive()) return;
+        long clock = player.getCurrentLiveOffset(), window = liveEdgeOffsetMs();
+        if (clock == C.TIME_UNSET || window == C.TIME_UNSET || clock - window < 90_000) return;
+        tech.kousozo.tahoetv.core.DiagLog.add("live", "playlist basi (segmen terbaru " + ((clock - window) / 1000) + " dtk lalu) → sumber berikutnya");
+        nextSource();
+    }
+
     void keepLatency(long now) {
         if (timeshifted || !everReady || targetOffsetMs <= 0 || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
         long off = liveEdgeOffsetMs();
@@ -808,7 +821,8 @@ public class LiveTv extends Activity {
             // paused on purpose, or paused for the adzan (audio focus), isn't stuck
             if (moving || !player.getPlayWhenReady() || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { lastPos = pos; stuckSince = now; }
             if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; } // a minute of picture: the next hiccup gets the full budget again
-            keepLatency(now);
+            checkStalePlaylist(now);
+            if (player != null) keepLatency(now);
             if (!everReady && now - sourceStarted > (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL ? 60_000 : 20_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
             // Buffering is ExoPlayer's job: give it 20 s. "Ready" but the picture not moving for 12 s = frozen.
             else if (lastPos >= 0 && now - stuckSince > (state == Player.STATE_BUFFERING ? 20_000 : 12_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "gambar macet → sambung ulang"); recover(); }
