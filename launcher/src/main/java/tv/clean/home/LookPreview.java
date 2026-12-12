@@ -66,7 +66,7 @@ final class LookPreview extends Drawable {
         c.restore();
     }
 
-    int bg() { return "material".equals(id) ? 0xFF1B1F24 : "classic".equals(id) ? 0xFF15181C : 0xFF0D0A08; }
+    int bg() { return "material".equals(id) ? 0xFF2D2638 : "classic".equals(id) ? 0xFF15181C : 0xFF0D0A08; }
 
     void fill(Canvas c, float x, float y, float w, float h, float rad, int color, float u) {
         p.setColor(color); r.set(x * u, y * u, (x + w) * u, (y + h) * u); c.drawRoundRect(r, rad * u, rad * u, p);

@@ -1948,6 +1948,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         sheetView = null; sheet = null;
         updateFocusBlocking();
         s.onClose();
+        themeShow(true); themeUpdate(); // widgets switched on in Settings appear as soon as it closes
         if (mc() && row < 1 && profiles == null) mediaHome.focusLast(); // back to the card or tab that opened it
         long d = Ui.dur(this, Ui.FAST);
         if (d <= 0) {

@@ -33,7 +33,8 @@ public final class Widgets implements Component {
     static Skin skin(String theme) {
         switch (theme) {
             case "tvos": return new Skin(0x8C17171A, 0x8C17171A, 0xFFFF8A80, 0xFFFFFFFF, 0xCCFFFFFF, 0x8C17171A, 0xFF8EE3A8, 0x8C17171A, 26, 0x33FFFFFF);
-            case "material": return new Skin(0xFF4F378B, 0xFF2B2930, 0xFFD0BCFF, 0xFFE6E0E9, 0xFFCAC4D0, 0xFF1D3B2A, 0xFFA8DAB5, 0xFF633B48, 28, 0);
+            // Material 3 Expressive: vivid containers, a light "fixed" calendar card, mixed shapes (see radii)
+            case "material": return new Skin(0xFF6F43C0, 0xFFEADDFF, 0xFF6F43C0, 0xFF21005D, 0xFF4F378B, 0xFF0F5223, 0xFFB4F1BE, 0xFF8C1D53, 32, 0);
             case "compact": return new Skin(0xFF1F4E8C, 0xFF1E1E22, 0xFF3E91FF, 0xFFFFFFFF, 0xFFA0A0A8, 0xFF1E1E22, 0xFF4CD08A, 0xFF2A2A30, 22, 0);
             default: return new Skin(0xFF2F6FB8, 0xFFF2F2F7, 0xFFE5484D, 0xFF1C1C1E, 0xFF6E6E73, 0xFF3A3A3C, 0xFF8EE3A8, 0xFF5B2A86, 20, 0); // mac
         }
@@ -61,7 +62,7 @@ public final class Widgets implements Component {
         col = new LinearLayout(h.ctx()); col.setOrientation(LinearLayout.VERTICAL);
         boolean left = "left".equals(side(h.ctx()));
         FrameLayout.LayoutParams l = new FrameLayout.LayoutParams((int) h.px(230 * scale), -2, (left ? Gravity.START : Gravity.END) | Gravity.TOP);
-        l.topMargin = (int) h.px(110);
+        l.topMargin = (int) h.px("mac".equals(theme) ? 110 : 96); // the other looks have a taller dock
         if (left) l.leftMargin = h.margin(); else l.rightMargin = h.margin();
         h.layer().addView(col, l);
     }
@@ -72,29 +73,29 @@ public final class Widgets implements Component {
         Context c = h.ctx();
         JSONObject cur = h.weatherNow();
         if (cur != null && on(c, "weather")) {
-            LinearLayout w = card(h, s.weather);
+            LinearLayout w = card(h, s.weather, 0);
             add(w, lab(h, 12, 700, 0xD9FFFFFF), h.weatherText(cur.optInt("weather_code")));
-            add(w, lab(h, 40, 300, 0xFFFFFFFF), Math.round(cur.optDouble("temperature_2m")) + "°");
+            add(w, lab(h, 40, "material".equals(theme) ? 800 : 300, 0xFFFFFFFF), Math.round(cur.optDouble("temperature_2m")) + "°");
             JSONObject d = h.weatherDaily();
             JSONArray hi = d == null ? null : d.optJSONArray("temperature_2m_max"), lo = d == null ? null : d.optJSONArray("temperature_2m_min");
             if (hi != null && lo != null) add(w, lab(h, 12, 500, 0xD9FFFFFF), "H:" + Math.round(hi.optDouble(0)) + "°  L:" + Math.round(lo.optDouble(0)) + "°");
         }
         if (on(c, "calendar")) { // weekday in the accent, big day number, month
-            LinearLayout k = card(h, s.calendar);
+            LinearLayout k = card(h, s.calendar, 1);
             Date now = new Date(); Locale loc = Locale.forLanguageTag(h.lang());
             add(k, lab(h, 12, 700, s.calHead), fmt("EEEE", loc, h).format(now).toUpperCase(loc));
-            add(k, lab(h, 40, "mac".equals(theme) ? 400 : 300, s.calText), fmt("d", loc, h).format(now));
+            add(k, lab(h, 40, "material".equals(theme) ? 800 : "mac".equals(theme) ? 400 : 300, s.calText), fmt("d", loc, h).format(now));
             add(k, lab(h, 12, 500, s.calSub), fmt("MMMM yyyy", loc, h).format(now));
         }
         String pl = h.nextPrayerLine();
         if (!pl.isEmpty() && on(c, "prayer")) {
-            LinearLayout p = card(h, s.prayer);
+            LinearLayout p = card(h, s.prayer, 2);
             add(p, lab(h, 12, 700, s.prayerHead), pl);
             add(p, lab(h, 14, 500, 0xFFFFFFFF), h.nextPrayerCountdown());
         }
         JSONObject m = h.phoneMedia();
         if (m != null && !m.optString("title").isEmpty() && on(c, "media")) {
-            LinearLayout n = card(h, s.media);
+            LinearLayout n = card(h, s.media, 3);
             add(n, lab(h, 11, 700, 0xD9FFFFFF), "♪  NOW PLAYING");
             TextView t = add(n, lab(h, 15, 700, 0xFFFFFFFF), m.optString("title"));
             t.setSingleLine(); t.setEllipsize(TextUtils.TruncateAt.END);
@@ -112,10 +113,23 @@ public final class Widgets implements Component {
 
     static TextView add(LinearLayout parent, TextView t, String s) { t.setText(s); parent.addView(t); return t; }
 
-    LinearLayout card(Host h, int color) {
+    /** M3 Expressive mixes shapes: a cut corner, a soft squircle, a pill and a leaf; the other skins use one radius. */
+    float[] radii(Host h, int i) {
+        float big = h.px(40 * scale), small = h.px(10 * scale), pill = h.px(60 * scale), mid = h.px(s.radius * scale);
+        if (!"material".equals(theme)) return new float[]{mid, mid, mid, mid, mid, mid, mid, mid};
+        switch (i % 4) {
+            case 0: return new float[]{big, big, big, big, big, big, small, small};   // weather: one sharp corner
+            case 1: return new float[]{big, big, big, big, big, big, big, big};       // calendar: soft squircle
+            case 2: return new float[]{pill, pill, pill, pill, pill, pill, pill, pill}; // prayer: pill
+            default: return new float[]{big, big, small, small, big, big, small, small}; // media: leaf
+        }
+    }
+
+    LinearLayout card(Host h, int color, int index) {
         LinearLayout c = new LinearLayout(h.ctx()); c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding((int) h.px(16 * scale), (int) h.px(12 * scale), (int) h.px(16 * scale), (int) h.px(12 * scale));
-        GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(h.px(s.radius * scale));
+        int px = (int) h.px(("material".equals(theme) ? 22 : 16) * scale), py = (int) h.px(12 * scale);
+        c.setPadding(px, py, px, py);
+        GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadii(radii(h, index));
         if (s.stroke != 0) g.setStroke((int) h.px(1), s.stroke);
         c.setBackground(g);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = (int) h.px(12 * scale);

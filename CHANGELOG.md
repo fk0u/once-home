@@ -6,7 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
-- TV: Widgets (weather, calendar, prayer, now playing) now work in tvOS, Material and Compact too, each in its own style (glass, tonal M3, One UI cards). New options under Display & text: widget side, widget size, and a switch per widget. The look picker in Settings shows a sketch of each look.
+- TV: Widgets (weather, calendar, prayer, now playing) now work in tvOS, Material and Compact too, each in its own style (glass, tonal M3, One UI cards). New options under Display & text: widget side, widget size, and a switch per widget. The look picker in Settings shows a sketch of each look. Material now follows Material 3 Expressive: violet-tinted surfaces, extra-large rounded shapes, and widgets with vivid containers, mixed shapes (cut corner, squircle, pill, leaf) and bold numbers.
 - TV: ONCE Live asks once which look to use (Modern, Grid, Classic TV) with sketches, and can be skipped. Onboarding gains "Choose your look" and "ONCE Live" steps with previews, "Skip the rest" on optional steps, "Skip setup" on the welcome screen, and ▶ jumps from a list to Next.
 - **Tiga tampilan ONCE Live** (Pengaturan → Saluran & wilayah → Tampilan ONCE Live):
   - **Modern**: daftar dengan panel detail, seperti sebelumnya.
