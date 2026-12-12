@@ -6,6 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 ### TV
+- TV: Setup search boxes (countries, favourites, time zone) no longer trap the remote: the keyboard opens on OK instead of on focus, and ▼ hides the keyboard and moves to the first result, or to the buttons when there are none.
 - TV: Setup and the TV player follow the look too. Onboarding, the ONCE Live first-run picker and the splash take the look's page colour, accent, buttons and card shapes, and picking a look in setup restyles setup right away so you see it before you finish. The full-screen player's control bar, channel number boxes, LIVE badge, channel list and the Grid guide's focused programme use the look's colours and shapes. The rendered splash film plays only in the default look; other looks get the drawn splash in their own colours.
 - TV: The ONCE Live home follows the look too: tab bar, buttons, cards, focus ring, glow and page tint per theme (Material 3 Expressive lilac, Mac segmented control and system blue, 2013 flat menu, One UI blue). Theme widgets no longer cover it.
 - TV: Compact (One UI) look: the Dock shows squircle app icons and the Apps screen is a grid of them, eight to a row; headings use heavier type (Material too); Live, Schedule, Movies, Search and Recordings pages take the look's colours, and primary buttons use the look's accent.

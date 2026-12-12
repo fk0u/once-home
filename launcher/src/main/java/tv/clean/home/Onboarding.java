@@ -135,6 +135,16 @@ public class Onboarding extends Activity {
             View f = getCurrentFocus(); // ▶ on a row: straight to Next, without scrolling past 200 countries
             if (f instanceof TextView && !(f instanceof EditText) && f.getParent() == list) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
         }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && getCurrentFocus() instanceof EditText) {
+            View f = getCurrentFocus(); // ▼ from a search box: to the first result (or the buttons), with the keyboard put away
+            View next = android.view.FocusFinder.getInstance().findNextFocus((android.view.ViewGroup) getWindow().getDecorView(), f, View.FOCUS_DOWN);
+            if (next == null && footer != null && footer.getChildCount() > 0) next = footer.getChildAt(footer.getChildCount() - 1);
+            if (next != null) {
+                android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (im != null) im.hideSoftInputFromWindow(f.getWindowToken(), 0);
+                next.requestFocus(); return true;
+            }
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && footer != null && footer.getChildCount() > 0) {
             View f = getCurrentFocus(); // ▼ from the last row or a search box at the end: go to the buttons instead of nowhere
             View next = f == null ? null : android.view.FocusFinder.getInstance().findNextFocus((android.view.ViewGroup) getWindow().getDecorView(), f, View.FOCUS_DOWN);
@@ -677,6 +687,9 @@ public class Onboarding extends Activity {
         EditText e = new EditText(this);
         e.setHint(Ui.iconText(e, R.drawable.ic_search_cari, Ui.a(0x99, Ui.SOFT), hint)); e.setHintTextColor(Ui.a(0x99, Ui.SOFT)); e.setTextColor(Ui.TEXT); e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); e.setTypeface(Ui.font(this, 600));
         e.setSingleLine(); e.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        // on a TV the keyboard opens on OK, not on focus: an open keyboard takes ▲▼ and the rows below can't be reached
+        e.setShowSoftInputOnFocus(false);
+        e.setOnClickListener(v -> { android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE); if (im != null) im.showSoftInput(e, 0); });
         e.setPadding(px(36), px(22), px(36), px(22));
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999)); bg.setColor(0x1AFFFFFF); bg.setStroke(Math.max(2, px(3)), Ui.ACCENT);
         e.setBackground(bg);
