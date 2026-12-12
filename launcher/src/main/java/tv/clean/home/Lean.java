@@ -43,6 +43,13 @@ final class Lean {
         }, SETTLE_MS);
     }
 
+    /** This process's memory in MB, for the diagnostics log: a low-memory kill report then shows where it grew. */
+    static String mem() {
+        Runtime rt = Runtime.getRuntime();
+        long java = (rt.totalMemory() - rt.freeMemory()) >> 20, nat = android.os.Debug.getNativeHeapAllocatedSize() >> 20;
+        return "mem java=" + java + "/" + (rt.maxMemory() >> 20) + "MB native=" + nat + "MB";
+    }
+
     /** Memory pressure: free what can be rebuilt, never what the viewer is looking at.
      *  RUNNING_LOW / CRITICAL (Home on screen): halve the caches, keep the preview playing.
      *  UI_HIDDEN and above (Home behind an app): release the preview player and the hero art; BACKGROUND+: the logos too. */
