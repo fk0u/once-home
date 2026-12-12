@@ -186,7 +186,7 @@ public class LiveTv extends Activity {
         // channel list (left)
         String initLang = TvViewer.get(this).getLanguage();
         guide = new LinearLayout(this); guide.setOrientation(LinearLayout.VERTICAL);
-        guide.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xF20A0B10, 0xE60A0B10, 0x000A0B10}));
+        guide.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Ui.a(0xF2, Ui.DEEP), Ui.a(0xE6, Ui.DEEP), Ui.a(0, Ui.DEEP)}));
         guide.setPadding((int) dp(Ui.SAFE_SIDE), (int) dp(Ui.SAFE_TOP), (int) dp(20), (int) dp(Ui.SAFE_TOP));
         TextView gt = Ui.text(this, Ui.HEADLINE, 700, Ui.TEXT); gt.setText("ONCE Live");
         guide.addView(gt);
@@ -748,8 +748,8 @@ public class LiveTv extends Activity {
         LinearLayout b = new LinearLayout(this); b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(80), px(40), px(80), px(56));
         b.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF2000000, 0xCC000000, 0x00000000}));
-        sNum = otv("", 72, 700, 0xFF1C1613); sNum.setGravity(Gravity.CENTER);
-        sNum.setPadding(px(28), px(10), px(28), px(10)); sNum.setBackground(obox(0xFFFFFFFF, 24));
+        sNum = otv("", 72, 700, Ui.ON_PRIMARY); sNum.setGravity(Gravity.CENTER);
+        sNum.setPadding(px(28), px(10), px(28), px(10)); sNum.setBackground(obox(Ui.PRIMARY, Math.min(24, Ui.R_CARD)));
         b.addView(sNum);
         LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL);
         sName = otv("", 72, 700, 0xFFFFFFFF);
@@ -885,9 +885,9 @@ public class LiveTv extends Activity {
 
     /** Control pill under the progress bar: white when [primary], otherwise glass. Touch works; the remote keeps its own keys. */
     TextView controlPill(String label, boolean primary, Runnable action) {
-        TextView t = otv(label, 21, 500, primary ? Ui.INK : 0xFFFFFFFF);
+        TextView t = otv(label, 21, 500, primary ? Ui.ON_PRIMARY : 0xFFFFFFFF);
         t.setPadding(px(24), px(14), px(24), px(14));
-        t.setBackground(obox(primary ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
+        t.setBackground(obox(primary ? Ui.PRIMARY : 0x1FFFFFFF, Ui.R_BTN));
         t.setClickable(true); t.setFocusable(false); t.setFocusableInTouchMode(false);
         t.setOnClickListener(v -> action.run());
         ctrlPills.add(t); ctrlActs.add(action);
@@ -906,8 +906,8 @@ public class LiveTv extends Activity {
         for (int k = 0; k < ctrlPills.size(); k++) {
             TextView t = ctrlPills.get(k);
             boolean on = k == i, primary = k == 0;
-            t.setBackground(obox(on ? Ui.ACCENT : primary ? 0xFFFFFFFF : 0x1FFFFFFF, 999));
-            t.setTextColor(on || primary ? Ui.INK : 0xFFFFFFFF);
+            t.setBackground(obox(on ? Ui.ACCENT : primary ? Ui.PRIMARY : 0x1FFFFFFF, Ui.R_BTN));
+            t.setTextColor(on ? Ui.ON_ACCENT : primary ? Ui.ON_PRIMARY : 0xFFFFFFFF);
             t.animate().scaleX(on ? 1.08f : 1f).scaleY(on ? 1.08f : 1f).setDuration(Ui.FAST).start();
         }
     }
@@ -939,7 +939,7 @@ public class LiveTv extends Activity {
         // category share the line under it, so a short name no longer leaves a gap in front of the badge
         names.addView(bName, new LinearLayout.LayoutParams(-1, -2));
         bLive = otv("LIVE", 21, 600, 0xFFFFFFFF); bLive.setLetterSpacing(0.12f);
-        bLive.setPadding(px(16), px(7), px(16), px(7)); bLive.setBackground(obox(0xFFD92D20, 999));
+        bLive.setPadding(px(16), px(7), px(16), px(7)); bLive.setBackground(obox(Ui.LIVE_BADGE, Ui.R_BTN));
         LinearLayout second = new LinearLayout(this); second.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams ll0 = new LinearLayout.LayoutParams(-2, -2); ll0.setMarginEnd(px(16)); second.addView(bLive, ll0);
         second.addView(bMeta);
@@ -1017,7 +1017,7 @@ public class LiveTv extends Activity {
             int i = ((index + k) % n + n) % n;
             LocalTv.Entry e = list.get(i);
             LinearLayout item = new LinearLayout(this); item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(px(8), px(8), px(18), px(8)); item.setBackground(obox(0x14FFFFFF, 16));
+            item.setPadding(px(8), px(8), px(18), px(8)); item.setBackground(obox(0x14FFFFFF, Math.max(4, Ui.R_SMALL + 4)));
             FrameLayout th = new FrameLayout(this);
             int c1 = 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
@@ -1428,10 +1428,10 @@ public class LiveTv extends Activity {
 
     void updateTechButtons() {
         if (techCopyBtn == null || techLogBtn == null) return;
-        techCopyBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 0 ? 0xF2FFF6EC : 0x26FFFFFF, dp(1)));
-        techCopyBtn.setTextColor(techFocusBtn == 0 ? Ui.INK : Ui.TEXT);
-        techLogBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 1 ? 0xF2FFF6EC : 0x26FFFFFF, dp(1)));
-        techLogBtn.setTextColor(techFocusBtn == 1 ? Ui.INK : Ui.TEXT);
+        techCopyBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 0 ? Ui.PRIMARY : 0x26FFFFFF, dp(1)));
+        techCopyBtn.setTextColor(techFocusBtn == 0 ? Ui.ON_PRIMARY : Ui.TEXT);
+        techLogBtn.setBackground(new GlassDrawable(dp(12), techFocusBtn == 1 ? Ui.PRIMARY : 0x26FFFFFF, dp(1)));
+        techLogBtn.setTextColor(techFocusBtn == 1 ? Ui.ON_PRIMARY : Ui.TEXT);
     }
 
     void toggleTechPanel() {

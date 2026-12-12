@@ -39,12 +39,12 @@ public class LiveSetup extends Activity {
         if (TvGuard.blockIfNotTv(this)) return;
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
         lang = TvViewer.get(this).getLanguage();
-        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(0xFF07080D);
+        FrameLayout root = new FrameLayout(this); root.setBackgroundColor(Ui.DEEP);
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setGravity(Gravity.CENTER_HORIZONTAL);
         page.setPadding(px(120), px(90), px(120), px(60));
         TextView h = tv(I18n.get(lang, "tv.live_setup_title"), 64, 700, Ui.TEXT); h.setGravity(Gravity.CENTER);
         page.addView(h);
-        TextView s = tv(I18n.get(lang, "tv.live_setup_sub"), 24, 400, 0xCCFFF6EC); s.setGravity(Gravity.CENTER); s.setLineSpacing(0, 1.15f);
+        TextView s = tv(I18n.get(lang, "tv.live_setup_sub"), 24, 400, Ui.a(0xCC, Ui.SOFT)); s.setGravity(Gravity.CENTER); s.setLineSpacing(0, 1.15f);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(px(1200), -2); sl.topMargin = px(20); page.addView(s, sl);
         LinearLayout cards = new LinearLayout(this); cards.setClipChildren(false); page.setClipChildren(false);
         String cur = Live.layout(this);
@@ -70,7 +70,7 @@ public class LiveSetup extends Activity {
         TextView skip = pill(I18n.get(lang, "tv.live_setup_skip"), false, () -> { markDone(this); start(); });
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.leftMargin = px(24); btns.addView(skip, kl);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2); bl.topMargin = px(48); page.addView(btns, bl);
-        TextView hint = tv(I18n.get(lang, "tv.live_setup_hint"), 19, 500, 0x99FFF6EC); hint.setGravity(Gravity.CENTER);
+        TextView hint = tv(I18n.get(lang, "tv.live_setup_hint"), 19, 500, Ui.a(0x99, Ui.SOFT)); hint.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(28); page.addView(hint, hl);
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         Ui.direction(root);
@@ -85,8 +85,8 @@ public class LiveSetup extends Activity {
     TextView pill(String text, boolean primary, Runnable run) {
         TextView b = tv(text, 24, 600, Ui.TEXT);
         b.setPadding(px(36), px(22), px(36), px(22)); b.setFocusable(true); b.setClickable(true);
-        b.setBackground(bg(0x24FFFFFF, 999, false));
-        b.setOnFocusChangeListener((v, f) -> b.setBackground(bg(f ? 0x47FFFFFF : 0x24FFFFFF, 999, f)));
+        b.setBackground(bg(0x24FFFFFF, Ui.R_BTN, false));
+        b.setOnFocusChangeListener((v, f) -> b.setBackground(bg(f ? 0x47FFFFFF : 0x24FFFFFF, Ui.R_BTN, f)));
         if (run != null) b.setOnClickListener(v -> run.run());
         return b;
     }
@@ -110,13 +110,13 @@ public class LiveSetup extends Activity {
         n.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); n.setTypeface(Ui.font(a, 700)); n.setTextColor(Ui.TEXT);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = Math.round(16 * S); c.addView(n, nl);
         TextView d = new TextView(a); d.setText(sub); d.setSingleLine(false); d.setMaxLines(2);
-        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S * 1.15f); d.setTypeface(Ui.font(a, 400)); d.setTextColor(0xCCFFF6EC);
+        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S * 1.15f); d.setTypeface(Ui.font(a, 400)); d.setTextColor(Ui.a(0xCC, Ui.SOFT));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = Math.round(6 * S); c.addView(d, dl);
-        int base = selected ? 0x33FFB066 : 0x14FFFFFF;
+        int base = selected ? Ui.a(0x33, Ui.ACCENT) : 0x14FFFFFF;
         c.setBackground(bg(S, base, 28, false));
         c.setFocusable(true); c.setClickable(true); c.setTag(selected);
         c.setOnFocusChangeListener((v, f) -> {
-            c.setBackground(bg(S, f ? 0x33FFFFFF : base, 28, f));
+            c.setBackground(bg(S, f ? 0x33FFFFFF : base, Ui.R_CARD, f));
             if (!Cfg.lite(a)) c.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(150).start();
         });
         c.setOnClickListener(v -> onPick.run());

@@ -45,7 +45,7 @@ final class Splash extends FrameLayout {
         S = c.getResources().getDisplayMetrics().widthPixels / 1920f;
         setClickable(true); setFocusable(false);
         // Cocoa → Ember, the same evening room as the app icon
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF2A211C, 0xFF15100D, 0xFF15100D});
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM, Ui.BG_BOTTOM});
         setBackground(bg);
 
         stack = new LinearLayout(c); stack.setOrientation(LinearLayout.VERTICAL); stack.setGravity(Gravity.CENTER_HORIZONTAL);

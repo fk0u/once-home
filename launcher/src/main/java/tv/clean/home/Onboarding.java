@@ -98,7 +98,7 @@ public class Onboarding extends Activity {
         left.addView(stepLabel, sll);
         title = otv(84, 700, Ui.TEXT); title.setSingleLine(false); title.setMaxLines(3); title.setLetterSpacing(-0.02f);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = px(24); left.addView(title, tl);
-        sub = otv(24, 400, 0xCCFFF6EC); sub.setSingleLine(false); sub.setLineSpacing(0, 1.1f);
+        sub = otv(24, 400, Ui.a(0xCC, Ui.SOFT)); sub.setSingleLine(false); sub.setLineSpacing(0, 1.1f);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = px(24); left.addView(sub, sl);
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(px(720), -2); ll.leftMargin = px(140); ll.topMargin = px(200);
         root.addView(left, ll);
@@ -113,7 +113,7 @@ public class Onboarding extends Activity {
         col.addView(footer);
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(px(756), -1); cl.leftMargin = px(1032); cl.topMargin = px(130); cl.bottomMargin = px(60);
         root.addView(col, cl);
-        legend = otv(20, 500, 0xB3FFF6EC);
+        legend = otv(20, 500, Ui.a(0xB3, Ui.SOFT));
         FrameLayout.LayoutParams lgl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lgl.leftMargin = px(140); lgl.bottomMargin = px(64);
         root.addView(legend, lgl);
         Ui.direction(root);
@@ -124,6 +124,9 @@ public class Onboarding extends Activity {
     }
 
     @Override protected void onDestroy() { if (open == this) open = null; super.onDestroy(); }
+    // the look step previews its pick on setup itself; whatever shows behind setup keeps the saved look
+    @Override protected void onResume() { super.onResume(); if (homeStyle != null) Ui.applyTheme(this, homeStyle); }
+    @Override protected void onPause() { Ui.applyTheme(this); super.onPause(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Home.gamepadToRemote(e.getKeyCode());
@@ -213,6 +216,7 @@ public class Onboarding extends Activity {
     // ------------------------------------------------------------------ rendering
 
     void render() {
+        stepLabel.setTextColor(Ui.ACCENT); tintScrim(); // a look picked in the look step restyles setup right away
         list.removeAllViews(); footer.removeAllViews(); scroll.scrollTo(0, 0);
         if (focusKey == null) query = ""; // a new step: its search box is empty, so is the filter
         stepLabel.setText(t("step").replace("%s", (step.ordinal() + 1) + "/" + Step.values().length).toUpperCase(Locale.ROOT));
@@ -220,7 +224,7 @@ public class Onboarding extends Activity {
         for (int i = 0; i < Step.values().length; i++) { // one segment per step: done, current, still to come
             View seg = new View(this);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setCornerRadius(px(3)); g.setColor(i < step.ordinal() ? 0xB3FFB066 : i == step.ordinal() ? Ui.ACCENT : 0x33FFF6EC);
+            g.setCornerRadius(px(3)); g.setColor(i < step.ordinal() ? Ui.a(0xB3, Ui.ACCENT) : i == step.ordinal() ? Ui.ACCENT : Ui.a(0x33, Ui.SOFT));
             seg.setBackground(g);
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -1, i == step.ordinal() ? 2.5f : 1f); if (i > 0) sp.leftMargin = px(8);
             progress.addView(seg, sp);
@@ -317,31 +321,36 @@ public class Onboarding extends Activity {
             android.widget.ImageView iv = new android.widget.ImageView(this);
             iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); iv.setImageBitmap(bm);
             root.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-            View scrim = new View(this);
-            scrim.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{0xF20D0A08, 0xD90D0A08, 0xC70D0A08}));
-            root.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
+            backScrim = new View(this); tintScrim();
+            root.addView(backScrim, new FrameLayout.LayoutParams(-1, -1));
         } catch (Throwable ignored) { } // out of memory on a tiny box: the night colour is fine
+    }
+
+    View backScrim;
+    /** The wallpaper scrim takes the page colour of the look being set up. */
+    void tintScrim() {
+        if (backScrim != null) backScrim.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Ui.a(0xF2, Ui.BG_BOTTOM), Ui.a(0xD9, Ui.BG_BOTTOM), Ui.a(0xC7, Ui.BG_BOTTOM)}));
     }
 
     /** First screen on a new TV: what ONCE is, how long setup takes, and how the remote works here. */
     void welcome(FrameLayout root) {
         LinearLayout w = new LinearLayout(this); w.setOrientation(LinearLayout.VERTICAL); w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(Cfg.lite(this) ? Ui.NIGHT : 0xE60D0A08); w.setClickable(true);
+        w.setBackgroundColor(Cfg.lite(this) ? Ui.NIGHT : Ui.a(0xE6, Ui.BG_BOTTOM)); w.setClickable(true);
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setImageResource(R.mipmap.ic_launcher);
         w.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
         TextView h = otv(72, 700, Ui.TEXT); h.setText(hint("welcome")); h.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(40); w.addView(h, hl);
-        TextView sb = otv(28, 400, 0xCCFFF6EC); sb.setText(hint("welcome_sub")); sb.setGravity(Gravity.CENTER); sb.setLineSpacing(0, 1.15f);
+        TextView sb = otv(28, 400, Ui.a(0xCC, Ui.SOFT)); sb.setText(hint("welcome_sub")); sb.setGravity(Gravity.CENTER); sb.setLineSpacing(0, 1.15f);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(1100), -2); bl.topMargin = px(20); w.addView(sb, bl);
         LinearLayout keys = new LinearLayout(this); keys.setOrientation(LinearLayout.HORIZONTAL); keys.setGravity(Gravity.CENTER);
         for (String[] k : new String[][]{{"▲ ▼ ◀ ▶", hint("key_move")}, {"OK", hint("key_ok")}, {"↩", hint("key_back")}}) {
             LinearLayout chip = new LinearLayout(this); chip.setOrientation(LinearLayout.VERTICAL); chip.setGravity(Gravity.CENTER);
             chip.setPadding(px(32), px(20), px(32), px(20));
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(20)); g.setColor(0x1FFFF6EC);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(20)); g.setColor(Ui.a(0x1F, Ui.SOFT));
             chip.setBackground(g);
             TextView kt = otv(32, 700, Ui.ACCENT); kt.setText(k[0]); chip.addView(kt);
-            TextView kd = otv(20, 500, 0xCCFFF6EC); kd.setText(k[1]); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-2, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
+            TextView kd = otv(20, 500, Ui.a(0xCC, Ui.SOFT)); kd.setText(k[1]); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-2, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(px(260), -2); cp.leftMargin = cp.rightMargin = px(12);
             keys.addView(chip, cp);
         }
@@ -575,7 +584,7 @@ public class Onboarding extends Activity {
 
     /** Home looks as cards with a sketch, two per row (the right column is 740 wide). */
     void lookStep() {
-        cardGrid(new String[]{"tvos", "material", "classic", "compact", "mac", "minimal"}, "tv.style_", homeStyle, id -> homeStyle = id);
+        cardGrid(new String[]{"tvos", "material", "classic", "compact", "mac", "minimal"}, "tv.style_", homeStyle, id -> { homeStyle = id; Ui.applyTheme(this, id); });
     }
 
     void liveStep() {
@@ -630,8 +639,8 @@ public class Onboarding extends Activity {
         r.setText(build.apply(Ui.TEXT));
         r.setPadding(px(36), px(28), px(36), px(28));
         r.setFocusable(true); r.setClickable(true); r.setTag(selected);
-        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(28));
-        bg.setColor(selected ? 0x26FFB066 : 0x14FFFFFF);
+        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(Ui.R_CARD));
+        bg.setColor(selected ? Ui.a(0x26, Ui.ACCENT) : 0x14FFFFFF);
         r.setBackground(bg);
         r.setOnFocusChangeListener((v, f) -> {
             if (f && Ui.highContrast(this)) {
@@ -639,12 +648,12 @@ public class Onboarding extends Activity {
                 r.setTextColor(Ui.TEXT);
                 r.setText(build.apply(Ui.TEXT));
             } else {
-                GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28));
-                g.setColor(f ? 0xFFFFFFFF : selected ? 0x26FFB066 : 0x14FFFFFF);
+                GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(Ui.R_CARD));
+                g.setColor(f ? Ui.PRIMARY : selected ? Ui.a(0x26, Ui.ACCENT) : 0x14FFFFFF);
                 if (f) g.setStroke(Math.max(2, px(5)), Ui.ACCENT);
                 r.setBackground(g);
-                r.setTextColor(f ? 0xFF1C1613 : Ui.TEXT);
-                r.setText(build.apply(f ? 0xFF1C1613 : Ui.TEXT));
+                r.setTextColor(f ? Ui.ON_PRIMARY : Ui.TEXT);
+                r.setText(build.apply(f ? Ui.ON_PRIMARY : Ui.TEXT));
             }
         });
         r.setOnClickListener(v -> { focusKey = key; onClick.run(); });
@@ -655,7 +664,7 @@ public class Onboarding extends Activity {
     }
 
     void note(String text) {
-        TextView n = otv(19, 500, 0xCCFFF6EC);
+        TextView n = otv(19, 500, Ui.a(0xCC, Ui.SOFT));
         n.setSingleLine(false); n.setText(text); n.setPadding(px(8), px(8), px(8), px(14));
         list.addView(n);
     }
@@ -666,7 +675,7 @@ public class Onboarding extends Activity {
     void searchField(String hint, OnText on) { searchField(hint, on, true); }
     void searchField(String hint, OnText on, boolean live) {
         EditText e = new EditText(this);
-        e.setHint(Ui.iconText(e, R.drawable.ic_search_cari, 0x99FFF6EC, hint)); e.setHintTextColor(0x99FFF6EC); e.setTextColor(Ui.TEXT); e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); e.setTypeface(Ui.font(this, 600));
+        e.setHint(Ui.iconText(e, R.drawable.ic_search_cari, Ui.a(0x99, Ui.SOFT), hint)); e.setHintTextColor(Ui.a(0x99, Ui.SOFT)); e.setTextColor(Ui.TEXT); e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); e.setTypeface(Ui.font(this, 600));
         e.setSingleLine(); e.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         e.setPadding(px(36), px(22), px(36), px(22));
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999)); bg.setColor(0x1AFFFFFF); bg.setStroke(Math.max(2, px(3)), Ui.ACCENT);
@@ -682,16 +691,16 @@ public class Onboarding extends Activity {
     }
 
     void button(String text, boolean primary, Runnable onClick) {
-        TextView b = otv(24, 600, primary ? 0xFF1C1613 : Ui.TEXT);
+        TextView b = otv(24, 600, primary ? Ui.ON_PRIMARY : Ui.TEXT);
         b.setText(text); b.setGravity(Gravity.CENTER);
         b.setPadding(px(36), px(22), px(36), px(22)); b.setFocusable(true); b.setClickable(true);
-        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(999));
-        bg.setColor(primary ? 0xFFFFFFFF : 0x24FFFFFF); b.setBackground(bg);
+        GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(px(Ui.R_BTN));
+        bg.setColor(primary ? Ui.PRIMARY : 0x24FFFFFF); b.setBackground(bg);
         b.setOnFocusChangeListener((v, f) -> {
-            if (f && Ui.highContrast(this)) b.setBackground(Ui.focusRing(this, px(999)));
+            if (f && Ui.highContrast(this)) b.setBackground(Ui.focusRing(this, px(Ui.R_BTN)));
             else {
-                GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(999));
-                g.setColor(primary ? 0xFFFFFFFF : f ? 0x47FFFFFF : 0x24FFFFFF);
+                GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(Ui.R_BTN));
+                g.setColor(primary ? Ui.PRIMARY : f ? 0x47FFFFFF : 0x24FFFFFF);
                 if (f) g.setStroke(Math.max(2, px(5)), Ui.ACCENT);
                 b.setBackground(g);
             }
