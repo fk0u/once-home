@@ -38,6 +38,7 @@ final class Sports {
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("sports", Context.MODE_PRIVATE); }
+    private static final java.util.concurrent.atomic.AtomicBoolean busy = new java.util.concurrent.atomic.AtomicBoolean();
 
     /** The cached games, newest results and nearest fixtures first, at most one of each per league. */
     static List<Game> cached(Context c) {
@@ -46,6 +47,7 @@ final class Sports {
             JSONArray a = new JSONArray(prefs(c).getString("games", "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
+                if (!on(c, o.optString("id"))) continue; // switched off since it was fetched
                 Game g = new Game();
                 g.league = o.optString("league"); g.home = o.optString("home"); g.away = o.optString("away");
                 g.homeScore = o.optString("hs"); g.awayScore = o.optString("as"); g.event = o.optString("event");
@@ -62,20 +64,30 @@ final class Sports {
         for (String[] l : LEAGUES) if (on(c, l[0])) want.append(l[0]).append(',');
         boolean sameLeagues = want.toString().equals(p.getString("leagues", ""));
         if (!force && sameLeagues && System.currentTimeMillis() - p.getLong("at", 0) < TTL) return;
-        Net.bg.execute(() -> {
+        if (!busy.compareAndSet(false, true)) return; // one refresh at a time: ticks and settings must not stack calls
+        Net.bg.execute(() -> { try {
             JSONArray out = new JSONArray();
-            boolean viaServer = false;
-            try { // the ONCE server asks once for every TV (homes behind one shared address would hit the free key's limit)
-                String base = tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "");
-                JSONArray all = new JSONObject(Net.get(base + "/api/public/sports")).getJSONArray("games");
-                for (int i = 0; i < all.length(); i++) { JSONObject g = all.getJSONObject(i); if (on(c, g.optString("id"))) out.put(g); }
-                viaServer = true;
-            } catch (Exception ignored) {}
+            boolean viaServer = false, ok = false;
+            String base = tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "");
+            // The ONCE server asks once for every TV (homes behind one shared address would hit the free key's limit).
+            // A cold server answers 503 while its first refresh (~35 s) runs: wait for it rather than go upstream.
+            for (int tryNo = 0; tryNo < 8 && !viaServer; tryNo++) {
+                try {
+                    JSONArray all = new JSONObject(Net.get(base + "/api/public/sports")).getJSONArray("games");
+                    for (int i = 0; i < all.length(); i++) { JSONObject g = all.getJSONObject(i); if (on(c, g.optString("id"))) out.put(g); }
+                    viaServer = ok = true;
+                } catch (Exception e) {
+                    String m = String.valueOf(e.getMessage());
+                    if (!m.startsWith("HTTP 503")) break; // offline, or an older server without this route
+                    try { Thread.sleep(6000); } catch (InterruptedException ie) { return; }
+                }
+            }
             if (!viaServer) for (String[] l : LEAGUES) {
                 if (!on(c, l[0])) continue;
                 for (String kind : new String[]{"eventspastleague", "eventsnextleague"}) {
                     try {
                         JSONArray ev = new JSONObject(Net.get(API + kind + ".php?id=" + l[0])).optJSONArray("events");
+                        ok = true; // the source answered, even if this league has nothing now
                         if (ev == null || ev.length() == 0) continue;
                         JSONObject e = ev.getJSONObject(0);
                         JSONObject g = new JSONObject();
@@ -92,10 +104,10 @@ final class Sports {
                     try { Thread.sleep(1500); } catch (InterruptedException ie) { return; } // the free key allows about 30 calls a minute
                 }
             }
-            if (out.length() == 0 && want.length() > 0) return; // offline: keep what we had
+            if (!ok) return; // offline: keep what we had (an answer with no games is kept, so old ones don't linger)
             p.edit().putString("games", out.toString()).putString("leagues", want.toString()).putLong("at", System.currentTimeMillis()).apply();
             if (done != null) ui.post(done);
-        });
+        } finally { busy.set(false); } });
     }
 
     static long utc(String ts) {
@@ -107,13 +119,19 @@ final class Sports {
         } catch (Exception e) { return 0; }
     }
 
+    private static long midnight(Calendar src) {
+        Calendar d = (Calendar) src.clone();
+        d.set(Calendar.HOUR_OF_DAY, 0); d.set(Calendar.MINUTE, 0); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0);
+        return d.getTimeInMillis();
+    }
+
     /** "Hari ini 15.30", "Besok 02.00", "Sab 20 Des 19.45" in the viewer's time zone. */
     static String when(String lang, long at, TimeZone tz) {
         if (at <= 0) return "";
         Locale loc = Locale.forLanguageTag(lang);
         Calendar now = Calendar.getInstance(tz), c = Calendar.getInstance(tz); c.setTimeInMillis(at);
         SimpleDateFormat t = new SimpleDateFormat("HH.mm", loc); t.setTimeZone(tz);
-        int dd = (c.get(Calendar.YEAR) - now.get(Calendar.YEAR)) * 366 + c.get(Calendar.DAY_OF_YEAR) - now.get(Calendar.DAY_OF_YEAR);
+        int dd = (int) Math.round((midnight(c) - midnight(now)) / 86_400_000.0); // calendar days, across year ends and DST
         String day;
         if (dd == 0) day = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.sport_today");
         else if (dd == 1) day = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.sport_tomorrow");

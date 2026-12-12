@@ -859,7 +859,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setText(!Acct.greeting(this) ? "" : name.isEmpty() ? g : g + ", " + name);
         updateChips();
         if (row != 0 || focusedApp() == null) renderHero();
-        else if (minimal(this) && minBox != null) minimalChrome(); // date and prayer countdown stay current while an app is focused
+        else if (minimal(this) && (minBox != null || clean != null)) minimalChrome(); // date and prayer countdown stay current while an app is focused
         if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::prayerLoaded, ui);
     }
 
@@ -1071,7 +1071,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
     }
 
-    void openPad() { if (clean != null) { clean.openLibrary(); return; } if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = Math.min(lastPadRow, rows()); col = DockGrid.clampCol(lastPadCol, rowLen(row)); firstPadRow = 1; render(true); }
+    void openPad() { if (clean != null) { if (mcOpen) closeMediaCenter(); clean.openLibrary(); return; } if (rows() == 0) return; if (hero != null) hero.stopPreview(); if (row == 0) lastDockCol = col; row = Math.min(lastPadRow, rows()); col = DockGrid.clampCol(lastPadCol, rowLen(row)); firstPadRow = 1; render(true); }
     void toDock() { if (dock.isEmpty()) return; if (row >= 1) { lastPadRow = row; lastPadCol = col; } row = 0; col = Math.min(lastDockCol, dock.size() - 1); render(true); }
 
     void render(boolean animate) {

@@ -685,9 +685,10 @@ test("public sports: one upstream refresh for every TV, cached", async () => {
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   try {
     const base = `http://127.0.0.1:${srv.address().port}`;
-    const [a] = await Promise.all([fetch(base + "/api/public/sports").then((r) => r.json()), fetch(base + "/api/public/sports")]);
-    await fetch(base + "/api/public/sports");
-    assert.deepEqual(a.games, games);
+    const get = () => fetch(base + "/api/public/sports").then(async (r) => ({ status: r.status, body: await r.json() }));
+    const [a, b] = await Promise.all([get(), get()]);
+    const later = await get();
+    for (const r of [a, b, later]) { assert.equal(r.status, 200); assert.deepEqual(r.body.games, games); }
     assert.equal(calls, 1);
   } finally {
     srv.closeAllConnections?.();
@@ -705,6 +706,14 @@ test("sports: parses the free API, skips empty leagues, fails only when every ca
   assert.equal(out.length, 1);
   assert.deepEqual([out[0].league, out[0].hs, out[0].as, out[0].done, out[0].at], ["Liga 1", "3", "0", true, Date.parse("2026-12-12T12:00:00Z")]);
   await assert.rejects(defaultFetchSports(async () => ({ ok: false, status: 429 }), 0), /unavailable/);
+});
+
+test("sports: the server's leagues match the TV's fallback list", async () => {
+  const { SPORTS_LEAGUES } = await import("../src/sports.mjs");
+  const { readFileSync } = await import("node:fs");
+  const java = readFileSync(new URL("../../launcher/src/main/java/tv/clean/home/Sports.java", import.meta.url), "utf8");
+  const tv = [...java.matchAll(/\{"(\d+)", "([^"]+)", "[a-z]+"\}/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(tv, SPORTS_LEAGUES);
 });
 
 test("posters: one failing provider does not hide the other", async () => {

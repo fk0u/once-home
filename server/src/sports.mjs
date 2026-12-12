@@ -1,7 +1,7 @@
 /**
  * Fixtures and results for the Clean look's Game Day panel (#272), from TheSportsDB's free API (key "123").
  * The free key allows about 30 calls a minute per address, and many homes in Indonesia share one address (CGNAT),
- * so the server asks once for everyone and the apps read the cached answer. Keep LEAGUES in step with Sports.java.
+ * so the server asks once for everyone and the apps read the cached answer. A test keeps LEAGUES in step with Sports.java.
  */
 export const SPORTS_LEAGUES = [
   ["4790", "Liga 1"], ["4328", "Premier League"], ["4335", "La Liga"], ["4332", "Serie A"],

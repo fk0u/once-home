@@ -212,7 +212,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             }
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
-        dockRow();
+        if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         widgetRows(); // which widgets, which side, what size: only while the theme shows widgets

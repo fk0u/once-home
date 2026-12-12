@@ -69,7 +69,7 @@ final class Ui {
 
     static final SparseArray<Typeface> fonts = new SparseArray<>();
 
-    /** Settings → Display → font: "quicksand" (default), "system" or "serif". */
+    /** Settings → Display → font: "quicksand" (default in every look but Clean), "outfit" (Clean's default), "system" or "serif". */
     static String fontName(Context c) { return Cfg.p(c).getString("ui_font", Home.minimal(c) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference
 
     static Typeface font(Context c, int wght) {

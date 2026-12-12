@@ -594,16 +594,22 @@ final class CleanHome extends FrameLayout {
 
     void sports() {
         boolean on = Cfg.p(h).getBoolean("clean_sports", true) && !h.kids();
-        if (!on) { sportPanel.setVisibility(GONE); removeCallbacks(gameTick); return; }
+        if (!on) { sportPanel.setVisibility(GONE); removeCallbacks(gameTick); gameShown = false; return; }
+        List<Sports.Game> was = games;
         games = Sports.cached(h);
-        Sports.refresh(h, false, () -> { games = Sports.cached(h); showGame(); }, h.ui);
-        showGame();
-        if (!games.isEmpty()) scheduleGame();
+        Sports.refresh(h, false, () -> { // the answer may land after Game Day was switched off or Home went away
+            if (h.isDestroyed() || h.clean != this || !Cfg.p(h).getBoolean("clean_sports", true) || h.kids()) return;
+            games = Sports.cached(h); showGame(); scheduleGame();
+        }, h.ui);
+        // refresh() runs on every clock tick (each second with seconds on): keep the rotation going, don't restart it
+        if (!gameShown || was.size() != games.size()) { showGame(); scheduleGame(); }
     }
+    boolean gameShown;
 
     void scheduleGame() { removeCallbacks(gameTick); if (games.size() > 1) postDelayed(gameTick, 12_000); }
 
     void showGame() {
+        gameShown = !games.isEmpty();
         if (games.isEmpty()) { sportPanel.setVisibility(GONE); return; }
         Sports.Game g = games.get(gameTurn % games.size());
         sportKicker.setText(g.league + "  ·  " + I18n.get(lang, g.done ? "tv.sport_result" : "tv.sport_next"));
@@ -828,7 +834,7 @@ final class CleanHome extends FrameLayout {
             panel.setAlpha(0f); panel.setScaleX(0.96f); panel.setScaleY(0.96f);
             panel.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Ui.motion(c.h) > 0 ? 180 : 0).start();
             count.setText(I18n.get(c.lang, "tv.clean_lib_count", String.valueOf(all.size())));
-            for (int i = 0; i < all.size(); i++) if (c.h.dock.contains(all.get(i))) continue; else { sel = i; break; }
+            for (int i = 0; i < all.size(); i++) if (onHome(all.get(i))) continue; else { sel = i; break; }
             paint(false);
         }
 
@@ -853,10 +859,13 @@ final class CleanHome extends FrameLayout {
             it.setOnClickListener(v -> { sel = idx; press(); });
         }
 
+        /** By package: populate() makes new App objects after every dock change. */
+        boolean onHome(Home.App a) { for (Home.App d : c.h.dock) if (d.pkg.equals(a.pkg)) return true; return false; }
+
         void paint(boolean animate) {
             float u = c.u;
             for (int i = 0; i < items.size(); i++) {
-                boolean home = c.h.dock.contains(all.get(i));
+                boolean home = onHome(all.get(i));
                 LinearLayout it = items.get(i);
                 GradientDrawable g = new GradientDrawable(); g.setColor(home ? 0x1475BBA4 : 0x0CFFFFFF); g.setCornerRadius(18 * u); g.setStroke(Math.max(1, (int) u), 0x18FFFFFF);
                 it.setBackground(g);
