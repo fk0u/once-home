@@ -197,7 +197,7 @@ public class Live extends Activity {
         pv.addView(tex, new FrameLayout.LayoutParams(-1, -1));
         TextView badge = t(I18n.get(lang, "tv.mh_live"), 14.3f, 600, 0xFFFFFFFF); badge.setLetterSpacing(0.12f);
         badge.setPadding(px(13), px(5), px(13), px(5));
-        badge.setBackground(box(0xFFD92D20, Ui.R_BTN, 0, 0));
+        badge.setBackground(box(Ui.LIVE_BADGE, Ui.R_BTN, 0, 0));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); bl.setMarginStart(px(16)); bl.topMargin = px(16);
         pv.addView(badge, bl);
         preview = new LivePreview(this, tex, badge);
@@ -564,7 +564,7 @@ public class Live extends Activity {
         logoBox.setBackground(box(0xFFFFFFFF, 36, 0, 0));
         Ui.clip(logoBox, px(36));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        TextView fb = t("", 30, 600, Ui.ON_PRIMARY); fb.setGravity(Gravity.CENTER);
+        TextView fb = t("", 30, 600, 0xFF1C1613); // dark on the white logo box in every look fb.setGravity(Gravity.CENTER);
         logoBox.addView(fb, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-1, -1); ll.setMargins(px(18), px(18), px(18), px(18));
         logoBox.addView(logo, ll);
@@ -574,7 +574,7 @@ public class Live extends Activity {
         p.addView(name, lp(24));
         LinearLayout meta = new LinearLayout(this); meta.setGravity(Gravity.CENTER_VERTICAL);
         TextView liveB = t("LIVE", 21, 600, 0xFFFFFFFF); liveB.setLetterSpacing(0.12f);
-        liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(0xFFD92D20, Ui.R_BTN, 0, 0));
+        liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(Ui.LIVE_BADGE, Ui.R_BTN, 0, 0));
         meta.addView(liveB);
         int sources = 1 + e.getAlternates().size();
         TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCFFF6EC);
