@@ -587,7 +587,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         cols = DockGrid.effectiveCols(rawCols, simple);
         String style = style(this);
         boolean compact = "compact".equals(style) && !simple;
-        padPerRow = compact ? 7 : 5; // Compact: seven smaller Launchpad tiles per row instead of the Figma five
+        padPerRow = compact ? 8 : 5; // Compact: eight One UI icons per row instead of the Figma five
         boolean classic = "classic".equals(style) && !simple;
         tileW = dp(simple ? 146 : compact ? 104 : classic ? 92 : 118);
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
@@ -608,7 +608,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             padStep = padTileH + 96 * fs;
         }
         if (compact) { // One UI apps screen: a dense, left-aligned grid of squircle icons, eight to a row
-            padPerRow = 8; padTileW = padTileH = 132 * fs; padGap = (W - 2 * 112 * fs - 8 * padTileW) / 7f;
+            padTileW = padTileH = 132 * fs; padGap = (W - 2 * 112 * fs - 8 * padTileW) / 7f;
             padLeft = 112 * fs; padTop = 210 * fs; padStep = padTileH + 92 * fs;
         }
     }
@@ -899,7 +899,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         List<App> games = new ArrayList<>();
         for (App a : everything) if (a.game) games.add(a);
         float y = padTop;
-        final int perRow = padPerRow; // Figma: five tiles per row (seven in Compact)
+        final int perRow = padPerRow; // Figma: five tiles per row (eight in Compact, seven in Mac)
         for (int i = 0; i < everything.size(); i += perRow) y = addPadRow(everything.subList(i, Math.min(everything.size(), i + perRow)), y);
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();

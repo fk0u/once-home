@@ -437,28 +437,28 @@ final class MediaHome extends FrameLayout {
     /** The look's palette for the ONCE Live home: the same layout, restyled per theme (tvOS glass, Material 3 Expressive, Mac, 2013, One UI). */
     static final class Look {
         int navBg = 0x14FFFFFF, navStroke = 0x1FFFFFFF, navR = 999, tabOn = 0xFFFFFFFF, tabOnText = Ui.INK, tabR = 999, tabFocus = 0x33FFFFFF;
-        int cardR = 20, ring = 0xFFFFFFFF, ringW = 6, glow = 0xFFFFB066, btn = Ui.TEXT, btnText = 0xFF1C1613, btnR = 999, btn2 = 0x17FFFFFF;
-        int base = 0xFF15100D, deep = 0xFF08080D, cardTint = 0xFF1B2440, live = 0xFFD92D20, track = Ui.ACCENT;
+        int cardR = 20, ring = 0xFFFFFFFF, ringW = 6, glow = 0xFFFFB066, btn = Ui.PRIMARY, btnText = Ui.ON_PRIMARY, btnR = Ui.R_BTN, btn2 = 0x17FFFFFF; // shared tokens come from Ui.applyTheme
+        int base = 0xFF15100D, deep = 0xFF08080D, cardTint = 0xFF1B2440, live = Ui.LIVE_BADGE, track = Ui.ACCENT;
         boolean bold;
         static Look of(Context c) {
             Look l = new Look();
             switch (Cfg.p(c).getString("home_style", "tvos")) {
                 case "material": // Material 3 Expressive: tonal surfaces, primary-filled active tab and button, extra-large shapes
                     l.navBg = 0xFF2B2930; l.navStroke = 0; l.tabOn = 0xFFD0BCFF; l.tabOnText = 0xFF381E72; l.tabFocus = 0xFF4A4458;
-                    l.cardR = 28; l.ring = 0xFFD0BCFF; l.glow = 0xFFB69DF8; l.btn = 0xFFD0BCFF; l.btnText = 0xFF381E72; l.btn2 = 0xFF4A4458;
-                    l.base = 0xFF141218; l.deep = 0xFF0F0D13; l.cardTint = 0xFF4F378B; l.live = 0xFFB3261E; l.track = 0xFFD0BCFF; l.bold = true; break;
+                    l.cardR = 28; l.ring = 0xFFD0BCFF; l.glow = 0xFFB69DF8; l.btn2 = 0xFF4A4458;
+                    l.base = 0xFF141218; l.deep = 0xFF0F0D13; l.cardTint = 0xFF4F378B; l.bold = true; break;
                 case "mac": // macOS: a segmented control, system blue, 12pt corners
                     l.navBg = 0xCC2C2C2E; l.navStroke = 0x26FFFFFF; l.navR = 12; l.tabOn = 0xFF636366; l.tabOnText = 0xFFFFFFFF; l.tabR = 8; l.tabFocus = 0x400A84FF;
-                    l.cardR = 12; l.ring = 0xFF0A84FF; l.ringW = 5; l.glow = 0xFF0A84FF; l.btn = 0xFF0A84FF; l.btnText = 0xFFFFFFFF; l.btnR = 12; l.btn2 = 0x33FFFFFF;
-                    l.base = 0xFF161618; l.deep = 0xFF0B0B0D; l.cardTint = 0xFF2C2C2E; l.live = 0xFFFF453A; l.track = 0xFF0A84FF; break;
+                    l.cardR = 12; l.ring = 0xFF0A84FF; l.ringW = 5; l.glow = 0xFF0A84FF; l.btn2 = 0x33FFFFFF;
+                    l.base = 0xFF161618; l.deep = 0xFF0B0B0D; l.cardTint = 0xFF2C2C2E; break;
                 case "classic": // 2013 Apple TV: a flat text menu, near-square slate cards, blue glow
                     l.navBg = 0; l.navStroke = 0; l.tabOn = 0x00FFFFFF; l.tabOnText = 0xFFFFFFFF; l.tabR = 4; l.tabFocus = 0x403D8EF0;
-                    l.cardR = 4; l.ring = 0xFF8CC4FF; l.ringW = 4; l.glow = 0xFF3D8EF0; l.btn = 0xFF3D8EF0; l.btnText = 0xFFFFFFFF; l.btnR = 6; l.btn2 = 0x26FFFFFF;
-                    l.base = 0xFF141518; l.deep = 0xFF050506; l.cardTint = 0xFF2A2D33; l.live = 0xFFD92D20; l.track = 0xFF3D8EF0; break;
+                    l.cardR = 4; l.ring = 0xFF8CC4FF; l.ringW = 4; l.glow = 0xFF3D8EF0; l.btn2 = 0x26FFFFFF;
+                    l.base = 0xFF141518; l.deep = 0xFF050506; l.cardTint = 0xFF2A2D33; break;
                 case "compact": // One UI: solid rounded surfaces, bold type, blue accent
                     l.navBg = 0xFF242428; l.navStroke = 0; l.tabOn = 0xFFFFFFFF; l.tabOnText = 0xFF000000; l.tabFocus = 0xFF3A3A40;
-                    l.cardR = 26; l.ring = 0xFFFFFFFF; l.ringW = 5; l.glow = 0xFF3E91FF; l.btn = 0xFF3E91FF; l.btnText = 0xFFFFFFFF; l.btnR = 26; l.btn2 = 0xFF2C2C30;
-                    l.base = 0xFF000000; l.deep = 0xFF000000; l.cardTint = 0xFF1F2A44; l.live = 0xFFFF4A3D; l.track = 0xFF3E91FF; l.bold = true; break;
+                    l.cardR = 26; l.ring = 0xFFFFFFFF; l.ringW = 5; l.glow = 0xFF3E91FF; l.btn2 = 0xFF2C2C30;
+                    l.base = 0xFF000000; l.deep = 0xFF000000; l.cardTint = 0xFF1F2A44; l.bold = true; break;
             }
             return l;
         }

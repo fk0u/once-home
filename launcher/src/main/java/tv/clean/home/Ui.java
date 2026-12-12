@@ -39,7 +39,7 @@ final class Ui {
      *  extra-large shapes), Mac (system blue), Classic 2013 (Apple TV blue glow, tight corners), Compact (One UI blue). */
     static boolean HEAVY;
     /** Filled (primary) button colours and button corner radius per look: tvOS keeps its warm white pill, the others use their accent. */
-    static int PRIMARY = 0xFFFFF6EC, ON_PRIMARY = 0xFF1C1613, R_BTN = 999;
+    static int PRIMARY = 0xFFFFF6EC, ON_PRIMARY = 0xFF1C1613, R_BTN = 999, LIVE_BADGE = 0xFFD92D20;
     static void applyTheme(Context c) {
         String s = Cfg.p(c).getString("home_style", "tvos");
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
@@ -51,7 +51,8 @@ final class Ui {
         }
         boolean tv = "tvos".equals(s) || "minimal".equals(s);
         PRIMARY = tv ? TEXT : ACCENT; ON_PRIMARY = tv ? 0xFF1C1613 : ON_ACCENT;
-        R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : 999;
+        R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 999;
+        LIVE_BADGE = "material".equals(s) ? 0xFFB3261E : 0xFFD92D20; // the LIVE badge red (M3 error red in Material); both keep white text above 4.5:1
         HEAVY = "material".equals(s) || "compact".equals(s); // Material 3 Expressive and One UI set headings in heavier type
         GlassDrawable.skin(Home.skinFor(c)); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
