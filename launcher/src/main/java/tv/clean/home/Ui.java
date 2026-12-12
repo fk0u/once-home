@@ -51,8 +51,8 @@ final class Ui {
         }
         boolean tv = "tvos".equals(s) || "minimal".equals(s);
         PRIMARY = tv ? TEXT : ACCENT; ON_PRIMARY = tv ? 0xFF1C1613 : ON_ACCENT;
-        R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : 999;
-        LIVE_BADGE = "material".equals(s) ? 0xFFB3261E : "mac".equals(s) ? 0xFFFF453A : "compact".equals(s) ? 0xFFFF4A3D : 0xFFD92D20; // the LIVE badge red per look
+        R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 999;
+        LIVE_BADGE = "material".equals(s) ? 0xFFB3261E : 0xFFD92D20; // the LIVE badge red (M3 error red in Material); both keep white text above 4.5:1
         HEAVY = "material".equals(s) || "compact".equals(s); // Material 3 Expressive and One UI set headings in heavier type
         GlassDrawable.skin(Home.skinFor(c)); // every screen (Live too, even opened cold) draws in the look's surfaces
     }

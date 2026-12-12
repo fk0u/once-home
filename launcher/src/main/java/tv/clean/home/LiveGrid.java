@@ -51,7 +51,7 @@ final class LiveGrid {
         android.view.TextureView tex = new android.view.TextureView(a);
         pv.addView(tex, new FrameLayout.LayoutParams(-1, -1));
         TextView badge = a.t(I18n.get(lang, "tv.mh_live"), 14.3f, 600, 0xFFFFFFFF); badge.setLetterSpacing(0.12f);
-        badge.setPadding(px(13), px(5), px(13), px(5)); badge.setBackground(a.box(0xFFD92D20, 999, 0, 0));
+        badge.setPadding(px(13), px(5), px(13), px(5)); badge.setBackground(a.box(Ui.LIVE_BADGE, Ui.R_BTN, 0, 0));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); bl.setMarginStart(px(14)); bl.topMargin = px(14);
         pv.addView(badge, bl);
         a.preview = new LivePreview(a, tex, badge);

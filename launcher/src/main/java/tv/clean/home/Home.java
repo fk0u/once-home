@@ -899,7 +899,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         List<App> games = new ArrayList<>();
         for (App a : everything) if (a.game) games.add(a);
         float y = padTop;
-        final int perRow = padPerRow; // Figma: five tiles per row (seven in Compact)
+        final int perRow = padPerRow; // Figma: five tiles per row (eight in Compact, seven in Mac)
         for (int i = 0; i < everything.size(); i += perRow) y = addPadRow(everything.subList(i, Math.min(everything.size(), i + perRow)), y);
         padRowsView.getLayoutParams().height = (int) (y + dp(40));
         padRowsView.requestLayout();

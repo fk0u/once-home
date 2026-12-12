@@ -564,7 +564,7 @@ public class Live extends Activity {
         logoBox.setBackground(box(0xFFFFFFFF, 36, 0, 0));
         Ui.clip(logoBox, px(36));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        TextView fb = t("", 30, 600, 0xFF1C1613); // dark on the white logo box in every look fb.setGravity(Gravity.CENTER);
+        TextView fb = t("", 30, 600, 0xFF1C1613); fb.setGravity(Gravity.CENTER); // dark on the white logo box in every look
         logoBox.addView(fb, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-1, -1); ll.setMargins(px(18), px(18), px(18), px(18));
         logoBox.addView(logo, ll);
