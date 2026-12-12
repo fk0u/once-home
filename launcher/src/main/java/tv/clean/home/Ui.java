@@ -42,6 +42,8 @@ final class Ui {
     static int PRIMARY = 0xFFFFF6EC, ON_PRIMARY = 0xFF1C1613, R_BTN = 999, LIVE_BADGE = 0xFFD92D20;
     /** Card corner radius, the deep page colour of full-screen Live screens, and the soft-text tint (tvOS warm, others neutral). */
     static int R_CARD = 28, DEEP = 0xFF07080D, SOFT = 0xFFF6EC;
+    /** The default warm look (tvOS/Minimal): the rendered brand film and cocoa wallpaper scrims are made for it. */
+    static boolean WARM = true;
     /** [color] at [alpha] (0–255): theme tints for scrims, soft text and selected fills. */
     static int a(int alpha, int color) { return (alpha << 24) | (color & 0xFFFFFF); }
     static void applyTheme(Context c) { applyTheme(c, Cfg.p(c).getString("home_style", "tvos")); }
@@ -59,9 +61,9 @@ final class Ui {
         R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 999;
         LIVE_BADGE = "material".equals(s) ? 0xFFB3261E : 0xFFD92D20; // the LIVE badge red (M3 error red in Material); both keep white text above 4.5:1
         R_CARD = "mac".equals(s) ? 14 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 28;
-        DEEP = tv ? 0xFF07080D : BG_BOTTOM; SOFT = tv ? 0xFFF6EC : 0xFFFFFF;
+        WARM = tv; DEEP = tv ? 0xFF07080D : BG_BOTTOM; SOFT = tv ? 0xFFF6EC : 0xFFFFFF;
         HEAVY = "material".equals(s) || "compact".equals(s); // Material 3 Expressive and One UI set headings in heavier type
-        GlassDrawable.skin(Home.skinFor(s, Cfg.lite(c))); // every screen (Live too, even opened cold) draws in the look's surfaces
+        GlassDrawable.skin(Home.skinFor(s, Cfg.lite(c, s))); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
 

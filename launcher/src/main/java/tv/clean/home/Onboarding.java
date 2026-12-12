@@ -86,7 +86,7 @@ public class Onboarding extends Activity {
         }
         homeStyle = Cfg.p(this).getString("home_style", "tvos"); liveLayout = Live.layout(this); livePreview = LivePreview.enabled(this);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Ui.NIGHT);
+        root.setBackgroundColor(Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM);
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
         backdrop(root);
         // Figma "TV / Onboarding": copy on the left (x140, y200, 720 wide), the choices on the right (x1040, 740 wide)
@@ -216,7 +216,7 @@ public class Onboarding extends Activity {
     // ------------------------------------------------------------------ rendering
 
     void render() {
-        stepLabel.setTextColor(Ui.ACCENT); tintScrim(); // a look picked in the look step restyles setup right away
+        stepLabel.setTextColor(Ui.ACCENT); sub.setTextColor(Ui.a(0xCC, Ui.SOFT)); legend.setTextColor(Ui.a(0xB3, Ui.SOFT)); tintScrim(); // a look picked in the look step restyles setup right away
         list.removeAllViews(); footer.removeAllViews(); scroll.scrollTo(0, 0);
         if (focusKey == null) query = ""; // a new step: its search box is empty, so is the filter
         stepLabel.setText(t("step").replace("%s", (step.ordinal() + 1) + "/" + Step.values().length).toUpperCase(Locale.ROOT));
@@ -336,7 +336,7 @@ public class Onboarding extends Activity {
     /** First screen on a new TV: what ONCE is, how long setup takes, and how the remote works here. */
     void welcome(FrameLayout root) {
         LinearLayout w = new LinearLayout(this); w.setOrientation(LinearLayout.VERTICAL); w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(Cfg.lite(this) ? Ui.NIGHT : Ui.a(0xE6, Ui.BG_BOTTOM)); w.setClickable(true);
+        w.setBackgroundColor(Cfg.lite(this) ? (Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM) : Ui.a(0xE6, Ui.BG_BOTTOM)); w.setClickable(true);
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setImageResource(R.mipmap.ic_launcher);
         w.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
         TextView h = otv(72, 700, Ui.TEXT); h.setText(hint("welcome")); h.setGravity(Gravity.CENTER);
@@ -644,7 +644,7 @@ public class Onboarding extends Activity {
         r.setBackground(bg);
         r.setOnFocusChangeListener((v, f) -> {
             if (f && Ui.highContrast(this)) {
-                r.setBackground(Ui.focusRing(this, px(28)));
+                r.setBackground(Ui.focusRing(this, px(Ui.R_CARD)));
                 r.setTextColor(Ui.TEXT);
                 r.setText(build.apply(Ui.TEXT));
             } else {

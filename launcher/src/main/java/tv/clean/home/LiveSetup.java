@@ -113,7 +113,7 @@ public class LiveSetup extends Activity {
         d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S * 1.15f); d.setTypeface(Ui.font(a, 400)); d.setTextColor(Ui.a(0xCC, Ui.SOFT));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = Math.round(6 * S); c.addView(d, dl);
         int base = selected ? Ui.a(0x33, Ui.ACCENT) : 0x14FFFFFF;
-        c.setBackground(bg(S, base, 28, false));
+        c.setBackground(bg(S, base, Ui.R_CARD, false));
         c.setFocusable(true); c.setClickable(true); c.setTag(selected);
         c.setOnFocusChangeListener((v, f) -> {
             c.setBackground(bg(S, f ? 0x33FFFFFF : base, Ui.R_CARD, f));

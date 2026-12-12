@@ -178,7 +178,7 @@ public class LiveTv extends Activity {
 
         numOverlay = Ui.text(this, 52, 700, Ui.TEXT);
         numOverlay.setPadding((int) dp(30), (int) dp(16), (int) dp(30), (int) dp(16));
-        numOverlay.setBackground(new GlassDrawable(dp(20), Ui.GLASS, dp(1)));
+        numOverlay.setBackground(new GlassDrawable(dp(Math.min(Ui.R_CARD, 20)), Ui.GLASS, dp(1)));
         numOverlay.setGravity(Gravity.CENTER);
         numOverlay.setVisibility(View.GONE);
         root.addView(numOverlay, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
@@ -749,7 +749,7 @@ public class LiveTv extends Activity {
         b.setPadding(px(80), px(40), px(80), px(56));
         b.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF2000000, 0xCC000000, 0x00000000}));
         sNum = otv("", 72, 700, Ui.ON_PRIMARY); sNum.setGravity(Gravity.CENTER);
-        sNum.setPadding(px(28), px(10), px(28), px(10)); sNum.setBackground(obox(Ui.PRIMARY, Math.min(24, Ui.R_CARD)));
+        sNum.setPadding(px(28), px(10), px(28), px(10)); sNum.setBackground(obox(Ui.PRIMARY, Ui.R_CARD));
         b.addView(sNum);
         LinearLayout mid = new LinearLayout(this); mid.setOrientation(LinearLayout.VERTICAL);
         sName = otv("", 72, 700, 0xFFFFFFFF);
@@ -929,7 +929,7 @@ public class LiveTv extends Activity {
 
         // top left: [02] RCTI / programme · times   [LIVE]
         LinearLayout info = new LinearLayout(this); info.setGravity(Gravity.CENTER_VERTICAL);
-        bNum = otv("", 30, 600, 0xFFFFFFFF); bNum.setPadding(px(16), px(8), px(16), px(8)); bNum.setBackground(obox(0x26FFFFFF, 14));
+        bNum = otv("", 30, 600, 0xFFFFFFFF); bNum.setPadding(px(16), px(8), px(16), px(8)); bNum.setBackground(obox(0x26FFFFFF, Math.max(6, Ui.R_SMALL + 2)));
         info.addView(bNum);
         LinearLayout names = new LinearLayout(this); names.setOrientation(LinearLayout.VERTICAL);
         bName = otv("", 46, 600, 0xFFFFFFFF); bName.setLetterSpacing(-0.02f); bName.setMaxWidth(px(1100)); // wide enough for the longest channel names
