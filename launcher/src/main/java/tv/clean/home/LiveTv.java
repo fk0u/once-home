@@ -624,7 +624,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
-        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleChecked = false; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
+        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
     }
@@ -681,7 +681,7 @@ public class LiveTv extends Activity {
     /** How far behind live the current source aims to play (the chosen latency). */
     private long targetOffsetMs = 20_000;
     /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
-    boolean timeshifted, staleChecked; long lastDriftFix;
+    boolean timeshifted; long lastDriftFix, staleEndUs = -1, staleAt; int staleRebuf;
 
     /** How far behind the live edge we play, measured from the live window (newest segment minus position). The
      *  player's own live offset compares the broadcast clock (EXT-X-PROGRAM-DATE-TIME) with the TV's clock: streams without
@@ -694,22 +694,37 @@ public class LiveTv extends Activity {
         return player.getCurrentLiveOffset();
     }
 
-    /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
-     *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
-     *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
-    /** Some relay servers hand out a cached playlist that is minutes old (seen: astatv for RCTI / MNCTV): the player runs
-     *  out of segments, stalls, then sits minutes behind. Ten seconds after a source plays, its newest segment is compared
-     *  with the broadcast clock; more than 90 s old and another source is left → that one. Once per source. */
+    /** Some relay servers can't keep up (seen: astatv for RCTI / MNCTV): their playlist freezes or their segments come
+     *  too slowly, the player stalls again and again and ends up minutes behind live even after jumping back. Every 12 s
+     *  of a live source: playback stalled or the window did not grow (a live playlist gains a segment every few seconds),
+     *  while the picture is far behind, either more than a minute past the chosen distance from the newest segment or a
+     *  newest segment more than 90 s behind the broadcast clock → the channel's next source, if there is one. A fresh
+     *  server whose clock is merely wrong grows and plays smoothly, so it is kept. Not while paused or rewound. */
     void checkStalePlaylist(long now) {
-        if (staleChecked || !everReady || readySince < 0 || now - readySince < 10_000) return;
-        staleChecked = true;
+        if (timeshifted || !everReady || readySince < 0 || now - readySince < 5_000) return;
         if (source + 1 >= order.size() || !player.isCurrentMediaItemLive()) return;
+        Timeline t = player.getCurrentTimeline();
+        if (t.isEmpty()) return;
+        Timeline.Window w = t.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window());
+        if (w.durationUs == C.TIME_UNSET) return;
+        long endUs = w.positionInFirstPeriodUs + w.durationUs;
+        if (staleEndUs < 0) { staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount; return; }
+        if (now - staleAt < 12_000) return;
+        boolean frozen = endUs <= staleEndUs, stalled = rebufferCount > staleRebuf;
+        staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount;
         long clock = player.getCurrentLiveOffset(), window = liveEdgeOffsetMs();
-        if (clock == C.TIME_UNSET || window == C.TIME_UNSET || clock - window < 90_000) return;
-        tech.kousozo.tahoetv.core.DiagLog.add("live", "playlist basi (segmen terbaru " + ((clock - window) / 1000) + " dtk lalu) → sumber berikutnya");
+        if (window == C.TIME_UNSET || !(frozen || stalled)) return;
+        boolean farBehind = window > Math.max(targetOffsetMs, 20_000) + 60_000;
+        boolean oldPlaylist = clock != C.TIME_UNSET && clock - window > 90_000;
+        if (!farBehind && !oldPlaylist) return;
+        tech.kousozo.tahoetv.core.DiagLog.add("live", "sumber tak mengejar siaran (" + (window / 1000) + " dtk di belakang"
+                + (oldPlaylist ? ", segmen terbaru " + ((clock - window) / 1000) + " dtk lalu" : "") + (frozen ? ", playlist tidak bertambah" : ", macet") + ") → sumber berikutnya");
         nextSource();
     }
 
+    /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
+     *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
+     *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
     void keepLatency(long now) {
         if (timeshifted || !everReady || targetOffsetMs <= 0 || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
         long off = liveEdgeOffsetMs();
@@ -1961,7 +1976,7 @@ public class LiveTv extends Activity {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
         }
-        if (live == this) live = null; if (player != null) { player.pause(); timeshifted = true; } // resuming later continues where it stopped, like a pause if (Home.live != null) Home.live.pushState();
+        if (live == this) live = null; if (player != null) { player.pause(); timeshifted = true; } if (Home.live != null) Home.live.pushState(); // leaving counts as a pause: resuming continues where it stopped
     }
     @Override protected void onRestart() {
         super.onRestart();
