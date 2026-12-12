@@ -38,7 +38,7 @@ final class ExitReports {
                     if (why != null && why.startsWith("Killed") && e.getImportance() >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) why = null;
                     if (why != null) { // normal exits, user stops and updates are skipped
                         String msg = DiagLog.redact(why + " · " + e.getProcessName() + " · " + e.getDescription());
-                        String log = msg + "\nimportance=" + e.getImportance() + " pss=" + e.getPss() + "kB rss=" + e.getRss() + "kB\n" + DiagLog.redact(trace(e));
+                        String log = msg + "\nimportance=" + e.getImportance() + " pss=" + e.getPss() + "kB rss=" + e.getRss() + "kB\n" + DiagLog.redact(trace(e)) + logBefore(e.getTimestamp());
                         if (!ControlPlane.sendReport(profile, "crash", msg, log)) break; // offline: retry on the next start
                     }
                     seen = e.getTimestamp();
@@ -60,6 +60,22 @@ final class ExitReports {
             case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "Initialization failure";
             default: return null;
         }
+    }
+
+    /** The diagnostics lines from the minute before this exit (what was playing, memory, errors): the system's report alone
+     *  says only "killed", which left low-memory kills unexplained. */
+    private static String logBefore(long at) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US);
+        StringBuilder out = new StringBuilder();
+        String[] lines = DiagLog.text().split("\n");
+        int n = 0;
+        for (int i = lines.length - 1; i >= 0 && n < 40; i--) {
+            String l = lines[i];
+            if (l.length() < 19) continue;
+            try { long t = f.parse(l.substring(0, 19)).getTime(); if (t > at + 1000 || t < at - 10 * 60_000L) continue; } catch (Exception ex) { continue; }
+            out.insert(0, l + "\n"); n++;
+        }
+        return n == 0 ? "" : "\n-- log before the exit --\n" + out;
     }
 
     private static String trace(ApplicationExitInfo e) {

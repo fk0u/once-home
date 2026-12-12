@@ -719,6 +719,11 @@ public class Live extends Activity {
     }
 
     @Override protected void onPause() { super.onPause(); if (preview != null) preview.stop(); }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
+    }
+
     @Override protected void onDestroy() { if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

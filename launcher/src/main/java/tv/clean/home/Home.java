@@ -236,6 +236,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Lean.trim(this, level);
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) tech.kousozo.tahoetv.core.DiagLog.add("app", "memori menipis (level " + level + ") · " + Lean.mem());
     }
 
     @Override protected void onStop() {
