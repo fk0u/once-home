@@ -1086,6 +1086,11 @@ public class LiveTv extends Activity {
         if (guide.getVisibility() != View.VISIBLE || k < 0 || k >= allRows.length) { guideDirty = true; return; }
         View rowView = allRows[k];
         if (rowView == null) return; // not built yet: it is built with fresh data when the guide scrolls to it
+        updateRow(rowView, k, next);
+    }
+
+    /** One guide row's ★ and subtitle; the ★ / recent sections hold copies of a row, each updated on its own. */
+    void updateRow(View rowView, int k, Epg.Programme next) {
         LocalTv.Entry e = list.get(k);
         TextView star = rowView.findViewWithTag("star");
         if (star != null) star.setVisibility(favs().contains(e.getChannel().getUrl()) ? View.VISIBLE : View.GONE);
@@ -1163,12 +1168,14 @@ public class LiveTv extends Activity {
             if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 toggleFav(k);
-                refreshRow(k, next); guideDirty = true; // the ★ / recent sections hold copies of this row
+                refreshRow(k, next); if (k < allRows.length && v != allRows[k]) updateRow(v, k, next); // the focused copy too
+                guideDirty = true; // ★ / recent sections are rebuilt on the next open
                 return true;
             }
             if (code == KeyEvent.KEYCODE_MENU) {
                 remind(k, next);
-                refreshRow(k, next); guideDirty = true; // the ★ / recent sections hold copies of this row
+                refreshRow(k, next); if (k < allRows.length && v != allRows[k]) updateRow(v, k, next); // the focused copy too
+                guideDirty = true; // ★ / recent sections are rebuilt on the next open
                 return true;
             }
             return false;

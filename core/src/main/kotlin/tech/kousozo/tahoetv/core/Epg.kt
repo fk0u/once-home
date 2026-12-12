@@ -221,7 +221,7 @@ class Epg private constructor(
                 }
             }
             fun dedup(map: Map<String, MutableList<Programme>>): Map<String, List<Programme>> =
-                map.mapValues { (_, l) -> l.sortedBy { it.start }.fold(mutableListOf<Programme>()) { acc, p -> if (acc.isEmpty() || p.start >= acc.last().stop) acc += p; acc } }
+                map.mapValues { (_, l) -> l.filter { it.stop > it.start }.sortedBy { it.start }.fold(mutableListOf<Programme>()) { acc, p -> if (acc.isEmpty() || p.start >= acc.last().stop) acc += p; acc } }
             Epg(dedup(out), dedup(outById))
         }.getOrElse { if (it is OutOfMemoryError) throw it; EMPTY } // #197: let the screen report OOM
 
