@@ -67,5 +67,12 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 ## Tools used for drafting
 
 - **Figma:** the drafts themselves (this file's sections map one-to-one to its pages).
-- **Gemini (agy) and ChatGPT (Codex):** planned for a critique of each theme's layout and icons, and for wallpaper/background images for each variation. The backgrounds in the drafts are gradient stand-ins until those images exist. Running agy or Codex unattended needs the user's approval first.
+- **ChatGPT (Codex image generation):** made the wallpapers in [`theme-backgrounds/`](theme-backgrounds/), 1920 px wide JPEGs:
+  - tvOS: `tvos-default`, `-day`, `-night` and `-kids`
+  - Klasik: `klasik-linen`
+  - Ringkas: `ringkas-light` and `-dark`
+  - Mac: `mac-hills`, `-forest` and `-night`
+
+  They are original, with no text or logos. The Figma drafts use them as each screen's background. Material and Clean stay on flat colour by design.
+- **Gemini (agy):** will review layout, legibility at 3 m, focus visibility and D-pad paths per theme. That review is pending until the Google account behind agy is verified again.
 - **Claude:** this brief and the Figma build. Each theme then gets its own implementation PR under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV and the LG webOS TV.
