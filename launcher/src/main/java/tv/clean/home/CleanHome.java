@@ -397,6 +397,8 @@ final class CleanHome extends FrameLayout {
             target = Math.max(0, target);
         }
         if (target != scroll) { scroll = target; gridContent.animate().translationY(-scroll).setDuration(d).setInterpolator(new DecelerateInterpolator()).start(); }
+        // Game Day sits where the scrolled grid goes: out of the way while a lower row is up
+        if (sportPanel != null) sportPanel.animate().alpha(scroll > 0 ? 0f : 1f).setDuration(d == 0 ? 0 : 180).start();
         // glass highlight
         if (area == GRID && index < cards.size()) {
             float gw = tileW * FOCUS_SCALE + px(12), gh = tileH * FOCUS_SCALE + px(12);
