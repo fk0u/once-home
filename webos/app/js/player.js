@@ -9,6 +9,7 @@
   var timer = 0, osdTimer = 0, watchdog = 0, slateTimer = 0, recentTimer = 0, lastTime = -1, stuck = 0;
   var failed = false, tries = 0, seconds = 0, panel = null, resumeAt = 0, position = 0, savedAt = 0, sound = null, audio = null, toneAt = {};
   var synced = false, timeshift = false, driftAt = 0; // broadcast latency: lined up after tuning; viewer paused on purpose
+  var feed = { end: 0, since: 0 }; // the buffered end of the feed playing, to spot a server whose playlist froze
 
   function S() { return app.S; }
 
@@ -18,7 +19,7 @@
     list = entries; at = index; playing = entry; open = true; closePanel();
     document.body.className = 'playing';
     var good = U.store.get('good', {});
-    source = Math.max(0, entry.streams.indexOf(good[entry.key])); // the feed that worked last time first
+    source = L.startFeed(entry.streams, good[entry.key], U.store.get('slow', {}), Date.now()); // the feed that worked last time first, unless it kept freezing
     tries = 0; position = 0; resumeAt = entry.vod ? app.resumeAt(entry) : 0;
     delete entry.fromStart;
     clearTimeout(recentTimer);
@@ -29,6 +30,7 @@
   var attempts = 0;
   function tune() {
     failed = false; stuck = 0; lastTime = -1; synced = false; timeshift = false; clearTimeout(timer); clearInterval(slateTimer); silence();
+    feed.end = 0; feed.since = Date.now();
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
     status(attempts ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
@@ -229,8 +231,32 @@
     var now = Date.now();
     if (!first && now - driftAt < 30000) return true;
     var s = video.seekable, last = s.length - 1, end = s.end(last); // one range: a gap between ranges is not seekable
-    var to = L.liveSeek(s.start(last), end, video.currentTime, L.LATENCY[app.cfg.latency] || L.LATENCY.standard, first);
+    var target = Math.max(L.LATENCY[app.cfg.latency] || L.LATENCY.standard, U.store.get('lag', {})[playing.streams[source]] || 0); // a batch feed plays further back
+    var to = L.liveSeek(s.start(last), end, video.currentTime, target, first);
     if (to !== null && isFinite(to)) { driftAt = now; try { video.currentTime = to; } catch (e) { } }
+    return true;
+  }
+
+  /** The feed's server stopped adding segments. Some add them in batches (e.g. five minutes at once): a player near
+   *  the live edge runs dry until the next batch. The first time, such a feed is played that far behind (the distance
+   *  is remembered for it), so the next batch lands before the buffer ends. A feed that still runs dry, twice in ten
+   *  minutes, gives way to the channel's next one, which is then tried first for half an hour. */
+  function frozen() {
+    var b = video.buffered, t = Date.now();
+    if (!L.feedFrozen(feed, b.length ? b.end(b.length - 1) : 0, video.currentTime, t)) return false;
+    var url = playing.streams[source], lag = U.store.get('lag', {});
+    if (!lag[url] && video.seekable && video.seekable.length) {
+      lag[url] = L.BATCH_LAG; U.store.set('lag', L.trimMap(lag, 60));
+      feed.since = t; synced = keepLatency(true); // step back inside the window now
+      return true;
+    }
+    var froze = U.store.get('froze', {});
+    if (L.noteFreeze(froze, url, t) && playing.streams.length > 1) {
+      var slow = U.store.get('slow', {}); slow[url] = t; U.store.set('slow', L.trimMap(slow, 60));
+      froze[url] = []; source = (source + 1) % playing.streams.length;
+    }
+    U.store.set('froze', L.trimMap(froze, 60));
+    tune();
     return true;
   }
 
@@ -256,6 +282,7 @@
       if (video.currentTime === lastTime) { if (++stuck >= 4) { stuck = 0; if (!playing.vod && playing.streams.length > 1) source = (source + 1) % playing.streams.length; tune(); } }
       else stuck = 0;
       lastTime = video.currentTime;
+      if (!playing.vod && frozen()) return;
       if (synced) keepLatency(false); else synced = keepLatency(true);
     }, 5000);
     document.addEventListener('visibilitychange', function () { // another app on top: let go of the stream

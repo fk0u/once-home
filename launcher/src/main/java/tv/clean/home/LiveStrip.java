@@ -24,11 +24,15 @@ final class LiveStrip extends LinearLayout {
     }
 
     /** Shows up to [max] channels; rebuilds only when the list changed. */
+    private String builtSize = "";
+
     void show(List<LocalTv.Entry> entries, int max, float cardW, float cardH, float gap) {
         if (entries == null || entries.isEmpty()) { hide(); return; }
-        if (getChildCount() == 0 || getTag() != entries) {
+        String size = max + "x" + (int) cardW + "x" + (int) cardH + "x" + (int) gap + (Cfg.plain(getContext()) ? "c" : "");
+        // rebuilt for new channels and for new card sizes: after a look change the first pass may come from another layout
+        if (getChildCount() == 0 || getTag() != entries || !size.equals(builtSize)) {
             removeAllViews();
-            setTag(entries);
+            setTag(entries); builtSize = size;
             Context c = getContext();
             for (int i = 0; i < Math.min(max, entries.size()); i++) {
                 LocalTv.Entry e = entries.get(i);

@@ -276,7 +276,38 @@
     return off > want + Math.max(10, target / 2) ? end - want : null;
   }
 
-  var api = { CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
+  /** A live feed whose server stops adding segments (its playlist freezes) shows as a buffered end that no longer
+   *  moves. st remembers { end, since }; returns true when that end has been still for 12 s and playback is about to
+   *  run into it, so the player can reload before the picture stops instead of after. */
+  function feedFrozen(st, bufEnd, pos, t) {
+    if (!(bufEnd > 0) || bufEnd > st.end + 0.5) { st.end = bufEnd > 0 ? bufEnd : 0; st.since = t; return false; }
+    return t - st.since >= 12000 && bufEnd - pos < 6;
+  }
+
+  var FREEZE_WINDOW = 10 * 60000, SLOW_FOR = 30 * 60000;
+  /** How far behind the live edge a feed that adds segments in batches is played: one five-minute batch plus slack. */
+  var BATCH_LAG = 330;
+  /** Keeps a stored { url: value } map to its last n keys (insertion order), so it can't grow without end. */
+  function trimMap(m, n) { var k = Object.keys(m); for (var i = 0; i < k.length - n; i++) delete m[k[i]]; return m; }
+  /** Notes a freeze of url in froze ({ url: [times] }, kept to the last 10 minutes); true when it is the second one,
+   *  i.e. the feed should be set aside for the channel's next one. */
+  function noteFreeze(froze, url, t) {
+    var a = (froze[url] || []).filter(function (x) { return t - x < FREEZE_WINDOW; });
+    a.push(t); froze[url] = a;
+    return a.length >= 2;
+  }
+
+  /** The feed to start with: the one that worked last time, unless it was set aside for freezing in the last 30
+   *  minutes; then the first one that wasn't; when all were, the usual one. */
+  function startFeed(streams, good, slow, t) {
+    var ok = function (u) { return !(slow[u] != null && t - slow[u] < SLOW_FOR); };
+    var g = streams.indexOf(good);
+    if (g >= 0 && ok(good)) return g;
+    for (var i = 0; i < streams.length; i++) if (ok(streams[i])) return i;
+    return Math.max(0, g);
+  }
+
+  var api = { CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
     library: library, arrange: arrange, category: category, titleMatches: titleMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TahoeLib = api;
 })(this);
