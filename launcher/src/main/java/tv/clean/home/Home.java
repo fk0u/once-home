@@ -1661,7 +1661,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         boolean cf = contentFirst(this) && !TvViewer.simpleMode(this);
-        if (cf && (a == null || row <= 0 && !a.pkg.equals(Trending.YT) && !a.pkg.equals(Netflix.PKG))) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
+        if (cf) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
         heroAction.setVisibility(a == null || !part(tv.clean.home.theme.Part.HERO) ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
             hero.stopPreview();
@@ -1798,6 +1798,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void heroActivate() {
         if (dock.isEmpty()) return;
         int i = Math.min(lastDockCol, dock.size() - 1);
+        if (contentFirst(this) && !TvViewer.simpleMode(this) && !minimal(this)) // content first: the hero is always ONCE Live, so is its Watch button
+            for (int k = 0; k < dock.size(); k++) if (dock.get(k).pkg.equals(LiveTv.PKG)) { i = k; break; }
         App a = dock.get(i);
         if (a.pkg.equals(Trending.YT) && !trending.isEmpty()) { start(Trending.watch(trending.get(trendIndex % trending.size()).id), Trending.YT); return; }
         launch(a.launch, a, dockTiles.get(i));
