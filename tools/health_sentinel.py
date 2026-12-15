@@ -21,6 +21,7 @@ import re
 import ssl
 import sys
 import time
+import hashlib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,7 +35,7 @@ STATUS_MD = OUT_DIR / "STATUS.md"
 ONCE_DIR = ROOT / "data" / "once"
 LIVE_M3U = ONCE_DIR / "live.m3u"
 SERVERS_JSON = ONCE_DIR / "servers.json"
-PROBES_JSON = ONCE_DIR / "probes.json"  # last probe result per stream URL, kept across runs
+PROBES_JSON = ONCE_DIR / "probes.json"  # last probe result per stream (keyed by a hash of its URL), kept across runs
 DEAD_FOR_S = 48 * 3600  # a stream probed dead is left out of live.m3u for two days, then gets another chance
 
 DEFAULT_UA = "TiviMate/4.7.0"
@@ -230,11 +231,30 @@ def probe_stream(ch: dict) -> dict:
     return {
         "name": ch["name"],
         "source": ch["source"],
-        "url": ch["url"],
+        "url": ch["url"],  # redacted before status.json is written
         "status": status,
         "http_code": code,
         "latency_ms": ms,
     }
+
+
+def redact_url(url: str) -> str:
+    """URL as written to the committed snapshots: no user:password and every query value replaced, so stream tokens and
+    license keys from upstream playlists never land in git (secret scanners flag them on every PR that pulls main)."""
+    try:
+        u = urllib.parse.urlsplit(url)
+    except ValueError:
+        return "redacted"
+    netloc = u.hostname or ""
+    if u.port:
+        netloc += f":{u.port}"
+    query = "&".join(f"{k}=x" if v else k for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True))
+    return urllib.parse.urlunsplit((u.scheme, netloc, u.path, query, ""))
+
+
+def probe_key(url: str) -> str:
+    """probes.json key for a stream: a hash, so the full (possibly tokenized) URL is not stored."""
+    return hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
 
 
 def is_priority_channel(name: str) -> bool:
@@ -324,10 +344,12 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
         probes = json.loads(PROBES_JSON.read_text(encoding="utf-8"))
     except Exception:
         probes = {}
+    probes = {(probe_key(k) if "://" in k else k): v for k, v in probes.items()}  # older files were keyed by URL
     for c in probed:
-        prev = probes.get(c["url"], {})
+        key = probe_key(c["url"])
+        prev = probes.get(key, {})
         n = prev.get("n", 1) + 1 if prev.get("status") == c["status"] else 1
-        probes[c["url"]] = {"status": c["status"], "at": ts, "n": n, "code": c.get("http_code", 0)}
+        probes[key] = {"status": c["status"], "at": ts, "n": n, "code": c.get("http_code", 0)}
     probes = {u: p for u, p in probes.items() if ts - p.get("at", 0) < 7 * 86400}  # forget week-old results
 
     online = {s["id"] for s in servers if s["status"] == "online" and s["kind"] == "m3u"}
@@ -341,7 +363,7 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
             if url in seen:
                 continue
             seen.add(url)
-            p = probes.get(url)
+            p = probes.get(probe_key(url))
             # live-only, without punishing one flaky probe: replay-only at once, dead after two runs in a row or a 404/410
             if p and ts - p["at"] < DEAD_FOR_S and (p["status"] == "replay" or (p["status"] == "dead" and (p.get("n", 1) >= 2 or p.get("code") in (404, 410)))):
                 dropped += 1
@@ -412,7 +434,7 @@ def main() -> int:
             "avg_live_latency_ms": avg_latency,
         },
         "servers": server_results,
-        "channels": channel_results,
+        "channels": [{**c, "url": redact_url(c["url"])} for c in channel_results],
     }
 
     try:  # the playlist step must never stop status.json from being written
