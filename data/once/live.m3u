@@ -29,6 +29,12 @@ https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="CarubanTV.id@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3a/CarubanTV%28Low-res%29.png" http-referrer="https://stream.carubantv.id" group-title="Undefined",Caruban TV (1080p)
 #EXTVLCOPT:http-referrer=https://stream.carubantv.id
 https://stream.carubantv.id/hls/0/stream.m3u8
+#EXTINF:-1 tvg-id="CNBCIndonesia.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/CNBC_Indonesia_2025.svg/960px-CNBC_Indonesia_2025.svg.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Business",CNBC Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8
+#EXTINF:-1 tvg-id="CNNIndonesia.id@SD" tvg-logo="https://i.imgur.com/l0JyOrm.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="News",CNN Indonesia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8
 #EXTINF:-1 tvg-id="DAAITV.id@SD" tvg-logo="https://i.imgur.com/YC7JCHo.png" group-title="Religious",DAAI TV
 https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8
 #EXTINF:-1 tvg-id="DensFoodChannel.id@SD" tvg-logo="https://picture.dens.tv/wp/img/tvchannels_v1/340x160/1687501416_tvchannels_v1.jpg" group-title="Cooking",Dens Food Channel [Not 24/7]
@@ -2417,6 +2423,8 @@ https://astatv.karaa.web.id/api/s/6124.m3u8
 https://astatv.karaa.web.id/api/s/6157.m3u8
 #EXTINF:-1 tvg-id="6166" tvg-name="KultKrimi: Ein Fall für zwei" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_k7nhEoJdDkch4s7mDAvBGuau4ckBWkWxFLN_avf5hN-LbWNGviSovGvKDidGsjBhHgfpBg2jTDtoUiCzd20_2VMTspuWR_RDQ4tk56nm-us9cnWJxBrP19FPfil4Cg9gFMAT6_iMT3Y8HVSSJUA-yXwTw89S3-HE8az3grXpLOPCcQ" group-title="Entertainment",KultKrimi: Ein Fall für zwei
 https://astatv.karaa.web.id/api/s/6166.m3u8
+#EXTINF:-1 tvg-id="6155" tvg-name="KultKrimi: Küstenwache" tvg-logo="https://astatv.karaa.web.id/api/lg?t=NzwTTYDepNZ52DXjGgP3ytxtPi7qmiQjR2ez4LA30GIcj2tWpyakpoTrS2YEDAASQxm6F6BmbligIgXuqim24CGU5_PtY5CIQgiqpsSLTsdzZFBdJ-UFrCP4vHaAAsOiZpzo6-doCLwpERaRPqzsWovz5Z2Rokjn6ns2ShpJnBgobbg" group-title="Entertainment",KultKrimi: Küstenwache
+https://astatv.karaa.web.id/api/s/6155.m3u8
 #EXTINF:-1 tvg-id="6280" tvg-name="Kvart i Bold" tvg-logo="https://astatv.karaa.web.id/api/lg?t=vx0utF2KW7jth2TdCKMyZuWyKH8JozDTHvBIGOZa_IvHdm9Zi9Mx6wy0YUP2RgEEW6cVLZy4NrJ4BetZBcL0ypZsEFpOm2H79UdEze2BlxnxwndTYXdb9fIhreUm4rvkkpSqsrq-MPseHwkR5qZK04LTrOGQ" group-title="Entertainment",Kvart i Bold
 https://astatv.karaa.web.id/api/s/6280.m3u8
 #EXTINF:-1 tvg-id="5581" tvg-name="La Familia del Barrio" tvg-logo="https://astatv.karaa.web.id/api/lg?t=tH0gJXvO2Z-30rpi5RJJQQs0lYAb2X8p97-VRfHOesJqiyb6hjnJOutfpIYVNtTupbJVgbMbzE5X6ZhfnG63q57l7GcPt-6pNCdSS1QU5iK33JO8XQvlynh9Qjt08VzNDtY4W4P23FDyRUDaQQALd0qCGuKC" group-title="Entertainment",La Familia del Barrio
