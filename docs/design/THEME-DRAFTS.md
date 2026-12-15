@@ -64,9 +64,11 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Type:** Outfit.
 - **Variations:** Game Day off, Light (paper white), Kids.
 
-## v2: content-first Home (current direction)
+## v2: content-first Home (archived, not used)
 
-The first drafts read as wireframes: icons and colour blocks, with no programmes on screen, and most themes repeated the same clock → app row → widgets pattern. Each theme's page now has a **Home v2 — content-first** frame below the originals. In each one, real programme art leads, and each theme gets its own use pattern:
+**Decision:** version 1, the six screens and three variations per theme above, is the direction for every theme. v2 stays in Figma as dimmed frames labelled ARSIP, for reference only, and is not implemented.
+
+The idea behind v2: the first drafts read as wireframes: icons and colour blocks, with no programmes on screen, and most themes repeated the same clock → app row → widgets pattern. Each theme's page got a **Home v2 — content-first** frame below the originals. In each one, real programme art leads, and each theme gets its own use pattern:
 
 | Theme | Home v2 pattern |
 |---|---|
@@ -100,6 +102,6 @@ Every piece is original and fictional, with no text, logos or real people. It is
   - Mac: `mac-hills`, `-forest` and `-night`
 
   They are original, with no text or logos. The Figma drafts use them as each screen's background. Material and Clean stay on flat colour by design.
-- **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. v2 applies its findings.
+- **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. Its findings, listed under v2, still apply when version 1 is implemented.
 - **Gemini (agy):** the same review is still pending. agy keeps asking to re-verify its Google account before it runs.
 - **Claude:** this brief and the Figma build. Each theme then gets its own implementation PR under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV and the LG webOS TV.
