@@ -29,12 +29,6 @@ public final class Variant {
 
     public static void set(Context c, String theme, String v) { Theme.prefs(c).edit().putString("variant_" + theme, v).commit(); }
 
-    /** The current look and variation, as "theme/variant", e.g. "mac/forest". */
-    public static boolean is(Context c, String theme, String v) {
-        String t = Theme.prefs(c).getString("home_style", "tvos");
-        return t.equals(theme) && of(c, t).equals(v);
-    }
-
     /** Light variations draw dark text on a light Home (Ringkas Light/Colourful, Clean paper white). */
     public static boolean light(Context c) {
         String t = Theme.prefs(c).getString("home_style", "tvos"), v = of(c, t);

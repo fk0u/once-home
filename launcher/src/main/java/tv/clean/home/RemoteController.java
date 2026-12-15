@@ -354,7 +354,7 @@ final class RemoteController implements Companion.Listener, Tools {
                     else am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(Integer.parseInt(lv.replaceAll("\\D", "")) / 100f * am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), AudioManager.FLAG_SHOW_UI);
                     return "Volume diatur";
                 }
-                case "next_wallpaper": home.hero.nextWall(); return "Wallpaper diganti";
+                case "next_wallpaper": return home.hero.nextWall() ? "Wallpaper diganti" : "Variasi tema ini memakai gambarnya sendiri";
             }
         } catch (Exception e) { return "Gagal: " + e.getMessage(); }
         return "Tool tidak dikenal";

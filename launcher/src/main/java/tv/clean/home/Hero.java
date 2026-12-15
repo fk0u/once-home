@@ -266,12 +266,14 @@ final class Hero extends FrameLayout {
 
     final Runnable rotate = () -> nextWall();
 
-    void nextWall() {
+    /** Shows the next photo; false when there is none to switch to (no photos, or a variation keeps its own picture). */
+    boolean nextWall() {
         ui.removeCallbacks(rotate);
-        if (walls.isEmpty()) return;
+        if (walls.isEmpty() || variantWall(getContext()) != 0) return false;
         wallIndex = (wallIndex + 1) % walls.size();
         getContext().getSharedPreferences("home", Context.MODE_PRIVATE).edit().putInt("wp", wallIndex).apply();
         showWall(true);
+        return true;
     }
 
     private void updateAttributionView() {

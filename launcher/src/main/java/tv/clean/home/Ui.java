@@ -61,7 +61,7 @@ final class Ui {
             case "material/mono": ACCENT = 0xFFE4E4E4; ON_ACCENT = 0xFF1A1A1A; RING = 0xFFFFFFFF; BG_TOP = 0xFF262626; BG_BOTTOM = 0xFF111111; break;
             case "material/contrast": ACCENT = 0xFFFFD84D; ON_ACCENT = 0xFF1A1400; RING = 0xFFFFFFFF; BG_TOP = 0xFF000000; BG_BOTTOM = 0xFF000000; break;
             case "classic/black": BG_TOP = 0xFF0A0A0A; BG_BOTTOM = 0xFF000000; break;
-            case "classic/blue": ACCENT = 0xFF5AA7FF; RING = 0xFFFFFFFF; BG_TOP = 0xFF2F5D92; BG_BOTTOM = 0xFF0C2140; break;
+            case "classic/blue": ACCENT = 0xFF5AA7FF; ON_ACCENT = 0xFF0C2140; RING = 0xFFFFFFFF; BG_TOP = 0xFF2F5D92; BG_BOTTOM = 0xFF0C2140; break;
             case "mac/night": BG_TOP = 0xFF1C1C1E; BG_BOTTOM = 0xFF0A0A0C; break;
         }
         boolean tv = "tvos".equals(s) || "minimal".equals(s);

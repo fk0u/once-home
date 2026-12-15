@@ -596,7 +596,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         gap = dp(simple ? 18 : compact ? 12 : classic ? 8 : 16);
         tileH = tileW * 9 / 16;
         if (macLook(this) && !simple) { tileW = tileH = dp(64); gap = dp(10); }
-        if ("tvos".equals(Cfg.p(this).getString("home_style", "tvos")) && tv.clean.home.theme.Variant.kids(this) && !simple) { int n = Math.max(6, dock.size()); /* the dock may not be loaded yet: size for at least six */ tileW = Math.min(tileW * 1.2f, (W - 2 * M - dp(32) - (n - 1) * gap) / n); tileH = tileW * 9 / 16; } // Kids: bigger banners, still inside the screen
+        if ("tvos".equals(Cfg.p(this).getString("home_style", "tvos")) && tv.clean.home.theme.Variant.kids(this) && !simple) { int n = Math.max(dock.size(), HomeDock.dockSlotCap(this)); /* the dock may not be loaded yet: size for its cap */ tileW = Math.min(tileW * 1.2f, (W - 2 * M - dp(32) - (n - 1) * gap) / n); tileH = tileW * 9 / 16; } // Kids: bigger banners, still inside the screen
         if (compact) { tileW = tileH = dp(70); gap = dp(16); } // One UI: an app bar of squircle icons
         if (classic) { gap = dp(20); tileW = (W - 2 * dp(56) - 4 * gap) / 5f; tileH = tileW * 0.56f; } // Classic 2013: five glossy tiles across the screen // Mac: small square app icons, like a real MacBook Dock
         // the Figma "TV / Aplikasi" grid: 300 x 170 tiles, 32 apart, rows 40 apart, label below, on the 1920 grid

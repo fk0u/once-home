@@ -122,8 +122,10 @@ final class CleanHome extends FrameLayout {
     /** White text and lines become near-black on the paper-white variation, keeping their alpha. */
     int ink(int color) { return light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
 
-    TextView text(float sp, int wght, int color, float spacing) {
-        color = ink(color);
+    TextView text(float sp, int wght, int color, float spacing) { return rawText(sp, wght, ink(color), spacing); }
+
+    /** Text as given, without ink(): for panels that stay dark in the light variation (the App library). */
+    TextView rawText(float sp, int wght, int color, float spacing) {
         TextView t = new TextView(h);
         t.setTypeface(Ui.font(h, wght));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u * Ui.textScale(h));
@@ -288,7 +290,7 @@ final class CleanHome extends FrameLayout {
         gridFrame.addView(gridContent, new FrameLayout.LayoutParams(-1, -2));
         float inner = W - px(112) - px(20);
         cell = inner / COLS;
-        tileW = Math.max(px(80), Math.min(px(180), (cell - px(12)) / FOCUS_SCALE));
+        tileW = Math.max(px(80), Math.min(px("kids".equals(variant) ? 216 : 180), (cell - px(12)) / FOCUS_SCALE)); // Kids: bigger tiles
         tileH = tileW * 101f / 180f;
         itemH = tileH + px(45);
         dockRowH = itemH + px(18);
@@ -826,12 +828,12 @@ final class CleanHome extends FrameLayout {
             panel.setBackground(bg); panel.setElevation(16 * u);
             LinearLayout head = new LinearLayout(c.h); head.setGravity(Gravity.CENTER_VERTICAL);
             head.setPadding((int) (12 * u), (int) (4 * u), (int) (8 * u), (int) (4 * u));
-            TextView title = c.text(22, 500, 0xFFFFFFFF, 0f); title.setText(I18n.get(c.lang, "tv.clean_library"));
+            TextView title = c.rawText(22, 500, 0xFFFFFFFF, 0f); title.setText(I18n.get(c.lang, "tv.clean_library"));
             head.addView(title, new LinearLayout.LayoutParams(0, (int) (36 * u), 1));
-            count = c.text(13, 400, 0xA6FFFFFF, 0f); count.setPadding(0, 0, (int) (12 * u), 0);
+            count = c.rawText(13, 400, 0xA6FFFFFF, 0f); count.setPadding(0, 0, (int) (12 * u), 0);
             head.addView(count);
             panel.addView(head, new LinearLayout.LayoutParams(-1, (int) (44 * u)));
-            TextView hint = c.text(13, 400, 0xBBFFFFFF, 0f); hint.setText(I18n.get(c.lang, "tv.clean_lib_hint"));
+            TextView hint = c.rawText(13, 400, 0xBBFFFFFF, 0f); hint.setText(I18n.get(c.lang, "tv.clean_lib_hint"));
             hint.setPadding((int) (12 * u), 0, (int) (12 * u), (int) (6 * u));
             panel.addView(hint, new LinearLayout.LayoutParams(-1, (int) (26 * u)));
             shelf = new FrameLayout(c.h); shelf.setClipChildren(true);
@@ -858,10 +860,10 @@ final class CleanHome extends FrameLayout {
             ImageView icon = new ImageView(c.h);
             try { icon.setImageDrawable(LiveTv.PKG.equals(a.pkg) ? c.h.getApplicationInfo().loadIcon(c.h.getPackageManager()) : a.module != null ? c.h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music) : c.h.getPackageManager().getApplicationIcon(a.pkg)); } catch (Exception e) { icon.setImageDrawable(a.banner); }
             it.addView(icon, new LinearLayout.LayoutParams((int) (60 * u), (int) (60 * u)));
-            TextView name = c.text(15, 500, 0xFFFFFFFF, 0f); name.setText(a.label); name.setGravity(Gravity.CENTER); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
+            TextView name = c.rawText(15, 500, 0xFFFFFFFF, 0f); name.setText(a.label); name.setGravity(Gravity.CENTER); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, (int) (44 * u)); nl.topMargin = (int) (10 * u);
             it.addView(name, nl);
-            TextView st = c.text(11, 400, 0xBBFFFFFF, 0f); st.setGravity(Gravity.CENTER); st.setTag("st");
+            TextView st = c.rawText(11, 400, 0xBBFFFFFF, 0f); st.setGravity(Gravity.CENTER); st.setTag("st");
             it.addView(st, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) cw, (int) ch);
             lp.leftMargin = lp.rightMargin = (int) (6 * u); lp.topMargin = lp.bottomMargin = (int) (2 * u);
