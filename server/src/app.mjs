@@ -2,6 +2,7 @@ import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
+import { defaultFetchSports } from "./sports.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import { createDeviceAuth } from "./device-auth.mjs";
 import { fetchProject as defaultFetchProject } from "./project.mjs";
@@ -390,6 +391,8 @@ export function createTahoeServer({
   fetchDownloads = defaultFetchDownloads,
   fetchProject = () => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", projectCache.value),
   downloadsTtlMs = 60 * 60_000,
+  fetchSports = () => defaultFetchSports(),
+  sportsTtlMs = 30 * 60_000,
   deviceAuthMode = "soft",
   deviceSecret = "",
 }) {
@@ -473,6 +476,21 @@ export function createTahoeServer({
     return postersCache.value;
   }
   let channelsCache = { at: 0, value: null };
+  let sportsCache = { at: 0, value: null };
+  let sportsInFlight = null; // the free source allows ~30 calls a minute: one refresh for every TV
+  let sportsRetryAt = 0;
+  async function getCachedSports() {
+    const now = Date.now();
+    if (sportsCache.value && now - sportsCache.at < sportsTtlMs) return sportsCache.value;
+    if (now < sportsRetryAt) return sportsCache.value;
+    if (!sportsInFlight) sportsInFlight = (async () => {
+      try { sportsCache = { at: Date.now(), value: { games: await fetchSports(), updated_at: new Date().toISOString() } }; }
+      catch { sportsRetryAt = Date.now() + 5 * 60_000; /* keep the stale games */ } finally { sportsInFlight = null; }
+    })();
+    // a cold cache takes ~35 s upstream: answer with what we have (or 503) instead of holding the TV that long
+    if (!sportsCache.value) await Promise.race([sportsInFlight, new Promise((ok) => setTimeout(ok, 1500))]);
+    return sportsCache.value;
+  }
 
   function corsHeaders(req) {
     const origin = req.headers.origin;
@@ -664,6 +682,13 @@ export function createTahoeServer({
         const p = await getCachedPosters();
         if (!p) return sendJson(res, 503, { error: "Posters unavailable" }, cors);
         return sendJson(res, 200, p, { ...cors, "Cache-Control": "public, max-age=1800" });
+      }
+
+      if (method === "GET" && path === "/api/public/sports") {
+        // Clean look's Game Day panel: last result and next fixture per league, refreshed every 30 minutes.
+        const s = await getCachedSports();
+        if (!s) return sendJson(res, 503, { error: "Sports unavailable" }, cors);
+        return sendJson(res, 200, s, { ...cors, "Cache-Control": "public, max-age=900" });
       }
 
       if (method === "GET" && path === "/api/public/catalog") {
