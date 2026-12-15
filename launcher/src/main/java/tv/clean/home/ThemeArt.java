@@ -51,6 +51,12 @@ final class ThemeArt {
         String look = Cfg.p(h).getString("home_style", "tvos");
         boolean icons = Home.iconLook(h) && !TvViewer.simpleMode(h);
         Brand b = on(h) ? brand(a) : null;
+        if ("material".equals(look) && !TvViewer.simpleMode(h)) { // Material Flow (Pixel): every app's real icon in a Material 3 Expressive shape
+            if (!a.icon) a.real = a.banner; // its own TV banner, for the brand pills
+            a.banner = Flow.icon(h, HomeDock.rawIcon(h, pm, a), a.pkg == null ? 0 : a.pkg.hashCode()); a.icon = true;
+            a.color = Ui.average(a.banner);
+            return;
+        }
         if (b == null) { if (icons) HomeDock.iconize(h, pm, a, "compact".equals(look) ? 0.30f : 0.225f); return; } // Mac and Ringkas show every app as an icon (their look), in their own corner radius
         switch (look) {
             case "mac": a.banner = squircle(h, b, 0.225f); a.icon = true; break;
