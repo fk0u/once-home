@@ -112,10 +112,12 @@ final class FirstHome extends FrameLayout {
     private String signature() {
         StringBuilder b = new StringBuilder(lang);
         List<LocalTv.Entry> ch = Live.cached;
-        if (ch != null) for (int i = 0; i < Math.min(10, ch.size()); i++) b.append('|').append(ch.get(i).getName());
+        if (ch != null) for (int i = 0; i < Math.min(10, ch.size()); i++) { LocalTv.Entry e = ch.get(i); b.append('|').append(e.getName()).append('@').append(e.getChannel().getUrl()).append('/').append(e.getCategory()); } // a refreshed source or category replaces the card
         b.append('#').append(recent());
         b.append('#'); for (Home.App a : h.dock) b.append(a.pkg).append(',');
-        b.append('#').append(h.posters().size()).append('#').append(h.phoneMedia() != null);
+        b.append('#'); for (Trending.Video v : h.posters()) b.append(v.id).append(',');
+        JSONObject m = h.phoneMedia();
+        b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }
@@ -241,6 +243,7 @@ final class FirstHome extends FrameLayout {
             float x = dx + pad + i * (icon + gap), y = 1080 - 26 - pad - icon;
             iv.setTag(pad0 ? "d:all" : "d:" + a.pkg);
             String label = a == null ? I18n.get(lang, "tv.v2_all_apps") : a.label;
+            iv.setContentDescription(label);
             focusable(iv, 24, () -> { if (a == null) h.openPad(); else h.launch(a.launch, a, null); }, f -> {
                 if (!f) { tip.animate().alpha(0f).setDuration(Ui.dur(h, Ui.FAST)).start(); return; }
                 tip.setText(label);
@@ -410,6 +413,7 @@ final class FirstHome extends FrameLayout {
             else if (a.icon) { s.setImageDrawable(a.banner); s.setScaleType(ImageView.ScaleType.FIT_CENTER); s.setPadding(px(26), px(26), px(26), px(26)); }
             else { s.setImageDrawable(a.banner); s.setScaleType(ImageView.ScaleType.FIT_CENTER); s.setPadding(px(14), px(14), px(14), px(14)); }
             s.setTag(a == null ? "t:all" : "t:" + a.pkg);
+            s.setContentDescription(a == null ? I18n.get(lang, "tv.v2_all_apps") : a.label);
             focusable(s, -1, () -> { if (a == null) h.openPad(); else h.launch(a.launch, a, null); }, f -> { s.setRing(f); if (f) scrollBody(0); }, true);
             body.addView(s, at(96 + i * 221, 712, 132, 132));
             TextView l = tv(a == null ? I18n.get(lang, "tv.v2_all") : a.label, 22, 500, 0xE6FFFFFF); l.setGravity(Gravity.CENTER);
@@ -449,7 +453,7 @@ final class FirstHome extends FrameLayout {
         go.setOnFocusChangeListener(chain(go.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
         matHero.addView(go, at(54, 310, -1, 90));
         primary = go;
-        ImageView info = Ui.icon(h, R.drawable.ic_info, 0, 0xFFFFFFFF); info.setPadding(px(22), px(22), px(22), px(22));
+        ImageView info = Ui.icon(h, R.drawable.ic_info, 0, 0xFFFFFFFF); info.setPadding(px(22), px(22), px(22), px(22)); info.setContentDescription(I18n.get(lang, "tv.mh_details"));
         info.setTag("t:info");
         focusable(info, 999, () -> h.start(new Intent(h, Live.class)), f -> info.setBackground(f ? round(0x40FFFFFF, 999) : null), true);
         matHero.addView(info, at(330, 310, 90, 90));
@@ -759,6 +763,8 @@ final class FirstHome extends FrameLayout {
         if (fill != 0) b.setBackground(oval(fill));
         b.addView(Ui.icon(h, icon, 0, tint), new LayoutParams(px(size * 0.42f), px(size * 0.42f), Gravity.CENTER));
         b.setTag(tag);
+        String name = icon == R.drawable.ic_search_cari ? "tv.cari_title" : icon == R.drawable.ic_toggles ? "tv.control_center" : icon == R.drawable.ic_user ? "tv.cc_switch_profile" : "tv.v2_settings";
+        b.setContentDescription(I18n.get(lang, name)); // icon-only: TalkBack reads this
         focusable(b, size / 2f, click, null, true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(size), px(size)); lp.setMarginStart(px(14));
         parent.addView(b, lp);
@@ -784,11 +790,13 @@ final class FirstHome extends FrameLayout {
         float lw = Math.min(w * 0.42f, 300), lh = Math.min(hgt * 0.42f, 180);
         f.addView(logo, new LayoutParams(px(lw), px(lh), Gravity.CENTER));
         Ui.bindLogo(e.getChannel().getLogo(), logo, fb, e.getName());
-        Bitmap b = snapshot(e.getChannel().getUrl(), px(w));
-        if (b != null) {
-            ImageView snap = new ImageView(h); snap.setScaleType(ImageView.ScaleType.CENTER_CROP); snap.setImageBitmap(b);
-            f.addView(snap, new LayoutParams(-1, -1));
-        }
+        ImageView snap = new ImageView(h); snap.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        f.addView(snap, new LayoutParams(-1, -1));
+        String url = e.getChannel().getUrl(); int width = px(w);
+        Net.local.execute(() -> { // decoded off the UI thread: a rebuild places many cards at once
+            Bitmap b = snapshot(url, width);
+            if (b != null) snap.post(() -> snap.setImageBitmap(b));
+        });
         return f;
     }
 

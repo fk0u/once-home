@@ -168,7 +168,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             warming = false;
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
             if (mediaHome != null) mediaHome.refresh();
-            if (contentFirst(this)) renderHero();
+            if (contentFirst(this) && !isFinishing() && !isDestroyed()) renderHero();
         }, e -> { }, () -> warming = false);
     }
 
@@ -731,7 +731,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             greeting.setVisibility(View.INVISIBLE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.INVISIBLE);
             dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
             if (classicLine != null) classicLine.setVisibility(View.GONE);
-        } else topBar.setVisibility(View.VISIBLE);
+        } // covered (launchpad, ONCE Live): render() and launcherChrome() already set the top bar for that screen
         first.setVisibility(up ? View.VISIBLE : View.INVISIBLE);
         if (firstOn() && (wasBlocked || first.findFocus() == null)) first.focusLast(); // back from the launchpad or a sheet
     }
