@@ -158,8 +158,11 @@ final class Tile extends FrameLayout {
 
     /** Mac look: the app's icon as a macOS app icon, a rounded square in the icon's own colour with the
      *  icon centred on it (TV icons come in every shape; this gives the Dock and Launchpad one shape). */
-    static Drawable macIcon(Context c, Drawable icon) {
-        int S = 192; float pad = S * 0.06f, r = S * 0.225f;
+    static Drawable macIcon(Context c, Drawable icon) { return macIcon(c, icon, 0.225f); }
+
+    /** As macIcon, with the look's corner radius (Ringkas squircles are rounder). */
+    static Drawable macIcon(Context c, Drawable icon, float radius) {
+        int S = 192; float pad = S * 0.06f, r = S * radius;
         Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(bm);
         int avg = icon == null ? 0xFF3A3A3C : Ui.average(icon);

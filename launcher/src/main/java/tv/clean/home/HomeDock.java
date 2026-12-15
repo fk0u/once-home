@@ -60,19 +60,18 @@ final class HomeDock {
     }
 
     /** Mac look: replace the app's banner with its icon, drawn as a macOS app icon. */
-    static void iconize(Home h, PackageManager pm, Home.App a) {
+    static void iconize(Home h, PackageManager pm, Home.App a, float radius) {
         Drawable ic = null;
         try {
             if (LiveTv.PKG.equals(a.pkg)) ic = h.getApplicationInfo().loadIcon(pm); // ONCE Live: ONCE's own icon
             else if (a.module != null) ic = h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music);
             else ic = pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) {}
-        a.banner = Tile.macIcon(h, ic); a.icon = true; a.color = Ui.average(a.banner);
+        a.banner = Tile.macIcon(h, ic, radius); a.icon = true; a.color = Ui.average(a.banner);
     }
 
     static void loadApps(Home h) {
         final String keep = h.focusedApp() == null ? null : h.focusedApp().pkg;
-        final boolean mac = Home.iconLook(h) && !TvViewer.simpleMode(h); // Mac and One UI: every banner becomes an app icon
         final boolean cls = Cfg.plain(h); // Classic 2013: apps without a banner get a vivid glossy tile
         Net.local.execute(() -> {
             if (h.isDestroyed()) return;
@@ -113,7 +112,7 @@ final class HomeDock {
                 a.color = Ui.average(a.banner);
                 found.put(a.pkg, a);
             }
-            if (mac) for (Home.App a : found.values()) iconize(h, pm, a);
+            for (Home.App a : found.values()) ThemeArt.apply(h, pm, a); // each look draws the apps in its own icon language
             if (h.kids()) found.keySet().retainAll(Kids.apps(h));
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();

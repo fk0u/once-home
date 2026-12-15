@@ -297,7 +297,11 @@ final class RemoteController implements Companion.Listener, Tools {
     }
 
     @Override public void onUploaded(String kind) {
-        if (kind.equals("photo") || kind.equals("wallpaper")) { home.hero.loadWalls(); home.toast("Foto diterima dari HP"); }
+        if (kind.equals("wallpaper")) { // "Wallpaper TV" on the phone: the photo becomes Home's background right away
+            home.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).edit().putString("wall_pick", "mine").apply();
+            home.hero.showNewest();
+            home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.wall_received"));
+        } else if (kind.equals("photo")) { home.hero.loadWalls(); home.toast("Foto diterima dari HP"); }
         else home.toast("Suara adzan disimpan");
     }
 

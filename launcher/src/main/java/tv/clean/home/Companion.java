@@ -368,6 +368,8 @@ final class Companion extends NanoWSD {
         String name = new File(s.getParms().getOrDefault("name", "upload")).getName().replaceAll("[^A-Za-z0-9._-]", "_");
         if (kind.equals("adzan")) name = name.toLowerCase(Locale.ROOT).contains("subuh") ? "adzan_subuh.mp3" : "adzan.mp3";
         else if (!name.matches("(?i).*\\.(jpe?g|png|webp)")) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "bukan gambar"));
+        if (kind.equals("wallpaper") && "guest".equals(ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
+            return json(Response.Status.FORBIDDEN, new JSONObject().put("error", "profil tamu memakai latar tema")); // a guest Home always shows the theme's background
         long len = Long.parseLong(s.getHeaders().getOrDefault("content-length", "0"));
         if (len <= 0 || len > MAX_UPLOAD) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "ukuran tidak valid"));
         File dir = ctx.getExternalFilesDir(dirName);

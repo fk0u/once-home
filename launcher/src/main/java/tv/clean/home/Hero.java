@@ -104,6 +104,33 @@ final class Hero extends FrameLayout {
     static ImageView img(Context c) { ImageView v = new ImageView(c); v.setScaleType(ImageView.ScaleType.CENTER_CROP); return v; }
 
     /** "personal" = wallpapers + phone photos + free photo API; "default" = the built-in gradient (unless API source is chosen). */
+    /** Where Home's wallpaper comes from: "theme" (the look's own background, the default), "mine" (photos sent from
+     *  the phone, else the theme's) or "daily" (the free daily photo plus the phone's photos, the old behaviour). */
+    static String wallPick(Context c) {
+        SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
+        if ("guest".equals(p.getString("profile", "main"))) return "theme";
+        String v = p.getString("wall_pick", "theme");
+        return "mine".equals(v) || "daily".equals(v) ? v : "theme";
+    }
+
+    /** Photos sent from the phone (Settings → Wallpaper → My photos). */
+    private static volatile Boolean mine; // cached: Home's signature asks often; loadWalls() (new uploads, settings) clears it
+
+    static boolean hasMine(Context c) {
+        Boolean m = mine;
+        if (m == null) mine = m = scanMine(c);
+        return m;
+    }
+
+    private static boolean scanMine(Context c) {
+        for (String sub : new String[]{"wallpapers", "photos"}) {
+            File dir = c.getExternalFilesDir(sub);
+            String[] names = dir == null ? null : dir.list();
+            if (names != null) for (String n : names) if (n.matches("(?i).*\\.(jpe?g|png|webp)")) return true;
+        }
+        return false;
+    }
+
     static String wallMode(Context c) {
         SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
         return "guest".equals(p.getString("profile", "main")) ? "default" : p.getString("wall_mode", "personal");
@@ -126,7 +153,15 @@ final class Hero extends FrameLayout {
             case "compact/light": return R.drawable.theme_compact_light;
             case "compact/dark": return R.drawable.theme_compact_dark;
             case "compact/colourful": return -1; // drawn: pastel blobs on cream
-            default: return 0;
+            case "compact/default": return R.drawable.theme_compact_light; // Ringkas is light by default
+            case "mac/default": return R.drawable.theme_mac_hills; // Sonoma
+            case "tvos/default": return -2; // drawn: the navy and amber aurora
+            case "material/default": return -3; // drawn: flat tonal surfaces
+            case "material/teal": return -4;
+            case "material/mono": return -5;
+            case "material/contrast": return -6;
+            case "minimal/light": return -8; // paper white
+            default: return t.equals("minimal") ? -7 : 0; // Clean: near black with a red glow
         }
     }
 
@@ -141,18 +176,7 @@ final class Hero extends FrameLayout {
         if (defaultWall != null && defaultWallDay == day && defaultWallRes == res) return defaultWall; // a new day picks the next photo
         defaultWallDay = day; defaultWallRes = res; defaultWall = null; // the old one stays alive in its views until they swap it
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
-        if (res == -1) { // Ringkas Colourful: cream with peach, lilac and mint blobs (the Figma variation)
-            Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
-            Canvas c = new Canvas(bm); c.drawColor(0xFFFFF4E8);
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-            float[][] blobs = {{0.08f, 0.1f, 0.55f, 0xFFC9A8}, {0.92f, 0.15f, 0.55f, 0xC8B6FF}, {0.55f, 1.0f, 0.6f, 0xA8E6CF}};
-            for (float[] b : blobs) {
-                float r = b[2] * w;
-                p.setShader(new RadialGradient(b[0] * w, b[1] * h, r, 0xE6000000 | (int) b[3], (int) b[3], Shader.TileMode.CLAMP));
-                c.drawCircle(b[0] * w, b[1] * h, r, p);
-            }
-            return defaultWall = bm;
-        }
+        if (res < 0) return defaultWall = drawn(res, w, h); // a look's own drawn background
         try {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565;
             Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), res, o);
@@ -175,20 +199,47 @@ final class Hero extends FrameLayout {
         return defaultWall = bm;
     }
 
+    /** The drawn backgrounds of the Figma drafts: a base colour with soft colour blobs {x, y, radius, rgb, alpha}. */
+    private static Bitmap drawn(int res, int w, int h) {
+        int base; float[][] blobs;
+        switch (res) {
+            case -1: base = 0xFFFFF4E8; blobs = new float[][]{{0.08f, 0.1f, 0.55f, 0xFFC9A8, 0.9f}, {0.92f, 0.15f, 0.55f, 0xC8B6FF, 0.9f}, {0.55f, 1.0f, 0.6f, 0xA8E6CF, 0.9f}}; break; // Ringkas Colourful
+            case -2: base = 0xFF0B1026; blobs = new float[][]{{0.12f, 0.25f, 0.6f, 0x1E3A8A, 0.8f}, {0.88f, 0.05f, 0.5f, 0xF59E0B, 0.75f}, {0.95f, 0.6f, 0.55f, 0x7C3AED, 0.7f}, {0.5f, 1.05f, 0.5f, 0xBE185D, 0.45f}}; break; // tvOS aurora
+            case -3: base = 0xFF1C1412; blobs = new float[0][]; break; // Material: warm tonal
+            case -4: base = 0xFF0F1917; blobs = new float[0][]; break; // Material: teal
+            case -5: base = 0xFF141414; blobs = new float[0][]; break; // Material: monochrome
+            case -6: base = 0xFF000000; blobs = new float[0][]; break; // Material: high contrast
+            case -8: base = 0xFFF4F1EA; blobs = new float[][]{{0.3f, 0.85f, 0.4f, 0xFFD9C8, 0.6f}}; break; // Clean: paper white
+            default: base = 0xFF0A0A0B; blobs = new float[][]{{0.32f, 0.82f, 0.34f, 0xFF3B3B, 0.22f}}; break; // Clean: near black, red glow
+        }
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+        Canvas c = new Canvas(bm); c.drawColor(base);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+        for (float[] b : blobs) {
+            float r = b[2] * w; int rgb = (int) b[3];
+            p.setShader(new RadialGradient(b[0] * w, b[1] * h, r, (Math.round(b[4] * 255) << 24) | rgb, rgb, Shader.TileMode.CLAMP));
+            c.drawCircle(b[0] * w, b[1] * h, r, p);
+        }
+        return bm;
+    }
+
     private File apiWallpaperDir() {
         return new File(getContext().getFilesDir(), "api_wallpapers");
     }
 
     /** Wallpapers + phone uploads + free photo API cache (#39), rotated every N minutes. */
     void loadWalls() {
+        mine = null;
         walls.clear();
         attributions.clear();
         Context ctx = getContext();
         SharedPreferences p = ctx.getSharedPreferences("home", Context.MODE_PRIVATE);
         WallpaperProvider.Source src = WallpaperProvider.Source.fromKey(p.getString("wall_source", "auto"));
+        String pick = wallPick(ctx);
+        if ("theme".equals(pick)) return; // the look's own background
         String mode = wallMode(ctx);
-        if ("default".equals(mode) && src == WallpaperProvider.Source.GRADIENT) return;
-        if ("personal".equals(mode)) {
+        if ("daily".equals(pick) && "default".equals(mode) && src == WallpaperProvider.Source.GRADIENT) return;
+        if ("mine".equals(pick) || "daily".equals(pick)) { // the phone's photos join the daily one
             for (String sub : new String[]{"wallpapers", "photos"}) {
                 File dir = ctx.getExternalFilesDir(sub);
                 String[] names = dir == null ? null : dir.list();
@@ -197,7 +248,7 @@ final class Hero extends FrameLayout {
                 for (String n : names) if (n.matches("(?i).*\\.(jpe?g|png|webp)")) walls.add(new File(dir, n).getPath());
             }
         }
-        if (src != WallpaperProvider.Source.GRADIENT) {
+        if ("daily".equals(pick) && src != WallpaperProvider.Source.GRADIENT) {
             File apiDir = apiWallpaperDir();
             Map<String, String> metaMap = WallpaperProvider.loadAttributionMap(apiDir);
             String[] names = apiDir.list();
@@ -221,7 +272,7 @@ final class Hero extends FrameLayout {
         Context ctx = getContext();
         SharedPreferences p = ctx.getSharedPreferences("home", Context.MODE_PRIVATE);
         WallpaperProvider.Source src = WallpaperProvider.Source.fromKey(p.getString("wall_source", "auto"));
-        if (src == WallpaperProvider.Source.GRADIENT) return;
+        if (src == WallpaperProvider.Source.GRADIENT || !"daily".equals(wallPick(ctx))) return;
         long now = System.currentTimeMillis();
         if (!force && now - lastApiFetchMs < 6 * 3600_000L) return;
         lastApiFetchMs = now;
@@ -264,12 +315,22 @@ final class Hero extends FrameLayout {
         maybeRefreshApiWallpaper(true);
     }
 
+    /** A photo just sent from the phone: show it now (the newest file), then rotate from there. */
+    void showNewest() {
+        if (Cfg.plain(getContext())) return;
+        loadWalls();
+        long best = -1;
+        for (int i = 0; i < walls.size(); i++) { long t = new File(walls.get(i)).lastModified(); if (t > best) { best = t; wallIndex = i; } }
+        getContext().getSharedPreferences("home", Context.MODE_PRIVATE).edit().putInt("wp", wallIndex).apply();
+        showWall(true);
+    }
+
     final Runnable rotate = () -> nextWall();
 
     /** Shows the next photo; false when there is none to switch to (no photos, or a variation keeps its own picture). */
     boolean nextWall() {
         ui.removeCallbacks(rotate);
-        if (walls.isEmpty() || variantWall(getContext()) != 0) return false;
+        if (walls.isEmpty()) return false;
         wallIndex = (wallIndex + 1) % walls.size();
         getContext().getSharedPreferences("home", Context.MODE_PRIVATE).edit().putInt("wp", wallIndex).apply();
         showWall(true);
@@ -289,7 +350,7 @@ final class Hero extends FrameLayout {
     void showWall(boolean fade) {
         if (Cfg.plain(getContext())) return;
         ui.removeCallbacks(rotate);
-        if (walls.isEmpty() || variantWall(getContext()) != 0) { // a chosen theme variation's photo beats the rotation
+        if (walls.isEmpty()) { // the look's own background (or nothing sent yet)
             currentAttr = "";
             wallBitmap = defaultWall(getContext(), W, getResources().getDisplayMetrics().heightPixels);
             if (contextual == null) {
