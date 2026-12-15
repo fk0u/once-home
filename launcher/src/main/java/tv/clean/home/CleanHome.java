@@ -339,6 +339,7 @@ final class CleanHome extends FrameLayout {
             TextView nm = text(14, 500, 0xF2FFFFFF, 0.02f);
             nm.setText(x.a.label); nm.setGravity(Gravity.CENTER); nm.setSingleLine(true); nm.setEllipsize(TextUtils.TruncateAt.END); nm.setIncludeFontPadding(false);
             nm.setAlpha(0f); nm.setTranslationY(-px(6));
+            if (ThemeArt.on(h) && ThemeArt.brand(x.a) != null) nm.setVisibility(View.GONE); // the themed tile already carries the name
             FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams((int) (tileW * 1.2f), (int) px(22));
             nl.leftMargin = (int) (cx - tileW * 0.1f); nl.topMargin = (int) (cy + tileH + px(7) + tileH * (FOCUS_SCALE - 1) / 2);
             gridContent.addView(nm, nl);

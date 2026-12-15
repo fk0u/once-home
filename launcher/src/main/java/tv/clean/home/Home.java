@@ -1265,7 +1265,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void closeMediaCenter() {
         if (!mcOpen) return;
         mcOpen = false;
-        if (hero != null) { hero.stopPreview(); hero.setScrims(true); }
+        if (hero != null) { hero.stopPreview(); hero.setScrims(!(first != null && (!contentFirst(this) || tv.clean.home.theme.Variant.light(this)))); } // v1 drafts keep the wallpaper as it is
         launcherChrome(true);
         updateFocusBlocking();
         View f = getCurrentFocus(); if (f != null) f.clearFocus();

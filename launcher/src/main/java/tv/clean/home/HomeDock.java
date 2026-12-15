@@ -60,14 +60,14 @@ final class HomeDock {
     }
 
     /** Mac look: replace the app's banner with its icon, drawn as a macOS app icon. */
-    static void iconize(Home h, PackageManager pm, Home.App a) {
+    static void iconize(Home h, PackageManager pm, Home.App a, float radius) {
         Drawable ic = null;
         try {
             if (LiveTv.PKG.equals(a.pkg)) ic = h.getApplicationInfo().loadIcon(pm); // ONCE Live: ONCE's own icon
             else if (a.module != null) ic = h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music);
             else ic = pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) {}
-        a.banner = Tile.macIcon(h, ic); a.icon = true; a.color = Ui.average(a.banner);
+        a.banner = Tile.macIcon(h, ic, radius); a.icon = true; a.color = Ui.average(a.banner);
     }
 
     static void loadApps(Home h) {

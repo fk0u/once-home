@@ -230,7 +230,7 @@ final class Hero extends FrameLayout {
         if ("theme".equals(pick)) return; // the look's own background
         String mode = wallMode(ctx);
         if ("daily".equals(pick) && "default".equals(mode) && src == WallpaperProvider.Source.GRADIENT) return;
-        if ("mine".equals(pick) || "personal".equals(mode)) {
+        if ("mine".equals(pick) || "daily".equals(pick)) { // the phone's photos join the daily one
             for (String sub : new String[]{"wallpapers", "photos"}) {
                 File dir = ctx.getExternalFilesDir(sub);
                 String[] names = dir == null ? null : dir.list();

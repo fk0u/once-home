@@ -349,6 +349,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** Wallpaper: the theme's own background (default), photos sent from the phone, or the free daily photo. Steps on OK. */
     private void wallRow() {
+        if (home.guest()) return; // a guest Home always shows the theme's background
         SharedPreferences hp = home.getSharedPreferences("home", Context.MODE_PRIVATE);
         String cur = Hero.wallPick(home);
         String sub = I18n.get(lang, "tv.wall_pick_" + cur);
@@ -357,6 +358,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             String next = "theme".equals(cur) ? "mine" : "mine".equals(cur) ? "daily" : "theme";
             hp.edit().putString("wall_pick", next).commit();
             home.hero.refreshWallpaperSettings();
+            home.renderHero(); // the layout may change with the background (Material's shapes)
             refill();
         });
     }

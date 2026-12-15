@@ -38,7 +38,7 @@ final class ThemeArt {
         if (p.contains("spotify")) return new Brand(0xFF1DB954, R.drawable.ic_music, 0xFFFFFFFF);
         if (l.contains("karkade")) return new Brand(0xFF4FA9E8, R.drawable.ic_smile, 0xFFFFFFFF);
         if (p.contains("vidio")) return new Brand(0xFFE53935, R.drawable.ic_play, 0xFFFFFFFF);
-        if (p.contains("amazon") || l.contains("prime video")) return new Brand(0xFF1A98FF, R.drawable.ic_film, 0xFFFFFFFF);
+        if (p.contains("amazon.avod") || p.contains("primevideo") || l.contains("prime video")) return new Brand(0xFF1A98FF, R.drawable.ic_film, 0xFFFFFFFF);
         if (p.contains("disney") || l.contains("disney")) return new Brand(0xFF1B3A8C, R.drawable.ic_star, 0xFFFFFFFF);
         if (p.contains("browser") || p.contains("chrome") || p.contains("firefox") || l.contains("browser")) return new Brand(0xFF3D7BE0, R.drawable.ic_globe, 0xFFFFFFFF);
         if (p.endsWith(".settings") || p.contains("tvsettings")) return new Brand(0xFF8E8E93, R.drawable.ic_settings, 0xFFFFFFFF);
@@ -51,7 +51,7 @@ final class ThemeArt {
         String look = Cfg.p(h).getString("home_style", "tvos");
         boolean icons = Home.iconLook(h) && !TvViewer.simpleMode(h);
         Brand b = on(h) ? brand(a) : null;
-        if (b == null) { if (icons) HomeDock.iconize(h, pm, a); return; }
+        if (b == null) { if (icons) HomeDock.iconize(h, pm, a, "compact".equals(look) ? 0.30f : 0.225f); return; } // Mac and Ringkas show every app as an icon (their look), in their own corner radius
         switch (look) {
             case "mac": a.banner = squircle(h, b, 0.225f); a.icon = true; break;
             case "compact": a.banner = squircle(h, b, 0.30f); a.icon = true; break;

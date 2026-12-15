@@ -121,6 +121,7 @@ final class FirstHome extends FrameLayout {
         b.append('#'); for (Trending.Video v : h.posters()) b.append(v.id).append(',');
         JSONObject m = h.phoneMedia();
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
+        b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }
@@ -657,7 +658,7 @@ final class FirstHome extends FrameLayout {
         LinearLayout bar = new LinearLayout(h); bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(dark ? 0x66000000 : 0x38FFFFFF);
         bar.setPadding(px(24), 0, px(40), 0);
-        bar.addView(tv("ONCE", 20, 800, 0xFFFFFFFF));
+        bar.addView(tv("ONCE", 22, 800, 0xFFFFFFFF));
         menu(bar, I18n.get(lang, "tv.mh_tab_apps"), "m:apps", h::openPad);
         menu(bar, I18n.get(lang, "tv.mh_tab_media"), "m:live", () -> h.start(new Intent(h, LiveTv.class)));
         menu(bar, I18n.get(lang, "tv.mh_tab_schedule"), "m:guide", () -> h.start(new Intent(h, Live.class)));
@@ -666,15 +667,15 @@ final class FirstHome extends FrameLayout {
         bar.addView(Ui.icon(h, R.drawable.ic_wifi, 0, 0xFFFFFFFF), new LinearLayout.LayoutParams(px(24), px(24)));
         if (!h.kids()) roundIcon(bar, R.drawable.ic_search_cari, "m:find", 48, 0, 0xFFFFFFFF, () -> h.openSheet(new Cari(h)));
         roundIcon(bar, R.drawable.ic_toggles, "m:cc", 48, 0, 0xFFFFFFFF, h::openControl);
-        TextView when = tv("", 20, 600, 0xFFFFFFFF); when.setPadding(px(24), 0, 0, 0); bar.addView(when);
+        TextView when = tv("", 22, 600, 0xFFFFFFFF); when.setPadding(px(24), 0, 0, 0); bar.addView(when);
         ticks.add(() -> when.setText(fmt("EEE d MMM") + "  " + h.clock.getText()));
-        addView(bar, at(0, 0, 1920, 44));
+        addView(bar, at(0, 0, 1920, 52));
 
         FrameLayout w1 = panel(glass, 0x26FFFFFF, 26); addView(w1, at(40, 80, 350, 170));
-        w1.addView(tv(Cfg.s(h, "city", R.string.city), 20, 600, 0xFFFFFFFF), at(22, 18, 260, -1));
+        w1.addView(tv(Cfg.s(h, "city", R.string.city), 22, 600, 0xFFFFFFFF), at(22, 16, 260, -1));
         ImageView wi = Ui.icon(h, R.drawable.ic_cloud, 0, 0xFFFFFFFF); w1.addView(wi, at(290, 22, 36, 36));
         TextView temp = tv("", 60, 300, 0xFFFFFFFF); w1.addView(temp, at(20, 42, 260, -1));
-        TextView wsub = tv("", 18, 500, 0xFFFFFFFF); w1.addView(wsub, at(22, 126, 310, -1));
+        TextView wsub = tv("", 20, 500, 0xFFFFFFFF); w1.addView(wsub, at(22, 128, 310, -1));
         ticks.add(() -> {
             JSONObject cur = h.weatherNow();
             if (cur == null) { temp.setText("—"); wsub.setText(""); return; }
@@ -683,14 +684,14 @@ final class FirstHome extends FrameLayout {
             wsub.setText(h.weatherText(cur.optInt("weather_code")) + hiLo());
         });
         FrameLayout w2 = panel(glass, 0x26FFFFFF, 26); addView(w2, at(410, 80, 170, 170));
-        TextView wd = tv("", 16, 700, 0xFFFF453A); w2.addView(wd, at(20, 18, 140, -1));
+        TextView wd = tv("", 20, 700, 0xFFFF453A); w2.addView(wd, at(20, 16, 140, -1));
         TextView day = tv("", 72, 300, 0xFFFFFFFF); w2.addView(day, at(18, 40, 140, -1));
-        TextView pl = tv("", 16, 500, 0xFFFFFFFF); w2.addView(pl, at(20, 128, 140, -1));
+        TextView pl = tv("", 20, 500, 0xFFFFFFFF); w2.addView(pl, at(20, 130, 140, -1));
         ticks.add(() -> { wd.setText(fmt("EEEE").toUpperCase(Locale.ROOT)); day.setText(fmt("d")); String[] p = prayer(); pl.setText((p[0] + " " + p[1]).trim()); });
         FrameLayout w3 = panel(glass, 0x26FFFFFF, 26); addView(w3, at(40, 270, 170, 170));
         View dial = new View(h); dial.setBackground(oval(0x1FFFFFFF)); w3.addView(dial, at(25, 25, 120, 120));
         TextView pt = tv("", 30, 600, 0xFF7CE3A1); pt.setGravity(Gravity.CENTER); w3.addView(pt, at(0, 58, 170, -1));
-        TextView pc = tv("", 18, 500, 0xFFFFFFFF); pc.setGravity(Gravity.CENTER); w3.addView(pc, at(0, 96, 170, -1));
+        TextView pc = tv("", 20, 500, 0xFFFFFFFF); pc.setGravity(Gravity.CENTER); w3.addView(pc, at(0, 96, 170, -1));
         ticks.add(() -> { pt.setText(prayer()[1]); pc.setText(h.nextPrayerCountdown()); });
         FrameLayout w4 = panel(glass, 0x26FFFFFF, 26); addView(w4, at(230, 270, 350, 170));
         View art = new View(h); art.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF4ADE80, 0xFF16A34A})); Ui.clip(art, px(14));
@@ -698,7 +699,7 @@ final class FirstHome extends FrameLayout {
         w4.addView(Ui.icon(h, R.drawable.ic_music, 0, 0xFFFFFFFF), at(42, 42, 36, 36));
         JSONObject media = h.phoneMedia();
         w4.addView(tv(media == null ? I18n.get(lang, "tv.v1_playing") : media.optString("title"), 22, 600, 0xFFFFFFFF), at(116, 24, 214, -1));
-        w4.addView(tv(media == null ? "—" : media.optString("artist"), 18, 400, 0xBFFFFFFF), at(116, 56, 214, -1));
+        w4.addView(tv(media == null ? "—" : media.optString("artist"), 20, 400, 0xBFFFFFFF), at(116, 56, 214, -1));
         View track = new View(h); track.setBackground(round(0x4DFFFFFF, 3)); w4.addView(track, at(20, 128, 310, 6));
         if (media != null) { View fill = new View(h); fill.setBackground(round(0xFFFFFFFF, 3)); w4.addView(fill, at(20, 128, 120, 6)); }
 
@@ -735,6 +736,7 @@ final class FirstHome extends FrameLayout {
             iv.setOnClickListener(v -> launch(a));
             iv.setOnFocusChangeListener((v, f) -> { // the Dock magnifies the focused icon upwards, with its name above it
                 if (f) last = v;
+                v.setForeground(f ? ring(0xFFFFFFFF, 3, 21) : null); // the white focus ring, on top of the magnification
                 v.animate().scaleX(f ? 1.39f : 1f).scaleY(f ? 1.39f : 1f).setDuration(Ui.dur(h, Ui.FAST)).start();
                 if (!f) { tip.animate().alpha(0f).setDuration(Ui.dur(h, Ui.FAST)).start(); return; }
                 v.bringToFront(); tip.bringToFront();
