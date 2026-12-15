@@ -239,17 +239,19 @@ def probe_stream(ch: dict) -> dict:
 
 
 def redact_url(url: str) -> str:
-    """URL as written to the committed snapshots: no user:password and every query value replaced, so stream tokens and
-    license keys from upstream playlists never land in git (secret scanners flag them on every PR that pulls main)."""
+    """URL as written to the committed snapshots: no user:password, no "|key=value" player options and every query value
+    replaced, so stream tokens and license keys from upstream playlists never land in git (secret scanners flag them on
+    every PR that pulls main)."""
     try:
-        u = urllib.parse.urlsplit(url)
-    except ValueError:
+        u = urllib.parse.urlsplit(url.split("|", 1)[0])
+        host = u.hostname or ""
+        netloc = f"[{host}]" if ":" in host else host
+        if u.port:
+            netloc += f":{u.port}"
+        query = "&".join(f"{k}=x" if v else k for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True))
+        return urllib.parse.urlunsplit((u.scheme, netloc, u.path, query, ""))
+    except ValueError:  # bad port or address: keep nothing rather than stop the snapshot
         return "redacted"
-    netloc = u.hostname or ""
-    if u.port:
-        netloc += f":{u.port}"
-    query = "&".join(f"{k}=x" if v else k for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True))
-    return urllib.parse.urlunsplit((u.scheme, netloc, u.path, query, ""))
 
 
 def probe_key(url: str) -> str:
