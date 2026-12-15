@@ -56,6 +56,14 @@ final class Ui {
             case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
             case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;
         }
+        switch (s + "/" + tv.clean.home.theme.Variant.of(c, s)) { // the Figma variations (docs/design/THEME-DRAFTS.md)
+            case "material/teal": ACCENT = 0xFF80D5C8; ON_ACCENT = 0xFF003731; RING = 0xFF80D5C8; BG_TOP = 0xFF1A2B28; BG_BOTTOM = 0xFF0E1513; break;
+            case "material/mono": ACCENT = 0xFFE4E4E4; ON_ACCENT = 0xFF1A1A1A; RING = 0xFFFFFFFF; BG_TOP = 0xFF262626; BG_BOTTOM = 0xFF111111; break;
+            case "material/contrast": ACCENT = 0xFFFFD84D; ON_ACCENT = 0xFF1A1400; RING = 0xFFFFFFFF; BG_TOP = 0xFF000000; BG_BOTTOM = 0xFF000000; break;
+            case "classic/black": BG_TOP = 0xFF0A0A0A; BG_BOTTOM = 0xFF000000; break;
+            case "classic/blue": ACCENT = 0xFF5AA7FF; RING = 0xFFFFFFFF; BG_TOP = 0xFF2F5D92; BG_BOTTOM = 0xFF0C2140; break;
+            case "mac/night": BG_TOP = 0xFF1C1C1E; BG_BOTTOM = 0xFF0A0A0C; break;
+        }
         boolean tv = "tvos".equals(s) || "minimal".equals(s);
         PRIMARY = tv ? TEXT : ACCENT; ON_PRIMARY = tv ? 0xFF1C1613 : ON_ACCENT;
         R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 999;

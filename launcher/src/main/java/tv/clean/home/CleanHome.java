@@ -94,8 +94,10 @@ final class CleanHome extends FrameLayout {
         u = W / 960f;
         lang = TvViewer.get(h).getLanguage();
         setClipChildren(false);
-        boolean wall = "wall".equals(Cfg.p(h).getString("clean_bg", "glow"));
-        if (!wall) setBackgroundColor(Color.BLACK);
+        variant = tv.clean.home.theme.Variant.of(h, "minimal");
+        light = "light".equals(variant);
+        boolean wall = "wall".equals(Cfg.p(h).getString("clean_bg", "glow")) && !light && !"kids".equals(variant);
+        if (!wall) setBackgroundColor(light ? 0xFFF3F2EF : "kids".equals(variant) ? 0xFF0D1A2E : Color.BLACK); // Light: paper white; Kids: night blue
         ambient = new View(h);
         ambient.setAlpha(0f);
         addView(ambient, new LayoutParams(-1, -1));
@@ -113,7 +115,15 @@ final class CleanHome extends FrameLayout {
 
     float px(float v) { return v * u; }
 
+    /** The Figma variation: "default", "gameoff" (no Game Day), "light" (paper white) or "kids". */
+    String variant = "default";
+    boolean light;
+
+    /** White text and lines become near-black on the paper-white variation, keeping their alpha. */
+    int ink(int color) { return light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
+
     TextView text(float sp, int wght, int color, float spacing) {
+        color = ink(color);
         TextView t = new TextView(h);
         t.setTypeface(Ui.font(h, wght));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u * Ui.textScale(h));
@@ -135,7 +145,7 @@ final class CleanHome extends FrameLayout {
         ampm = text(15, 500, 0xB3FFFFFF, 0.08f); ampm.setAllCaps(true);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); al.leftMargin = (int) px(6); al.gravity = Gravity.BOTTOM; al.bottomMargin = (int) px(8);
         row.addView(ampm, al);
-        View div = new View(h); div.setBackgroundColor(0x33FFFFFF);
+        View div = new View(h); div.setBackgroundColor(ink(0x33FFFFFF));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Math.max(1, (int) px(1)), (int) px(26)); dl.gravity = Gravity.BOTTOM;
         dl.leftMargin = dl.rightMargin = (int) px(16); dl.bottomMargin = (int) px(8);
         row.addView(div, dl);
@@ -229,11 +239,12 @@ final class CleanHome extends FrameLayout {
     /** pill_bg: frosted white glass, solid near-white when focused, with dark text and icon. */
     void stylePill(TextView t, boolean focused) {
         GradientDrawable g;
-        if (focused) { g = new GradientDrawable(); g.setColor(0xF5FFFFFF); }
+        if (light) { g = new GradientDrawable(); g.setColor(focused ? 0xFF15171C : 0xFFFFFFFF); if (!focused) g.setStroke(Math.max(1, (int) px(1)), 0x1A000000); } // paper white: white pills, the focused one inked
+        else if (focused) { g = new GradientDrawable(); g.setColor(0xF5FFFFFF); }
         else { g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x2EFFFFFF, 0x14FFFFFF}); g.setStroke(Math.max(1, (int) px(1)), 0x38FFFFFF); }
         g.setCornerRadius(px(21));
         t.setBackground(g);
-        int c = focused ? 0xFF111111 : 0xFFFFFFFF;
+        int c = light ? (focused ? 0xFFFFFFFF : 0xFF15171C) : focused ? 0xFF111111 : 0xFFFFFFFF;
         t.setTextColor(c);
         for (Drawable d : t.getCompoundDrawablesRelative()) if (d != null) d.setTint(c);
     }
@@ -335,7 +346,7 @@ final class CleanHome extends FrameLayout {
         // the dock band: a dark rounded slab behind the first row (DockDecoration: 22 u at the sides, 14 u above and below)
         if (!apps.isEmpty()) {
             float side = Math.max(0f, Math.min(px(22), bandL - px(1)));
-            GradientDrawable b = new GradientDrawable(); b.setColor(0xD9141416); b.setCornerRadius(px(26)); b.setStroke(Math.max(1, (int) px(1)), 0x1FFFFFFF);
+            GradientDrawable b = new GradientDrawable(); b.setColor(light ? 0xE6FFFFFF : 0xD9141416); b.setCornerRadius(px(26)); b.setStroke(Math.max(1, (int) px(1)), light ? 0x14000000 : 0x1FFFFFFF);
             band.setBackground(b);
             FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) band.getLayoutParams();
             bl.width = (int) (bandR - bandL + 2 * side); bl.height = (int) (bandB - bandT + 2 * px(14));
@@ -567,8 +578,8 @@ final class CleanHome extends FrameLayout {
         Calendar now = Calendar.getInstance(tz);
         boolean greetOn = c.getBoolean("min_greet", true);
         String name = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name);
-        String hello = I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
-        greet.setText(name.isEmpty() ? hello : hello + ", " + name);
+        String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
+        greet.setText(name.isEmpty() || "kids".equals(variant) ? hello : hello + ", " + name);
         greet.setVisibility(greetOn ? VISIBLE : INVISIBLE);
         String pat = Acct.clockPattern(h, false);
         boolean twelve = pat.contains("h") && !pat.contains("H");
@@ -595,7 +606,7 @@ final class CleanHome extends FrameLayout {
     final Runnable gameTick = () -> { gameTurn++; showGame(); scheduleGame(); };
 
     void sports() {
-        boolean on = Cfg.p(h).getBoolean("clean_sports", true) && !h.kids();
+        boolean on = Cfg.p(h).getBoolean("clean_sports", true) && !h.kids() && !"gameoff".equals(variant) && !"kids".equals(variant); // the Game Day off and Kids variations hide it
         if (!on) { sportPanel.setVisibility(GONE); removeCallbacks(gameTick); gameShown = false; return; }
         List<Sports.Game> was = games;
         games = Sports.cached(h);

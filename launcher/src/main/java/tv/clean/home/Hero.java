@@ -111,6 +111,24 @@ final class Hero extends FrameLayout {
 
     static Bitmap defaultWall;
     private static int defaultWallDay = -1; // the day the cached photo was picked for
+    private static int defaultWallRes; // the drawable the cached photo came from
+
+    /** The wallpaper of the chosen theme variation (Figma drafts), or 0 when the variation has none. */
+    static int variantWall(Context c) {
+        String t = Cfg.p(c).getString("home_style", "tvos");
+        switch (t + "/" + tv.clean.home.theme.Variant.of(c, t)) {
+            case "tvos/day": return R.drawable.theme_tvos_day;
+            case "tvos/night": return R.drawable.theme_tvos_night;
+            case "tvos/kids": return R.drawable.theme_tvos_kids;
+            case "mac/hills": return R.drawable.theme_mac_hills;
+            case "mac/forest": return R.drawable.theme_mac_forest;
+            case "mac/night": return R.drawable.theme_mac_night;
+            case "compact/light": return R.drawable.theme_compact_light;
+            case "compact/dark": return R.drawable.theme_compact_dark;
+            case "compact/colourful": return -1; // drawn: pastel blobs on cream
+            default: return 0;
+        }
+    }
 
     /** The ONCE default wallpapers (coast, lake, Bromo), one per day. */
     private static final int[] WALLS = {R.drawable.once_wall_1, R.drawable.once_wall_2, R.drawable.once_wall_3};
@@ -119,12 +137,25 @@ final class Hero extends FrameLayout {
      *  glow gradient if it cannot be decoded. Decoded once and shared by Home and the profile screen. */
     static Bitmap defaultWall(Context ctx, int w, int h) {
         int day = (int) (System.currentTimeMillis() / 86_400_000L);
-        if (defaultWall != null && defaultWallDay == day) return defaultWall; // a new day picks the next photo
-        defaultWallDay = day; defaultWall = null; // the old one stays alive in its views until they swap it
+        int vw = variantWall(ctx), res = vw != 0 ? vw : WALLS[day % WALLS.length]; // a theme variation brings its own photo
+        if (defaultWall != null && defaultWallDay == day && defaultWallRes == res) return defaultWall; // a new day picks the next photo
+        defaultWallDay = day; defaultWallRes = res; defaultWall = null; // the old one stays alive in its views until they swap it
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
+        if (res == -1) { // Ringkas Colourful: cream with peach, lilac and mint blobs (the Figma variation)
+            Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565);
+            Canvas c = new Canvas(bm); c.drawColor(0xFFFFF4E8);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            float[][] blobs = {{0.08f, 0.1f, 0.55f, 0xFFC9A8}, {0.92f, 0.15f, 0.55f, 0xC8B6FF}, {0.55f, 1.0f, 0.6f, 0xA8E6CF}};
+            for (float[] b : blobs) {
+                float r = b[2] * w;
+                p.setShader(new RadialGradient(b[0] * w, b[1] * h, r, 0xE6000000 | (int) b[3], (int) b[3], Shader.TileMode.CLAMP));
+                c.drawCircle(b[0] * w, b[1] * h, r, p);
+            }
+            return defaultWall = bm;
+        }
         try {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565;
-            Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), WALLS[day % WALLS.length], o);
+            Bitmap src = BitmapFactory.decodeResource(ctx.getResources(), res, o);
             if (src != null) {
                 Bitmap out = Bitmap.createScaledBitmap(src, w, Math.round(w * src.getHeight() / (float) src.getWidth()), true); // keep the aspect: the views CENTER_CROP it
                 if (out != src) src.recycle();
@@ -256,7 +287,7 @@ final class Hero extends FrameLayout {
     void showWall(boolean fade) {
         if (Cfg.plain(getContext())) return;
         ui.removeCallbacks(rotate);
-        if (walls.isEmpty()) {
+        if (walls.isEmpty() || variantWall(getContext()) != 0) { // a chosen theme variation's photo beats the rotation
             currentAttr = "";
             wallBitmap = defaultWall(getContext(), W, getResources().getDisplayMetrics().heightPixels);
             if (contextual == null) {
