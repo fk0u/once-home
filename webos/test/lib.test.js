@@ -73,30 +73,30 @@ test('liveSeek lines a live stream up at the chosen latency and corrects only re
 
 test('feedFrozen: a buffered end that stops growing is caught before playback reaches it', () => {
   const st = { end: 0, since: 0 };
-  assert.equal(L.feedFrozen(st, 100, 80, 0), false);
-  assert.equal(L.feedFrozen(st, 110, 90, 5000), false, 'still growing');
-  assert.equal(L.feedFrozen(st, 110, 100, 10000), false, 'still for 5 s only');
-  assert.equal(L.feedFrozen(st, 110, 101, 17000), false, 'still 12 s, but 9 s of picture left');
-  assert.equal(L.feedFrozen(st, 110, 106, 18000), true);
-  assert.equal(L.feedFrozen(st, 0, 0, 19000), false, 'nothing buffered (just tuned)');
+  assert.strictEqual(L.feedFrozen(st, 100, 80, 0), false);
+  assert.strictEqual(L.feedFrozen(st, 110, 90, 5000), false, 'still growing');
+  assert.strictEqual(L.feedFrozen(st, 110, 100, 10000), false, 'still for 5 s only');
+  assert.strictEqual(L.feedFrozen(st, 110, 101, 17000), false, 'still 12 s, but 9 s of picture left');
+  assert.strictEqual(L.feedFrozen(st, 110, 106, 18000), true);
+  assert.strictEqual(L.feedFrozen(st, 0, 0, 19000), false, 'nothing buffered (just tuned)');
 });
 
 test('noteFreeze / startFeed: a feed that freezes twice in 10 minutes is set aside for 30', () => {
   const froze = {};
-  assert.equal(L.noteFreeze(froze, 'a', 0), false);
-  assert.equal(L.noteFreeze(froze, 'a', 11 * 60000), false, 'the first freeze is too old');
-  assert.equal(L.noteFreeze(froze, 'a', 12 * 60000), true);
+  assert.strictEqual(L.noteFreeze(froze, 'a', 0), false);
+  assert.strictEqual(L.noteFreeze(froze, 'a', 11 * 60000), false, 'the first freeze is too old');
+  assert.strictEqual(L.noteFreeze(froze, 'a', 12 * 60000), true);
   const s = ['a', 'b', 'c'];
-  assert.equal(L.startFeed(s, 'a', {}, 0), 0);
-  assert.equal(L.startFeed(s, 'a', { a: 0 }, 10 * 60000), 1);
-  assert.equal(L.startFeed(s, 'a', { a: 0 }, 31 * 60000), 0, 'back after half an hour');
-  assert.equal(L.startFeed(s, 'x', { a: 0 }, 0), 1);
-  assert.equal(L.startFeed(['a'], 'a', { a: 0 }, 0), 0, 'the only feed stays');
+  assert.strictEqual(L.startFeed(s, 'a', {}, 0), 0);
+  assert.strictEqual(L.startFeed(s, 'a', { a: 0 }, 10 * 60000), 1);
+  assert.strictEqual(L.startFeed(s, 'a', { a: 0 }, 31 * 60000), 0, 'back after half an hour');
+  assert.strictEqual(L.startFeed(s, 'x', { a: 0 }, 0), 1);
+  assert.strictEqual(L.startFeed(['a'], 'a', { a: 0 }, 0), 0, 'the only feed stays');
 });
 
 test('batch feeds: liveSeek lines up a batch lag inside the window; trimMap bounds stored maps', () => {
-  assert.equal(L.liveSeek(328, 1220, 1203, L.BATCH_LAG, true), 1220 - L.BATCH_LAG);
-  assert.equal(L.liveSeek(0, 200, 190, L.BATCH_LAG, true), 4, 'a short window: as far back as it goes');
+  assert.strictEqual(L.liveSeek(328, 1220, 1203, L.BATCH_LAG, true), 1220 - L.BATCH_LAG);
+  assert.strictEqual(L.liveSeek(0, 200, 190, L.BATCH_LAG, true), 4, 'a short window: as far back as it goes');
   const m = { a: 1, b: 2, c: 3 };
   assert.deepEqual(Object.keys(L.trimMap(m, 2)), ['b', 'c']);
 });

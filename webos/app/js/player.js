@@ -247,7 +247,7 @@
     var url = playing.streams[source], lag = U.store.get('lag', {});
     if (!lag[url] && video.seekable && video.seekable.length) {
       lag[url] = L.BATCH_LAG; U.store.set('lag', L.trimMap(lag, 60));
-      feed.since = t; synced = keepLatency(true); // step back inside the window now
+      feed.end = 0; feed.since = t; synced = keepLatency(true); // step back inside the window now; the rebuilt buffer starts a fresh watch
       return true;
     }
     var froze = U.store.get('froze', {});

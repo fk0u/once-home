@@ -23,9 +23,10 @@ final class LiveStrip extends LinearLayout {
         setClipChildren(false);
     }
 
-    /** Shows up to [max] channels; rebuilds only when the list changed. */
+    /** Card size and look the current cards were built for. */
     private String builtSize = "";
 
+    /** Shows up to [max] channels; rebuilds when the list, the card size or the look changed. */
     void show(List<LocalTv.Entry> entries, int max, float cardW, float cardH, float gap) {
         if (entries == null || entries.isEmpty()) { hide(); return; }
         String size = max + "x" + (int) cardW + "x" + (int) cardH + "x" + (int) gap + (Cfg.plain(getContext()) ? "c" : "");
@@ -33,6 +34,7 @@ final class LiveStrip extends LinearLayout {
         if (getChildCount() == 0 || getTag() != entries || !size.equals(builtSize)) {
             removeAllViews();
             setTag(entries); builtSize = size;
+            focusFor = null; focusIdx = Integer.MIN_VALUE; // new cards: setFocusIndex paints them all once
             Context c = getContext();
             for (int i = 0; i < Math.min(max, entries.size()); i++) {
                 LocalTv.Entry e = entries.get(i);
