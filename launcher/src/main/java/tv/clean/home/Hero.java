@@ -156,10 +156,7 @@ final class Hero extends FrameLayout {
             case "compact/default": return R.drawable.theme_compact_light; // Ringkas is light by default
             case "mac/default": return R.drawable.theme_mac_hills; // Sonoma
             case "tvos/default": return -2; // drawn: the navy and amber aurora
-            case "material/default": return -3; // drawn: flat tonal surfaces
-            case "material/teal": return -4;
-            case "material/mono": return -5;
-            case "material/contrast": return -6;
+            case "material/default": return -3; // drawn: Material Flow's plum with blobs
             case "minimal/light": return -8; // paper white
             default: return t.equals("minimal") ? -7 : 0; // Clean: near black with a red glow
         }
@@ -201,14 +198,11 @@ final class Hero extends FrameLayout {
 
     /** The drawn backgrounds of the Figma drafts: a base colour with soft colour blobs {x, y, radius, rgb, alpha}. */
     private static Bitmap drawn(int res, int w, int h) {
+        if (res == -3) return Flow.wall(w, h); // Material Flow: plum with soft pink, violet and peach blobs
         int base; float[][] blobs;
         switch (res) {
             case -1: base = 0xFFFFF4E8; blobs = new float[][]{{0.08f, 0.1f, 0.55f, 0xFFC9A8, 0.9f}, {0.92f, 0.15f, 0.55f, 0xC8B6FF, 0.9f}, {0.55f, 1.0f, 0.6f, 0xA8E6CF, 0.9f}}; break; // Ringkas Colourful
             case -2: base = 0xFF0B1026; blobs = new float[][]{{0.12f, 0.25f, 0.6f, 0x1E3A8A, 0.8f}, {0.88f, 0.05f, 0.5f, 0xF59E0B, 0.75f}, {0.95f, 0.6f, 0.55f, 0x7C3AED, 0.7f}, {0.5f, 1.05f, 0.5f, 0xBE185D, 0.45f}}; break; // tvOS aurora
-            case -3: base = 0xFF1C1412; blobs = new float[0][]; break; // Material: warm tonal
-            case -4: base = 0xFF0F1917; blobs = new float[0][]; break; // Material: teal
-            case -5: base = 0xFF141414; blobs = new float[0][]; break; // Material: monochrome
-            case -6: base = 0xFF000000; blobs = new float[0][]; break; // Material: high contrast
             case -8: base = 0xFFF4F1EA; blobs = new float[][]{{0.3f, 0.85f, 0.4f, 0xFFD9C8, 0.6f}}; break; // Clean: paper white
             default: base = 0xFF0A0A0B; blobs = new float[][]{{0.32f, 0.82f, 0.34f, 0xFF3B3B, 0.22f}}; break; // Clean: near black, red glow
         }

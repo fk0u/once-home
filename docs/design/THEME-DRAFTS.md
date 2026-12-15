@@ -111,3 +111,15 @@ Every piece is original and fictional, with no text, logos or real people. It is
 - **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. Its findings, listed under v2, still apply when version 1 is implemented.
 - **Gemini (agy):** the same review is still pending. agy keeps asking to re-verify its Google account before it runs.
 - **Claude:** this brief and the Figma build. Each theme then gets its own implementation PRs: Android under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV, and webOS under `webos/`, tested on the LG TV.
+
+## Material Flow (replaces Material)
+
+Material is gone; **Material Flow** takes its place (pref id stays `material`, so nobody loses their choice). It follows the six Material Flow drafts and feels like a Pixel on current Android: a deep plum surface with soft pink, violet and peach blobs; the selected tab and the main button in lilac; the profile in a peach circle; Outfit as the default font (close to Google Sans); an expressive spring when focus lands.
+
+- **Home (v1):** the tab pill (For you, Live, Apps, Library), search, Control Center, profile and the clock; the hero as a wide blob with LIVE · category, the programme, Watch and Details and the channel's picture in a blob; "Your apps" as coloured blobs with each app's real icon and name; "On now" cards over soft waves.
+- **Content first (v2):** the ONCE mark before the tabs, the hero with the picture filling its right side, "Favourite apps" as the apps' real TV banners, then "On now" and "More channels".
+- **All apps:** eight to a row, every app's real icon masked to a Material 3 Expressive shape (circle, cookies, clover, sunny, squircle), as the Pixel launcher does.
+- **Settings and search:** the plum surface with blobs; Settings' sections get coloured blob icons and a lilac focus.
+- One palette: the Material variations (dynamic colour, monochrome, high contrast) are removed, and the App icons option is hidden in this look.
+- The detail page of the drafts has no counterpart (ONCE has no film catalogue); the draft's bell opens Control Center, as there is no notification list.
+

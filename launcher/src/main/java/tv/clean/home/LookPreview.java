@@ -22,7 +22,14 @@ final class LookPreview extends Drawable {
         c.save(); c.translate(x0, y0);
         fill(c, 0, 0, 160, 90, 6, bg(), u);
         switch (id) {
-            case "tvos": case "material": case "mac":
+            case "material": // Material Flow: tab pill, a violet-to-pink hero blob, coloured app blobs, wave cards
+                fill(c, 8, 6, 52, 8, 4, 0x2EFFFFFF, u); fill(c, 9, 7, 16, 6, 3, 0xFFE4C6FF, u);
+                fill(c, 6, 18, 148, 30, 12, 0xFF5A2E8C, u); fill(c, 92, 18, 62, 30, 12, 0xFFE47CB8, u); fill(c, 128, 32, 26, 16, 8, 0xFFF39E6C, u);
+                { int[] t = {0xFF7E67C9, 0xFFF2655C, 0xFFF5D06C, 0xFF5FAE7E, 0xFF8C5BEF, 0xFFF6C45C, 0xFF5490F0};
+                  for (int i = 0; i < 7; i++) fill(c, 7 + i * 21, 54, 18, 14, 6, t[i], u); }
+                fill(c, 6, 74, 34, 16, 4, 0xFF9A86F0, u); fill(c, 44, 74, 34, 16, 4, 0xFFF19AB8, u); fill(c, 82, 74, 34, 16, 4, 0xFF8CA4F6, u); fill(c, 120, 74, 34, 16, 4, 0xFF8ACFA4, u);
+                break;
+            case "tvos": case "mac":
                 fill(c, 0, 0, 160, 48, 0, 0x33FFB066, u); // hero
                 fill(c, 10, 14, 60, 6, 2, 0xCCFFF6EC, u); fill(c, 10, 24, 40, 4, 2, 0x66FFF6EC, u);
                 for (int i = 0; i < 6; i++) fill(c, 10 + i * 24, 56, 20, 12, 3, i == 0 ? 0xFFFFB066 : 0x40FFFFFF, u);
@@ -71,7 +78,7 @@ final class LookPreview extends Drawable {
         c.restore();
     }
 
-    int bg() { return "material".equals(id) ? 0xFF2D2638 : "classic".equals(id) ? 0xFF15181C : 0xFF0D0A08; }
+    int bg() { return "material".equals(id) ? 0xFF221627 : "classic".equals(id) ? 0xFF15181C : 0xFF0D0A08; }
 
     void fill(Canvas c, float x, float y, float w, float h, float rad, int color, float u) {
         p.setColor(color); r.set(x * u, y * u, (x + w) * u, (y + h) * u); c.drawRoundRect(r, rad * u, rad * u, p);
