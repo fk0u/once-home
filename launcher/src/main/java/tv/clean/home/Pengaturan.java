@@ -234,6 +234,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
+        toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
@@ -310,6 +311,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         row.setOnClickListener(v -> {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
+            else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once

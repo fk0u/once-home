@@ -1543,7 +1543,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.CHANNELS)) return false;
-        if (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
+        if ((!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this)) return true; // Compact: the channel cards sit above every app
         int i = row == 0 ? col : Math.min(lastDockCol, dock.size() - 1);
         return i < dock.size() && dock.get(i).pkg.equals(LiveTv.PKG);
     }
@@ -1571,8 +1571,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         return new ClassicStage(H * 0.47f, v, linen);
     }
 
+    /** The "content first" preference: Home leads with what's on (the v2 screen drafts) instead of the look's calm v1 layout. */
+    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false); }
+
     boolean part(tv.clean.home.theme.Part p) {
         if (p == tv.clean.home.theme.Part.HERO && tv.clean.home.theme.Variant.kids(this) && !TvViewer.simpleMode(this)) return false; // Kids variation: no hero text
+        if (contentFirst(this) && !TvViewer.simpleMode(this)) { // v2 drafts: what's on leads, apps follow, widgets step aside
+            if (p == tv.clean.home.theme.Part.HERO || p == tv.clean.home.theme.Part.CHANNELS) return true;
+            if (p == tv.clean.home.theme.Part.WIDGETS) return false;
+        }
         return TvViewer.simpleMode(this) || curTheme().on(this, p);
     }
 
@@ -1653,6 +1660,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
+        boolean cf = contentFirst(this) && !TvViewer.simpleMode(this);
+        if (cf && (a == null || row <= 0 && !a.pkg.equals(Trending.YT) && !a.pkg.equals(Netflix.PKG))) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
         heroAction.setVisibility(a == null || !part(tv.clean.home.theme.Part.HERO) ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
             hero.stopPreview();
@@ -1677,10 +1686,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             return;
         }
         boolean onLive = a != null && a.pkg.equals(LiveTv.PKG) && Live.cached != null && !Live.cached.isEmpty() && (row == 0 || row == -1 || row == STRIP)
-                || (!"tvos".equals(style(this)) && !TvViewer.simpleMode(this) && Live.cached != null && !Live.cached.isEmpty() && row <= 0 && !mc());
+                || ((!"tvos".equals(style(this)) || cf) && !TvViewer.simpleMode(this) && Live.cached != null && !Live.cached.isEmpty() && row <= 0 && !mc());
         if (onLive && !part(tv.clean.home.theme.Part.CHANNELS)) onLive = false; // the theme (or the user) turned the channel list off
         if (onLive) {
-            boolean cards = !"tvos".equals(style(this)) && !TvViewer.simpleMode(this);
+            boolean cards = (!"tvos".equals(style(this)) || cf) && !TvViewer.simpleMode(this);
             float cw = cards ? (W - 2 * M - widgetsRoom() - (Cfg.plain(this) ? 5 : 3) * dp(14)) / (Cfg.plain(this) ? 6f : 4f) : Math.min(dp(170), (W - 2 * M - widgetsRoom() - 4 * dp(14)) / 5f), ch = cards ? cw * 9 / 16f : H * 0.11f;
             FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) liveStrip.getLayoutParams();
             // Above the magnified dock and its label: bigger tiles (simple mode, Classic) push the shelf up instead of under them

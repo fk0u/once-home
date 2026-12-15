@@ -66,9 +66,9 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Type:** Outfit.
 - **Variations:** Game Day off, Light (paper white), Kids.
 
-## v2: content-first Home (archived, not used)
+## v2: content-first Home (opt-in)
 
-**Decision:** version 1, the six screens and three variations per theme above, is the direction for every theme. v2 stays in Figma as dimmed frames labelled ARSIP, for reference only, and is not implemented.
+**Decision:** version 1, the six screens and three variations per theme above, is the default for every theme. v2 is opt-in: when the user turns on **Content first** (Settings → Display, pref `content_first`), Home leads with what is on now. ONCE Live becomes the hero with its preview and a Watch button, the "on now" channel cards always show, and widgets step aside. The v2 frames stay in Figma, labelled ARSIP, as the reference for that mode. Each theme's own v2 pattern below (Mac's ONCE Live window, Clean's Game Day column, Material's top tabs) is still to be built on top of it.
 
 The idea behind v2: the first drafts read as wireframes: icons and colour blocks, with no programmes on screen, and most themes repeated the same clock → app row → widgets pattern. Each theme's page got a **Home v2 — content-first** frame below the originals. In each one, real programme art leads, and each theme gets its own use pattern:
 
