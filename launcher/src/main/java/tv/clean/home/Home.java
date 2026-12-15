@@ -124,7 +124,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         });
         About.dailyCheck(this);
-        Live.fetch(this, l -> {}, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly
+        Live.fetch(this, l -> { if (contentFirst(this) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
         dockSize = Math.max(4, Math.min(7, getResources().getInteger(R.integer.dock_size)));
         rawCols = Math.max(4, Math.min(7, getResources().getInteger(R.integer.columns)));
         cols = DockGrid.effectiveCols(rawCols, TvViewer.simpleMode(this));
@@ -168,6 +168,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             warming = false;
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
             if (mediaHome != null) mediaHome.refresh();
+            if (contentFirst(this)) renderHero();
         }, e -> { }, () -> warming = false);
     }
 
@@ -348,7 +349,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
-        if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
+        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this)) hero.setScrims(false); }
+        else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
         padScrim = new View(this);
@@ -718,6 +720,21 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     LinearLayout musicChip, topBar;
     /** The Clean look (#272): its own home screen over the wallpaper layer; null in every other look. */
     CleanHome clean;
+    /** Content first (the v2 drafts) in Mac, Ringkas, Material, Clean and Classic: its own home screen; null otherwise. */
+    FirstHome first;
+    boolean firstOn() { return first != null && !mcOpen && row < 1 && sheet == null && profiles == null; }
+
+    /** Content first: Home's own chrome steps aside while FirstHome is up; it hides under the launchpad and ONCE Live. */
+    void firstChrome(boolean inPad, boolean wasBlocked) {
+        boolean up = !mcOpen && !inPad;
+        if (up) {
+            greeting.setVisibility(View.INVISIBLE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.INVISIBLE);
+            dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
+            if (classicLine != null) classicLine.setVisibility(View.GONE);
+        } else topBar.setVisibility(View.VISIBLE);
+        first.setVisibility(up ? View.VISIBLE : View.INVISIBLE);
+        if (firstOn() && (wasBlocked || first.findFocus() == null)) first.focusLast(); // back from the launchpad or a sheet
+    }
     boolean cleanOn() { return clean != null && !mcOpen && sheet == null && profiles == null && !classicTv; }
 
     /** Clean: Home's own chrome stays out of sight; the glow look hides the wallpaper too. */
@@ -733,6 +750,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     /** Minimal: wallpaper only, the time block above the dock, the chips joined into one pill at the top left. */
     void minimalChrome() {
+        if (first != null) return; // content first: FirstHome has its own clock
         if (clean != null) { cleanChrome(); clean.refresh(); return; }
         android.content.SharedPreferences c = Cfg.p(this);
         String pos = c.getString("min_pos", "left"), pill = c.getString("min_pill", "left");
@@ -843,6 +861,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         clock.setText(cf.format(new Date()));
         if (bigClock != null) bigClock.setText(clock.getText());
         if (minClock != null) minClock.setText(clock.getText());
+        if (first != null) first.tick();
         themeUpdate();
         if (Cfg.plain(this) && classicLine != null) classicInfo(); // Classic's time and weather line follows the clock
     }
@@ -1099,6 +1118,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             int vis = inPad ? View.INVISIBLE : View.VISIBLE;
             boolean pl = Cfg.plain(this); greeting.setVisibility(pl || !part(tv.clean.home.theme.Part.GREETING) ? View.INVISIBLE : vis); ((View) chips.getParent()).setVisibility(vis); hero.block.setVisibility(pl || !part(tv.clean.home.theme.Part.HERO) ? View.INVISIBLE : vis); dockLayer.setVisibility(vis);
         }
+        if (first != null) firstChrome(inPad, wasBlocked);
 
         // Chips and the hero action: tvOS focus = bright fill, dark content, slight lift.
         for (int i = 0; i < chipViews.size(); i++) focusPill(chipViews.get(i), row == -2 && col == i, ms);
@@ -1475,7 +1495,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     TextView bigClock, bigDate, cardsLabel;
     /** Compact: a large clock in the middle of the wallpaper with the date and weather above it (no hero text). */
     void compactChrome() {
-        if (!compactLook()) return;
+        if (!compactLook() || first != null) return;
         if (bigClock == null) {
             LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER_HORIZONTAL);
             bigDate = Ui.text(this, 18, 500, Ui.TEXT); bigDate.setShadowLayer(dp(6), 0, 0, 0x66000000);
@@ -1638,6 +1658,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (hero != null) themeSync();
         if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
         if (hero == null) return;
+        if (first != null && !mcOpen && row < 1) { // content first: FirstHome lays out the channels, apps and widgets itself
+            ui.removeCallbacks(trendTick); liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE);
+            hero.stopPreview(); hero.context(null); heroAction.setVisibility(View.GONE);
+            first.refresh();
+            return;
+        }
         if (Cfg.plain(this) && !classicTv && row < 1 && !dockTiles.isEmpty()) { // Classic 2013: a still stage, the shelf always up top
             ui.removeCallbacks(trendTick);
             hero.stopPreview(); hero.block.setVisibility(View.INVISIBLE); heroAction.setVisibility(View.GONE);
@@ -2029,10 +2055,16 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     void updateFocusBlocking() {
         if (root == null) return;
-        boolean homeOwnsFocus = sheet == null && profiles == null && !(mc() && row < 1);
+        boolean homeOwnsFocus = sheet == null && profiles == null && !(mc() && row < 1) && !firstOn();
         root.setDescendantFocusability(homeOwnsFocus ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_AFTER_DESCENDANTS);
         // the Figma Home underneath must never take focus back (a sheet rebuilding a row used to hand it over)
         if (mediaHome != null) mediaHome.setDescendantFocusability(mc() && sheet == null && profiles == null && row < 1 ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        if (first != null) {
+            boolean on = firstOn();
+            if (!on) first.park(); // covered: keep the focused item for the way back
+            first.setDescendantFocusability(on ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            if (on && first.parked()) first.post(first::focusLast); // after Android's own pick of a focus target
+        }
         if (homeOwnsFocus) root.clearFocus();
     }
 
@@ -2197,6 +2229,16 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             if (k == KeyEvent.KEYCODE_BACK) { finishAndRemoveTask(); return true; }
             return super.onKeyDown(k, e);
         }
+        if (firstOn()) { // content first: native focus drives FirstHome; only the hardware shortcuts are ours
+            switch (k) {
+                case KeyEvent.KEYCODE_MENU: openControl(); return true;
+                case KeyEvent.KEYCODE_ALL_APPS: openPad(); return true;
+                case KeyEvent.KEYCODE_BACK: if (runsAsApp()) finish(); else first.focusFirst(); return true;
+                case KeyEvent.KEYCODE_GUIDE: case KeyEvent.KEYCODE_TV: start(new Intent(this, Live.class)); return true;
+                case KeyEvent.KEYCODE_SEARCH: if (!kids()) openSheet(new Cari(this)); return true;
+            }
+            return super.onKeyDown(k, e);
+        }
         if (mediaOn()) { // native focus drives the Figma Home; only the hardware shortcuts are ours
             if (k == KeyEvent.KEYCODE_MENU) { openControl(); return true; }
             if (k == KeyEvent.KEYCODE_ALL_APPS) { openPad(); return true; }
@@ -2236,6 +2278,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override public boolean onKeyLongPress(int k, KeyEvent e) {
         if (!TvGuard.isAndroidTv(this)) return super.onKeyLongPress(k, e);
+        if (firstOn()) return super.onKeyLongPress(k, e);
         if (cleanOn() && clean.keyLong(k)) return true;
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && row >= 0) { pendingCenterKey = false; openAppMenu(); return true; }
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && row == -1) { pendingCenterKey = false; row = 0; col = lastDockCol; openAppMenu(); return true; }
@@ -2245,7 +2288,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override public boolean onKeyUp(int k, KeyEvent e) {
         if (Splash.active) return true;
         if (!TvGuard.isAndroidTv(this)) return super.onKeyUp(k, e);
-        if (mediaOn()) return super.onKeyUp(k, e);
+        if (mediaOn() || firstOn()) return super.onKeyUp(k, e);
         if (cleanOn() && clean.keyUp(k, e)) return true;
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
             boolean fire = !e.isCanceled() && (pendingCenterKey || e.isTracking()); // synthetic taps set pendingCenterKey on their DOWN too
@@ -2278,7 +2321,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         closeMediaCenter();
         if (Cfg.plain(this)) { classicSkipAuto = true; if (classicTv) exitClassicTv(); } // Home button on the TV picture: the panel slides up over it
         if (Intent.ACTION_ALL_APPS.equals(i.getAction())) openPad();
-        else { toDock(); if (clean != null) clean.home(); } // Home: always back to the dock
+        else { toDock(); if (clean != null) clean.home(); if (first != null) first.focusFirst(); } // Home: always back to the dock
     }
 
     // ---------------------------------------------------------------- companion (phone) & sleep timer
