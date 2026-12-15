@@ -33,7 +33,7 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 
 ### Material Flow
 
-Replaced the earlier Material draft; see "Material Flow (replaces Material)" below.
+Replaced the earlier Material draft; see "Material Flow (replaces Material)" below. Where the v1, v2 and wallpaper sections still say "Material", they describe the retired draft; Material Flow follows only its own section.
 
 ### Klasik: Apple TV 2013
 - **Layout:** a poster shelf on top (channels, with a mirror reflection), then a grid of glossy coloured tiles (5 per row). Text is at the top left, the clock at the top right.

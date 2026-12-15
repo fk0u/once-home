@@ -376,11 +376,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
         if (Flow.on(this)) { // Material Flow: a small "Apps" kicker, "All apps" big, the hint under it
             float fs = W / 1920f; String lg = TvViewer.get(this).getLanguage();
-            TextView kick = Ui.text(this, 26, 500, Flow.TEXT2); kick.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 28 * fs);
+            TextView kick = Ui.text(this, 26, 500, Flow.TEXT2); kick.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 28 * fs * Ui.textScale(this));
             kick.setText(tech.kousozo.tahoetv.core.I18n.get(lg, "tv.mh_tab_apps"));
             pad.addView(kick, at(108 * fs, 112 * fs, -1, -1));
             padTitle.setText(tech.kousozo.tahoetv.core.I18n.get(lg, "tv.v2_all_apps"));
-            padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 78 * fs); padTitle.setTypeface(Ui.font(this, 800));
+            padTitle.setTypeface(Ui.font(this, 800));
             padTitle.setLayoutParams(at(104 * fs, 150 * fs, -1, -1)); padSub.setLayoutParams(at(108 * fs, 258 * fs, -1, -1));
         }
         if (macLook(this) && !TvViewer.simpleMode(this)) { // Launchpad: title and hint centred over the grid
@@ -660,10 +660,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this) * ts);
         if (heroActionText != null) heroActionText.setTextSize((simple ? 18f : 15f) * ts);
         if (tooltip != null) tooltip.setTextSize((simple ? 16f : 13f) * ts);
-        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (Flow.on(this) ? 78 : 46 * 1.08f) * (W / 1920f)); // Material Flow: "All apps" big
+        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (Flow.on(this) ? 78 : 46 * 1.08f) * (W / 1920f) * (Flow.on(this) ? ts : 1f)); // Material Flow: "All apps" big, with Display → text size
     }
 
     void applySimpleMode() {
+        if ("material".equals(Cfg.p(this).getString("home_style", "tvos"))) { recreate(); return; } // Material Flow is a whole skin (Home, apps, Settings): rebuild it for the new mode
         applyLayoutMetrics();
         applyTextScale();
         buildChips();

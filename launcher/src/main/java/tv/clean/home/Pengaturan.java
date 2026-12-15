@@ -369,7 +369,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** App icons in the look's own style (Figma drafts) or the apps' own banners. */
     private void appArtRow() {
-        if (Flow.on(home)) return; // Material Flow always shows the apps' real icons and banners
+        if ("material".equals(cfg.getString("home_style", "tvos"))) return; // Material Flow (also in Simple mode) always shows the apps' real icons and banners
         boolean own = "own".equals(cfg.getString("app_art", "theme"));
         linkRow(I18n.get(lang, "tv.app_art"), I18n.get(lang, own ? "tv.app_art_own" : "tv.app_art_theme"), () -> {
             cfg.edit().putString("app_art", own ? "theme" : "own").commit();

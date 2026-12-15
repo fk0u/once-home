@@ -42,11 +42,20 @@ final class Flow {
         if (p.contains("vidio")) return new int[]{0xFF8C5BEF, 0xFFFFFFFF};
         if (l.contains("karkade")) return new int[]{0xFFF6C45C, 0xFF3A2A12};
         if (p.contains("browser") || p.contains("chrome") || p.contains("firefox") || l.contains("browser")) return new int[]{0xFF5490F0, 0xFFFFFFFF};
-        if (b != null) return new int[]{soft(b.color), 0xFFFFFFFF};
+        if (b != null) { int f = soft(b.color); return new int[]{f, ink(f)}; }
         int[] cycle = {0xFF7E67C9, 0xFFE47CB8, 0xFF5490F0, 0xFF5FAE7E, 0xFFF39E6C, 0xFF8C5BEF};
         int avg = a.banner == null ? 0 : Ui.average(a.banner);
-        return new int[]{avg == 0 ? cycle[Math.abs(i) % cycle.length] : soft(avg | 0xFF000000), 0xFFFFFFFF};
+        int f = avg == 0 ? cycle[Math.abs(i) % cycle.length] : soft(avg | 0xFF000000);
+        return new int[]{f, ink(f)};
     }
+
+    /** White or a dark plum on [fill], whichever reads better (4.5:1 where possible). */
+    static int ink(int fill) {
+        double l = 0.2126 * lin((fill >> 16) & 255) + 0.7152 * lin((fill >> 8) & 255) + 0.0722 * lin(fill & 255);
+        return 1.05 / (l + 0.05) >= 4.5 || l < 0.18 ? 0xFFFFFFFF : 0xFF2A1445;
+    }
+
+    private static double lin(int c) { double v = c / 255.0; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
 
     /** A brand colour made soft: lifted toward white, never black or neon. */
     static int soft(int c) {
@@ -79,43 +88,7 @@ final class Flow {
         return path;
     }
 
-    /** A blob in one colour (or a gradient), with an optional focus ring drawn just inside its edge. */
-    static final class BlobDrawable extends Drawable {
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final int seed, c1, c2; private final float wobble, ringW;
-        private Path path; private boolean focused;
 
-        BlobDrawable(int c1, int c2, int seed, float wobble, float ringW) {
-            this.c1 = c1; this.c2 = c2; this.seed = seed; this.wobble = wobble; this.ringW = ringW;
-            ring.setStyle(Paint.Style.STROKE); ring.setStrokeWidth(ringW); ring.setColor(LILAC);
-        }
-
-        void setRing(boolean on) { focused = on; invalidateSelf(); }
-
-        @Override protected void onBoundsChange(Rect b) {
-            float in = ringW / 2f + 1;
-            path = blob(b.left + in, b.top + in, b.width() - 2 * in, b.height() - 2 * in, seed, wobble);
-            if (c1 != c2) fill.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom, c1, c2, Shader.TileMode.CLAMP)); else fill.setColor(c1);
-        }
-
-        @Override public void draw(Canvas c) {
-            if (path == null) onBoundsChange(getBounds());
-            c.drawPath(path, fill);
-            if (focused) c.drawPath(path, ring);
-        }
-
-        @Override public void setAlpha(int a) { fill.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter f) { fill.setColorFilter(f); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
-
-    /** A picture cut to a blob (the hero's channel picture). */
-    static final class BlobImage extends ImageView {
-        private final int seed; private Path path;
-        BlobImage(Context c, int seed) { super(c); this.seed = seed; setScaleType(ScaleType.CENTER_CROP); }
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); path = blob(0, 0, w, h, seed, 0.10f); }
-        @Override protected void onDraw(Canvas c) { if (path == null) { super.onDraw(c); return; } c.save(); c.clipPath(path); super.onDraw(c); c.restore(); }
-    }
 
     /** Children cut to a blob (the hero's channel picture). */
     static final class BlobFrame extends android.widget.FrameLayout {
@@ -309,5 +282,4 @@ final class Flow {
         return g;
     }
 
-    static void ringOn(View v, boolean f) { if (v.getBackground() instanceof BlobDrawable) ((BlobDrawable) v.getBackground()).setRing(f); }
 }
