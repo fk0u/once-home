@@ -114,7 +114,15 @@ final class Hero extends FrameLayout {
     }
 
     /** Photos sent from the phone (Settings → Wallpaper → My photos). */
+    private static volatile Boolean mine; // cached: Home's signature asks often; loadWalls() (new uploads, settings) clears it
+
     static boolean hasMine(Context c) {
+        Boolean m = mine;
+        if (m == null) mine = m = scanMine(c);
+        return m;
+    }
+
+    private static boolean scanMine(Context c) {
         for (String sub : new String[]{"wallpapers", "photos"}) {
             File dir = c.getExternalFilesDir(sub);
             String[] names = dir == null ? null : dir.list();
@@ -221,6 +229,7 @@ final class Hero extends FrameLayout {
 
     /** Wallpapers + phone uploads + free photo API cache (#39), rotated every N minutes. */
     void loadWalls() {
+        mine = null;
         walls.clear();
         attributions.clear();
         Context ctx = getContext();
