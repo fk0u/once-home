@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-15T17:01:15Z`
-- **Last Checked (WIB):** `2026-12-16 00:01:15 WIB`
-- **Batch Slot:** `34`
+- **Last Checked (UTC):** `2026-12-15T17:31:14Z`
+- **Last Checked (WIB):** `2026-12-16 00:31:14 WIB`
+- **Batch Slot:** `35`
 - **Servers Online:** `8/9`
 - **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `1139 ms`
+- **Average Live Latency:** `970 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 114 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 50 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 119 ms | 2599 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 87 ms | 2519 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 67 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 75 ms | 98 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 101 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 217 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 595 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 281 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 157 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 226 ms | 2599 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 301 ms | 2519 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 163 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 147 ms | 98 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 479 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 415 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 167 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 281 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 286 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 291 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 294 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 295 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 317 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 318 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 400 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 416 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 528 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 532 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 537 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 548 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 559 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 561 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 567 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 572 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 581 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 641 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 641 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 647 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 651 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 683 ms |
-| Monster Jam | `dhanytv` | 🟢 live | 200 | 705 ms |
-| MTV Drag | `dhanytv` | 🟢 live | 200 | 723 ms |
-| MTV Biggest Pop | `dhanytv` | 🟢 live | 200 | 740 ms |
-| MTV Dating | `dhanytv` | 🟢 live | 200 | 772 ms |
-| MTV Ink Master | `dhanytv` | 🟢 live | 200 | 868 ms |
-| MTV Flow Latino | `dhanytv` | 🟢 live | 200 | 875 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 900 ms |
-| MTV Con Mi Ex | `dhanytv` | 🟢 live | 200 | 919 ms |
-| MTV Jerseys | `dhanytv` | 🟢 live | 200 | 927 ms |
-| MTV Jersey Shore | `dhanytv` | 🟢 live | 200 | 969 ms |
-| More Pluto TV Comedy | `dhanytv` | 🟢 live | 200 | 1183 ms |
-| Monstruos de Rio | `dhanytv` | 🟢 live | 200 | 1207 ms |
-| MTV Caught in the Act | `dhanytv` | 🟢 live | 200 | 1270 ms |
-| More TV Drama | `dhanytv` | 🟢 live | 200 | 1282 ms |
-| Monster High | `dhanytv` | 🟢 live | 200 | 1302 ms |
-| Mit plastikmareridt | `dhanytv` | 🟢 live | 200 | 1338 ms |
-| Monkey | `dhanytv` | 🟢 live | 200 | 1351 ms |
-| Most Haunted: Unseen | `dhanytv` | 🟢 live | 200 | 1358 ms |
-| MTV en español | `dhanytv` | 🟢 live | 200 | 1370 ms |
-| MST3K | `dhanytv` | 🟢 live | 200 | 1372 ms |
-| MTV Originals | `dhanytv` | 🟢 live | 200 | 1390 ms |
-| Modern Marvels by HISTORY | `dhanytv` | 🟢 live | 200 | 1393 ms |
-| MTV Catfish TV Show | `dhanytv` | 🟢 live | 200 | 1458 ms |
-| Mr. Bean Animated | `dhanytv` | 🟢 live | 200 | 1559 ms |
-| Mork vom Ork | `dhanytv` | 🟢 live | 200 | 1607 ms |
-| MODUS Super Series Darts | `dhanytv` | 🟢 live | 200 | 1610 ms |
-| Modern Marvels | `dhanytv` | 🟢 live | 200 | 1640 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 409 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 412 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 421 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 538 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 545 ms |
+| Mythbusters | `dhanytv` | 🟢 live | 200 | 549 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 557 ms |
+| Naruto Shippuden | `dhanytv` | 🟢 live | 200 | 571 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 587 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 593 ms |
+| Nash Bridges | `dhanytv` | 🟢 live | 200 | 597 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 599 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 610 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 612 ms |
+| NEW KFOOD | `dhanytv` | 🟢 live | 200 | 614 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 617 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 617 ms |
+| Uncut &amp; Cringy | `dhanytv` | 🟢 live | 200 | 636 ms |
+| MTV Vergüenza ajena | `dhanytv` | 🟢 live | 200 | 647 ms |
+| NCIS: Los Angeles | `dhanytv` | 🟢 live | 200 | 649 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 650 ms |
+| NCIS: New Orleans | `dhanytv` | 🟢 live | 200 | 652 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 654 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 657 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 890 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 908 ms |
+| MTV Reality | `dhanytv` | 🟢 live | 200 | 926 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 969 ms |
+| N24 Doku | `dhanytv` | 🟢 live | 200 | 997 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1000 ms |
+| NFL Channel | `dhanytv` | 🟢 live | 200 | 1009 ms |
+| MTV Spankin’ New | `dhanytv` | 🟢 live | 200 | 1021 ms |
+| Mystery TV | `dhanytv` | 🟢 live | 200 | 1024 ms |
+| Murdertown | `dhanytv` | 🟢 live | 200 | 1031 ms |
+| MTV Teen Mom | `dhanytv` | 🟢 live | 200 | 1032 ms |
+| Nickelodeon en español | `dhanytv` | 🟢 live | 200 | 1037 ms |
+| MTV Rocks | `dhanytv` | 🟢 live | 200 | 1038 ms |
+| Más adrenalina | `dhanytv` | 🟢 live | 200 | 1041 ms |
+| Nickelodeon Teen | `dhanytv` | 🟢 live | 200 | 1041 ms |
+| Nickelodeon Clásico | `dhanytv` | 🟢 live | 200 | 1050 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1054 ms |
+| Mysterious Worlds | `dhanytv` | 🟢 live | 200 | 1055 ms |
+| She Wrote | `dhanytv` | 🟢 live | 200 | 1057 ms |
+| NCIS: Det bedste med Tony &amp; Ziva | `dhanytv` | 🟢 live | 200 | 1057 ms |
+| NCIS: Det bedste med Gibbs | `dhanytv` | 🟢 live | 200 | 1065 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1069 ms |
+| Nick Jr. Club | `dhanytv` | 🟢 live | 200 | 1083 ms |
+| Narcos | `dhanytv` | 🟢 live | 200 | 1084 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1102 ms |
+| Nick Jr. Pluto TV | `dhanytv` | 🟢 live | 200 | 1103 ms |
