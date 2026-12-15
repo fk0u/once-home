@@ -64,6 +64,32 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Type:** Outfit.
 - **Variations:** Game Day off, Light (paper white), Kids.
 
+## v2: content-first Home (current direction)
+
+The first drafts read as wireframes: icons and colour blocks, with no programmes on screen, and most themes repeated the same clock → app row → widgets pattern. Each theme's page now has a **Home v2 — content-first** frame below the originals. In each one, real programme art leads, and each theme gets its own use pattern:
+
+| Theme | Home v2 pattern |
+|---|---|
+| tvOS | A full-bleed top shelf shows the focused app's content (the ONCE Live drama now on air), with the app row on top of it and "Lanjutkan" peeking below. |
+| Material | Google TV-style tabs, a hero carousel card (a live Liga 1 match), a row of expressive app shapes and a "Sedang tayang" row. |
+| Klasik | Five posters on the top shelf, one over each tile column so ↑/↓ keeps the column, and a 5 × 2 glossy tile grid. |
+| Ringkas | A strict 6-column grid: a large "Lanjut tonton" card, a live card, a passive weather and prayer card, a channel row and a compact app row. |
+| Mac | The desktop opens with an ONCE Live window (sidebar, live video, "Berikutnya"), darker glass widgets, and a Dock with a white focus ring. |
+| Clean | Game Day becomes the content: a featured live match, a passive list of the day's matches, and "Sedang tayang" along the bottom. Apps live behind the Pustaka pill. |
+
+Rules applied across all six, from the Codex (ChatGPT) review:
+- Text is at least 26–30 px at 1080p and white or near-white over dark scrims.
+- Everything sits inside the 5 % safe area: 96 px at the sides and 54 px at the top and bottom.
+- Focus is always a solid white ring. The selected tab and the live chip use other treatments, so they never read as focus.
+- Rows share columns, so D-pad ↑/↓ is predictable. Widgets are passive and never take focus.
+
+The programme art in [`content-art/`](content-art/) was made by ChatGPT image generation:
+- `t1`–`t10`: 16:9 thumbnails
+- `p1`–`p6`: 2:3 posters
+- `h1`–`h3`: hero key art
+
+Every piece is original and fictional, with no text, logos or real people. It is placeholder content for the drafts and does not ship in the app.
+
 ## Tools used for drafting
 
 - **Figma:** the drafts themselves (this file's sections map one-to-one to its pages).
@@ -74,5 +100,6 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
   - Mac: `mac-hills`, `-forest` and `-night`
 
   They are original, with no text or logos. The Figma drafts use them as each screen's background. Material and Clean stay on flat colour by design.
-- **Gemini (agy):** will review layout, legibility at 3 m, focus visibility and D-pad paths per theme. That review is pending until the Google account behind agy is verified again.
+- **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. v2 applies its findings.
+- **Gemini (agy):** the same review is still pending. agy keeps asking to re-verify its Google account before it runs.
 - **Claude:** this brief and the Figma build. Each theme then gets its own implementation PR under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV and the LG webOS TV.
