@@ -132,14 +132,13 @@ final class FirstHome extends FrameLayout {
         boolean hadContent = primary != null && !chans.isEmpty(); // the first build may come before the channels: then focus the main button once they are in
         removeAllViews(); ticks.clear(); primary = null; last = null; body = null;
         chans = channels();
-        if (!Home.contentFirst(h)) switch (look) { // v1: the look's calm Home
+        if ("material".equals(look)) material(); // Material Flow has one Home
+        else if (!Home.contentFirst(h)) switch (look) { // v1: the look's calm Home
             case "mac": macV1(); break;
-            case "compact": ringkasV1(); break;
-            default: materialV1(); break;
+            default: ringkasV1(); break;
         } else switch (look) { // v2: content first
             case "mac": mac(); break;
             case "compact": ringkas(); break;
-            case "material": material(); break;
             case "classic": klasik(); break;
             default: clean(); break;
         }
@@ -377,157 +376,180 @@ final class FirstHome extends FrameLayout {
         }
     }
 
-    // ------------------------------------------------------------------ Material Flow: tabs, a blob hero, blob apps, wave cards
+    // ------------------------------------------------------------------ Material Flow: one Home (the v2 layout with the v1 hero)
 
     private int heroAt;
-    private final Runnable heroTurn = () -> { if (!isShown()) { postDelayed(this.heroTurn, 12_000); return; } heroAt++; flowHero(); }; // covered: wait, don't rebuild
+    private final Runnable heroTurn = () -> { if (!isShown()) { postDelayed(this.heroTurn, 12_000); return; } heroAt++; flowHero(true); }; // covered: wait, don't rebuild
 
     private FrameLayout matHero;
-    private boolean heroWide; // v2: the picture fills the right half; v1: a blob picture beside the title
+    private static final float ML = 96, MR = 1824, CW = MR - ML; // the page's margins on the 1920 grid: every row lines up on them
 
-    /** The top bar shared by both Material Flow Homes: the tab pill on the left; search, Control Center, profile and the clock on the right. */
-    private void flowTop(FrameLayout into, boolean brand) {
-        float x = 84;
-        if (brand) { // v2: the ONCE mark before the tabs
-            LinearLayout mark = new LinearLayout(h); mark.setGravity(Gravity.CENTER_VERTICAL);
-            mark.addView(Ui.icon(h, R.drawable.ic_tv, 0, Flow.LILAC), new LinearLayout.LayoutParams(px(46), px(46)));
-            TextView w = tv("ONCE", 34, 800, Flow.TEXT); w.setPadding(px(12), 0, px(26), 0); mark.addView(w);
-            View bar = new View(h); bar.setBackgroundColor(0x40FFFFFF); mark.addView(bar, new LinearLayout.LayoutParams(px(2), px(40)));
-            into.addView(mark, at(84, 58, -1, 52));
-            x = 330;
-        }
-        LinearLayout tabs = new LinearLayout(h); tabs.setGravity(Gravity.CENTER_VERTICAL); tabs.setPadding(px(8), px(7), px(8), px(7));
+    /** Top bar: the ONCE mark and the tab pill on the left; search, Control Center, profile, then the clock with
+     *  the date and the weather under it (Pixel's "At a glance") on the right. */
+    private void flowTop(FrameLayout into) {
+        LinearLayout mark = new LinearLayout(h); mark.setGravity(Gravity.CENTER_VERTICAL);
+        mark.addView(Ui.icon(h, R.drawable.ic_tv, 0, Flow.LILAC), new LinearLayout.LayoutParams(px(44), px(44)));
+        TextView w = tv("ONCE", 34, 800, Flow.TEXT); w.setPadding(px(12), 0, px(24), 0); mark.addView(w);
+        View bar = new View(h); bar.setBackgroundColor(0x40FFFFFF); mark.addView(bar, new LinearLayout.LayoutParams(px(2), px(40)));
+        into.addView(mark, at(ML, 54, -1, 52));
+        LinearLayout tabs = new LinearLayout(h); tabs.setGravity(Gravity.CENTER_VERTICAL); tabs.setPadding(px(7), px(7), px(7), px(7));
         tabs.setBackground(round(0x2EFFFFFF, 999));
         tab(tabs, I18n.get(lang, "tv.v2_for_you"), true, "t:home", null);
         tab(tabs, I18n.get(lang, "tv.mh_tab_media"), false, "t:live", () -> h.start(new Intent(h, LiveTv.class)));
         tab(tabs, I18n.get(lang, "tv.mh_tab_apps"), false, "t:apps", h::openPad);
         tab(tabs, I18n.get(lang, "tv.v2_library"), false, "t:lib", () -> h.openSheet(new Film(h)));
-        into.addView(tabs, at(x, 40, -1, 86));
+        into.addView(tabs, at(ML + 232, 38, -1, 86));
         LinearLayout right = new LinearLayout(h); right.setGravity(Gravity.CENTER_VERTICAL);
-        if (!h.kids()) roundIcon(right, R.drawable.ic_search_cari, "t:find", 74, 0x2EFFFFFF, Flow.TEXT, () -> h.openSheet(new Cari(h)));
-        roundIcon(right, R.drawable.ic_toggles, "t:cc", 74, 0x2EFFFFFF, Flow.TEXT, h::openControl);
-        roundIcon(right, R.drawable.ic_user, "t:me", 74, Flow.PEACH, Flow.ON_PEACH, h::showProfiles);
-        TextView clock = tv("", 46, 700, Flow.TEXT); clock.setPadding(px(30), 0, 0, 0); right.addView(clock);
-        ticks.add(() -> clock.setText(h.clock.getText().toString().replace('.', ':')));
-        LayoutParams rl = new LayoutParams(-2, -2, Gravity.TOP | Gravity.END); rl.topMargin = px(46); rl.rightMargin = px(72);
+        if (!h.kids()) roundIcon(right, R.drawable.ic_search_cari, "t:find", 72, 0x2EFFFFFF, Flow.TEXT, () -> h.openSheet(new Cari(h)));
+        roundIcon(right, R.drawable.ic_toggles, "t:cc", 72, 0x2EFFFFFF, Flow.TEXT, h::openControl);
+        roundIcon(right, R.drawable.ic_user, "t:me", 72, Flow.PEACH, Flow.ON_PEACH, h::showProfiles);
+        LinearLayout time = new LinearLayout(h); time.setOrientation(LinearLayout.VERTICAL); time.setGravity(Gravity.END); time.setPadding(px(26), 0, 0, 0);
+        TextView clock = tv("", 44, 700, Flow.TEXT); clock.setGravity(Gravity.END); time.addView(clock);
+        TextView glance = tv("", 21, 500, Flow.TEXT2); glance.setGravity(Gravity.END); time.addView(glance);
+        right.addView(time);
+        ticks.add(() -> {
+            clock.setText(h.clock.getText().toString().replace('.', ':'));
+            String wx = weatherLine();
+            glance.setText(fmt("EEE, d MMM") + (wx.isEmpty() ? "" : "  ·  " + wx));
+        });
+        LayoutParams rl = new LayoutParams(-2, -2, Gravity.TOP | Gravity.END); rl.topMargin = px(40); rl.rightMargin = px(1920 - MR);
         into.addView(right, rl);
     }
 
-    /** v2 (Content first): a wide hero with the channel's picture, the apps as brand pills, then two rows of channels. */
+    /** Material Flow's Home (always this one: Content first does not apply): the hero, the apps' real banners, then
+     *  what's on now and more channels. Rows hide when they have nothing to show; everything fits the page margins. */
     private void material() {
         body = new FrameLayout(h); body.setClipChildren(false);
-        addView(body, new LayoutParams(-1, -1));
-        flowTop(body, true);
-        matHero = new FrameLayout(h); matHero.setClipChildren(false); heroWide = true;
-        body.addView(matHero, at(44, 130, 1832, 380));
+        addView(body, new LayoutParams(-1, px(1500))); // taller than the screen: the lower rows slide up into view
+        flowTop(body);
+        matHero = new FrameLayout(h); matHero.setClipChildren(false);
+        body.addView(matHero, at(ML - 40, 140, CW + 80, 400));
         heroAt = 0;
-        flowHero();
+        flowHero(false);
 
-        body.addView(tv(I18n.get(lang, "tv.flow_fav_apps"), 32, 700, Flow.TEXT), at(104, 520, -1, -1));
         List<Home.App> apps = h.dock;
         int n = Math.min(7, apps.size());
+        float y = 572;
+        body.addView(tv(I18n.get(lang, "tv.flow_fav_apps"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
+        float gap = 18, grid = 112, pw = Math.min(250, n == 0 ? 250 : (CW - grid - n * gap) / n);
         for (int i = 0; i <= n; i++) {
             final Home.App a = i == n ? null : apps.get(i);
             FrameLayout pill = new FrameLayout(h);
-            float w = a == null ? 110 : 236;
             if (a == null) {
-                pill.setBackground(round(0x33FFFFFF, 36));
-                pill.addView(Ui.icon(h, R.drawable.ic_layout_grid, 0, Flow.LILAC), new LayoutParams(px(52), px(52), Gravity.CENTER));
+                pill.setBackground(round(0x33FFFFFF, 34));
+                pill.addView(Ui.icon(h, R.drawable.ic_layout_grid, 0, Flow.LILAC), new LayoutParams(px(50), px(50), Gravity.CENTER));
             } else if (a.real != null) { // the app's real TV banner, as on Google TV
                 pill.setBackgroundColor(Ui.average(a.real) | 0xFF000000);
                 ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); iv.setImageDrawable(a.real);
                 pill.addView(iv, new LayoutParams(-1, -1));
-                Ui.clip(pill, px(36));
+                Ui.clip(pill, px(34));
             } else { // no TV banner: its real icon and name on a pill of its colour
                 int[] t = Flow.tone(a, i);
-                pill.setBackground(round(t[0], 36));
-                LinearLayout row = new LinearLayout(h); row.setGravity(Gravity.CENTER); row.setPadding(px(18), 0, px(18), 0);
+                pill.setBackground(round(t[0], 34));
+                LinearLayout row = new LinearLayout(h); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(px(18), 0, px(16), 0);
                 ImageView ic = new ImageView(h); ic.setImageDrawable(a.banner); ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                row.addView(ic, new LinearLayout.LayoutParams(px(56), px(56)));
+                row.addView(ic, new LinearLayout.LayoutParams(px(58), px(58)));
                 TextView l = tv(a.label, 26, 700, t[1]); l.setPadding(px(12), 0, 0, 0); row.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
                 pill.addView(row, new LayoutParams(-1, -1));
             }
             pill.setTag(a == null ? "t:all" : "t:" + a.pkg); pill.setContentDescription(appLabel(a));
-            focusable(pill, 36, () -> launch(a), f -> { if (f) scrollBody(0); }, true);
-            body.addView(pill, at(104 + i * 254, 574, w, 110));
+            focusable(pill, 34, () -> launch(a), f -> { if (f) scrollBody(0); }, true);
+            body.addView(pill, at(ML + i * (pw + gap), y + 50, a == null ? grid : pw, 112));
         }
+        y += 50 + 112 + 40;
 
-        body.addView(tv(I18n.get(lang, "tv.v2_on_now"), 32, 700, Flow.TEXT), at(104, 712, -1, -1));
+        if (chans.isEmpty()) return; // no channels yet: the hero already says how to get them
+        float cw = (CW - 3 * 24) / 4f, ch = 236;
+        body.addView(tv(I18n.get(lang, hasRecent ? "tv.flow_continue_row" : "tv.v2_on_now"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
         for (int i = 0; i < Math.min(4, chans.size()); i++) {
             LocalTv.Entry e = chans.get(i);
-            FrameLayout c = flowCard(e, i, 446, 196);
+            FrameLayout c = flowCard(e, i, cw, ch);
             c.setTag("t:ch" + i);
-            focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-150); }, true);
-            body.addView(c, at(96 + i * 466, 768, 446, 196));
+            focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-170); }, true);
+            body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
         }
+        y += 50 + ch + 40;
         if (chans.size() > 4) {
-            body.addView(tv(I18n.get(lang, "tv.flow_more_channels"), 32, 700, Flow.TEXT), at(104, 1004, -1, -1));
+            body.addView(tv(I18n.get(lang, "tv.flow_more_channels"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
             for (int i = 4; i < Math.min(8, chans.size()); i++) {
                 LocalTv.Entry e = chans.get(i);
-                FrameLayout c = flowCard(e, i, 446, 196);
+                FrameLayout c = flowCard(e, i, cw, ch);
                 c.setTag("t:ch" + i);
-                focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-420); }, true);
-                body.addView(c, at(96 + (i - 4) * 466, 1060, 446, 196));
+                focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-470); }, true);
+                body.addView(c, at(ML + (i - 4) * (cw + 24), y + 50, cw, ch));
             }
         }
     }
 
-    /** The hero: "LIVE · category", the programme, the channel and time left, Watch and Details, the picture in a blob, dots. */
-    private void flowHero() {
+    /** The hero banner (from the v1 draft): "LIVE · category", the programme (or the channel), who airs it and how long
+     *  is left with a progress line, Watch (or Continue for the channel watched last) and Details, the picture in a blob
+     *  on the pink wash, and dots. It turns to the next channel every 12 s with a soft fade. */
+    private void flowHero(boolean fade) {
         if (matHero == null) return;
         removeCallbacks(heroTurn);
+        if (fade && Ui.motion(h) > 0) {
+            matHero.animate().alpha(0f).setDuration(Ui.dur(h, Ui.FAST)).withEndAction(() -> { fillHero(); matHero.animate().alpha(1f).setDuration(Ui.dur(h, Ui.MED)).start(); }).start();
+        } else fillHero();
+    }
+
+    private void fillHero() {
         int n = Math.min(4, chans.size());
         boolean had = matHero.findFocus() != null;
         matHero.removeAllViews();
-        matHero.setBackground(Flow.hero(heroWide ? 41 : 29));
-        if (n == 0) return;
-        LocalTv.Entry e = chans.get(heroAt % n);
-        if (heroWide) { // v2: the channel's picture fills the right half, cut to the blob
-            Flow.BlobFrame pic = new Flow.BlobFrame(h, 43);
-            pic.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFF3C6E0, 0xFFC9A6F2}));
-            FrameLayout sh = shot(e, 900, 380, 0); sh.setBackground(null); pic.addView(sh, new LayoutParams(-1, -1));
-            pic.addView(shadeLR(0xCC4A2470, 0x004A2470), new LayoutParams(px(320), -1));
-            matHero.addView(pic, at(900, 0, 932, 380));
-        } else { // v1: a round picture on the pink wash, like the draft's ball
-            Flow.BlobFrame pic = new Flow.BlobFrame(h, 31);
-            pic.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFBE3EF, 0xFFF0B6D4})); // a light blob behind the logo until a picture is captured
-            FrameLayout sh = shot(e, 360, 300, 0); sh.setBackground(null); pic.addView(sh, new LayoutParams(-1, -1));
-            matHero.addView(pic, at(1110, 66, 330, 300));
+        matHero.setBackground(Flow.hero(29));
+        float x = 110;
+        if (n == 0) { // nothing to watch yet: say so, and where to fix it
+            matHero.addView(tv(I18n.get(lang, "tv.flow_empty_title"), 72, 800, 0xFFFFFFFF), at(x - 4, 96, 1000, -1));
+            matHero.addView(tv(I18n.get(lang, "tv.flow_empty_sub"), 30, 500, Flow.TEXT2), at(x, 196, 1000, -1));
+            TextView go = button(I18n.get(lang, "tv.flow_open_live"), R.drawable.ic_tv, Flow.LILAC, Flow.ON_LILAC, "t:go", () -> h.start(new Intent(h, LiveTv.class)));
+            matHero.addView(go, at(x - 10, 272, -1, 90));
+            primary = go;
+            return;
         }
+        int idx = heroAt % n;
+        LocalTv.Entry e = chans.get(idx);
+        Flow.BlobFrame pic = new Flow.BlobFrame(h, 31);
+        pic.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFFBE3EF, 0xFFF0B6D4})); // a light blob behind the logo until a picture is captured
+        FrameLayout sh = shot(e, 420, 300, 0); sh.setBackground(null); pic.addView(sh, new LayoutParams(-1, -1));
+        matHero.addView(pic, at(1180, 50, 420, 300));
         LinearLayout chip = new LinearLayout(h); chip.setGravity(Gravity.CENTER_VERTICAL); chip.setPadding(px(18), px(8), px(22), px(8));
         chip.setBackground(round(Flow.LIVE, 999));
-        View dot = new View(h); dot.setBackground(oval(0xFFFFFFFF)); chip.addView(dot, new LinearLayout.LayoutParams(px(16), px(16)));
-        TextView ct = tv(I18n.get(lang, "tv.mh_live") + "  ·  " + category(e), 26, 700, 0xFFFFFFFF); ct.setPadding(px(10), 0, 0, 0); chip.addView(ct);
-        float x = heroWide ? 100 : 110;
-        matHero.addView(chip, at(x, heroWide ? 44 : 58, -1, -1));
-        TextView t = tv(title(e), heroWide ? 80 : 88, 800, 0xFFFFFFFF); matHero.addView(t, at(x - 4, heroWide ? 100 : 112, heroWide ? 800 : 960, -1));
-        TextView meta = tv(e.getName() + "  ·  " + left(e).replace("  ·  ", ""), 30, 500, Flow.TEXT2); matHero.addView(meta, at(x, heroWide ? 204 : 222, heroWide ? 780 : 960, -1));
-        TextView go = button(I18n.get(lang, "home.watch"), R.drawable.ic_play, Flow.LILAC, Flow.ON_LILAC, "t:go", () -> open(e));
-        go.setOnFocusChangeListener(chain(go.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
-        matHero.addView(go, at(x - 10, heroWide ? 264 : 280, 290, 92));
-        primary = go;
-        View info;
-        if (heroWide) {
-            TextView d = button(I18n.get(lang, "tv.mh_details"), R.drawable.ic_info, 0x33FFFFFF, 0xFFFFFFFF, "t:info", () -> h.start(new Intent(h, Live.class)));
-            info = d; matHero.addView(d, at(x + 300, 268, -1, 84));
-        } else {
-            ImageView i = Ui.icon(h, R.drawable.ic_info, 0, 0xFFFFFFFF); i.setPadding(px(22), px(22), px(22), px(22)); i.setContentDescription(I18n.get(lang, "tv.mh_details"));
-            i.setBackground(oval(0x33FFFFFF)); i.setTag("t:info");
-            focusable(i, 999, () -> h.start(new Intent(h, Live.class)), null, true);
-            info = i; matHero.addView(i, at(x + 300, 288, 76, 76));
+        View dot = new View(h); dot.setBackground(oval(0xFFFFFFFF)); chip.addView(dot, new LinearLayout.LayoutParams(px(14), px(14)));
+        TextView ct = tv(I18n.get(lang, "tv.mh_live") + "  ·  " + category(e), 24, 700, 0xFFFFFFFF); ct.setPadding(px(10), 0, 0, 0); chip.addView(ct);
+        matHero.addView(chip, at(x, 48, -1, -1));
+        Epg.Programme p = onAir(e);
+        boolean known = p != null && !p.getTitle().isEmpty();
+        matHero.addView(tv(known ? p.getTitle() : e.getName(), 84, 800, 0xFFFFFFFF), at(x - 4, 100, 1020, -1));
+        String meta = known ? e.getName() + "  ·  " + left(e).replace("  ·  ", "") + nextTime(e).replace(" · ", "  ·  " + I18n.get(lang, "tv.v2_next") + " ")
+                : I18n.get(lang, "tv.flow_live_now", e.getName());
+        matHero.addView(tv(meta, 28, 500, Flow.TEXT2), at(x, 204, 1020, -1));
+        if (known) { // how far the programme is
+            View track = new View(h); track.setBackground(round(0x40FFFFFF, 999)); matHero.addView(track, at(x, 252, 420, 6));
+            View fill = new View(h); fill.setBackground(round(Flow.LILAC, 999)); matHero.addView(fill, at(x, 252, Math.max(12, 420 * progress(e)), 6));
         }
+        boolean resume = hasRecent && idx == 0; // the channel watched last: carry on with it
+        TextView go = button(I18n.get(lang, resume ? "tv.v2_continue" : "home.watch"), R.drawable.ic_play, Flow.LILAC, Flow.ON_LILAC, "t:go", () -> open(e));
+        go.setOnFocusChangeListener(chain(go.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
+        primary = go;
+        TextView d = button(I18n.get(lang, "tv.mh_details"), R.drawable.ic_info, 0x33FFFFFF, 0xFFFFFFFF, "t:info", () -> h.start(new Intent(h, Live.class)));
+        d.setOnFocusChangeListener(chain(d.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
+        LinearLayout acts = new LinearLayout(h); acts.setGravity(Gravity.CENTER_VERTICAL); acts.setClipChildren(false); // the two buttons side by side, one gap apart
+        acts.addView(go, new LinearLayout.LayoutParams(-2, px(88)));
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, px(80)); dl.setMarginStart(px(20)); acts.addView(d, dl);
+        matHero.addView(acts, at(x - 10, 284, -1, 88));
         LinearLayout dots = new LinearLayout(h); dots.setGravity(Gravity.CENTER_VERTICAL);
         for (int i = 0; i < n; i++) {
-            View d = new View(h); boolean on = i == heroAt % n;
-            d.setBackground(round(on ? 0xFFFFFFFF : 0x80FFFFFF, 999));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(on ? 62 : 14), px(14)); lp.setMarginStart(px(10)); dots.addView(d, lp);
+            View dd = new View(h); boolean on = i == idx;
+            dd.setBackground(round(on ? 0xFFFFFFFF : 0x80FFFFFF, 999));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(on ? 56 : 14), px(14)); lp.setMarginStart(px(10)); dots.addView(dd, lp);
         }
-        matHero.addView(dots, at(heroWide ? 1720 - 24 * (n - 1) - 62 : 1590 - 24 * (n - 1), heroWide ? 336 : 344, -1, -1));
+        matHero.addView(dots, at(CW + 80 - 110 - 24 * (n - 1) - 56, 352, -1, -1));
         if (had) go.requestFocus();
         if (n > 1 && Ui.motion(h) > 0) postDelayed(heroTurn, 12_000);
     }
 
-    /** An "on now" card: the channel's picture (or its logo on soft waves) and its name in a dark pill. */
+    /** An "on now" card: the channel's picture (or its logo on soft waves), its name in a dark pill and, when the
+     *  guide knows it, the programme with how far along it is. */
     private FrameLayout flowCard(LocalTv.Entry e, int i, float w, float hgt) {
         FrameLayout c = new FrameLayout(h);
         c.setBackground(Flow.waves(i, px(30)));
@@ -535,14 +557,21 @@ final class FirstHome extends FrameLayout {
         ImageView logo = new ImageView(h); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         TextView fb = tv("", 54, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
         c.addView(fb, new LayoutParams(-1, -1));
-        c.addView(logo, new LayoutParams(px(w * 0.38f), px(hgt * 0.42f), Gravity.CENTER));
+        c.addView(logo, new LayoutParams(px(w * 0.38f), px(hgt * 0.38f), Gravity.CENTER));
         Ui.bindLogo(e.getChannel().getLogo(), logo, fb, e.getName());
         ImageView snap = new ImageView(h); snap.setScaleType(ImageView.ScaleType.CENTER_CROP);
         c.addView(snap, new LayoutParams(-1, -1));
         String url = e.getChannel().getUrl(); int width = px(w);
         Net.local.execute(() -> { Bitmap b = snapshot(url, width); if (b != null) snap.post(() -> snap.setImageBitmap(b)); });
-        TextView nm = tv(e.getName(), 26, 700, 0xFFFFFFFF); nm.setPadding(px(18), px(6), px(18), px(6)); nm.setBackground(round(0xB31E1424, 999));
-        c.addView(nm, at(24, 22, -1, -1));
+        TextView nm = tv(e.getName(), 24, 700, 0xFFFFFFFF); nm.setPadding(px(16), px(6), px(16), px(6)); nm.setBackground(round(0xB31E1424, 999));
+        c.addView(nm, at(20, 18, -1, -1));
+        Epg.Programme p = onAir(e);
+        if (p != null && !p.getTitle().isEmpty()) {
+            c.addView(shade(0x00000000, 0xD9140C18), at(0, hgt * 0.45f, w, hgt * 0.55f));
+            c.addView(tv(p.getTitle(), 24, 700, 0xFFFFFFFF), at(20, hgt - 62, w - 40, -1));
+            View track = new View(h); track.setBackgroundColor(0x40FFFFFF); c.addView(track, at(0, hgt - 6, w, 6));
+            View fill = new View(h); fill.setBackgroundColor(Flow.LILAC); c.addView(fill, at(0, hgt - 6, w * progress(e), 6));
+        }
         return c;
     }
 
@@ -905,48 +934,6 @@ final class FirstHome extends FrameLayout {
     // ------------------------------------------------------------------ Material 3 Expressive v1: a tonal clock card, mixed-shape apps, a nav pill
 
     /** Material tonal palette per variation: bg, card, surface2, surface3, primary, onPrimary, tertiary, onTertiary, accent, onAccent, text, text2, secondary. */
-    // ------------------------------------------------------------------ Material Flow v1: tabs, the blob hero, blob apps, wave cards
-
-    /** The draft's Home: the tab pill and the round buttons, the hero in a soft blob, the apps as coloured blobs with
-     *  their glyph and name, then the channels on now (they slide up into view when focused). */
-    private void materialV1() {
-        body = new FrameLayout(h); body.setClipChildren(false);
-        addView(body, new LayoutParams(-1, -1));
-        flowTop(body, false);
-        matHero = new FrameLayout(h); matHero.setClipChildren(false); heroWide = false;
-        body.addView(matHero, at(52, 150, 1816, 424));
-        heroAt = 0;
-        flowHero();
-
-        body.addView(tv(I18n.get(lang, "tv.v2_your_apps"), 34, 700, Flow.TEXT), at(76, 596, -1, -1));
-        List<Home.App> apps = h.dock;
-        int n = Math.min(7, apps.size());
-        for (int i = 0; i <= n; i++) {
-            final Home.App a = i == n ? null : apps.get(i);
-            int[] t = Flow.tone(a, i);
-            FrameLayout c = new FrameLayout(h);
-            c.setBackground(new Flow.BlobDrawable(t[0], Tile.blend(t[0], 0xFF000000, 0.08f), 101 + i * 13, 0.12f, px(6)));
-            View g; // the app's real icon (in its Pixel shape), or the grid for "All"
-            if (a == null) g = Ui.icon(h, R.drawable.ic_layout_grid, 0, t[1]);
-            else { ImageView iv = new ImageView(h); iv.setImageDrawable(a.banner); iv.setScaleType(ImageView.ScaleType.FIT_CENTER); g = iv; }
-            c.addView(g, a == null ? at(70, 26, 66, 66) : at(61, 16, 84, 84));
-            TextView l = tv(a == null ? I18n.get(lang, "tv.v2_all") : a.label, 28, 700, t[1]); l.setGravity(Gravity.CENTER);
-            c.addView(l, at(12, 106, 182, -1));
-            c.setTag(a == null ? "t:all" : "t:" + a.pkg); c.setContentDescription(appLabel(a));
-            focusable(c, -1, () -> launch(a), f -> { Flow.ringOn(c, f); if (f) scrollBody(0); }, true);
-            body.addView(c, at(80 + i * 226, 644, 206, 168));
-        }
-
-        body.addView(tv(I18n.get(lang, "tv.v2_on_now"), 34, 700, Flow.TEXT), at(70, 852, -1, -1));
-        for (int i = 0; i < Math.min(4, chans.size()); i++) {
-            LocalTv.Entry e = chans.get(i);
-            FrameLayout c = flowCard(e, i, 448, 270);
-            c.setTag("t:ch" + i);
-            focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-200); }, true);
-            body.addView(c, at(62 + i * 472, 904, 448, 270));
-        }
-    }
-
     private Drawable ring(int color, float width, float r) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(r)); g.setColor(0); g.setStroke(px(width), color);
         return g;
