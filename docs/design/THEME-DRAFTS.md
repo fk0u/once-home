@@ -1,5 +1,7 @@
 # Theme screen drafts (4.0.7 planning)
 
+Last updated: 2026-12-15 · Owner: ONCE design
+
 Each ONCE TV theme restyles the **whole product**, not just a few widgets. Every theme has its own:
 
 - layout
@@ -7,7 +9,7 @@ Each ONCE TV theme restyles the **whole product**, not just a few widgets. Every
 - background
 - set of variations
 
-This file is the brief that the Figma drafts follow. The drafts live in the Figma file [ONCE — Theme Screen Drafts](https://www.figma.com/design/b0M24Lv6qXAvMwRvsnOS3g). It has a cover page plus one page per theme. Each theme page holds six 1920×1080 screens and three variations.
+This file is the brief that the Figma drafts follow. The drafts live in the Figma file [ONCE — Theme Screen Drafts](https://www.figma.com/design/b0M24Lv6qXAvMwRvsnOS3g). It has a cover page plus one page per theme. Each theme page holds six 1920×1080 screens and three variations, plus one archived Home v2 frame, dimmed and labelled ARSIP.
 
 ## Screens every theme draws
 
@@ -25,7 +27,7 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 ### tvOS (default): liquid glass
 - **Layout:** an editorial hero over the full-bleed artwork of the focused app. A glass dock of wide banners sits at the bottom. Widgets (weather, date, prayer) are on the right.
 - **Icons:** wide 16:9 banners with large rounded corners (28 px). The focused banner lifts and gets a soft glow.
-- **Background:** the focused app's art, blurred and darkened. Without art, an aurora of deep navy and warm amber.
+- **Background:** the focused app's art, darkened with a flat scrim. The blur is baked into the artwork ahead of time, never computed live, to stay inside the 1 GB RAM budget. Without art, an aurora of deep navy and warm amber.
 - **Type:** Quicksand. Eyebrows are spaced caps.
 - **Variations:** Day (lighter glass), Night (darker, warmer), Kids (larger banners, no hero text).
 
@@ -54,7 +56,7 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Layout:** a desktop with widgets in the top-left grid (weather, calendar, prayer, now playing). A menu bar runs along the top. A centred Dock of square icons sits at the bottom. The app library is a Launchpad: a full-screen icon grid with pages and a search field.
 - **Icons:** macOS-style squircles (22 % corner radius) with depth and a shadow.
 - **Background:** a large landscape wallpaper (dunes, ocean, hills).
-- **Type:** SF-like, with menu bar items at 15 px and widget numbers large.
+- **Type:** SF-like, with menu bar items at 24 px on TV (15 px on a real Mac is too small at 3 m) and widget numbers large.
 - **Variations:** Sonoma (hills), Sequoia (forest), Night (dark wallpaper).
 
 ### Clean: cleanyourtv style
@@ -79,13 +81,13 @@ The idea behind v2: the first drafts read as wireframes: icons and colour blocks
 | Mac | The desktop opens with an ONCE Live window (sidebar, live video, "Berikutnya"), darker glass widgets, and a Dock with a white focus ring. |
 | Clean | Game Day becomes the content: a featured live match, a passive list of the day's matches, and "Sedang tayang" along the bottom. Apps live behind the Pustaka pill. |
 
-Rules applied across all six, from the Codex (ChatGPT) review:
-- Text is at least 26–30 px at 1080p and white or near-white over dark scrims.
-- Everything sits inside the 5 % safe area: 96 px at the sides and 54 px at the top and bottom.
+Rules from the Codex (ChatGPT) review, which also apply to version 1:
+- Content text is at least 26 px at 1080p; 30 px is the target. Text is white or near-white over dark scrims. System chrome, such as the Mac menu bar, may stay smaller, but no smaller than 24 px.
+- Text and focusable UI sit inside the 5 % safe area: 96 px at the sides and 54 px at the top and bottom. Artwork and backgrounds may bleed to the screen edges.
 - Focus is always a solid white ring. The selected tab and the live chip use other treatments, so they never read as focus.
 - Rows share columns, so D-pad ↑/↓ is predictable. Widgets are passive and never take focus.
 
-The programme art in [`content-art/`](content-art/) was made by ChatGPT image generation:
+ChatGPT image generation made the programme art in [`content-art/`](content-art/):
 - `t1`–`t10`: 16:9 thumbnails
 - `p1`–`p6`: 2:3 posters
 - `h1`–`h3`: hero key art
@@ -104,4 +106,4 @@ Every piece is original and fictional, with no text, logos or real people. It is
   They are original, with no text or logos. The Figma drafts use them as each screen's background. Material and Clean stay on flat colour by design.
 - **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. Its findings, listed under v2, still apply when version 1 is implemented.
 - **Gemini (agy):** the same review is still pending. agy keeps asking to re-verify its Google account before it runs.
-- **Claude:** this brief and the Figma build. Each theme then gets its own implementation PR under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV and the LG webOS TV.
+- **Claude:** this brief and the Figma build. Each theme then gets its own implementation PRs: Android under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV, and webOS under `webos/`, tested on the LG TV.
