@@ -72,7 +72,6 @@ final class HomeDock {
 
     static void loadApps(Home h) {
         final String keep = h.focusedApp() == null ? null : h.focusedApp().pkg;
-        final boolean mac = Home.iconLook(h) && !TvViewer.simpleMode(h); // Mac and One UI: every banner becomes an app icon
         final boolean cls = Cfg.plain(h); // Classic 2013: apps without a banner get a vivid glossy tile
         Net.local.execute(() -> {
             if (h.isDestroyed()) return;
@@ -113,7 +112,7 @@ final class HomeDock {
                 a.color = Ui.average(a.banner);
                 found.put(a.pkg, a);
             }
-            if (mac) for (Home.App a : found.values()) iconize(h, pm, a);
+            for (Home.App a : found.values()) ThemeArt.apply(h, pm, a); // each look draws the apps in its own icon language
             if (h.kids()) found.keySet().retainAll(Kids.apps(h));
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();

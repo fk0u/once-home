@@ -30,7 +30,9 @@ import tech.kousozo.tahoetv.core.LocalTv;
 import tech.kousozo.tahoetv.core.OnboardingText;
 import tv.clean.home.theme.Variant;
 
-/** Content first (the v2 screen drafts, opt-in): Home leads with what's on, then the apps. One layout per look, on the
+/** The Figma theme drafts as Home. Content first off (v1): Mac (menu bar, desktop widgets, the Dock), Ringkas
+ *  (big clock, channel cards, squircle apps, One UI widgets) and Material (a tonal clock card, mixed-shape apps, a nav
+ *  pill); tvOS, Classic and Clean keep Home's own v1 layout. Content first (the v2 screen drafts, opt-in): Home leads with what's on, then the apps. One layout per look, on the
  *  1920x1080 grid of the Figma frames: Mac (an ONCE Live window beside the desktop widgets), Ringkas (a continue-watching
  *  card), Material (tabs, a hero banner, shaped app icons), Clean (a hero card and the Game Day column) and Classic
  *  (a poster shelf over a grid). tvOS keeps Home's own hero. Plain Views with native D-pad focus, like MediaHome. */
@@ -49,8 +51,9 @@ final class FirstHome extends FrameLayout {
 
     /** Content first replaces Home's v1 layout in these looks; tvOS leads with its own hero instead. */
     static boolean wanted(Context c) {
-        if (!Home.contentFirst(c) || TvViewer.simpleMode(c)) return false;
+        if (TvViewer.simpleMode(c)) return false;
         String s = Cfg.p(c).getString("home_style", "tvos");
+        if (!Home.contentFirst(c)) return "mac".equals(s) || "compact".equals(s) || "material".equals(s); // v1: the calm Home of the drafts (tvOS, Classic and Clean keep Home's own)
         return "mac".equals(s) || "compact".equals(s) || "material".equals(s) || "classic".equals(s) || "minimal".equals(s);
     }
 
@@ -128,7 +131,11 @@ final class FirstHome extends FrameLayout {
         boolean hadContent = primary != null && !chans.isEmpty(); // the first build may come before the channels: then focus the main button once they are in
         removeAllViews(); ticks.clear(); primary = null; last = null; body = null;
         chans = channels();
-        switch (look) {
+        if (!Home.contentFirst(h)) switch (look) { // v1: the look's calm Home
+            case "mac": macV1(); break;
+            case "compact": ringkasV1(); break;
+            default: materialV1(); break;
+        } else switch (look) { // v2: content first
             case "mac": mac(); break;
             case "compact": ringkas(); break;
             case "material": material(); break;
@@ -620,6 +627,335 @@ final class FirstHome extends FrameLayout {
             addView(l, at(x, y + 170, 307, -1));
             if (primary == null) primary = tile;
         }
+    }
+
+    // ================================================================== v1: each look's calm Home (content first off)
+
+    /** A glyph for an app in the look's own language: the brand glyph, else the app's own picture. */
+    private ImageView glyphFor(Home.App a, int tint, float pad) {
+        ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ThemeArt.Brand b = ThemeArt.on(h) ? ThemeArt.brand(a) : null;
+        if (a == null) { iv.setImageResource(R.drawable.ic_layout_grid); iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); }
+        else if (b != null) { iv.setImageResource(b.glyph); iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); }
+        else { iv.setImageDrawable(a.banner); iv.setPadding(px(pad), px(pad), px(pad), px(pad)); }
+        return iv;
+    }
+
+    private void launch(Home.App a) { if (a == null) h.openPad(); else h.launch(a.launch, a, null); }
+
+    private String appLabel(Home.App a) { return a == null ? I18n.get(lang, "tv.v2_all_apps") : a.label; }
+
+    private String weatherLine() {
+        JSONObject cur = h.weatherNow();
+        return cur == null ? "" : Math.round(cur.optDouble("temperature_2m")) + "° " + h.weatherText(cur.optInt("weather_code"));
+    }
+
+    // ------------------------------------------------------------------ Mac v1: menu bar, desktop widgets, the Dock
+
+    private void macV1() {
+        int glass = dark ? 0x661C1C1E : 0x47FFFFFF;
+        LinearLayout bar = new LinearLayout(h); bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(dark ? 0x66000000 : 0x38FFFFFF);
+        bar.setPadding(px(24), 0, px(40), 0);
+        bar.addView(tv("ONCE", 20, 800, 0xFFFFFFFF));
+        menu(bar, I18n.get(lang, "tv.mh_tab_apps"), "m:apps", h::openPad);
+        menu(bar, I18n.get(lang, "tv.mh_tab_media"), "m:live", () -> h.start(new Intent(h, LiveTv.class)));
+        menu(bar, I18n.get(lang, "tv.mh_tab_schedule"), "m:guide", () -> h.start(new Intent(h, Live.class)));
+        if (!h.kids()) menu(bar, I18n.get(lang, "tv.v2_settings"), "m:set", () -> h.openSheet(new Pengaturan(h)));
+        bar.addView(new View(h), new LinearLayout.LayoutParams(0, 1, 1));
+        bar.addView(Ui.icon(h, R.drawable.ic_wifi, 0, 0xFFFFFFFF), new LinearLayout.LayoutParams(px(24), px(24)));
+        if (!h.kids()) roundIcon(bar, R.drawable.ic_search_cari, "m:find", 48, 0, 0xFFFFFFFF, () -> h.openSheet(new Cari(h)));
+        roundIcon(bar, R.drawable.ic_toggles, "m:cc", 48, 0, 0xFFFFFFFF, h::openControl);
+        TextView when = tv("", 20, 600, 0xFFFFFFFF); when.setPadding(px(24), 0, 0, 0); bar.addView(when);
+        ticks.add(() -> when.setText(fmt("EEE d MMM") + "  " + h.clock.getText()));
+        addView(bar, at(0, 0, 1920, 44));
+
+        FrameLayout w1 = panel(glass, 0x26FFFFFF, 26); addView(w1, at(40, 80, 350, 170));
+        w1.addView(tv(Cfg.s(h, "city", R.string.city), 20, 600, 0xFFFFFFFF), at(22, 18, 260, -1));
+        ImageView wi = Ui.icon(h, R.drawable.ic_cloud, 0, 0xFFFFFFFF); w1.addView(wi, at(290, 22, 36, 36));
+        TextView temp = tv("", 60, 300, 0xFFFFFFFF); w1.addView(temp, at(20, 42, 260, -1));
+        TextView wsub = tv("", 18, 500, 0xFFFFFFFF); w1.addView(wsub, at(22, 126, 310, -1));
+        ticks.add(() -> {
+            JSONObject cur = h.weatherNow();
+            if (cur == null) { temp.setText("—"); wsub.setText(""); return; }
+            temp.setText(Math.round(cur.optDouble("temperature_2m")) + "°");
+            wi.setImageResource(Weather.icon(cur.optInt("weather_code"), cur.optInt("is_day", 1) == 1));
+            wsub.setText(h.weatherText(cur.optInt("weather_code")) + hiLo());
+        });
+        FrameLayout w2 = panel(glass, 0x26FFFFFF, 26); addView(w2, at(410, 80, 170, 170));
+        TextView wd = tv("", 16, 700, 0xFFFF453A); w2.addView(wd, at(20, 18, 140, -1));
+        TextView day = tv("", 72, 300, 0xFFFFFFFF); w2.addView(day, at(18, 40, 140, -1));
+        TextView pl = tv("", 16, 500, 0xFFFFFFFF); w2.addView(pl, at(20, 128, 140, -1));
+        ticks.add(() -> { wd.setText(fmt("EEEE").toUpperCase(Locale.ROOT)); day.setText(fmt("d")); String[] p = prayer(); pl.setText((p[0] + " " + p[1]).trim()); });
+        FrameLayout w3 = panel(glass, 0x26FFFFFF, 26); addView(w3, at(40, 270, 170, 170));
+        View dial = new View(h); dial.setBackground(oval(0x1FFFFFFF)); w3.addView(dial, at(25, 25, 120, 120));
+        TextView pt = tv("", 30, 600, 0xFF7CE3A1); pt.setGravity(Gravity.CENTER); w3.addView(pt, at(0, 58, 170, -1));
+        TextView pc = tv("", 18, 500, 0xFFFFFFFF); pc.setGravity(Gravity.CENTER); w3.addView(pc, at(0, 96, 170, -1));
+        ticks.add(() -> { pt.setText(prayer()[1]); pc.setText(h.nextPrayerCountdown()); });
+        FrameLayout w4 = panel(glass, 0x26FFFFFF, 26); addView(w4, at(230, 270, 350, 170));
+        View art = new View(h); art.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF4ADE80, 0xFF16A34A})); Ui.clip(art, px(14));
+        w4.addView(art, at(20, 20, 80, 80));
+        w4.addView(Ui.icon(h, R.drawable.ic_music, 0, 0xFFFFFFFF), at(42, 42, 36, 36));
+        JSONObject media = h.phoneMedia();
+        w4.addView(tv(media == null ? I18n.get(lang, "tv.v1_playing") : media.optString("title"), 22, 600, 0xFFFFFFFF), at(116, 24, 214, -1));
+        w4.addView(tv(media == null ? "—" : media.optString("artist"), 18, 400, 0xBFFFFFFF), at(116, 56, 214, -1));
+        View track = new View(h); track.setBackground(round(0x4DFFFFFF, 3)); w4.addView(track, at(20, 128, 310, 6));
+        if (media != null) { View fill = new View(h); fill.setBackground(round(0xFFFFFFFF, 3)); w4.addView(fill, at(20, 128, 120, 6)); }
+
+        FrameLayout on = panel(glass, 0x26FFFFFF, 26); addView(on, at(40, 460, 540, 330));
+        on.addView(tv(I18n.get(lang, "tv.v2_on_now"), 22, 700, 0xFFFFFFFF), at(22, 18, 400, -1));
+        for (int i = 0; i < Math.min(5, chans.size()); i++) {
+            LocalTv.Entry e = chans.get(i);
+            FrameLayout row = new FrameLayout(h);
+            row.addView(tv(e.getName(), 22, 600, 0xFFFFFFFF), at(12, 10, 150, -1));
+            row.addView(tv(title(e).equals(e.getName()) ? category(e) : title(e), 20, 400, 0xCCFFFFFF), at(170, 11, 330, -1));
+            row.setTag("m:ch" + i);
+            focusable(row, -1, () -> open(e), f -> row.setBackground(f ? round(0xFF0A84FF, 10) : null), false);
+            on.addView(row, at(10, 52 + i * 52, 520, 48));
+            if (i > 0) { View d = new View(h); d.setBackgroundColor(0x2EFFFFFF); on.addView(d, at(22, 50 + i * 52, 496, 1)); }
+        }
+
+        List<Home.App> apps = h.dock;
+        int n = Math.min(apps.size(), 8), icon = 92, gap = 14, pad = 34;
+        float dw = (n + 1) * icon + n * gap + 2 * pad, dx = (1920 - dw) / 2f;
+        View band = new View(h); band.setBackground(box(dark ? 0xB81C1C1E : 0x3DFFFFFF, 0x40FFFFFF, 1, 30));
+        addView(band, at(dx, 952, dw, 116));
+        TextView tip = tv("", 22, 500, 0xFFFFFFFF); tip.setPadding(px(22), px(10), px(22), px(10)); tip.setBackground(round(0xD92A2A2C, 12)); tip.setAlpha(0f);
+        addView(tip, at(0, 0, -1, -1));
+        for (int i = 0; i <= n; i++) {
+            final Home.App a = i == n ? null : apps.get(i);
+            ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (a != null) iv.setImageDrawable(a.banner);
+            else { iv.setImageResource(R.drawable.ic_layout_grid); iv.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF)); iv.setPadding(px(24), px(24), px(24), px(24)); iv.setBackground(round(0xFF5E5CE6, 21)); }
+            float x = dx + pad + i * (icon + gap), y = 964;
+            iv.setTag(a == null ? "d:all" : "d:" + a.pkg);
+            String label = appLabel(a); iv.setContentDescription(label);
+            iv.setPivotY(px(icon)); iv.setPivotX(px(icon / 2f));
+            iv.setFocusable(true); iv.setClickable(true);
+            iv.setOnClickListener(v -> launch(a));
+            iv.setOnFocusChangeListener((v, f) -> { // the Dock magnifies the focused icon upwards, with its name above it
+                if (f) last = v;
+                v.animate().scaleX(f ? 1.39f : 1f).scaleY(f ? 1.39f : 1f).setDuration(Ui.dur(h, Ui.FAST)).start();
+                if (!f) { tip.animate().alpha(0f).setDuration(Ui.dur(h, Ui.FAST)).start(); return; }
+                v.bringToFront(); tip.bringToFront();
+                tip.setText(label); tip.measure(0, 0);
+                tip.setTranslationX(px(x + icon / 2f) - tip.getMeasuredWidth() / 2f); tip.setTranslationY(px(848));
+                tip.animate().alpha(1f).setDuration(Ui.dur(h, Ui.FAST)).start();
+            });
+            addView(iv, at(x, y, icon, icon));
+            if (a != null && a.pkg.equals(LiveTv.PKG) && primary == null) primary = iv;
+        }
+        if (primary == null) primary = findViewWithTag("d:all");
+    }
+
+    // ------------------------------------------------------------------ Ringkas v1 (One UI): big clock, channel cards, squircle apps, widgets
+
+    private void ringkasV1() {
+        String v = Variant.of(h, look);
+        boolean colourful = "colourful".equals(v);
+        int card = light ? 0xFFFFFFFF : 0xFF1E2128, sub = light ? 0xFF5B6170 : 0xFFA9B0BD, title = light ? 0xFF111318 : 0xFFFFFFFF;
+        int[] pastel = {0xFFFFE3D3, 0xFFE6DEFF, 0xFFD8F3E6, 0xFFFFF1C9, 0xFFDDEBFF, 0xFFFFDDE8, 0xFFE3F4FF};
+        TextView clock = tv("", 150, 700, title); addView(clock, at(96, 40, -1, -1));
+        TextView date = tv("", 32, 600, sub); addView(date, at(104, 222, 1200, -1));
+        ticks.add(() -> { clock.setText(h.clock.getText()); String w = weatherLine(); date.setText(fmt("EEEE, d MMMM") + (w.isEmpty() ? "" : "  ·  " + w)); });
+        LinearLayout right = new LinearLayout(h); right.setGravity(Gravity.CENTER_VERTICAL);
+        int bub = light ? 0xFFFFFFFF : 0xFF2A2E37;
+        roundIcon(right, R.drawable.ic_toggles, "r:cc", 80, bub, title, h::openControl);
+        if (!h.kids()) roundIcon(right, R.drawable.ic_search_cari, "r:find", 80, bub, title, () -> h.openSheet(new Cari(h)));
+        roundIcon(right, R.drawable.ic_user, "r:me", 80, bub, title, h::showProfiles);
+        LayoutParams rl = new LayoutParams(-2, -2, Gravity.TOP | Gravity.END); rl.topMargin = px(60); rl.rightMargin = px(80);
+        addView(right, rl);
+
+        addView(tv(I18n.get(lang, "tv.v2_on_now"), 28, 800, title), at(96, 296, -1, -1));
+        for (int i = 0; i < Math.min(7, chans.size()); i++) {
+            LocalTv.Entry e = chans.get(i);
+            FrameLayout c = panel(colourful ? pastel[i % pastel.length] : card, 0, 28);
+            int tone = Tile.blend(0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF), 0xFF3E7BFA, 0.35f);
+            FrameLayout logo = new FrameLayout(h); logo.setBackground(round(tone, 16)); Ui.clip(logo, px(16));
+            ImageView li = new ImageView(h); li.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            TextView fb = tv("", 26, 800, 0xFFFFFFFF); fb.setGravity(Gravity.CENTER);
+            logo.addView(fb, new LayoutParams(-1, -1)); logo.addView(li, new LayoutParams(px(120), px(44), Gravity.CENTER));
+            Ui.bindLogo(e.getChannel().getLogo(), li, fb, e.getName());
+            c.addView(logo, at(20, 20, 186, 60));
+            c.addView(tv(title(e).equals(e.getName()) ? category(e) : title(e), 18, 600, colourful ? 0xFF5B6170 : sub), at(20, 90, 186, -1));
+            c.setTag("r:ch" + i);
+            focusable(c, 28, () -> open(e), null, true);
+            addView(c, at(96 + i * 250, 340, 226, 130));
+        }
+
+        List<Home.App> apps = h.dock;
+        int n = Math.min(6, apps.size());
+        for (int i = 0; i <= n; i++) {
+            final Home.App a = i == n ? null : apps.get(i);
+            float x = 120 + i * 250;
+            FrameLayout slot = new FrameLayout(h);
+            ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (a != null) iv.setImageDrawable(a.banner);
+            else { iv.setImageResource(R.drawable.ic_layout_grid); iv.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF)); iv.setPadding(px(32), px(32), px(32), px(32)); iv.setBackground(round(0xFF8E8E93, 38)); }
+            slot.addView(iv, new LayoutParams(px(128), px(128), Gravity.CENTER));
+            slot.setTag(a == null ? "r:all" : "r:" + a.pkg);
+            slot.setContentDescription(appLabel(a));
+            TextView l = tv(appLabel(a), 24, 600, title); l.setGravity(Gravity.CENTER);
+            focusable(slot, -1, () -> launch(a), f -> { slot.setForeground(f ? ring(0xFF3E7BFA, 6, 46) : null); l.setTypeface(Ui.font(h, f ? 800 : 600)); }, true);
+            addView(slot, at(x - 10, 520, 148, 148));
+            addView(l, at(x - 30, 672, 188, -1));
+            if (primary == null) primary = slot;
+        }
+        if (colourful) return; // Colourful: pastel cards, no widgets
+
+        String[][] w = new String[4][];
+        int[] icons = {R.drawable.ic_cloud, R.drawable.ic_clock, R.drawable.ic_calendar, R.drawable.ic_music};
+        TextView[] big = new TextView[4], small = new TextView[4], head = new TextView[4];
+        for (int i = 0; i < 4; i++) {
+            FrameLayout c = panel(card, 0, 40); addView(c, at(96 + i * 436, 770, 412, 230));
+            View ic = new View(h); ic.setBackground(oval(0x1F3E7BFA)); c.addView(ic, at(28, 28, 64, 64));
+            c.addView(Ui.icon(h, icons[i], 0, 0xFF3E7BFA), at(44, 44, 32, 32));
+            head[i] = tv("", 26, 700, sub); c.addView(head[i], at(108, 40, 280, -1));
+            big[i] = tv("", 52, 800, title); c.addView(big[i], at(28, 112, 360, -1));
+            small[i] = tv("", 24, 600, sub); c.addView(small[i], at(30, 178, 360, -1));
+        }
+        JSONObject media = h.phoneMedia();
+        LocalTv.Entry first = chans.isEmpty() ? null : chans.get(0);
+        ticks.add(() -> {
+            JSONObject cur = h.weatherNow();
+            head[0].setText(I18n.get(lang, "tv.v1_weather"));
+            big[0].setText(cur == null ? "—" : weatherLine());
+            small[0].setText(hiLo().replace("  ·  ", ""));
+            String[] p = prayer();
+            head[1].setText(p[0]); big[1].setText(p[1]); small[1].setText(h.nextPrayerCountdown());
+            head[2].setText(I18n.get(lang, "tv.v1_calendar")); big[2].setText(fmt("d")); small[2].setText(fmt("EEEE, MMMM"));
+            if (media != null) { head[3].setText(I18n.get(lang, "tv.v1_playing")); big[3].setText(media.optString("title")); small[3].setText(media.optString("artist")); }
+            else if (first != null) { head[3].setText(I18n.get(lang, "tv.v2_on_now")); big[3].setText(title(first)); small[3].setText(first.getName()); }
+            else { head[3].setText(I18n.get(lang, "tv.v1_playing")); big[3].setText("—"); small[3].setText(""); }
+        });
+    }
+
+    // ------------------------------------------------------------------ Material 3 Expressive v1: a tonal clock card, mixed-shape apps, a nav pill
+
+    /** Material tonal palette per variation: bg, card, surface2, surface3, primary, onPrimary, tertiary, onTertiary, accent, onAccent, text, text2, secondary. */
+    private int[] matPalette() {
+        switch (Variant.of(h, look)) {
+            case "teal": return new int[]{0xFF0F1917, 0xFF1A2624, 0xFF223230, 0xFF2C3D3A, 0xFF80D5C8, 0xFF003731, 0xFF3B4A27, 0xFFC3D7A3, 0xFF1F5F57, 0xFFB8F0E6, 0xFFDCE5E2, 0xFFBEC9C6, 0xFF32504B};
+            case "mono": return new int[]{0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF343434, 0xFFE3E3E3, 0xFF1A1A1A, 0xFF3A3A3A, 0xFFD0D0D0, 0xFF4A4A4A, 0xFFF0F0F0, 0xFFEDEDED, 0xFFBDBDBD, 0xFF4A4A4A};
+            case "contrast": return new int[]{0xFF000000, 0xFF121212, 0xFF1E1E1E, 0xFF2A2A2A, 0xFFFFE082, 0xFF000000, 0xFF2E2E2E, 0xFFFFFFFF, 0xFF3A3A3A, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE0E0E0, 0xFF3A3A3A};
+            default: return new int[]{0xFF1C1412, 0xFF271D1A, 0xFF322825, 0xFF3D322F, 0xFFFFB59D, 0xFF5C1A00, 0xFF4E4A1F, 0xFFD1C78F, 0xFF7E2C0D, 0xFFFFDBD0, 0xFFF1DFDA, 0xFFD8C2BC, 0xFF5D4037};
+        }
+    }
+
+    private void materialV1() {
+        int[] m = matPalette();
+        int card = m[1], s2 = m[2], s3 = m[3], pri = m[4], onPri = m[5], ter = m[6], onTer = m[7], acc = m[8], onAcc = m[9], text = m[10], text2 = m[11], sec = m[12];
+        boolean mine = "mine".equals(Hero.wallPick(h)) && Hero.hasMine(h);
+        if (!mine) { // the draft's soft tonal shapes on the flat surface (a photo of the user's own replaces them)
+            Shaped star = new Shaped(h, 1, ter, 0, 0); star.setAlpha(0.4f); star.setFocusable(false); addView(star, at(-180, -200, 520, 520));
+            View circle = new View(h); circle.setBackground(oval(acc)); circle.setAlpha(0.35f); addView(circle, at(1350, 620, 900, 900));
+        }
+        FrameLayout hero = panel(card, 0, 64); addView(hero, at(96, 96, 740, 888));
+        TextView greet = tv("", 40, 500, text2); hero.addView(greet, at(56, 64, 640, -1));
+        TextView clock = tv("", 220, 800, pri); hero.addView(clock, at(48, 108, 680, -1));
+        TextView date = tv("", 44, 600, text); hero.addView(date, at(56, 380, 640, -1));
+        FrameLayout wx = panel(acc, 0, 48); hero.addView(wx, at(56, 470, 300, 150));
+        ImageView wi = Ui.icon(h, R.drawable.ic_cloud, 0, onAcc); wx.addView(wi, at(32, 34, 48, 48));
+        TextView temp = tv("", 72, 700, onAcc); wx.addView(temp, at(100, 22, 190, -1));
+        TextView cond = tv("", 26, 500, onAcc); wx.addView(cond, at(104, 104, 190, -1));
+        FrameLayout pr = panel(ter, 0, 75); hero.addView(pr, at(380, 470, 304, 150));
+        TextView pn = tv("", 28, 600, onTer); pr.addView(pn, at(40, 30, 240, -1));
+        TextView pt = tv("", 56, 800, onTer); pr.addView(pt, at(40, 66, 240, -1));
+        ticks.add(() -> {
+            greet.setText(h.greeting.getText());
+            clock.setText(h.clock.getText().toString().replace('.', ':'));
+            date.setText(fmt("EEEE, d MMMM"));
+            JSONObject cur = h.weatherNow();
+            temp.setText(cur == null ? "—" : Math.round(cur.optDouble("temperature_2m")) + "°");
+            cond.setText(cur == null ? "" : h.weatherText(cur.optInt("weather_code")));
+            if (cur != null) wi.setImageResource(Weather.icon(cur.optInt("weather_code"), cur.optInt("is_day", 1) == 1));
+            String[] p = prayer(); pn.setText(p[0]); pt.setText(p[1]);
+        });
+        FrameLayout strip = panel(s2, 0, 40); hero.addView(strip, at(56, 660, 628, 172));
+        strip.addView(tv(I18n.get(lang, "tv.v2_on_now"), 26, 600, text2), at(28, 22, 500, -1));
+        for (int i = 0; i < Math.min(4, chans.size()); i++) {
+            LocalTv.Entry e = chans.get(i);
+            TextView chip = tv(e.getName(), 24, 700, i == 0 ? onPri : text); chip.setGravity(Gravity.CENTER);
+            chip.setBackground(round(i == 0 ? pri : s3, 38)); chip.setPadding(px(10), 0, px(10), 0);
+            chip.setTag("t:ch" + i);
+            focusable(chip, 38, () -> open(e), null, true);
+            strip.addView(chip, at(28 + i * 148, 70, 132, 76));
+        }
+
+        addView(tv(I18n.get(lang, "tv.v2_for_you"), 40, 700, text), at(900, 110, -1, -1));
+        List<Home.App> apps = h.dock;
+        Home.App a0 = apps.size() > 0 ? apps.get(0) : null;
+        if (a0 != null) { // the focused-size pill: the first app, big
+            FrameLayout pill = panel(pri, 0, 130);
+            View ib = new View(h); ib.setBackground(oval(onPri)); pill.addView(ib, at(30, 30, 200, 200));
+            pill.addView(glyphFor(a0, pri, 30), at(82, 82, 96, 96));
+            pill.addView(tv(a0.label, a0.label.length() > 8 ? 46 : 64, 800, onPri), at(260, a0.label.length() > 8 ? 86 : 72, 320, -1));
+            pill.addView(tv(I18n.get(lang, "tv.v1_open_hint"), 24, 500, onPri), at(262, 152, 320, -1));
+            pill.setTag("t:" + a0.pkg); pill.setContentDescription(a0.label);
+            focusable(pill, 130, () -> launch(a0), null, true);
+            addView(pill, at(900, 186, 600, 260));
+            primary = pill;
+        }
+        if (apps.size() > 1) { // a big circle
+            Home.App a = apps.get(1);
+            FrameLayout c = new FrameLayout(h); c.setBackground(oval(sec));
+            c.addView(glyphFor(a, onAcc, 10), at(86, 70, 88, 88));
+            TextView l = tv(a.label, 28, 700, onAcc); l.setGravity(Gravity.CENTER); c.addView(l, at(20, 180, 220, -1));
+            c.setTag("t:" + a.pkg); c.setContentDescription(a.label);
+            focusable(c, 130, () -> launch(a), null, true);
+            addView(c, at(1540, 186, 260, 260));
+        }
+        if (apps.size() > 2) { // a cookie star
+            Home.App a = apps.get(2);
+            FrameLayout c = new FrameLayout(h);
+            Shaped s = new Shaped(h, 1, ter, px(5), 0xFFFFFFFF); s.setFocusable(false);
+            c.addView(s, new LayoutParams(-1, -1));
+            c.addView(glyphFor(a, onTer, 10), at(85, 64, 80, 80));
+            TextView l = tv(a.label, 28, 700, onTer); l.setGravity(Gravity.CENTER); c.addView(l, at(20, 160, 210, -1));
+            c.setTag("t:" + a.pkg); c.setContentDescription(a.label);
+            focusable(c, -1, () -> launch(a), f -> s.setRing(f), true);
+            addView(c, at(900, 486, 250, 250));
+        }
+        for (int i = 0; i < 4; i++) { // four small shapes, squircle and circle in turn
+            if (apps.size() <= 3 + i) break;
+            Home.App a = apps.get(3 + i);
+            float x = 1190 + i * 160;
+            FrameLayout c = new FrameLayout(h); c.setBackground(round(i % 2 == 0 ? s3 : s2, i % 2 == 0 ? 44 : 70));
+            c.addView(glyphFor(a, text, 6), at(40, 40, 60, 60));
+            c.setTag("t:" + a.pkg); c.setContentDescription(a.label);
+            focusable(c, i % 2 == 0 ? 44 : 70, () -> launch(a), null, true);
+            addView(c, at(x, 486, 140, 140));
+            TextView l = tv(a.label, 22, 600, text2); l.setGravity(Gravity.CENTER); addView(l, at(x - 10, 640, 160, -1));
+        }
+        FrameLayout all = panel(s2, 0, 55);
+        ImageView gi = Ui.icon(h, R.drawable.ic_layout_grid, 0, pri); all.addView(gi, at(40, 31, 48, 48));
+        all.addView(tv(I18n.get(lang, "tv.v2_all_apps"), 40, 700, text), at(110, 30, 460, -1));
+        all.setTag("t:all"); focusable(all, 55, h::openPad, null, true);
+        addView(all, at(1190, 700, 610, 110));
+
+        LinearLayout nav = new LinearLayout(h); nav.setGravity(Gravity.CENTER_VERTICAL); nav.setPadding(px(16), 0, px(16), 0);
+        nav.setBackground(round(s2, 48));
+        navItem(nav, R.drawable.ic_house, I18n.get(lang, "tv.mh_tab_home"), true, sec, text, "t:home", () -> focusFirst());
+        navItem(nav, R.drawable.ic_tv, I18n.get(lang, "tv.mh_tab_media"), false, sec, text, "t:live", () -> h.start(new Intent(h, LiveTv.class)));
+        navItem(nav, R.drawable.ic_layout_grid, I18n.get(lang, "tv.mh_tab_apps"), false, sec, text, "t:apps", h::openPad);
+        if (!h.kids()) navItem(nav, R.drawable.ic_settings, I18n.get(lang, "tv.v2_settings"), false, sec, text, "t:set", () -> h.openSheet(new Pengaturan(h)));
+        addView(nav, at(900, 880, 900, 96));
+    }
+
+    private void navItem(LinearLayout nav, int icon, String label, boolean on, int sel, int ink, String tag, Runnable click) {
+        LinearLayout it = new LinearLayout(h); it.setGravity(Gravity.CENTER);
+        it.addView(Ui.icon(h, icon, 0, ink), new LinearLayout.LayoutParams(px(32), px(32)));
+        TextView t = tv(label, 26, on ? 700 : 500, ink); t.setPadding(px(12), 0, 0, 0); it.addView(t);
+        it.setBackground(on ? round(sel, 36) : null);
+        it.setTag(tag);
+        focusable(it, 36, click, null, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(72), 1); if (nav.getChildCount() > 0) lp.setMarginStart(px(16));
+        nav.addView(it, lp);
+    }
+
+    private Drawable ring(int color, float width, float r) {
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(r)); g.setColor(0); g.setStroke(px(width), color);
+        return g;
     }
 
     // ------------------------------------------------------------------ data

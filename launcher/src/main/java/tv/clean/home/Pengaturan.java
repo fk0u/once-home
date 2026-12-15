@@ -235,6 +235,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
         }
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
         toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first
+        wallRow(); // the look's own background, the phone's photos, or the daily photo
+        appArtRow(); // app icons drawn in the look's style, or the apps' own banners
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
@@ -341,6 +343,30 @@ final class Pengaturan extends FrameLayout implements Sheet {
             int i = java.util.Arrays.asList(Live.LAYOUTS).indexOf(cur);
             home.getSharedPreferences("live", android.content.Context.MODE_PRIVATE).edit()
                     .putString("live_layout", Live.LAYOUTS[(i + 1) % Live.LAYOUTS.length]).apply();
+            refill();
+        });
+    }
+
+    /** Wallpaper: the theme's own background (default), photos sent from the phone, or the free daily photo. Steps on OK. */
+    private void wallRow() {
+        SharedPreferences hp = home.getSharedPreferences("home", Context.MODE_PRIVATE);
+        String cur = Hero.wallPick(home);
+        String sub = I18n.get(lang, "tv.wall_pick_" + cur);
+        if ("mine".equals(cur) && !Hero.hasMine(home)) sub += " · " + I18n.get(lang, "tv.wall_mine_empty");
+        linkRow(I18n.get(lang, "tv.wall_pick"), sub, () -> {
+            String next = "theme".equals(cur) ? "mine" : "mine".equals(cur) ? "daily" : "theme";
+            hp.edit().putString("wall_pick", next).commit();
+            home.hero.refreshWallpaperSettings();
+            refill();
+        });
+    }
+
+    /** App icons in the look's own style (Figma drafts) or the apps' own banners. */
+    private void appArtRow() {
+        boolean own = "own".equals(cfg.getString("app_art", "theme"));
+        linkRow(I18n.get(lang, "tv.app_art"), I18n.get(lang, own ? "tv.app_art_own" : "tv.app_art_theme"), () -> {
+            cfg.edit().putString("app_art", own ? "theme" : "own").commit();
+            home.loadApps();
             refill();
         });
     }

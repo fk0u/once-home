@@ -124,7 +124,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         });
         About.dailyCheck(this);
-        Live.fetch(this, l -> { if (contentFirst(this) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
+        Live.fetch(this, l -> { if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
         dockSize = Math.max(4, Math.min(7, getResources().getInteger(R.integer.dock_size)));
         rawCols = Math.max(4, Math.min(7, getResources().getInteger(R.integer.columns)));
         cols = DockGrid.effectiveCols(rawCols, TvViewer.simpleMode(this));
@@ -168,7 +168,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             warming = false;
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
             if (mediaHome != null) mediaHome.refresh();
-            if (contentFirst(this) && !isFinishing() && !isDestroyed()) renderHero();
+            if ((contentFirst(this) || first != null) && !isFinishing() && !isDestroyed()) renderHero();
         }, e -> { }, () -> warming = false);
     }
 
@@ -349,7 +349,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
-        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this)) hero.setScrims(false); }
+        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this)) hero.setScrims(false); } // v1 drafts: the wallpaper as it is
         else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
@@ -1596,6 +1596,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     boolean part(tv.clean.home.theme.Part p) {
         if (p == tv.clean.home.theme.Part.HERO && tv.clean.home.theme.Variant.kids(this) && !TvViewer.simpleMode(this)) return false; // Kids variation: no hero text
+        if (p == tv.clean.home.theme.Part.WIDGETS && FirstHome.wanted(this)) return false; // the drafts' Home draws its own widgets
         if (contentFirst(this) && !TvViewer.simpleMode(this)) { // v2 drafts: what's on leads, apps follow, widgets step aside
             if (p == tv.clean.home.theme.Part.HERO || p == tv.clean.home.theme.Part.CHANNELS) return true;
             if (p == tv.clean.home.theme.Part.WIDGETS) return false;

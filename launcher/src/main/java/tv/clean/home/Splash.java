@@ -36,6 +36,7 @@ final class Splash extends FrameLayout {
         shown = true; active = true;
         Splash s = new Splash(h, onDone);
         root.addView(s, new FrameLayout.LayoutParams(-1, -1));
+        s.setOutlineProvider(null); s.setTranslationZ(10_000f); // stays above widgets and pages Home adds after it
         s.play(Ui.dur(h, 1000) > 0);
     }
 

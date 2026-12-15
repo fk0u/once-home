@@ -29,10 +29,10 @@ public final class Variant {
 
     public static void set(Context c, String theme, String v) { Theme.prefs(c).edit().putString("variant_" + theme, v).commit(); }
 
-    /** Light variations draw dark text on a light Home (Ringkas Light/Colourful, Clean paper white). */
+    /** Light looks draw dark text on a light Home (Ringkas, except its Dark variation; Clean paper white). */
     public static boolean light(Context c) {
         String t = Theme.prefs(c).getString("home_style", "tvos"), v = of(c, t);
-        return ("compact".equals(t) && ("light".equals(v) || "colourful".equals(v))) || ("minimal".equals(t) && "light".equals(v));
+        return ("compact".equals(t) && !"dark".equals(v)) /* Ringkas is light by default (Figma); Dark is the variation */ || ("minimal".equals(t) && "light".equals(v));
     }
 
     /** Kids variations: a big "Halo, Kakak!" greeting and no hero text (tvOS Kids, Clean Kids). */
