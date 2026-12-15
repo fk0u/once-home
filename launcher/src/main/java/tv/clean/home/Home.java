@@ -660,7 +660,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this) * ts);
         if (heroActionText != null) heroActionText.setTextSize((simple ? 18f : 15f) * ts);
         if (tooltip != null) tooltip.setTextSize((simple ? 16f : 13f) * ts);
-        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * (W / 1920f) * 1.08f);
+        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (Flow.on(this) ? 78 : 46 * 1.08f) * (W / 1920f)); // Material Flow: "All apps" big
     }
 
     void applySimpleMode() {

@@ -31,12 +31,9 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Type:** Quicksand. Eyebrows are spaced caps.
 - **Variations:** Day (lighter glass), Night (darker, warmer), Kids (larger banners, no hero text).
 
-### Material: Material 3 Expressive
-- **Layout:** a large tonal hero card on the left and a mixed-shape app grid on the right. Rows mix circles, squircles and pill-shaped cards.
-- **Icons:** round and "cookie" shapes on tonal containers. The focused item morphs to a larger shape.
-- **Background:** a flat tonal surface taken from the wallpaper colour (dynamic colour). No blur.
-- **Type:** a bold display size for the clock, and rounded sans for the rest.
-- **Variations:** Dynamic colour (teal wallpaper shown), Monochrome, High contrast.
+### Material Flow
+
+Replaced the earlier Material draft; see "Material Flow (replaces Material)" below.
 
 ### Klasik: Apple TV 2013
 - **Layout:** a poster shelf on top (channels, with a mirror reflection), then a grid of glossy coloured tiles (5 per row). Text is at the top left, the clock at the top right.

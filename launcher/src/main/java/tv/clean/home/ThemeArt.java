@@ -15,7 +15,7 @@ import java.util.Locale;
 import tv.clean.home.theme.Variant;
 
 /** App pictures redrawn in each look's own icon language (the Figma theme drafts): wide colour banners with a glyph
- *  and the name (tvOS), tonal circles (Material), glossy tiles (Classic), squircles (Ringkas, Mac) and line glyphs
+ *  and the name (tvOS), real icons in Material 3 Expressive shapes (Material Flow), glossy tiles (Classic), squircles (Ringkas, Mac) and line glyphs
  *  on dark squares (Clean). Known apps get their brand colour and a glyph; the rest keep their own icon in the look's
  *  shape. Settings → Display can switch back to the apps' own banners (pref "app_art" = "own"). */
 final class ThemeArt {
@@ -52,7 +52,6 @@ final class ThemeArt {
         boolean icons = Home.iconLook(h) && !TvViewer.simpleMode(h);
         Brand b = on(h) ? brand(a) : null;
         if ("material".equals(look) && !TvViewer.simpleMode(h)) { // Material Flow (Pixel): every app's real icon in a Material 3 Expressive shape
-            if (!a.icon) a.real = a.banner; // its own TV banner, for the brand pills
             a.banner = Flow.icon(h, HomeDock.rawIcon(h, pm, a), a.pkg == null ? 0 : a.pkg.hashCode()); a.icon = true;
             a.color = Ui.average(a.banner);
             return;
@@ -61,7 +60,6 @@ final class ThemeArt {
         switch (look) {
             case "mac": a.banner = squircle(h, b, 0.225f); a.icon = true; break;
             case "compact": a.banner = squircle(h, b, 0.30f); a.icon = true; break;
-            case "material": a.banner = tonal(h, b); a.icon = true; break;
             case "classic": a.banner = glossy(h, b); a.icon = false; break;
             case "minimal": a.banner = line(h, b, a.label, Variant.light(h)); a.icon = false; break;
             default: a.banner = wide(h, b, a.label); a.icon = false; break;
@@ -89,19 +87,6 @@ final class ThemeArt {
         return new BitmapDrawable(c.getResources(), bm);
     }
 
-    /** Material 3: a tonal circle (the brand colour pulled toward the dark surface) with a light tonal glyph. */
-    static Drawable tonal(Context c, Brand b) {
-        int S = 192;
-        Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bm);
-        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG); bg.setColor(container(b.color));
-        cv.drawCircle(S / 2f, S / 2f, S / 2f - 2, bg);
-        glyph(c, cv, b.glyph, onContainer(b.color), S / 2f, S / 2f, S * 0.42f);
-        return new BitmapDrawable(c.getResources(), bm);
-    }
-
-    static int container(int brand) { return Tile.blend(brand, 0xFF2B211E, 0.62f); }
-    static int onContainer(int brand) { return Tile.blend(brand, 0xFFFFFFFF, 0.72f); }
 
     /** Classic 2013: a glossy tile in the vivid brand colour with a white glyph (the label sits under the tile). */
     static Drawable glossy(Context c, Brand b) {

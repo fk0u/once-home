@@ -45,7 +45,7 @@ public final class Widgets implements Component {
         switch (theme) {
             case "tvos": return new Skin(0x8C17171A, 0x8C17171A, 0xFFFF8A80, 0xFFFFFFFF, 0xCCFFFFFF, 0x8C17171A, 0xFF8EE3A8, 0x8C17171A, 26, 0x33FFFFFF);
             // Material 3 Expressive: vivid containers, a light "fixed" calendar card, mixed shapes (see radii)
-            case "material": return new Skin(0xFF6B3FB8, 0xFFE4C6FF, 0xFF7C45D6, 0xFF2A1445, 0xFF4A2470, 0xFF3F2F48, 0xFFF6B4A0, 0xFF8E3A6E, 32, 0); // Material Flow: violet, lilac, plum, peach
+            case "material": return new Skin(0xFF6B3FB8, 0xFFE4C6FF, 0xFF5B2DA0, 0xFF2A1445, 0xFF4A2470, 0xFF3F2F48, 0xFFF6B4A0, 0xFF8E3A6E, 32, 0); // Material Flow: violet, lilac, plum, peach
             case "compact": return new Skin(0xFF1F4E8C, 0xFF1E1E22, 0xFF3E91FF, 0xFFFFFFFF, 0xFFA0A0A8, 0xFF1E1E22, 0xFF4CD08A, 0xFF2A2A30, 22, 0);
             default: return new Skin(0xFF2F6FB8, 0xFFF2F2F7, 0xFFE5484D, 0xFF1C1C1E, 0xFF6E6E73, 0xFF3A3A3C, 0xFF8EE3A8, 0xFF5B2A86, 20, 0); // mac
         }

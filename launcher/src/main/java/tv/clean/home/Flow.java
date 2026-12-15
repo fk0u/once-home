@@ -23,7 +23,7 @@ final class Flow {
 
     static final int BG = 0xFF221627, BG2 = 0xFF160D1A, SURFACE = 0xFF33253B, SURFACE2 = 0xFF3F2F48, LINE = 0x24FFFFFF;
     static final int LILAC = 0xFFE4C6FF, ON_LILAC = 0xFF2A1445, PEACH = 0xFFF6B4A0, ON_PEACH = 0xFF4A2118;
-    static final int PINK = 0xFFE47CB8, VIOLET = 0xFF7C45D6, PLUM = 0xFF4A2470, ORANGE = 0xFFF39E6C, LIVE = 0xFFE5344E;
+    static final int PINK = 0xFFE47CB8, VIOLET = 0xFF7C45D6, PLUM = 0xFF4A2470, ORANGE = 0xFFF39E6C, LIVE = 0xFFD32F44; // LIVE: white text at 4.9:1
     static final int TEXT = 0xFFFFFFFF, TEXT2 = 0xCCF3E8F7;
 
     static boolean on(Context c) { return "material".equals(Cfg.p(c).getString("home_style", "tvos")) && !TvViewer.simpleMode(c); }
@@ -153,7 +153,8 @@ final class Flow {
         Path shape = shape(seed, 6, 6, S - 12, S - 12);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         c.save(); c.clipPath(shape);
-        if (own instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+        Rect keep = own == null ? null : new Rect(own.getBounds()); // the icon may be shared: put its bounds back after
+        if (android.os.Build.VERSION.SDK_INT >= 26 && own instanceof android.graphics.drawable.AdaptiveIconDrawable) { // API 26+: older Android has no adaptive icons
             android.graphics.drawable.AdaptiveIconDrawable ad = (android.graphics.drawable.AdaptiveIconDrawable) own;
             int over = Math.round(S * 0.25f); // adaptive layers are 108 units for a 72-unit visible area
             if (ad.getBackground() != null) { ad.getBackground().setBounds(-over, -over, S + over, S + over); ad.getBackground().draw(c); }
@@ -165,6 +166,8 @@ final class Flow {
             if (own != null) { int gs = Math.round(S * 0.64f); own.setBounds((S - gs) / 2, (S - gs) / 2, (S + gs) / 2, (S + gs) / 2); own.draw(c); }
         }
         c.restore();
+        if (own != null) { own.setBounds(keep);
+            if (android.os.Build.VERSION.SDK_INT >= 26 && own instanceof android.graphics.drawable.AdaptiveIconDrawable) { android.graphics.drawable.AdaptiveIconDrawable ad = (android.graphics.drawable.AdaptiveIconDrawable) own; if (ad.getBackground() != null) ad.getBackground().setBounds(keep); if (ad.getForeground() != null) ad.getForeground().setBounds(keep); } }
         return new android.graphics.drawable.BitmapDrawable(ctx.getResources(), bm);
     }
 
@@ -188,7 +191,7 @@ final class Flow {
 
     /** The Material Flow background: deep plum with soft gradient blobs at the edges. */
     static Bitmap wall(int w, int h) {
-        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565); // opaque: half the memory, like the other drawn walls
         Canvas c = new Canvas(bm);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setShader(new LinearGradient(0, 0, w, h, BG, BG2, Shader.TileMode.CLAMP));
@@ -197,14 +200,20 @@ final class Flow {
         return bm;
     }
 
-    /** The edge blobs on any canvas (also behind Settings and the apps screen); [alpha] 0..1. */
+    /** The edge blobs on any canvas; [alpha] 0..1. */
     static void edges(Canvas c, float w, float h, float alpha) {
-        blobAt(c, w * 0.56f, -h * 0.13f, w * 0.20f, h * 0.24f, 3, PINK, VIOLET, alpha);
-        blobAt(c, -w * 0.05f, h * 0.20f, w * 0.08f, h * 0.20f, 5, PINK, VIOLET, alpha * 0.9f);
-        blobAt(c, -w * 0.10f, h * 0.70f, w * 0.32f, h * 0.42f, 7, VIOLET, PINK, alpha);
-        blobAt(c, w * 0.12f, h * 0.88f, w * 0.18f, h * 0.24f, 11, PINK, ORANGE, alpha * 0.9f);
-        blobAt(c, w * 0.80f, h * 0.84f, w * 0.30f, h * 0.30f, 13, PINK, ORANGE, alpha);
-        blobAt(c, w * 0.86f, -h * 0.08f, w * 0.18f, h * 0.20f, 17, VIOLET, PLUM, alpha * 0.8f);
+        for (float[] k : edgeSpec(w, h)) blobAt(c, k[0], k[1], k[2], k[3], (int) k[4], (int) k[5], (int) k[6], alpha * k[7]);
+    }
+
+    /** {x, y, w, h, seed, colour a, colour b, alpha} of the background's edge blobs. */
+    static float[][] edgeSpec(float w, float h) {
+        return new float[][]{
+            {w * 0.56f, -h * 0.13f, w * 0.20f, h * 0.24f, 3, PINK, VIOLET, 1f},
+            {-w * 0.05f, h * 0.20f, w * 0.08f, h * 0.20f, 5, PINK, VIOLET, 0.9f},
+            {-w * 0.10f, h * 0.70f, w * 0.32f, h * 0.42f, 7, VIOLET, PINK, 1f},
+            {w * 0.12f, h * 0.88f, w * 0.18f, h * 0.24f, 11, PINK, ORANGE, 0.9f},
+            {w * 0.80f, h * 0.84f, w * 0.30f, h * 0.30f, 13, PINK, ORANGE, 1f},
+            {w * 0.86f, -h * 0.08f, w * 0.18f, h * 0.20f, 17, VIOLET, PLUM, 0.8f}};
     }
 
     private static void blobAt(Canvas c, float x, float y, float w, float h, int seed, int a, int b, float alpha) {
@@ -214,43 +223,55 @@ final class Flow {
         c.drawPath(blob(x, y, w, h, seed, 0.16f), p);
     }
 
-    /** A full-screen surface for sheets (Settings, search): the background, drawn at the view's size. */
-    static Drawable sheet() {
-        return new Drawable() {
-            final Paint p = new Paint();
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds();
-                p.setShader(new LinearGradient(0, 0, b.width(), b.height(), BG, BG2, Shader.TileMode.CLAMP));
-                c.drawRect(b, p);
-                edges(c, b.width(), b.height(), 0.9f);
+    /** A drawable made of filled paths, built once per size (TV focus and scroll redraw often): optional clip
+     *  path first, then each layer inside it. */
+    abstract static class Layers extends Drawable {
+        final java.util.List<Path> paths = new java.util.ArrayList<>();
+        final java.util.List<Paint> paints = new java.util.ArrayList<>();
+        Path clip; int firstClipped = Integer.MAX_VALUE;
+        abstract void build(Rect b);
+        void add(Path path, Paint paint) { paths.add(path); paints.add(paint); }
+        static Paint grad(float x0, float y0, float x1, float y1, int a, int b) { Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setShader(new LinearGradient(x0, y0, x1, y1, a, b, Shader.TileMode.CLAMP)); return p; }
+        static Paint solid(int color, int alpha) { Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(color); p.setAlpha(alpha); return p; }
+        @Override protected void onBoundsChange(Rect b) { paths.clear(); paints.clear(); clip = null; firstClipped = Integer.MAX_VALUE; if (!b.isEmpty()) build(b); }
+        @Override public void draw(Canvas c) {
+            for (int i = 0; i < paths.size(); i++) {
+                if (i == firstClipped && clip != null) { c.save(); c.clipPath(clip); }
+                c.drawPath(paths.get(i), paints.get(i));
             }
-            @Override public void setAlpha(int a) { }
-            @Override public void setColorFilter(ColorFilter f) { }
+            if (clip != null && firstClipped < paths.size()) c.restore();
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** A full-screen surface for sheets (Settings, search, all apps): the background, drawn at the view's size. */
+    static Drawable sheet() {
+        return new Layers() {
+            @Override void build(Rect b) {
+                Path all = new Path(); all.addRect(new RectF(b), Path.Direction.CW);
+                add(all, grad(b.left, b.top, b.right, b.bottom, BG, BG2));
+                float w = b.width(), h = b.height(), x = b.left, y = b.top;
+                float[][] e = edgeSpec(w, h);
+                for (float[] k : e) { Paint p = grad(x + k[0], y + k[1], x + k[0] + k[2], y + k[1] + k[3], (int) k[5], (int) k[6]); p.setAlpha(Math.round(255 * k[7] * 0.9f * 0.85f)); add(blob(x + k[0], y + k[1], k[2], k[3], (int) k[4], 0.16f), p); }
+            }
             @Override public int getOpacity() { return PixelFormat.OPAQUE; }
         };
     }
 
     /** The hero card: a wide plum-to-violet blob, with pink and peach blobs washing in from the right. */
     static Drawable hero(int seed) {
-        return new Drawable() {
-            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds(); float w = b.width(), h = b.height();
-                Path base = blob(b.left, b.top, w, h, seed, 0.05f);
-                p.setShader(new LinearGradient(b.left, 0, b.right, 0, PLUM, VIOLET, Shader.TileMode.CLAMP));
-                c.drawPath(base, p);
-                c.save(); c.clipPath(base);
-                p.setShader(new LinearGradient(b.left + w * 0.5f, b.top, b.right, b.bottom, 0xFF9B4FC9, PINK, Shader.TileMode.CLAMP));
-                c.drawPath(blob(b.left + w * 0.52f, b.top - h * 0.05f, w * 0.55f, h * 1.0f, seed + 1, 0.14f), p);
-                p.setShader(new LinearGradient(b.left + w * 0.75f, b.top + h * 0.4f, b.right, b.bottom, PINK, ORANGE, Shader.TileMode.CLAMP));
-                c.drawPath(blob(b.left + w * 0.76f, b.top + h * 0.38f, w * 0.30f, h * 0.75f, seed + 2, 0.14f), p);
-                p.setShader(new LinearGradient(b.left + w * 0.38f, b.bottom, b.left + w * 0.7f, b.top + h * 0.6f, 0xFFB45CC0, PINK, Shader.TileMode.CLAMP));
-                c.drawPath(blob(b.left + w * 0.40f, b.top + h * 0.70f, w * 0.40f, h * 0.55f, seed + 3, 0.14f), p);
-                c.restore();
+        return new Layers() {
+            @Override void build(Rect b) {
+                float w = b.width(), h = b.height(), l = b.left, t = b.top;
+                Path base = blob(l, t, w, h, seed, 0.05f);
+                add(base, grad(l, 0, b.right, 0, PLUM, VIOLET));
+                clip = base; firstClipped = 1;
+                add(blob(l + w * 0.52f, t - h * 0.05f, w * 0.55f, h, seed + 1, 0.14f), grad(l + w * 0.5f, t, b.right, b.bottom, 0xFF9B4FC9, PINK));
+                add(blob(l + w * 0.76f, t + h * 0.38f, w * 0.30f, h * 0.75f, seed + 2, 0.14f), grad(l + w * 0.75f, t + h * 0.4f, b.right, b.bottom, PINK, ORANGE));
+                add(blob(l + w * 0.40f, t + h * 0.70f, w * 0.40f, h * 0.55f, seed + 3, 0.14f), grad(l + w * 0.38f, b.bottom, l + w * 0.7f, t + h * 0.6f, 0xFFB45CC0, PINK));
             }
-            @Override public void setAlpha(int a) { }
-            @Override public void setColorFilter(ColorFilter f) { }
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
         };
     }
 
@@ -258,21 +279,14 @@ final class Flow {
     static Drawable waves(int i, float radius) {
         int[][] pal = {{0xFF9A86F0, 0xFF5B3FC6, 0xFFB7A6FF}, {0xFFF19AB8, 0xFFE0609A, 0xFFF6B08A}, {0xFF8CA4F6, 0xFF5577E6, 0xFF9CCBFF}, {0xFF8ACFA4, 0xFF5BAE84, 0xFFF3D46E}};
         int[] k = pal[Math.abs(i) % pal.length];
-        return new Drawable() {
-            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds(); float w = b.width(), h = b.height();
-                Path clip = new Path(); clip.addRoundRect(new RectF(b), radius, radius, Path.Direction.CW);
-                c.save(); c.clipPath(clip);
-                p.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom, k[0], k[1], Shader.TileMode.CLAMP));
-                c.drawRect(b, p);
-                p.setShader(null); p.setColor(k[1]); p.setAlpha(170); c.drawPath(wave(b, 0.55f, 0.16f, 1.2f, 0.2f), p);
-                p.setColor(k[2]); p.setAlpha(220); c.drawPath(wave(b, 0.72f, 0.14f, 0.9f, 2.1f), p);
-                c.restore();
+        return new Layers() {
+            @Override void build(Rect b) {
+                Path card = new Path(); card.addRoundRect(new RectF(b), radius, radius, Path.Direction.CW);
+                add(card, grad(b.left, b.top, b.right, b.bottom, k[0], k[1]));
+                clip = card; firstClipped = 1;
+                add(wave(b, 0.55f, 0.16f, 1.2f, 0.2f), solid(k[1], 170));
+                add(wave(b, 0.72f, 0.14f, 0.9f, 2.1f), solid(k[2], 220));
             }
-            @Override public void setAlpha(int a) { }
-            @Override public void setColorFilter(ColorFilter f) { }
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
         };
     }
 

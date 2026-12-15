@@ -49,6 +49,7 @@ final class Ui {
     static void applyTheme(Context c) { applyTheme(c, Cfg.p(c).getString("home_style", "tvos")); }
     /** Onboarding previews a look before it is saved: the same tokens for a style that is not in the prefs yet. */
     static void applyTheme(Context c, String s) {
+        LOOK = s;
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
         switch (s) {
             case "material": ACCENT = Flow.LILAC; ON_ACCENT = Flow.ON_LILAC; RING = Flow.LILAC; R_SMALL = 28; BG_TOP = Flow.BG; BG_BOTTOM = Flow.BG2; break; // Material Flow
@@ -75,7 +76,8 @@ final class Ui {
     static final SparseArray<Typeface> fonts = new SparseArray<>();
 
     /** Settings → Display → font: "quicksand" (default in every look but Clean), "outfit" (Clean's default), "system" or "serif". */
-    static String fontName(Context c) { return Cfg.p(c).getString("ui_font", Home.minimal(c) || "material".equals(Cfg.p(c).getString("home_style", "tvos")) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
+    static String LOOK; // the look the tokens were last applied for (onboarding previews one before it is saved)
+    static String fontName(Context c) { String s = LOOK != null ? LOOK : Cfg.p(c).getString("home_style", "tvos"); return Cfg.p(c).getString("ui_font", "minimal".equals(s) || "material".equals(s) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
 
     static Typeface font(Context c, int wght) {
         String name = fontName(c);

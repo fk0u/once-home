@@ -93,6 +93,7 @@ final class HomeDock {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                     Drawable bn = ai.loadBanner(pm);
                     a.banner = bn != null ? bn : cls ? Tile.classicBanner(h, ri.loadIcon(pm)) : Tile.iconBanner(h, ri.loadIcon(pm), a.label);
+                    a.real = bn; // only an actual TV banner (Material Flow shows it as is)
                     a.color = Ui.average(a.banner);
                     found.put(a.pkg, a);
                 }
