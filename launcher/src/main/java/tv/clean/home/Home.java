@@ -994,7 +994,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int rows() { return padRows.size(); }
     int rowLen(int r) {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
-        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : !"tvos".equals(style(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : (!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.HERO) ? 0 : 1; // no hero button in Minimal, or when the theme hides the hero
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
