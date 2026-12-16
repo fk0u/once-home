@@ -733,6 +733,8 @@ https://cs2.push2stream.com/CHANNELSTV-DVR/playlist.m3u8
 https://cdn.freevisiontv.co.za/sttv/smil:ctv.stream.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="1KZNTV.za@SD" tvg-logo="https://admango.cdn.mangomolo.com/analytics/uploads/188/6544bebaae.jpg" group-title="South Africa",1KZN TV (576p)
 https://cdn.freevisiontv.co.za/sttv/smil:1kzn.stream.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="i10003" tvg-name="Al Wafa Tarim" tvg-logo="https://astatv.karaa.web.id/logo/i10003.png" group-title="Indonesia Channels",Al Wafa Tarim
+https://astatv.karaa.web.id/api/s/i10003.m3u8
 #EXTINF:-1 tvg-id="77" tvg-name="ALJAZEERA" tvg-logo="https://astatv.karaa.web.id/api/lg?t=CzTHTGXjSZeSoR0t3mOa9O9BMAb34ayfaBxqikk63OWDJ0ONHSVtQ7MxSPUDMltB5Nibp-YwEYR_Vv-vxqbRbcrS_GyvOwP9z2AZIf3GBKXZcV_CvgLI2oYdKbUvWu6E4x3NJ5PEzHDCcDzxl6RVz28E6dEvWRIVjFaM4iESjEERcWQDONzLjWcjO33JThuATo8b9PsRuv9n-C8RPYOWbjKGZDqQ09Bg3Knbn9EXRok" group-title="Indonesia Channels",ALJAZEERA
 https://astatv.karaa.web.id/api/s/77.m3u8
 #EXTINF:-1 tvg-id="2667" tvg-name="Animal Planet" tvg-logo="https://astatv.karaa.web.id/api/lg?t=dP-N25l_n3Jm83M2URNhEA_hp3cTEsGiBpSlN6_r-tJmeE1S5bYEJzHDMxXhlnFJ8CJ6QyxIlUI3XXau4vBzA2GuMQSyXDK9WBwgPyopbH-FX6AHdBMEOuRlPSmGcNoxHKfslEsyerfqI7d9wmikq2oLmNLfKh82S8EB10T-aeHZsgfGXXTLtFIIUEtittIyHrGaBg8p0OdLnohjyN2nILAvJr-20hztoI-lrPRHbTo" group-title="Indonesia Channels",Animal Planet
