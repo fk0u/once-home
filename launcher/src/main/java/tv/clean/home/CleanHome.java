@@ -859,7 +859,7 @@ final class CleanHome extends FrameLayout {
             LinearLayout it = new LinearLayout(c.h); it.setOrientation(LinearLayout.VERTICAL); it.setGravity(Gravity.CENTER_HORIZONTAL);
             it.setPadding((int) (10 * u), (int) (12 * u), (int) (10 * u), (int) (10 * u));
             ImageView icon = new ImageView(c.h);
-            try { icon.setImageDrawable(LiveTv.PKG.equals(a.pkg) ? c.h.getApplicationInfo().loadIcon(c.h.getPackageManager()) : a.module != null ? c.h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music) : c.h.getPackageManager().getApplicationIcon(a.pkg)); } catch (Exception e) { icon.setImageDrawable(a.banner); }
+            Drawable raw = HomeDock.rawIcon(c.h, c.h.getPackageManager(), a); icon.setImageDrawable(raw != null ? raw : a.banner);
             it.addView(icon, new LinearLayout.LayoutParams((int) (60 * u), (int) (60 * u)));
             TextView name = c.rawText(15, 500, 0xFFFFFFFF, 0f); name.setText(a.label); name.setGravity(Gravity.CENTER); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, (int) (44 * u)); nl.topMargin = (int) (10 * u);

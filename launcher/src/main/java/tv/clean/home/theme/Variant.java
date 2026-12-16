@@ -10,7 +10,7 @@ public final class Variant {
 
     public static String[] ids(String theme) {
         switch (theme) {
-            case "material": return new String[]{"default", "teal", "mono", "contrast"};
+            case "material": return new String[]{"default"}; // Material Flow: one palette
             case "classic": return new String[]{"default", "linen", "black", "blue"};
             case "compact": return new String[]{"default", "light", "dark", "colourful"};
             case "mac": return new String[]{"default", "hills", "forest", "night"};

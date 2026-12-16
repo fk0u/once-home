@@ -31,6 +31,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
     static final int WIFI = 5, BLUETOOTH = 6, DEVICE = 7;
     private final DeviceSettings dev;
     private int section = 0;
+    private final boolean flow;
+    private static final int[] GLYPHS = {R.drawable.ic_tv, R.drawable.ic_volume_2, R.drawable.ic_film, R.drawable.ic_users, R.drawable.ic_globe, R.drawable.ic_wifi, R.drawable.ic_bluetooth, R.drawable.ic_settings, R.drawable.ic_info};
 
     Pengaturan(Home h) { this(h, 0); }
 
@@ -40,7 +42,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
     Pengaturan(Home h, int start) {
         super(h);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage(); cfg = Cfg.p(h);
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
+        flow = Flow.on(h); // Material Flow: plum with blobs, blob icons beside the sections
+        setBackground(flow ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
         setClickable(true);
 
         panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL); // before the nav: its click handlers reach for it
@@ -52,6 +55,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             final int idx = i;
             TextView t = tv(I18n.get(lang, keys[i]), 30, 600, 0xCCFFF6EC);
             t.setPadding(px(28), px(18), px(28), px(18));
+            if (flow) { t.setCompoundDrawablesRelative(Flow.badge(h, GLYPHS[i], i, px(64)), null, null, null); t.setCompoundDrawablePadding(px(22)); t.setPadding(px(18), px(12), px(28), px(12)); t.setGravity(Gravity.CENTER_VERTICAL); }
             t.setFocusable(true); t.setFocusableInTouchMode(true); t.setClickable(true);
             t.setOnFocusChangeListener((v, f) -> { if (f) show(idx); styleNav(); });
             t.setOnClickListener(v -> { if (panel.getChildCount() > 1) panel.getChildAt(1).requestFocus(); });
@@ -62,7 +66,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         addView(nav, nl);
 
         panel.setPadding(px(44), px(44), px(44), px(44));
-        GradientDrawable pb = new GradientDrawable(); pb.setColor(0x0FFFFFFF); pb.setCornerRadius(px(40)); pb.setStroke(Math.max(1, px(1)), 0x1AFFFFFF);
+        GradientDrawable pb = new GradientDrawable(); pb.setColor(flow ? 0xCC2A1D31 : 0x0FFFFFFF); pb.setCornerRadius(px(40)); pb.setStroke(Math.max(1, px(1)), 0x1AFFFFFF);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setBackground(pb);
         Ui.clip(sv, px(40));
         sv.addView(panel, new ScrollView.LayoutParams(-1, -2));
@@ -89,9 +93,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private void styleNav() {
         for (int i = 0; i < navItems.length; i++) {
             boolean sel = i == section;
-            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24));
-            g.setColor(sel ? 0x24FFFFFF : Color.TRANSPARENT);
-            if (navItems[i].isFocused()) g.setStroke(px(3), Ui.ACCENT);
+            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(flow ? 32 : 24));
+            g.setColor(sel ? (flow ? 0x40A070E0 : 0x24FFFFFF) : flow ? 0x14FFFFFF : Color.TRANSPARENT);
+            if (navItems[i].isFocused()) g.setStroke(px(flow ? 4 : 3), Ui.ACCENT);
             navItems[i].setBackground(g);
             navItems[i].setTextColor(sel ? Ui.TEXT : 0xCCFFF6EC);
         }
@@ -190,7 +194,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             // the chosen look's variations (Figma drafts): the look as it was, then its three variations
             String[] vids = tv.clean.home.theme.Variant.ids(curS);
             String curV = tv.clean.home.theme.Variant.of(home, curS);
-            panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, 0xCCFFF6EC), lpTop(px(24)));
+            if (vids.length > 1) panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, 0xCCFFF6EC), lpTop(px(24))); // Material Flow has one palette: no row
             LinearLayout vars = new LinearLayout(home);
             for (int i = 0; i < vids.length; i++) {
                 final String vid = vids[i];
@@ -205,7 +209,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(96), 1); if (i > 0) lp.setMarginStart(px(16));
                 vars.addView(c, lp);
             }
-            panel.addView(vars, lpTop(px(12)));
+            if (vids.length > 1) panel.addView(vars, lpTop(px(12)));
         }
         { // font: four cards, each name drawn in its own font
             LinearLayout fonts = new LinearLayout(home);
@@ -234,7 +238,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
         }
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
-        toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first
+        if (!"material".equals(cfg.getString("home_style", "tvos"))) toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first (Material Flow has one Home)
         wallRow(); // the look's own background, the phone's photos, or the daily photo
         appArtRow(); // app icons drawn in the look's style, or the apps' own banners
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
@@ -365,6 +369,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** App icons in the look's own style (Figma drafts) or the apps' own banners. */
     private void appArtRow() {
+        if ("material".equals(cfg.getString("home_style", "tvos"))) return; // Material Flow (also in Simple mode) always shows the apps' real icons and banners
         boolean own = "own".equals(cfg.getString("app_art", "theme"));
         linkRow(I18n.get(lang, "tv.app_art"), I18n.get(lang, own ? "tv.app_art_own" : "tv.app_art_theme"), () -> {
             cfg.edit().putString("app_art", own ? "theme" : "own").commit();

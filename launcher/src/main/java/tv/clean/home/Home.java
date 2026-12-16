@@ -39,6 +39,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     static final class App {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
         boolean icon; // banner is a square app icon (Mac look), drawn on its own transparent corners
+        Drawable real; // the app's own TV banner, kept when a look redraws [banner] (Material Flow's brand pills)
         boolean builtin; // Music / Karkade, installed or not
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
@@ -349,11 +350,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
-        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this)) hero.setScrims(false); } // v1 drafts: the wallpaper as it is
+        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this) || Flow.on(this)) hero.setScrims(false); } // v1 drafts and Material Flow: the wallpaper as it is
         else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
         padScrim = new View(this);
+        if (Flow.on(this)) padScrim.setBackground(Flow.sheet()); else // Material Flow: the apps screen on plum with blobs
         padScrim.setBackgroundColor(macLook(this) ? 0xC70A0A10 : 0xFA050508); // Mac: Launchpad dims the wallpaper instead of hiding it; // near-solid: the launcher home must not show through the Apps screen padScrim.setAlpha(0); padScrim.setVisibility(View.GONE);
         padScrim.setClickable(true);
         padScrim.setFocusable(false); padScrim.setFocusableInTouchMode(false);
@@ -372,6 +374,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         padSub = Ui.text(this, 19, 500, 0x9EFFF6EC); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
         padSub.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.apps_hint"));
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
+        if (Flow.on(this)) { // Material Flow: a small "Apps" kicker, "All apps" big, the hint under it
+            float fs = W / 1920f; String lg = TvViewer.get(this).getLanguage();
+            TextView kick = Ui.text(this, 26, 500, Flow.TEXT2); kick.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 28 * fs * Ui.textScale(this));
+            kick.setText(tech.kousozo.tahoetv.core.I18n.get(lg, "tv.mh_tab_apps"));
+            pad.addView(kick, at(108 * fs, 112 * fs, -1, -1));
+            padTitle.setText(tech.kousozo.tahoetv.core.I18n.get(lg, "tv.v2_all_apps"));
+            padTitle.setTypeface(Ui.font(this, 800));
+            padTitle.setLayoutParams(at(104 * fs, 150 * fs, -1, -1)); padSub.setLayoutParams(at(108 * fs, 258 * fs, -1, -1));
+        }
         if (macLook(this) && !TvViewer.simpleMode(this)) { // Launchpad: title and hint centred over the grid
             padTitle.setGravity(Gravity.CENTER); padSub.setGravity(Gravity.CENTER);
             padTitle.setLayoutParams(at(0, 64 * (W / 1920f), W, -1)); padSub.setLayoutParams(at(0, 128 * (W / 1920f), W, -1));
@@ -617,6 +628,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             padTileW = padTileH = 132 * fs; padGap = (W - 2 * 112 * fs - 8 * padTileW) / 7f;
             padLeft = 112 * fs; padTop = 210 * fs; padStep = padTileH + 92 * fs;
         }
+        if (Flow.on(this)) { // Material Flow "Semua Aplikasi": eight blob icons to a row, names below
+            padPerRow = 8; padTileW = padTileH = 182 * fs; padGap = (W - 2 * 104 * fs - 8 * padTileW) / 7f;
+            padLeft = 104 * fs; padTop = 320 * fs; padStep = padTileH + 108 * fs;
+        }
     }
 
     /** Home look: "tvos" (default, glass), "compact" (smaller tiles, more per row), "classic" (bigger tiles, solid panels). */
@@ -645,10 +660,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (clock != null) clock.setTextSize((simple ? 30f : 26f) * Acct.clockScale(this) * ts);
         if (heroActionText != null) heroActionText.setTextSize((simple ? 18f : 15f) * ts);
         if (tooltip != null) tooltip.setTextSize((simple ? 16f : 13f) * ts);
-        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 46 * (W / 1920f) * 1.08f);
+        if (padTitle != null) padTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (Flow.on(this) ? 78 : 46 * 1.08f) * (W / 1920f) * (Flow.on(this) ? ts : 1f)); // Material Flow: "All apps" big, with Display → text size
     }
 
     void applySimpleMode() {
+        if ("material".equals(Cfg.p(this).getString("home_style", "tvos"))) { recreate(); return; } // Material Flow is a whole skin (Home, apps, Settings): rebuild it for the new mode
         applyLayoutMetrics();
         applyTextScale();
         buildChips();
@@ -1265,7 +1281,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void closeMediaCenter() {
         if (!mcOpen) return;
         mcOpen = false;
-        if (hero != null) { hero.stopPreview(); hero.setScrims(!(first != null && (!contentFirst(this) || tv.clean.home.theme.Variant.light(this)))); } // v1 drafts keep the wallpaper as it is
+        if (hero != null) { hero.stopPreview(); hero.setScrims(!(first != null && (!contentFirst(this) || tv.clean.home.theme.Variant.light(this) || Flow.on(this)))); } // v1 drafts keep the wallpaper as it is
         launcherChrome(true);
         updateFocusBlocking();
         View f = getCurrentFocus(); if (f != null) f.clearFocus();

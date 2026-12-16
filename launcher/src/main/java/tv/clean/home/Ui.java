@@ -49,17 +49,15 @@ final class Ui {
     static void applyTheme(Context c) { applyTheme(c, Cfg.p(c).getString("home_style", "tvos")); }
     /** Onboarding previews a look before it is saved: the same tokens for a style that is not in the prefs yet. */
     static void applyTheme(Context c, String s) {
+        LOOK = s;
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
         switch (s) {
-            case "material": ACCENT = 0xFFD0BCFF; ON_ACCENT = 0xFF381E72; RING = 0xFFD0BCFF; R_SMALL = 24; BG_TOP = 0xFF2D2638; BG_BOTTOM = 0xFF141218; break;
+            case "material": ACCENT = Flow.LILAC; ON_ACCENT = Flow.ON_LILAC; RING = Flow.LILAC; R_SMALL = 28; BG_TOP = Flow.BG; BG_BOTTOM = Flow.BG2; break; // Material Flow
             case "mac": ACCENT = 0xFF0A84FF; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF0A84FF; BG_TOP = 0xFF2C2C2E; BG_BOTTOM = 0xFF161618; break;
             case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
             case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;
         }
         switch (s + "/" + tv.clean.home.theme.Variant.of(c, s)) { // the Figma variations (docs/design/THEME-DRAFTS.md)
-            case "material/teal": ACCENT = 0xFF80D5C8; ON_ACCENT = 0xFF003731; RING = 0xFF80D5C8; BG_TOP = 0xFF1A2B28; BG_BOTTOM = 0xFF0E1513; break;
-            case "material/mono": ACCENT = 0xFFE4E4E4; ON_ACCENT = 0xFF1A1A1A; RING = 0xFFFFFFFF; BG_TOP = 0xFF262626; BG_BOTTOM = 0xFF111111; break;
-            case "material/contrast": ACCENT = 0xFFFFD84D; ON_ACCENT = 0xFF1A1400; RING = 0xFFFFFFFF; BG_TOP = 0xFF000000; BG_BOTTOM = 0xFF000000; break;
             case "classic/black": BG_TOP = 0xFF0A0A0A; BG_BOTTOM = 0xFF000000; break;
             case "classic/blue": ACCENT = 0xFF5AA7FF; ON_ACCENT = 0xFF0C2140; RING = 0xFFFFFFFF; BG_TOP = 0xFF2F5D92; BG_BOTTOM = 0xFF0C2140; break;
             case "mac/night": BG_TOP = 0xFF1C1C1E; BG_BOTTOM = 0xFF0A0A0C; break;
@@ -67,10 +65,10 @@ final class Ui {
         boolean tv = "tvos".equals(s) || "minimal".equals(s);
         PRIMARY = tv ? TEXT : ACCENT; ON_PRIMARY = tv ? 0xFF1C1613 : ON_ACCENT;
         R_BTN = "mac".equals(s) ? 12 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 999;
-        LIVE_BADGE = "material".equals(s) ? 0xFFB3261E : 0xFFD92D20; // the LIVE badge red (M3 error red in Material); both keep white text above 4.5:1
+        LIVE_BADGE = "material".equals(s) ? Flow.LIVE : 0xFFD92D20; // the LIVE badge red; both keep white text above 4.5:1
         R_CARD = "mac".equals(s) ? 14 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 28;
         WARM = tv; DEEP = tv ? 0xFF07080D : BG_BOTTOM; SOFT = tv ? 0xFFF6EC : 0xFFFFFF;
-        HEAVY = "material".equals(s) || "compact".equals(s); // Material 3 Expressive and One UI set headings in heavier type
+        HEAVY = "material".equals(s) || "compact".equals(s); // Material Flow and One UI set headings in heavier type
         GlassDrawable.skin(Home.skinFor(s, Cfg.lite(c, s))); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
@@ -78,7 +76,8 @@ final class Ui {
     static final SparseArray<Typeface> fonts = new SparseArray<>();
 
     /** Settings → Display → font: "quicksand" (default in every look but Clean), "outfit" (Clean's default), "system" or "serif". */
-    static String fontName(Context c) { return Cfg.p(c).getString("ui_font", Home.minimal(c) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference
+    static String LOOK; // the look the tokens were last applied for (onboarding previews one before it is saved)
+    static String fontName(Context c) { String s = LOOK != null ? LOOK : Cfg.p(c).getString("home_style", "tvos"); return Cfg.p(c).getString("ui_font", "minimal".equals(s) || "material".equals(s) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
 
     static Typeface font(Context c, int wght) {
         String name = fontName(c);

@@ -31,12 +31,9 @@ This file is the brief that the Figma drafts follow. The drafts live in the Figm
 - **Type:** Quicksand. Eyebrows are spaced caps.
 - **Variations:** Day (lighter glass), Night (darker, warmer), Kids (larger banners, no hero text).
 
-### Material: Material 3 Expressive
-- **Layout:** a large tonal hero card on the left and a mixed-shape app grid on the right. Rows mix circles, squircles and pill-shaped cards.
-- **Icons:** round and "cookie" shapes on tonal containers. The focused item morphs to a larger shape.
-- **Background:** a flat tonal surface taken from the wallpaper colour (dynamic colour). No blur.
-- **Type:** a bold display size for the clock, and rounded sans for the rest.
-- **Variations:** Dynamic colour (teal wallpaper shown), Monochrome, High contrast.
+### Material Flow
+
+Replaced the earlier Material draft; see "Material Flow (replaces Material)" below. Where the v1, v2 and wallpaper sections still say "Material", they describe the retired draft; Material Flow follows only its own section.
 
 ### Klasik: Apple TV 2013
 - **Layout:** a poster shelf on top (channels, with a mirror reflection), then a grid of glossy coloured tiles (5 per row). Text is at the top left, the clock at the top right.
@@ -111,3 +108,14 @@ Every piece is original and fictional, with no text, logos or real people. It is
 - **Codex (ChatGPT):** reviewed the first drafts for legibility at 3 m, focus visibility, the 5 % safe area and D-pad paths. Its findings, listed under v2, still apply when version 1 is implemented.
 - **Gemini (agy):** the same review is still pending. agy keeps asking to re-verify its Google account before it runs.
 - **Claude:** this brief and the Figma build. Each theme then gets its own implementation PRs: Android under `launcher/src/main/java/tv/clean/home/theme/<id>/`, tested on the Mi TV, and webOS under `webos/`, tested on the LG TV.
+
+## Material Flow (replaces Material)
+
+Material is gone; **Material Flow** takes its place (pref id stays `material`, so nobody loses their choice). It follows the six Material Flow drafts and feels like a Pixel on current Android: a deep plum surface with soft pink, violet and peach blobs; the selected tab and the main button in lilac; the profile in a peach circle; Outfit as the default font (close to Google Sans); an expressive spring when focus lands.
+
+- **One Home** (Content first does not apply, and its switch is hidden in this look): the ONCE mark and the tab pill (For you, Live, Apps, Library); search, Control Center, profile, and the clock with the date and weather under it (Pixel's At a glance). The hero is the v1 banner: a wide blob with LIVE · category, the programme (or "Live on <channel> right now"), how long is left with a progress line, Watch (or Continue for the channel watched last) and Details, and the channel's picture in a blob; it fades to the next channel every 12 s. Then "Favourite apps" as the apps' real TV banners (sized to fit up to seven), "On now" (or "Pick up where you left off" after watching) and "More channels", with the programme and its progress on each card when the guide knows it. No channels yet: the hero says so and opens Live.
+- **All apps:** eight to a row, every app's real icon masked to a Material 3 Expressive shape (circle, cookies, clover, sunny, squircle), as the Pixel launcher does.
+- **Settings and search:** the plum surface with blobs; Settings' sections get coloured blob icons and a lilac focus.
+- One palette: the Material variations (dynamic colour, monochrome, high contrast) are removed, and the App icons option is hidden in this look.
+- The detail page of the drafts has no counterpart (ONCE has no film catalogue); the draft's bell opens Control Center, as there is no notification list.
+
