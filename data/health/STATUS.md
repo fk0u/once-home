@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-16T22:01:16Z`
-- **Last Checked (WIB):** `2026-12-17 05:01:16 WIB`
-- **Batch Slot:** `44`
+- **Last Checked (UTC):** `2026-12-16T22:31:14Z`
+- **Last Checked (WIB):** `2026-12-17 05:31:14 WIB`
+- **Batch Slot:** `45`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
-- **Average Live Latency:** `2196 ms`
+- **Channels Probed:** `80` (🟢 Live: `61` · 🟡 Blocked/Geo: `1` · 🟠 Replay: `0` · 🔴 Dead: `18`)
+- **Average Live Latency:** `2107 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 112 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 138 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 253 ms | 2597 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 209 ms | 2518 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 140 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 107 ms | 100 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 155 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 341 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 218 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 106 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 111 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 89 ms | 2597 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 81 ms | 2518 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 62 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 111 ms | 104 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 76 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 175 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 194 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 621 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 1444 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1504 ms |
-| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1615 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1635 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1642 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 1646 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1653 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1673 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1696 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1698 ms |
-| Relic Hunter | `dhanytv` | 🟢 live | 200 | 1700 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 1701 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1708 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1710 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1713 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 1717 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1719 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 1731 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 1775 ms |
-| Reno 911 | `dhanytv` | 🟢 live | 200 | 1838 ms |
-| Realmadrid TV | `dhanytv` | 🟢 live | 200 | 1944 ms |
-| Red Shoe Diaries | `dhanytv` | 🟢 live | 200 | 1983 ms |
-| Renegade | `dhanytv` | 🟢 live | 200 | 1989 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 1995 ms |
-| Red Bull TV | `dhanytv` | 🟢 live | 200 | 2007 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 2015 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 2021 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 2030 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 2037 ms |
-| Radio-Canada INFO | `dhanytv` | 🟢 live | 200 | 2085 ms |
-| Reno Duo | `dhanytv` | 🟢 live | 200 | 2104 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2114 ms |
-| RCN Más | `dhanytv` | 🟢 live | 200 | 2122 ms |
-| Revive Gran Hermano | `dhanytv` | 🟢 live | 200 | 2193 ms |
-| Rauchende Colts | `dhanytv` | 🟢 live | 200 | 2199 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 2256 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2261 ms |
-| Rawhide - Tausend Meilen Staub | `dhanytv` | 🟢 live | 200 | 2271 ms |
-| r8Dio TV | `dhanytv` | 🟢 live | 200 | 2295 ms |
-| QVC2 | `dhanytv` | 🟢 live | 200 | 2339 ms |
-| QVC | `dhanytv` | 🟢 live | 200 | 2368 ms |
-| Rawhide | `dhanytv` | 🟢 live | 200 | 2403 ms |
-| Reality Awards | `dhanytv` | 🟢 live | 200 | 2408 ms |
-| På Tur | `dhanytv` | 🟢 live | 200 | 2453 ms |
-| Rebelde | `dhanytv` | 🟢 live | 200 | 2464 ms |
-| Real Housewives Vault | `dhanytv` | 🟢 live | 200 | 2476 ms |
-| Private Eyes | `dhanytv` | 🟢 live | 200 | 2534 ms |
-| Quirky AF | `dhanytv` | 🟢 live | 200 | 2567 ms |
-| Rally TV | `dhanytv` | 🟢 live | 200 | 2589 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 988 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1271 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 1272 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1391 ms |
+| Garuda TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 1500 ms |
+| SensaCine TV x Pluto | `dhanytv` | 🟢 live | 200 | 1501 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 1522 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1528 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 1529 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1530 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1532 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1544 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1572 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1572 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1585 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 1592 ms |
+| Sea Patrol | `dhanytv` | 🟢 live | 200 | 1600 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1603 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 1616 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 1626 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 1628 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 1635 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1671 ms |
+| Scare Tactics | `dhanytv` | 🟢 live | 200 | 1716 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1720 ms |
+| Sabrina the Teenage Witch | `dhanytv` | 🟢 live | 200 | 1727 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1737 ms |
+| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1775 ms |
+| Seaquest | `dhanytv` | 🟢 live | 200 | 1806 ms |
+| Scorpion | `dhanytv` | 🟢 live | 200 | 1844 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1894 ms |
+| Sabrina - Total verhext! | `dhanytv` | 🟢 live | 200 | 2025 ms |
+| Rules of Engagement | `dhanytv` | 🟢 live | 200 | 2043 ms |
+| Sanctuary | `dhanytv` | 🟢 live | 200 | 2043 ms |
+| Schlosshotel Orth | `dhanytv` | 🟢 live | 200 | 2100 ms |
+| Se og Hør – rød løber | `dhanytv` | 🟢 live | 200 | 2106 ms |
+| Rustic Retreats | `dhanytv` | 🟢 live | 200 | 2141 ms |
+| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2181 ms |
+| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2187 ms |
+| Rookie Blue: Policías Novatos | `dhanytv` | 🟢 live | 200 | 2310 ms |
+| Sam and Colby | `dhanytv` | 🟢 live | 200 | 2368 ms |
+| Robinson Ekspeditionen | `dhanytv` | 🟢 live | 200 | 2418 ms |
+| Schnell ermittelt | `dhanytv` | 🟢 live | 200 | 2507 ms |
+| River Monsters | `dhanytv` | 🟢 live | 200 | 2522 ms |
+| Runtime | `dhanytv` | 🟢 live | 200 | 2685 ms |
+| Ridiculousness - Nye episoder | `dhanytv` | 🟢 live | 200 | 2697 ms |
+| Ridiculousness | `dhanytv` | 🟢 live | 200 | 2700 ms |
+| Ridiculousness - Nya avsnitt | `dhanytv` | 🟢 live | 200 | 2712 ms |
+| Sams Bar | `dhanytv` | 🟢 live | 200 | 2757 ms |
+| Rugrats | `dhanytv` | 🟢 live | 200 | 2786 ms |
