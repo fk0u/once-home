@@ -59,6 +59,7 @@ const ALLOWED_PLATFORMS = new Set([
   "macos_arm64",
   "windows",
   "linux",
+  "webos",
 ]);
 const ALLOWED_KINDS = new Set(["info", "update", "warning", "urgent"]);
 const GITHUB_REPO = "fk0u/once-home";

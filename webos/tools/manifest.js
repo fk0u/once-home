@@ -8,7 +8,7 @@ const crypto = require('crypto');
 
 const APP = path.join(__dirname, '..', 'app');
 const STYLES = ['style.css'];
-const SCRIPTS = ['js/lib.js', 'js/epg.js', 'js/slate.js', 'js/resume.js', 'js/i18n.js', 'js/ui.js', 'js/shell.js', 'js/data.js', 'js/update.js',
+const SCRIPTS = ['js/report.js', 'js/lib.js', 'js/epg.js', 'js/slate.js', 'js/resume.js', 'js/i18n.js', 'js/ui.js', 'js/shell.js', 'js/data.js', 'js/update.js',
   'js/preview.js', 'js/player.js', 'js/screens.js', 'js/setup.js', 'js/app.js'];
 
 function build() {
