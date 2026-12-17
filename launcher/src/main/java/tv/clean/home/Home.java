@@ -257,6 +257,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     @Override protected void onDestroy() {
+        Live.leaveGuide(this);
         if (timeTickReceiver != null) { try { unregisterReceiver(timeTickReceiver); } catch (IllegalArgumentException ignored) {} timeTickReceiver = null; }
         if (packageReceiver != null) { try { unregisterReceiver(packageReceiver); } catch (IllegalArgumentException ignored) {} packageReceiver = null; }
         if (inputListener != null) {

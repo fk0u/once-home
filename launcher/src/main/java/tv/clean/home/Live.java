@@ -289,7 +289,7 @@ public class Live extends Activity {
         if (fresh) {
             if (!listOnly) probe(c, cached); list.accept(cached); if (listOnly) return;
             if (epg != null) { guide.accept(epg); return; }
-            if (!joinGuide(guide, failed)) return; // a guide is already being read: it reaches this screen too
+            if (!joinGuide(ctx, guide, failed)) return; // a guide is already being read: it reaches this screen too
             ownsGuide[0] = true;
         }
         Net.bg.execute(() -> {
@@ -336,7 +336,7 @@ public class Live extends Activity {
                     main.post(() -> { cached = l; cachedAt = System.currentTimeMillis(); list.accept(l); });
                 }
                 if (listOnly) return;
-                if (!ownsGuide[0]) { if (!joinGuide(guide, failed)) return; ownsGuide[0] = true; }
+                if (!ownsGuide[0]) { if (!joinGuide(ctx, guide, failed)) return; ownsGuide[0] = true; }
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); // a big XMLTV parse must not starve the UI (ANRs in v4.0.6)
                 String guideUrl = cfg.getString("epg_url", "");
                 List<String> guides = new ArrayList<>();
@@ -359,29 +359,36 @@ public class Live extends Activity {
     // for minutes, each holding the screen that asked (ANRs and low-memory kills in v4.0.6). Later callers now wait for it.
     private static final Object guideLock = new Object();
     private static boolean guideLoading;
-    private static final List<Cb<Epg>> guideWaiters = new ArrayList<>();
-    private static final List<Runnable> guideFailures = new ArrayList<>();
+    /** Who waits for the guide: its callbacks and the screen they belong to (dropped when that screen closes). */
+    private static final class Waiter { final Object owner; final Cb<Epg> ok; final Runnable failed;
+        Waiter(Object owner, Cb<Epg> ok, Runnable failed) { this.owner = owner; this.ok = ok; this.failed = failed; } }
+    private static final List<Waiter> guideWaiters = new ArrayList<>();
 
     /** Queues the callbacks for the guide; true when the caller must read it (nobody else is). */
-    private static boolean joinGuide(Cb<Epg> guide, Runnable failed) {
+    private static boolean joinGuide(Object owner, Cb<Epg> guide, Runnable failed) {
         synchronized (guideLock) {
-            guideWaiters.add(guide); guideFailures.add(failed);
+            guideWaiters.add(new Waiter(owner, guide, failed));
             if (guideLoading) return false;
             guideLoading = true;
             return true;
         }
     }
 
-    /** Hands the guide (null: it failed) to everyone waiting for it, on the main thread. */
+    /** A screen closed: forget its callbacks, so a guide still loading doesn't keep it in memory. */
+    static void leaveGuide(Object owner) {
+        synchronized (guideLock) { for (int i = guideWaiters.size() - 1; i >= 0; i--) if (guideWaiters.get(i).owner == owner) guideWaiters.remove(i); }
+    }
+
+    /** Hands the guide (null: it failed) to everyone waiting for it, on the main thread. The guide is published and the
+     *  load marked done in one step there, so a fetch() in between can't see "no guide, nobody loading" and start another. */
     private static void finishGuide(Handler main, Epg e) {
-        List<Cb<Epg>> ok; List<Runnable> bad;
-        synchronized (guideLock) {
-            ok = new ArrayList<>(guideWaiters); bad = new ArrayList<>(guideFailures);
-            guideWaiters.clear(); guideFailures.clear(); guideLoading = false;
-        }
         main.post(() -> {
-            if (e != null) { epg = e; for (Cb<Epg> g : ok) g.accept(e); }
-            else for (Runnable f : bad) f.run();
+            List<Waiter> all;
+            synchronized (guideLock) {
+                all = new ArrayList<>(guideWaiters); guideWaiters.clear(); guideLoading = false;
+                if (e != null) epg = e;
+            }
+            for (Waiter w : all) { if (e != null) w.ok.accept(e); else w.failed.run(); }
         });
     }
 
@@ -765,7 +772,7 @@ public class Live extends Activity {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
     }
 
-    @Override protected void onDestroy() { if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
+    @Override protected void onDestroy() { leaveGuide(this); if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Home.gamepadToRemote(e.getKeyCode());

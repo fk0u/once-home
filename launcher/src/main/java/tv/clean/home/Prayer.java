@@ -62,7 +62,7 @@ final class Prayer {
         String td = dateKey(zone, now), tm = dateKey(zone, nextDay);
         if (!TvViewer.prayer(c)) {
             p.edit().remove("prayer2").remove("prayer2_date")
-                    .remove("prayer2_tomorrow").remove("prayer2_tomorrow_date").remove("prayer2_retry").apply();
+                    .remove("prayer2_tomorrow").remove("prayer2_tomorrow_date").remove("prayer2_retry").remove("prayer2_next_try").apply();
             cancelAll(c);
             ui.post(done);
             return; // turned off in onboarding
@@ -225,7 +225,7 @@ final class Prayer {
 
     private static void cancelRetry(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(retryPi(c));
+        if (am != null) try { am.cancel(retryPi(c)); } catch (RuntimeException ignored) {}
     }
 
     private static void setExactOrIdle(AlarmManager am, long atMs, PendingIntent pi) {
@@ -243,9 +243,7 @@ final class Prayer {
     static void cancelAll(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        am.cancel(alarmPi(c));
-        am.cancel(refreshPi(c));
-        am.cancel(retryPi(c));
+        try { am.cancel(alarmPi(c)); am.cancel(refreshPi(c)); am.cancel(retryPi(c)); } catch (RuntimeException ignored) {}
     }
 
     private static void scheduleRetry(Context c) {
@@ -268,7 +266,8 @@ final class Prayer {
         cal.set(Calendar.MINUTE, 5);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), refreshPi(c)); } catch (RuntimeException ignored) {}
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), refreshPi(c)); }
+        catch (RuntimeException e) { tech.kousozo.tahoetv.core.DiagLog.error("prayer", "alarm 00:05", e); }
     }
 
     /** One alarm for the next prayer (including tomorrow's Subuh after Isya) plus a 00:05 refresh alarm. */
@@ -278,7 +277,7 @@ final class Prayer {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent pi = alarmPi(c);
-        am.cancel(pi);
+        try { am.cancel(pi); } catch (RuntimeException ignored) {} // the alarm service itself can throw (see setExactOrIdle)
         if (!TvViewer.prayer(c)) {
             cancelAll(c);
             return;
