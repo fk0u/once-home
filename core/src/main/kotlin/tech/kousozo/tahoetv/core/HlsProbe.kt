@@ -89,7 +89,8 @@ object HlsProbe {
 
     /** One bounded pool for every variant check. Big enough that a full status scan (32 channels at a time, a few
      *  variants each) doesn't queue checks past their deadline and call live channels dead; idle threads exit. */
-    private val VARIANTS = java.util.concurrent.ThreadPoolExecutor(64, 64, 30, java.util.concurrent.TimeUnit.SECONDS,
+    private val THREADS = if (Runtime.getRuntime().maxMemory() <= 256L * 1024 * 1024) 16 else 32 // 1 GB TVs: fewer stacks, fewer 4 MB buffers in flight
+    private val VARIANTS = java.util.concurrent.ThreadPoolExecutor(THREADS, THREADS, 30, java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.LinkedBlockingQueue()) { r -> Thread(r, "tahoe-variants").apply { isDaemon = true } }.apply { allowCoreThreadTimeOut(true) }
 
     private val HEIGHT = Regex("""RESOLUTION=\d+x(\d+)""")

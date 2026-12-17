@@ -273,6 +273,12 @@ object LocalTv {
 
     /** Rejects known mislabeled channel streams (e.g. DensTV h207 carrying Moji tagged as Indosiar, #33). */
     @JvmStatic
+    private val PROMO = Regex("""(?i)(https?://|\bwww\.|\bt\.me/|telegram|whats ?app|wa\.me/|join (our|us)|subscribe|donasi|donate|saweria|trakteer)""")
+
+    /** A playlist's advert posing as a channel ("0. https://t.me/…", "Join our Telegram"): a link or a call to join
+     *  in the name. Real channels never carry one, so these never reach the guide. */
+    @JvmStatic fun isPromo(channelName: String): Boolean = PROMO.containsMatchIn(channelName)
+
     fun isMismatchedSource(channelName: String, url: String): Boolean {
         val norm = cleanName(channelName).lowercase()
         val expected = BRAND_SLUG_MAP[norm] ?: return false
@@ -325,7 +331,7 @@ object LocalTv {
         val home = Region.HOME in normCountries
         val near = CountryCatalog.localKeywords(viewerCountry ?: normCountries.firstOrNull(), province, city)
         val exactBuckets = channels
-            .filterNot { FilmLibrary.isLibrary(it) || isMismatchedSource(it.name, it.url) }
+            .filterNot { FilmLibrary.isLibrary(it) || isMismatchedSource(it.name, it.url) || isPromo(it.name) }
             .map {
                 val e = classify(it, near, home)
                 val spaceKey = canonicalMergeKey(e.name).replace(" ", "")

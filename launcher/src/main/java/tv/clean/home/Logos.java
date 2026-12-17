@@ -16,7 +16,7 @@ final class Logos {
     private static final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
-    private static final ExecutorService pool = Executors.newFixedThreadPool(2); // never queued behind Net.bg
+    private static final ExecutorService pool = Pools.fixed(2, "logos"); // never queued behind Net.bg
     private static volatile tech.kousozo.tahoetv.core.DiskCache disk; // survives restarts: a cold start no longer re-downloads every logo
     private static final Handler main = new Handler(Looper.getMainLooper());
 

@@ -25,7 +25,7 @@ final class Assistant extends FrameLayout implements Sheet {
     SpeechRecognizer sr;
     // Own thread (never blocks the shared network thread) and the main looper for UI/tool calls:
     // View.post() never runs once the sheet is closed, which used to hang the shared thread forever.
-    static final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    static final java.util.concurrent.ExecutorService worker = Pools.single("assistant");
     final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
     TextToSpeech tts;
     boolean busy;

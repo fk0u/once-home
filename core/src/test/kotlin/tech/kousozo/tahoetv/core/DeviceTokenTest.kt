@@ -17,17 +17,21 @@ class DeviceTokenTest {
     fun registersOnceSendsHeadersAndReRegistersWhenTheServerRejectsTheToken() {
         val dir = Files.createTempDirectory("once-token").toFile()
         val registrations = AtomicInteger()
+        val mine = java.util.concurrent.atomic.AtomicReference<String>("") // this test's device: other tests' leftover
+        // background threads (a closing push stream, say) may still reach this port and register their own ids
         val seen = Collections.synchronizedList(ArrayList<Pair<String?, String?>>())
         val rejectNext = AtomicInteger(0)
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/api/devices/register") { ex ->
-            val n = registrations.incrementAndGet()
+            val body = ex.requestBody.use { String(it.readBytes()) }
+            val n = if (mine.get().isNotEmpty() && body.contains(mine.get())) registrations.incrementAndGet() else 0
             val resp = """{"ok":true,"device_token":"tok-$n","mode":"soft"}""".toByteArray()
             ex.sendResponseHeaders(200, resp.size.toLong()); ex.responseBody.use { it.write(resp) }
         }
         server.createContext("/api/devices/heartbeat") { ex ->
-            seen += ex.requestHeaders.getFirst("X-Once-Device") to ex.requestHeaders.getFirst("X-Once-Token")
-            val (code, body) = if (rejectNext.getAndSet(0) == 1) 401 to """{"error":"device_auth_required"}""" else 200 to """{"ok":true}"""
+            val who = ex.requestHeaders.getFirst("X-Once-Device")
+            if (who == mine.get()) seen += who to ex.requestHeaders.getFirst("X-Once-Token")
+            val (code, body) = if (who == mine.get() && rejectNext.getAndSet(0) == 1) 401 to """{"error":"device_auth_required"}""" else 200 to """{"ok":true}"""
             val resp = body.toByteArray()
             ex.sendResponseHeaders(code, resp.size.toLong()); ex.responseBody.use { it.write(resp) }
         }
@@ -37,6 +41,7 @@ class DeviceTokenTest {
             ControlPlane.baseUrl = "http://127.0.0.1:${server.address.port}"
             ControlPlane.resetDeviceAuth()
             val id = ControlPlane.deviceId(dir)
+            mine.set(id)
             val profile = ControlPlane.DeviceProfile(deviceId = id, appRole = "tv_home", platform = "android_tv")
             assertNotNull(ControlPlane.heartbeat(dir, profile))
             assertNotNull(ControlPlane.heartbeat(dir, profile))
