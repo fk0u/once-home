@@ -14,7 +14,7 @@ final class Cfg {
         if (!styleChecked) { // a look that is locked for now falls back to tvOS, once per start
             styleChecked = true;
             String s = sp.getString("home_style", null);
-            if (s != null && !styleOpen(s)) sp.edit().putString("home_style", "tvos").commit();
+            if (s != null && !styleOpen(s)) sp.edit().putString("home_style", "tvos").apply();
         }
         return sp;
     }
