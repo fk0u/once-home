@@ -31,11 +31,11 @@ final class Film extends FrameLayout implements Sheet {
         super(h);
         MediaScraper.setTmdbKey(Cfg.key("tmdb_key", BuildConfig.TMDB_API_KEY));
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
+        setBackground(Flow.on(h) ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
         setClickable(true);
         TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        addAt(tv(I18n.get(lang, "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
+        addAt(tv(I18n.get(lang, Flow.on(h) ? "tv.flow_film_hint" : "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
         body = new LinearLayout(h); body.setOrientation(LinearLayout.VERTICAL);
         sv.addView(body, new ScrollView.LayoutParams(-1, -2));
@@ -74,12 +74,13 @@ final class Film extends FrameLayout implements Sheet {
         final int w = px(200), h = px(300);
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
         FrameLayout box = new FrameLayout(home);
-        GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF22305A, 0xFF111628}); ph.setCornerRadius(px(18));
+        boolean flow = Flow.on(home);
+        GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, flow ? new int[]{0xFF7C45D6, 0xFF4A2470} : new int[]{0xFF22305A, 0xFF111628}); ph.setCornerRadius(px(flow ? 28 : 18));
         box.setBackground(ph);
         TextView fallback = tv(t.getTitle(), 26, 700, 0xCCFFFFFF);
         fallback.setSingleLine(false); fallback.setMaxLines(5); fallback.setGravity(Gravity.CENTER); fallback.setPadding(px(14), px(14), px(14), px(14));
         box.addView(fallback, new FrameLayout.LayoutParams(-1, -1));
-        ImageView img = new ImageView(home); img.setScaleType(ImageView.ScaleType.CENTER_CROP); Ui.clip(img, px(18));
+        ImageView img = new ImageView(home); img.setScaleType(ImageView.ScaleType.CENTER_CROP); Ui.clip(img, px(flow ? 28 : 18));
         img.setVisibility(View.GONE);
         box.addView(img, new FrameLayout.LayoutParams(-1, -1));
         col.addView(box, new LinearLayout.LayoutParams(w, h));
@@ -94,7 +95,7 @@ final class Film extends FrameLayout implements Sheet {
         col.setOnFocusChangeListener((v, fo) -> { if (fo) warm(col); col.setBackground(frame(fo)); col.animate().scaleX(fo ? 1.06f : 1f).scaleY(fo ? 1.06f : 1f).setDuration(Ui.dur(home, Ui.FAST)).start(); });
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.setMarginEnd(px(20)); col.setLayoutParams(cp);
         col.setTag(t);
-        col.setOnClickListener(v -> play(t));
+        col.setOnClickListener(v -> { if (Flow.on(home)) home.openSheet(FlowDetail.title(home, t)); else play(t); }); // Material Flow: the detail page first
         final boolean[] asked = {false}; // posters are looked up when a card is near the start or focused, not all hundreds at once
         col.setTag(R.id.film_poster, (Runnable) () -> {
             if (asked[0]) return; asked[0] = true;
@@ -120,7 +121,7 @@ final class Film extends FrameLayout implements Sheet {
 
     private GradientDrawable frame(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x26FFFFFF : 0);
-        if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
+        if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Flow.on(home) ? Flow.LILAC : Ui.ACCENT);
         return g;
     }
 
