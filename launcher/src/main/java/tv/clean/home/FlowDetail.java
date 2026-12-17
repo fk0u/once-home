@@ -159,7 +159,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
         actions(watch, fav, more);
 
         List<Epg.Programme> sched = Live.epg == null ? null : Live.epg.schedule(ch.getName(), Instant.now(), ch.getChannel().getTvgId());
-        if (sched != null && sched.size() > 1) {
+        if (sched != null && !sched.isEmpty()) {
             LinearLayout row = row(I18n.get(lang, "tv.flow_d_schedule"));
             for (int i = 0; i < Math.min(10, sched.size()); i++) row.addView(slot(sched.get(i), i == 0 && !sched.get(0).getStart().isAfter(Instant.now())));
         } else {
@@ -277,7 +277,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
         TextView lib = button(I18n.get(lang, "tv.v2_library"), R.drawable.ic_film, false, () -> h.openSheet(new Film(h)));
         actions(watch, lib);
 
-        if (series && film.getItems().size() > 1) {
+        if (series && !film.getItems().isEmpty()) {
             LinearLayout row = row(I18n.get(lang, "tv.flow_d_episodes"));
             for (int i = 0; i < Math.min(30, film.getItems().size()); i++) row.addView(episode(i));
         } else {
