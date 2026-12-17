@@ -5,6 +5,7 @@
     "style.css"
   ],
   "scripts": [
+    "js/report.js",
     "js/lib.js",
     "js/epg.js",
     "js/slate.js",
@@ -22,11 +23,12 @@
   ],
   "files": {
     "style.css": "b26e4cdf1249b679c2721b44563bb280ee1ca541ba68a2385f770f240ed1014b",
+    "js/report.js": "937bdb212e66343ab1e3c8cb4041a7854158ce0ae8a0ed52534700a5fa9af073",
     "js/lib.js": "c5b16dd1bfb63169a19caabf941775b7c7a1589e326399a59add3d0c73603047",
     "js/epg.js": "f8984dcaf0ee498233cf9fded38a57798012c975dbcaba1c4a3270049efa5235",
     "js/slate.js": "b09c42c7a04b21122e9b0ea180abf3b9f10c39824db5c38f8a98a1514fb3fcc3",
     "js/resume.js": "45436b97933be4c3ea9127892639a89cc470f3118b225b93a60f9f3d12704142",
-    "js/i18n.js": "2d984a4a5b8d92a551e52dc0b7002ea405c9335525aa23f470a545ae0c4e6eaa",
+    "js/i18n.js": "d095e69d4cd4aa6fbba61ae054f693f790de1ba01bc10e170aa10de751d8dee8",
     "js/ui.js": "671cb2ad54007f8a7c42973b2a3e4a61d02c15de82474973270060d5c3b30ae9",
     "js/shell.js": "4fa628d5c381b2d9c2f5b055a862bbd63e9d37169bbddfc24b960267fae6ba02",
     "js/data.js": "9aaf966c0452bf6b448fdeea0a330a3ee0d7ad99c267b4c2cfb698c71bb12375",
@@ -34,7 +36,7 @@
     "js/preview.js": "399df820c5eb26f502929f9e01e7bd8043fecb8d3823b4695a22916bf02e76ef",
     "js/player.js": "955073cc1770ec3d4ca8853df51b5f60d85233e4594202296a1d6e42de536700",
     "js/screens.js": "6663bb192fe1effc170998a1b6b6409d171af519c867168b63acd3cc305917d4",
-    "js/setup.js": "6d2eed13227994be59a0f966d8985ceb5ae0eccb5010fca8b58dc66d4c0908de",
-    "js/app.js": "f013ad07bf3dad53ffcb0842f75bad89111a716fb38b7ada362f2fb3054ba586"
+    "js/setup.js": "817aab55cef43b5f284d0b04f96a4845fd1b2ce4107819c85fb12e52606e8861",
+    "js/app.js": "0c1993abe748bf17b8645f916449a75e267d4d9339d077578f635dfbe360ea9e"
   }
 }

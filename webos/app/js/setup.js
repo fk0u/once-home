@@ -155,7 +155,8 @@
         [S.setKids, c.kidsMinutes ? Text.fill(S.minutes, c.kidsMinutes) : S.off, function () { app.withPin(function () { choose(app, S.setKids, [0, 30, 60, 90, 120, 180].map(function (m) { return [m, m ? Text.fill(S.minutes, m) : S.off]; }), c.kidsMinutes, function (m) { c.kidsMinutes = m; changed(); }); }); }],
         [S.setHistory, null, function () { app.clearHistory(); app.toast(S.cleared); }],
         [S.setUpdate, app.version + ' · ' + app.updateSource(), function () { app.checkUpdate(true); }],
-        [S.setAuto, onoff(c.autoUpdate), function () { c.autoUpdate = !c.autoUpdate; changed(); }]
+        [S.setAuto, onoff(c.autoUpdate), function () { c.autoUpdate = !c.autoUpdate; changed(); }],
+        [S.setReports, onoff(c.crashReports !== false), function () { c.crashReports = c.crashReports === false; changed(); }]
       ].concat(window.TahoeBoot && window.TahoeBoot.source === 'ota' ? [[S.setRollback, window.TahoeBoot.bundled, function () { app.rollback(); }]] : []).concat([
         [S.setSetup, null, function () { onboarding(app); }],
         [S.setAbout, null, function () { ask(app, 'ONCE', Text.fill(S.about, app.version), [[S.done]]); }]
