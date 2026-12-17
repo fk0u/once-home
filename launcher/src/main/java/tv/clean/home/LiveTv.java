@@ -646,7 +646,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
-        lastWindowEndMs = 0L;
+        lastWindowEndMs = 0L; lastGrowAt = 0L;
         sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
@@ -704,7 +704,7 @@ public class LiveTv extends Activity {
     /** How far behind live the current source aims to play (the chosen latency). */
     private long targetOffsetMs = 20_000;
     /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
-    boolean timeshifted; long lastDriftFix, staleEndUs = -1, staleAt; int staleRebuf;
+    boolean timeshifted; long lastDriftFix, staleEndUs = -1, staleAt, lastGrowAt; int staleRebuf;
 
     /** How far behind the live edge we play, measured from the live window (newest segment minus position). The
      *  player's own live offset compares the broadcast clock (EXT-X-PROGRAM-DATE-TIME) with the TV's clock: streams without
@@ -731,13 +731,16 @@ public class LiveTv extends Activity {
         Timeline.Window w = t.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window());
         if (w.durationUs == C.TIME_UNSET) return;
         long endUs = w.positionInFirstPeriodUs + w.durationUs;
-        if (staleEndUs < 0) { staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount; return; }
+        if (staleEndUs < 0) { staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount; lastGrowAt = now; return; }
         if (now - staleAt < 12_000) return;
         boolean frozen = endUs <= staleEndUs, stalled = rebufferCount > staleRebuf;
         staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount;
         long clock = player.getCurrentLiveOffset(), window = liveEdgeOffsetMs();
-        if (batchedMs > 0L) frozen = false; // a batching relay's playlist stands still for minutes by design: only a stall counts
+        if (!frozen) lastGrowAt = now;
+        // a batching relay's playlist stands still for one batch by design; longer than that (plus 90 s) it is dead
+        if (batchedMs > 0L) frozen = lastGrowAt > 0 && now - lastGrowAt > batchedMs + 90_000L;
         if (window == C.TIME_UNSET || !(frozen || stalled)) return;
+        if (batchedMs > 0L && frozen) { tech.kousozo.tahoetv.core.DiagLog.add("live", "server per batch tidak mengirim lagi (" + ((now - lastGrowAt) / 1000) + " dtk) → sumber berikutnya"); nextSource(); return; }
         boolean farBehind = window > Math.max(targetOffsetMs, 20_000) + (batchedMs > 0L ? appliedSkewMs : 0L) + 60_000;
         boolean oldPlaylist = clock != C.TIME_UNSET && clock - window - appliedSkewMs > 90_000; // later than at the start: falling behind
         if (!farBehind && !oldPlaylist) return;
