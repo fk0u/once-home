@@ -176,6 +176,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                     LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(i == 0 ? 20 : 16); panel.addView(looks, ll);
                 }
                 final String id = sids[i];
+                final boolean open = Cfg.styleOpen(id);
                 boolean sel = id.equals(curS);
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
                 c.setPadding(px(12), px(14), px(12), px(18));
@@ -183,10 +184,14 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(176), px(99)); pl.bottomMargin = px(10); c.addView(pv, pl);
                 c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
                 LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
-                c.addView(ctv(I18n.get(lang, "tv.style_" + id + "_sub"), 18, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(ctv(I18n.get(lang, open ? "tv.style_" + id + "_sub" : "tv.style_locked"), 18, open ? 400 : 600, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
+                if (!open) { // locked for now: shown dimmed with "not available yet", OK does nothing but say so
+                    pv.setAlpha(0.35f); c.setAlpha(0.6f);
+                    c.setOnClickListener(v -> android.widget.Toast.makeText(home, I18n.get(lang, "tv.style_locked"), android.widget.Toast.LENGTH_SHORT).show());
+                } else
                 c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(250), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);

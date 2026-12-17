@@ -8,7 +8,20 @@ import android.content.SharedPreferences;
 final class Cfg {
     static Context app;
 
-    static SharedPreferences p(Context c) { if (app == null) app = c.getApplicationContext(); return app.getSharedPreferences("cfg", Context.MODE_PRIVATE); }
+    static SharedPreferences p(Context c) {
+        if (app == null) app = c.getApplicationContext();
+        SharedPreferences sp = app.getSharedPreferences("cfg", Context.MODE_PRIVATE);
+        if (!styleChecked) { // a look that is locked for now falls back to tvOS, once per start
+            styleChecked = true;
+            String s = sp.getString("home_style", null);
+            if (s != null && !styleOpen(s)) sp.edit().putString("home_style", "tvos").commit();
+        }
+        return sp;
+    }
+    private static boolean styleChecked;
+
+    /** The looks that can be picked for now: tvOS, Material Flow and Klasik. Ringkas, Mac and Clean show as "not available yet". */
+    static boolean styleOpen(String id) { return "tvos".equals(id) || "material".equals(id) || "classic".equals(id); }
 
     /** Lite mode: one switch for slow devices. Forces the LIGHT tier, no motion, no focus glow/shine/shadow,
      *  no liquid glass (flat opaque panels), no live video preview on Home, no wallpaper rotation and no per-second clock.
