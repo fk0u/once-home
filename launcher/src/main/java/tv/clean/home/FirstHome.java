@@ -700,10 +700,15 @@ final class FirstHome extends FrameLayout {
             else if (kGames(a)) { if (games == null) games = a; }
             else if (kMusic(a) && music == null) music = a;
         }
+        boolean loading = h.dock.isEmpty(); // the apps come a few seconds after a cold start: the first row is up at once, the rest follows
+        if (loading) {
+            live = new Home.App(); live.pkg = LiveTv.PKG; live.label = "ONCE Live";
+            live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
         if (live != null) items.add(live);
         items.add("film");
-        if (music != null) items.add(music);
-        if (games != null) items.add(games);
+        if (music != null) items.add(music); else if (loading) items.add("music");
+        if (games != null) items.add(games); else if (loading) items.add("games");
         if (!h.kids()) items.add("settings");
         for (Home.App a : h.dock) if (a != live && a != music && a != games) items.add(a);
 
@@ -724,6 +729,11 @@ final class FirstHome extends FrameLayout {
         if (a == null && "film".equals(it)) {
             label = I18n.get(lang, "tv.v2_library"); base = 0xFF8B5CF6; glyph = R.drawable.ic_film; shelf = "film";
             click = () -> h.openSheet(new Film(h));
+        } else if ("music".equals(it) || "games".equals(it)) { // still loading: the tile as it will be, OK waits for the app
+            boolean g = "games".equals(it);
+            label = g ? AppInstaller.KARKADE.label : AppInstaller.ONMUSIC.label;
+            base = g ? 0xFF34C759 : 0xFFFF8A1E; glyph = g ? R.drawable.ic_gamepad_2 : R.drawable.ic_music; if (!g) shelf = "film";
+            click = () -> {};
         } else if (a == null) {
             label = I18n.get(lang, "tv.v2_settings"); base = 0xFF8E9399; glyph = R.drawable.ic_settings;
             click = () -> h.openSheet(new Pengaturan(h));
@@ -827,6 +837,12 @@ final class FirstHome extends FrameLayout {
                     ImageView rf = new ImageView(h); rf.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     h.loadPoster(rf, posters.get(i).thumb, px(w));
                     kShelfItem(im, rf, x0 + i * (w + gap), 76, w, hgt, "p:" + i, () -> h.openPoster(idx));
+                }
+            } else if (chans.isEmpty()) { // the channels are still on their way: their places, dimmed, so the shelf is not bare
+                float w = 300, hgt = 225, gap = 40, x0 = (1920 - 5 * w - 4 * gap) / 2f;
+                for (int i = 0; i < 5; i++) {
+                    View ph = new View(h); GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(6)); g.setColor(0x26000000); ph.setBackground(g);
+                    kShelf.addView(ph, at(x0 + i * (w + gap), 151, w, hgt));
                 }
             } else {
                 int n = Math.min(5, chans.size());
