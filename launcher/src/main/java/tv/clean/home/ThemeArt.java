@@ -15,7 +15,7 @@ import java.util.Locale;
 import tv.clean.home.theme.Variant;
 
 /** App pictures redrawn in each look's own icon language (the Figma theme drafts): wide colour banners with a glyph
- *  and the name (tvOS), real icons in Material 3 Expressive shapes (Material Flow), glossy tiles (Classic), squircles (Ringkas, Mac) and line glyphs
+ *  and the name (tvOS, only for apps without a TV banner of their own: the real banner comes first), real icons in Material 3 Expressive shapes (Material Flow), glossy tiles (Classic), squircles (Ringkas, Mac) and line glyphs
  *  on dark squares (Clean). Known apps get their brand colour and a glyph; the rest keep their own icon in the look's
  *  shape. Settings → Display can switch back to the apps' own banners (pref "app_art" = "own"). */
 final class ThemeArt {
@@ -54,6 +54,10 @@ final class ThemeArt {
         if ("material".equals(look) && !TvViewer.simpleMode(h)) { // Material Flow (Pixel): every app's real icon in a Material 3 Expressive shape
             a.banner = Flow.icon(h, HomeDock.rawIcon(h, pm, a), a.pkg == null ? 0 : a.pkg.hashCode()); a.icon = true;
             a.color = Ui.average(a.banner);
+            return;
+        }
+        if ("tvos".equals(look) && a.real != null && !a.builtin && !icons) { // tvOS Default: an app's own TV banner, as on Apple TV's Top Shelf
+            a.banner = a.real; a.icon = false; a.color = Ui.average(a.real);
             return;
         }
         if (b == null) { if (icons) HomeDock.iconize(h, pm, a, "compact".equals(look) ? 0.30f : 0.225f); return; } // Mac and Ringkas show every app as an icon (their look), in their own corner radius
