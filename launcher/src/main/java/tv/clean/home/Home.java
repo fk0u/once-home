@@ -351,7 +351,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
-        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this) || Flow.on(this)) hero.setScrims(false); } // v1 drafts and Material Flow: the wallpaper as it is
+        if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this) || Flow.on(this) || Cfg.plain(this)) hero.setScrims(false); } // v1 drafts and Material Flow: the wallpaper as it is
         else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad

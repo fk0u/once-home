@@ -53,7 +53,7 @@ final class FirstHome extends FrameLayout {
     static boolean wanted(Context c) {
         if (TvViewer.simpleMode(c)) return false;
         String s = Cfg.p(c).getString("home_style", "tvos");
-        if (!Home.contentFirst(c)) return "mac".equals(s) || "compact".equals(s) || "material".equals(s); // v1: the calm Home of the drafts (tvOS, Classic and Clean keep Home's own)
+        if (!Home.contentFirst(c)) return "mac".equals(s) || "compact".equals(s) || "material".equals(s) || "classic".equals(s); // v1: the calm Home of the drafts (tvOS and Clean keep Home's own; Classic has one Home)
         return "mac".equals(s) || "compact".equals(s) || "material".equals(s) || "classic".equals(s) || "minimal".equals(s);
     }
 
@@ -133,6 +133,7 @@ final class FirstHome extends FrameLayout {
         removeAllViews(); ticks.clear(); primary = null; last = null; body = null;
         chans = channels();
         if ("material".equals(look)) material(); // Material Flow has one Home
+        else if ("classic".equals(look)) klasik(); // Classic too: the 2013 Apple TV main menu
         else if (!Home.contentFirst(h)) switch (look) { // v1: the look's calm Home
             case "mac": macV1(); break;
             default: ringkasV1(); break;
@@ -671,66 +672,228 @@ final class FirstHome extends FrameLayout {
         }
     }
 
-    // ------------------------------------------------------------------ Classic 2013: a poster shelf over a grid of glossy tiles
+    // ------------------------------------------------------------------ Classic 2013: the Apple TV 3 main menu, in ONCE's names
 
+    /** Classic: everything scrolls together (the Top Shelf leaves the screen when focus goes below the first row). */
+    private FrameLayout kPage, kShelf;
+    private String kShelfKey;
+    private static final float K_SHELF = 470, K_GRID = 512, K_ROW = 236, K_TW = 300, K_TH = 170, K_GAP = 56;
+    private static final int K_BLUE = 0xFF4AA3FF;
+
+    /** One Home, like the 2013 Apple TV: a bright Top Shelf whose posters follow the focused tile, a black floor with
+     *  five glossy tiles per row and their names under them, a blue glowing outline for focus, no clock, no chrome. */
     private void klasik() {
-        TextView brand = tv("ONCE Live", 34, 600, 0xFFFFFFFF); addView(brand, at(96, 58, -1, -1));
-        TextView picks = tv(I18n.get(lang, "tv.v2_picks"), 26, 400, 0x99FFFFFF); addView(picks, at(300, 64, -1, -1));
-        TextView clock = tv("", 44, 300, 0xFFFFFFFF); LayoutParams cl = new LayoutParams(-2, -2, Gravity.TOP | Gravity.END); cl.topMargin = px(50); cl.rightMargin = px(96);
-        addView(clock, cl);
-        ticks.add(() -> clock.setText(h.clock.getText()));
+        View black = new View(h); black.setBackgroundColor(0xFF000000); addView(black, new LayoutParams(-1, -1));
+        kPage = new FrameLayout(h); kPage.setClipChildren(false); kPage.setClipToPadding(false);
+        addView(kPage, new LayoutParams(-1, -1));
+        kShelf = new FrameLayout(h); // clips: the reflections end on the shelf's edge
+        kShelf.setBackground(new KShelfBg());
+        kPage.addView(kShelf, at(0, 0, 1920, K_SHELF));
+        kShelfKey = null;
+        kFillShelf("live");
 
-        List<Trending.Video> posters = h.posters();
-        int n = posters.isEmpty() ? Math.min(5, chans.size()) : Math.min(5, posters.size());
-        for (int i = 0; i < n; i++) {
-            final int idx = i;
-            float x = 132 + i * 346;
-            View card, mirror;
-            if (!posters.isEmpty()) {
-                ImageView im = new ImageView(h); im.setScaleType(ImageView.ScaleType.CENTER_CROP); im.setBackgroundColor(0xFF2C2C2E);
-                h.loadPoster(im, posters.get(i).thumb, px(233));
-                ImageView rf = new ImageView(h); rf.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                h.loadPoster(rf, posters.get(i).thumb, px(233));
-                card = im; mirror = rf;
-            } else {
-                card = shot(chans.get(i), 233, 348, 4);
-                mirror = shot(chans.get(i), 233, 348, 4);
+        // The tiles: ONCE's own channels first (as Movies, TV Shows, Music, Computers, Settings were), then every app
+        List<Object> items = new ArrayList<>();
+        Home.App live = null, music = null, games = null;
+        for (Home.App a : h.dock) {
+            if (LiveTv.PKG.equals(a.pkg)) live = a;
+            else if (kGames(a)) { if (games == null) games = a; }
+            else if (a.module == AppInstaller.ONMUSIC && music == null) music = a;
+        }
+        if (live != null) items.add(live);
+        items.add("film");
+        if (music != null) items.add(music);
+        if (games != null) items.add(games);
+        if (!h.kids()) items.add("settings");
+        for (Home.App a : h.dock) if (a != live && a != music && a != games) items.add(a);
+
+        int rows = (items.size() + 4) / 5; // the page is as tall as its rows, or the names under the lower rows get no room
+        kPage.getLayoutParams().height = Math.max(h.H, px(K_GRID + rows * K_ROW + 120)); kPage.requestLayout();
+        for (int i = 0; i < items.size(); i++) {
+            int r = i / 5, c = i % 5;
+            float x = (1920 - 5 * K_TW - 4 * K_GAP) / 2f + c * (K_TW + K_GAP), y = K_GRID + r * K_ROW;
+            Object it = items.get(i);
+            kTile(it, x, y, r);
+        }
+    }
+
+    /** A glossy tile with the name under it; the focused one wears the 2013 blue glow. */
+    private void kTile(Object it, float x, float y, int row) {
+        Home.App a = it instanceof Home.App ? (Home.App) it : null;
+        String label; int base, glyph = 0; Drawable art = null, iconArt = null; boolean real = false; String shelf = "live"; Runnable click;
+        if (a == null && "film".equals(it)) {
+            label = I18n.get(lang, "tv.v2_library"); base = 0xFF8B5CF6; glyph = R.drawable.ic_film; shelf = "film";
+            click = () -> h.openSheet(new Film(h));
+        } else if (a == null) {
+            label = I18n.get(lang, "tv.v2_settings"); base = 0xFF8E9399; glyph = R.drawable.ic_settings;
+            click = () -> h.openSheet(new Pengaturan(h));
+        } else {
+            label = a.label;
+            ThemeArt.Brand b = ThemeArt.brand(a);
+            if (LiveTv.PKG.equals(a.pkg)) { base = 0xFF1E8BF0; glyph = R.drawable.ic_tv; }
+            else if (kGames(a)) { base = 0xFF34C759; glyph = R.drawable.ic_gamepad_2; }
+            else if (a.module == AppInstaller.ONMUSIC) { base = 0xFFFF8A1E; glyph = R.drawable.ic_music; shelf = "film"; }
+            else if (a.real != null) { base = Ui.average(a.real) | 0xFF000000; art = a.real; real = true; } // the app's own TV banner, under the 2013 glass
+            else if (b != null) { base = b.color; art = ThemeArt.atv(h, b, a.label); } // no banner of its own: a 2013-style channel tile drawn for ONCE
+            else { Drawable ic = HomeDock.rawIcon(h, h.getPackageManager(), a); base = ic != null ? Tile.blend(Ui.average(ic) | 0xFF000000, 0xFF000000, 0.15f) : 0xFF3A3D42; iconArt = ic; }
+            final Home.App app = a;
+            click = () -> h.launch(app.launch, app, null);
+        }
+        final String shelfKey = shelf;
+
+        View halo = new View(h); // the glow around the focused tile
+        GradientDrawable hg = new GradientDrawable(); hg.setCornerRadius(px(20)); hg.setColor(0); hg.setStroke(px(10), 0x664AA3FF);
+        halo.setBackground(hg); halo.setVisibility(INVISIBLE);
+        kPage.addView(halo, at(x - 9, y - 9, K_TW + 18, K_TH + 18));
+
+        FrameLayout tile = new FrameLayout(h);
+        tile.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Tile.blend(base, 0xFFFFFFFF, 0.28f), base, Tile.blend(base, 0xFF000000, 0.25f)}) {{ setCornerRadius(px(14)); }});
+        Ui.clip(tile, px(14));
+        if (art != null) {
+            ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); iv.setImageDrawable(art);
+            if (real) { // a modern flat banner made to look 2013: richer colour and a touch more contrast, then the glass on top
+                android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(); cm.setSaturation(1.25f);
+                float k = 1.08f, o = -0.04f * 255; cm.postConcat(new android.graphics.ColorMatrix(new float[]{k,0,0,0,o, 0,k,0,0,o, 0,0,k,0,o, 0,0,0,1,0}));
+                iv.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
             }
-            card.setTag("p:" + i);
-            final LocalTv.Entry ch = posters.isEmpty() ? chans.get(i) : null;
-            focusable(card, 4, () -> { if (ch != null) open(ch); else h.openPoster(idx); }, null, true);
-            FrameLayout clip = new FrameLayout(h); clip.setClipChildren(true);
-            mirror.setScaleY(-1f); mirror.setAlpha(0.18f);
-            clip.addView(mirror, new LayoutParams(px(233), px(348)));
-            mirror.setTranslationY(0);
-            addView(clip, at(x, 474, 233, 70));
-            addView(card, at(x, 120, 233, 348));
-            if (primary == null) primary = card;
-        }
-        View floor = new View(h); floor.setBackgroundColor(0x1FFFFFFF); addView(floor, at(96, 512, 1728, 2));
-
-        List<Home.App> apps = h.dock;
-        boolean more = apps.size() > 10; // ten tiles: the tenth opens every app when there are more
-        int count = Math.min(10, apps.size());
-        for (int i = 0; i < count; i++) {
-            final Home.App a = more && i == 9 ? null : apps.get(i);
-            float x = 96 + (i % 5) * 346, y = 578 + (i / 5) * 226;
-            FrameLayout tile = new FrameLayout(h);
-            int bg = a == null ? 0xFF4A4D55 : a.banner == null ? 0xFF2C2C2E : Ui.average(a.banner) | 0xFF000000;
-            tile.setBackground(round(bg, 10)); Ui.clip(tile, px(10));
-            ImageView iv = appImage(a, 307, 0);
-            iv.setScaleType(a != null && !a.icon ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_INSIDE);
-            if (a == null || a.icon) iv.setPadding(px(110), px(36), px(110), px(36));
             tile.addView(iv, new LayoutParams(-1, -1));
-            View gloss = new View(h); gloss.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x40FFFFFF, 0x0AFFFFFF}));
-            tile.addView(gloss, new LayoutParams(-1, px(79)));
-            tile.setTag(a == null ? "g:all" : "g:" + a.pkg);
-            focusable(tile, 10, () -> { if (a == null) h.openPad(); else h.launch(a.launch, a, null); }, null, true);
-            addView(tile, at(x, y, 307, 158));
-            TextView l = tv(a == null ? I18n.get(lang, "tv.v2_all_apps") : a.label, 24, 600, 0xFFFFFFFF); l.setGravity(Gravity.CENTER);
-            addView(l, at(x, y + 170, 307, -1));
-            if (primary == null) primary = tile;
+        } else if (iconArt != null) { // the app's own icon, large and centred, as the 2013 tiles carried a logo
+            ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.FIT_CENTER); iv.setImageDrawable(iconArt);
+            tile.addView(iv, new LayoutParams(px(104), px(104), Gravity.CENTER));
+        } else if (glyph != 0) {
+            ImageView iv = new ImageView(h); iv.setImageResource(glyph); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+            iv.setElevation(px(3)); iv.setOutlineProvider(null);
+            ImageView sh = new ImageView(h); sh.setImageResource(glyph); sh.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            sh.setImageTintList(android.content.res.ColorStateList.valueOf(0x59000000)); sh.setTranslationY(px(3));
+            tile.addView(sh, new LayoutParams(px(84), px(84), Gravity.CENTER));
+            tile.addView(iv, new LayoutParams(px(84), px(84), Gravity.CENTER));
         }
+        if (a != null && a.module != null && !isInstalled(a)) tile.setAlpha(0.55f); // a built-in module not installed yet: dimmed, OK installs it
+        View gloss = new View(h); gloss.setBackground(new KGloss()); // the 2013 sheen and bevel, drawn for ONCE
+        tile.addView(gloss, new LayoutParams(-1, -1));
+        tile.setTag(a == null ? "k:" + it : "g:" + a.pkg);
+        focusable(tile, -1, click, f -> {
+            halo.setVisibility(f ? VISIBLE : INVISIBLE);
+            if (f) { kScroll(row); kFillShelf(shelfKey); }
+        }, false);
+        tile.setForegroundGravity(Gravity.FILL);
+        GradientDrawable ring2 = new GradientDrawable(); ring2.setCornerRadius(px(14)); ring2.setColor(0); ring2.setStroke(px(5), K_BLUE);
+        tile.setOnFocusChangeListener(chain(tile.getOnFocusChangeListener(), (v, f) -> v.setForeground(f ? ring2 : null)));
+        kPage.addView(tile, at(x, y, K_TW, K_TH));
+        TextView l = tv(label, 24, 700, 0xFFFFFFFF); l.setGravity(Gravity.CENTER);
+        l.setShadowLayer(px(3), 0, px(1), 0xCC000000);
+        kPage.addView(l, at(x - 10, y + K_TH + 12, K_TW + 20, -1));
+        if (primary == null) primary = tile;
+    }
+
+    /** ONCE's games (Karkade): the green tile, where the 2013 menu had Computers. */
+    private static boolean kGames(Home.App a) {
+        return a.module == AppInstaller.KARKADE || a.builtin && a.game || a.label != null && a.label.toLowerCase(Locale.ROOT).contains("karkade");
+    }
+
+    private boolean isInstalled(Home.App a) { return a.module == null || a.module.installedPkg(h) != null; }
+
+    /** Row 0 shows the Top Shelf; lower rows slide the whole menu up, the row above the focused one at the top. */
+    private void kScroll(int row) {
+        float ty = row <= 0 ? 0 : -px(K_GRID - 40 + (row - 1) * K_ROW);
+        if (kPage.getTranslationY() != ty) kPage.animate().translationY(ty).setDuration(Ui.dur(h, 260)).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    /** The Top Shelf: what is on now (ONCE Live and most tiles) or the picked films (the library and Music). */
+    private void kFillShelf(String key) {
+        List<Trending.Video> posters = h.posters();
+        if ("film".equals(key) && posters.isEmpty()) key = "live";
+        if (key.equals(kShelfKey) || kShelf == null) return;
+        boolean first = kShelfKey == null;
+        kShelfKey = key;
+        final String k = key;
+        Runnable fill = () -> {
+            kShelf.removeAllViews();
+            TextView title = tv("film".equals(k) ? I18n.get(lang, "tv.v2_picks") : I18n.get(lang, "tv.v2_on_now"), 24, 600, 0xF2FFFFFF);
+            title.setShadowLayer(px(3), 0, px(1), 0x99000000);
+            kShelf.addView(title, at(110, 30, 1200, -1));
+            if ("film".equals(k)) {
+                int n = Math.min(7, posters.size());
+                float w = 200, hgt = 300, gap = 34, x0 = (1920 - n * w - (n - 1) * gap) / 2f;
+                for (int i = 0; i < n; i++) {
+                    final int idx = i;
+                    ImageView im = new ImageView(h); im.setScaleType(ImageView.ScaleType.CENTER_CROP); im.setBackgroundColor(0xFF2C2C2E);
+                    h.loadPoster(im, posters.get(i).thumb, px(w));
+                    ImageView rf = new ImageView(h); rf.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    h.loadPoster(rf, posters.get(i).thumb, px(w));
+                    kShelfItem(im, rf, x0 + i * (w + gap), 76, w, hgt, "p:" + i, () -> h.openPoster(idx));
+                }
+            } else {
+                int n = Math.min(5, chans.size());
+                float w = 300, hgt = 225, gap = 40, x0 = (1920 - n * w - (n - 1) * gap) / 2f;
+                for (int i = 0; i < n; i++) {
+                    final LocalTv.Entry e = chans.get(i);
+                    kShelfItem(shot(e, w, hgt, 6), shot(e, w, hgt, 6), x0 + i * (w + gap), 151, w, hgt, "s:" + i, () -> open(e));
+                }
+            }
+            kShelf.setAlpha(0f); kShelf.animate().alpha(1f).setDuration(Ui.dur(h, 220)).start();
+        };
+        if (first) fill.run(); else kShelf.animate().alpha(0f).setDuration(Ui.dur(h, 120)).withEndAction(fill).start();
+    }
+
+    /** A Top Shelf item with its reflection on the shelf's glossy floor. */
+    private void kShelfItem(View card, View mirror, float x, float y, float w, float hgt, String tag, Runnable click) {
+        FrameLayout clip = new FrameLayout(h); clip.setClipChildren(true); clip.setClipToOutline(true);
+        clip.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
+        mirror.setScaleY(-1f); mirror.setAlpha(0.22f); mirror.setPivotY(px(hgt) / 2f);
+        clip.addView(mirror, new LayoutParams(px(w), px(hgt)));
+        View fade = new View(h); fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x00000000, 0xFF1A1B1D}));
+        clip.addView(fade, new LayoutParams(-1, -1));
+        kShelf.addView(clip, at(x, y + hgt + 4, w, Math.min(70, K_SHELF - y - hgt - 6)));
+        card.setTag(tag);
+        View halo = new View(h); GradientDrawable hg = new GradientDrawable(); hg.setCornerRadius(px(12)); hg.setColor(0); hg.setStroke(px(10), 0x664AA3FF);
+        halo.setBackground(hg); halo.setVisibility(INVISIBLE);
+        kShelf.addView(halo, at(x - 9, y - 9, w + 18, hgt + 18));
+        GradientDrawable ring2 = new GradientDrawable(); ring2.setCornerRadius(px(6)); ring2.setColor(0); ring2.setStroke(px(5), K_BLUE);
+        focusable(card, -1, click, f -> { halo.setVisibility(f ? VISIBLE : INVISIBLE); card.setForeground(f ? ring2 : null); if (f) kScroll(0); }, false);
+        kShelf.addView(card, at(x, y, w, hgt));
+    }
+
+    /** The 2013 tile finish: a curved glassy highlight over the top half, a light rim on top, a darker rim below. */
+    private final class KGloss extends Drawable {
+        final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        final android.graphics.Path path = new android.graphics.Path();
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds(); float w = b.width(), hh = b.height(), r = px(14);
+            path.reset(); // the shine: down to just under half, its lower edge a shallow arc
+            path.moveTo(0, 0); path.lineTo(w, 0); path.lineTo(w, hh * 0.46f);
+            path.quadTo(w * 0.5f, hh * 0.58f, 0, hh * 0.46f); path.close();
+            p.setStyle(android.graphics.Paint.Style.FILL); p.setColor(0xFFFFFFFF);
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, hh * 0.55f, 0x73FFFFFF, 0x14FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            c.drawPath(path, p);
+            p.setShader(new android.graphics.LinearGradient(0, hh * 0.6f, 0, hh, 0x00000000, 0x40000000, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, hh * 0.6f, w, hh, p); // the lower half falls into shade
+            p.setShader(null); p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(px(2));
+            p.setColor(0x66FFFFFF); c.drawLine(r, px(1), w - r, px(1), p); // a lit top rim
+            p.setColor(0x59000000); c.drawRoundRect(px(1), px(1), w - px(1), hh - px(1), r, r, p); // the bevel's dark outline
+        }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    /** The Top Shelf's light: silver at the top, a spotlight over the posters, darkening into the black floor. */
+    private final class KShelfBg extends Drawable {
+        final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds(); float w = b.width(), hh = b.height();
+            p.setColor(0xFFFFFFFF); // full alpha: the edge line below leaves the paint translucent
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, hh, new int[]{0xFF9EA2A8, 0xFF6C7076, 0xFF2A2C30, 0xFF000000}, new float[]{0f, 0.45f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, hh, p);
+            p.setShader(new android.graphics.RadialGradient(w * 0.5f, hh * 0.42f, w * 0.48f, 0x40FFFFFF, 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, hh, p);
+            p.setShader(null); p.setColor(0x26FFFFFF); c.drawRect(0, hh - px(2), w, hh, p); // the shelf's edge
+        }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
     }
 
     // ================================================================== v1: each look's calm Home (content first off)

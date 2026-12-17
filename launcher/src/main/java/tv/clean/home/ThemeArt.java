@@ -103,6 +103,38 @@ final class ThemeArt {
         return new BitmapDrawable(c.getResources(), bm);
     }
 
+    /** Classic's 2013 channel tile, drawn for ONCE (no third-party artwork): the service's colours and a wordmark or
+     *  glyph, big and centred, the way the 2013 set-top box showed its channels. The gloss is laid over it by FirstHome. */
+    static Drawable atv(Context c, Brand b, String label) {
+        int W = 600, H = 340;
+        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        int top, bottom, ink = 0xFFFFFFFF; String word = null; int wordInk = 0xFFFFFFFF; boolean glyphToo = true;
+        if (b.glyph == R.drawable.ic_play && b.color == 0xFFE62117) { top = 0xFFFFFFFF; bottom = 0xFFD9D9DC; ink = 0xFFE62117; word = label; wordInk = 0xFF282828; } // YouTube: white tile, red play, dark name
+        else if (b.color == 0xFF141414) { top = 0xFF2A2A2A; bottom = 0xFF050505; word = label.toUpperCase(Locale.ROOT); wordInk = 0xFFE50914; glyphToo = false; } // Netflix: a red wordmark on black
+        else if (b.color == 0xFF1DB954) { top = 0xFF2B2B2B; bottom = 0xFF0C0C0C; ink = 0xFF1ED760; word = label; } // Spotify: green on near-black
+        else { float[] hsv = new float[3]; Color.colorToHSV(b.color, hsv); hsv[1] = Math.min(1f, hsv[1] * 1.1f); hsv[2] = Math.max(hsv[2], 0.62f);
+            int v = Color.HSVToColor(hsv); top = Tile.blend(v, 0xFFFFFFFF, 0.30f); bottom = Tile.blend(v, 0xFF000000, 0.30f); ink = b.ink == 0xFFE50914 ? 0xFFFFFFFF : b.ink; word = label; } // the 2013 tiles were wordmarks: glyph and name
+        Paint bg = new Paint(); bg.setShader(new LinearGradient(0, 0, 0, H, top, bottom, Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, W, H, bg);
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG); tp.setTypeface(Ui.font(c, 800)); tp.setColor(wordInk);
+        tp.setShadowLayer(4, 0, 2, wordInk == 0xFFFFFFFF ? 0x66000000 : 0x00000000);
+        if (word != null) {
+            String w = word.length() > 14 ? word.substring(0, 13) + "…" : word;
+            float g = glyphToo ? 96 : 0, gap = glyphToo ? 22 : 0;
+            tp.setTextSize(glyphToo ? 78 : 104);
+            while (g + gap + tp.measureText(w) > W * 0.86f) tp.setTextSize(tp.getTextSize() - 2);
+            float tw = tp.measureText(w), x = (W - g - gap - tw) / 2f;
+            if (glyphToo) glyph(c, cv, b.glyph, ink, x + g / 2f, H / 2f, g);
+            Paint.FontMetrics fm = tp.getFontMetrics();
+            cv.drawText(w, x + g + gap, H / 2f - (fm.ascent + fm.descent) / 2f, tp);
+        } else {
+            glyph(c, cv, b.glyph, 0x55000000, W / 2f, H / 2f + 5, H * 0.50f);
+            glyph(c, cv, b.glyph, ink, W / 2f, H / 2f, H * 0.50f);
+        }
+        return new BitmapDrawable(c.getResources(), bm);
+    }
+
     /** Clean: a thin line glyph and the name on a dark tile (paper white in the Light variation). */
     static Drawable line(Context c, Brand b, String label, boolean light) {
         int W = 320, H = 180;
