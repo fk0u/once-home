@@ -9,8 +9,8 @@ import java.util.concurrent.Executors;
 
 /** Tiny HTTP helper and background pools so IPTV/EPG fetches never block local app loading or control-plane pushes. */
 final class Net {
-    static final ExecutorService bg = Executors.newFixedThreadPool(6);
-    static final ExecutorService local = Executors.newSingleThreadExecutor();
+    static final ExecutorService bg = Pools.fixed(6, "bg");
+    static final ExecutorService local = Pools.single("local");
 
     static String get(String url) throws IOException { return request("GET", url, null, null); }
 

@@ -41,6 +41,16 @@ final class Prayer {
         return dateKey(cal.getTimeZone(), cal.getTime());
     }
 
+    /** The place's coordinates when they make sense (numbers, on Earth, not the 0,0 of an unset place), else null. */
+    static double[] coords(Context c) {
+        try {
+            double lat = Double.parseDouble(Cfg.s(c, "latitude", R.string.latitude).trim().replace(',', '.'));
+            double lon = Double.parseDouble(Cfg.s(c, "longitude", R.string.longitude).trim().replace(',', '.'));
+            if (Double.isNaN(lat) || Double.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || (lat == 0 && lon == 0)) return null;
+            return new double[]{lat, lon};
+        } catch (RuntimeException e) { return null; }
+    }
+
     static void fetchIfStale(Context c, Runnable done, android.os.Handler ui) {
         SharedPreferences p = prefs(c);
         java.util.TimeZone zone = tz(c);
@@ -52,7 +62,7 @@ final class Prayer {
         String td = dateKey(zone, now), tm = dateKey(zone, nextDay);
         if (!TvViewer.prayer(c)) {
             p.edit().remove("prayer2").remove("prayer2_date")
-                    .remove("prayer2_tomorrow").remove("prayer2_tomorrow_date").remove("prayer2_retry").apply();
+                    .remove("prayer2_tomorrow").remove("prayer2_tomorrow_date").remove("prayer2_retry").remove("prayer2_next_try").apply();
             cancelAll(c);
             ui.post(done);
             return; // turned off in onboarding
@@ -66,6 +76,9 @@ final class Prayer {
             ui.post(done);
             return;
         }
+        // No usable place yet, or the last attempt failed a moment ago: don't ask Aladhan again on every clock tick
+        // (v4.0.6 logs: HTTP 400 "coordinates are invalid" once a minute, all day).
+        if (coords(c) == null || System.currentTimeMillis() < p.getLong("prayer2_next_try", 0)) { ui.post(done); return; }
         Net.bg.execute(() -> {
             try {
                 SharedPreferences.Editor ed = p.edit();
@@ -79,12 +92,14 @@ final class Prayer {
                     if (!TvViewer.prayer(c)) { ui.post(done); return; }
                     ed.putString("prayer2_tomorrow", tomorrowData[0]).putString("prayer2_tomorrow_date", tm);
                 }
-                ed.remove("prayer2_retry").apply();
+                ed.remove("prayer2_retry").remove("prayer2_next_try").apply();
                 cancelRetry(c);
                 schedule(c);
             } catch (Exception e) {
                 tech.kousozo.tahoetv.core.DiagLog.error("prayer", "gagal memuat jadwal shalat", e);
                 scheduleRetry(c);
+                int attempt = p.getInt("prayer2_retry", 1);
+                p.edit().putLong("prayer2_next_try", System.currentTimeMillis() + (attempt <= 1 ? 5 : attempt == 2 ? 15 : 60) * 60_000L).apply(); // the same back-off as the alarm
             } finally {
                 ui.post(done);
             }
@@ -94,8 +109,10 @@ final class Prayer {
     private static String[] fetchDay(Context c, java.util.TimeZone zone, Date day, boolean withHijri) throws Exception {
         SimpleDateFormat df = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
         df.setTimeZone(zone);
+        double[] at = coords(c);
+        if (at == null) throw new IllegalStateException("no place set");
         String js = Net.get("https://api.aladhan.com/v1/timings/" + df.format(day)
-                + "?latitude=" + Cfg.s(c, "latitude", R.string.latitude) + "&longitude=" + Cfg.s(c, "longitude", R.string.longitude)
+                + "?latitude=" + at[0] + "&longitude=" + at[1]
                 + "&method=" + TvViewer.prayerMethod(c) + "&timezonestring=" + java.net.URLEncoder.encode(zone.getID(), "UTF-8"));
         JSONObject data = new JSONObject(js).getJSONObject("data");
         JSONObject t = data.getJSONObject("timings");
@@ -208,23 +225,25 @@ final class Prayer {
 
     private static void cancelRetry(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(retryPi(c));
+        if (am != null) try { am.cancel(retryPi(c)); } catch (RuntimeException ignored) {}
     }
 
     private static void setExactOrIdle(AlarmManager am, long atMs, PendingIntent pi) {
         // Android 12+ needs the "Alarms & reminders" grant for exact alarms; without it, a slightly inexact
         // alarm (usually within a minute) beats crashing the launcher.
-        if (android.os.Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms())
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
-        else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms())
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+            else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+        } catch (RuntimeException e) { // the alarm service itself threw (NPE from system_server on some Xiaomi TVs, v4.0.6): no reminder beats a crash
+            tech.kousozo.tahoetv.core.DiagLog.error("prayer", "alarm", e);
+        }
     }
 
     static void cancelAll(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        am.cancel(alarmPi(c));
-        am.cancel(refreshPi(c));
-        am.cancel(retryPi(c));
+        try { am.cancel(alarmPi(c)); am.cancel(refreshPi(c)); am.cancel(retryPi(c)); } catch (RuntimeException ignored) {}
     }
 
     private static void scheduleRetry(Context c) {
@@ -236,7 +255,7 @@ final class Prayer {
         long[] delaysMs = {5 * 60_000L, 15 * 60_000L, 60 * 60_000L};
         long delay = delaysMs[Math.min(attempt, delaysMs.length - 1)];
         p.edit().putInt("prayer2_retry", attempt + 1).apply();
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay, retryPi(c));
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay, retryPi(c)); } catch (RuntimeException ignored) {}
     }
 
     /** Schedules an alarm just after midnight (00:05) to promote/prefetch tomorrow's prayer schedule. */
@@ -247,7 +266,8 @@ final class Prayer {
         cal.set(Calendar.MINUTE, 5);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), refreshPi(c));
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), refreshPi(c)); }
+        catch (RuntimeException e) { tech.kousozo.tahoetv.core.DiagLog.error("prayer", "alarm 00:05", e); }
     }
 
     /** One alarm for the next prayer (including tomorrow's Subuh after Isya) plus a 00:05 refresh alarm. */
@@ -257,7 +277,7 @@ final class Prayer {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent pi = alarmPi(c);
-        am.cancel(pi);
+        try { am.cancel(pi); } catch (RuntimeException ignored) {} // the alarm service itself can throw (see setExactOrIdle)
         if (!TvViewer.prayer(c)) {
             cancelAll(c);
             return;

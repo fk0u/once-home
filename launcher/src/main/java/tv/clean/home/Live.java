@@ -275,8 +275,9 @@ public class Live extends Activity {
 
     /** [listOnly] = just the channel list (no guide, no stream probing, no popularity lookup): Home uses it so the hero can preview
      *  a channel before the Live TV screen was ever opened, without weighing on a 1 GB stick. */
-    static void fetch(android.content.Context c, boolean listOnly, Cb<List<LocalTv.Entry>> list,
+    static void fetch(android.content.Context ctx, boolean listOnly, Cb<List<LocalTv.Entry>> list,
                       Cb<Epg> guide, Runnable failed) {
+        final android.content.Context c = ctx.getApplicationContext(); // the background job outlives screens: never hold one
         Handler main = new Handler(Looper.getMainLooper());
         SourceHealth.init(new java.io.File(c.getCacheDir(), "source-health.tsv"), new java.io.File(c.getFilesDir(), "source-banned.txt")); // bans: durable
         Sources.initCache(c.getCacheDir());
@@ -284,7 +285,13 @@ public class Live extends Activity {
         tech.kousozo.tahoetv.core.MediaScraper.initCache(c.getCacheDir());
         Sources.scheduleDailyRefresh(() -> cachedAt = 0);
         boolean fresh = cached != null && System.currentTimeMillis() - cachedAt < 6 * 3600_000L;
-        if (fresh) { if (!listOnly) probe(c, cached); list.accept(cached); if (listOnly) return; if (epg != null) { guide.accept(epg); return; } }
+        final boolean[] ownsGuide = {false};
+        if (fresh) {
+            if (!listOnly) probe(c, cached); list.accept(cached); if (listOnly) return;
+            if (epg != null) { guide.accept(epg); return; }
+            if (!joinGuide(ctx, guide, failed)) return; // a guide is already being read: it reaches this screen too
+            ownsGuide[0] = true;
+        }
         Net.bg.execute(() -> {
             try {
                 SharedPreferences cfg = Cfg.p(c);
@@ -329,6 +336,8 @@ public class Live extends Activity {
                     main.post(() -> { cached = l; cachedAt = System.currentTimeMillis(); list.accept(l); });
                 }
                 if (listOnly) return;
+                if (!ownsGuide[0]) { if (!joinGuide(ctx, guide, failed)) return; ownsGuide[0] = true; }
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); // a big XMLTV parse must not starve the UI (ANRs in v4.0.6)
                 String guideUrl = cfg.getString("epg_url", "");
                 List<String> guides = new ArrayList<>();
                 String ottEpg = tech.kousozo.tahoetv.core.OttEngine.INSTANCE.getLastEpgUrl();
@@ -340,8 +349,46 @@ public class Live extends Activity {
                     if (entry.getChannel().getTvgId() != null) channelNames.add(entry.getChannel().getTvgId());
                 }
                 Epg e = guideUrl.isEmpty() ? Epg.Companion.loadPriority(guides, channelNames) : Epg.Companion.loadPriority(java.util.Collections.singletonList(guideUrl), channelNames);
-                main.post(() -> { epg = e; guide.accept(e); });
-            } catch (Exception | OutOfMemoryError ex) { main.post(failed); } // #197: OOM parsing a big guide on a low-RAM box must not kill the screen
+                finishGuide(main, e);
+            } catch (Exception | OutOfMemoryError ex) { if (ownsGuide[0]) finishGuide(main, null); else main.post(failed); } // #197: OOM parsing a big guide on a low-RAM box must not kill the screen
+            finally { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT); }
+        });
+    }
+
+    // One guide read at a time. Each ONCE Live visit used to start its own full XMLTV parse: several ran side by side
+    // for minutes, each holding the screen that asked (ANRs and low-memory kills in v4.0.6). Later callers now wait for it.
+    private static final Object guideLock = new Object();
+    private static boolean guideLoading;
+    /** Who waits for the guide: its callbacks and the screen they belong to (dropped when that screen closes). */
+    private static final class Waiter { final Object owner; final Cb<Epg> ok; final Runnable failed;
+        Waiter(Object owner, Cb<Epg> ok, Runnable failed) { this.owner = owner; this.ok = ok; this.failed = failed; } }
+    private static final List<Waiter> guideWaiters = new ArrayList<>();
+
+    /** Queues the callbacks for the guide; true when the caller must read it (nobody else is). */
+    private static boolean joinGuide(Object owner, Cb<Epg> guide, Runnable failed) {
+        synchronized (guideLock) {
+            guideWaiters.add(new Waiter(owner, guide, failed));
+            if (guideLoading) return false;
+            guideLoading = true;
+            return true;
+        }
+    }
+
+    /** A screen closed: forget its callbacks, so a guide still loading doesn't keep it in memory. */
+    static void leaveGuide(Object owner) {
+        synchronized (guideLock) { for (int i = guideWaiters.size() - 1; i >= 0; i--) if (guideWaiters.get(i).owner == owner) guideWaiters.remove(i); }
+    }
+
+    /** Hands the guide (null: it failed) to everyone waiting for it, on the main thread. The guide is published and the
+     *  load marked done in one step there, so a fetch() in between can't see "no guide, nobody loading" and start another. */
+    private static void finishGuide(Handler main, Epg e) {
+        main.post(() -> {
+            List<Waiter> all;
+            synchronized (guideLock) {
+                all = new ArrayList<>(guideWaiters); guideWaiters.clear(); guideLoading = false;
+                if (e != null) epg = e;
+            }
+            for (Waiter w : all) { if (e != null) w.ok.accept(e); else w.failed.run(); }
         });
     }
 
@@ -725,7 +772,7 @@ public class Live extends Activity {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
     }
 
-    @Override protected void onDestroy() { if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
+    @Override protected void onDestroy() { leaveGuide(this); if (grid != null) grid.stop(); if (preview != null) preview.release(); super.onDestroy(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = Home.gamepadToRemote(e.getKeyCode());

@@ -475,7 +475,7 @@ final class Hero extends FrameLayout {
         });
     }
 
-    static final java.util.concurrent.ExecutorService decoder = java.util.concurrent.Executors.newSingleThreadExecutor(); // never queued behind network I/O
+    static final java.util.concurrent.ExecutorService decoder = Pools.single("decoder"); // never queued behind network I/O
 
     void decode(String path, Cb<Bitmap> done) {
         decoder.execute(() -> {

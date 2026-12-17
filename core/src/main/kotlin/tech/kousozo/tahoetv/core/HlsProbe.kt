@@ -87,9 +87,11 @@ object HlsProbe {
      *  same attribute text, so position is what identifies one), [uriLine] the index of its URI line. */
     data class Variant(val url: String, val height: Int, val inf: String, val line: Int = -1, val uriLine: Int = -1)
 
-    /** One bounded pool for every variant check. Big enough that a full status scan (32 channels at a time, a few
-     *  variants each) doesn't queue checks past their deadline and call live channels dead; idle threads exit. */
-    private val VARIANTS = java.util.concurrent.ThreadPoolExecutor(64, 64, 30, java.util.concurrent.TimeUnit.SECONDS,
+    /** One bounded pool for every variant check; idle threads exit. 64 threads, so that a full status scan (32 channels
+     *  at a time, a few variants each) never queues a check past its deadline: a check that never started is cancelled and
+     *  its live channel would be called dead. (A smaller pool on low-RAM TVs was tried and risks exactly that.) */
+    private val THREADS = 64
+    private val VARIANTS = java.util.concurrent.ThreadPoolExecutor(THREADS, THREADS, 30, java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.LinkedBlockingQueue()) { r -> Thread(r, "tahoe-variants").apply { isDaemon = true } }.apply { allowCoreThreadTimeOut(true) }
 
     private val HEIGHT = Regex("""RESOLUTION=\d+x(\d+)""")

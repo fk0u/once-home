@@ -262,6 +262,7 @@ public class LiveTv extends Activity {
                     fitVideoSurface();
                 }
             }
+            @Override public void onTimelineChanged(Timeline timeline, int reason) { checkClockSkew(); }
             @Override public void onPlayerError(PlaybackException e) {
                 tech.kousozo.tahoetv.core.DiagLog.error("live", e.getErrorCodeName() + (source < order.size() ? " @ " + order.get(source).getUrl() : ""), e.getCause());
                 // Fell out of the stream's live window: switch to native live edge on first hit, fail over if it keeps looping.
@@ -514,6 +515,7 @@ public class LiveTv extends Activity {
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
             behindLiveCount = 0;
+            skewRetuned = false;
         }
         List<M3u.Channel> s = streams();
         if (source >= s.size() && playedThisTune && silentRestarts < 3) {
@@ -576,10 +578,16 @@ public class LiveTv extends Activity {
         MediaItem.LiveConfiguration.Builder liveCfg = new MediaItem.LiveConfiguration.Builder()
                 .setMinPlaybackSpeed(tuning.getMinPlaybackSpeed())
                 .setMaxPlaybackSpeed(tuning.getMaxPlaybackSpeed());
-        if (tuning.getTargetOffsetMs() > 0L) {
-            liveCfg.setTargetOffsetMs(tuning.getTargetOffsetMs())
-                    .setMinOffsetMs(tuning.getMinOffsetMs())
-                    .setMaxOffsetMs(tuning.getMaxOffsetMs());
+        appliedSkewMs = skewOf(c.getUrl());
+        batchedMs = batchOf(c.getUrl());
+        if (batchedMs > 0L) { // a relay that publishes minutes at once: stay one batch behind its newest segment, or it runs dry
+            appliedSkewMs = batchedMs + 30_000L;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "server mengirim per " + (batchedMs / 1000) + " dtk → main " + (appliedSkewMs / 1000) + " dtk di belakang");
+        }
+        if (tuning.getTargetOffsetMs() > 0L || batchedMs > 0L) { // offsets count from the broadcast clock: shift them by how late this server's clock runs
+            liveCfg.setTargetOffsetMs(Math.max(0L, tuning.getTargetOffsetMs()) + appliedSkewMs)
+                    .setMinOffsetMs(Math.max(0L, tuning.getMinOffsetMs()) + appliedSkewMs)
+                    .setMaxOffsetMs(Math.max(tuning.getMaxOffsetMs(), tuning.getTargetOffsetMs()) + appliedSkewMs + 60_000L);
         }
         MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(c.getUrl()))
                 .setLiveConfiguration(liveCfg.build());
@@ -589,6 +597,7 @@ public class LiveTv extends Activity {
             item.setMimeType(MimeTypes.APPLICATION_M3U8);
         }
         DefaultMediaSourceFactory factory = new DefaultMediaSourceFactory(http);
+        androidx.media3.exoplayer.drm.DrmSessionManagerProvider drmFor = null;
         // live segments and playlists get more tries (default 3) before the player gives up: a missed segment or a slow
         // CDN answer is retried inside the buffer instead of surfacing as an error that stops the picture
         factory.setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6));
@@ -601,7 +610,8 @@ public class LiveTv extends Activity {
                     .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, FrameworkMediaDrm.DEFAULT_PROVIDER)
                     .setMultiSession(true)
                     .build(new LocalMediaDrmCallback(jwk.getBytes(StandardCharsets.UTF_8)));
-            factory.setDrmSessionManagerProvider(mediaItem -> mgr);
+            drmFor = mediaItem -> mgr;
+            factory.setDrmSessionManagerProvider(drmFor);
         } else if (licUrl != null && scheme != Drm.Scheme.NONE) {
             UUID uuid = scheme == Drm.Scheme.WIDEVINE ? C.WIDEVINE_UUID
                     : scheme == Drm.Scheme.PLAYREADY ? C.PLAYREADY_UUID : C.CLEARKEY_UUID;
@@ -612,9 +622,21 @@ public class LiveTv extends Activity {
             item.setDrmConfiguration(drmCfg.build());
             DefaultDrmSessionManagerProvider drmProv = new DefaultDrmSessionManagerProvider();
             drmProv.setDrmHttpDataSourceFactory(http);
-            factory.setDrmSessionManagerProvider(drmProv);
+            drmFor = drmProv;
+            factory.setDrmSessionManagerProvider(drmFor);
         }
-        player.setMediaSource(factory.createMediaSource(item.build()));
+        MediaItem built = item.build();
+        if (built.localConfiguration != null && MimeTypes.APPLICATION_M3U8.equals(built.localConfiguration.mimeType)) {
+            // HLS: wait longer for a playlist that hasn't changed before calling it stuck (ExoPlayer: 3.5 segments, ~14 s).
+            // Relays like astatv (RCTI, MNCTV, GTV) pause their playlist for 15–30 s now and then; the error restarted the
+            // stream at the same spot every ~20 s, so the same seconds replayed in a loop. A playlist that really froze is
+            // still caught by checkStalePlaylist, which moves on to the next source.
+            androidx.media3.exoplayer.hls.HlsMediaSource.Factory hls = new androidx.media3.exoplayer.hls.HlsMediaSource.Factory(http)
+                    .setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6))
+                    .setPlaylistTrackerFactory((dsf, policy, parsers) -> new androidx.media3.exoplayer.hls.playlist.DefaultHlsPlaylistTracker(dsf, policy, parsers, batchedMs > 0L ? 200.0 : 10.0));
+            if (drmFor != null) hls.setDrmSessionManagerProvider(drmFor);
+            player.setMediaSource(hls.createMediaSource(built));
+        } else player.setMediaSource(factory.createMediaSource(built));
         targetOffsetMs = tuning.getTargetOffsetMs();
         rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L;
         statsVideoDecoder = ""; statsAudioDecoder = "";
@@ -624,6 +646,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(c000Next);
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
+        lastWindowEndMs = 0L; lastGrowAt = 0L;
         sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
@@ -681,7 +704,7 @@ public class LiveTv extends Activity {
     /** How far behind live the current source aims to play (the chosen latency). */
     private long targetOffsetMs = 20_000;
     /** The viewer paused or rewound on purpose: stay behind live, don't snap back. */
-    boolean timeshifted; long lastDriftFix, staleEndUs = -1, staleAt; int staleRebuf;
+    boolean timeshifted; long lastDriftFix, staleEndUs = -1, staleAt, lastGrowAt; int staleRebuf;
 
     /** How far behind the live edge we play, measured from the live window (newest segment minus position). The
      *  player's own live offset compares the broadcast clock (EXT-X-PROGRAM-DATE-TIME) with the TV's clock: streams without
@@ -708,25 +731,80 @@ public class LiveTv extends Activity {
         Timeline.Window w = t.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window());
         if (w.durationUs == C.TIME_UNSET) return;
         long endUs = w.positionInFirstPeriodUs + w.durationUs;
-        if (staleEndUs < 0) { staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount; return; }
+        if (staleEndUs < 0) { staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount; lastGrowAt = now; return; }
         if (now - staleAt < 12_000) return;
         boolean frozen = endUs <= staleEndUs, stalled = rebufferCount > staleRebuf;
         staleEndUs = endUs; staleAt = now; staleRebuf = rebufferCount;
         long clock = player.getCurrentLiveOffset(), window = liveEdgeOffsetMs();
+        if (!frozen) lastGrowAt = now;
+        // a batching relay's playlist stands still for one batch by design; longer than that (plus 90 s) it is dead
+        if (batchedMs > 0L) frozen = lastGrowAt > 0 && now - lastGrowAt > batchedMs + 90_000L;
         if (window == C.TIME_UNSET || !(frozen || stalled)) return;
-        boolean farBehind = window > Math.max(targetOffsetMs, 20_000) + 60_000;
-        boolean oldPlaylist = clock != C.TIME_UNSET && clock - window > 90_000;
+        if (batchedMs > 0L && frozen) { tech.kousozo.tahoetv.core.DiagLog.add("live", "server per batch tidak mengirim lagi (" + ((now - lastGrowAt) / 1000) + " dtk) → sumber berikutnya"); nextSource(); return; }
+        boolean farBehind = window > Math.max(targetOffsetMs, 20_000) + (batchedMs > 0L ? appliedSkewMs : 0L) + 60_000;
+        boolean oldPlaylist = clock != C.TIME_UNSET && clock - window - appliedSkewMs > 90_000; // later than at the start: falling behind
         if (!farBehind && !oldPlaylist) return;
         tech.kousozo.tahoetv.core.DiagLog.add("live", "sumber tak mengejar siaran (" + (window / 1000) + " dtk di belakang"
                 + (oldPlaylist ? ", segmen terbaru " + ((clock - window) / 1000) + " dtk lalu" : "") + (frozen ? ", playlist tidak bertambah" : ", macet") + ") → sumber berikutnya");
         nextSource();
     }
 
+    /** How late each server's broadcast clock (EXT-X-PROGRAM-DATE-TIME) runs behind real time, by host. Relays such as
+     *  astatv (RCTI, MNCTV, GTV) stamp segments minutes late. ExoPlayer measures the latency target against that clock, so
+     *  a 20 s target on a playlist 5 min "old" was clamped to the very newest segment: no buffer, a stall, the latency
+     *  keeper jumping back to the edge every 30 s, a stall again, the picture looping (4.0.7 test builds). The phone app
+     *  sets no target and played fine. Measured on the first timeline; the target is then shifted by it. */
+    static final java.util.Map<String, Long> clockSkew = new java.util.concurrent.ConcurrentHashMap<>();
+    long appliedSkewMs; boolean skewRetuned;
+
+    static long skewOf(String url) { Long v = clockSkew.get(hostOf(url)); return v == null ? 0L : v; }
+    static String hostOf(String url) { try { String h = Uri.parse(url).getHost(); return h == null ? "" : h; } catch (RuntimeException e) { return ""; } }
+
+    void checkClockSkew() {
+        if (player == null || source >= order.size()) return;
+        Timeline t = player.getCurrentTimeline();
+        if (t.isEmpty()) return;
+        Timeline.Window w = t.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window());
+        if (!w.isLive() || w.windowStartTimeMs == C.TIME_UNSET || w.durationUs == C.TIME_UNSET) return; // no broadcast clock: nothing to correct
+        String url = order.get(source).getUrl();
+        long endMs = w.windowStartTimeMs + w.durationUs / 1000;
+        // the newest segment moved minutes at once (astatv: 75 segments every ~5 min): a batching relay, remembered
+        if (lastWindowEndMs > 0 && endMs - lastWindowEndMs > 60_000L && endMs - lastWindowEndMs > batchedMs + 15_000L) {
+            long period = endMs - lastWindowEndMs;
+            setBatch(url, period);
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "playlist melompat " + (period / 1000) + " dtk sekaligus → server per batch");
+            if (!timeshifted) { final int seq = tuneSeq; ui.post(() -> { if (seq == tuneSeq && player != null) play(false); }); }
+        }
+        lastWindowEndMs = endMs;
+        if (everReady || skewRetuned || batchedMs > 0L || targetOffsetMs <= 0) return;
+        long lag = Math.max(0L, w.getCurrentUnixTimeMs() - endMs);
+        if (lag >= 60_000L && w.durationUs / 1000 >= lag + 330_000L) {
+            // minutes late with a long window: a batching relay. Play a full batch behind until the real period is seen.
+            setBatch(url, Math.max(300_000L, lag));
+            skewRetuned = true;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "segmen terbaru " + (lag / 1000) + " dtk lalu → server per batch");
+            final int seq = tuneSeq;
+            ui.post(() -> { if (seq == tuneSeq && player != null && !everReady) play(false); });
+            return;
+        }
+        if (Math.abs(lag - appliedSkewMs) < 30_000L) return;
+        clockSkew.put(hostOf(url), lag < 30_000L ? 0L : lag);
+        skewRetuned = true;
+        tech.kousozo.tahoetv.core.DiagLog.add("live", "jam server " + (lag / 1000) + " dtk terlambat → target latensi digeser");
+        final int seq = tuneSeq;
+        ui.post(() -> { if (seq == tuneSeq && player != null && !everReady) play(false); });
+    }
+
+    /** Relays that publish their playlist in batches (period in ms, by host), kept across restarts. */
+    long batchedMs, lastWindowEndMs;
+    long batchOf(String url) { return prefs.getLong("batch_" + hostOf(url), 0L); }
+    void setBatch(String url, long periodMs) { batchedMs = periodMs; prefs.edit().putLong("batch_" + hostOf(url), Math.min(periodMs, 900_000L)).apply(); }
+
     /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
      *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
      *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
     void keepLatency(long now) {
-        if (timeshifted || !everReady || targetOffsetMs <= 0 || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
+        if (timeshifted || !everReady || targetOffsetMs <= 0 || batchedMs > 0L || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
         long off = liveEdgeOffsetMs();
         if (off == C.TIME_UNSET || now - lastDriftFix < 30_000) return;
         long slack = Math.max(10_000, targetOffsetMs / 2);
@@ -821,7 +899,9 @@ public class LiveTv extends Activity {
         ui.postDelayed(() -> { if (player == null || isFinishing() || seq != tuneSeq || src != source) return; // another channel or source since
             // frozen while "buffering"/"ready" (e.g. after Wi-Fi came back): prepare() alone is a no-op there, so every retry
             // did nothing until the source was given up; stop() first makes it a real reconnect, like pressing Try again
+            boolean live = player.isCurrentMediaItemLive();
             if (player.getPlaybackState() != Player.STATE_IDLE) player.stop();
+            if (live && !timeshifted) player.seekToDefaultPosition(); // back to live, not the old spot: the same seconds again looked like a loop
             player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true; }, 1000L * retries); // 1, 2, 3, 4 s; closed in the meantime: the player is gone (NPE in v4.0.6)
     }
 
@@ -2024,7 +2104,7 @@ public class LiveTv extends Activity {
     }
 
     @Override protected void onDestroy() {
-        Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
+        Live.leaveGuide(this); Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile
 
