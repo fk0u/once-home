@@ -698,7 +698,7 @@ final class FirstHome extends FrameLayout {
         for (Home.App a : h.dock) {
             if (LiveTv.PKG.equals(a.pkg)) live = a;
             else if (kGames(a)) { if (games == null) games = a; }
-            else if (a.module == AppInstaller.ONMUSIC && music == null) music = a;
+            else if (kMusic(a) && music == null) music = a;
         }
         if (live != null) items.add(live);
         items.add("film");
@@ -732,7 +732,7 @@ final class FirstHome extends FrameLayout {
             ThemeArt.Brand b = ThemeArt.brand(a);
             if (LiveTv.PKG.equals(a.pkg)) { base = 0xFF1E8BF0; glyph = R.drawable.ic_tv; }
             else if (kGames(a)) { base = 0xFF34C759; glyph = R.drawable.ic_gamepad_2; }
-            else if (a.module == AppInstaller.ONMUSIC) { base = 0xFFFF8A1E; glyph = R.drawable.ic_music; shelf = "film"; }
+            else if (kMusic(a)) { base = 0xFFFF8A1E; glyph = R.drawable.ic_music; shelf = "film"; }
             else if (a.real != null) { base = Ui.average(a.real) | 0xFF000000; art = a.real; real = true; } // the app's own TV banner, under the 2013 glass
             else if (b != null) { base = b.color; art = ThemeArt.atv(h, b, a.label); } // no banner of its own: a 2013-style channel tile drawn for ONCE
             else { Drawable ic = HomeDock.rawIcon(h, h.getPackageManager(), a); base = ic != null ? Tile.blend(Ui.average(ic) | 0xFF000000, 0xFF000000, 0.15f) : 0xFF3A3D42; iconArt = ic; }
@@ -792,6 +792,9 @@ final class FirstHome extends FrameLayout {
     private static boolean kGames(Home.App a) {
         return a.module == AppInstaller.KARKADE || a.builtin && a.game || a.label != null && a.label.toLowerCase(Locale.ROOT).contains("karkade");
     }
+
+    /** ONCE's Music, installed or not (once installed HomeDock drops the module, so the built-in marker decides). */
+    private static boolean kMusic(Home.App a) { return a.module == AppInstaller.ONMUSIC || a.builtin && !a.game && !kGames(a); }
 
     private boolean isInstalled(Home.App a) { return a.module == null || a.module.installedPkg(h) != null; }
 
