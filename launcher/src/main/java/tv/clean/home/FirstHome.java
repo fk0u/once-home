@@ -700,7 +700,7 @@ final class FirstHome extends FrameLayout {
             else if (kGames(a)) { if (games == null) games = a; }
             else if (kMusic(a) && music == null) music = a;
         }
-        boolean loading = h.dock.isEmpty(); // the apps come a few seconds after a cold start: the first row is up at once, the rest follows
+        boolean loading = h.dock.isEmpty() && !h.kids(); // never for a child: only their allowed apps, once loaded. The apps come a few seconds after a cold start: the first row is up at once, the rest follows
         if (loading) {
             live = new Home.App(); live.pkg = LiveTv.PKG; live.label = "ONCE Live";
             live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
