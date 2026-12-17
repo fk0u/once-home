@@ -2543,18 +2543,24 @@ https://astatv.karaa.web.id/api/s/5820.m3u8
 https://qp-pldt-live-bpk-01-prod.akamaized.net/bpk-tv/dr_lifetime/default/index.mpd|license_type=org.w3.clearkey&license_key=cf861d26e7834166807c324d57df5119:64a81e30f6e5b7547e3516bbf8c647d0
 #EXTINF:-1 tvg-id="Lifetime.id" tvg-logo="https://1000logos.net/wp-content/uploads/2025/07/Lifetime-Logo.png" group-title="Entertainment",Lifetime (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/lifetime/512.m3u8
+#EXTINF:-1 tvg-id="6299" tvg-name="Mediano TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Ox-trkIpujbXwgVIzJHmWkSDay2tKAJPkPuF0sKH5R1KcOlb45QvgSXkz5EBB86B8dVWIsMLl7AH7PPJAYSdCMcy81n7loBPQNefjYorYKkn4jI4X1ORiTyOP30Fyam0O39aSmFassEeTjL6g-NJD94qD6EP" group-title="Entertainment",Mediano TV
+https://astatv.karaa.web.id/api/s/6299.m3u8
 #EXTINF:-1 tvg-id="6651" tvg-name="Medical Detectives" tvg-logo="https://astatv.karaa.web.id/api/lg?t=13aEYMamh2RH7KiQ7b0MlWlJ4ouO8NwToYOgn4tlyViad55r6_X_uMqdWm4sRDEBhWrALpJVIbHn0MVHv5o31pnIh8ykeTsepKhFgLuAus5j6-oW_bCdz607E2GKg5h8uRy8Yii3D2Nsnx9393e9KW5hVdxopL2U76S6S-USVWfZ9VU" group-title="Entertainment",Medical Detectives
 https://astatv.karaa.web.id/api/s/6651.m3u8
 #EXTINF:-1 tvg-id="5688" tvg-name="Medium" tvg-logo="https://astatv.karaa.web.id/api/lg?t=rzJaldtd5jk5ujhFeHnuQtlGLOSbxmgSd2FMYliFIPAJMASM2DJ1UUKBGUeBpijx1UOKvfrlUsZNRflOcN5u7EpH3lEKTQckZ3yLidiFJ5zZfYXgwmMO90x8u17wGpULKoP0Rt64H4x726f_dRcN133ibwVAeMpeg3my9QYNhEniEUc" group-title="Entertainment",Medium
 https://astatv.karaa.web.id/api/s/5688.m3u8
 #EXTINF:-1 tvg-id="6661" tvg-name="Meet, Marry, Murder" tvg-logo="https://astatv.karaa.web.id/api/lg?t=UqqDcCT--R6NqgEXYjW5svKmvfRVBLyX7knyFEhwqXmpAqBzNJcSuk9sekPYA_aE_57W6Lzy9RUI9J8CedOf2hn57UqCJ1obrJYootM0NT4T6TRuDdK-Io-WvkHZsE-MHT9da-AAqfCS-hnbdUFwHKr_KfEVgi8YvOUNL7TAcV-nFg0" group-title="Entertainment",Meet, Marry, Murder
 https://astatv.karaa.web.id/api/s/6661.m3u8
+#EXTINF:-1 tvg-id="6110" tvg-name="Melrose Place" tvg-logo="https://astatv.karaa.web.id/api/lg?t=bJFqGnsy1_IyElHqTYxremqmwsDbU6yRP_y5rx6Ov3mkmVG0Ykp_kB6zpsKY0OngAl7BupjE2EB3_FcCDoXm0RZStKe5BKRsbjwR4YEVPr-2gfRRmQwd2tvjkAs_xTKZCW7RnGOfEjPVbFZ2oMiCLnzVkPsh" group-title="Entertainment",Melrose Place
+https://astatv.karaa.web.id/api/s/6110.m3u8
 #EXTINF:-1 tvg-id="6639" tvg-name="Melrose Place VIDAA TEST" tvg-logo="https://astatv.karaa.web.id/api/lg?t=_7tghygwktrC0MPJsJNmBy57jlzr0UPG1PlxM_XosCwnP-Xavh6z-NIUI9SGquOGMA2bvUtKLezJfwWjZolDqfiqZsVGBrWOy_wKM8u9jyZOjCxRyKwS1MWxewLex6gwLaEUiFM5Ff2pLM485hVGK0-vELxI" group-title="Entertainment",Melrose Place VIDAA TEST
 https://astatv.karaa.web.id/api/s/6639.m3u8
 #EXTINF:-1 tvg-id="6168" tvg-name="Merhaba Türkische Serien" tvg-logo="https://astatv.karaa.web.id/api/lg?t=a0zA77dG4lV2weoiVi21UBk9jvvW7nxwrbSddaVGiZVLh9hokKLAY56HsJ1GauzrjQ9JANmygdimIhjoRVzHwf6anZwG9h2aYPGQkwsJHkzGVRwNfbVafSVKs6_hR4lWVGpVrArHdh3XpAqHBNFq210sfia-SdWMH-pcJvYS9CApE4E" group-title="Entertainment",Merhaba Türkische Serien
 https://astatv.karaa.web.id/api/s/6168.m3u8
 #EXTINF:-1 tvg-id="6452" tvg-name="Merlí" tvg-logo="https://astatv.karaa.web.id/api/lg?t=uBhRMNYTfWMikfmOmqcyasKTOS5bDM4A1rtG9-Bqh9nGydEK5srP5aDnx_ZKm9yCo7aAtKmwOjWbz0AVWuf42DjPp7mjt7EKE6BK2b6HBHddCiMUKw-whR7ZL0T2p3-9WXTVuyYKWfJNsJBJD5kFaU6iTjJwXjzK6X4oawk2xKVtIms" group-title="Entertainment",Merlí
 https://astatv.karaa.web.id/api/s/6452.m3u8
+#EXTINF:-1 tvg-id="6244" tvg-name="Merry Christmas from Viafree" tvg-logo="https://astatv.karaa.web.id/api/lg?t=V32ed_x3_jPEQcl_i-BwpRqxzIyPZT_452wVRdFGZtOAc4znaESwe4bzb8LwWmWW4Vqq3WBm2_8TwmJd1aDFWTJnskDZ1aF_Qp-rsR9XYTThj_AG5lt86NhOSwRMB053hekx8NAUDwZjPEx3_mgw3f0uEwAh" group-title="Entertainment",Merry Christmas from Viafree
+https://astatv.karaa.web.id/api/s/6244.m3u8
 #EXTINF:-1 tvg-id="6455" tvg-name="Metal Rocks" tvg-logo="https://astatv.karaa.web.id/api/lg?t=10KAYUp_WuY1hIEGfGAwJgAa-MX1SRYDxCKKE1NFxzOTfKrRdy2ZPAMkic6zj18zPAoxUavO40d0j-AtAChB24NFNAU05z-pQ4MheZ9FAt7hJqi35AryWLZoCijk_Jyi0-csFqmJnOESPRF8WAxJXEOLVwLGD1rc41HydwsxlCRQ1G4" group-title="Entertainment",Metal Rocks
 https://astatv.karaa.web.id/api/s/6455.m3u8
 #EXTINF:-1 tvg-id="5664" tvg-name="Mi Bella Genio" tvg-logo="https://astatv.karaa.web.id/api/lg?t=aoBWhvqRzb7_wo4774wlMQSHiDNs-DeudzKqH4mBYoFjxRVQgyw-DzkCakCWwX27mjeEYYYeB6nOcr7AflwDQIhqoRwqCh_k9eeIUcK3bKS7J2jBnnJlt58hPLin0h-ol90zdeFeFrP_sYZFJpXlbItX7hwGsOgkYHXaZ-bc6Cp2x-8" group-title="Entertainment",Mi Bella Genio
