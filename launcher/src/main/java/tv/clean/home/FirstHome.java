@@ -404,7 +404,9 @@ final class FirstHome extends FrameLayout {
         roundIcon(right, R.drawable.ic_toggles, "t:cc", 72, 0x2EFFFFFF, Flow.TEXT, h::openControl);
         roundIcon(right, R.drawable.ic_user, "t:me", 72, Flow.PEACH, Flow.ON_PEACH, h::showProfiles);
         LinearLayout time = new LinearLayout(h); time.setOrientation(LinearLayout.VERTICAL); time.setGravity(Gravity.END); time.setPadding(px(26), 0, 0, 0);
-        TextView clock = tv("", 44, 700, Flow.TEXT); clock.setGravity(Gravity.END); time.addView(clock);
+        TextView clock = tv("", 44, 700, Flow.TEXT); clock.setGravity(Gravity.END); clock.setEllipsize(null);
+        clock.setMinWidth(Math.round(clock.getPaint().measureText("00:00")) + px(4)); // never narrower than the time, whatever the line under it
+        time.addView(clock);
         TextView glance = tv("", 21, 500, Flow.TEXT2); glance.setGravity(Gravity.END); time.addView(glance);
         right.addView(time);
         ticks.add(() -> {
@@ -466,6 +468,7 @@ final class FirstHome extends FrameLayout {
             FrameLayout c = flowCard(e, i, cw, ch);
             c.setTag("t:ch" + i);
             focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-170); }, true);
+            c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; }); // hold OK: the detail page
             body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
         }
         y += 50 + ch + 40;
@@ -476,6 +479,7 @@ final class FirstHome extends FrameLayout {
                 FrameLayout c = flowCard(e, i, cw, ch);
                 c.setTag("t:ch" + i);
                 focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-470); }, true);
+                c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; });
                 body.addView(c, at(ML + (i - 4) * (cw + 24), y + 50, cw, ch));
             }
         }
@@ -531,7 +535,7 @@ final class FirstHome extends FrameLayout {
         TextView go = button(I18n.get(lang, resume ? "tv.v2_continue" : "home.watch"), R.drawable.ic_play, Flow.LILAC, Flow.ON_LILAC, "t:go", () -> open(e));
         go.setOnFocusChangeListener(chain(go.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
         primary = go;
-        TextView d = button(I18n.get(lang, "tv.mh_details"), R.drawable.ic_info, 0x33FFFFFF, 0xFFFFFFFF, "t:info", () -> h.start(new Intent(h, Live.class)));
+        TextView d = button(I18n.get(lang, "tv.mh_details"), R.drawable.ic_info, 0x33FFFFFF, 0xFFFFFFFF, "t:info", () -> h.openSheet(FlowDetail.channel(h, e))); // Material Flow's detail page
         d.setOnFocusChangeListener(chain(d.getOnFocusChangeListener(), (v, f) -> { if (f) scrollBody(0); }));
         LinearLayout acts = new LinearLayout(h); acts.setGravity(Gravity.CENTER_VERTICAL); acts.setClipChildren(false); // the two buttons side by side, one gap apart
         acts.addView(go, new LinearLayout.LayoutParams(-2, px(88)));
