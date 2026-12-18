@@ -7,7 +7,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ### TV
 - TV: **ONCE no longer runs out of memory behind another app.** When you leave ONCE Live for another app, the paused channel lets go of its buffer after 30 seconds (sooner when the TV is short of memory) and plays live again when you come back. The live buffer also stays within the app's memory limit, and a channel logo that can't load on a full memory is skipped instead of closing the app.
-- TV: **ONCE Live no longer stutters on high-quality channels on TVs with little memory.** In 4.0.7 the part kept for rewinding could use up the whole live buffer, leaving no room for the picture ahead. Rewinding on those TVs now loads the stream again.
+- TV: **ONCE Live no longer starts to stutter after a few minutes on TVs with little memory.** In 4.0.7, video you had already watched could fill the whole live buffer, leaving no room for what comes next.
 
 ## 4.0.7
 
