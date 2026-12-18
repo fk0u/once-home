@@ -86,7 +86,7 @@ export async function defaultFetchDownloads() {
 /** Groups a release file into what people would call it. */
 export function assetKind(name) {
   const n = String(name).toLowerCase();
-  if (n.endsWith(".sha256") || n === "sha256sums" || n.endsWith(".txt")) return null;
+  if (n.endsWith(".sha256") || n === "sha256sums" || n.endsWith(".txt")) return "Checksum"; // counted, so the total equals GitHub's own
   if (n.includes("live") && n.endsWith(".apk")) return "Live TV (APK)";
   if (n.includes("hospitality")) return "Hospitality (APK)";
   if (n.includes("phone") || n.includes("companion") || n.includes("mobile")) return "Phone (APK)";
@@ -107,7 +107,6 @@ export function summarizeDownloads(releases) {
     let relTotal = 0;
     for (const a of rel.assets || []) {
       const kind = assetKind(a.name);
-      if (!kind) continue;
       const c = Number(a.download_count) || 0;
       relTotal += c; byKind[kind] = (byKind[kind] || 0) + c;
     }
@@ -116,7 +115,7 @@ export function summarizeDownloads(releases) {
   }
   return {
     total,
-    by_kind: Object.entries(byKind).map(([kind, downloads]) => ({ kind, downloads })).sort((a, b) => b.downloads - a.downloads),
+    by_kind: Object.entries(byKind).map(([kind, downloads]) => ({ kind, downloads })).sort((a, b) => (a.kind === "Checksum") - (b.kind === "Checksum") || b.downloads - a.downloads), // apps first
     by_release: byRelease.slice(0, 30),
   };
 }
@@ -390,7 +389,7 @@ export function createTahoeServer({
   channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
   fetchDownloads = defaultFetchDownloads,
-  fetchProject = () => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", projectCache.value),
+  fetchProject = (prev) => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", prev),
   downloadsTtlMs = 60 * 60_000,
   fetchSports = () => defaultFetchSports(),
   sportsTtlMs = 30 * 60_000,
@@ -436,8 +435,8 @@ export function createTahoeServer({
     if (projectCache.value && Date.now() - projectCache.at < downloadsTtlMs) return projectCache.value;
     if (Date.now() < projectRetryAt) return projectCache.value;
     if (!projectInFlight) projectInFlight = (async () => {
-      try { projectCache = { at: Date.now(), value: { ...(await fetchProject()), updated_at: new Date().toISOString() } }; }
-      catch { projectRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ } finally { projectInFlight = null; }
+      try { projectCache = { at: Date.now(), value: { ...(await fetchProject(projectCache.value)), updated_at: new Date().toISOString() } }; }
+      catch (e) { console.error("GitHub project facts:", e.message); projectRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ } finally { projectInFlight = null; }
     })();
     await projectInFlight;
     return projectCache.value;

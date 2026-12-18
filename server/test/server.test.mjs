@@ -765,7 +765,8 @@ test("device reports reach /api/admin/reports and /api/admin/stats", async () =>
     const { token } = await (await fetch(`${srv.base}/api/admin/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "SuperSecretPass123!" }) })).json();
     const auth = { Authorization: `Bearer ${token}` };
     const stats = await (await fetch(`${srv.base}/api/admin/stats`, { headers: auth })).json();
-    assert.equal(stats.downloads.total, 16);
+    assert.equal(stats.downloads.total, 115); // checksums too: the same total as GitHub
+    assert.deepEqual(stats.downloads.by_kind.at(-1), { kind: "Checksum", downloads: 99 });
     assert.equal(stats.downloads.by_kind[0].kind, "Android TV (APK)");
     assert.equal(stats.reports.crashed_devices_7d, 2);
     assert.equal(stats.reports.top_issues.length, 1);
@@ -788,7 +789,7 @@ test("public stats include downloads; /api/public/project serves the cached GitH
   const srv = await startTestServer();
   try {
     const st = await (await fetch(`${srv.base}/api/public/stats`)).json();
-    assert.equal(st.downloads.total, 16);
+    assert.equal(st.downloads.total, 115);
     assert.equal(typeof st.active_30d, "number");
     const r = await fetch(`${srv.base}/api/public/project`);
     assert.equal(r.status, 200);
@@ -891,4 +892,16 @@ test("device registrations are rate-limited per address", async () => {
     assert.deepEqual(codes.slice(0, 30), Array(30).fill(200), "a home's registrations go through");
     assert.deepEqual(codes.slice(30), [429, 429]);
   } finally { await srv.close(); }
+});
+
+test("/api/public/project works with the server's own GitHub reader, not only a fake", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, o) => !String(url).startsWith("https://api.github.com") ? real(url, o)
+    : Response.json(/\/repos\/[^/]+\/[^/]+$/.test(url) ? { stargazers_count: 7, created_at: "2026-01-01T00:00:00Z" } : /search/.test(url) ? { total_count: 1 } : []);
+  const srv = await startTestServer({ fetchProject: undefined });
+  try {
+    const r = await real(`${srv.base}/api/public/project`);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).stars, 7);
+  } finally { globalThis.fetch = real; await srv.close(); }
 });
