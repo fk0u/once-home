@@ -1,7 +1,8 @@
 "use client";
 // ONCE+ hotel dashboard. The link from the owner carries ?t=<manage token>; it is kept in sessionStorage and removed
 // from the address bar at once, then sent as X-Hotel-Token. Everything the TVs in the rooms show comes from here.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Desk from "@/components/desk/Desk";
 
 type Field = { key: string; label: string; type?: "text" | "url" | "number" | "area" | "select" | "bool"; options?: string[] };
 type Item = Record<string, string | number | boolean>;
@@ -242,7 +243,7 @@ export default function Dashboard() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h3 style={{ margin: 0, flex: 1 }}>Pesanan & bantuan</h3>
             <span className="pill" title={live ? "Permintaan baru muncul seketika" : "Menyambung ulang; daftar tetap diperbarui tiap 15 detik"}>
-              <span className="dot" style={{ background: live ? "#34c759" : "#ff9f0a" }} />{live ? "Langsung" : "Menyambung…"}
+              <span className="dot" style={{ background: live ? "var(--pine)" : "var(--ember)" }} />{live ? "Langsung" : "Menyambung…"}
             </span>
             {sound
               ? <button className="nav-pill" type="button" onClick={muteSound}>🔔 Suara aktif</button>
@@ -250,12 +251,10 @@ export default function Dashboard() {
           </div>
           {!data.requests.length && <p className="dl-sub">Belum ada permintaan.</p>}
           {data.requests.map((r) => (
-            <div key={r.id} className="bar-row" style={{ display: "flex", gap: 14, alignItems: "center", padding: "10px 8px", borderTop: "1px solid rgba(255,255,255,.06)", borderRadius: 10,
-              opacity: r.status === "done" || r.status === "cancelled" ? 0.5 : 1,
-              background: r.payload.urgent && r.status === "new" ? "rgba(255,69,58,.18)" : fresh.includes(r.id) && r.status === "new" ? "rgba(255,159,10,.12)" : undefined,
-              outline: r.payload.urgent && r.status === "new" ? "1px solid rgba(255,69,58,.6)" : undefined }}>
-              <b style={{ color: cfg.branding.accent, minWidth: 56 }}>{r.room}</b>
-              <div style={{ flex: 1 }}>
+            <div key={r.id} style={{ "--hotel": cfg.branding.accent } as CSSProperties}
+              className={`req ${r.status === "done" || r.status === "cancelled" ? "done" : ""} ${r.status !== "new" ? "" : r.payload.urgent ? "urgent" : fresh.includes(r.id) ? "fresh" : ""}`}>
+              <b>{r.room}</b>
+              <div>
                 <div>{r.payload.urgent ? "🚨 " : ""}{r.kind === "order" ? `Pesanan: ${(r.payload.items || []).map((i) => `${i.name} ×${i.qty}`).join(", ")} · ${rp(r.payload.total || 0)}` : `Bantuan: ${r.payload.title}`}</div>
                 <span className="dl-sub">{ago(r.created_at)}{r.payload.note ? ` · “${r.payload.note}”` : ""}{r.staff ? ` · ${r.staff}` : ""}</span>
               </div>
@@ -295,14 +294,9 @@ export default function Dashboard() {
 
 function Shell({ name, accent, right, children }: { name: string; accent?: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <>
-      <div className="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-      <header className="nav">
-        <span className="brand"><span style={{ width: 28, height: 28, borderRadius: 99, background: accent || "#FF8A5C", display: "inline-block" }} /><span>{name} · ONCE+</span></span>
-        <div className="nav-right">{right}</div>
-      </header>
+    <Desk right={right} brand={<span className="brand"><span style={{ width: 28, height: 28, borderRadius: 99, background: accent || "#FFB066", display: "inline-block" }} /><span>{name} · ONCE+</span></span>}>
       <main className="admin-wrap">{children}</main>
-    </>
+    </Desk>
   );
 }
 
@@ -312,9 +306,9 @@ function ListEditor({ fields, items, blank, onChange }: { fields: Field[]; items
   return (
     <div>
       {items.map((it, i) => (
-        <div key={i} style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(fields.length, 3)}, 1fr) auto`, gap: 10, padding: "12px 0", borderTop: "1px solid rgba(255,255,255,.06)" }}>
+        <div key={i} className="edit-row" style={{ "--cols": Math.min(fields.length, 3) } as CSSProperties}>
           {fields.map((f) => (
-            <div className="field" key={f.key} style={{ margin: 0, gridColumn: f.type === "area" ? "1 / -2" : undefined }}>
+            <div className={f.type === "area" ? "field wide" : "field"} key={f.key}>
               <label>{f.label}</label>
               {f.type === "select" ? <select className="input" value={String(it[f.key] ?? "")} onChange={(e) => set(i, f.key, e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
                 : f.type === "bool" ? <input type="checkbox" checked={it[f.key] !== false} onChange={(e) => set(i, f.key, e.target.checked)} />
@@ -322,7 +316,7 @@ function ListEditor({ fields, items, blank, onChange }: { fields: Field[]; items
                 : <input className="input" type={f.type === "number" ? "number" : f.type === "url" ? "url" : "text"} value={String(it[f.key] ?? "")} onChange={(e) => set(i, f.key, f.type === "number" ? Number(e.target.value) : e.target.value)} />}
             </div>
           ))}
-          <div style={{ display: "flex", gap: 6, alignItems: "end" }}>
+          <div className="acts">
             <button className="nav-pill" type="button" onClick={() => move(i, -1)} aria-label="Naik">↑</button>
             <button className="nav-pill" type="button" onClick={() => move(i, 1)} aria-label="Turun">↓</button>
             <button className="btn danger small" type="button" onClick={() => onChange(items.filter((_, j) => j !== i))}>Hapus</button>
