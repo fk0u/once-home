@@ -12,6 +12,7 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }) {
 }
 
 const KIND: Record<string, { id: string; en: string }> = {
+  Checksum: { id: "Checksum (cek keaslian file)", en: "Checksums (file verification)" },
   tv: { id: "Android TV", en: "Android TV" }, phone: { id: "HP & tablet", en: "Phone & tablet" }, tvLive: { id: "Live TV (mandiri)", en: "Live TV (standalone)" },
   macArm: { id: "Mac Apple Silicon", en: "Mac Apple Silicon" }, macIntel: { id: "Mac Intel", en: "Mac Intel" }, windows: { id: "Windows", en: "Windows" }, linux: { id: "Linux", en: "Linux" }, webos: { id: "LG webOS", en: "LG webOS" },
 };
@@ -43,7 +44,7 @@ function Body() {
         </div>
       </section>
       <section className="ed-section ed-wrap">
-        <SectionHead n="02" kicker={t({ id: "Unduhan", en: "Downloads" })} title={t({ id: <><em>{fmt(st?.downloads?.total, lang)}</em> kali diunduh.</>, en: <>Downloaded <em>{fmt(st?.downloads?.total, lang)}</em> times.</> })} lead={t({ id: "Jumlah dari semua rilis di GitHub.", en: "Totals across every GitHub release." })} />
+        <SectionHead n="02" kicker={t({ id: "Unduhan", en: "Downloads" })} title={t({ id: <><em>{fmt(st?.downloads?.total, lang)}</em> kali diunduh.</>, en: <>Downloaded <em>{fmt(st?.downloads?.total, lang)}</em> times.</> })} lead={t({ id: "Jumlah semua file di semua rilis, sama dengan angka di GitHub.", en: "Every file in every release, the same total GitHub shows." })} />
         <div className="reveal"><Bars rows={(st?.downloads?.by_release || []).slice(0, 12).map((r) => ({ label: `${r.tag} · ${r.date?.slice(0, 10) || ""}`, value: r.downloads }))} /></div>
       </section>
       <section className="ed-section ed-wrap">

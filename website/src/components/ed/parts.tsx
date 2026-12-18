@@ -1,7 +1,7 @@
 "use client";
 // The editorial building blocks: masthead, footer, section heads, big numbers, the commit strip and people.
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLang, useT } from "./lang";
 import { fmt, type Person, type Project } from "./data";
 import { RELEASES, REPO } from "@/lib/site";
@@ -40,8 +40,56 @@ export function Masthead({ current }: { current: string }) {
           <b className={lang === "id" ? "on" : ""}>ID</b><i>/</i><b className={lang === "en" ? "on" : ""}>EN</b>
         </button>
         <a className="ed-btn small" href="/install#unduh">{t({ id: "Unduh", en: "Download" })}</a>
+        <Menu current={current} />
       </div>
     </header>
+  );
+}
+
+const HINT: Record<string, { id: string; en: string }> = {
+  "/install": { id: "Lima menit dari HP", en: "Five minutes from your phone" },
+  "/stats": { id: "Angka yang jujur", en: "Honest numbers" },
+  "/help": { id: "Tanya jawab", en: "Questions, answered" },
+  "/roadmap": { id: "Yang berikutnya", en: "What comes next" },
+  "/watch": { id: "Live TV di browser", en: "Live TV in the browser" },
+};
+
+/** Phones: the whole meadow becomes the menu, in the light of the visitor's own hour. A <dialog> brings focus and Esc handling. */
+function Menu({ current }: { current: string }) {
+  const { lang, setLang } = useLang();
+  const t = useT();
+  const box = useRef<HTMLDialogElement>(null);
+  const [hour, setHour] = useState(8);
+  const open = () => { setHour(new Date().getHours()); box.current?.showModal(); };
+  const close = () => box.current?.close();
+  useEffect(() => { // turned to landscape or widened: the full navigation is back
+    const wide = matchMedia("(min-width: 881px)"), on = () => wide.matches && box.current?.close();
+    wide.addEventListener("change", on); return () => wide.removeEventListener("change", on);
+  }, []);
+  const night = hour >= 18 || hour < 5;
+  const hello = hour >= 4 && hour < 11 ? { id: "Selamat pagi.", en: "Good morning." } : hour >= 11 && hour < 15 ? { id: "Selamat siang.", en: "Good afternoon." } : hour >= 15 && hour < 18 ? { id: "Selamat sore.", en: "Good afternoon." } : { id: "Selamat malam.", en: "Good evening." };
+  return (
+    <>
+      <button type="button" className="ed-burger" onClick={open} aria-haspopup="dialog" aria-label={t({ id: "Buka menu", en: "Open menu" })}><i /><i /></button>
+      <dialog ref={box} className={`ed-menu ${night ? "night" : "day"}`} aria-label={t({ id: "Menu", en: "Menu" })}>
+        <div className="top">
+          <Link href="/" className="ed-logo" onClick={close}><img src="/assets/logo-mark.svg" alt="" width={28} height={28} /><span>ONCE</span></Link>
+          <button type="button" className="ed-burger x" onClick={close} aria-label={t({ id: "Tutup menu", en: "Close menu" })}><i /><i /></button>
+        </div>
+        <p className="hello">{t(hello)}</p>
+        <nav aria-label={t({ id: "Menu utama", en: "Main menu" })}>
+          {NAV.map((n, i) => (
+            <Link key={n.href} href={n.href} onClick={close} className={current === n.href ? "on" : ""} aria-current={current === n.href ? "page" : undefined} style={{ "--i": i } as CSSProperties}>
+              <b>{n[lang]}</b>{HINT[n.href] && <small>{t(HINT[n.href])}</small>}
+            </Link>
+          ))}
+        </nav>
+        <div className="end">
+          <a className="ed-btn" href="/install#unduh" onClick={close}>{t({ id: "Unduh ONCE", en: "Download ONCE" })}</a>
+          <button type="button" className="ed-btn glass" onClick={() => setLang(lang === "id" ? "en" : "id")}>{lang === "id" ? "English" : "Indonesia"}</button>
+        </div>
+      </dialog>
+    </>
   );
 }
 
@@ -49,7 +97,7 @@ export function Footer() {
   const t = useT();
   return (
     <footer className="ed-foot">
-      <div className="ed-foot-big">ONCE<span>.</span></div>
+      <img className="ed-foot-mark" src="/assets/logo-mark.svg" alt="ONCE" width={72} height={72} />
       <p className="ed-foot-tag">{t({ id: "One Calm Experience. TV yang tenang dan mudah, untuk seisi rumah.", en: "One Calm Experience. Calm, simple TV for the whole home." })}</p>
       <div className="ed-foot-cols">
         <div><small>{t({ id: "Produk", en: "Product" })}</small><Link href="/install">{t({ id: "Panduan pasang", en: "Install guide" })}</Link><a href={RELEASES + "/latest"}>{t({ id: "Rilis terbaru", en: "Latest release" })}</a><Link href="/watch">{t({ id: "Tonton di browser", en: "Watch in the browser" })}</Link></div>
@@ -62,11 +110,10 @@ export function Footer() {
   );
 }
 
-/** "§ 03 — Built in the open": numbered kicker, then the headline. */
-export function SectionHead({ n, kicker, title, lead }: { n: string; kicker: string; title: ReactNode; lead?: ReactNode }) {
+export function SectionHead({ kicker, title, lead }: { n?: string; kicker?: string; title: ReactNode; lead?: ReactNode }) {
   return (
     <div className="ed-head reveal">
-      <div className="ed-kicker"><span>§ {n}</span><i />{kicker}</div>
+      {kicker && <div className="ed-kicker">{kicker}</div>}
       <h2>{title}</h2>
       {lead && <p className="ed-lead">{lead}</p>}
     </div>
@@ -151,10 +198,11 @@ export function useReveal() {
   });
 }
 
-export function Page({ current, children }: { current: string; children: ReactNode }) {
+/** sky: the home page, where the masthead floats over the meadow (Meadow keeps data-sky current). */
+export function Page({ current, children, sky }: { current: string; children: ReactNode; sky?: boolean }) {
   useReveal();
   return (
-    <div className="ed">
+    <div className="ed" data-sky={sky ? "light" : undefined}>
       <Masthead current={current} />
       <main>{children}</main>
       <Footer />

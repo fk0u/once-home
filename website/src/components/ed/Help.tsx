@@ -89,7 +89,7 @@ function Body() {
       <section className="ed-hero ed-wrap">
         <div className="ed-issue"><span>{t({ id: "Bantuan", en: "Help" })}</span><span>FAQ</span></div>
         <h1>{t({ id: <>Pertanyaan yang <em>paling sering</em>.</>, en: <>The questions people <em>ask most</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: "Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke bagian 03.", en: "Collected from hundreds of user comments. Black screen on Google TV? Jump to section 03." })}</p></div>
+        <div className="ed-hero-row"><p>{t({ id: "Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke “Kalau ada yang macet” di bawah.", en: "Collected from hundreds of user comments. Black screen on Google TV? Jump to “When something gets stuck” below." })}</p></div>
       </section>
       <section className="ed-section ed-wrap"><SectionHead n="01" kicker={t({ id: "Perangkat", en: "Devices" })} title={t({ id: <>Bisa di TV-ku <em>nggak</em>?</>, en: <>Will it run on <em>my TV</em>?</> })} /><List items={DEVICES} /></section>
       <section className="ed-section ed-wrap"><SectionHead n="02" kicker={t({ id: "Unduh", en: "Download" })} title={t({ id: <>Cara <em>dapetinnya</em>.</>, en: <>How to <em>get it</em>.</> })} /><List items={GET} /></section>
