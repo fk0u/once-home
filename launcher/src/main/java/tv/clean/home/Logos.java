@@ -38,17 +38,19 @@ final class Logos {
             onLoaded.accept(hit);
             return;
         }
-        pool.execute(() -> {
-            Bitmap b = null;
-            tech.kousozo.tahoetv.core.DiskCache d = disk;
-            byte[] stored = d == null ? null : d.get(url);
-            if (stored != null) b = decode(stored);
-            if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
-            if (b == null) return;
-            final Bitmap done = b;
-            cache.put(url, done);
-            main.post(() -> onLoaded.accept(done));
-        });
+        pool.execute(() -> { try { load(url, onLoaded); } catch (OutOfMemoryError e) { cache.evictAll(); } }); // a full heap (a 1.4 GB Toshiba, v4.0.7): skip this logo, free the others, never kill the app from this thread
+    }
+
+    private static void load(String url, Cb<Bitmap> onLoaded) {
+        Bitmap b = null;
+        tech.kousozo.tahoetv.core.DiskCache d = disk;
+        byte[] stored = d == null ? null : d.get(url);
+        if (stored != null) b = decode(stored);
+        if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
+        if (b == null) return;
+        final Bitmap done = b;
+        cache.put(url, done);
+        main.post(() -> onLoaded.accept(done));
     }
 
     private static byte[] download(String url) {
@@ -60,7 +62,7 @@ final class Logos {
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 return out.toByteArray();
             } finally { c.disconnect(); }
-        } catch (Exception | OutOfMemoryError e) { return null; }
+        } catch (Exception e) { return null; }
     }
 
     private static Bitmap decode(byte[] data) {
@@ -71,8 +73,5 @@ final class Logos {
             o.inJustDecodeBounds = false;
             return BitmapFactory.decodeByteArray(data, 0, data.length, o);
         } catch (Exception e) { return null; }
-        catch (OutOfMemoryError e) { // the heap is nearly full (a 1.4 GB Toshiba, v4.0.7): no logo beats killing the app from this thread
-            cache.evictAll(); return null;
-        }
     }
 }

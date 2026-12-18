@@ -511,6 +511,7 @@ public class LiveTv extends Activity {
     void play() { play(true); }
 
     void play(boolean resetLiveEdge) {
+        if (parked && !started) return; // a retry queued before the viewer left: stay parked, onStart prepares it again
         if (isFinishing() || isDestroyed() || player == null) return;
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
@@ -863,7 +864,8 @@ public class LiveTv extends Activity {
         // The buffer lives on the Java heap, whose limit is far below the RAM (256 MB on a 1.4 GB Toshiba): keep it to a
         // sixth of that limit, so Home, the guide and the logos still fit beside it (that TV ran out at 254/256 MB, v4.0.7).
         cap = Math.min(cap, Runtime.getRuntime().maxMemory() / 6);
-        return (int) Math.max(16L * 1024 * 1024, Math.min(144L * 1024 * 1024, cap));
+        long floor = Math.min(16L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6); // the floor never breaks the heap share
+        return (int) Math.max(floor, Math.min(144L * 1024 * 1024, cap));
     }
 
     boolean everReady; int retries;

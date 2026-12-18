@@ -48,10 +48,12 @@ then offer the update.
    (cd website && npm version 4.0.2 --no-git-tag-version)
    ```
 
-   And the webOS app (its over-the-air update reads `webos/app/manifest.json` at the release tag; the webOS test fails when this is skipped):
+   And the webOS app, with the version just set in `gradle.properties` (its over-the-air update reads `webos/app/manifest.json` at the release tag; the webOS test fails when this is skipped):
 
    ```bash
-   sed -i '' 's/"version": "[^"]*"/"version": "4.0.2"/' webos/app/appinfo.json && node webos/tools/manifest.js
+   v=$(sed -n 's/^tahoe\.version=//p' gradle.properties)
+   sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"$v\"/" webos/app/appinfo.json && rm webos/app/appinfo.json.bak
+   node webos/tools/manifest.js
    ```
 
 3. In `CHANGELOG.md`, rename `## Unreleased` to `## 4.0.2` and add a fresh empty `## Unreleased` above it.
