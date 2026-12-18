@@ -3,6 +3,7 @@
 // session cookie on every call), the public GitHub API (release download counts) or data/health/status.json (the
 // health bot). A number with no source is shown as an empty state, never made up.
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Desk, { DeskBrand } from "@/components/desk/Desk";
 import WatchPlayer from "@/components/WatchPlayer";
 import { assetKind, ASSETS, REPO } from "@/lib/site";
 import { countryName, regionOf } from "@/lib/regions";
@@ -187,14 +188,9 @@ export default function Admin({ title = "ONCE dashboard" }: { title?: string }) 
 
 function Shell({ children, right }: { children?: ReactNode; right?: ReactNode }) {
   return (
-    <>
-      <div className="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-      <header className="nav">
-        <a className="brand" href="/"><img src="/assets/logo-mark.svg" alt="" width="28" height="28" /><span>ONCE Admin</span></a>
-        <div className="nav-right"><a className="nav-pill" href="/admin/hospitality">ONCE+ Hospitality</a><a className="nav-pill" href="/">← Public site</a>{right}</div>
-      </header>
+    <Desk brand={<DeskBrand name="ONCE Admin" />} right={<><a className="nav-pill" href="/admin/hospitality">ONCE+ Hospitality</a><a className="nav-pill wide-only" href="/">← Public site</a>{right}</>}>
       <main className="admin-wrap">{children}</main>
-    </>
+    </Desk>
   );
 }
 
@@ -254,8 +250,9 @@ function OverviewTab({ ov, an, anErr, stats, openIssues }: { ov?: Overview; an: 
   );
 }
 
-const isChecksum = (name: string) => name === "SHA256SUMS" || name.endsWith(".sha256");
-const relTotal = (r: GhRelease) => r.assets.reduce((a, x) => a + (isChecksum(x.name) ? 0 : x.download_count), 0);
+const CHECKSUMS = "Checksums (file verification)";
+const isChecksum = (name: string) => /(\.sha256|^sha256sums|\.txt)$/i.test(name); // same rule as assetKind in server/src/app.mjs
+const relTotal = (r: GhRelease) => r.assets.reduce((a, x) => a + x.download_count, 0);
 
 function DownloadsTab() {
   const [rels, setRels] = useState<GhRelease[] | null>(null);
@@ -281,9 +278,8 @@ function DownloadsTab() {
   const total = rels.reduce((a, r) => a + relTotal(r), 0);
   const byKind = new Map<string, number>();
   for (const r of rels) for (const a of r.assets) {
-    if (isChecksum(a.name)) continue;
     const k = assetKind(a.name);
-    const label = k ? ASSETS[k].role : "Other files";
+    const label = isChecksum(a.name) ? CHECKSUMS : k ? ASSETS[k].role : "Other files";
     byKind.set(label, (byKind.get(label) || 0) + a.download_count);
   }
   const latest = rels[0];
@@ -293,11 +289,11 @@ function DownloadsTab() {
         <Kpi label="All downloads" value={n(total)} hint={`${rels.length} releases`} />
         <Kpi label={`Latest · ${latest.tag_name}`} value={n(relTotal(latest))} hint={latest.published_at.slice(0, 10)} />
       </div>
-      <p className="dl-sub">GitHub&apos;s <code>download_count</code> per release file: every download counts, repeats included.</p>
+      <p className="dl-sub">GitHub&apos;s <code>download_count</code> per release file: every download counts, repeats and checksum files included, so the total is the one GitHub shows.</p>
       <div className="split-2">
-        <Card title="By product (all releases)"><Bars items={[...byKind].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }))} /></Card>
+        <Card title="By product (all releases)"><Bars items={[...byKind].sort((a, b) => Number(a[0] === CHECKSUMS) - Number(b[0] === CHECKSUMS) || b[1] - a[1]).map(([label, value]) => ({ label, value }))} /></Card>
         <Card title={`Files in ${latest.tag_name}`}>
-          <Bars items={latest.assets.filter((a) => !isChecksum(a.name)).sort((a, b) => b.download_count - a.download_count).map((a) => ({ label: a.name, value: a.download_count }))} empty="This release has no files." />
+          <Bars items={[...latest.assets].sort((a, b) => b.download_count - a.download_count).map((a) => ({ label: a.name, value: a.download_count }))} empty="This release has no files." />
         </Card>
       </div>
       <div className="split-2">
