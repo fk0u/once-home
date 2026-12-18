@@ -243,7 +243,7 @@ export default function Dashboard() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <h3 style={{ margin: 0, flex: 1 }}>Pesanan & bantuan</h3>
             <span className="pill" title={live ? "Permintaan baru muncul seketika" : "Menyambung ulang; daftar tetap diperbarui tiap 15 detik"}>
-              <span className="dot" style={{ background: live ? "var(--pine)" : "var(--ember)" }} />{live ? "Langsung" : "Menyambung…"}
+              <span className="dot" style={{ background: live ? "var(--pine)" : "var(--cyan)" }} />{live ? "Langsung" : "Menyambung…"}
             </span>
             {sound
               ? <button className="nav-pill" type="button" onClick={muteSound}>🔔 Suara aktif</button>

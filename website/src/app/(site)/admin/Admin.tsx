@@ -251,7 +251,7 @@ function OverviewTab({ ov, an, anErr, stats, openIssues }: { ov?: Overview; an: 
 }
 
 const CHECKSUMS = "Checksums (file verification)";
-const isChecksum = (name: string) => name === "SHA256SUMS" || name.endsWith(".sha256");
+const isChecksum = (name: string) => /(\.sha256|^sha256sums|\.txt)$/i.test(name); // same rule as assetKind in server/src/app.mjs
 const relTotal = (r: GhRelease) => r.assets.reduce((a, x) => a + x.download_count, 0);
 
 function DownloadsTab() {

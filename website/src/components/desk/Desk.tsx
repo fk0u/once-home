@@ -5,13 +5,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import "./desk.css";
 
 export default function Desk({ brand, right, className = "", children }: { brand: ReactNode; right?: ReactNode; className?: string; children?: ReactNode }) {
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState<boolean | null>(null); // null until the visitor's clock is read: paper, no flash of day
   useEffect(() => {
     const read = () => { const h = new Date().getHours(); setNight(h >= 18 || h < 5); };
     read(); const t = setInterval(read, 60_000); return () => clearInterval(t);
   }, []);
   return (
-    <div className={`desk ${night ? "night" : "day"} ${className}`}>
+    <div className={`desk ${night === null ? "" : night ? "night" : "day"} ${className}`}>
       <div className="desk-sky" aria-hidden="true"><i className="d" /><i className="n" /></div>
       <header className="nav">{brand}{right && <div className="nav-right">{right}</div>}</header>
       {children}
