@@ -214,16 +214,10 @@ public class LiveTv extends Activity {
                 builtLatency,
                 false,
                 DeviceProfiler.current(this).getActiveTier() == tech.kousozo.tahoetv.core.DeviceProfile.Tier.LIGHT);
-        DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(initTuning.getMinBufferMs(), initTuning.getMaxBufferMs(),
-                        initTuning.getBufferForPlaybackMs(), initTuning.getBufferForPlaybackAfterRebufferMs())
-                // Always a byte cap, sized to the TV's RAM, and it wins over the time targets: a 25 Mbps stream with an 85 s buffer
-                // and time first held ~300 MB, and 1–2 GB sticks were killed in the foreground at 230 MB–1.1 GB (v4.0.6 reports).
-                // 1 GB → 32 MB, 2 GB → 64 MB, 3 GB+ → 96 MB: still a minute of an 8 Mbps HD stream; 512 MB boxes keep 8 MB.
-                .setPrioritizeTimeOverSizeThresholds(false)
-                .setTargetBufferBytes(bufferCapBytes(builtLatency))
-                .setBackBuffer(Cfg.tiny(this) ? 0 : initTuning.getMinBufferMs() > 16_000 ? 20_000 : 10_000, true) // pause / rewind without refetching
-                .build();
+        // Always a byte cap, sized to the TV's memory, and it wins over the time targets: a 25 Mbps stream with an 85 s buffer
+        // and time first held ~300 MB, and 1–2 GB sticks were killed in the foreground at 230 MB–1.1 GB (v4.0.6 reports).
+        // At most 1 GB → 32 MB, 2 GB → 64 MB, 3 GB+ → 96 MB, and a sixth of the Java heap; 512 MB boxes keep 8 MB.
+        DefaultLoadControl loadControl = new LiveLoadControl(initTuning, bufferCapBytes(builtLatency));
         // Remember how fast this TV's connection was: the next channel starts at the right quality straight away (no ramp-up stalls),
         // and nothing is capped — adaptive quality still goes as high as the stream allows.
         bwMeter = new androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.Builder(this)
@@ -851,6 +845,25 @@ public class LiveTv extends Activity {
 
     /** The latency the player's buffer sizes were built for: they are fixed when the player is made. */
     tech.kousozo.tahoetv.core.PlayPrefs.Latency builtLatency;
+
+    /** The byte cap also counts what was already played and is kept for rewinding. In v4.0.7 that was 20 s: on a 1 GB TV it
+     *  could fill the whole 32 MB, nothing was left to load ahead, and the sound restarted ten times a second. So the kept
+     *  part is sized to the cap (small caps keep none: a rewind loads again), and the next few seconds may always load,
+     *  up to one and a half times the cap. */
+    private static final class LiveLoadControl extends DefaultLoadControl {
+        private static final long MB = 1024 * 1024, AHEAD_US = 4_000_000L;
+        private final int capBytes;
+        LiveLoadControl(tech.kousozo.tahoetv.core.PlayPrefs.PlaybackTuning t, int capBytes) {
+            super(new androidx.media3.exoplayer.upstream.DefaultAllocator(true, androidx.media3.common.C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                    t.getMinBufferMs(), t.getMaxBufferMs(), t.getBufferForPlaybackMs(), t.getBufferForPlaybackAfterRebufferMs(),
+                    capBytes, false, capBytes < 48 * MB ? 0 : capBytes < 96 * MB ? 5_000 : 10_000, true);
+            this.capBytes = capBytes;
+        }
+        @Override public boolean shouldContinueLoading(Parameters p) {
+            return super.shouldContinueLoading(p)
+                    || p.bufferedDurationUs < AHEAD_US && getAllocator().getTotalBytesAllocated() < capBytes * 3L / 2;
+        }
+    }
 
     /** RAM-sized cap, scaled by the chosen latency so each mode keeps its promise: Stable holds 1.5x (its 40 s+ buffer
      *  fits a high-bitrate stream), Realtime 0.75x (it only ever buffers up to ~8 s behind live). */
