@@ -5,6 +5,12 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+### TV
+- TV: **ONCE no longer runs out of memory behind another app.** When you leave ONCE Live for another app, the paused channel lets go of its buffer after 30 seconds (sooner when the TV is short of memory) and plays live again when you come back. The live buffer also stays within the app's memory limit, and a channel logo that can't load on a full memory is skipped instead of closing the app.
+
+### webOS
+- webOS: The app's version reads 4.0.7, as in the release.
+
 ## 4.0.7
 
 ### TV

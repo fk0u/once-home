@@ -647,7 +647,7 @@ public class LiveTv extends Activity {
         if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         lastWindowEndMs = 0L; lastGrowAt = 0L;
-        sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
+        parked = false; sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
         loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
         loading.setText(""); loading.setVisibility(View.VISIBLE);
     }
@@ -860,7 +860,10 @@ public class LiveTv extends Activity {
         long total = 0;
         if (am != null) { android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); total = mi.totalMem; }
         long cap = (long) ((total > 0 ? total / 32 : 32L * 1024 * 1024) * k);
-        return (int) Math.max(24L * 1024 * 1024, Math.min(144L * 1024 * 1024, cap));
+        // The buffer lives on the Java heap, whose limit is far below the RAM (256 MB on a 1.4 GB Toshiba): keep it to a
+        // sixth of that limit, so Home, the guide and the logos still fit beside it (that TV ran out at 254/256 MB, v4.0.7).
+        cap = Math.min(cap, Runtime.getRuntime().maxMemory() / 6);
+        return (int) Math.max(16L * 1024 * 1024, Math.min(144L * 1024 * 1024, cap));
     }
 
     boolean everReady; int retries;
@@ -909,7 +912,7 @@ public class LiveTv extends Activity {
 
     /** Never started in 20 s, or picture frozen for 12 s → next source. */
     final Runnable watchdog = new Runnable() { @Override public void run() {
-        if (player != null && index >= 0 && source < streams().size()) {
+        if (player != null && index >= 0 && source < streams().size() && !parked) { // parked: stopped on purpose, nothing to watch
             long now = System.currentTimeMillis(), pos = player.getCurrentPosition();
             boolean moving = player.isPlaying() && pos != lastPos;
             int state = player.getPlaybackState();
@@ -2057,6 +2060,24 @@ public class LiveTv extends Activity {
             netCallback = null;
         }
         if (live == this) live = null; if (player != null) { player.pause(); timeshifted = true; } if (Home.live != null) Home.live.pushState(); // leaving counts as a pause: resuming continues where it stopped
+        ui.removeCallbacks(parkPlayer); ui.postDelayed(parkPlayer, PARK_AFTER_MS);
+    }
+
+    /** Behind another app for a while: a paused player still holds its whole buffer (up to 1/32 of the TV's RAM, on the Java
+     *  heap) and its decoders. On a TV whose own launcher is Home, ONCE stays alive behind it, and one 1.4 GB Toshiba ran out
+     *  of memory there (v4.0.7). Dropping the buffer costs a short reload when the viewer comes back, then plays live. */
+    static final long PARK_AFTER_MS = 30_000L;
+    boolean parked;
+    final Runnable parkPlayer = () -> {
+        if (started || player == null || parked) return;
+        player.stop(); parked = true;
+        tech.kousozo.tahoetv.core.DiagLog.add("live", "di belakang aplikasi lain → buffer dilepas · " + Lean.mem());
+    };
+    void unpark() {
+        ui.removeCallbacks(parkPlayer);
+        if (!parked || player == null) return;
+        parked = false; timeshifted = false; lastPos = -1; stuckSince = System.currentTimeMillis();
+        player.prepare(); if (player.isCurrentMediaItemLive()) player.seekToDefaultPosition();
     }
     @Override protected void onRestart() {
         super.onRestart();
@@ -2072,6 +2093,7 @@ public class LiveTv extends Activity {
         super.onStart();
         started = true;
         live = this;
+        unpark();
         if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -2095,6 +2117,7 @@ public class LiveTv extends Activity {
      *  never the picture. Logos first; a hidden guide's rows (rebuilt on the next open). */
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        if (!started && level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) parkPlayer.run(); // the system is short now: don't wait
         if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) return;
         Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
         if (guide != null && guide.getVisibility() != View.VISIBLE && rows != null && allRows != null) {

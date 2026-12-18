@@ -60,7 +60,7 @@ final class Logos {
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 return out.toByteArray();
             } finally { c.disconnect(); }
-        } catch (Exception e) { return null; }
+        } catch (Exception | OutOfMemoryError e) { return null; }
     }
 
     private static Bitmap decode(byte[] data) {
@@ -71,5 +71,8 @@ final class Logos {
             o.inJustDecodeBounds = false;
             return BitmapFactory.decodeByteArray(data, 0, data.length, o);
         } catch (Exception e) { return null; }
+        catch (OutOfMemoryError e) { // the heap is nearly full (a 1.4 GB Toshiba, v4.0.7): no logo beats killing the app from this thread
+            cache.evictAll(); return null;
+        }
     }
 }
