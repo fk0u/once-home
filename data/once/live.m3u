@@ -2542,6 +2542,42 @@ https://astatv.karaa.web.id/api/s/5820.m3u8
 https://qp-pldt-live-bpk-01-prod.akamaized.net/bpk-tv/dr_lifetime/default/index.mpd|license_type=org.w3.clearkey&license_key=cf861d26e7834166807c324d57df5119:64a81e30f6e5b7547e3516bbf8c647d0
 #EXTINF:-1 tvg-id="Lifetime.id" tvg-logo="https://1000logos.net/wp-content/uploads/2025/07/Lifetime-Logo.png" group-title="Entertainment",Lifetime (Vision+)
 https://dsgtq5sngxkde.cloudfront.net/lifetime/512.m3u8
+#EXTINF:-1 tvg-id="6046" tvg-name="Little House on the Prairie" tvg-logo="https://astatv.karaa.web.id/api/lg?t=pPh39yAaMXg5O7adQFjA1I24MGAFgDU3_PJQB7igqhjSekLHK8GstKv_gAXzoX1MrSYU7gpIq-OImXQcb0_cmbwc19X321h8e1Tn2XB9VJ_VQBbN2E0gq0EXD0YIzXS418-UnmTm7M3wqG1AoafrbAsFxH8GL40kgPtMH8iEgh50CDA" group-title="Entertainment",Little House on the Prairie
+https://astatv.karaa.web.id/api/s/6046.m3u8
+#EXTINF:-1 tvg-id="7043" tvg-name="Live PD Presents" tvg-logo="https://astatv.karaa.web.id/api/lg?t=bt3cuTYp701yQUwcTzzwXqZyNxumswnMt5gApLYdyVvA2fR3wgUoLYeWu3qJknyr4wNQcXzFovbFnwnfPckQjTGCIo5wEwdONz2aqoMCCRbecZpJD8T2vn31Wvx31wS8ON3wLn2OyZAZC8u6oaabZpzyXlMkyWIaZQFi6AoQZbzWdsw" group-title="Entertainment",Live PD Presents
+https://astatv.karaa.web.id/api/s/7043.m3u8
+#EXTINF:-1 tvg-id="6962" tvg-name="LiveNOW from FOX" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Ad1dVJKiQbZGedYAtDJ_4WWfmq8-RfigP4Hc0-sb_Vb1UGen-2RXhdV8b8-wouTKwIxkKvqTEzUvpoQ4ggyg571pT4YqdzS-LIFSfQ8dOREoQJLCOtxAZiJ4Ac48ykp_of0NqFPCyIqZxiuXjfqVN_snlnVo" group-title="Entertainment",LiveNOW from FOX
+https://astatv.karaa.web.id/api/s/6962.m3u8
+#EXTINF:-1 tvg-id="7049" tvg-name="Living With Evil" tvg-logo="https://astatv.karaa.web.id/api/lg?t=XKqdqiJfQ_CjkpV626FpaKc1j22CvsgKKTCDxlvK0XkpfnfGbpnNRFHCw5qv8GLkl--zvSKYiV_wgCthTges9jQjG8izgbpE4nmUYuJaFTm01Kag25xjT7sYpN9zAfkKNtpa5QaZg7lCqEbu5GYWwLkqp30ywGFQaFqfFW9UHlDatHs" group-title="Entertainment",Living With Evil
+https://astatv.karaa.web.id/api/s/7049.m3u8
+#EXTINF:-1 tvg-id="6837" tvg-name="Logo Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=97kL34xbaB0MWN_wAYi3MKih6FZ8OeDls8WDmP1y0BlwFeteZlqMKuULJCQsJS8OuftkoWYsL0vuPv1svETP_GHMZxf3ptZ4C62P85WMvPaaaAfzzLq5EK3jVukt4_j48tFYfwLYlX5bKWZB8sBjT6FgbpCKmwgWfQi9srHjhVDgq7M" group-title="Entertainment",Logo Pluto TV
+https://astatv.karaa.web.id/api/s/6837.m3u8
+#EXTINF:-1 tvg-id="6708" tvg-name="LOL Just For Laughs" tvg-logo="https://astatv.karaa.web.id/api/lg?t=q4ZApsHusoFyMnOlBmAGyVQLS_rcvsuLlsYpYFRqtYWpH6qy9jeGFF2k-zSQlxscC-rYaysOjy0wKfojEtE9eutfl541szZFlcmXrOTXrL_QkkhlykdnUfGRqDCJnrjDJAuq9jsuF2zgnafcLJYVFy24ZuVprB0PCUcB6q4kCiXmu2o" group-title="Entertainment",LOL Just For Laughs
+https://astatv.karaa.web.id/api/s/6708.m3u8
+#EXTINF:-1 tvg-id="5529" tvg-name="Los archivos del FBI" tvg-logo="https://astatv.karaa.web.id/api/lg?t=4pVMVf4Tzk2RrLas5ja6hcQ6ikuwu8ha8HF56Phfe9uY6w61aXoNJmQsr6bKJGe2ps0sbSpZYoj_wQkdbSK8MbSIbKWcKreBxsetZaxP1d6gi_EaZYL9vQVgZYJiIyfsTm5a-55PaADXo_GfZ7nl5NLxlzvF" group-title="Entertainment",Los archivos del FBI
+https://astatv.karaa.web.id/api/s/5529.m3u8
+#EXTINF:-1 tvg-id="5640" tvg-name="Los Asesinatos de Midsomer" tvg-logo="https://astatv.karaa.web.id/api/lg?t=U9zp4XBA858dai16uPPtGjY46_gxhQIdFHtT-P0iYM5lkAZHzWsv8z6Elh_fPQMwA2Vv6X0XB7mgNDsNT9_4aNPOtA1AGgNjinwcIZvNsA8YwaxshNQmz5lbDGuJBI_4bc9ZKxiP2twREKOV9ZeZZMHhwqmG" group-title="Entertainment",Los Asesinatos de Midsomer
+https://astatv.karaa.web.id/api/s/5640.m3u8
+#EXTINF:-1 tvg-id="6450" tvg-name="Los caballeros del Zodiaco" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WauCsDGXB00iLlxcFRuUQo-TloT4Gaq_QW6k12Lr3Y4HkYvAIMuCbvWlk4y4WyrbRMxLHJaAHDLqfWiEQq9au83EO1ZReKDjVRjQsK0Iu7KxE1QHJaK9J5pi5fTb_NXL9j2t77SypodxAYhUPQy3xSYROqqGvCSQaYEkSIVfFnvwUN4" group-title="Entertainment",Los caballeros del Zodiaco
+https://astatv.karaa.web.id/api/s/6450.m3u8
+#EXTINF:-1 tvg-id="6459" tvg-name="Los Gipsy Kings" tvg-logo="https://astatv.karaa.web.id/api/lg?t=nFW2yH0edroKKzmxmynCMrF662jiKMmuQz_gYH108sGgIe7MtnT08gmlktHmmlUQ1hDiRCFyM2Jamkykcee4nzRd6mNW7qG8p8sYJWXabkvn55wIR711zy6mVQyrRLzsaGFvg-TeQs7-a4OPYUnDg7QggNsggBwLE-D-gFd5izWIyzQ" group-title="Entertainment",Los Gipsy Kings
+https://astatv.karaa.web.id/api/s/6459.m3u8
+#EXTINF:-1 tvg-id="6442" tvg-name="Los misterios de Murdoch" tvg-logo="https://astatv.karaa.web.id/api/lg?t=YoOv3HfLUvSwMFsyEwESKCx1mE9T7qlnW4WmXdBP6SDTsFat-LOoBFldroofgCkw_3QDl04y4DhLG4BXsQnMTPhk8bq_DdNfYQtPq2Vp3GXFHKWNpyKh06weewcv5PUVWJ3XI1Cth4gE_XoY5zY2fWwz7eXzeiVeV9YH-iex19khfaA" group-title="Entertainment",Los misterios de Murdoch
+https://astatv.karaa.web.id/api/s/6442.m3u8
+#EXTINF:-1 tvg-id="6476" tvg-name="Los Misteriosos asesinatos de Miss Fisher" tvg-logo="https://astatv.karaa.web.id/api/lg?t=-2184WaqB9BzmkRD5YbYm7yC_4VCg5rMI8OIrjp3XBeZZgsaFEo-i1HvL2lUGmCa4rk8TKk33SISq_LAOo4rjKE5BR20Hcsere8QeCIQC71P6z1qR-CrEt7jUDYVfNV0wb2CehSB0fSKmcIud8_EsYKeaiLFTvr9t13FtvKTeCDiaVQ" group-title="Entertainment",Los Misteriosos asesinatos de Miss Fisher
+https://astatv.karaa.web.id/api/s/6476.m3u8
+#EXTINF:-1 tvg-id="6449" tvg-name="Los Mosqueteros" tvg-logo="https://astatv.karaa.web.id/api/lg?t=TzKq288mi_2UE3EQ5rPccgXievVqR0uCplJzaIRfxcfpmXjX_siKItvBteG7YJ8qbYRGboCDZYwpM9YoMQMWqTz5WI7ySr0w5shgMY0V2G7V81f5saG3Y62NNtJGpHBrAoF5Jv3RvjWJPbA0FobOjSXnvcfCfRaDakZckCXMUM_5Ctg" group-title="Entertainment",Los Mosqueteros
+https://astatv.karaa.web.id/api/s/6449.m3u8
+#EXTINF:-1 tvg-id="6395" tvg-name="Los nuevos detectives" tvg-logo="https://astatv.karaa.web.id/api/lg?t=WLHIsPEv0c6jWT5wlk13pZ5_HLgAsOHvYROiaueSleOhpOZgbUypmRL1D-05jrlFVmvIGmsBTTY4e0FBGlTZW93cZcPJuVC1LrDADvUGtlvSYABDFVhdudAD0xpVQ4IiMleeFpuf35q4hY63h-QnhCt5UrfP" group-title="Entertainment",Los nuevos detectives
+https://astatv.karaa.web.id/api/s/6395.m3u8
+#EXTINF:-1 tvg-id="5586" tvg-name="Los Padrinos Mágicos" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fudeKczaNAvv9Md7hehUfVGsYO8S_jVTaeiiBHJsbxIPBNkxVjzn_RdIJ8eaYTsV3F4DOT2F9sNK6X5Nw7eca67zUjoQretqvfp6J-Sxe9S6dHsks7OEUyA7BZscVDcVbBEZPAlIOkc1749HABn8WLi-ftfO7i1fSc9a-mx13z8E6R4" group-title="Entertainment",Los Padrinos Mágicos
+https://astatv.karaa.web.id/api/s/5586.m3u8
+#EXTINF:-1 tvg-id="5660" tvg-name="Los Pitufos" tvg-logo="https://astatv.karaa.web.id/api/lg?t=E-PPGfGcoFx-4m5Tp0a9TPDe8hJ1Ih6MWENoyYWORg6c-xFHlvImMYkryIfMfDhiAWOxjTSeYsTEsNKNTUkH24FgWNMFTRuv5Cjf42X3MntmdRe81yqXv1d6ultdOMQwD8mAmlkWolfVQXIZfPo7JXF4eA0EI1ml-OWbqiZ45H7NFVk" group-title="Entertainment",Los Pitufos
+https://astatv.karaa.web.id/api/s/5660.m3u8
+#EXTINF:-1 tvg-id="6499" tvg-name="Louis La Brocante" tvg-logo="https://astatv.karaa.web.id/api/lg?t=Vypha0z-0_KrzsOJHwV-kYjBXSNCi9B5oYFyR-oJvFGGiUyr2wTKLulE6VRSq-kThQWtYhl9T2auPaok1O0cMCCrVtoyhnuv3aOhszJ3H0EgUj0LRechaqc6DCQBvrAQYhI7JufzKklF1SQ7PPX1x9pYhZh2" group-title="Entertainment",Louis La Brocante
+https://astatv.karaa.web.id/api/s/6499.m3u8
+#EXTINF:-1 tvg-id="6850" tvg-name="Love &amp; Hip Hop" tvg-logo="https://astatv.karaa.web.id/api/lg?t=QLSJrlzG76Qm_DPmYcSWCFLi6uFdsi1vWYmb7nghD1RhVAw0VPj1CuUK6wbEsXoa-5KBQjlG0PjK37JO7J6yzUv2R8i9ubf4rCoWa-6Iw-gJBLhPsLHEiuMB6SCvLhjH2ahjuLAudT8kfSRhlFddrfllq2Mu" group-title="Entertainment",Love &amp; Hip Hop
+https://astatv.karaa.web.id/api/s/6850.m3u8
 #EXTINF:-1 tvg-id="6299" tvg-name="Mediano TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=EqmFt_6-oYmMK6kaFHy1fe0j7v-wtGIDL9ljY8WfzemLERjOQICHxwOBHlAsLXM1VKLZMJluIlpRv2CSuGNKR_r33S-NtoJ9NCAdjdJzjFPZn6BPjjsfhi8GKp0iqdszwBKKuadyLec8shkxvE-ayNB0hbx-" group-title="Entertainment",Mediano TV
 https://astatv.karaa.web.id/api/s/6299.m3u8
 #EXTINF:-1 tvg-id="6651" tvg-name="Medical Detectives" tvg-logo="https://astatv.karaa.web.id/api/lg?t=OjttSeUa85auia6xo7pxY7f3Hpc5CmdKvK765E7xOOUf2LAkcIkd1aUwUQQGEeiIPIzzdN2MwnqP8mbwpPEKwYICgJ-xrz-FNJy6bQKDbCDiZb2d8Ynp_Go7zpAR_1dPPm1p2MTJXQOMm2HLxNVd6E5UwaemeFc_u--V-EPf3ZTqG18" group-title="Entertainment",Medical Detectives
@@ -5635,7 +5671,7 @@ http://op-flashcon-digdayahd-1.dens.tv/h/h40/index.m3u8
 #KODIPROP:inputstream.adaptive.manifest_type=hls
 #KODIPROP:contentlookup=false
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
-https://hgmtv.com:19360/garudatvlivestreaming/480p.m3u8
+https://tvstreamcast.com/garudatv.m3u8
 #EXTINF:-1 tvg-id="BTV.id" tvg-logo="https://www.mncvision.id/userfiles/image/channel/channel_103.png",BTV (dens)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0
 https://op-flashcon-digdayahd-1.dens.tv/h/h313/S2/mnf.m3u8?app_type=web&userid=lite&chname=BTV
@@ -5759,13 +5795,13 @@ https://dsgtq5sngxkde.cloudfront.net/kidstv/index.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
 #EXTVLCOPT:http-referrer=https://www.visionplus.id/
 #KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
-#KODIPROP:inputstream.adaptive.license_key=https://qtv.my.id/vplus/vplusid.mpd?url=EG_d2tjypxxy769fn&id=e930be336fed49e6b26a7554e113f7a4&ch=64&type=drm
-https://dsgtq5sngxkde.cloudfront.net/nikleodeon/index.m3u8
+#KODIPROP:inputstream.adaptive.license_key=https://adem1.serv00.net/vision/adem_vision2.php?id=64&type=license
+https://d2tjypxxy769fn.cloudfront.net/out/v1/3fe6d9eb97ed455c942eb8d3d1c2c2e8/index.mpd
 #EXTINF:-1 tvg-logo="https://www.mncvision.id/userfiles/image/channel/channel_37.jpg",Nickelodeon Junior (V+)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
 #EXTVLCOPT:http-referrer=https://www.visionplus.id/
 #KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
-#KODIPROP:inputstream.adaptive.license_key=https://bandeltv.xyz/sc1980/2025/Kvision/Lama/drm.php?id=60
+#KODIPROP:inputstream.adaptive.license_key=https://adem1.serv00.net/vision/adem_vision2.php?id=60&type=license
 https://d84q7nw4qf3j3.cloudfront.net/out/v1/27163af9499b4bcca2da96677b158efe/index.mpd
 #EXTINF:-1 tvg-id="DreamWorks.id" tvg-logo="https://www.mncvision.id/userfiles/image/channel/channel_47.png",Dreamworks HD (V+)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
