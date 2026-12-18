@@ -511,7 +511,7 @@ public class LiveTv extends Activity {
     void play() { play(true); }
 
     void play(boolean resetLiveEdge) {
-        if (parked && !started) return; // a retry queued before the viewer left: stay parked, onStart prepares it again
+        if (parked && !started) { playOnStart = true; return; } // a retry, or a channel tuned while hidden: loaded when the viewer is back
         if (isFinishing() || isDestroyed() || player == null) return;
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
@@ -902,6 +902,7 @@ public class LiveTv extends Activity {
         loading.setText(""); loading.setVisibility(View.VISIBLE);
         final int seq = tuneSeq, src = source;
         ui.postDelayed(() -> { if (player == null || isFinishing() || seq != tuneSeq || src != source) return; // another channel or source since
+            if (parked) return; // hidden and stopped on purpose: onStart reconnects
             // frozen while "buffering"/"ready" (e.g. after Wi-Fi came back): prepare() alone is a no-op there, so every retry
             // did nothing until the source was given up; stop() first makes it a real reconnect, like pressing Try again
             boolean live = player.isCurrentMediaItemLive();
@@ -2069,7 +2070,7 @@ public class LiveTv extends Activity {
      *  heap) and its decoders. On a TV whose own launcher is Home, ONCE stays alive behind it, and one 1.4 GB Toshiba ran out
      *  of memory there (v4.0.7). Dropping the buffer costs a short reload when the viewer comes back, then plays live. */
     static final long PARK_AFTER_MS = 30_000L;
-    boolean parked;
+    boolean parked, playOnStart; // playOnStart: the source changed while parked, so the old one must not come back
     final Runnable parkPlayer = () -> {
         if (started || player == null || parked) return;
         player.stop(); parked = true;
@@ -2079,6 +2080,7 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(parkPlayer);
         if (!parked || player == null) return;
         parked = false; timeshifted = false; lastPos = -1; stuckSince = System.currentTimeMillis();
+        if (playOnStart) { playOnStart = false; play(); return; }
         player.prepare(); if (player.isCurrentMediaItemLive()) player.seekToDefaultPosition();
     }
     @Override protected void onRestart() {
