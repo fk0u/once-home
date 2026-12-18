@@ -254,8 +254,8 @@ export function createWorld(canvas: HTMLCanvasElement, screens: string[], opts: 
   return {
     setTime, resize, setShot(s) { shot = s; dirty = true; },
     setScreen(a, b, m) { want = [a, b, m]; apply(); dirty = true; },
-    // n = devices online, null = not known yet. Each home (both its windows) is one device; the rest are lanterns
-    setHomes(n) { for (const w of windows) w.count = n == null ? homes.length : Math.min(homes.length, n); lg.setDrawRange(0, Math.max(0, Math.min(MAXL, (n ?? 0) - homes.length))); dirty = true; },
+    // n = devices online, null = not known yet (windows stay dark). Each home (both its windows) is one device; the rest are lanterns
+    setHomes(n) { for (const w of windows) w.count = Math.min(homes.length, n ?? 0); lg.setDrawRange(0, Math.max(0, Math.min(MAXL, (n ?? 0) - homes.length))); dirty = true; },
     showTv(v) { tv.visible = v; u.uTv.value = v ? 1 : 0; dirty = true; }, // off for the still pictures used as page headers
     pointer(x, y) { ptr.set(x, y); },
     lighten() { if (dpr > 1) dpr = Math.max(1, dpr - 0.4); else blade.instanceCount = Math.max(12000, Math.floor(blade.instanceCount * 0.6)); resize(); },

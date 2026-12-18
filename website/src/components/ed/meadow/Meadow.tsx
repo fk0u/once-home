@@ -59,9 +59,11 @@ export default function Meadow({ homes }: { homes: number | null }) {
     return () => { gone = true; mounted.current = false; clearTimeout(idle); cancelAnimationFrame(raf); stop.forEach((f) => f()); world.current?.dispose(); world.current = null; sound.current?.close(); sound.current = null; };
   }, []);
 
+  const want = useRef(false); // what the last click asked for, even while the sound is still loading
   const toggle = async () => {
+    const next = want.current = !want.current; setOn(next);
     if (!sound.current) { const m = await import("./sound"); if (!mounted.current) return; sound.current ??= m.createSound(); }
-    sound.current.night(Math.max(0, hour.current - 2)); sound.current.play(!on); setOn(!on);
+    sound.current.night(Math.max(0, hour.current - 2)); sound.current.play(want.current);
   };
   return (
     <>
