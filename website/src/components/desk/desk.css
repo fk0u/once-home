@@ -84,3 +84,6 @@
   .desk .wide-only { display: none; } .desk-sky .n { background-position: 6% 78%; } /* keeps the moon off the buttons */ .desk:has(.admin-login) .desk-sky .n { background-position: 6% bottom; }
   .desk .nav-right { gap: 6px; } .desk .nav .btn, .desk .nav .nav-pill { padding-inline: 13px; } .watch-page .desk-sky { height: 190px; }
 }
+.desk .toolbar:first-child .nav-pill, .desk .admin-tabs + * > .nav-pill:first-child, .desk .admin-tabs + .nav-pill { background: var(--surface); }
+@media (max-width: 720px) { .watch-page .desk-sky i { background-size: auto 330px; background-position: 0 100%; } .desk.night.watch-page .desk-sky i { background-position: 0 100%; } }
+.desk .admin-wrap > .toolbar .btn.ghost { background: var(--surface); color: var(--text); }
