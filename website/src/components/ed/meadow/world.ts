@@ -55,7 +55,7 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
 `;
 
-export type World = { setTime(t: number): void; setShot(shot: number): void; setScreen(a: number, b: number, mix: number): void; setHomes(n: number): void; resize(): void; frame(now: number): void; showTv(v: boolean): void; dispose(): void; pointer(x: number, y: number): void; lighten(): void };
+export type World = { setTime(t: number): void; setShot(shot: number): void; setScreen(a: number, b: number, mix: number): void; setHomes(n: number | null): void; resize(): void; frame(now: number): void; showTv(v: boolean): void; dispose(): void; pointer(x: number, y: number): void; lighten(): void };
 
 export function createWorld(canvas: HTMLCanvasElement, screens: string[], opts: { still: boolean; small: boolean }): World {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power", alpha: false });
@@ -254,7 +254,8 @@ export function createWorld(canvas: HTMLCanvasElement, screens: string[], opts: 
   return {
     setTime, resize, setShot(s) { shot = s; dirty = true; },
     setScreen(a, b, m) { want = [a, b, m]; apply(); dirty = true; },
-    setHomes(n) { for (const w of windows) w.count = n ? Math.min(homes.length, n) : homes.length; lg.setDrawRange(0, Math.max(0, Math.min(MAXL, n - homes.length))); dirty = true; },
+    // n = devices online, null = not known yet. Each home (both its windows) is one device; the rest are lanterns
+    setHomes(n) { for (const w of windows) w.count = n == null ? homes.length : Math.min(homes.length, n); lg.setDrawRange(0, Math.max(0, Math.min(MAXL, (n ?? 0) - homes.length))); dirty = true; },
     showTv(v) { tv.visible = v; u.uTv.value = v ? 1 : 0; dirty = true; }, // off for the still pictures used as page headers
     pointer(x, y) { ptr.set(x, y); },
     lighten() { if (dpr > 1) dpr = Math.max(1, dpr - 0.4); else blade.instanceCount = Math.max(12000, Math.floor(blade.instanceCount * 0.6)); resize(); },

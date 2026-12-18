@@ -9,16 +9,16 @@ const S = "/assets/shots/v4/";
 const SCREENS = [S + "tv-1.jpg", S + "tv-4.jpg", S + "tv-3.jpg"];
 const HOUR_SCREEN = [0, 0, 1, 2]; // what the TV shows at dawn, noon, dusk, night
 
-export default function Meadow({ homes }: { homes: number }) {
+export default function Meadow({ homes }: { homes: number | null }) {
   const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), homesRef = useRef(homes), sound = useRef<ReturnType<typeof import("./sound").createSound> | null>(null);
-  const hour = useRef(0);
+  const hour = useRef(0), mounted = useRef(true);
   const [live, setLive] = useState(false), [on, setOn] = useState(false);
   homesRef.current = homes;
   useEffect(() => { world.current?.setHomes(homes); }, [homes]);
 
   useEffect(() => {
-    const el = canvas.current!, page = el.closest<HTMLElement>(".ed")!; let raf = 0, gone = false, visible = true;
+    const el = canvas.current!, page = el.closest<HTMLElement>(".ed")!; let raf = 0, gone = false, visible = true; mounted.current = true;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = Math.min(innerWidth, innerHeight) < 620;
     const steps = [...page.querySelectorAll<HTMLElement>("[data-hour]")], sheet = page.querySelector<HTMLElement>("[data-sheet]"), last = page.querySelector<HTMLElement>("[data-night]");
     const read = () => {
@@ -45,6 +45,7 @@ export default function Meadow({ homes }: { homes: number }) {
       const ro = new ResizeObserver(() => w.resize()); ro.observe(el); stop.push(() => ro.disconnect());
       const move = (e: PointerEvent) => { if (e.pointerType === "mouse") w.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); };
       addEventListener("pointermove", move, { passive: true }); stop.push(() => removeEventListener("pointermove", move));
+      // a lost GPU context is not rebuilt: the still pictures take over until the next visit
       const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); setLive(false); }; el.addEventListener("webglcontextlost", lost); stop.push(() => el.removeEventListener("webglcontextlost", lost));
       let n = 0, t0 = 0, cuts = 0, shown = false;
       const tick = (now: number) => {
@@ -55,11 +56,11 @@ export default function Meadow({ homes }: { homes: number }) {
       raf = requestAnimationFrame(tick); if (process.env.NODE_ENV === "development") (window as unknown as { __meadow: World }).__meadow = w;
     };
     const idle = setTimeout(start, 60); // text and the still picture first
-    return () => { gone = true; clearTimeout(idle); cancelAnimationFrame(raf); stop.forEach((f) => f()); world.current?.dispose(); world.current = null; sound.current?.close(); sound.current = null; };
+    return () => { gone = true; mounted.current = false; clearTimeout(idle); cancelAnimationFrame(raf); stop.forEach((f) => f()); world.current?.dispose(); world.current = null; sound.current?.close(); sound.current = null; };
   }, []);
 
   const toggle = async () => {
-    if (!sound.current) { const m = await import("./sound"); sound.current = m.createSound(); }
+    if (!sound.current) { const m = await import("./sound"); if (!mounted.current) return; sound.current ??= m.createSound(); }
     sound.current.night(Math.max(0, hour.current - 2)); sound.current.play(!on); setOn(!on);
   };
   return (
@@ -68,7 +69,7 @@ export default function Meadow({ homes }: { homes: number }) {
         <i className="mw-still dawn" /><i className="mw-still night" /><canvas ref={canvas} />
       </div>
       <button type="button" className="mw-sound" aria-pressed={on} onClick={toggle}>
-        <span className="bars" aria-hidden="true"><i /><i /><i /></span>{on ? t({ id: "Suara menyala", en: "Sound on" }) : t({ id: "Suara alam", en: "Nature sounds" })}
+        <span className="bars" aria-hidden="true"><i /><i /><i /></span>{t({ id: "Suara alam", en: "Nature sounds" })}
       </button>
     </>
   );

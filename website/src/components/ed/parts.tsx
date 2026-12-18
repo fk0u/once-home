@@ -67,7 +67,7 @@ function Menu({ current }: { current: string }) {
     wide.addEventListener("change", on); return () => wide.removeEventListener("change", on);
   }, []);
   const night = hour >= 18 || hour < 5;
-  const hello = hour >= 4 && hour < 11 ? { id: "Selamat pagi.", en: "Good morning." } : hour >= 11 && hour < 15 ? { id: "Selamat siang.", en: "Good afternoon." } : hour >= 15 && hour < 18 ? { id: "Selamat sore.", en: "Good afternoon." } : { id: "Selamat malam.", en: "Good evening." };
+  const hello = hour >= 5 && hour < 11 ? { id: "Selamat pagi.", en: "Good morning." } : hour >= 11 && hour < 15 ? { id: "Selamat siang.", en: "Good afternoon." } : hour >= 15 && hour < 18 ? { id: "Selamat sore.", en: "Good afternoon." } : { id: "Selamat malam.", en: "Good evening." };
   return (
     <>
       <button type="button" className="ed-burger" onClick={open} aria-haspopup="dialog" aria-label={t({ id: "Buka menu", en: "Open menu" })}><i /><i /></button>

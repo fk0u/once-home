@@ -162,7 +162,7 @@ function Body() {
   const { data: st } = usePublicStats();
   return (
     <Page current="/" sky>
-      <Meadow homes={st?.online_now ?? 0} />
+      <Meadow homes={st?.online_now ?? null} />
       <Hero /><Day />
       <div className="ed-sheet" data-sheet=""><div className="ed-wrap"><Ticker /></div><Essay /><Pocket /><Platforms /><OpenSource /></div>
       <Night online={st?.online_now} />

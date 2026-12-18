@@ -12,9 +12,11 @@ export function createSound() {
   const LOUD = 9; // the recordings are very quiet (about -50 dB)
   let k = 0; const day = track("/meadow/day.mp3", LOUD), night = track("/meadow/night.mp3", 0); day.catch(() => {}); night.catch(() => {});
   const mix = () => { void day.then((g) => g.gain.setTargetAtTime(LOUD * (1 - 0.8 * k), ctx.currentTime, 0.6), () => {}); void night.then((g) => g.gain.setTargetAtTime(LOUD * 0.7 * k, ctx.currentTime, 0.6), () => {}); };
+  let rest = 0;
   return {
-    play(on: boolean) { if (on) void ctx.resume(); out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, on ? 0.9 : 0.25); },
-    night(v: number) { if (Math.abs(v - k) > 0.01 || v === 0 || v === 1) { k = v; mix(); } },
-    close() { void ctx.close(); },
+    play(on: boolean) { clearTimeout(rest); if (on) void ctx.resume(); else rest = window.setTimeout(() => void ctx.suspend(), 1500); // after the fade
+      out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, on ? 0.9 : 0.25); },
+    night(v: number) { if (v !== k && (Math.abs(v - k) > 0.01 || v === 0 || v === 1)) { k = v; mix(); } },
+    close() { clearTimeout(rest); void ctx.close(); },
   };
 }
