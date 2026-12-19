@@ -1336,7 +1336,7 @@ private fun SongPlayer(modifier: Modifier) {
                 override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.stop(); return true }
             }
             webChromeClient = object : android.webkit.WebChromeClient() {
-                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail") Playback.songFailed(v.context) }
+                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail" || t == "once:skip") Playback.songFailed(v.context, only = t == "once:skip") }
                 override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
             }
             layoutParams = ViewGroup.LayoutParams(-1, -1)

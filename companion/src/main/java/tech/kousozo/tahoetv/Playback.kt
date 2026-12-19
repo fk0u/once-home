@@ -409,6 +409,13 @@ object Playback {
                 player?.repeatMode = if (on.title == null) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 if (on.endsAt > 0) onceNext = Runnable { if (Channel000.isOnce(entry)) playOnce(app, e) }
                     .also { ui.postDelayed(it, maxOf(5000L, on.endsAt - System.currentTimeMillis() + 1500)) }
+                else onceNext = object : Runnable { // the loop because no schedule came, or nothing is on yet: asked for again
+                    override fun run() {
+                        if (!Channel000.isOnce(entry) || onceNext !== this) return
+                        Thread({ val found = Channel000.now().title != null
+                            ui.post { if (onceNext === this && Channel000.isOnce(entry)) { if (found) playOnce(app, e) else ui.postDelayed(this, 30_000) } } }, "once-000").apply { isDaemon = true }.start()
+                    }
+                }.also { ui.postDelayed(it, 30_000) }
             }
         }, "once-000").apply { isDaemon = true }.start()
     }
@@ -424,7 +431,7 @@ object Playback {
     private var songsUp = false; private var songsBad = 0; private var badSong = ""
     fun songUp() { songsUp = true }
     /** The ONCE loop until the next programme. */
-    fun songFailed(c: Context) { val e = entry ?: return; if (!song) return; songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
+    fun songFailed(c: Context, only: Boolean = false) { val e = entry ?: return; if (!song) return; if (!only) songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
     /** Channel 000 has a song on: it plays in YouTube's own player, only while that is on screen. */
     val song get() = Channel000.isOnce(entry) && Channel000.isSong(onAir?.url)
     fun toggle() { if (song) { paused = !paused; return }; val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }

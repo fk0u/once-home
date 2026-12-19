@@ -6,11 +6,25 @@ export const CHARTS = { id: "Indonesia", kr: "K-Pop" };
 const DAY = 86_400_000, SONGS = 25, SEARCHES = 60;
 export const isYouTube = (url) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(url || "");
 
-const plain = (s) => String(s || "").normalize("NFKD").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").replace(/[^\p{L}\p{N}]/gu, "");
+const plain = (s) => String(s || "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const bare = (s) => plain(String(s || "").replace(/\(.*?\)|\[.*?\]/g, "")) || plain(s); // "Song (feat. X)" is "Song"
 const unescape = (s) => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 export function seconds(iso) { // PT3M41S
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
   return m ? (m[1] || 0) * 3600 + (m[2] || 0) * 60 + +(m[3] || 0) : 0;
+}
+
+const OTHER = /\b(cover(ed)?|karaoke|reaction|instrumental|sped ?up|slowed|nightcore|8d|tutorial|dance practice|teaser|short(s)?|parody)\b/i;
+/** Is this video the song itself? Its title names the song, and its title or channel the artist. What the screen says is
+ *  playing must be what plays: no match, no song. [names], [artists]: as the chart writes them, and in Latin letters.
+ *  0 = another video; higher = closer to the artist's own official one. */
+export function match(names, artists, title, channel) {
+  const t = plain(title), c = plain(channel);
+  const who = artists.flatMap((a) => [bare(a), ...String(a || "").split(/,|&| x | feat\.? | ft\.? /i).slice(0, 1).map(bare)]).filter(Boolean);
+  const own = who.some((w) => c.includes(w));
+  if (!names.map(bare).some((n) => n && t.includes(n)) || !(own || who.some((w) => t.includes(w)))) return 0;
+  if (OTHER.test(title) && !names.some((n) => OTHER.test(n))) return 0;
+  return 1 + (own ? 2 : 0) + (/official|m\/?v|music video|video klip/i.test(title) ? 2 : 0) - (/lyric|lirik|\blive\b|audio/i.test(title) ? 2 : 0);
 }
 
 /** The video may play in our page, in Indonesia, for everyone, and is as long as a song. */
@@ -46,23 +60,23 @@ export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = 
     }
     const picks = [];
     for (const r of rows) {
-      const l = latin.get(String(r.id)), artist = l?.artistName || r.artistName, name = l?.trackName || r.name, k = `${artist}|${name}`;
+      const l = latin.get(String(r.id)), artist = l?.artistName || r.artistName, name = l?.trackName || r.name, k = `${artist}|${name}`, names = [name, r.name], artists = [artist, r.artistName];
       if (!found[k]) {
         if (searches >= SEARCHES) continue;
         searches++;
-        const s = await yt("search", { part: "snippet", type: "video", videoEmbeddable: "true", videoCategoryId: "10", regionCode: "ID", maxResults: "5", q: `${artist} ${name} official mv` });
-        const names = [plain(name), plain(r.name)].filter(Boolean);
-        const hit = (s.items || []).find((v) => v.id?.videoId && names.some((n) => plain(unescape(v.snippet?.title)).includes(n)));
-        found[k] = { v: hit?.id.videoId || "", at: now };
+        const s = await yt("search", { part: "snippet", type: "video", videoEmbeddable: "true", videoCategoryId: "10", regionCode: "ID", maxResults: "10", q: `${artist} ${name} official mv` });
+        const best = (s.items || []).filter((v) => v.id?.videoId).map((v) => [match(names, artists, unescape(v.snippet?.title), unescape(v.snippet?.channelTitle)), v.id.videoId])
+          .reduce((a, b) => (b[0] > a[0] ? b : a), [0, ""]); // the first of the closest: YouTube's own order
+        found[k] = { v: best[1], at: now };
       }
-      if (found[k].v) picks.push({ v: found[k].v, title: `${artist} – ${name}` });
+      if (found[k].v) picks.push({ v: found[k].v, title: `${artist} – ${name}`, names, artists });
     }
     const info = new Map();
     for (let i = 0; i < picks.length; i += 50) {
       const j = await yt("videos", { part: "snippet,contentDetails,status", id: picks.slice(i, i + 50).map((p) => p.v).join(",") });
       for (const v of j.items || []) info.set(v.id, v);
     }
-    const list = picks.filter((p, i) => info.has(p.v) && playable(info.get(p.v)) && picks.findIndex((x) => x.v === p.v) === i).map((p) => {
+    const list = picks.filter((p, i) => info.has(p.v) && playable(info.get(p.v)) && match(p.names, p.artists, info.get(p.v).snippet?.title, info.get(p.v).snippet?.channelTitle) > 0 && picks.findIndex((x) => x.v === p.v) === i).map((p) => {
       const v = info.get(p.v);
       return { id: `yt-${p.v}`, title: p.title.slice(0, 120), description: "", category: CHARTS[chart], url: `https://www.youtube.com/watch?v=${p.v}`,
         duration: seconds(v.contentDetails.duration), poster: `https://i.ytimg.com/vi/${p.v}/hqdefault.jpg`, live: false, source: `YouTube · ${String(v.snippet?.channelTitle || "").slice(0, 60)}` };

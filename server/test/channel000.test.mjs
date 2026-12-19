@@ -216,6 +216,13 @@ test("courtesy: programmes carry their source, an editor that doesn't know it ke
 
 test("music: a block that follows a chart plays today's songs from YouTube, and keeps them when a day goes wrong", async () => {
   const { fetchMusic, seconds } = await import("../src/music000.mjs");
+  const { match } = await import("../src/music000.mjs");
+  assert.ok(match(["Dynamite"], ["BTS"], "BTS (방탄소년단) 'Dynamite' Official MV", "HYBE LABELS") > 0);
+  assert.ok(match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK - ‘뚜두뚜두 (DDU-DU DDU-DU)’ M/V", "BLACKPINK") > match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK DDU-DU DDU-DU Lyrics", "Fan"));
+  const k = [["Titik Nadir (feat. Monita Tahalea)"], ["Kahitna"]]; // the label's music video before the artist's lyric video
+  assert.ok(match(...k, "Kahitna Feat. Monita Tahalea - Titik Nadir (Official Music Video)", "Musica Studios") >= match(...k, "KAHITNA - Titik Nadir (Official Lyric Video)", "Kahitna"));
+  assert.equal(match(["Teh Hijau"], ["Tulus"], "BTS (방탄소년단) 'Dynamite' Official MV", "HYBE LABELS"), 0); // another song
+  assert.equal(match(["Hello"], ["Adele"], "Lionel Richie - Hello (Official Video)", "LionelRichieVEVO"), 0); // same name, another artist
   assert.deepEqual([seconds("PT3M41S"), seconds("PT1H"), seconds("P1D")], [221, 3600, 0]);
   const asked = []; let down = false;
   const vid = (n) => `video${String(n).padStart(6, "0")}`;
@@ -224,8 +231,8 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
     if (down) return { ok: false, status: 500 };
     const u = new URL(url), j = (b) => ({ ok: true, json: async () => b });
     if (u.hostname.startsWith("rss.")) return j({ feed: { results: Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, artistName: `Artist ${i}`, name: `Song ${i} (feat. X)`, genres: [{ name: "Pop" }] })) } });
-    if (u.pathname.endsWith("/search")) { const n = /Song (\d)/.exec(u.searchParams.get("q"))[1]; return j({ items: [{ id: { videoId: vid(99) }, snippet: { title: "Something else" } }, { id: { videoId: vid(n) }, snippet: { title: `Artist ${n} - Song ${n} [MV]` } }] }); }
-    return j({ items: u.searchParams.get("id").split(",").map((id, i) => ({ id, snippet: { channelTitle: "Label" }, status: { embeddable: i !== 0 }, contentDetails: { duration: "PT3M20S", ...(i === 1 ? { regionRestriction: { blocked: ["ID"] } } : {}) } })) });
+    if (u.pathname.endsWith("/search")) { const n = /Song (\d)/.exec(u.searchParams.get("q"))[1]; return j({ items: [{ id: { videoId: vid(99) }, snippet: { title: "Something else" } }, { id: { videoId: vid(98) }, snippet: { title: `Song ${n} MV`, channelTitle: "Somebody" } }, { id: { videoId: vid(97) }, snippet: { title: `Artist ${n} - Song ${n} (Cover)` } }, { id: { videoId: vid(n) }, snippet: { title: `Artist ${n} - Song ${n} [MV]` } }] }); }
+    return j({ items: u.searchParams.get("id").split(",").map((id, i) => ({ id, snippet: { title: `Artist ${+id.slice(5)} - Song ${+id.slice(5)} [MV]`, channelTitle: "Label" }, status: { embeddable: i !== 0 }, contentDetails: { duration: "PT3M20S", ...(i === 1 ? { regionRestriction: { blocked: ["ID"] } } : {}) } })) });
   };
   const first = await fetchMusic(["id"], {}, { key: "K", fetchImpl, now: 1000 });
   assert.equal(first.songs.id.length, 7); // one may not be embedded, one is blocked here

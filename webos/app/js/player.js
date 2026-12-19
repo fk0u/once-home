@@ -47,10 +47,10 @@
 
   /** Channel 000's songs: YouTube's player stays up from song to song. When it can't play: the ONCE loop until the next
    *  programme, and for good on a TV whose browser is too old for it (two failures, never a song). */
-  var songsUp = false, songsBad = 0;
+  var songsUp = false, songsBad = 0, songsSkip = '';
   function songs() {
     var box = $('songs'), had = !!box.firstChild;
-    if (!songsUp && songsBad > 1) return next();
+    if ((!songsUp && songsBad > 1) || playing.streams[source] === songsSkip) return next();
     release(); status(''); box.hidden = false;
     if (had) return;
     showOsd();
@@ -58,9 +58,9 @@
     f.setAttribute('allow', 'autoplay; encrypted-media'); f.tabIndex = -1;
     f.src = D.SONGS + '?lang=' + app.cfg.lang;
     box.appendChild(f);
-    timer = setTimeout(songsFail, 60000);
+    timer = setTimeout(function () { songsFail(false); }, 60000);
   }
-  function songsFail() { songsBad++; next(); }
+  function songsFail(one) { if (one) songsSkip = playing.streams[source]; else songsBad++; next(); }
   function noSongs() { var box = $('songs'); clear(box); box.hidden = true; }
   function tellSongs(what) { var f = $('songs').firstChild; if (f && f.contentWindow) f.contentWindow.postMessage('once:' + what, '*'); return !!f; }
 
@@ -328,7 +328,7 @@
 
   function init(a) {
     app = a; video = $('video'); applyAspect();
-    window.addEventListener('message', function (e) { if (!open || !$('songs').firstChild) return; if (e.data === 'once:up') { clearTimeout(timer); attempts = 0; songsUp = true; } else if (e.data === 'once:fail') { clearTimeout(timer); songsFail(); } });
+    window.addEventListener('message', function (e) { if (!open || !$('songs').firstChild) return; if (e.data === 'once:up') { clearTimeout(timer); attempts = 0; songsUp = true; } else if (e.data === 'once:fail' || e.data === 'once:skip') { clearTimeout(timer); songsFail(e.data === 'once:skip'); } });
     video.addEventListener('playing', function () {
       clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
       if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }

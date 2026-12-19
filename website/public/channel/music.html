@@ -55,8 +55,8 @@ body { display: flex; flex-direction: column; align-items: center; }
     fit();
   }
 
-  /** The app around this page hears "once:up" or "once:fail" (a WebView too old for YouTube, a video that may not play
-   *  here) as a message or as this page's title, and shows the ONCE loop until the next programme. */
+  /** The app around this page hears "once:up", "once:skip" (this one video may not play here) or "once:fail" (a WebView too
+   *  old for YouTube) as a message or as this page's title, and shows the ONCE loop until the next programme. */
   function tell(what) { clearTimeout(failTimer); document.title = what; if (window.parent !== window) window.parent.postMessage(what, '*'); }
   function watch() { clearTimeout(failTimer); failTimer = setTimeout(function () { tell('once:fail'); }, 45000); } // longer than an advertisement
 
@@ -95,7 +95,7 @@ body { display: flex; flex-direction: column; align-items: center; }
           if (e.data === 1) tell('once:up');
           if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
         },
-        onError: function () { $('source').textContent = W[3]; tell('once:fail'); }
+        onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(on)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
       } });
   };
   /** Apps with the sound control: "once:mute" / "once:unmute" / "once:pause" / "once:play". */

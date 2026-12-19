@@ -471,6 +471,13 @@ public class LiveTv extends Activity {
     private long activeRecapStartMs = 0L;
     private String activeRecapChannelId = "", activeRecapChannelName = "", activeRecapShow = "";
     List<M3u.Channel> order = new ArrayList<>();
+    /** The loop because no schedule came (slow or no network), or because nothing is on yet: asked for again until something is. */
+    boolean onLoop() { return !isFinishing() && started && songs == null && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL && source < order.size() && ONCE_URL.equals(order.get(source).getUrl()); }
+    final Runnable c000Wait = new Runnable() { @Override public void run() {
+        if (!onLoop()) return;
+        ui.postDelayed(this, 30_000);
+        Channel000.refresh(LiveTv.this, () -> { M3u.Channel on = Channel000.program(); if (onLoop() && on != null && !on.getUrl().equals(songSkip)) { source = 0; play(true); } }, true);
+    } };
     final Runnable c000Next = () -> { if (!isFinishing() && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) Channel000.refresh(this, () -> { source = 0; play(true); }, true); };
     List<M3u.Channel> streams() {
         if (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) { // 000: the Studio schedule first, the intro loop behind it
@@ -653,6 +660,8 @@ public class LiveTv extends Activity {
         if (at > 0) player.seekTo(at);
         ui.removeCallbacks(c000Next); ui.removeCallbacks(showThird); hideThird();
         if (Channel000.isOnce(c.getUrl()) && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
+        ui.removeCallbacks(c000Wait);
+        if (list.get(index) == ONCE_CHANNEL && Channel000.remainingMs() <= 0) ui.postDelayed(c000Wait, 15_000);
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         lastWindowEndMs = 0L; lastGrowAt = 0L;
         sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
@@ -941,17 +950,19 @@ public class LiveTv extends Activity {
     // ------------------------------------------------------------------ Channel 000's songs
 
     android.webkit.WebView songs;
+    static String songSkip = ""; // the song on air that YouTube won't play here
     static boolean songsUp; static int songsBad; // two failures and never a song: this TV's WebView is too old for YouTube
 
     /** Songs play in YouTube's own player, in our page (website/public/channel/music.html), which follows the schedule by
      *  itself and names the song under the picture. It stays up from song to song; if it can't open, the ONCE loop. */
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
     void songs() {
-        ui.removeCallbacks(c000Next); ui.removeCallbacks(showThird); hideThird();
+        ui.removeCallbacks(c000Next); ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
         long left = Channel000.remainingMs();
         if (left > 0) ui.postDelayed(c000Next, left + 1500);
         if (songs != null) return;
-        if (!songsUp && songsBad > 1) { source = 1; play(false); return; }
+        M3u.Channel on = Channel000.program();
+        if ((!songsUp && songsBad > 1) || (on != null && on.getUrl().equals(songSkip))) { source = 1; play(false); return; }
         player.stop(); player.clearMediaItems(); player.setPlayWhenReady(true);
         everReady = true; readySince = -1L; timeshifted = false; playedThisTune = true;
         loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); hideSlate();
@@ -967,7 +978,7 @@ public class LiveTv extends Activity {
                 @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { songsFailed(v); return true; }
             });
             w.setWebChromeClient(new android.webkit.WebChromeClient() {
-                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:fail".equals(t)) songsFailed(v); }
+                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:skip".equals(t)) { songsBad--; songsFailed(v); } else if ("once:fail".equals(t)) songsFailed(v); }
                 @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); } // not the grey play sign
             });
             songs = w;
@@ -979,6 +990,7 @@ public class LiveTv extends Activity {
         ui.post(() -> {
             if (w != songs || isFinishing()) return;
             tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar lagu 000 gagal → putaran ONCE");
+            M3u.Channel on = Channel000.program(); songSkip = on == null ? "" : on.getUrl();
             songsBad++; closeSongs(); source = 1; play(false);
         });
     }
@@ -2181,7 +2193,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
-        started = false; ui.removeCallbacks(showThird); hideThird();
+        started = false; ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
         if (songs != null) { closeSongs(); songsLeft = true; } // YouTube's player never runs unseen
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
@@ -2201,7 +2213,7 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
-        started = true; thirdIn(9_000);
+        started = true; thirdIn(9_000); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
         if (songsLeft) { songsLeft = false; ui.post(c000Next); }
         live = this;
         if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
