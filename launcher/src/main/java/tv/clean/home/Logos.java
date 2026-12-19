@@ -38,17 +38,19 @@ final class Logos {
             onLoaded.accept(hit);
             return;
         }
-        pool.execute(() -> {
-            Bitmap b = null;
-            tech.kousozo.tahoetv.core.DiskCache d = disk;
-            byte[] stored = d == null ? null : d.get(url);
-            if (stored != null) b = decode(stored);
-            if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
-            if (b == null) return;
-            final Bitmap done = b;
-            cache.put(url, done);
-            main.post(() -> onLoaded.accept(done));
-        });
+        pool.execute(() -> { try { load(url, onLoaded); } catch (OutOfMemoryError e) { cache.evictAll(); } }); // a full heap (a 1.4 GB Toshiba, v4.0.7): skip this logo, free the others, never kill the app from this thread
+    }
+
+    private static void load(String url, Cb<Bitmap> onLoaded) {
+        Bitmap b = null;
+        tech.kousozo.tahoetv.core.DiskCache d = disk;
+        byte[] stored = d == null ? null : d.get(url);
+        if (stored != null) b = decode(stored);
+        if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
+        if (b == null) return;
+        final Bitmap done = b;
+        cache.put(url, done);
+        main.post(() -> onLoaded.accept(done));
     }
 
     private static byte[] download(String url) {
