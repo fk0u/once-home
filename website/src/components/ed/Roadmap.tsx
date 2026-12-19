@@ -18,6 +18,7 @@ const COLS: { tag: { id: string; en: string }; title: { id: string; en: string }
   {
     tag: { id: "Sedang dikerjakan", en: "In progress" }, title: { id: "Lebih mudah didapat", en: "Easier to get" },
     items: [
+      { id: ["Samsung Tizen", "Live TV untuk TV Samsung, sedang dalam pengembangan."], en: ["Samsung Tizen", "Live TV for Samsung TVs, under development."] },
       { id: ["F-Droid & IzzyOnDroid", "Pasang dan perbarui ONCE dari toko aplikasi terbuka."], en: ["F-Droid & IzzyOnDroid", "Install and update ONCE from open app stores."] },
       { id: ["Verifikasi Play Protect", "Supaya peringatan saat memasang tidak muncul lagi."], en: ["Play Protect verification", "So the install warning stops appearing."] },
       { id: ["Saluran 000", "Siaran ONCE sendiri: film dan acara terjadwal untuk seisi rumah."], en: ["Channel 000", "ONCE’s own broadcast: scheduled films and shows for the family."] },
@@ -27,7 +28,6 @@ const COLS: { tag: { id: string; en: string }; title: { id: string; en: string }
   {
     tag: { id: "Berikutnya", en: "Next" }, title: { id: "Lebih banyak layar", en: "More screens" },
     items: [
-      { id: ["Samsung Tizen", "Live TV untuk Smart TV Samsung, menyusul webOS."], en: ["Samsung Tizen", "Live TV for Samsung smart TVs, after webOS."] },
       { id: ["Penerjemahan oleh komunitas", "Bahasa baru lewat berkas terjemahan yang mudah diedit."], en: ["Community translations", "New languages through easy-to-edit translation files."] },
       { id: ["Panduan acara lebih lengkap", "Jadwal acara untuk lebih banyak negara dan saluran."], en: ["Richer TV guide", "Programme schedules for more countries and channels."] },
     ],
