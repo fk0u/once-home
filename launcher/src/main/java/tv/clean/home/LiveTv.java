@@ -129,7 +129,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         Channel000.refresh(this, null);
-        Channel000.guide(() -> { if (isFinishing() || isDestroyed() || guide == null) return; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (onceTuned()) showBanner(); });
+        Channel000.guide(this::onceGuide);
         super.onCreate(b);
         Diag.install(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -927,7 +927,19 @@ public class LiveTv extends Activity {
     long lastPos = -1, stuckSince;
 
     /** Never started in 20 s, or picture frozen for 12 s → next source. */
+    private List<Epg.Programme> onceSeen;
+    /** Follows channel 000's schedule while the player is open: its guide row, and the banner when that is up. */
+    void onceGuide() {
+        Channel000.guide(null);
+        List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
+        if (now == onceSeen || list.isEmpty() || isFinishing() || isDestroyed()) return;
+        onceSeen = now;
+        if (list.get(0) == ONCE_CHANNEL) refreshRow(0, null);
+        if (onceTuned() && osd.getAlpha() > 0) showBanner();
+    }
+
     final Runnable watchdog = new Runnable() { @Override public void run() {
+        onceGuide();
         if (player != null && songs == null && index >= 0 && source < streams().size()) {
             long now = System.currentTimeMillis(), pos = player.getCurrentPosition();
             boolean moving = player.isPlaying() && pos != lastPos;
@@ -1139,7 +1151,6 @@ public class LiveTv extends Activity {
     boolean onceTuned() { return index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL; }
 
     void showBanner() {
-        Channel000.guide(null); // keep 000's schedule current while the player stays open for hours
         if (third.getAlpha() > 0) { hideThird(); thirdIn(600_000); } // the banner takes its place
         if (simple) { showBand(); return; }
         if (index < 0) return;

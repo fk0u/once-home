@@ -26,12 +26,15 @@ object OnceGuide {
             nextAt = System.nanoTime() / 1_000_000 + RETRY_MS // also keeps a second caller from asking at the same time
         }
         val xml = runCatching { Web.get(ControlPlane.baseUrl.trimEnd('/') + "/api/public/channel000/epg.xml") }.getOrNull() ?: return false
-        return set(xml).also { if (rows.isNotEmpty()) nextAt = System.nanoTime() / 1_000_000 + FRESH_MS }
+        val found = read(xml)
+        if (found.isNotEmpty()) nextAt = System.nanoTime() / 1_000_000 + FRESH_MS
+        return set(found)
     }
 
+    internal fun read(xml: String) = Epg.parse(java.io.StringReader(xml), setOf(ID), maxPerChannel = 500).byId(ID)
+
     /** An answer without programmes of 000 (an error page, a half-sent file) changes nothing. */
-    internal fun set(xml: String): Boolean {
-        val found = Epg.parse(java.io.StringReader(xml), setOf(ID), maxPerChannel = 500).byId(ID)
+    internal fun set(found: List<Epg.Programme>): Boolean {
         if (found.isEmpty() || found == rows) return false
         rows = found
         return true

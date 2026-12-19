@@ -88,6 +88,7 @@ final class Cari extends FrameLayout implements Sheet {
         addAt(right, 1000, 160, 800);
 
         update();
+        Channel000.guide(this::update); // what is on 000 can be searched too
         post(() -> { if (firstKey != null) firstKey.requestFocus(); });
     }
 

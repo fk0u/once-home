@@ -21,7 +21,7 @@ class Epg private constructor(
     /** Now + upcoming programmes for a channel (`tvg-id` first when provided, else normalized channel name). */
     @JvmOverloads
     fun schedule(channelName: String, now: Instant = Instant.now(), tvgId: String? = null): List<Programme> {
-        val own = if (tvgId == OnceGuide.ID) OnceGuide.rows.takeIf { it.isNotEmpty() } else null // channel 000 has its own guide
+        val own = if (tvgId?.trim().equals(OnceGuide.ID, ignoreCase = true)) OnceGuide.rows.takeIf { it.isNotEmpty() } else null // channel 000 has its own guide
         val fromId = own ?: tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
             byId[id.lowercase()] ?: byId[norm(id)]
         }

@@ -18,22 +18,23 @@ class OnceGuideTest {
     @AfterTest fun clean() = OnceGuide.clear()
 
     @Test fun answersFor000UnderAnyNameEvenBeforeTheOtherGuidesAreRead() {
-        assertTrue(OnceGuide.set(xml))
+        assertTrue(OnceGuide.set(OnceGuide.read(xml)))
         assertEquals(listOf("Sketsa", "Keluarga Cemara"), Epg.of(null).schedule("ONCE", at, "once.000").map { it.title })
         assertEquals("Sketsa", Epg.of(null).schedule("000 · ONCE TV", at, "once.000").first().title)
+        assertEquals("Sketsa", Epg.of(null).schedule("ONCE", at, " ONCE.000 ").first().title)
         assertTrue(Epg.of(null).schedule("ONCE", at, "other").isEmpty())
         assertTrue(Epg.of(null).schedule("ONCE", at).isEmpty())
     }
 
     @Test fun finishedProgrammesDropOut() {
-        OnceGuide.set(xml)
+        OnceGuide.set(OnceGuide.read(xml))
         assertEquals(listOf("Keluarga Cemara"), Epg.of(null).schedule("ONCE", Instant.parse("2026-12-19T20:00:00Z"), "once.000").map { it.title })
     }
 
     @Test fun aBadAnswerKeepsTheOldRows() {
-        OnceGuide.set(xml)
-        assertFalse(OnceGuide.set("<html>502 Bad Gateway</html>"))
-        assertFalse(OnceGuide.set(xml)) // the same guide again is not a change
+        OnceGuide.set(OnceGuide.read(xml))
+        assertFalse(OnceGuide.set(OnceGuide.read("<html>502 Bad Gateway</html>")))
+        assertFalse(OnceGuide.set(OnceGuide.read(xml))) // the same guide again is not a change
         assertEquals(2, OnceGuide.rows.size)
     }
 }

@@ -373,7 +373,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
       if (!allowed(u)) { send(res, 403, { error: "Not a channel 000 programme" }, cors); return true; }
       let text = null, at = u;
       try {
-        const r = await fetch(u, { signal: AbortSignal.timeout(8000), redirect: "follow" });
+        const r = await fetchImpl(u, { signal: AbortSignal.timeout(8000), redirect: "follow" });
         const t = await r.text();
         if (r.ok && t.length <= 2_000_000 && t.startsWith("#EXTM3U")) { text = t; at = r.url || u; }
       } catch { /* the studio's copy below */ }
