@@ -307,7 +307,27 @@
     return Math.max(0, g);
   }
 
-  var api = { CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
+  /** Channel 000's schedule (GET /api/public/channel000) as guide rows [start, end, title, url, poster] on this TV's own
+   *  clock, which may be wrong: [at] is when the answer arrived here. */
+  function onceRows(snap, at) {
+    var shift = at - Date.parse(snap && snap.server_time);
+    if (isNaN(shift)) return [];
+    return (snap.now ? [snap.now] : []).concat(snap.next || []).map(function (p) {
+      return [Date.parse(p.start) + shift, Date.parse(p.end) + shift, p.title || '', p.url || '', p.poster || '', !!p.live];
+    }).filter(function (r) { return r[3] && r[1] > r[0]; });
+  }
+  /** The same for people: a block of songs is one row. A server without it: the programmes themselves. */
+  function onceGuide(snap, at) {
+    if (!snap || !snap.schedule) return onceRows(snap, at);
+    return onceRows({ server_time: snap.server_time, next: snap.schedule.map(function (p) { return { start: p.start, end: p.end, title: p.title, poster: p.poster, url: '-' }; }) }, at);
+  }
+  /** The row on air at [t], or null: the ONCE loop fills the gap. */
+  function onceAt(rows, t) {
+    for (var i = 0; i < rows.length; i++) if (rows[i][0] <= t && t < rows[i][1]) return rows[i];
+    return null;
+  }
+
+  var api = { onceRows: onceRows, onceGuide: onceGuide, onceAt: onceAt, CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
     library: library, arrange: arrange, category: category, titleMatches: titleMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TahoeLib = api;
 })(this);

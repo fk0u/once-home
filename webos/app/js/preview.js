@@ -17,7 +17,7 @@
       if (wanted !== entry || root.TahoePlayer.isOpen()) return;
       var good = U.store.get('good', {})[entry.key];
       current = entry;
-      video.src = good && entry.streams.indexOf(good) >= 0 ? good : entry.streams[0];
+      video.src = entry.once ? root.TahoeData.onceStreams()[0] : good && entry.streams.indexOf(good) >= 0 ? good : entry.streams[0];
       video.load();
       var p = video.play(); if (p && p['catch']) p['catch'](function () { });
     }, 1300);
@@ -42,6 +42,10 @@
   function init(a) {
     app = a; video = $('preview'); video.muted = true; video.volume = 0;
     video.addEventListener('playing', function () { if (current) body('previewing', true); });
+    video.addEventListener('loadedmetadata', function () { // channel 000: the same second as every other TV
+      var at = current && current.once ? root.TahoeData.onceOffset(video.getAttribute('src')) : 0;
+      if (at > 1 && at < video.duration - 1 && isFinite(video.duration)) video.currentTime = at;
+    });
     video.addEventListener('error', function () { if (current) { current = null; body('previewing', false); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   }

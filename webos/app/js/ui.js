@@ -29,11 +29,21 @@
     if (!url) return;
     var img = new Image();
     function show() { box.insertBefore(img, box.firstChild); if (fallback && fallback.parentNode === box) box.removeChild(fallback); }
-    img.onload = function () { if (!good[url]) { good[url] = 1; show(); } };
+    // imgur answers a deleted picture with a small "no longer available" one
+    img.onload = function () { if (/imgur\.com\//.test(url) && img.naturalWidth === 161 && img.naturalHeight === 81) return img.onerror(); if (!good[url]) { good[url] = 1; show(); } };
     img.onerror = function () { bad[url] = 1; delete good[url]; if (img.parentNode) { box.removeChild(img); if (fallback) box.appendChild(fallback); } picture(urls, box, fallback); };
     img.src = url;
     if (good[url]) show();
   }
+
+  var ICONS = {
+    home: 'M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.500H5.500A1.500 1.500 0 0 1 4 19z', live: 'M4.500 7h15A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500v-9A1.500 1.500 0 0 1 4.500 7zM8 3l4 4 4-4',
+    guide: 'M5 5.500h14A1.500 1.500 0 0 1 20.500 7v12a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19V7A1.500 1.500 0 0 1 5 5.500zM3.500 10.500h17M8 3.500v4M16 3.500v4', film: 'M5 4.500h14A1.500 1.500 0 0 1 20.500 6v12a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 18V6A1.500 1.500 0 0 1 5 4.500zM10 8.800v6.400l5.200-3.200z',
+    history: 'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500M12 8v4.300l3 1.800', search: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.300 15.300 20.500 20.500',
+    settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM9 14.800a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z', profile: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6'
+  };
+  /** A line icon in the text's colour. */
+  function icon(name) { var s = el('span', 'icon'); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICONS[name] + '"/></svg>'; return s; }
 
   /** Focus over rows of elements. Elements inside a ".track" scroll sideways; the [page] element scrolls vertically. */
   function Nav(page, viewHeight) { this.page = page; this.viewHeight = viewHeight || 940; this.rows = []; this.r = 0; this.c = 0; this.shown = false; }
@@ -72,9 +82,12 @@
       track.style.transform = 'translateX(' + (over > 0 ? -Math.min(over + (node.offsetWidth / 2), x - 8) : 0) + 'px)';
     }
     if (!this.page) return;
+    // on a page of shelves, the shelf with the focus moves to the top with its title
+    var title = track && track.classList.contains('track') && this.r > 0 && track.parentNode.previousSibling;
     var y = 0, n = node;
     while (n && n !== this.page) { y += n.offsetTop; n = n.offsetParent; }
-    var shift = this.r === 0 ? 0 : Math.max(0, y + node.offsetHeight + 60 - this.viewHeight);
+    // the focused row sits in the middle, so what comes before and after it is always in view
+    var shift = this.r === 0 ? 0 : Math.max(0, Math.min(title && title.nodeName === 'H2' ? title.offsetTop - 6 : y + node.offsetHeight / 2 - this.viewHeight / 2, this.page.scrollHeight + 20 - this.viewHeight));
     this.page.style.transform = 'translateY(' + (-shift) + 'px)';
   };
   /** true = handled; 'left' / 'up' = the focus is already at that edge. */
@@ -127,5 +140,5 @@
     return true;
   };
 
-  root.TahoeUi = { KEY: KEY, $: $, el: el, add: add, clear: clear, clock: clock, span: span, pad: pad, store: store, monogram: monogram, picture: picture, Nav: Nav, Grid: Grid };
+  root.TahoeUi = { KEY: KEY, $: $, el: el, add: add, clear: clear, clock: clock, span: span, pad: pad, store: store, monogram: monogram, picture: picture, icon: icon, Nav: Nav, Grid: Grid };
 })(this);

@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var U = root.TahoeUi, E = root.TahoeEpg, Slate = root.TahoeSlate, Text = root.TahoeText;
-  var L = root.TahoeLib, KEY = U.KEY, $ = U.$, el = U.el, add = U.add, clear = U.clear;
+  var L = root.TahoeLib, D = root.TahoeData, KEY = U.KEY, $ = U.$, el = U.el, add = U.add, clear = U.clear;
 
   var app, video, playing = null, list = [], at = 0, source = 0, previous = null, open = false;
   var timer = 0, osdTimer = 0, watchdog = 0, slateTimer = 0, recentTimer = 0, lastTime = -1, stuck = 0;
@@ -19,26 +19,49 @@
     list = entries; at = index; playing = entry; open = true; closePanel();
     document.body.className = 'playing';
     var good = U.store.get('good', {});
-    source = L.startFeed(entry.streams, good[entry.key], U.store.get('slow', {}), Date.now()); // the feed that worked last time first, unless it kept freezing
+    source = entry.once ? 0 : L.startFeed(entry.streams, good[entry.key], U.store.get('slow', {}), Date.now()); // the feed that worked last time first, unless it kept freezing
     tries = 0; position = 0; resumeAt = entry.vod ? app.resumeAt(entry) : 0;
     delete entry.fromStart;
     clearTimeout(recentTimer);
     if (!entry.vod) { U.store.set('last', entry.key); recentTimer = setTimeout(function () { if (open && playing === entry) app.watched(entry.key); }, 6000); }
     tune();
+    if (entry.once) onceCheck();
   }
 
   var attempts = 0;
   function tune() {
     failed = false; stuck = 0; lastTime = -1; synced = false; timeshift = false; clearTimeout(timer); clearInterval(slateTimer); silence();
     feed.end = 0; feed.since = Date.now();
+    if (playing.once) { onceRow = L.onceAt(playing.rows, Date.now()); playing.streams = D.onceStreams(); source = Math.min(source, playing.streams.length - 1); }
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
-    status(attempts ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
+    status(attempts && !playing.once ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
     showOsd();
+    video.loop = playing.streams[source] === D.ONCE_LOOP;
     video.src = playing.streams[source];
     video.load(); play();
-    timer = setTimeout(next, playing.vod ? 40000 : 15000);
+    timer = setTimeout(next, playing.vod || playing.once ? 40000 : 15000);
   }
+
+  // Channel 000 changes programme by the schedule: asked for again every minute, and the moment the one on air ends.
+  var onceTimer = 0, onceRow = null;
+  function onceCheck() {
+    clearTimeout(onceTimer);
+    D.refreshOnce(function () {
+      if (!open || !playing || !playing.once) return;
+      app.onceChanged();
+      var t = Date.now(), row = L.onceAt(playing.rows, t), was = onceRow;
+      if ((row && row[3]) !== (was && was[3]) || (row && was && Math.abs(row[0] - was[0]) > 30000)) { attempts = 0; source = 0; tune(); }
+      var soon = playing.rows.reduce(function (m, r) { return Math.min(m, r[0] > t ? r[0] - t : m, r[1] > t ? r[1] - t : m); }, 60000);
+      clearTimeout(onceTimer); onceTimer = setTimeout(onceCheck, soon + 400);
+    });
+  }
+  function onceSeek() {
+    var to = D.onceOffset(video.getAttribute('src'));
+    if (to > 1 && isFinite(video.duration) && to < video.duration - 1) video.currentTime = to;
+  }
+  /** The number on the remote: 000 is ONCE's own channel, the others count from 1. */
+  function numberOf(i) { return list[i].once ? '000' : String(list[0].once ? i : i + 1); }
   function play() { var p = video.play(); if (p && p['catch']) p['catch'](function () { }); }
 
   function next() {
@@ -98,10 +121,10 @@
       var box = clear($('osdLogo')), mono = el('span', 'mono', U.monogram(playing.name));
       box.appendChild(mono); U.picture(playing.logos || (playing.poster ? [playing.poster] : []), box, mono);
     }
-    $('osdNum').textContent = playing.vod ? '' : String(at + 1);
+    $('osdNum').textContent = playing.vod ? '' : numberOf(at);
     $('osdName').textContent = playing.name;
     var nn = playing.vod ? [null, null] : E.nowNext(app.guide[playing.key], new Date().getTime());
-    $('osdNow').textContent = nn[0] ? U.clock(nn[0][0]) + '  ' + nn[0][2] : (playing.cat ? S().cats[playing.cat] : S().film);
+    $('osdNow').textContent = nn[0] ? U.clock(nn[0][0]) + '  ' + nn[0][2] : (playing.once ? playing.tagline : playing.cat ? S().cats[playing.cat] : S().film);
     $('osdNext').textContent = nn[1] ? S().next + ' ' + U.clock(nn[1][0]) + '  ' + nn[1][2] : '';
     var part = 0;
     if (nn[0]) part = (new Date().getTime() - nn[0][0]) / (nn[0][1] - nn[0][0]);
@@ -125,7 +148,7 @@
 
   function stop() {
     saveResume(true);
-    clearTimeout(timer); clearTimeout(recentTimer); clearInterval(slateTimer); silence(); closePanel();
+    clearTimeout(timer); clearTimeout(recentTimer); clearTimeout(onceTimer); clearInterval(slateTimer); silence(); closePanel();
     var last = playing; open = false; failed = false; playing = null; release();
     document.body.className = ''; $('osdTop').className = ''; osdFor = null;
     app.stopped(last);
@@ -150,7 +173,7 @@
     var now = new Date().getTime();
     openPanel(S().channels, list.map(function (e, i) {
       var nn = E.nowNext(app.guide[e.key], now);
-      return { label: (i + 1) + '  ' + e.name, sub: nn[0] ? nn[0][2] : '', ok: function () { attempts = 0; start(list[i], list, i); } };
+      return { label: numberOf(i) + '  ' + e.name, sub: nn[0] ? nn[0][2] : '', ok: function () { attempts = 0; start(list[i], list, i); } };
     }), at, 'left');
   }
   function optionPanel(index) {
@@ -191,9 +214,14 @@
 
   var digits = '', digitTimer = 0;
   function number(d) {
-    if (d === 0 && !digits) return recall();
     digits = (digits + d).slice(-4); app.toast(digits); clearTimeout(digitTimer);
-    digitTimer = setTimeout(function () { var n = +digits - 1; digits = ''; if (open && n >= 0 && n < list.length) { attempts = 0; start(list[n], list, n); } }, 1400);
+    digitTimer = setTimeout(function () {
+      var typed = digits, n = +digits - (list[0].once ? 0 : 1); digits = '';
+      if (!open) return;
+      if (typed === '0') return recall();
+      if (+typed === 0) { if (app.live[0] && app.live[0].once) { attempts = 0; start(app.live[0], app.live, 0); } return; }
+      if (n >= 0 && n < list.length) { attempts = 0; start(list[n], list, n); }
+    }, digits === '0' ? 900 : 1400);
   }
 
   function key(k) {
@@ -217,7 +245,7 @@
     if (k === KEY.RIGHT || k === KEY.GREEN) return optionPanel(0);
     if (k === KEY.YELLOW) return recall();
     if (k === KEY.RED && !playing.vod) return app.toggleFav(playing.key);
-    if (k === KEY.PLAY) { if (timeshift) { timeshift = false; synced = false; play(); return; } return play(); } // back to the chosen distance from live
+    if (k === KEY.PLAY) { if (playing.once && video.paused) onceSeek(); if (timeshift) { timeshift = false; synced = false; play(); return; } return play(); } // back to the chosen distance from live
     if (k === KEY.PAUSE) { if (!playing.vod) timeshift = true; return video.pause(); }
     if (k >= 48 && k <= 57) return number(k - 48);
     showOsd();
@@ -227,7 +255,7 @@
    *  brought back when stalls have pushed it well past that distance. Never after the viewer paused. Streams whose
    *  window the TV does not expose (no seekable range) are left as they are. */
   function keepLatency(first) {
-    if (!playing || playing.vod || timeshift || video.paused || !video.seekable || !video.seekable.length) return false;
+    if (!playing || playing.vod || playing.once || timeshift || video.paused || !video.seekable || !video.seekable.length) return false;
     var now = Date.now();
     if (!first && now - driftAt < 30000) return true;
     var s = video.seekable, last = s.length - 1, end = s.end(last); // one range: a gap between ranges is not seekable
@@ -264,15 +292,16 @@
     app = a; video = $('video'); applyAspect();
     video.addEventListener('playing', function () {
       clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
-      if (playing) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
+      if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
       if (!synced) synced = keepLatency(true); // no window yet: the watchdog tries again
     });
-    video.addEventListener('loadedmetadata', function () { if (resumeAt > 0 && resumeAt < video.duration - 5) video.currentTime = resumeAt; resumeAt = 0; });
+    video.addEventListener('loadedmetadata', function () { if (playing && playing.once) return onceSeek(); if (resumeAt > 0 && resumeAt < video.duration - 5) video.currentTime = resumeAt; resumeAt = 0; });
     video.addEventListener('timeupdate', function () { saveResume(false); });
     video.addEventListener('waiting', function () { if (open && !failed) status('…'); });
     video.addEventListener('error', function () { if (video.getAttribute('src')) next(); });
     video.addEventListener('ended', function () {
       if (!open) return;
+      if (playing.once) { attempts = 1; source = 1; return tune(); } // shorter than its slot: the loop until the next one
       if (!playing.vod) return next();
       saveResume(true);
       if (at + 1 < list.length) zap(1); else stop();
@@ -282,6 +311,7 @@
       if (video.currentTime === lastTime) { if (++stuck >= 4) { stuck = 0; if (!playing.vod && playing.streams.length > 1) source = (source + 1) % playing.streams.length; tune(); } }
       else stuck = 0;
       lastTime = video.currentTime;
+      if (playing.once) return;
       if (!playing.vod && frozen()) return;
       if (synced) keepLatency(false); else synced = keepLatency(true);
     }, 5000);
