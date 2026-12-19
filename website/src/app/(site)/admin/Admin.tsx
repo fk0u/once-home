@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Desk, { DeskBrand } from "@/components/desk/Desk";
 import WatchPlayer from "@/components/WatchPlayer";
+import Channel0 from "./Channel0";
 import { assetKind, ASSETS, REPO } from "@/lib/site";
 import { countryName, regionOf } from "@/lib/regions";
 
@@ -49,7 +50,7 @@ type Health = {
   bot: { checked_at_utc: string; summary: Record<string, number>; servers: { id: string; name: string; kind: string; status: string; latency_ms: number; http_code: number; channels_found: number; note: string }[] } | null;
 };
 
-const TABS = ["Overview", "Issues & logs", "Downloads", "Usage", "Devices", "Countries", "Health", "Live", "Push & config"] as const;
+const TABS = ["Overview", "Issues & logs", "Downloads", "Usage", "Devices", "Countries", "Health", "Live", "Channel 0", "Push & config"] as const;
 type Tab = (typeof TABS)[number];
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -129,6 +130,7 @@ export default function Admin({ title = "ONCE dashboard" }: { title?: string }) 
   const [anErr, setAnErr] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
+  const [seen0, setSeen0] = useState(false); // Channel 0 stays mounted once opened, so a look at another tab keeps unsaved edits
 
   const load = useCallback(async () => {
     setErr("");
@@ -169,7 +171,7 @@ export default function Admin({ title = "ONCE dashboard" }: { title?: string }) 
       </div>
       <div className="tabs admin-tabs" role="tablist">
         {TABS.map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>
+          <button key={t} role="tab" type="button" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); if (t === "Channel 0") setSeen0(true); }}>{t}</button>
         ))}
       </div>
       {err && <p className="dl-sub admin-err">Could not load the fleet: {err}</p>}
@@ -181,6 +183,7 @@ export default function Admin({ title = "ONCE dashboard" }: { title?: string }) 
       {tab === "Countries" && <CountriesTab an={an} ov={ov?.overview} />}
       {tab === "Health" && <HealthTab />}
       {tab === "Live" && <div className="admin-live"><WatchPlayer heading="h2" /></div>}
+      {seen0 && <div hidden={tab !== "Channel 0"}><Channel0 /></div>}
       {tab === "Push & config" && ov && <PushTab ov={ov} reload={load} />}
     </Shell>
   );
