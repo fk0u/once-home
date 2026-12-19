@@ -22,7 +22,7 @@ dependencies {
     implementation compose.materialIconsExtended
     implementation "org.json:json:20250517"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0"
-    testImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.2.0"
+    testImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.5.0"
     ["base", "graphics", "controls", "media", "swing"].each { implementation "org.openjfx:javafx-$it:21.0.5:$fx" }
 }
 
