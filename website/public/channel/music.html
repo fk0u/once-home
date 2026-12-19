@@ -62,7 +62,7 @@ body { display: flex; flex-direction: column; align-items: center; }
 
   function play() {
     var id = idOf(on);
-    if (!ready || !id) { if (ready) player.stopVideo(); return; }
+    if (!ready || !id) { if (ready) { clearTimeout(failTimer); player.stopVideo(); } return; } // not a song: the app around this page plays it
     watch();
     player.loadVideoById({ videoId: id, startSeconds: offset() });
   }
@@ -70,7 +70,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   function load() {
     clearTimeout(timer);
     var x = new XMLHttpRequest();
-    x.open('GET', '/api/public/channel000'); x.timeout = 10000;
+    x.open('GET', '/api/public/channel000?t=' + Date.now()); x.timeout = 10000;
     x.onloadend = function () {
       var j = null; try { j = x.status === 200 && JSON.parse(x.responseText); } catch (e) { }
       var wait = 20000;

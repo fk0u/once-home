@@ -71,6 +71,13 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     video.after(f);
   }
 
+  /** YouTube can't play it here: the ONCE loop until the next programme. */
+  window.addEventListener("message", (e) => {
+    const f = video.parentElement!.querySelector("iframe");
+    if (!f || e.source !== f.contentWindow || !["once:fail", "once:skip"].includes(e.data)) return;
+    songs(false); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
+  }, { signal });
+
   function playOnce(user: boolean) {
     clearTimeout(onceTimer);
     const asked = Date.now();
@@ -83,6 +90,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
       const song = /^https:\/\/www\.youtube\.com\/watch/.test(src);
       songs(song);
+      gen++; if (hls) { hls.destroy(); hls = null; } // the programme before it
       if (song) { video.removeAttribute("src"); video.load(); message("", false); }
       video.loop = !now; // the intro loops; a programme ends and the next one follows
       const seek = () => { if (at > 1) try { video.currentTime = at; } catch { /* live stream: stays at its edge */ } };

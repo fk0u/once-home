@@ -86,8 +86,8 @@ final class Channel000 {
 
     static String name() { JSONObject s = snap; String v = s == null ? "" : s.optString("name"); return v.isEmpty() ? "ONCE" : v; }
 
-    /** Title of the programme on air, or "" (the banner then shows only the channel name). */
-    static String programTitle() { JSONObject n = now(); return n == null ? "" : n.optString("title"); }
+    /** Title of the programme on air, or "" (the banner then shows only the channel name; a song names itself under its picture). */
+    static String programTitle() { JSONObject n = now(); return n == null || isSong(n.optString("url")) ? "" : n.optString("title"); }
 
     /** Who the programme on air is courtesy of ("Arirang TV"), or "". */
     static String programSource() { JSONObject n = now(); return n == null ? "" : n.optString("source"); }

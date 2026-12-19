@@ -781,7 +781,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
         var third by remember { mutableStateOf(false) }
         LaunchedEffect(onAir?.title, onAir?.url, busy) {
             third = false
-            if (onAir == null || busy || Channel000.isSong(onAir.url)) // a song is named under its picture return@LaunchedEffect
+            if (onAir == null || busy || Channel000.isSong(onAir.url)) return@LaunchedEffect // a song is named under its picture
             delay(5000)
             while (true) { third = true; delay(10_000); third = false; delay(600_000) }
         }
@@ -1333,10 +1333,10 @@ private fun SongPlayer(modifier: Modifier) {
                 override fun shouldOverrideUrlLoading(v: android.webkit.WebView, r: android.webkit.WebResourceRequest) = r.isForMainFrame
                 override fun onReceivedError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { if (r.isForMainFrame) Playback.songFailed(v.context) }
                 override fun onReceivedHttpError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceResponse) { if (r.isForMainFrame) Playback.songFailed(v.context) }
-                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.stop(); return true }
+                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.songFailed(v.context); return true }
             }
             webChromeClient = object : android.webkit.WebChromeClient() {
-                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail" || t == "once:skip") Playback.songFailed(v.context, only = t == "once:skip") }
+                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail" || t == "once:skip") Playback.songFailed(v.context, tooOld = t == "once:fail") }
                 override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
             }
             layoutParams = ViewGroup.LayoutParams(-1, -1)

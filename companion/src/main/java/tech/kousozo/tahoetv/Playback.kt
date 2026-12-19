@@ -361,7 +361,7 @@ object Playback {
         recapChannelId = e.channel.channelId
         recapChannelName = e.name
         recapShow = nowOn(Channels.epg, e, java.time.Instant.now())?.title.orEmpty()
-        entry = e; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
+        entry = e; onAir = null; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
         MobileLivePreview.syncProbeGate()
         Channels.remember(c, e)
         Account.publishNowPlaying(c, e.channel.channelId, e.channel.url, e.name)
@@ -431,7 +431,7 @@ object Playback {
     private var songsUp = false; private var songsBad = 0; private var badSong = ""
     fun songUp() { songsUp = true }
     /** The ONCE loop until the next programme. */
-    fun songFailed(c: Context, only: Boolean = false) { val e = entry ?: return; if (!song) return; if (!only) songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
+    fun songFailed(c: Context, tooOld: Boolean = false) { val e = entry ?: return; if (!song) return; if (tooOld) songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
     /** Channel 000 has a song on: it plays in YouTube's own player, only while that is on screen. */
     val song get() = Channel000.isOnce(entry) && Channel000.isSong(onAir?.url)
     fun toggle() { if (song) { paused = !paused; return }; val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }

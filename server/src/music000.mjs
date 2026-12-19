@@ -8,13 +8,13 @@ export const isYouTube = (url) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{
 
 const plain = (s) => String(s || "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const bare = (s) => plain(String(s || "").replace(/\(.*?\)|\[.*?\]/g, "")) || plain(s); // "Song (feat. X)" is "Song"
-const unescape = (s) => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const decode = (s) => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 export function seconds(iso) { // PT3M41S
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
   return m ? (m[1] || 0) * 3600 + (m[2] || 0) * 60 + +(m[3] || 0) : 0;
 }
 
-const OTHER = /\b(cover(ed)?|karaoke|reaction|instrumental|sped ?up|slowed|nightcore|8d|tutorial|dance practice|teaser|short(s)?|parody)\b/i;
+const OTHER = /\b(cover(ed)?|karaoke|reaction|instrumental|sped ?up|slowed|nightcore|8d|tutorial|dance practice|teaser|short(s)?|parody|remix)\b/i;
 /** Is this video the song itself? Its title names the song, and its title or channel the artist. What the screen says is
  *  playing must be what plays: no match, no song. [names], [artists]: as the chart writes them, and in Latin letters.
  *  0 = another video; higher = closer to the artist's own official one. */
@@ -24,7 +24,8 @@ export function match(names, artists, title, channel) {
   const own = who.some((w) => c.includes(w));
   if (!names.map(bare).some((n) => n && t.includes(n)) || !(own || who.some((w) => t.includes(w)))) return 0;
   if (OTHER.test(title) && !names.some((n) => OTHER.test(n))) return 0;
-  return 1 + (own ? 2 : 0) + (/official|m\/?v|music video|video klip/i.test(title) ? 2 : 0) - (/lyric|lirik|\blive\b|audio/i.test(title) ? 2 : 0);
+  return 1 + (own ? 2 : 0) + (/official|m\/?v|music video|video klip/i.test(title) ? 2 : 0) + (/\bm\/?v\b|music video|video klip/i.test(title) ? 1 : 0)
+    - (/lyric|lirik|\blive\b|audio/i.test(title) ? 2 : 0);
 }
 
 /** The video may play in our page, in Indonesia, for everyone, and is as long as a song. */
@@ -34,7 +35,8 @@ function playable(v) {
     && !(r?.blocked || []).includes("ID") && (!r?.allowed || r.allowed.includes("ID")) && v.contentDetails?.contentRating?.ytRating !== "ytAgeRestricted";
 }
 
-/** [state]: { at, songs: {id: [], kr: []}, found: {"artist|song": {v, at}} }, as it was saved. Returns the new one. */
+/** [state]: { at, songs: {id: [], kr: []}, found: {"artist|song": {v, at}} }, as it was saved. Returns the new one. A chart that
+ *  went wrong keeps its songs, and the searches already paid for are kept: [error] says so, and [at] stays. */
 export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = Date.now() } = {}) {
   const get = async (url) => {
     const r = await fetchImpl(url, { signal: AbortSignal.timeout(10_000) });
@@ -45,8 +47,8 @@ export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = 
   const found = {};
   for (const [k, f] of Object.entries(state.found || {})) if (now - f.at < (f.v ? 28 : 7) * DAY) found[k] = f;
   const songs = { ...state.songs };
-  let searches = 0;
-  for (const chart of charts) {
+  let searches = 0, error = "";
+  for (const chart of charts) try {
     if (!CHARTS[chart]) continue;
     let rows = (await get(`https://rss.applemarketingtools.com/api/v2/${chart}/music/most-played/50/songs.json`)).feed?.results || [];
     if (chart === "kr") rows = rows.filter((r) => (r.genres || []).some((g) => g.name === "K-Pop"));
@@ -65,7 +67,7 @@ export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = 
         if (searches >= SEARCHES) continue;
         searches++;
         const s = await yt("search", { part: "snippet", type: "video", videoEmbeddable: "true", videoCategoryId: "10", regionCode: "ID", maxResults: "10", q: `${artist} ${name} official mv` });
-        const best = (s.items || []).filter((v) => v.id?.videoId).map((v) => [match(names, artists, unescape(v.snippet?.title), unescape(v.snippet?.channelTitle)), v.id.videoId])
+        const best = (s.items || []).filter((v) => v.id?.videoId).map((v) => [match(names, artists, decode(v.snippet?.title), decode(v.snippet?.channelTitle)), v.id.videoId])
           .reduce((a, b) => (b[0] > a[0] ? b : a), [0, ""]); // the first of the closest: YouTube's own order
         found[k] = { v: best[1], at: now };
       }
@@ -76,12 +78,12 @@ export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = 
       const j = await yt("videos", { part: "snippet,contentDetails,status", id: picks.slice(i, i + 50).map((p) => p.v).join(",") });
       for (const v of j.items || []) info.set(v.id, v);
     }
-    const list = picks.filter((p, i) => info.has(p.v) && playable(info.get(p.v)) && match(p.names, p.artists, info.get(p.v).snippet?.title, info.get(p.v).snippet?.channelTitle) > 0 && picks.findIndex((x) => x.v === p.v) === i).map((p) => {
+    const list = picks.filter((p, i) => info.has(p.v) && playable(info.get(p.v)) && match(p.names, p.artists, decode(info.get(p.v).snippet?.title), decode(info.get(p.v).snippet?.channelTitle)) > 0 && picks.findIndex((x) => x.v === p.v) === i).map((p) => {
       const v = info.get(p.v);
       return { id: `yt-${p.v}`, title: p.title.slice(0, 120), description: "", category: CHARTS[chart], url: `https://www.youtube.com/watch?v=${p.v}`,
         duration: seconds(v.contentDetails.duration), poster: `https://i.ytimg.com/vi/${p.v}/hqdefault.jpg`, live: false, source: `YouTube · ${String(v.snippet?.channelTitle || "").slice(0, 60)}` };
     });
     if (list.length >= 5) songs[chart] = list; // a bad day keeps yesterday's songs
-  }
-  return { at: now, songs, found };
+  } catch (e) { error = e.message; }
+  return { at: error ? state.at || 0 : now, songs, found, error };
 }

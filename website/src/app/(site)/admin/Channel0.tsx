@@ -108,7 +108,7 @@ function ProgramForm({ value, onDone, onCancel }: { value: Program; onDone: (p: 
       <div className="field"><label htmlFor="c0-cat">Category</label><input className="input" id="c0-cat" list="c0-cats" maxLength={40} placeholder="Film, News, Kids…" value={p.category} onChange={set("category")} /></div>
       {!!metas?.length && <div className="c0-metas wide">{metas.map((m) => <button key={m.type + m.id} type="button" onClick={() => use(m)}><Poster p={{ title: m.name, poster: m.poster }} /><span>{m.name}<small>{[m.year, m.type === "series" ? "Series" : "Film"].filter(Boolean).join(", ")}</small></span></button>)}</div>}
       <div className="field wide"><label htmlFor="c0-poster">Picture link (optional)</label><input className="input" id="c0-poster" type="url" pattern="https?://.+" value={p.poster} onChange={set("poster")} /></div>
-      <div className="field wide"><label htmlFor="c0-source">Courtesy of (shown on screen)</label><input className="input" id="c0-source" maxLength={80} placeholder={p.live ? p.title || "The channel's name" : "Internet Archive"} value={p.source || ""} onChange={set("source")} /></div>
+      <div className="field wide"><label htmlFor="c0-source">Courtesy of (shown on screen)</label><input className="input" id="c0-source" maxLength={80} placeholder={p.live ? p.title || "The channel's name" : "For example: Internet Archive"} value={p.source || ""} onChange={set("source")} /></div>
       <div className="field wide"><label htmlFor="c0-desc">Description (optional)</label><textarea className="input c0-text" id="c0-desc" rows={3} maxLength={1000} value={p.description} onChange={set("description")} /></div>
       <div className="field wide"><label className="c0-check"><input type="checkbox" checked={!!p.live} onChange={(e) => setP({ ...p, live: e.target.checked })} />This is a live channel to relay, not a file</label><span className="c0-label">{p.live ? "Stay on it for" : "Length"}</span>
         <div className="c0-len">{unit("h", "h", 24)}{unit("m", "min", 59)}{unit("s", "s", 59)}<button className="btn small" type="button" disabled={!p.url || p.live} onClick={() => read()}>Read from the video</button></div>
@@ -139,7 +139,7 @@ export default function Channel0({ active = true }: { active?: boolean }) {
     try {
       const l = await call<Loaded>(PATH);
       setErr("");
-      if (keep && dirtyRef.current) { setSaved((s) => (s ? { ...s, preview: l.preview, guide: l.guide } : l)); return; }
+      if (keep && dirtyRef.current) { setSaved((s) => (s ? { ...s, preview: l.preview, guide: l.guide, music: l.music } : l)); return; }
       setSaved(l); setCfg(config(l)); setStale(false);
     } catch (e) { if (!keep) setErr((e as { status?: number }).status === 404 ? "This server is older than the Channel 0 page: update server/ first." : (e as Error).message); }
   }, []);

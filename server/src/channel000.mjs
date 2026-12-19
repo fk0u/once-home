@@ -106,8 +106,8 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
       if (!days.length) return { error: `Block "${name}" needs at least one day` };
       const chart = CHARTS[b.chart] ? b.chart : ""; // today's songs of that chart, the categories only until there are any
       if (!categories.length && !chart) return { error: `Block "${name}" needs at least one category` };
-      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, chart, whole: !!b.whole,
-        max: Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
+      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, chart, whole: !chart && !!b.whole, // songs fill their whole block
+        max: chart ? 0 : Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
     }
     auto = { on: !!input.auto?.on, blocks };
   }
@@ -263,12 +263,14 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
   async function refreshMusic(force = false) {
     const t = now(), charts = cfg.auto?.on ? [...new Set(cfg.auto.blocks.map((b) => b.chart).filter(Boolean))] : [];
     if (!enabled || !youtubeKey || !charts.length || musicBusy) return false;
-    const missing = charts.some((c) => !music.songs[c]?.length);
-    if (!force && (t - musicTried < 3_600_000 || (!missing && (t - music.at < 20 * 3_600_000 || onAir(air(), t)?.block?.chart)))) return false;
+    const missing = charts.some((c) => !music.songs[c]?.length), playing = onAir(air(), t)?.block?.chart;
+    if (!force && (t - musicTried < 3_600_000 || music.songs[playing]?.length || (!missing && t - music.at < 20 * 3_600_000))) return false;
     musicBusy = true; musicTried = t;
     try {
-      music = await fetchMusic(charts, music, { key: youtubeKey, fetchImpl, now: t });
+      const { error, ...fresh } = await fetchMusic(charts, music, { key: youtubeKey, fetchImpl, now: t });
+      music = fresh;
       writeFileSync(musicFile, JSON.stringify(music), { mode: 0o600 });
+      if (error) throw new Error(error);
       return true;
     } catch (e) { console.warn(`[channel000] music: ${e.message}`); return false; } finally { musicBusy = false; }
   }

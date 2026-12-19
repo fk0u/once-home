@@ -220,7 +220,9 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
   assert.ok(match(["Dynamite"], ["BTS"], "BTS (방탄소년단) 'Dynamite' Official MV", "HYBE LABELS") > 0);
   assert.ok(match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK - ‘뚜두뚜두 (DDU-DU DDU-DU)’ M/V", "BLACKPINK") > match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK DDU-DU DDU-DU Lyrics", "Fan"));
   const k = [["Titik Nadir (feat. Monita Tahalea)"], ["Kahitna"]]; // the label's music video before the artist's lyric video
-  assert.ok(match(...k, "Kahitna Feat. Monita Tahalea - Titik Nadir (Official Music Video)", "Musica Studios") >= match(...k, "KAHITNA - Titik Nadir (Official Lyric Video)", "Kahitna"));
+  assert.ok(match(...k, "Kahitna Feat. Monita Tahalea - Titik Nadir (Official Music Video)", "Musica Studios") > match(...k, "KAHITNA - Titik Nadir (Official Lyric Video)", "Kahitna"));
+  assert.equal(match(["Hype Boy"], ["NewJeans"], "NewJeans - Ditto (Hype Boy Remix)", "NewJeans"), 0);
+  assert.ok(match(["Tom & Jerry"], ["A"], "A - Tom & Jerry (Lyrics)", "A") > 0);
   assert.equal(match(["Teh Hijau"], ["Tulus"], "BTS (방탄소년단) 'Dynamite' Official MV", "HYBE LABELS"), 0); // another song
   assert.equal(match(["Hello"], ["Adele"], "Lionel Richie - Hello (Official Video)", "LionelRichieVEVO"), 0); // same name, another artist
   assert.deepEqual([seconds("PT3M41S"), seconds("PT1H"), seconds("P1D")], [221, 3600, 0]);
@@ -240,14 +242,19 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
   const searches = () => asked.filter((u) => u.includes("/search")).length, before = searches();
   await fetchMusic(["id"], first, { key: "K", fetchImpl, now: 2000 });
   assert.equal(searches(), before); // remembered
+  let paid = 0; // a request that fails half-way: what was searched is kept, the day isn't done
+  const half = await fetchMusic(["id"], { at: 5 }, { key: "K", now: 3000, fetchImpl: async (u) => (u.includes("/search") && ++paid > 3 ? { ok: false, status: 403 } : fetchImpl(u)) });
+  assert.deepEqual([Object.keys(half.found).length, half.at, half.error], [3, 5, "HTTP 403 from www.googleapis.com"]);
 
   const dir = mkdtempSync(join(tmpdir(), "c000-")); let t = at("2026-12-10T08:00:00Z"); // 16:00 WITA
   try {
     const ch = createChannel000({ dataDir: dir, token: "t", now: () => t, youtubeKey: "K", fetchImpl });
     const put = async (body) => { let code; const req = Object.assign((await import("node:stream")).Readable.from([Buffer.from(JSON.stringify(body))]), { headers: {}, socket: {} }); let out = ""; await ch.admin(req, { writeHead: (c) => { code = c; }, end: (b) => { out = b; } }, "", "PUT", {}, "http://x"); return [code, JSON.parse(out)]; };
-    const [code] = await put({ name: "ONCE", tz_offset_min: 480, programs: library, auto: { on: true, blocks: [block("hits", "Daily Hits", "16:00", "18:00", [], { chart: "id" })] } });
+    const [code] = await put({ name: "ONCE", tz_offset_min: 480, programs: library, auto: { on: true, blocks: [block("hits", "Daily Hits", "16:00", "18:00", [], { chart: "id", whole: true, max: 2 })] } });
     assert.equal(code, 200);
-    while (!(await ch.refreshMusic(true))) await new Promise((r) => setTimeout(r, 5));
+    let got = false;
+    for (let i = 0; !got && i < 200; i++) { got = await ch.refreshMusic(true); if (!got) await new Promise((r) => setTimeout(r, 5)); }
+    assert.ok(got); assert.equal(ch.config.auto.blocks[0].whole, false);
     const read = async () => { let out; await ch.handle({ headers: {}, url: "/api/public/channel000" }, { writeHead() {}, end: (b) => { out = JSON.parse(b); } }, "/api/public/channel000", "GET", {}, "http://x"); return out; };
     const now = (await read()).now;
     assert.match(now.url, /youtube\.com/); assert.equal(now.block, "Daily Hits"); assert.equal(now.source, "YouTube · Label");

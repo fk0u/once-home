@@ -978,20 +978,20 @@ public class LiveTv extends Activity {
                 @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { songsFailed(v); return true; }
             });
             w.setWebChromeClient(new android.webkit.WebChromeClient() {
-                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:skip".equals(t)) { songsBad--; songsFailed(v); } else if ("once:fail".equals(t)) songsFailed(v); }
+                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:skip".equals(t)) songsFailed(v); else if ("once:fail".equals(t)) { songsBad++; songsFailed(v); } }
                 @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); } // not the grey play sign
             });
             songs = w;
             surfaceRoot.addView(w, 1, new FrameLayout.LayoutParams(-1, -1)); // over the video, under everything else
             w.loadUrl(tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "") + "/channel/music.html?lang=" + TvViewer.get(this).getLanguage());
-        } catch (RuntimeException e) { songsFailed(songs); } // no WebView on this TV
+        } catch (RuntimeException e) { songsBad++; songsFailed(songs); } // no WebView on this TV
     }
     void songsFailed(android.webkit.WebView w) {
         ui.post(() -> {
             if (w != songs || isFinishing()) return;
             tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar lagu 000 gagal → putaran ONCE");
             M3u.Channel on = Channel000.program(); songSkip = on == null ? "" : on.getUrl();
-            songsBad++; closeSongs(); source = 1; play(false);
+            closeSongs(); source = 1; play(false);
         });
     }
     void closeSongs() {
