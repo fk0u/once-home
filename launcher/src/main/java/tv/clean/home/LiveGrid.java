@@ -104,7 +104,6 @@ final class LiveGrid {
             nowLine.setVisibility(nx >= 0 && nx <= gridW ? View.VISIBLE : View.GONE);
             nowLine.setTranslationX(chanW + nx);
         }
-        Channel000.guide(null);
         a.ui.removeCallbacks(ticker); a.ui.postDelayed(ticker, 30_000);
     }
     final Runnable ticker = this::tick;
@@ -116,6 +115,13 @@ final class LiveGrid {
         View f = a.getCurrentFocus();
         if (f != null && f.getTag() instanceof Object[]) focusRow = (int) ((Object[]) f.getTag())[2];
         rebuild(focusRow, -1);
+    }
+
+    /** New rows for channel 000 (the first row): redraw, unless the viewer is far down the list. */
+    void onceChanged() {
+        View f = a.getCurrentFocus();
+        int row = f != null && f.getTag() instanceof Object[] ? (int) ((Object[]) f.getTag())[2] : 0;
+        if (!chans.isEmpty() && chans.get(0) == LiveTv.ONCE_CHANNEL && row < BATCH) rebuild(row, -1);
     }
 
     /** Draw the ruler and every row for the current window; focus [row], at the cell under [atX] (or the one on air). */

@@ -1135,7 +1135,10 @@ internal fun seekForward(player: ExoPlayer, ms: Long) {
 
 internal fun nowOn(epg: Epg?, e: LocalTv.Entry, now: Instant) = scheduleOf(epg, e, now).firstOrNull()?.takeIf { it.start <= now }
 /** Now and next on [e]; channel 000 answers from its own guide, also while [epg] is still loading. */
-internal fun scheduleOf(epg: Epg?, e: LocalTv.Entry, now: Instant) = Epg.of(epg).schedule(e.name, now, e.channel.tvgId)
+internal fun scheduleOf(epg: Epg?, e: LocalTv.Entry, now: Instant): List<Epg.Programme> {
+    if (Channel000.isOnce(e)) Channels.onceGuide // read, so a screen showing it redraws when the schedule changes
+    return Epg.of(epg).schedule(e.name, now, e.channel.tvgId)
+}
 
 object HM {
     fun format(temporal: java.time.temporal.TemporalAccessor): String =

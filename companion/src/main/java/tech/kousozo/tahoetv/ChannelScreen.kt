@@ -59,8 +59,8 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
     }
     val scrapedBmp = scrapedLogo?.let { rememberNetImage(it) } ?: logo
     val progThumb = progThumbUrl?.let { rememberNetImage(it) }
-    val today = java.time.LocalDate.now()
-    val later = schedule.filter { it.start > now && it.start.atZone(java.time.ZoneId.systemDefault()).toLocalDate() == today }.take(8)
+    val today = java.time.LocalDate.now(PhoneRegion.viewer.zone)
+    val later = schedule.filter { it.start > now && it.start.atZone(PhoneRegion.viewer.zone).toLocalDate() == today }.take(8)
     val sources = listOf(e.channel) + e.alternates
     val live = remember(now, e) { sources.count { SourceHealth.status(it.url)?.live == true } }
     val checked = remember(now, e) { sources.any { SourceHealth.status(it.url) != null } }

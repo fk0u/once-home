@@ -234,7 +234,7 @@ public class Live extends Activity {
     void load() {
         String lang = TvViewer.get(this).getLanguage();
         Channel000.refresh(this, null);
-        Channel000.guide(this::guideChanged);
+        Channel000.guide(this::onceChanged);
         fetch(this, l -> {
                     subLoaded = true;
                     if (retryBtn != null) retryBtn.setVisibility(View.GONE);
@@ -248,6 +248,24 @@ public class Live extends Activity {
                     sub.setText(I18n.get(lang, "tv.guide_load_failed"));
                     if (retryBtn != null && !isFinishing()) { retryBtn.setVisibility(View.VISIBLE); if (all.isEmpty()) retryBtn.requestFocus(); }
                 });
+    }
+
+    /** Channel 000's schedule, followed while the screen is open. Only its own row is touched: a full redraw would lose the viewer's place. */
+    private List<Epg.Programme> onceSeen;
+    private final Runnable onceFollow = new Runnable() { @Override public void run() { Channel000.guide(null); onceChanged(); ui.postDelayed(this, 30_000); } };
+    @Override protected void onStart() { super.onStart(); ui.post(onceFollow); }
+    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(onceFollow); }
+
+    void onceChanged() {
+        List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
+        if (now == onceSeen || isFinishing() || isDestroyed() || all.isEmpty()) return;
+        onceSeen = now;
+        if (grid != null) { grid.onceChanged(); return; }
+        if (rows == null || list.isEmpty() || list.get(0) != LiveTv.ONCE_CHANNEL || rows.getChildCount() == 0) return;
+        Epg.Programme p = onAir(LiveTv.ONCE_CHANNEL, Instant.now());
+        TextView sub = rows.getChildAt(0).findViewWithTag("prog");
+        if (sub != null && p != null) sub.setText(p.getTitle());
+        if (cur == LiveTv.ONCE_CHANNEL) detail(cur);
     }
 
     /** New guide data: redraw what shows programmes. */
@@ -428,7 +446,7 @@ public class Live extends Activity {
     void ready(List<LocalTv.Entry> l) {
         all = new ArrayList<>(Kids.channels(this, l)); // kids profile: kids' and documentary channels only
         all.remove(LiveTv.ONCE_CHANNEL);
-        if (!all.isEmpty() && (!Kids.on(this) || Kids.channelAllowed(this, LiveTv.ONCE_CHANNEL))) all.add(0, LiveTv.ONCE_CHANNEL); // 000, as in the player
+        if (!Kids.on(this) || Kids.channelAllowed(this, LiveTv.ONCE_CHANNEL)) all.add(0, LiveTv.ONCE_CHANNEL); // 000, as in the player
         if (grid != null) { grid.show(all); return; }
         filterCat();
         if (!subLoaded) { subLoaded = true; sub.setText(subtitle(Cfg.p(this).getString("province", ""))); }
@@ -526,6 +544,7 @@ public class Live extends Activity {
             LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
             TextView nm = t(e.getName() + (e.getNear() ? "  •" : ""), 24, 400, 0xFFFFFFFF);
             TextView pr = t(p != null ? p.getTitle() : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), e.getCategory()), 21, 500, 0xA6FFFFFF); // no guide data: the channel's category instead of an empty line
+            pr.setTag("prog");
             col.addView(nm);
             LinearLayout.LayoutParams prl = new LinearLayout.LayoutParams(-2, -2); prl.topMargin = px(6); col.addView(pr, prl);
             LinearLayout.LayoutParams cl2 = new LinearLayout.LayoutParams(0, -2, 1); cl2.setMarginStart(px(20)); r.addView(col, cl2);

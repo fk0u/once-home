@@ -316,10 +316,10 @@ test("the playlist door opens only for the folder of a programme, also when its 
   try {
     writeFileSync(join(dir, "channel000.json"), JSON.stringify({ ...base, programs: [
       { id: "a", title: "A", url: "https://films.invalid", duration: 60 }, { id: "b", title: "B", url: "https://tv.invalid/one/live.m3u8", duration: 60 }], daily: [], slots: [], filler: [] }));
-    const ch = createChannel000({ dataDir: dir, token: "t" });
+    const ch = createChannel000({ dataDir: dir, token: "t", fetchImpl: async () => { throw new Error("no network"); } });
     const code = async (fn) => { let c = 0; await fn({ writeHead(n) { c = n; }, end() {} }); return c; };
     const ask = (u) => code((res) => ch.handle({ headers: {}, url: "/api/public/channel000/hls?u=" + encodeURIComponent(u) }, res, "/api/public/channel000/hls", "GET", {}, "http://x"));
     const [other, up, near, own, part] = await Promise.all(["https://elsewhere.invalid/x.m3u8", "https://tv.invalid/one/../two/x.m3u8", "https://films.invalid.evil.invalid/x.m3u8", "https://films.invalid/x.m3u8", "https://tv.invalid/one/720.m3u8"].map(ask));
-    assert.deepEqual([other, up, near, own, part], [403, 403, 403, 502, 502]); // 502: let through, but the host does not exist
+    assert.deepEqual([other, up, near, own, part], [403, 403, 403, 502, 502]); // 502: let through, but the host does not answer
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -59,6 +59,7 @@ export function createStream({ dataDir, what, ffmpeg = "ffmpeg" }) {
   }
 
   function start() {
+    for (const f of readdirSync(out)) rmSync(join(out, f)); // segments of the last run
     began = Date.now(); shown = ""; draw();
     const font = join(ART, "font.ttf");
     const text = (file, size, color, x, y) => `drawtext=fontfile=${font}:textfile=${join(dir, file)}:reload=1:expansion=none:fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}`;
@@ -91,7 +92,6 @@ export function createStream({ dataDir, what, ffmpeg = "ffmpeg" }) {
       if (!ready) return false;
       try { tracks = JSON.parse(readFileSync(join(dir, "tracks.json"), "utf8")).filter((t) => t.title && t.duration > 0); } catch { tracks = []; }
       mkdirSync(out, { recursive: true });
-      for (const f of readdirSync(out)) rmSync(join(out, f)); // segments of the last run
       start();
       timer = setInterval(() => { try { draw(); } catch (e) { console.warn(`[channel000] stream: ${e.message}`); } }, 5_000); timer.unref();
       return true;
