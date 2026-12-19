@@ -31,6 +31,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -798,6 +800,19 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                     Text(on.title.orEmpty(), color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (on.source.isNotBlank()) Text(tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_source", on.source), color = Color.White.copy(alpha = 0.75f), fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+            }
+        }
+        // ONCE's logo and the clock over channel 000's films. Never over YouTube's player, whose page has its own bar
+        if (onAir?.title != null && !Channel000.isSong(onAir.url) && !visible && !busy && slate == null && !Nav.inPip) {
+            var clock by remember { mutableStateOf(HM.format(Instant.now())) }
+            LaunchedEffect(Unit) { while (true) { clock = HM.format(Instant.now()); delay(1_000) } }
+            Row(
+                Modifier.align(Alignment.TopEnd).zIndex(2f).let { if (full) it.displayCutoutPadding() else it }.padding(if (full) 24.dp else 12.dp).alpha(0.85f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                rememberNetImage(Channel000.logo)?.let { Image(it, null, Modifier.height(if (full) 28.dp else 20.dp)) }
+                Text(clock, color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label, fontWeight = FontWeight.Bold,
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 8f)))
             }
         }
         feedbackPill?.let { msg ->

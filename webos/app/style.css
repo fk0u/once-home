@@ -203,6 +203,10 @@ body.previewing .hero .logo.big { opacity: 0; }
 #thirdNow { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #ffb066; }
 #third b { font-size: 40px; font-weight: 700; margin: 4px 0; }
 #thirdSource { font-size: 24px; color: rgba(255,246,236,.75); }
+#bug { pointer-events: none; position: absolute; right: 80px; top: 50px; display: flex; align-items: center; opacity: 0; transition: opacity .4s; }
+#bug.show { opacity: .85; }
+#bug img { max-width: 110px; max-height: 64px; margin-right: 18px; }
+#bug span { font-size: 36px; font-weight: 700; text-shadow: 0 2px 10px #000; }
 #osdTop { position: absolute; left: 80px; right: 80px; top: 50px; display: flex; justify-content: space-between; align-items: center; opacity: 0; transition: opacity .25s; }
 #osdTop.show { opacity: 1; }
 #osdBadge { font-size: 20px; font-weight: 700; letter-spacing: 2px; padding: 8px 16px; border-radius: 8px; }

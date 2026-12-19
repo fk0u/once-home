@@ -7,7 +7,8 @@
 <title>ONCE 000</title>
 <!-- Channel 000's songs in YouTube's own player, for the TV, phone and webOS apps and the web player. It follows
      /api/public/channel000 by itself: every screen is at the same second of the same song. YouTube's rules: the player is
-     always visible and nothing is drawn over it, so what is on and who it is courtesy of stand under it. ES5 (old TVs). -->
+     always visible and nothing is drawn over it, so the channel's logo, what is on, who it is courtesy of and the clock stand
+     under it; only once a video has ended does the ONCE card take its place. ES5 (old TVs). -->
 <style>
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0d1514; color: #fff6ec; font-family: Quicksand, "Noto Sans", Roboto, sans-serif; }
@@ -17,19 +18,24 @@ body { display: flex; flex-direction: column; align-items: center; }
 #box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; }
 #bar { width: 100%; padding: 1.6vh 4vw 2.6vh; display: flex; align-items: center; }
 #bar i { width: .5vh; min-width: 4px; height: 8.4vh; border-radius: 4px; background: #ffb066; margin-right: 1.6vw; flex-shrink: 0; }
+#logo { height: 9vh; max-width: 16vh; object-fit: contain; margin-right: 1.8vw; flex-shrink: 0; }
+#clock { margin-left: 2.4vw; padding-left: 2.4vw; border-left: 1px solid rgba(255, 246, 236, .18); font-weight: 700; font-size: 5vh; line-height: 1.5; flex-shrink: 0; }
+#card { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #0d1514; display: none; align-items: center; justify-content: center; }
+#card.show { display: flex; }
+#card img { width: 24%; max-height: 50%; object-fit: contain; }
 #text { flex: 1; min-width: 0; }
 #text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #kicker { color: #ffb066; font-weight: 700; letter-spacing: .08em; font-size: 1.9vh; text-transform: uppercase; }
 #title { font-weight: 700; font-size: 3.7vh; line-height: 1.3; }
 #source, #next { font-size: 2vh; color: rgba(255, 246, 236, .72); }
 #next { max-width: 34vw; text-align: right; margin-left: 3vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-aspect-ratio: 16/10) { #kicker, #source { font-size: 12px; } #title { font-size: 17px; } #next { display: none; } #bar { padding: 8px 16px 12px; } #bar i { height: 48px; } }
-@media (max-height: 300px) and (min-aspect-ratio: 16/10) { #bar { padding: 4px 14px 6px; } #bar i { height: 26px; } #kicker, #next { display: none; } #title { font-size: 13px; } #source { font-size: 10px; } }
+@media (max-aspect-ratio: 16/10) { #kicker, #source { font-size: 12px; } #title { font-size: 17px; } #next { display: none; } #bar { padding: 8px 16px 12px; } #bar i { height: 48px; } #logo { height: 44px; max-width: 64px; margin-right: 12px; } #clock { font-size: 20px; margin-left: 12px; padding-left: 12px; } }
+@media (max-height: 300px) and (min-aspect-ratio: 16/10) { #bar { padding: 4px 14px 6px; } #bar i { height: 26px; } #kicker, #next { display: none; } #title { font-size: 13px; } #source { font-size: 10px; } #logo { height: 28px; } #clock { font-size: 15px; } }
 </style>
 </head>
 <body>
-<div id="stage"><div id="box"><div id="yt"></div></div></div>
-<div id="bar"><i></i><div id="text"><div id="kicker"></div><div id="title">ONCE</div><div id="source"></div></div><div id="next"></div></div>
+<div id="stage"><div id="box"><div id="yt"></div><div id="card"><img id="cardLogo" src="/assets/logo-mark.svg" alt=""></div></div></div>
+<div id="bar"><img id="logo" src="/assets/logo-mark.svg" alt=""><i></i><div id="text"><div id="kicker"></div><div id="title">ONCE</div><div id="source"></div></div><div id="next"></div><div id="clock"></div></div>
 <script>
 (function () {
   'use strict';
@@ -47,11 +53,17 @@ body { display: flex; flex-direction: column; align-items: center; }
     $('box').style.width = Math.floor(w) + 'px'; $('box').style.height = Math.floor(w * 9 / 16) + 'px';
   }
 
+  /** The viewer's own time of day, by the server's clock: many TVs run minutes off. */
+  function clock() { var d = new Date(Date.now() - shift), m = d.getMinutes(); $('clock').textContent = d.getHours() + (m < 10 ? '.0' : '.') + m; setTimeout(clock, 60200 - d.getTime() % 60000); }
+  function card(up) { $('card').className = up ? 'show' : ''; }
+  function brand(url) { if (url && $('logo').getAttribute('src') !== url) { $('logo').src = url; $('cardLogo').src = url; } }
+  $('logo').onerror = function () { brand('/assets/logo-mark.svg'); };
+
   function show() {
     $('kicker').textContent = W[0] + (on && on.block ? '  ·  ' + on.block : '');
     $('title').textContent = on ? on.title : 'ONCE';
     $('source').textContent = on && on.source ? W[1] + on.source : '';
-    $('next').textContent = next ? W[2] + next.title : '';
+    $('next').textContent = next && !(on && next.title === on.title) ? W[2] + next.title : '';
     fit();
   }
 
@@ -63,7 +75,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   function play() {
     var id = idOf(on);
     if (!ready || !id) { if (ready) { clearTimeout(failTimer); player.stopVideo(); } return; } // not a song: the app around this page plays it
-    watch();
+    watch(); card(false);
     player.loadVideoById({ videoId: id, startSeconds: offset() });
   }
 
@@ -75,7 +87,7 @@ body { display: flex; flex-direction: column; align-items: center; }
       var j = null; try { j = x.status === 200 && JSON.parse(x.responseText); } catch (e) { }
       var wait = 20000;
       if (j && j.server_time) {
-        shift = Date.now() - Date.parse(j.server_time);
+        shift = Date.now() - Date.parse(j.server_time); brand(j.logo_url);
         var was = on && on.url + on.start; on = j.now; next = (j.next || [])[0] || null; show();
         if ((on && on.url + on.start) !== was) play();
         wait = on ? Math.min(60000, Math.max(1000, Date.parse(on.end) + shift - Date.now() + 700)) : 20000;
@@ -90,7 +102,8 @@ body { display: flex; flex-direction: column; align-items: center; }
       events: {
         onReady: function () { ready = true; play(); },
         onStateChange: function (e) { // an advertisement or a slow start put it behind: back to everybody's second
-          if (e.data === 1) tell('once:up');
+          if (e.data === 1) { card(false); tell('once:up'); }
+          if (e.data === 0) card(true); // over before the next one starts: no row of other videos
           if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
         },
         onAutoplayBlocked: function () { // a browser that wants a click before sound: the picture first, the sound at the first click
@@ -107,7 +120,7 @@ body { display: flex; flex-direction: column; align-items: center; }
     else if (e.data === 'once:pause') { clearTimeout(failTimer); player.pauseVideo(); } else if (e.data === 'once:play') { play(); }
   });
   window.addEventListener('resize', fit);
-  show(); load(); watch();
+  show(); clock(); load(); watch();
   var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 })();
 </script>

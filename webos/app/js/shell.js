@@ -26,6 +26,7 @@
     '    <p id="slateKeys" class="small"></p>',
     '  </div>',
     '  <div id="third"><i></i><div><span id="thirdNow"></span><b id="thirdTitle"></b><span id="thirdSource"></span></div></div>',
+    '  <div id="bug"><img id="bugLogo" alt=""><span id="bugClock"></span></div>',
     '  <div id="osdTop"><span id="osdBadge"></span><span id="osdClock"></span></div>',
     '  <div id="osd">',
     '    <div id="osdLogo" class="logo"></div>',

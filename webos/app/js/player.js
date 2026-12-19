@@ -93,6 +93,14 @@
       thirdTimer = setTimeout(function () { third(600000); }, 12000);
     }, wait);
   }
+  /** ONCE's logo and the clock in the corner of channel 000's films, whenever the banner isn't up. Never over YouTube's
+   *  player, whose page has its own bar. */
+  function bug() {
+    var on = open && playing && playing.once && !failed && !video.loop && $('songs').hidden && !$('osd').className && !$('osdTop').className && video.currentTime > 0;
+    if (on) { $('bugClock').textContent = U.clock(new Date().getTime()); if ($('bugLogo').getAttribute('src') !== playing.logos[0]) $('bugLogo').src = playing.logos[0]; }
+    $('bug').className = on ? 'show' : '';
+  }
+  setInterval(bug, 1000);
   function onceSeek() {
     var to = D.onceOffset(video.getAttribute('src'));
     if (to > 1 && isFinite(video.duration) && to < video.duration - 1) video.currentTime = to;

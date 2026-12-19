@@ -154,6 +154,36 @@ test("automatic line-up: something is on every minute of a week, with no gaps or
   for (let t = from; t < from + 2 * 86400e3; t += 61e3) { const a = onAir(cfg, t); assert.ok(a.start <= t && t < a.end); }
 });
 
+test("automatic line-up: a series goes on where it stopped the night before", () => {
+  const programs = [1, 2, 3, 4, 5].map((i) => ({ id: `e${i}`, title: `Episode ${i}`, category: "Serial", url: `https://x.test/${i}.mp4`, duration: 45 * 60 }));
+  const { cfg } = sanitizeChannel({ name: "ONCE", tz_offset_min: 480, programs, auto: { on: true, blocks: [
+    { id: "s", name: "Serial", from: "03:00", to: "05:00", days: [0, 1, 2, 3, 4, 5, 6], categories: ["Serial"], whole: true, serial: true, max: 2 }] } });
+  assert.equal(cfg.auto.blocks[0].serial, true);
+  const first = Date.parse("2026-12-20T19:00:00Z"), got = [];
+  for (let d = 0; d < 5; d++) for (const m of [1, 46]) got.push(Number(onAir(cfg, first + d * 86_400_000 + m * 60_000).program.id.slice(1)));
+  for (let i = 1; i < got.length; i++) assert.equal(got[i], (got[i - 1] % 5) + 1, got.join());
+});
+
+test("automatic line-up: one episode in parts a night, its block ends with it and the next one waits", () => {
+  const ep = (i, mins) => ({ id: `ep${i}`, title: `Talk ${i}`, category: "Talk", duration: 60, url: `https://x.test/${i}-1.mp4`, parts: [1, 2, 3].map((k) => ({ url: `https://x.test/${i}-${k}.mp4`, duration: mins * 20 })) });
+  const { cfg } = sanitizeChannel({ name: "ONCE", tz_offset_min: 480, programs: [ep(1, 45), ep(2, 150), ep(3, 90), cat("doc", "Doc", 600), cat("f1", "Film", 5400)], auto: { on: true, blocks: [
+    block("talk", "Talk", "19:00", "20:00", ["Talk"], { whole: true, open: true, max: 1 }), block("doc", "Doc", "19:30", "21:00", ["Doc"]), block("film", "Film", "21:00", "23:00", ["Film"], { whole: true, max: 1 })] } });
+  assert.equal(cfg.programs[0].duration, 2700);
+  const seen = new Set();
+  for (let d = 0; d < 3; d++) {
+    const from = at("2026-12-10T11:00:00Z") + d * 86400e3, g = guide(cfg, from, 5, 1000), talk = g.filter((e) => e.block?.id === "talk");
+    g.forEach((e, i) => { assert.ok(e.program); if (i) assert.equal(e.start, g[i - 1].end); });
+    assert.deepEqual(talk.map((e) => e.program.url.slice(-5, -4)), ["1", "2", "3"]);
+    const len = cfg.programs.find((p) => p.id === talk[0].program.id).duration * 1000, end = from + len;
+    assert.equal(talk[2].end, end); seen.add(talk[0].program.id);
+    assert.equal(grouped(g).filter((r) => r.title.startsWith("Talk")).length, 1);
+    const film = g.find((e) => e.block?.id === "film");
+    assert.equal(film.start, Math.max(end, from + 2 * 3600e3)); // 21:00, or when a longer episode is over
+    assert.equal(g.find((e) => e.start === end).block.id, len < 2 * 3600e3 ? "doc" : "film");
+  }
+  assert.equal(seen.size, 3);
+});
+
 test("automatic line-up: two or three whole films a night, none of them shown the night before", () => {
   const cfg = autoCfg(); let before = [];
   for (let d = 0; d < 20; d++) {

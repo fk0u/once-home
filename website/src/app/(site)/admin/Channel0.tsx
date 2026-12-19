@@ -7,7 +7,7 @@ import { AutoLineup, cinemeta, cinemetaDetails, Finder, type Meta } from "./Chan
 export type Program = { id: string; title: string; description: string; category: string; url: string; duration: number; poster: string; live?: boolean; source?: string };
 type Slot = { start: string; program: string };
 type Daily = { time: string; days: number[]; program: string };
-export type Block = { id: string; name: string; description: string; from: string; to: string; days: number[]; categories: string[]; chart?: string; whole: boolean; max: number };
+export type Block = { id: string; name: string; description: string; from: string; to: string; days: number[]; categories: string[]; chart?: string; whole: boolean; max: number; serial?: boolean; open?: boolean; rest?: string[] };
 export type Config = { name: string; tagline: string; tz_offset_min: number; programs: Program[]; slots: Slot[]; daily: Daily[]; auto: { on: boolean; blocks: Block[] }; filler: string[]; has_logo: boolean; updated_at: string | null };
 type Item = { id: string; title: string; poster?: string; start: string; end: string };
 type Loaded = Config & { preview: { logo_url: string; now: (Item & { offset: number }) | null; next: Item[] }; guide: { program: string | null; gap?: boolean; title: string; start: string; end: string }[]; music?: Music };
@@ -158,7 +158,10 @@ export default function Channel0({ active = true }: { active?: boolean }) {
   const off = cfg.tz_offset_min;
   const byId = new Map(cfg.programs.map((p) => [p.id, p]));
   const put = (patch: Partial<Config>) => { setCfg({ ...cfg, ...patch }); setStatus(""); };
-  const options = cfg.programs.map((p) => <option key={p.id} value={p.id}>{p.title} ({len(p.duration)})</option>);
+  // a library of thousands of clips belongs to its blocks: the menus list the rest, and what is already chosen
+  const sizes = new Map<string, number>(); for (const p of cfg.programs) sizes.set(p.category, (sizes.get(p.category) || 0) + 1);
+  const chosen = new Set([...cfg.slots, ...cfg.daily].map((x) => x.program));
+  const options = cfg.programs.filter((p) => sizes.get(p.category)! <= 400 || chosen.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.title} ({len(p.duration)})</option>);
   const upcoming = cfg.slots.map((s, i) => ({ s, i })).filter(({ s }) => Date.parse(s.start) + (byId.get(s.program)?.duration || 0) * 1000 > clock).sort((a, b) => Date.parse(a.s.start) - Date.parse(b.s.start));
   const past = cfg.slots.length - upcoming.length;
   const now = saved.preview.now;

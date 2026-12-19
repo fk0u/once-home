@@ -8,13 +8,13 @@ import { $, $$, I18N, onLangButtons, pickLang, setDocLang } from "@/lib/dom";
 type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string; once?: boolean };
 // Channel 000: ONCE's own broadcast, programmed in ONCE Studio. The browser joins the programme on air at the same second as
 // the TVs; nothing on air: the ONCE intro loop.
-type OnAir = { title: string; url: string; offset: number; end: string; category?: string } | null;
+type OnAir = { title: string; source?: string; live?: boolean; url: string; offset: number; end: string; category?: string } | null;
 const ONCE_INTRO = "https://once.kousozo.tech/channel/once-000.mp4";
 
 const EN_EXTRA: Record<string, string> = {
   "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
   "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
-  "w.search": "Search channels", "w.all": "All", "w.player": "Player",
+  "w.search": "Search channels", "w.all": "All", "w.player": "Player", "w.onair": "Now playing", "w.courtesy": "Courtesy: ",
 };
 
 function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syncUrl: boolean }) {
@@ -52,7 +52,25 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
 
   // ------------------------------------------------------------ channel 000
   const onceChannel: Channel = { name: "000 · ONCE", group: "ONCE", stream: "once", once: true, logo: "/assets/logo-mark.svg" };
-  let onceTimer = 0;
+  let onceTimer = 0, thirdTimer = 0;
+  /** ONCE's branding over channel 000's films: the logo and the clock all the time, what is on when it starts and then every
+   *  10 minutes. Never over YouTube's player, whose page has its own bar. */
+  function brand(now: OnAir) {
+    const box = q(".c0-brand"), third = q(".c0-third");
+    clearInterval(thirdTimer); third.classList.remove("show"); box.hidden = !now;
+    if (!now) return;
+    q(".c0-third small").textContent = (now.live ? "LIVE  ·  " : "") + t("w.onair");
+    q(".c0-third b").textContent = now.title;
+    q(".c0-third span").textContent = now.source ? t("w.courtesy") + now.source : "";
+    q<HTMLImageElement>(".c0-bug img").src = onceChannel.logo!;
+    const from = Date.now();
+    const tick = () => {
+      q(".c0-bug time").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const s = ((Date.now() - from) / 1000) % 600;
+      third.classList.toggle("show", s >= 4 && s < 16);
+    };
+    tick(); thirdTimer = window.setInterval(tick, 1000);
+  }
   fetch("/api/public/channel000", { signal }).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d) return;
     onceChannel.name = "000 · " + (d.name || "ONCE");
@@ -75,7 +93,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   window.addEventListener("message", (e) => {
     const f = video.parentElement!.querySelector("iframe");
     if (!f || e.source !== f.contentWindow || !["once:fail", "once:skip"].includes(e.data)) return;
-    songs(false); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
+    songs(false); brand(null); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
   }, { signal });
 
   function playOnce(user: boolean) {
@@ -89,7 +107,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       const src = now ? now.url : ONCE_INTRO;
       const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
       const song = /^https:\/\/www\.youtube\.com\/watch/.test(src);
-      songs(song);
+      songs(song); brand(song ? null : now);
       gen++; if (hls) { hls.destroy(); hls = null; } // the programme before it
       if (song) { video.removeAttribute("src"); video.load(); message("", false); }
       video.loop = !now; // the intro loops; a programme ends and the next one follows
@@ -254,6 +272,10 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
       <section className="stage" aria-label="Player" data-i18n-label="w.player">
         <div className="screen">
           <video playsInline controls preload="none"></video>
+          <div className="c0-brand" aria-hidden="true" hidden>
+            <div className="c0-bug"><img src="/assets/logo-mark.svg" alt="" /><time></time></div>
+            <div className="c0-third"><small></small><b></b><span></span></div>
+          </div>
           <div className="screen-msg">
             <p className="msg-text" data-i18n="w.pick">Pick a channel to start watching.</p>
             <a className="btn ghost small msg-app" href="/#start" hidden data-i18n="w.app">Get the ONCE app</a>

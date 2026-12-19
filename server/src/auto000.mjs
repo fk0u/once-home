@@ -17,19 +17,28 @@ function order(pool, seed) {
   return pool.map((p) => [hash(`${seed}/${p.id}`), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 
-/** Programmes back to back over [start, end). [whole]: only ones that end in time, at most [max] of them (films). */
-function fill(pool, seed, day, start, end, { whole = false, max = 0 } = {}) {
-  const list = order(pool, seed), n = list.length, out = [];
+/** A programme in several videos (an episode uploaded in parts) as the rows that play one after the other. */
+export function partsOf(p, start) {
+  let t = start;
+  return (p.parts || [p]).map((x) => ({ program: p.parts ? { ...p, url: x.url, duration: x.duration } : p, start: t, end: t += x.duration * 1000 }));
+}
+
+/** Programmes back to back over [start, end). [whole]: only ones that end in time, at most [max] of them (films).
+ *  [serial]: in the library's own order, the next [max] every day (a series). */
+function fill(pool, seed, day, start, end, { whole = false, max = 0, serial = false } = {}) {
+  const list = serial ? pool : order(pool, seed), n = list.length, out = [];
   const average = pool.reduce((s, p) => s + p.duration * 1000, 0) / n;
   let per = whole && max ? max : Math.max(1, Math.ceil((end - start) / average));
-  if (n > 1 && per % n === 0) per++; // otherwise every day would open with the same one
-  let t = start;
+  if (!serial && n > 1 && per % n === 0) per++; // otherwise every day would open with the same one
+  let t = start, shown = 0;
   for (let k = day * per, tries = 0; t < end && tries < 5000; k++, tries++) {
-    if (whole && out.length >= (max || n)) break;
+    if (whole && shown >= (max || n)) break;
     const p = list[((k % n) + n) % n];
     const until = p.live && n === 1 ? end : t + p.duration * 1000;
     if (whole && until > end && out.length) break; // a lone film longer than its block still starts, cut at the end
-    out.push({ program: p, start: t, end: Math.min(until, end) });
+    if (p.parts) for (const r of partsOf(p, t)) { if (r.start < end) out.push({ ...r, end: Math.min(r.end, end) }); }
+    else out.push({ program: p, start: t, end: Math.min(until, end) });
+    shown++;
     t = until;
   }
   return out;
@@ -56,8 +65,11 @@ export function autoAt(cfg, t) {
     // between blocks: everything that is neither a film block's nor a live relay, if there is anything
     const films = new Set(auto.blocks.flatMap((b, i) => (b.whole ? blocks[i] : [])));
     const mix = [cfg.programs.filter((p) => !films.has(p) && !p.live), cfg.programs.filter((p) => !p.live), cfg.programs].find((x) => x.length);
-    return { blocks, mix };
+    const rest = auto.blocks.map((b) => (b.rest?.length ? of(b.rest.map((c) => c.toLowerCase())) : []));
+    return { blocks, mix, rest };
   });
+  const dayOf = (ms) => Math.floor((ms + off) / DAY);
+  const rowsOf = (o, end) => plan(cfg, `b${o.i}/${o.start}`, () => fill(pools.blocks[o.i], o.b.id, dayOf(o.start), o.start, end, o.b));
   const times = plan(cfg, `day${midnight}`, () => {
     const out = [];
     for (const mid of [midnight - DAY, midnight, midnight + DAY]) {
@@ -68,23 +80,30 @@ export function autoAt(cfg, t) {
         out.push({ b, i, start: mid + from * 60_000, end: mid + (to > from ? to : to + 1440) * 60_000 });
       });
     }
-    return out.sort((x, y) => x.start - y.start);
+    out.sort((x, y) => x.start - y.start);
+    // an open block ends with its last programme, and whatever comes after it waits for that
+    for (const o of out) if (o.b.open) {
+      const set = o.end;
+      o.end = rowsOf(o, o.start + DAY / 2).at(-1).end;
+      for (const x of out) if (x !== o && x.start >= o.start && x.start < o.end && x.end > set) x.start = o.end;
+    }
+    return out.filter((o) => o.end > o.start).sort((x, y) => x.start - y.start);
   });
   const next = times.find((o) => o.start > t)?.start ?? Infinity;
   const on = times.filter((o) => o.start <= t && t < o.end).pop(); // the one that started last
-  const dayOf = (ms) => Math.floor((ms + off) / DAY);
   let from = midnight; // where the stretch we are in began
   for (const o of times) if (o.end <= t && o.end > from) from = o.end;
   if (on) {
-    const rows = plan(cfg, `b${on.i}/${on.start}`, () => fill(pools.blocks[on.i], on.b.id, dayOf(on.start), on.start, on.end, on.b));
+    const rows = rowsOf(on, on.end);
     const row = rows.find((r) => r.start <= t && t < r.end);
     if (row) return { program: row.program, start: row.start, end: Math.min(row.end, next), block: on.b };
     from = Math.max(from, rows[rows.length - 1].end); // the films ended early
   }
-  // films over early: the block after them starts early
-  const after = on && times.find((o) => o.start >= on.end && o.start - on.end < 60_000 && !o.b.whole);
+  // films over early: the block's own choice for what is left, or else the block after them starts early
+  const rest = on && pools.rest[on.i].length ? pools.rest[on.i] : null;
+  const after = on && !rest && times.find((o) => o.start >= on.end && o.start - on.end < 60_000 && !o.b.whole);
   const until = Math.min(next, on ? on.end : Infinity, after ? Infinity : midnight + DAY);
-  const rows = plan(cfg, `m${from}/${until}`, () => fill(after ? pools.blocks[after.i] : pools.mix, after ? `${after.b.id}+` : `mix${Math.floor(((from + off) % DAY) / 3_600_000)}`, dayOf(from), from, until));
+  const rows = plan(cfg, `m${from}/${until}`, () => fill(rest || (after ? pools.blocks[after.i] : pools.mix), rest ? `${on.b.id}-` : after ? `${after.b.id}+` : `mix${Math.floor(((from + off) % DAY) / 3_600_000)}`, dayOf(from), from, until));
   const row = rows.find((r) => r.start <= t && t < r.end);
   return row ? { program: row.program, start: row.start, end: row.end, ...(after ? { block: after.b } : {}) } : null;
 }
@@ -97,6 +116,7 @@ export function grouped(entries) {
     const last = out[out.length - 1];
     const name = e.block && !e.block.whole ? e.block.name : "";
     if (last && name && last.group === e.block.id && e.start <= last.end) { last.end = e.end; continue; }
+    if (last && e.program?.parts && last.program?.id === e.program.id && e.start === last.end) { last.end = e.end; continue; }
     out.push({ group: name ? e.block.id : "", title: name || e.program?.title || "", description: name ? e.block.description || "" : e.program?.description || "",
       category: e.program?.category || "", poster: e.program?.poster || "", program: name ? null : e.program, start: last ? Math.max(e.start, last.end) : e.start, end: e.end });
   }

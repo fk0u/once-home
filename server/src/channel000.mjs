@@ -10,7 +10,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { autoAt, grouped } from "./auto000.mjs";
+import { autoAt, grouped, partsOf } from "./auto000.mjs";
 import { CHARTS, fetchMusic, isYouTube } from "./music000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 
@@ -64,16 +64,22 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
   const programs = [];
   const ids = new Set();
   const was = new Map((prev.programs || []).map((p) => [p.id, p])); // ONCE Studio doesn't know "live" or "auto": leaving them out keeps them
-  for (const p of Array.isArray(input.programs) ? input.programs.slice(0, 500) : []) {
+  for (const p of Array.isArray(input.programs) ? input.programs.slice(0, 8000) : []) {
     const id = str(p?.id, 40);
     const url = httpUrl(p?.url);
     const duration = Math.round(Number(p?.duration));
     if (!ID.test(id) || ids.has(id)) return { error: `Program id "${id}" is missing, invalid or used twice` };
     if (!url) return { error: `Program "${id}" needs an http(s) video link` };
     if (!(duration >= 5 && duration <= 24 * 3600)) return { error: `Program "${id}" needs a duration between 5 s and 24 h` };
+    const parts = [];
+    for (const x of Array.isArray(p.parts) ? p.parts.slice(0, 20) : []) {
+      const link = httpUrl(x?.url), d = Math.round(Number(x?.duration));
+      if (!link || !(d >= 5 && d <= 24 * 3600)) return { error: `Program "${id}" has a part without a link or a duration` };
+      parts.push({ url: link, duration: d });
+    }
     ids.add(id);
     programs.push({ id, title: str(p.title, 120) || id, description: longStr(p.description, 1000), category: str(p.category, 40),
-      url, duration, poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live,
+      url: parts[0]?.url || url, duration: parts.length ? parts.reduce((s, x) => s + x.duration, 0) : duration, ...(parts.length ? { parts } : {}), poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live,
       source: p.source === undefined ? was.get(id)?.source || "" : str(p.source, 80) });
   }
   const known = (id) => ids.has(str(id, 40));
@@ -106,7 +112,8 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
       if (!days.length) return { error: `Block "${name}" needs at least one day` };
       const chart = CHARTS[b.chart] ? b.chart : ""; // today's songs of that chart, the categories only until there are any
       if (!categories.length && !chart) return { error: `Block "${name}" needs at least one category` };
-      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, chart, whole: !chart && !!b.whole, // songs fill their whole block
+      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, chart,
+        rest: chart || !b.whole ? [] : [...new Set((Array.isArray(b.rest) ? b.rest : []).map((c) => str(c, 40)).filter(Boolean))].slice(0, 20), whole: !chart && !!b.whole, serial: !chart && !!b.whole && !!b.serial, open: !chart && !!b.whole && !!b.open, // songs fill their whole block
         max: chart ? 0 : Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
     }
     auto = { on: !!input.auto?.on, blocks };
@@ -143,10 +150,17 @@ function dailyAt(cfg, t, byId) {
   return out;
 }
 
+const idMaps = new WeakMap(); // programmes -> by id, for the thousands of them a guide goes through
+function byIdOf(cfg) {
+  let m = idMaps.get(cfg.programs);
+  if (!m) idMaps.set(cfg.programs, m = new Map(cfg.programs.map((p) => [p.id, p])));
+  return m;
+}
+
 /** What plays at [t] (ms): { program, start, end } or null (TVs then show the ONCE intro loop).
  *  One-off slots win over daily rules, those over the automatic line-up, and that over the filler loop. */
 export function onAir(cfg, t) {
-  const byId = new Map(cfg.programs.map((p) => [p.id, p]));
+  const byId = byIdOf(cfg);
   const cands = [];
   for (const s of cfg.slots) { const p = byId.get(s.program); if (p) cands.push({ start: Date.parse(s.start), program: p, rank: 2 }); }
   for (const d of dailyAt(cfg, t, byId)) cands.push({ ...d, rank: 1 });
@@ -155,7 +169,7 @@ export function onAir(cfg, t) {
     const end = c.start + c.program.duration * 1000;
     if (c.start <= t && t < end && (!best || c.rank > best.rank || (c.rank === best.rank && c.start > best.start))) best = { ...c, end };
   }
-  if (best) return { program: best.program, start: best.start, end: best.end };
+  if (best) return partsOf(best.program, best.start).find((r) => t < r.end) || { program: best.program, start: best.start, end: best.end };
   const a = autoAt(cfg, t);
   if (a) {
     const nextScheduled = cands.reduce((m, c) => (c.start > t && c.start < m ? c.start : m), Infinity);
@@ -199,7 +213,7 @@ export function guide(cfg, from, hours = 24, max = 300) {
 }
 
 function guideNextStart(cfg, t, until) {
-  const byId = new Map(cfg.programs.map((p) => [p.id, p]));
+  const byId = byIdOf(cfg);
   let next = until;
   for (const s of cfg.slots) { const st = Date.parse(s.start); if (st > t && st < next && byId.has(s.program)) next = st; }
   for (let d = t; d < until; d += DAY) for (const o of dailyAt(cfg, d, byId)) if (o.start > t && o.start < next) next = o.start;
@@ -404,7 +418,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
     }
     if (rest === "" && method === "PUT") {
       let input;
-      try { input = JSON.parse((await readBody(req, 2_000_000)).toString("utf8")); } catch { return reply(400, { error: "Invalid JSON" }); }
+      try { input = JSON.parse((await readBody(req, 8_000_000)).toString("utf8")); } catch { return reply(400, { error: "Invalid JSON" }); }
       // the web admin and ONCE Studio may both be open: an editor that says which version it started from never undoes the other's work
       if (input && input.base_updated_at !== undefined && (input.base_updated_at || null) !== (cfg.updated_at || null)) {
         return reply(409, { error: "The channel was changed somewhere else since you opened it", updated_at: cfg.updated_at });
