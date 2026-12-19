@@ -33,23 +33,33 @@ final class Channel000 {
         });
     }
 
+    /** The programme on air by this copy of the schedule: the one it named, or one of those after it once that has ended,
+     *  so programmes follow each other even while a fresh copy is on its way. */
     private static JSONObject now() {
         JSONObject s = snap;
         if (s == null) return null;
         JSONObject n = s.optJSONObject("now");
-        if (n == null || n.optString("url").isEmpty()) return null;
-        return endsInMs(n) > 0 ? n : null; // an old copy past its programme: intro until the next refresh
+        if (on(s, n)) return n;
+        org.json.JSONArray next = s.optJSONArray("next");
+        for (int i = 0; next != null && i < next.length(); i++) if (on(s, next.optJSONObject(i))) return next.optJSONObject(i);
+        return null;
+    }
+
+    private static boolean on(JSONObject s, JSONObject n) {
+        return n != null && !n.optString("url").isEmpty() && until(s, n, "start") <= 0 && until(s, n, "end") > 0;
     }
 
     private static long elapsedSinceFetch() { return SystemClock.elapsedRealtime() - fetchedAt; }
 
-    private static long endsInMs(JSONObject n) {
+    /** Milliseconds until the programme's "start" or "end", by the server's clock. */
+    private static long until(JSONObject s, JSONObject n, String when) {
         try {
-            long end = java.time.Instant.parse(n.getString("end")).toEpochMilli();
-            long server = java.time.Instant.parse(snap.getString("server_time")).toEpochMilli();
-            return end - server - elapsedSinceFetch();
+            long at = java.time.Instant.parse(n.getString(when)).toEpochMilli();
+            return at - java.time.Instant.parse(s.getString("server_time")).toEpochMilli() - elapsedSinceFetch();
         } catch (Exception e) { return 0; }
     }
+
+    private static long endsInMs(JSONObject n) { JSONObject s = snap; return s == null ? 0 : until(s, n, "end"); }
 
     /** The scheduled programme as a channel source, or null for the intro loop. */
     static M3u.Channel source() {
@@ -62,7 +72,7 @@ final class Channel000 {
     static long offsetMs(String url) {
         JSONObject n = now();
         if (n == null || !n.optString("url").equals(url)) return 0;
-        return n.optLong("offset") * 1000 + elapsedSinceFetch();
+        return n.optBoolean("live") ? 0 : Math.max(0, -until(snap, n, "start")); // a relayed channel is joined live
     }
 
     /** Time until the programme on air ends (the player then switches to the next one), or -1. */

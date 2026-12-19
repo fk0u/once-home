@@ -195,11 +195,12 @@ public class LiveTv extends Activity {
         TextView gh = Ui.text(this, Ui.CAPTION, 500, Ui.TEXT_3); gh.setText(I18n.get(initLang, "tv.live_guide_hint"));
         guide.addView(gh);
         rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL);
-        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.addView(rows);
+        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.addView(rows); guideScroll = sv;
         sv.setOnScrollChangeListener((v, sx, sy, osx, osy) -> {
             if (rows.getHeight() - (sy + sv.getHeight()) <= (int) dp(400) && renderedEnd < list.size()) {
                 ensureRowsThrough(renderedEnd + ROW_STEP);
             }
+            if (sy < osy && sy <= (int) dp(300)) prependRows(); // a finger scrolling up
         });
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 0, 1); sl.topMargin = (int) dp(12);
         guide.addView(sv, sl);
@@ -480,10 +481,9 @@ public class LiveTv extends Activity {
         long sec = (System.currentTimeMillis() - activeRecapStartMs) / 1000L;
         activeRecapStartMs = 0L;
         String prof = getSharedPreferences("home", MODE_PRIVATE).getString("profile", "main");
-        tech.kousozo.tahoetv.core.WatchRecap.record(
-                new java.io.File(getFilesDir(), "recap"),
-                activeRecapChannelId, activeRecapChannelName, activeRecapShow,
-                (int) Math.min(sec, 43200L), prof);
+        final java.io.File dir = new java.io.File(getFilesDir(), "recap");
+        final String id = activeRecapChannelId, name = activeRecapChannelName, show = activeRecapShow;
+        Net.bg.execute(() -> tech.kousozo.tahoetv.core.WatchRecap.record(dir, id, name, show, (int) Math.min(sec, 43200L), prof)); // a file write: not while the screen closes
     }
 
     final Runnable kidsQuotaTick = new Runnable() {
@@ -644,7 +644,7 @@ public class LiveTv extends Activity {
         long at = Channel000.offsetMs(c.getUrl()); // channel 000: join the programme at the second it is at
         if (at > 0) player.seekTo(at);
         ui.removeCallbacks(c000Next);
-        if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
+        if (Channel000.isOnce(c.getUrl()) && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         lastWindowEndMs = 0L; lastGrowAt = 0L;
         sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
@@ -1210,9 +1210,12 @@ public class LiveTv extends Activity {
         return o;
     }
 
+    private int upNextIndex = -1; private List<LocalTv.Entry> upNextList;
     /** The next four channels under the controls, each with a small logo tile. */
     void buildUpNext() {
         if (upNext == null) return;
+        if (upNextIndex == index && upNextList == list && upNext.getChildCount() > 0) return; // every arrow press on the controls comes here: same channel, same cards
+        upNextIndex = index; upNextList = list;
         upNext.removeAllViews();
         String lang = TvViewer.get(this).getLanguage();
         int n = list.size();
@@ -1249,11 +1252,13 @@ public class LiveTv extends Activity {
     List<String> recent() { String v = prefs.getString("recent", ""); return v.isEmpty() ? new ArrayList<>() : new ArrayList<>(java.util.Arrays.asList(v.split("\n"))); }
     int previous = -1;
     View[] allRows = new View[0]; // the "Semua saluran" row of each channel, for focusing
-    static final int ROW_WINDOW = 60, ROW_STEP = 40;
+    static final int ROW_ABOVE = 12, ROW_FIRST = 8, ROW_AHEAD = 24, ROW_STEP = 16;
     boolean guideDirty = true;
-    int renderedEnd = 0;
+    ScrollView guideScroll;
+    int renderedStart = 0, renderedEnd = 0, rowsAt = 0; // the channels that have a row, and where those rows begin in [rows]
 
-    /** Guide: favourites, Terakhir ditonton, then a windowed slice of every channel (expanded on scroll/focus). */
+    /** Guide: favourites, Terakhir ditonton, then a slice of every channel around the one playing, grown both ways on scroll/focus.
+     *  It used to build every channel up to the playing one in one go: thousands of views on one key press (ANRs on v4.0.7). */
     void buildRows() {
         rows.removeAllViews();
         guideDirty = false;
@@ -1269,8 +1274,33 @@ public class LiveTv extends Activity {
         if (!recentRows.isEmpty()) { section(I18n.get(lang, "tv.live_recent_section")); for (int k : recentRows) rows.addView(row(k, now, fav)); }
         if (!favRows.isEmpty() || !recentRows.isEmpty()) section(I18n.get(lang, "home.all_channels"));
         allRows = new View[list.size()];
-        renderedEnd = 0;
-        ensureRowsThrough(Math.max(ROW_WINDOW, index + 25), now, fav);
+        rowsAt = rows.getChildCount();
+        renderedStart = renderedEnd = Math.max(0, Math.min(index, list.size()) - ROW_ABOVE);
+        ensureRowsThrough(Math.max(0, index) + ROW_FIRST, now, fav); // a screenful now, the rest between frames
+        guideScroll.setSmoothScrollingEnabled(renderedStart == 0);
+        ui.removeCallbacks(fillRows); ui.post(fillRows);
+    }
+
+    final Runnable fillRows = new Runnable() { @Override public void run() {
+        int want = Math.min(list.size(), Math.max(0, index) + ROW_AHEAD);
+        if (isFinishing() || isDestroyed() || guide.getVisibility() != View.VISIBLE || renderedEnd >= want) return;
+        ensureRowsThrough(Math.min(want, renderedEnd + 4));
+        ui.postDelayed(this, 24);
+    } };
+
+    /** More channels above the slice. The rows on screen keep their place: the scroll moves by exactly what was added. */
+    void prependRows() {
+        if (renderedStart == 0 || renderedStart >= allRows.length) return;
+        Instant now = Instant.now(); java.util.Set<String> fav = favs();
+        final View anchor = allRows[renderedStart]; final int before = anchor == null || !anchor.isLaidOut() ? -1 : anchor.getTop();
+        for (int n = 0; n < ROW_STEP && renderedStart > 0; n++) { int k = --renderedStart; allRows[k] = row(k, now, fav); rows.addView(allRows[k], rowsAt); }
+        if (before >= 0) rows.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                v.removeOnLayoutChangeListener(this);
+                if (anchor.getParent() == v) guideScroll.scrollBy(0, anchor.getTop() - before);
+                guideScroll.setSmoothScrollingEnabled(renderedStart == 0); // an animated scroll would undo the correction
+            }
+        });
     }
 
     void ensureRowsThrough(int target) { ensureRowsThrough(target, Instant.now(), favs()); }
@@ -1362,7 +1392,10 @@ public class LiveTv extends Activity {
         r.addView(star);
         r.setContentDescription(k + ". " + e.getName() + ", " + sub.getText());
         r.setOnFocusChangeListener((v, f) -> {
-            if (f && k + 20 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
+            if (f && v == (k < allRows.length ? allRows[k] : null)) { // a ★ / recent copy says nothing about the slice
+                if (k + 10 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
+                if (k - 8 <= renderedStart) prependRows();
+            }
             v.setBackground(f ? new GlassDrawable(dp(Ui.R_SMALL), Ui.GLASS_FOCUS, dp(1)) : null);
             v.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.FAST).start();
         });
@@ -1408,8 +1441,8 @@ public class LiveTv extends Activity {
     void openGuide() {
         pendingCenterKey = false;
         guide.setVisibility(View.VISIBLE);
-        if (guideDirty || allRows.length != list.size()) buildRows();
-        ensureRowsThrough(Math.max(ROW_WINDOW, index + 25));
+        if (guideDirty || allRows.length != list.size() || index < renderedStart || index >= renderedEnd + ROW_AHEAD) buildRows();
+        else ensureRowsThrough(index + ROW_FIRST);
         if (index >= 0 && index < allRows.length && allRows[index] != null) allRows[index].requestFocus();
     }
 
@@ -2098,7 +2131,7 @@ public class LiveTv extends Activity {
         if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) return;
         Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
         if (guide != null && guide.getVisibility() != View.VISIBLE && rows != null && allRows != null) {
-            rows.removeAllViews(); allRows = new View[allRows.length]; renderedEnd = 0; guideDirty = true;
+            rows.removeAllViews(); allRows = new View[allRows.length]; renderedStart = renderedEnd = 0; guideDirty = true;
         }
         tech.kousozo.tahoetv.core.DiagLog.add("live", "memori menipis (level " + level + ") → cache dilepas · " + Lean.mem());
     }

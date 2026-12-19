@@ -135,6 +135,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         setContentView(root);
         root.post(() -> {
             W = root.getWidth(); H = root.getHeight();
+            if (W <= 0 || H <= 0) { // started behind another app or with the screen off: not laid out yet, and 0 crashed the wallpaper and the shelf (v4.0.7)
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); W = dm.widthPixels; H = dm.heightPixels;
+            }
             build();
             tech.kousozo.tahoetv.core.DeviceProfile.recordStartupMs(android.os.SystemClock.elapsedRealtime() - bootStartMs);
             loadApps();
@@ -278,6 +281,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         super.onConfigurationChanged(newConfig);
         if (root != null) {
             root.post(() -> {
+                if (root.getWidth() <= 0 || root.getHeight() <= 0) return; // hidden: keep the size it was built with
                 W = root.getWidth();
                 H = root.getHeight();
                 applyLayoutMetrics();

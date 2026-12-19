@@ -35,6 +35,6 @@ object Channel000 {
         val n = d.optJSONObject("now") ?: return OnAir(name, null, INTRO, 0, 0)
         val took = System.currentTimeMillis() - asked
         val end = runCatching { java.time.Instant.parse(n.optString("end")).toEpochMilli() }.getOrDefault(0L)
-        return OnAir(name, n.optString("title"), n.optString("url"), (n.optDouble("offset", 0.0) * 1000).toLong() + took, end)
+        return OnAir(name, n.optString("title"), n.optString("url"), if (n.optBoolean("live")) 0 else (n.optDouble("offset", 0.0) * 1000).toLong() + took, end) // a relayed channel is joined live
     }
 }

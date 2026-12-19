@@ -26,6 +26,7 @@ final class ClassicStage extends Drawable {
 
     @Override public void draw(Canvas c) {
         Rect b = getBounds(); float w = b.width(), h = b.height();
+        if (w <= 0 || h <= 0) return; // no size yet: a gradient of radius 0 throws
         if (linen != null) { // the linen photo under the whole stage, darkened toward the floor
             p.setFilterBitmap(true); c.drawBitmap(linen, null, new RectF(0, 0, w, h), p); // upscaled from half size: smooth, not blocky
             p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x33000000, 0x66000000, 0xCC000000}, new float[]{0, horizon / h, 1}, Shader.TileMode.CLAMP));

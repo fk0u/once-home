@@ -38,7 +38,7 @@ final class Hero extends FrameLayout {
 
     Hero(Context c, int width, int rotateMinutes) {
         super(c);
-        W = width;
+        W = Math.max(1, width); // 0 would never end the sampling loop in decode()
         int customMin = c.getSharedPreferences("home", Context.MODE_PRIVATE).getInt("hero_rotate_min", 0);
         this.rotateMinutes = Math.max(1, customMin > 0 ? customMin : rotateMinutes);
         setBackgroundColor(Color.BLACK);

@@ -260,6 +260,7 @@ final class Weather {
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return; // no size yet: a gradient of radius 0 throws
             int top = day ? (sky == Sky.CLEAR ? 0xFF1E5BB8 : 0xFF3A4556) : 0xFF0B1024;
             int bottom = day ? (sky == Sky.CLEAR ? 0xFF6FA8E8 : 0xFF1B212C) : 0xFF1A1440;
             if (sky == Sky.STORM) { top = 0xFF1A1C24; bottom = 0xFF2B2440; }

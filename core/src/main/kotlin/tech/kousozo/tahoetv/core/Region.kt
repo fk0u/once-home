@@ -63,8 +63,9 @@ object Region {
 
     // ------------------------------------------------------------------ channels & guides per country
 
-    /** iptv-org's playlist of a country's channels. */
-    @JvmStatic fun countryPlaylist(country: String) = "https://iptv-org.github.io/iptv/countries/${country.lowercase()}.m3u"
+    /** iptv-org's playlist of a country's channels. It files the United Kingdom under "uk", not the ISO code "gb". */
+    @JvmStatic fun countryPlaylist(country: String) =
+        "https://iptv-org.github.io/iptv/countries/${country.lowercase().let { if (it == "gb") "uk" else it }}.m3u"
 
     /** The built-in channel sources for [country]: Indonesia keeps its curated extra sources; everywhere else uses
      *  iptv-org's country list, which [Sources.loadAll] passes through the free-TV filter. */
