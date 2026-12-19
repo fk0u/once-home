@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { grouped } from "../src/auto000.mjs";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onAir, guide, sanitizeChannel, toXmltv, createChannel000 } from "../src/channel000.mjs";
 import { rewritePlaylist } from "../src/channel000.mjs";
+import { createStream, line, playlist, trackAt } from "../src/stream000.mjs";
 import { openDb } from "../src/db.mjs";
 import { createTahoeServer } from "../src/app.mjs";
 import { ensureBootstrapAdmin } from "../src/auth.mjs";
@@ -292,4 +293,17 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
     assert.equal(await ch.refreshMusic(true), false);
     assert.equal((await read()).now.url, now.url);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the stream for any player: playlist, song titles and only its own files", () => {
+  assert.match(playlist("https://x.test", "ONCE, TV", "https://x.test/logo"), /^#EXTM3U url-tvg="https:\/\/x\.test\/api\/public\/channel000\/epg\.xml"\n#EXTINF:-1 tvg-id="once\.000".*,ONCE  TV\nhttps:\/\/x\.test\/api\/public\/channel000\/live\.m3u8\n$/);
+  const tracks = [{ title: "A", duration: 60 }, { title: "B", duration: 30 }];
+  assert.deepEqual([0, 59_000, 61_000, 91_000].map((ms) => trackAt(tracks, ms).title), ["A", "A", "B", "A"]);
+  assert.equal(line("a\nb  c", 3), "a…"); assert.equal(line("", 9), " ");
+  const dir = mkdtempSync(join(tmpdir(), "c000-")), s = createStream({ dataDir: dir, what: () => ({ title: "x" }) });
+  assert.equal(s.ready, false); assert.equal(s.start(), false);
+  mkdirSync(join(dir, "stream", "live"), { recursive: true });
+  writeFileSync(join(dir, "stream", "live", "live.m3u8"), "#EXTM3U\n#EXTINF:6,\ns7.ts\n"); writeFileSync(join(dir, "stream", "music.m4a"), "secret");
+  assert.equal(s.file("live.m3u8").body, "#EXTM3U\n#EXTINF:6,\nlive/s7.ts\n");
+  for (const bad of ["../music.m4a", "music.m4a", "s1.ts/../../music.m4a", "s99.ts"]) assert.equal(s.file(bad), null);
 });

@@ -84,7 +84,7 @@
     clearTimeout(thirdTimer); $('third').className = '';
     thirdTimer = setTimeout(function () {
       var row = playing && playing.once ? L.onceAt(playing.rows, Date.now()) : null;
-      if (!open || !row || video.getAttribute('src') !== row[3]) return;
+      if (!open || !row || video.getAttribute('src') !== row[3] || /\/channel000\/live\.m3u8$/.test(row[3])) return; // that stream has it in the picture
       if (failed || panel || $('osd').className || !(video.currentTime > 0)) return third(3000);
       $('thirdNow').textContent = (row[5] ? 'LIVE  ·  ' : '') + S().thirdNow;
       $('thirdTitle').textContent = row[2];
@@ -96,10 +96,11 @@
   /** ONCE's logo and the clock in the corner of channel 000's films, whenever the banner isn't up. Never over YouTube's
    *  player, whose page has its own bar. */
   function bug() {
-    var on = open && playing && playing.once && !failed && !video.loop && $('songs').hidden && !$('osd').className && !$('osdTop').className && video.currentTime > 0;
+    var on = open && playing && playing.once && !failed && !video.loop && String(video.src).indexOf('/channel000/live.m3u8') < 0 && $('songs').hidden && !$('osd').className && !$('osdTop').className && video.currentTime > 0;
     if (on) { $('bugClock').textContent = U.clock(new Date().getTime()); if ($('bugLogo').getAttribute('src') !== playing.logos[0]) $('bugLogo').src = playing.logos[0]; }
     $('bug').className = on ? 'show' : '';
   }
+  $('bugLogo').onerror = function () { if (playing && playing.logos && playing.logos[1]) { playing.logos.shift(); } };
   setInterval(bug, 1000);
   function onceSeek() {
     var to = D.onceOffset(video.getAttribute('src'));

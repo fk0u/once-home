@@ -2,6 +2,7 @@
 //  - TVs (public, read only): GET /api/public/channel000          name, logo, what is on now (with offset) and next
 //                             GET /api/public/channel000/epg.xml  XMLTV guide for the next 48 h
 //                             GET /api/public/channel000/logo     the channel logo
+//                             GET /api/public/channel000.m3u      the channel for any player, …/live.m3u8 its stream (stream000.mjs)
 //  - ONCE Studio (Bearer CHANNEL000_TOKEN): GET/PUT /api/studio/channel000, PUT /api/studio/channel000/logo
 //  - the web admin (its own sign-in, checked in app.mjs): the same under /api/admin/channel000, plus DELETE …/logo
 // TVs play the scheduled file themselves from the right second, so every TV shows the same moment and the server
@@ -12,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { autoAt, grouped, partsOf } from "./auto000.mjs";
 import { CHARTS, fetchMusic, isYouTube } from "./music000.mjs";
+import { createStream, isStream, playlist } from "./stream000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 
 const str = (v, max = 160) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -66,8 +68,8 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
   const was = new Map((prev.programs || []).map((p) => [p.id, p])); // ONCE Studio doesn't know "live" or "auto": leaving them out keeps them
   for (const p of Array.isArray(input.programs) ? input.programs.slice(0, 8000) : []) {
     const id = str(p?.id, 40);
-    const url = httpUrl(p?.url);
-    const duration = Math.round(Number(p?.duration));
+    const url = httpUrl(p?.parts?.[0]?.url) || httpUrl(p?.url);
+    const duration = Array.isArray(p?.parts) && p.parts.length ? p.parts.slice(0, 20).reduce((s, x) => s + Math.round(Number(x?.duration)), 0) : Math.round(Number(p?.duration));
     if (!ID.test(id) || ids.has(id)) return { error: `Program id "${id}" is missing, invalid or used twice` };
     if (!url) return { error: `Program "${id}" needs an http(s) video link` };
     if (!(duration >= 5 && duration <= 24 * 3600)) return { error: `Program "${id}" needs a duration between 5 s and 24 h` };
@@ -79,7 +81,7 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
     }
     ids.add(id);
     programs.push({ id, title: str(p.title, 120) || id, description: longStr(p.description, 1000), category: str(p.category, 40),
-      url: parts[0]?.url || url, duration: parts.length ? parts.reduce((s, x) => s + x.duration, 0) : duration, ...(parts.length ? { parts } : {}), poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live,
+      url, duration, ...(parts.length ? { parts } : {}), poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live,
       source: p.source === undefined ? was.get(id)?.source || "" : str(p.source, 80) });
   }
   const known = (id) => ids.has(str(id, 40));
@@ -350,8 +352,17 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
   /** A playlist may pass through only if it sits under a scheduled programme's folder (no open proxy). */
   function allowed(u) {
     if (!/^https?:\/\//i.test(u)) return false;
-    return cfg.programs.some((p) => p.url && !isYouTube(p.url) && u.startsWith(p.url.slice(0, p.url.lastIndexOf("/") + 1)));
+    return cfg.programs.some((p) => [p, ...(p.parts || [])].some(({ url }) => url && !isYouTube(url) && u.startsWith(url.slice(0, url.lastIndexOf("/") + 1))));
   }
+
+  /** What the stream writes in its picture. */
+  function caption() {
+    const t = now(), rows = schedule(t).filter((e) => Date.parse(e.end) > t), on = rows[0], a = onAir(air(), t);
+    const next = rows.find((e) => !e.gap && Date.parse(e.start) > t);
+    const at = (iso) => new Date(Date.parse(iso) + cfg.tz_offset_min * 60_000).toISOString().slice(11, 16).replace(":", ".");
+    return { title: on && !on.gap && Date.parse(on.start) <= t ? on.title : cfg.name, next: next ? `${at(next.start)} ${next.title}` : "", test: !a || isStream(a.program.url) };
+  }
+  const stream = enabled ? createStream({ dataDir, what: caption }) : null;
 
   /** Returns true when it answered the request. */
   async function handle(req, res, path, method, cors, base) {
@@ -372,6 +383,20 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
     }
     if (path === "/api/public/channel000" && method === "GET") {
       send(res, 200, snapshot(base), { ...cors, "Cache-Control": "public, max-age=15" });
+      return true;
+    }
+    if (path === "/api/public/channel000.m3u" && method === "GET") {
+      if (!stream?.ready) { send(res, 404, { error: "The stream is off" }, cors); return true; }
+      res.writeHead(200, { "Content-Type": "audio/x-mpegurl; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
+      res.end(playlist(base, cfg.name, cfg.has_logo ? `${base}/api/public/channel000/logo` : ""));
+      return true;
+    }
+    const part = /^\/api\/public\/channel000\/(?:live\/)?(live\.m3u8|s\d+\.ts)$/.exec(path);
+    if (part && method === "GET") {
+      const f = stream?.file(part[1]);
+      if (!f) { send(res, 404, { error: "Not on air" }, cors); return true; }
+      res.writeHead(200, { "Content-Type": f.type, "Cache-Control": f.cache, ...cors });
+      res.end(f.body);
       return true;
     }
     if (path === "/api/public/channel000/epg.xml" && method === "GET") {
@@ -417,8 +442,9 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
         music: { ready: !!youtubeKey, at: music.at ? new Date(music.at).toISOString() : null, songs: Object.fromEntries(Object.keys(CHARTS).map((c) => [c, (music.songs[c] || []).map((s) => ({ id: s.id, title: s.title, url: s.url }))])) } });
     }
     if (rest === "" && method === "PUT") {
-      let input;
-      try { input = JSON.parse((await readBody(req, 8_000_000)).toString("utf8")); } catch { return reply(400, { error: "Invalid JSON" }); }
+      let input, body;
+      try { body = await readBody(req, 8_000_000); } catch { return reply(413, { error: "The channel is larger than 8 MB" }); }
+      try { input = JSON.parse(body.toString("utf8")); } catch { return reply(400, { error: "Invalid JSON" }); }
       // the web admin and ONCE Studio may both be open: an editor that says which version it started from never undoes the other's work
       if (input && input.base_updated_at !== undefined && (input.base_updated_at || null) !== (cfg.updated_at || null)) {
         return reply(409, { error: "The channel was changed somewhere else since you opened it", updated_at: cfg.updated_at });
@@ -456,5 +482,5 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
     return reply(404, { error: "Not found" });
   }
 
-  return { handle, admin, enabled, refreshMusic, get config() { return cfg; } };
+  return { handle, admin, enabled, refreshMusic, stream, get config() { return cfg; } };
 }

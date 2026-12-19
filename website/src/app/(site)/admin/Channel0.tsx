@@ -159,9 +159,11 @@ export default function Channel0({ active = true }: { active?: boolean }) {
   const byId = new Map(cfg.programs.map((p) => [p.id, p]));
   const put = (patch: Partial<Config>) => { setCfg({ ...cfg, ...patch }); setStatus(""); };
   // a library of thousands of clips belongs to its blocks: the menus list the rest, and what is already chosen
-  const sizes = new Map<string, number>(); for (const p of cfg.programs) sizes.set(p.category, (sizes.get(p.category) || 0) + 1);
+  const key = (c: string) => c.trim().toLowerCase();
+  const sizes = new Map<string, number>(); for (const p of cfg.programs) if (key(p.category)) sizes.set(key(p.category), (sizes.get(key(p.category)) || 0) + 1);
   const chosen = new Set([...cfg.slots, ...cfg.daily].map((x) => x.program));
-  const options = cfg.programs.filter((p) => sizes.get(p.category)! <= 400 || chosen.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.title} ({len(p.duration)})</option>);
+  const menu = cfg.programs.filter((p) => (sizes.get(key(p.category)) || 0) <= 400 || chosen.has(p.id));
+  const options = menu.map((p) => <option key={p.id} value={p.id}>{p.title} ({len(p.duration)})</option>);
   const upcoming = cfg.slots.map((s, i) => ({ s, i })).filter(({ s }) => Date.parse(s.start) + (byId.get(s.program)?.duration || 0) * 1000 > clock).sort((a, b) => Date.parse(a.s.start) - Date.parse(b.s.start));
   const past = cfg.slots.length - upcoming.length;
   const now = saved.preview.now;
@@ -207,7 +209,7 @@ export default function Channel0({ active = true }: { active?: boolean }) {
   const setSlot = (i: number, patch: Partial<Slot>) => put({ slots: cfg.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const moveFiller = (i: number, d: number) => { const f = [...cfg.filler], [x] = f.splice(i, 1); f.splice(i + d, 0, x); put({ filler: f }); };
   const nextHour = () => { const t = new Date(Date.now() + off * 60_000); t.setUTCMinutes(0, 0, 0); return new Date(t.getTime() + 3_600_000 - off * 60_000).toISOString(); };
-  const firstProgram = cfg.programs[0]?.id;
+  const firstProgram = menu[0]?.id;
   const categories = [...new Set(cfg.programs.map((p) => p.category))].sort();
   const listed = cfg.programs.filter((p) => !show.cat || p.category === show.cat), shown = show.all ? listed : listed.slice(0, 12);
   const needs = <p className="dl-sub">Add a programme first, then it can be scheduled here.</p>;

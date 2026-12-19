@@ -1007,10 +1007,12 @@ public class LiveTv extends Activity {
     LinearLayout third; TextView tNow, tTitle, tSource;
     final Runnable hideThird = () -> { hideThird(); thirdIn(600_000); };
     final Runnable showThird = this::showThird;
+    /** The ONCE loop and the channel's own stream have their branding in the picture. */
+    static boolean branded(String url) { return ONCE_URL.equals(url) || String.valueOf(url).endsWith("/channel000/live.m3u8"); }
     void showThird() {
         if (isFinishing() || !started || index < 0 || index >= list.size() || list.get(index) != ONCE_CHANNEL) return;
         String title = Channel000.programTitle(), from = Channel000.programSource();
-        if (songs != null || title.isEmpty() || source >= order.size() || ONCE_URL.equals(order.get(source).getUrl())) return; // the ONCE loop
+        if (songs != null || title.isEmpty() || source >= order.size() || branded(order.get(source).getUrl())) return; // the ONCE loop
         if (!everReady || guide.getVisibility() == View.VISIBLE || slate.getVisibility() == View.VISIBLE || osdShown() || (band != null && band.getAlpha() > 0.05f)) { thirdIn(3_000); return; }
         String lang = TvViewer.get(this).getLanguage();
         tNow.setText((Channel000.programLive() ? "LIVE  ·  " : "") + I18n.get(lang, "tv.third_now"));
@@ -1029,7 +1031,7 @@ public class LiveTv extends Activity {
     void bugTick() {
         if (isFinishing() || !started) return;
         boolean on = index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL && songs == null && everReady && !Channel000.programTitle().isEmpty()
-                && source < order.size() && !ONCE_URL.equals(order.get(source).getUrl())
+                && source < order.size() && !branded(order.get(source).getUrl())
                 && guide.getVisibility() != View.VISIBLE && slate.getVisibility() != View.VISIBLE && !osdShown() && (band == null || band.getAlpha() <= 0.05f);
         if (on) {
             bugClock.setText(hm().format(java.time.Instant.now()));
@@ -1039,6 +1041,7 @@ public class LiveTv extends Activity {
                 Logos.fetchAsync(url, b -> { if (url.equals(bugShown)) bugLogo.setImageBitmap(b); });
             }
         }
+        else bugShown = ""; // a logo that failed to load is asked for again next time
         bug.setVisibility(on ? View.VISIBLE : View.GONE);
         ui.postDelayed(bugTick, 1_000);
     }
