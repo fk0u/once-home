@@ -17,7 +17,8 @@
   /** A channel tile with what is on now. */
   function channelTile(app, e, cls) {
     var t = el('div', cls || 'tile'), p = E.nowNext(app.guide[e.key], now())[0];
-    add(t, logoBox(e), el('div', 'name', e.name), el('div', 'prog', p ? p[2] : (app.S.cats[e.cat] || '')));
+    add(t, logoBox(e), el('div', 'name', e.name), el('div', 'prog', p ? p[2] : (e.once ? e.tagline : app.S.cats[e.cat] || '')));
+    if (e.once) t.appendChild(el('div', 'num', '000'));
     if (p) t.appendChild(bar(part(p)));
     if (app.isFav(e.key)) t.appendChild(el('div', 'star', '★'));
     return t;
@@ -35,7 +36,10 @@
   function previewFilm(app, x, isCurrent) {
     return function () { app.preview(null); D.poster(x, function (url) { if (!isCurrent || isCurrent()) app.poster(url); }); };
   }
-  function note(app) { return app.live.length ? '' : app.loading ? app.S.loading : app.S.failed; }
+  /** "18.00 – 19.00 · 20 min left" for a programme on now. */
+  function span(app, p) { return U.clock(p[0]) + ' – ' + U.clock(p[1]) + '   ·   ' + Text.fill(app.S.left, Math.max(1, Math.ceil((p[1] - now()) / 60000))); }
+  function count(app) { return app.live.filter(function (e) { return !e.once; }).length; }
+  function note(app) { return count(app) ? '' : app.loading ? app.S.loading : app.S.failed; }
 
   // ---------------------------------------------------------------- Home
 
@@ -49,13 +53,11 @@
     }
     function chips() {
       var box = el('div', 'chips'), S = app.S;
-      if (app.weather) box.appendChild(el('div', 'chip', app.weather.temp + '° ' + (app.cfg.city || '')));
       if (app.prayer) {
         var d = new Date(), hm = U.pad(d.getHours()) + ':' + U.pad(d.getMinutes());
         var next = app.prayer.filter(function (p) { return p[1] > hm; })[0] || app.prayer[0];
-        box.appendChild(el('div', 'chip', S.prayer[next[0]] + ' ' + next[1]));
+        box.appendChild(el('div', 'chip', S.prayer[next[0]] + ' ' + next[1].replace(':', '.')));
       }
-      box.appendChild(el('div', 'chip clock', U.clock(now())));
       return box;
     }
     function section(title, row, cards) {
@@ -74,6 +76,23 @@
         var id = prefix + x.key;
         return { el: posterTile(app, x), id: id, ok: function () { app.openTitle(x); }, focus: previewFilm(app, x, function () { return nav.current() && nav.current().extra.id === id; }) };
       });
+    }
+    /** Channel 000: what it plays now and next. OK watches, or sets a reminder for what is still to come. */
+    function onceCards() {
+      var e = app.live[0];
+      if (!e || !e.once) return [];
+      var t = now(), rows = e.guide.filter(function (p) { return p[1] > t; });
+      function card(p, live_) {
+        var art = el('div', 'art'), mono = el('span', 'mono', '000');
+        if (!p || !p[4]) art.className += ' mark';
+        art.appendChild(mono); U.picture(p && p[4] ? [p[4]] : e.logos, art, mono);
+        var c = add(el('div', 'slot' + (live_ ? ' live' : '')), art, add(el('div', 'two'), el('span', 'when', live_ ? app.S.now : U.clock(p[0]) + (app.isReminded(e.key, p[0]) ? '  ⏰' : '')),
+          el('span', 'title', p ? p[2] : e.name), el('span', 'sub', p ? (live_ ? span(app, p) : U.clock(p[0]) + ' – ' + U.clock(p[1])) : e.tagline)));
+        return { el: c, id: 'o' + (live_ ? '' : p[0]), focus: live_ ? previewChannel(app, e) : function () { app.preview(null); app.poster(p[4]); },
+          ok: function () { if (live_) app.watch(app.live, 0); else { app.toggleReminder(e, p); app.redraw(); } } };
+      }
+      var on = rows[0] && rows[0][0] <= t ? rows.shift() : null;
+      return [card(on, true)].concat(rows.map(function (p) { return card(p, false); }));
     }
     /** Weather and the next prayer time, each opening its full view. */
     function infoCards() {
@@ -94,21 +113,23 @@
       var keep = nav.current() && nav.current().extra.id, row = nav.r, col = nav.c;
       nav.reset(); clear(page); clear(head);
       add(head, el('h1', null, greeting() + (app.profileName() ? ', ' + app.profileName() : '')), chips());
-      if (!app.live.length) { page.appendChild(el('div', 'note', note(app))); return; }
-      var recent = app.recents(), featured = recent[0] || app.live[0], list = recent.length ? recent : app.live;
+      if (!count(app)) page.appendChild(el('div', 'note', note(app)));
+      if (!app.live.length) return;
+      var recent = app.recents(), list = recent.length ? recent : app.live, first = !recent.length && list[0].once && list[1] ? 1 : 0, featured = list[first];
       var p = E.nowNext(app.guide[featured.key], now()), hero = el('div', 'hero'), copy = el('div', 'copy');
       var watch = el('div', 'button primary', app.S.watch), guide = el('div', 'button', app.S.guide);
       add(copy, el('div', 'eyebrow', featured.name.toUpperCase()), el('div', 'title', p[0] ? p[0][2] : featured.name),
-        el('div', 'meta', p[0] ? U.clock(p[0][0]) + ' – ' + U.clock(p[0][1]) + (p[1] ? '   ·   ' + app.S.next + ' ' + p[1][2] : '') : (app.S.cats[featured.cat] || '')),
-        p[0] ? bar(part(p[0])) : null, add(el('div', 'buttons'), watch, guide));
-      copy.insertBefore(add(el('div', 'badges'), el('span', 'live', 'LIVE'), el('span', 'cat', app.S.cats[featured.cat] || '')), copy.firstChild);
+        el('div', 'meta', p[0] ? span(app, p[0]) : (featured.once ? featured.tagline : app.S.cats[featured.cat] || '')),
+        p[0] ? bar(part(p[0])) : null, p[1] ? el('div', 'after', app.S.next + ' ' + U.clock(p[1][0]) + '  ' + p[1][2]) : null, add(el('div', 'buttons'), watch, guide));
+      copy.insertBefore(add(el('div', 'badges'), el('span', 'live', 'LIVE'), el('span', 'cat', featured.once ? '000' : app.S.cats[featured.cat] || app.S.live)), copy.firstChild);
       page.appendChild(add(hero, copy, logoBox(featured, 'logo big')));
-      nav.add(0, watch, function () { app.watch(list, 0); }, { id: 'watch', onFocus: previewChannel(app, featured) });
+      nav.add(0, watch, function () { app.watch(list, first); }, { id: 'watch', onFocus: previewChannel(app, featured) });
       nav.add(0, guide, function () { app.go('guide', featured.key); }, { id: 'guide', onFocus: previewChannel(app, featured) });
       var r = 1;
       r = section(app.S.cont, r, channelCards('r', recent).concat(filmCards('c', app.continueFilms())));
       r = section(app.S.fav, r, channelCards('f', app.live.filter(function (e) { return app.isFav(e.key); })));
-      var onAir = app.live.filter(function (e) { return app.guide[e.key] && E.nowNext(app.guide[e.key], now())[0]; });
+      r = section(app.S.once, r, onceCards());
+      var onAir = app.live.filter(function (e) { return !e.once && app.guide[e.key] && E.nowNext(app.guide[e.key], now())[0]; });
       r = section(app.S.onAir, r, channelCards('n', onAir.length ? onAir : app.live));
       r = section(app.S.film, r, filmCards('m', app.films.slice(0, 14)));
       section(app.S.forYou, r, infoCards());
@@ -126,11 +147,17 @@
   // ---------------------------------------------------------------- Live TV
 
   function live(app, wantedKey) {
-    var head, chipTrack, text, chipAt = 0, area = 'grid', focused = false, cats = [];
+    var head, chipTrack, text, peek, chipAt = 0, area = 'grid', focused = false, cats = [];
     var box = el('div', 'grid channels');
     var grid = new U.Grid(box, 4, 3, function (e) { return channelTile(app, e); }, function (e, i) { app.watch(grid.items, i); });
     grid.onPointer = function () { area = 'grid'; app.toPage(); };
-    grid.onFocus = function (e) { app.preview(e); };
+    grid.onFocus = function (e) { app.preview(e); show_(e); };
+    function show_(e) {
+      clear(peek); if (!e) return;
+      var p = E.nowNext(app.guide[e.key], now());
+      add(peek, logoBox(e, 'logo small'), add(el('div', 'two'), el('span', 'title', p[0] ? p[0][2] : e.name), el('span', 'sub', p[0] ? e.name + '   ·   ' + span(app, p[0]) : app.S.noGuide)),
+        p[1] ? add(el('div', 'then'), el('span', 'when', app.S.next + ' ' + U.clock(p[1][0])), el('span', 'title', p[1][2])) : null);
+    }
 
     function filtered(id) {
       if (id === 'fav') return app.live.filter(function (e) { return app.isFav(e.key); });
@@ -154,11 +181,12 @@
       var on = chipTrack.children[chipAt];
       if (on) chipTrack.style.transform = 'translateX(' + -Math.max(0, on.offsetLeft - 700) + 'px)';
       clear(head); add(head, el('h1', null, app.S.live), el('span', 'count', Text.fill(app.S.count, items.length)));
+      show_(items.length ? grid.current() : null);
       grid.draw(show && area === 'grid');
       text.textContent = note(app) || (items.length ? app.S.liveHint : cats[chipAt].id === 'fav' ? app.S.emptyFav : app.S.empty);
     }
     return {
-      mount: function (page) { head = el('div', 'head'); chipTrack = el('div', 'track'); text = el('div', 'hint'); add(page, head, add(el('div', 'view chiprow'), chipTrack), box, text); },
+      mount: function (page) { head = el('div', 'head'); chipTrack = el('div', 'track'); text = el('div', 'hint'); peek = el('div', 'peek'); add(page, head, add(el('div', 'view chiprow'), chipTrack), box, peek, text); },
       draw: draw,
       key: function (k) {
         if (area === 'chips') {
@@ -213,7 +241,7 @@
       }, function (i) { ch = i; pr = 0; area = 'channels'; app.watch(channels, i); });
       list(prList, programmes, pr, show && area === 'programmes', function (p) {
         var d = el('div', 'row'), live_ = p[0] <= t;
-        add(d, el('span', 'time', U.clock(p[0])), add(el('div', 'two'), el('span', 'title', p[2]), el('span', 'sub', live_ ? app.S.now + ' · ' + app.S.watch : app.isReminded(selected().key, p[0]) ? '⏰ ' + app.S.reminded : U.clock(p[0]) + ' – ' + U.clock(p[1]))));
+        add(d, el('span', 'time', U.clock(p[0])), add(el('div', 'two'), el('span', 'title', p[2]), el('span', 'sub', live_ ? app.S.now + ' · ' + app.S.watch : app.isReminded(selected().key, p[0]) ? '⏰ ' + app.S.reminded : (new Date(p[0]).toDateString() === new Date(t).toDateString() ? '' : app.S.tomorrow + '   ·   ') + U.clock(p[0]) + ' – ' + U.clock(p[1]))));
         if (live_) d.appendChild(bar(part(p)));
         return d;
       }, function (i) { pr = i; area = 'programmes'; press(); });
@@ -273,7 +301,7 @@
       hits = []; at = 0;
       if (!q) return;
       var t = now();
-      app.live.forEach(function (e, i) { if (e.name.toLowerCase().indexOf(q) >= 0 && hits.length < 60) hits.push({ title: e.name, sub: (E.nowNext(app.guide[e.key], t)[0] || [])[2] || app.S.cats[e.cat], ok: function () { app.watch(app.live, i); } }); });
+      app.live.forEach(function (e, i) { if (e.name.toLowerCase().indexOf(q) >= 0 && hits.length < 60) hits.push({ title: e.name, sub: (E.nowNext(app.guide[e.key], t)[0] || [])[2] || (e.once ? e.tagline : app.S.cats[e.cat]), ok: function () { app.watch(app.live, i); } }); });
       app.live.forEach(function (e, i) {
         (app.guide[e.key] || []).forEach(function (p) {
           if (p[1] <= t || hits.length >= 120 || p[2].toLowerCase().indexOf(q) < 0) return;

@@ -17,10 +17,24 @@
       if (wanted !== entry || root.TahoePlayer.isOpen()) return;
       var good = U.store.get('good', {})[entry.key];
       current = entry;
+      if (entry.once) return once(true);
+      video.loop = false;
       video.src = good && entry.streams.indexOf(good) >= 0 ? good : entry.streams[0];
       video.load();
       var p = video.play(); if (p && p['catch']) p['catch'](function () { });
     }, 1300);
+  }
+
+  /** Channel 000 behind the pages: what is on now, followed when the programme changes; the loop if its file won't open. */
+  var broken = '';
+  function once(again) {
+    if (!current || !current.once) return;
+    var D = root.TahoeData, url = D.onceStreams()[0];
+    if (url === broken || D.isSong(url)) url = D.ONCE_LOOP;
+    if (!again && video.getAttribute('src') === url) return;
+    video.loop = url === D.ONCE_LOOP;
+    video.src = url; video.load();
+    var p = video.play(); if (p && p['catch']) p['catch'](function () { });
   }
 
   function stop() {
@@ -42,9 +56,18 @@
   function init(a) {
     app = a; video = $('preview'); video.muted = true; video.volume = 0;
     video.addEventListener('playing', function () { if (current) body('previewing', true); });
-    video.addEventListener('error', function () { if (current) { current = null; body('previewing', false); } });
+    video.addEventListener('loadedmetadata', function () { // channel 000: the same second as every other TV
+      var at = current && current.once ? root.TahoeData.onceOffset(video.getAttribute('src')) : 0;
+      if (at > 1 && at < video.duration - 1 && isFinite(video.duration)) video.currentTime = at;
+    });
+    video.addEventListener('ended', function () { once(true); });
+    video.addEventListener('error', function () {
+      var src = video.getAttribute('src');
+      if (current && current.once && src && src !== root.TahoeData.ONCE_LOOP) { broken = src; return once(true); }
+      if (current) { current = null; body('previewing', false); }
+    });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   }
 
-  root.TahoePreview = { init: init, show: show, stop: stop, poster: setPoster, clear: function () { stop(); setPoster(''); } };
+  root.TahoePreview = { init: init, show: show, stop: stop, once: function () { once(false); }, poster: setPoster, clear: function () { stop(); setPoster(''); } };
 })(this);

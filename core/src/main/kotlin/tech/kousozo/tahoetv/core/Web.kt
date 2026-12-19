@@ -184,7 +184,10 @@ object Web {
     data class City(val name: String, val label: String, val lat: Double, val lon: Double, val region: String, val country: String, val timeZone: String)
 
     /** Cities, sub-districts, and villages (kecamatan/kelurahan, #48) matching [q], names in [language]: for onboarding & adhan setup. */
-    fun searchPlaces(q: String, language: String = "en", country: String? = null): List<City> {
+    fun searchPlaces(q: String, language: String = "en", country: String? = null): List<City> =
+        findPlaces(q, language, country).distinctBy { it.label } // the same place twice looks like one, and crashed the phone's list (v4.0.7)
+
+    private fun findPlaces(q: String, language: String, country: String?): List<City> {
         val ccParam = country?.takeIf { it.isNotBlank() }?.let { "&countryCode=" + enc(it) } ?: ""
         val openMeteo = runCatching {
             val a = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=15&language=" + enc(language) + "&name=" + enc(q) + ccParam))

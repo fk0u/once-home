@@ -1165,6 +1165,8 @@
  "tv.text_normal": "Normal",
  "tv.text_size": "Tamaño del texto",
  "tv.text_xlarge": "Muy grande",
+ "tv.third_now": "EN EMISIÓN",
+ "tv.third_source": "Cortesía de %s",
  "tv.uninstall": "Desinstalar",
  "tv.unpin_dock": "Quitar del Dock",
  "tv.weather_7day": "7 días",

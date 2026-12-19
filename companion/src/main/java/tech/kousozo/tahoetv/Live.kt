@@ -776,6 +776,30 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 }
             }
         }
+        // Channel 000's lower third: what is on and who it is courtesy of, when it starts and then every 10 minutes
+        val onAir = Playback.onAir.takeIf { Channel000.isOnce(e) }
+        var third by remember { mutableStateOf(false) }
+        LaunchedEffect(onAir?.title, onAir?.url, busy) {
+            third = false
+            if (onAir == null || busy || Channel000.isSong(onAir.url)) return@LaunchedEffect // a song is named under its picture
+            delay(5000)
+            while (true) { third = true; delay(10_000); third = false; delay(600_000) }
+        }
+        AnimatedVisibility(
+            third && !visible && slate == null && !Nav.inPip, Modifier.align(Alignment.BottomStart).zIndex(2f),
+            enter = fadeIn(tween(200, easing = EaseOutTahoe)), exit = fadeOut(tween(180, easing = EaseOutTahoe)),
+        ) {
+            onAir?.let { on ->
+                Column(
+                    Modifier.let { if (full) it.displayCutoutPadding() else it }.padding(if (full) 24.dp else 12.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text((if (on.live) "LIVE  ·  " else "") + tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_now"), color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(on.title.orEmpty(), color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (on.source.isNotBlank()) Text(tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_source", on.source), color = Color.White.copy(alpha = 0.75f), fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
         feedbackPill?.let { msg ->
             Text(
                 msg,
@@ -790,7 +814,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        AndroidView({
+        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else AndroidView({
             PlayerView(it).apply {
                 this.player = player
                 useController = false
@@ -1294,6 +1318,37 @@ private fun ChannelLoader(name: String, modifier: Modifier = Modifier) {
     }
 }
 
+
+/** Channel 000's songs: YouTube's own player in our page, which names the song under the picture. Leaving the screen ends it. */
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun SongPlayer(modifier: Modifier) {
+    val lang = PhoneRegion.language
+    val paused = Playback.paused
+    AndroidView({
+        android.webkit.WebView(it).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: android.webkit.WebView, r: android.webkit.WebResourceRequest) = r.isForMainFrame
+                override fun onReceivedError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onReceivedHttpError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceResponse) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.songFailed(v.context); return true }
+            }
+            webChromeClient = object : android.webkit.WebChromeClient() {
+                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail" || t == "once:skip") Playback.songFailed(v.context, tooOld = t == "once:fail") }
+                override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            }
+            layoutParams = ViewGroup.LayoutParams(-1, -1)
+            loadUrl(Channel000.SONGS + "?lang=" + lang)
+        }
+    }, modifier, update = { it.evaluateJavascript("postMessage('once:${if (paused) "pause" else "play"}','*')", null) }, onRelease = { it.destroy() })
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) { // in the background: paused, as YouTube asks
+        val o = androidx.lifecycle.LifecycleEventObserver { _, ev -> if (ev == androidx.lifecycle.Lifecycle.Event.ON_STOP && Playback.song && !Nav.inPip) Playback.pause() }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
+}
 
 /** Setelan pemutar: highest video quality and distance from live, shared with the TV and desktop options. */
 @OptIn(ExperimentalMaterial3Api::class)

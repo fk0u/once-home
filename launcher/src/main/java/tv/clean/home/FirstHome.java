@@ -903,6 +903,7 @@ final class FirstHome extends FrameLayout {
         final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         @Override public void draw(android.graphics.Canvas c) {
             android.graphics.Rect b = getBounds(); float w = b.width(), hh = b.height();
+            if (w <= 0 || hh <= 0) return; // drawn before it has a size: a gradient of radius 0 throws
             p.setColor(0xFFFFFFFF); // full alpha: the edge line below leaves the paint translucent
             p.setShader(new android.graphics.LinearGradient(0, 0, 0, hh, new int[]{0xFF9EA2A8, 0xFF6C7076, 0xFF2A2C30, 0xFF000000}, new float[]{0f, 0.45f, 0.85f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, hh, p);

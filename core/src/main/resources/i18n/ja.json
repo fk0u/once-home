@@ -1165,6 +1165,8 @@
  "tv.text_normal": "標準",
  "tv.text_size": "文字サイズ",
  "tv.text_xlarge": "特大",
+ "tv.third_now": "放送中",
+ "tv.third_source": "提供：%s",
  "tv.uninstall": "アンインストール",
  "tv.unpin_dock": "ドックから外す",
  "tv.weather_7day": "7日間",

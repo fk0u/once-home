@@ -60,6 +60,24 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     renderList();
   }).catch(() => {});
 
+  /** A song of channel 000: YouTube's own player, in our page that follows the schedule (public/channel/music.html). */
+  function songs(show: boolean) {
+    const had = video.parentElement!.querySelector("iframe");
+    video.hidden = show;
+    if (!show) had?.remove();
+    if (!show || had) return;
+    const f = document.createElement("iframe");
+    f.src = "/channel/music.html?lang=" + (document.documentElement.lang || "id"); f.title = "ONCE 000"; f.allow = "autoplay; encrypted-media";
+    video.after(f);
+  }
+
+  /** YouTube can't play it here: the ONCE loop until the next programme. */
+  window.addEventListener("message", (e) => {
+    const f = video.parentElement!.querySelector("iframe");
+    if (!f || e.source !== f.contentWindow || !["once:fail", "once:skip"].includes(e.data)) return;
+    songs(false); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
+  }, { signal });
+
   function playOnce(user: boolean) {
     clearTimeout(onceTimer);
     const asked = Date.now();
@@ -70,11 +88,15 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       grp.textContent = now ? now.title + (now.category ? " · " + now.category : "") : (d?.tagline || "ONCE");
       const src = now ? now.url : ONCE_INTRO;
       const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
+      const song = /^https:\/\/www\.youtube\.com\/watch/.test(src);
+      songs(song);
+      gen++; if (hls) { hls.destroy(); hls = null; } // the programme before it
+      if (song) { video.removeAttribute("src"); video.load(); message("", false); }
       video.loop = !now; // the intro loops; a programme ends and the next one follows
       const seek = () => { if (at > 1) try { video.currentTime = at; } catch { /* live stream: stays at its edge */ } };
       video.addEventListener("loadedmetadata", seek, { once: true, signal });
       // through the server: many hosts send no CORS on playlists, which browsers then refuse
-      if (/\.m3u8(\?|$)/i.test(src)) play("/api/public/channel000/hls?u=" + encodeURIComponent(src), user);
+      if (song) { /* playing in its own page */ } else if (/\.m3u8(\?|$)/i.test(src)) play("/api/public/channel000/hls?u=" + encodeURIComponent(src), user);
       else { const mine = ++gen; video.src = src; video.play().catch(() => {}); if (mine !== gen) return; }
       if (now) onceTimer = window.setTimeout(() => { if (current?.once) playOnce(false); }, Math.max(5000, Date.parse(now.end) - Date.now() + 1500));
     });
@@ -165,7 +187,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
 
   function stop() {
     gen++;
-    clearTimeout(onceTimer); video.loop = false;
+    clearTimeout(onceTimer); video.loop = false; songs(false);
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute("src"); video.load();
   }

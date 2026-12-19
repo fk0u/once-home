@@ -262,6 +262,7 @@ final class Assistant extends FrameLayout implements Sheet {
 
         @Override protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, base = Math.min(cx, cy);
+            if (base <= 0) return; // no size yet: a gradient of radius 0 throws
             float pulse = mode == 2 ? (float) (0.08 * Math.sin(t * Math.PI * 8)) : lvl * 0.22f;
             float r = base * (0.72f + pulse);
             c.save(); c.rotate(t * 360, cx, cy);

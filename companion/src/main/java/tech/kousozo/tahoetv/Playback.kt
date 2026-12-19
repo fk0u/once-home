@@ -361,7 +361,7 @@ object Playback {
         recapChannelId = e.channel.channelId
         recapChannelName = e.name
         recapShow = nowOn(Channels.epg, e, java.time.Instant.now())?.title.orEmpty()
-        entry = e; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
+        entry = e; onAir = null; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
         MobileLivePreview.syncProbeGate()
         Channels.remember(c, e)
         Account.publishNowPlaying(c, e.channel.channelId, e.channel.url, e.name)
@@ -391,20 +391,31 @@ object Playback {
 
     /** Channel 000: ask the server what is on air, play it from that second, and follow on to the next programme. */
     private var onceNext: Runnable? = null
+    /** What channel 000 has on air, for its lower third; null = the intro loop. */
+    var onAir by mutableStateOf<Channel000.OnAir?>(null); private set
     private var onceSeekMs = 0L
     private fun playOnce(app: Context, e: LocalTv.Entry) {
         onceNext?.let { ui.removeCallbacks(it) }; onceNext = null
         val my = ++attempt
         Thread({
-            val on = Channel000.now()
+            val now = Channel000.now()
+            val on = if (Channel000.isSong(now.url) && (now.url == badSong || !songsUp && songsBad > 1)) with(Channel000) { now.loop() } else now
             ui.post {
                 if (!Channel000.isOnce(entry) || attempt != my) return@post
                 streams = listOf(e.channel.copy(url = on.url, name = on.title ?: on.name))
-                source = 0; onceSeekMs = on.offsetMs
-                start(app)
+                source = 0; onceSeekMs = on.offsetMs; onAir = on.takeIf { it.title != null }
+                if (Channel000.isSong(on.url)) { player?.stop(); player?.clearMediaItems(); message = null; slate = null; paused = false } // PlayerStage shows YouTube's player
+                else start(app)
                 player?.repeatMode = if (on.title == null) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 if (on.endsAt > 0) onceNext = Runnable { if (Channel000.isOnce(entry)) playOnce(app, e) }
                     .also { ui.postDelayed(it, maxOf(5000L, on.endsAt - System.currentTimeMillis() + 1500)) }
+                else onceNext = object : Runnable { // the loop because no schedule came, or nothing is on yet: asked for again
+                    override fun run() {
+                        if (!Channel000.isOnce(entry) || onceNext !== this) return
+                        Thread({ val found = Channel000.now().title != null
+                            ui.post { if (onceNext === this && Channel000.isOnce(entry)) { if (found) playOnce(app, e) else ui.postDelayed(this, 30_000) } } }, "once-000").apply { isDaemon = true }.start()
+                    }
+                }.also { ui.postDelayed(it, 30_000) }
             }
         }, "once-000").apply { isDaemon = true }.start()
     }
@@ -416,7 +427,14 @@ object Playback {
         play(c, l[((if (i < 0) 0 else i) + dir + l.size) % l.size])
     }
 
-    fun toggle() { val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
+    /** Two failures and never a song: this phone's WebView is too old for YouTube. */
+    private var songsUp = false; private var songsBad = 0; private var badSong = ""
+    fun songUp() { songsUp = true }
+    /** The ONCE loop until the next programme. */
+    fun songFailed(c: Context, tooOld: Boolean = false) { val e = entry ?: return; if (!song) return; if (tooOld) songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
+    /** Channel 000 has a song on: it plays in YouTube's own player, only while that is on screen. */
+    val song get() = Channel000.isOnce(entry) && Channel000.isSong(onAir?.url)
+    fun toggle() { if (song) { paused = !paused; return }; val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
     fun pause() { player?.pause(); paused = true }
     fun resume() { player?.play(); paused = false }
 

@@ -100,3 +100,18 @@ test('batch feeds: liveSeek lines up a batch lag inside the window; trimMap boun
   const m = { a: 1, b: 2, c: 3 };
   assert.deepEqual(Object.keys(L.trimMap(m, 2)), ['b', 'c']);
 });
+
+test('channel 000: the schedule follows the TV\'s own clock, songs play one by one and the guide shows the block', () => {
+  const iso = (m) => new Date(Date.UTC(2026, 11, 19, 14, m)).toISOString();
+  const snap = { server_time: iso(2), now: { title: 'Lagu 1', url: 'u1', source: 'YouTube · Label', start: iso(0), end: iso(4) }, next: [{ title: 'Lagu 2', url: 'u2', start: iso(4), end: iso(8) }],
+    schedule: [{ title: 'Daily Hits', start: iso(0), end: iso(60), poster: '' }] };
+  const here = 5000000; // a TV whose clock is years behind
+  const rows = L.onceRows(snap, here);
+  assert.strictEqual(L.onceAt(rows, here)[2], 'Lagu 1');
+  assert.deepStrictEqual(rows.map((r) => r[6]), ['YouTube · Label', '']);
+  assert.strictEqual((here - L.onceAt(rows, here)[0]) / 1000, 120);
+  assert.strictEqual(L.onceAt(rows, here + 3 * 60000)[2], 'Lagu 2');
+  assert.strictEqual(L.onceAt(rows, here + 7 * 60000), null);
+  assert.deepStrictEqual(L.onceGuide(snap, here).map((r) => r[2]), ['Daily Hits']);
+  assert.deepStrictEqual(L.onceRows(null, here), []);
+});

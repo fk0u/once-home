@@ -14,6 +14,7 @@ class RegionTest {
     @Test fun otherCountriesUseIptvOrgAndEpgPw() {
         assertEquals(listOf("https://iptv-org.github.io/iptv/countries/us.m3u"), Region.sources("US").map { it.url })
         assertEquals(listOf("https://epg.pw/xmltv/epg_GB.xml"), Region.guides("gb"))
+        assertEquals("https://iptv-org.github.io/iptv/countries/uk.m3u", Region.countryPlaylist("GB"))
     }
 
     @Test fun languagesNormalizeAndFallBackToEnglish() {

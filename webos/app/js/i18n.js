@@ -4,6 +4,7 @@
   var K = ['home', 'live', 'guide', 'film', 'search', 'settings'];
   var S = {
     id: {
+      left: '%1 menit lagi', tomorrow: 'Besok', once: 'Saluran 000', grpYou: 'Kamu dan keluarga', grpChannels: 'Saluran', grpWatching: 'Menonton', grpApp: 'Aplikasi',
       history: 'Riwayat', today: 'Hari ini', yesterday: 'Kemarin', historyHint: 'OK tonton lagi · Merah hapus dari riwayat', emptyHistory: 'Belum ada riwayat tontonan.',
       forYou: 'Untukmu', weather: 'Cuaca', setCityFirst: 'Atur kota di Pengaturan', prayerTitle: 'Waktu salat', prayerNow: 'Waktunya salat %1', weatherTitle: 'Cuaca di %1', humidityWind: 'Kelembapan %1% · Angin %2 km/j',
       wx: { clear: 'Cerah', partly: 'Cerah berawan', cloudy: 'Berawan', fog: 'Berkabut', drizzle: 'Gerimis', rain: 'Hujan', showers: 'Hujan lokal', snow: 'Salju', storm: 'Badai petir' },
@@ -22,7 +23,7 @@
       count: '%1 saluran', episodes: '%1 episode', liveHint: 'OK tonton · Merah favorit · CH pindah halaman', now: 'Kini', next: 'Berikutnya', noGuide: 'Jadwal belum tersedia', guideLoading: 'Memuat jadwal…',
       remind: 'Ingatkan', reminded: 'Pengingat dipasang', unreminded: 'Pengingat dihapus', startsNow: 'Mulai sekarang', guideHint: 'OK tonton atau pasang pengingat',
       tune: 'Menyambungkan…', backup: 'Mencoba cadangan %1 dari %2…', retryIn: 'Mencoba lagi dalam %1 detik', waiting: 'Tekan OK untuk mencoba lagi.', slateKeys: 'OK coba lagi · Atas/Bawah ganti saluran · Kembali ke daftar',
-      channels: 'Daftar saluran', options: 'Pilihan', playerHint: 'Kiri daftar saluran · Kanan pilihan · 0 saluran sebelumnya', source: 'Sumber siaran: %1 dari %2', favAdd: 'Tambah ke favorit', favDel: 'Hapus dari favorit',
+      channels: 'Daftar saluran', options: 'Pilihan', thirdNow: 'SEDANG TAYANG', thirdSource: 'Sumber: %1', playerHint: 'Kiri daftar saluran · Kanan pilihan · 0 saluran sebelumnya · 000 ONCE', source: 'Sumber siaran: %1 dari %2', favAdd: 'Tambah ke favorit', favDel: 'Hapus dari favorit',
       sleep: 'Pengatur tidur: %1', off: 'Mati', minutes: '%1 menit', sleepDone: 'Pengatur tidur selesai. Selamat beristirahat.', schedule: 'Jadwal saluran ini', exitPlayer: 'Kembali ke daftar',
       added: 'Ditambahkan ke favorit', removed: 'Dihapus dari favorit', resume: 'Lanjutkan dari %1', restart: 'Putar dari awal', watched: 'Selesai',
       keyboardSpace: 'Spasi', keyboardDelete: 'Hapus', keyboardDone: 'Selesai', typeSearch: 'Cari saluran, acara, atau film', results: 'Hasil', programmes: 'Acara',
@@ -36,6 +37,7 @@
       about: 'ONCE untuk webOS %1. TV langsung, jadwal, film & series. Sumber terbuka di github.com/fk0u/once-home. Kebijakan privasi: once.kousozo.tech/privacy · Syarat & ketentuan: once.kousozo.tech/terms', exitAsk: 'Keluar dari ONCE?', exit: 'Keluar', prayer: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' }
     },
     en: {
+      left: '%1 min left', tomorrow: 'Tomorrow', once: 'Channel 000', grpYou: 'You and family', grpChannels: 'Channels', grpWatching: 'Watching', grpApp: 'App',
       history: 'History', today: 'Today', yesterday: 'Yesterday', historyHint: 'OK watch again · Red remove from history', emptyHistory: 'Nothing watched yet.',
       forYou: 'For you', weather: 'Weather', setCityFirst: 'Set your city in Settings', prayerTitle: 'Prayer times', prayerNow: 'Time for %1 prayer', weatherTitle: 'Weather in %1', humidityWind: 'Humidity %1% · Wind %2 km/h',
       wx: { clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', showers: 'Showers', snow: 'Snow', storm: 'Thunderstorm' },
@@ -54,7 +56,7 @@
       count: '%1 channels', episodes: '%1 episodes', liveHint: 'OK watch · Red favorite · CH page', now: 'Now', next: 'Next', noGuide: 'No guide for this channel', guideLoading: 'Loading the guide…',
       remind: 'Remind me', reminded: 'Reminder set', unreminded: 'Reminder removed', startsNow: 'Starting now', guideHint: 'OK watch or set a reminder',
       tune: 'Connecting…', backup: 'Trying backup %1 of %2…', retryIn: 'Trying again in %1 s', waiting: 'Press OK to try again.', slateKeys: 'OK try again · Up/Down change channel · Back to the list',
-      channels: 'Channel list', options: 'Options', playerHint: 'Left channel list · Right options · 0 previous channel', source: 'Source: %1 of %2', favAdd: 'Add to favorites', favDel: 'Remove from favorites',
+      channels: 'Channel list', options: 'Options', thirdNow: 'NOW PLAYING', thirdSource: 'Courtesy: %1', playerHint: 'Left channel list · Right options · 0 previous channel · 000 ONCE', source: 'Source: %1 of %2', favAdd: 'Add to favorites', favDel: 'Remove from favorites',
       sleep: 'Sleep timer: %1', off: 'Off', minutes: '%1 min', sleepDone: 'Sleep timer finished. Rest well.', schedule: 'This channel’s guide', exitPlayer: 'Back to the list',
       added: 'Added to favorites', removed: 'Removed from favorites', resume: 'Resume from %1', restart: 'Start over', watched: 'Watched',
       keyboardSpace: 'Space', keyboardDelete: 'Delete', keyboardDone: 'Done', typeSearch: 'Search channels, programmes or movies', results: 'Results', programmes: 'Programmes',
@@ -68,6 +70,7 @@
       about: 'ONCE for webOS %1. Live TV, guide, movies & series. Open source at github.com/fk0u/once-home. Privacy policy: once.kousozo.tech/privacy · Terms of use: once.kousozo.tech/terms', exitAsk: 'Leave ONCE?', exit: 'Exit', prayer: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' }
     },
     zh: {
+      left: '还剩 %1 分钟', tomorrow: '明天', once: '000 频道', grpYou: '你和家人', grpChannels: '频道', grpWatching: '观看', grpApp: '应用',
       history: '观看记录', today: '今天', yesterday: '昨天', historyHint: '确认键再看 · 红色键从记录中删除', emptyHistory: '还没有观看记录。',
       forYou: '为你推荐', weather: '天气', setCityFirst: '请在设置中选择城市', prayerTitle: '礼拜时间', prayerNow: '%1时间到了', weatherTitle: '%1天气', humidityWind: '湿度 %1% · 风速 %2 公里/时',
       wx: { clear: '晴', partly: '晴间多云', cloudy: '多云', fog: '雾', drizzle: '毛毛雨', rain: '雨', showers: '阵雨', snow: '雪', storm: '雷暴' },
@@ -86,7 +89,7 @@
       count: '%1 个频道', episodes: '%1 集', liveHint: '确认观看 · 红色键收藏 · 频道键翻页', now: '现在', next: '接下来', noGuide: '暂无节目单', guideLoading: '正在加载节目单…',
       remind: '提醒我', reminded: '已设置提醒', unreminded: '已取消提醒', startsNow: '即将开始', guideHint: '确认键观看或设置提醒',
       tune: '正在连接…', backup: '尝试备用源 %1/%2…', retryIn: '%1 秒后重试', waiting: '按确认键重试。', slateKeys: '确认重试 · 上/下换台 · 返回列表',
-      channels: '频道列表', options: '选项', playerHint: '左：频道列表 · 右：选项 · 0 上一个频道', source: '信号源 %1/%2', favAdd: '加入收藏', favDel: '取消收藏',
+      channels: '频道列表', options: '选项', thirdNow: '正在播放', thirdSource: '来源：%1', playerHint: '左：频道列表 · 右：选项 · 0 上一个频道 · 000 ONCE', source: '信号源 %1/%2', favAdd: '加入收藏', favDel: '取消收藏',
       sleep: '睡眠定时：%1', off: '关闭', minutes: '%1 分钟', sleepDone: '睡眠定时结束，晚安。', schedule: '本频道节目单', exitPlayer: '返回列表',
       added: '已加入收藏', removed: '已取消收藏', resume: '从 %1 继续', restart: '从头播放', watched: '已看完',
       keyboardSpace: '空格', keyboardDelete: '删除', keyboardDone: '完成', typeSearch: '搜索频道、节目或电影', results: '结果', programmes: '节目',
