@@ -44,8 +44,17 @@ Builds:
     gradleprops:
       - publicBuild
       - fdroidBuild
+  - versionName: 4.0.8
+    versionCode: 60
+    commit: v4.0.8
+    subdir: companion
+    gradle:
+      - yes
+    gradleprops:
+      - publicBuild
+      - fdroidBuild
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 4.0.7
-CurrentVersionCode: 59
+CurrentVersion: 4.0.8
+CurrentVersionCode: 60

@@ -5,6 +5,23 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.8
+
+**ONCE v4.0.8** · Saluran 000 kini siaran 24 jam, lengkap dengan lagu-lagu yang sedang populer hari ini.
+
+### Saluran 000
+- **Siaran 24 jam**: kartun, dokumenter, musik, dan film di malam hari. Film tiap malam berganti-ganti, selama pilihannya masih ada.
+- **K-Pop ON dan Indonesia Daily Hits** memutar lagu yang sedang populer hari ini lewat pemutar resmi YouTube, dengan judul dan sumbernya di bawah video. YouTube bisa menampilkan iklan. Di perangkat yang WebView-nya terlalu lama, yang tampil adalah putaran ONCE.
+- Keterangan acara dan sumbernya muncul di bagian bawah layar saat acara mulai, lalu setiap 10 menit.
+- TV dan HP pindah ke acara berikutnya tanpa kembali dulu ke pembuka.
+
+### TV
+- TV: Memperbaiki penyebab beberapa crash dan macet yang dilaporkan dari v4.0.7: Home yang dibuka saat layar mati, kota yang tercatat dua kali, panduan acara yang disusun sekaligus, dan catatan tontonan yang ditulis di jalur utama.
+- TV: Logo saluran yang sudah dihapus dari imgur diganti dari sumber berikutnya, dan panduan acara yang panjang dibaca lebih cepat.
+
+### webOS
+- webOS: Tampilan baru yang lebih tenang. Saluran 000 punya rak dan jadwal sendiri, dan mengetik 000 di remote langsung membukanya.
+
 ## 4.0.7
 
 ### TV
