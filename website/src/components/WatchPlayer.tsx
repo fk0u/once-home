@@ -42,6 +42,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     s.setAttribute("aria-label", t("w.search"));
     if (opts.i18n) document.title = (current ? current.name : t("w.title")) + " · ONCE";
     renderGroups();
+    if (branded) brand(branded);
   }
   if (opts.i18n) onLangButtons(applyLang, signal);
 
@@ -52,10 +53,11 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
 
   // ------------------------------------------------------------ channel 000
   const onceChannel: Channel = { name: "000 · ONCE", group: "ONCE", stream: "once", once: true, logo: "/assets/logo-mark.svg" };
-  let onceTimer = 0, thirdTimer = 0;
+  let onceTimer = 0, thirdTimer = 0, branded: OnAir = null;
   /** ONCE's branding over channel 000's films: the logo and the clock all the time, what is on when it starts and then every
    *  10 minutes. Never over YouTube's player, whose page has its own bar. */
   function brand(now: OnAir) {
+    branded = now;
     const box = q(".c0-brand"), third = q(".c0-third");
     clearInterval(thirdTimer); third.classList.remove("show"); box.hidden = !now;
     if (!now) return;
@@ -96,6 +98,9 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     songs(false); brand(null); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
   }, { signal });
 
+  // a film over before its time: the same loop until the next programme
+  video.addEventListener("ended", () => { if (branded) { brand(null); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {}); } }, { signal });
+
   function playOnce(user: boolean) {
     clearTimeout(onceTimer);
     const asked = Date.now();
@@ -107,7 +112,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       const src = now ? now.url : ONCE_INTRO;
       const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
       const song = /^https:\/\/www\.youtube\.com\/watch/.test(src);
-      songs(song); brand(song ? null : now);
+      songs(song); brand(song || now?.url.endsWith("/channel000/live.m3u8") ? null : now); // ONCE's own stream has it in the picture
       gen++; if (hls) { hls.destroy(); hls = null; } // the programme before it
       if (song) { video.removeAttribute("src"); video.load(); message("", false); }
       video.loop = !now; // the intro loops; a programme ends and the next one follows
@@ -203,7 +208,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     play(c.stream, user);
   }
 
-  function stop() {
+  function stop() { brand(null);
     gen++;
     clearTimeout(onceTimer); video.loop = false; songs(false);
     if (hls) { hls.destroy(); hls = null; }

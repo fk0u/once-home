@@ -54,9 +54,10 @@ body { display: flex; flex-direction: column; align-items: center; }
   }
 
   /** The viewer's own time of day, by the server's clock: many TVs run minutes off. */
-  function clock() { var d = new Date(Date.now() - shift), m = d.getMinutes(); $('clock').textContent = d.getHours() + (m < 10 ? '.0' : '.') + m; setTimeout(clock, 60200 - d.getTime() % 60000); }
+  var ticking = 0;
+  function clock() { var d = new Date(Date.now() - shift), m = d.getMinutes(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + (m < 10 ? '.0' : '.') + m; clearTimeout(ticking); ticking = setTimeout(clock, 60200 - d.getTime() % 60000); }
   function card(up) { $('card').className = up ? 'show' : ''; }
-  function brand(url) { if (url && $('logo').getAttribute('src') !== url) { $('logo').src = url; $('cardLogo').src = url; } }
+  function brand(url) { url = url || '/assets/logo-mark.svg'; if ($('logo').getAttribute('src') !== url) { $('logo').src = url; $('cardLogo').src = url; } }
   $('logo').onerror = function () { brand('/assets/logo-mark.svg'); };
 
   function show() {
@@ -87,7 +88,7 @@ body { display: flex; flex-direction: column; align-items: center; }
       var j = null; try { j = x.status === 200 && JSON.parse(x.responseText); } catch (e) { }
       var wait = 20000;
       if (j && j.server_time) {
-        shift = Date.now() - Date.parse(j.server_time); brand(j.logo_url);
+        shift = Date.now() - Date.parse(j.server_time); clock(); brand(j.logo_url);
         var was = on && on.url + on.start; on = j.now; next = (j.next || [])[0] || null; show();
         if ((on && on.url + on.start) !== was) play();
         wait = on ? Math.min(60000, Math.max(1000, Date.parse(on.end) + shift - Date.now() + 700)) : 20000;

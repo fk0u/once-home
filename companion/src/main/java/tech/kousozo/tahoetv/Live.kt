@@ -783,7 +783,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
         var third by remember { mutableStateOf(false) }
         LaunchedEffect(onAir?.title, onAir?.url, busy) {
             third = false
-            if (onAir == null || busy || Channel000.isSong(onAir.url)) return@LaunchedEffect // a song is named under its picture
+            if (onAir == null || busy || Channel000.isSong(onAir.url) || Channel000.isBranded(onAir.url)) return@LaunchedEffect // a song is named under its picture
             delay(5000)
             while (true) { third = true; delay(10_000); third = false; delay(600_000) }
         }
@@ -802,8 +802,8 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 }
             }
         }
-        // ONCE's logo and the clock over channel 000's films. Never over YouTube's player, whose page has its own bar
-        if (onAir?.title != null && !Channel000.isSong(onAir.url) && !visible && !busy && slate == null && !Nav.inPip) {
+        // ONCE's logo and the clock over channel 000's films; its own stream has them in the picture. Never over YouTube's player, whose page has its own bar
+        if (onAir?.title != null && !Channel000.isSong(onAir.url) && !Channel000.isBranded(onAir.url) && !visible && !busy && slate == null && !Nav.inPip) {
             var clock by remember { mutableStateOf(HM.format(Instant.now())) }
             LaunchedEffect(Unit) { while (true) { clock = HM.format(Instant.now()); delay(1_000) } }
             Row(

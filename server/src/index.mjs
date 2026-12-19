@@ -40,6 +40,8 @@ console.log(`[tahoe-server] accounts: ${accounts.enabled ? accounts.mode : "off 
 // Channel 000 (ONCE Studio): editing stays off unless CHANNEL000_TOKEN is set.
 const channel000 = createChannel000({ dataDir: process.env.TAHOE_DATA_DIR || dirname(DB_PATH), token: process.env.CHANNEL000_TOKEN || "", youtubeKey: process.env.YOUTUBE_API_KEY || "" });
 channel000.refreshMusic(); setInterval(() => channel000.refreshMusic(), 10 * 60_000).unref();
+console.log(`[tahoe-server] channel 000 stream: ${channel000.stream?.start() ? "on" : "off (no stream/music.m4a in the data folder)"}`);
+process.on("exit", () => channel000.stream?.stop());
 console.log(`[tahoe-server] channel 000 studio: ${process.env.CHANNEL000_TOKEN ? "on" : "off (no CHANNEL000_TOKEN)"}`);
 
 const server = createTahoeServer({
