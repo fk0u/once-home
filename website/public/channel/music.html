@@ -36,7 +36,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。'] };
   var lang = (/[?&]lang=(\w\w)/.exec(location.search) || [])[1], W = WORDS[lang] || WORDS[lang ? 'en' : 'id'];
   function $(id) { return document.getElementById(id); }
-  var player = null, ready = false, on = null, next = null, shift = 0, timer = 0, muteTimer = 0, failTimer = 0;
+  var player = null, ready = false, on = null, next = null, shift = 0, timer = 0, failTimer = 0;
 
   function idOf(p) { var m = p && /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(p.url || ''); return m ? m[1] : ''; }
   function offset() { return Math.max(0, (Date.now() - shift - Date.parse(on.start)) / 1000); }
@@ -65,8 +65,6 @@ body { display: flex; flex-direction: column; align-items: center; }
     if (!ready || !id) { if (ready) player.stopVideo(); return; }
     watch();
     player.loadVideoById({ videoId: id, startSeconds: offset() });
-    clearTimeout(muteTimer); // a browser that blocks sound before a click: the picture first
-    muteTimer = setTimeout(function () { var s = player.getPlayerState(); if (s === -1 || s === 5) { player.mute(); player.playVideo(); } }, 4000);
   }
 
   function load() {
@@ -94,6 +92,10 @@ body { display: flex; flex-direction: column; align-items: center; }
         onStateChange: function (e) { // an advertisement or a slow start put it behind: back to everybody's second
           if (e.data === 1) tell('once:up');
           if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
+        },
+        onAutoplayBlocked: function () { // a browser that wants a click before sound: the picture first, the sound at the first click
+          player.mute(); player.playVideo();
+          document.addEventListener('click', function () { player.unMute(); }, { once: true });
         },
         onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(on)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
       } });
