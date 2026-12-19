@@ -98,6 +98,7 @@ const PLATFORMS = [
   { k: "phone", id: ["HP & tablet Android", "Tonton, jadi remote, dan pasang ONCE ke TV lewat Wi-Fi."], en: ["Android phone & tablet", "Watch, use it as a remote, and install ONCE on the TV over Wi-Fi."] },
   { k: "macArm", id: ["Mac, Windows & Linux", "Live TV, rekam, multi-view dan pintasan keyboard."], en: ["Mac, Windows & Linux", "Live TV, recording, multi-view and keyboard shortcuts."] },
   { k: "webos", id: ["LG webOS", "Live TV untuk TV LG lewat Developer Mode."], en: ["LG webOS", "Live TV for LG TVs via Developer Mode."] },
+  { k: "tizen", soon: true, id: ["Samsung Tizen", "Live TV untuk TV Samsung. Sedang dalam pengembangan, belum bisa dipasang."], en: ["Samsung Tizen", "Live TV for Samsung TVs. Under development, not available yet."] },
 ] as const;
 
 function Platforms() {
@@ -108,7 +109,7 @@ function Platforms() {
       <div className="ed-list reveal">
         {PLATFORMS.map((p, i) => (
           <Link key={p.k} href={`/install#${p.k}`} className="ed-row">
-            <h3>{p[lang][0]}</h3><p>{p[lang][1]}</p><span className="go">{t({ id: "Cara pasang", en: "How to install" })}</span>
+            <h3>{p[lang][0]}</h3><p>{p[lang][1]}</p><span className="go">{"soon" in p ? t({ id: "Dalam pengembangan", en: "Under development" }) : t({ id: "Cara pasang", en: "How to install" })}</span>
           </Link>
         ))}
       </div>

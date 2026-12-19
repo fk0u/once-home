@@ -6,13 +6,14 @@ import { Page, SectionHead } from "./parts";
 import { usePublicStats } from "./data";
 import { ASSETS, latestDownload, RELEASES, REPO, type AssetKey } from "@/lib/site";
 
-type Tab = "tv" | "stb" | "phone" | "desktop" | "webos";
+type Tab = "tv" | "stb" | "phone" | "desktop" | "webos" | "tizen";
 const TABS: { k: Tab; id: string; en: string; hash: string[] }[] = [
   { k: "tv", id: "Android TV", en: "Android TV", hash: ["tv"] },
   { k: "stb", id: "STB / TV box lama", en: "Older set-top box", hash: ["stb"] },
   { k: "phone", id: "HP Android", en: "Android phone", hash: ["phone"] },
   { k: "desktop", id: "Mac · Windows · Linux", en: "Mac · Windows · Linux", hash: ["macArm", "desktop"] },
   { k: "webos", id: "LG webOS", en: "LG webOS", hash: ["webos"] },
+  { k: "tizen", id: "Samsung Tizen", en: "Samsung Tizen", hash: ["tizen"] },
 ];
 
 function File({ k, label, main }: { k: AssetKey; label: string; main?: boolean }) {
@@ -73,6 +74,12 @@ function Steps({ tab }: { tab: Tab }) {
       </ol>
     </>
   );
+  if (tab === "tizen") return (
+    <ol className="ed-steps">
+      <li><div><h3>{t({ id: "Sedang dalam pengembangan", en: "Under development" })}</h3><p>{t({ id: "Versi ONCE untuk TV Tizen (Samsung dan beberapa merek lain) belum bisa dipasang. Kabarnya akan muncul di halaman Rencana.", en: "ONCE for Tizen TVs (Samsung and a few other brands) can’t be installed yet. News will appear on the Roadmap page." })}</p></div></li>
+      <li><div><h3>{t({ id: "Sementara itu", en: "Meanwhile" })}</h3><p>{t({ id: "Colokkan TV stick atau TV box Android ke HDMI TV-mu, lalu pasang ONCE di situ.", en: "Plug an Android TV stick or box into the TV’s HDMI port and install ONCE on that." })}</p></div></li>
+    </ol>
+  );
   return (
     <>
       <div className="ed-files"><File k="webos" main label="LG webOS" /></div>
@@ -95,7 +102,7 @@ function Body() {
   const t = useT(); const { lang } = useLang();
   const [tab, setTabState] = useState<Tab>("tv");
   const [vid, setVid] = useState<Vid>("tv");
-  const setTab = (k: Tab) => { setTabState(k); setVid(k === "webos" ? "tv" : k); };
+  const setTab = (k: Tab) => { setTabState(k); setVid(k === "webos" || k === "tizen" ? "tv" : k); };
   useEffect(() => {
     const h = location.hash.slice(1);
     const m = TABS.find((x) => x.hash.includes(h));
