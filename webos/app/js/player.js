@@ -131,7 +131,7 @@
     if (playing.vod && video.duration) { part = video.currentTime / video.duration; $('osdNext').textContent = U.span(video.currentTime) + ' / ' + U.span(video.duration); }
     $('osdBar').hidden = !part;
     $('osdFill').style.width = Math.round(Math.max(0, Math.min(1, part)) * 100) + '%';
-    $('osdHint').textContent = playing.vod ? '' : S().playerHint;
+    $('osdHint').textContent = playing.vod ? '' : (list[0] && list[0].once ? S().playerHint : S().playerHint.replace(' · 000 ONCE', ''));
     clearTimeout(osdTimer); osdTimer = setTimeout(function () { if (!failed) $('osd').className = ''; $('osdTop').className = ''; }, 5500);
   }
 

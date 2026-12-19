@@ -24,7 +24,7 @@
     app.films = kids() ? [] : allFilms;
   }
   /** Channel 000's programmes join the guide like any other channel's. */
-  app.onceChanged = function () { if (D.once.guide.length) app.guide[D.once.key] = D.once.guide; else delete app.guide[D.once.key]; };
+  app.onceChanged = function () { if (D.once.guide.length) app.guide[D.once.key] = D.once.guide; else delete app.guide[D.once.key]; Preview.once(); };
   app.resort = function () { derive(); app.redraw(); };
   app.reload = function () {
     app.loading = true; app.redraw();

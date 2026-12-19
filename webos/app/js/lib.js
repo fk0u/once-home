@@ -307,7 +307,7 @@
     return Math.max(0, g);
   }
 
-  /** Channel 000's schedule (GET /api/public/channel000) as guide rows [start, end, title, url, poster] on this TV's own
+  /** Channel 000's schedule (GET /api/public/channel000) as guide rows [start, end, title, url, poster, live] on this TV's own
    *  clock, which may be wrong: [at] is when the answer arrived here. */
   function onceRows(snap, at) {
     var shift = at - Date.parse(snap && snap.server_time);

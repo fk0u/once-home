@@ -117,7 +117,7 @@ function ProgramForm({ value, onDone, onCancel }: { value: Program; onDone: (p: 
   );
 }
 
-export default function Channel0() {
+export default function Channel0({ active = true }: { active?: boolean }) {
   const [saved, setSaved] = useState<Loaded | null>(null);
   const [cfg, setCfg] = useState<Config | null>(null);
   const [err, setErr] = useState("");
@@ -142,7 +142,7 @@ export default function Channel0() {
     } catch (e) { if (!keep) setErr((e as { status?: number }).status === 404 ? "This server is older than the Channel 0 page: update server/ first." : (e as Error).message); }
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const a = setInterval(() => setClock(Date.now()), 10_000), b = setInterval(() => { if (!document.hidden) load(true); }, 60_000); return () => { clearInterval(a); clearInterval(b); }; }, [load]);
+  useEffect(() => { if (!active) return; const a = setInterval(() => setClock(Date.now()), 10_000), b = setInterval(() => { if (!document.hidden) load(true); }, 60_000); return () => { clearInterval(a); clearInterval(b); }; }, [load, active]);
   useEffect(() => {
     if (!dirty) return;
     const stop = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -181,7 +181,11 @@ export default function Channel0() {
     try {
       const r = await call<{ updated_at: string }>(PATH + "/logo", file ? { method: "PUT", body: file } : { method: "DELETE" });
       const l = await call<Loaded>(PATH);
-      setSaved(l); setCfg((c) => (c ? { ...c, has_logo: l.has_logo, updated_at: r.updated_at } : c)); // unsaved edits stay
+      // unsaved edits stay, and the next save goes on top of this logo, unless someone else changed the channel meanwhile
+      const rest = (x: Config) => JSON.stringify({ ...config(x), has_logo: false, updated_at: "" });
+      const same = !!saved && rest(l) === rest(saved) && l.updated_at === r.updated_at;
+      setSaved(l); setCfg((c) => (c ? { ...c, has_logo: l.has_logo, updated_at: same ? r.updated_at : c.updated_at } : c));
+      if (!same) { setStale(true); setStatus("Logo updated, but someone else changed the channel too."); return; }
       setStatus(file ? "Logo updated." : "Logo removed.");
     } catch (e) { setStatus("Logo not changed: " + (e as Error).message); } finally { setBusy(false); if (logo.current) logo.current.value = ""; }
   }
@@ -204,7 +208,7 @@ export default function Channel0() {
   const needs = <p className="dl-sub">Add a programme first, then it can be scheduled here.</p>;
 
   return (
-    <div className="c0">
+    <div className="c0" inert={busy}>
       <section className="c0-now">
         <div className="c0-logo">{saved.preview.logo_url ? <img src={saved.preview.logo_url} alt={`${saved.name} logo`} /> : <b>000</b>}</div>
         <div className="c0-air">
@@ -229,7 +233,7 @@ export default function Channel0() {
       </div>
 
       <AutoLineup cfg={cfg} put={put} />
-      <Finder cfg={cfg} put={put} />
+      <Finder cfg={cfg} add={(p) => { setCfg((c) => (c ? { ...c, programs: [...c.programs, p] } : c)); setStatus(""); }} />
 
       <Section title="Programmes" sub="The videos this channel can play. A link to an .mp4 file or an .m3u8 playlist." action={editing !== "" && <button className="btn small" type="button" onClick={() => setEditing("")}>Add programme</button>}>
         {editing === "" && <ProgramForm value={BLANK} onCancel={() => setEditing(null)} onDone={(p) => { put({ programs: [...cfg.programs, p] }); setEditing(null); }} />}

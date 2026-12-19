@@ -183,7 +183,7 @@ export default function Admin({ title = "ONCE dashboard" }: { title?: string }) 
       {tab === "Countries" && <CountriesTab an={an} ov={ov?.overview} />}
       {tab === "Health" && <HealthTab />}
       {tab === "Live" && <div className="admin-live"><WatchPlayer heading="h2" /></div>}
-      {seen0 && <div hidden={tab !== "Channel 0"}><Channel0 /></div>}
+      {seen0 && <div hidden={tab !== "Channel 0"}><Channel0 active={tab === "Channel 0"} /></div>}
       {tab === "Push & config" && ov && <PushTab ov={ov} reload={load} />}
     </Shell>
   );

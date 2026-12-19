@@ -103,7 +103,7 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
       const categories = [...new Set((Array.isArray(b.categories) ? b.categories : []).map((c) => str(c, 40)).filter(Boolean))].slice(0, 20);
       if (!days.length) return { error: `Block "${name}" needs at least one day` };
       if (!categories.length) return { error: `Block "${name}" needs at least one category` };
-      blocks.push({ id, name, description: str(b.description, 300), from: b.from, to: b.to, days, categories, whole: !!b.whole,
+      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, whole: !!b.whole,
         max: Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
     }
     auto = { on: !!input.auto?.on, blocks };
@@ -227,7 +227,7 @@ export function toXmltv(cfg, entries, logoUrl) {
 }
 
 /** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
-const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description, category: p.category, poster: p.poster, ...(p.live ? { live: true } : {}) });
+const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, ...(p.live ? { live: true } : {}) });
 
 export function createChannel000({ dataDir, token = "", now = () => Date.now() } = {}) {
   const enabled = !!dataDir;
@@ -278,7 +278,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   let day = { cfg: null, at: 0, rows: [] };
   function schedule(t) {
     if (day.cfg !== cfg || t - day.at > 60_000 || t < day.at) {
-      day = { cfg, at: t, rows: grouped(guide(cfg, t, 24, 3000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
+      day = { cfg, at: t, rows: grouped(guide(cfg, t, 24, 20_000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
         poster: e.poster, program: e.program?.id ?? null, start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })) };
     }
     return day.rows;
@@ -333,7 +333,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     if (path === "/api/public/channel000/epg.xml" && method === "GET") {
       const logo = cfg.has_logo ? `${base}/api/public/channel000/logo` : "";
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
-      res.end(toXmltv(cfg, guide(cfg, now() - 3_600_000, 49, 5000), logo));
+      res.end(toXmltv(cfg, guide(cfg, now() - 3_600_000, 49, 40_000), logo));
       return true;
     }
     if (path === "/api/public/channel000/logo" && method === "GET") {

@@ -42,7 +42,7 @@ async function archiveFile(id: string): Promise<{ url: string; duration: number 
   return best ? { url: `https://archive.org/download/${id}/${best.f.name.split("/").map(encodeURIComponent).join("/")}`, duration: best.d } : null;
 }
 
-export function Finder({ cfg, put }: { cfg: Config; put: (p: Partial<Config>) => void }) {
+export function Finder({ cfg, add: addProgram }: { cfg: Config; add: (p: Program) => void }) {
   const films = [...cfg.auto.blocks].filter((b) => b.whole).sort((a, b) => b.max - a.max)[0]?.categories[0] || "Film Malam";
   const [q, setQ] = useState(""), [cat, setCat] = useState(films), [found, setFound] = useState<Found[] | null>(null), [note, setNote] = useState(""), [busy, setBusy] = useState("");
   const has = (id: string) => cfg.programs.some((p) => p.url.includes(`/download/${id}/`));
@@ -52,16 +52,17 @@ export function Finder({ cfg, put }: { cfg: Config; put: (p: Partial<Config>) =>
     try { const r = await archive(q); setFound(r); setNote(r.length ? "" : "Nothing free to broadcast with that name."); } catch { setNote("The Internet Archive did not answer. Try again in a moment."); } finally { setBusy(""); }
   }
   async function add(f: Found) {
+    if (!cat.trim()) { setNote("Pick the category to add it to first."); return; }
     setBusy(f.identifier); setNote(`Adding ${f.title}…`);
     try {
       const file = await archiveFile(f.identifier);
       if (!file) { setNote(`${f.title} has no video file TVs can stream.`); return; }
       const year = f.year || /\b(19|20)\d\d\b/.exec(f.title)?.[0] || "";
-      const norm = (s: string) => s.toLowerCase().replace(/\(.*?\)|[^a-z0-9]/g, "").replace(/^the/, "");
-      const meta = (await cinemeta(f.title).catch(() => [])).find((m) => norm(m.name) === norm(f.title) && (!year || Math.abs(Number(m.year) - Number(year)) <= 1));
+      const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/\(.*?\)|[^\p{L}\p{N}]/gu, "").replace(/^the/, "");
+      const meta = (await cinemeta(f.title).catch(() => [])).find((m) => norm(f.title) && norm(m.name) === norm(f.title) && (!year || Math.abs(Number(m.year) - Number(year)) <= 1));
       const d = meta ? await cinemetaDetails(meta).catch(() => null) : null;
       const p: Program = { id: newId("p"), title: (d?.title || f.title).slice(0, 120), description: d?.description || "", category: cat.trim(), poster: d?.poster || `https://archive.org/services/img/${f.identifier}`, live: false, ...file };
-      put({ programs: [...cfg.programs, p] });
+      addProgram(p);
       setNote(`${p.title} added to ${cat}. Save to publish it.`);
     } catch { setNote(`${f.title} could not be added. Try again in a moment.`); } finally { setBusy(""); }
   }
@@ -152,7 +153,7 @@ export function AutoLineup({ cfg, put }: { cfg: Config; put: (p: Partial<Config>
               <div className="field wide"><span className="c0-label">Days</span>
                 <div className="c0-days" role="group" aria-label="Days">{WEEK.map((w) => { const yes = b.days.includes(w); return <button key={w} type="button" aria-pressed={yes} onClick={() => { const days = yes ? b.days.filter((x) => x !== w) : [...b.days, w].sort(); if (days.length) setBlock(b.id, { days }); }}>{DAYS[w]}</button>; })}</div></div>
               <div className="field wide"><label className="c0-check"><input type="checkbox" checked={b.whole} onChange={(e) => setBlock(b.id, { whole: e.target.checked, max: e.target.checked ? b.max || 3 : 0 })} />Films: show each one in full and list it by name</label>
-                {b.whole && <label className="c0-unit">At most <input className="input" type="number" min={1} max={12} value={b.max || 3} onChange={(e) => setBlock(b.id, { max: Math.max(1, Math.min(12, Math.floor(Number(e.target.value) || 1))) })} /> a day</label>}</div>
+                {b.whole && <label className="c0-unit">At most <input className="input" type="number" min={1} max={12} key={b.max} defaultValue={b.max || 3} onBlur={(e) => { const max = Math.max(1, Math.min(12, Math.floor(Number(e.target.value) || 1))); e.target.value = String(max); if (max !== b.max) setBlock(b.id, { max }); }} /> a day</label>}</div>
             </div>
           )}
         </div>
