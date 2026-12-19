@@ -33,6 +33,14 @@ final class Channel000 {
         });
     }
 
+    /** Channel 000's rows for the programme guide (10 minutes fresh); [changed] runs on the main thread when they are new. */
+    static void guide(Runnable changed) {
+        if (!tech.kousozo.tahoetv.core.OnceGuide.stale()) return;
+        Net.bg.execute(() -> {
+            if (tech.kousozo.tahoetv.core.OnceGuide.refresh() && changed != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(changed);
+        });
+    }
+
     /** The programme on air by this copy of the schedule: the one it named, or one of those after it once that has ended,
      *  so programmes follow each other even while a fresh copy is on its way. */
     private static JSONObject now() {

@@ -21,7 +21,8 @@ class Epg private constructor(
     /** Now + upcoming programmes for a channel (`tvg-id` first when provided, else normalized channel name). */
     @JvmOverloads
     fun schedule(channelName: String, now: Instant = Instant.now(), tvgId: String? = null): List<Programme> {
-        val fromId = tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
+        val own = if (tvgId == OnceGuide.ID) OnceGuide.rows.takeIf { it.isNotEmpty() } else null // channel 000 has its own guide
+        val fromId = own ?: tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
             byId[id.lowercase()] ?: byId[norm(id)]
         }
         val all = (fromId ?: byName[norm(channelName)]).orEmpty()
@@ -36,10 +37,15 @@ class Epg private constructor(
     fun schedule(channel: M3u.Channel, now: Instant = Instant.now()): List<Programme> =
         schedule(channel.name, now, channel.tvgId)
 
+    internal fun byId(id: String): List<Programme> = byId[id].orEmpty()
+
     val size get() = byName.size
 
     companion object {
         val EMPTY = Epg(emptyMap(), emptyMap())
+
+        /** [epg], or an empty guide while it is still loading: channel 000's own schedule ([OnceGuide]) shows either way. */
+        @JvmStatic fun of(epg: Epg?): Epg = epg ?: EMPTY
 
         /** Free daily XMLTV for Indonesian channels (epg.pw). */
         const val DEFAULT = "https://epg.pw/xmltv/epg_ID.xml"

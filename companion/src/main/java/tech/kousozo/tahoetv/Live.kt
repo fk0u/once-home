@@ -134,7 +134,7 @@ fun LiveScreen() {
 
     val list = entries
     val searchMinute = if (query.isBlank()) 0L else now.epochSecond / 60
-    val hits = remember(list, epg, query, searchMinute) { list?.let { Search.run(it, epg, query, now) } }
+    val hits = remember(list, epg, Channels.onceGuide, query, searchMinute) { list?.let { Search.run(it, epg, query, now) } }
     val favSet = Channels.favs.toSet()
     val shown = remember(hits, cat, Nav.favOnly, favSet) {
         hits?.filter { (cat == null || LocalTv.inCategory(it.entry, cat!!)) && (!Nav.favOnly || it.entry.channel.url in favSet || it.entry.channel.channelId in favSet) }
@@ -419,7 +419,7 @@ fun shareChannel(c: android.content.Context, e: LocalTv.Entry) {
 private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
     val c = LocalContext.current
     val lang = PhoneRegion.language
-    val schedule = remember(epg, e, now.epochSecond / 30) { epg?.schedule(e.name, now, e.channel.tvgId).orEmpty() }
+    val schedule = remember(epg, Channels.onceGuide, e, now.epochSecond / 30) { scheduleOf(epg, e, now) }
     val show = schedule.firstOrNull()?.takeIf { it.start <= now }
     val nextShow = schedule.firstOrNull { it.start > now }
     val fav = e.channel.url in Channels.favs
@@ -731,7 +731,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
     Box(Modifier.fillMaxSize().then(gestureMod).then(tapMod)) {
         val lang0 = PhoneRegion.language
         val nowInstant = remember(liveTick) { Instant.now() }
-        val showNow = remember(Channels.epg, e, nowInstant.epochSecond / 30) { nowOn(Channels.epg, e, nowInstant) }
+        val showNow = remember(Channels.epg, Channels.onceGuide, e, nowInstant.epochSecond / 30) { nowOn(Channels.epg, e, nowInstant) }
         val durMs = remember(liveTick, e.channel.url) { player.duration }
         val posMs = remember(liveTick, e.channel.url) { player.currentPosition }
         val liveOffMs = remember(liveTick, e.channel.url) { player.currentLiveOffset }
@@ -1133,7 +1133,9 @@ internal fun seekForward(player: ExoPlayer, ms: Long) {
     player.play()
 }
 
-internal fun nowOn(epg: Epg?, e: LocalTv.Entry, now: Instant) = epg?.schedule(e.name, now, e.channel.tvgId)?.firstOrNull()?.takeIf { it.start <= now }
+internal fun nowOn(epg: Epg?, e: LocalTv.Entry, now: Instant) = scheduleOf(epg, e, now).firstOrNull()?.takeIf { it.start <= now }
+/** Now and next on [e]; channel 000 answers from its own guide, also while [epg] is still loading. */
+internal fun scheduleOf(epg: Epg?, e: LocalTv.Entry, now: Instant) = Epg.of(epg).schedule(e.name, now, e.channel.tvgId)
 
 object HM {
     fun format(temporal: java.time.temporal.TemporalAccessor): String =
@@ -1144,6 +1146,10 @@ object HM {
 object Channels {
     var entries by mutableStateOf<List<LocalTv.Entry>?>(null); private set
     var epg by mutableStateOf<Epg?>(null); private set
+    /** Channel 000's own schedule, as last read: screens that show it redraw when it changes. */
+    var onceGuide by mutableStateOf<List<Epg.Programme>>(emptyList()); private set
+    /** Reads it now and every 10 minutes, for as long as the caller runs. */
+    suspend fun followOnce() { while (true) { withContext(Dispatchers.IO) { tech.kousozo.tahoetv.core.OnceGuide.refresh() }; onceGuide = tech.kousozo.tahoetv.core.OnceGuide.rows; delay(60_000) } }
     var failed by mutableStateOf(false); private set
     /** Movies and series (pixeldrain, film/series groups): never in [entries], so never in Live TV. */
     var library by mutableStateOf<List<tech.kousozo.tahoetv.core.FilmLibrary.Title>>(emptyList()); private set

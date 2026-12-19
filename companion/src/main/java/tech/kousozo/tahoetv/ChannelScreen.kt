@@ -45,7 +45,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
     // the clock ticks (the show on now, its progress and "Berikutnya" roll over), and source checks that finish later show up
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5_000); now = Instant.now() } }
-    val schedule = remember(Channels.epg, e, now) { Channels.epg?.schedule(e.name, now, e.channel.tvgId).orEmpty() }
+    val schedule = remember(Channels.epg, Channels.onceGuide, e, now) { scheduleOf(Channels.epg, e, now) }
     val cur = schedule.firstOrNull()?.takeIf { it.start <= now }
     val scrapedLogo by produceState(e.channel.logo, e.channel.url, e.name) {
         if (value.isNullOrBlank()) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

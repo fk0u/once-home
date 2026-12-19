@@ -100,8 +100,8 @@ Until then, deploy by hand with the steps below.
    ```
 
    Channel 000's stream for any player (`/api/public/channel000.m3u`, `server/src/stream000.mjs`) runs while `ffmpeg` is
-   installed and `/var/lib/tahoe-server/stream/` holds `music.m4a` and `tracks.json` (`[{ "title", "duration" }]`, for the credit in
-   the picture). It takes about 13% of a core and 100 MB. Moving `music.m4a` away and restarting turns it off.
+   installed and `/var/lib/tahoe-server/stream/` holds `music.m4a` and `tracks.json` (`[{ "title", "duration" }]`, seconds, in the
+   order they play; the picture credits every track to Kevin MacLeod, CC BY 4.0, so use only his). It takes about 13% of a core and 100 MB. Moving `music.m4a` away and restarting turns it off.
 
 4. Verify:
 

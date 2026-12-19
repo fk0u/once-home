@@ -100,13 +100,15 @@ final class Cari extends FrameLayout implements Sheet {
         results.removeAllViews();
         if (q.isEmpty()) { header.setText(I18n.get(lang, "tv.cari_empty").toUpperCase(Locale.ROOT)); return; }
         header.setText(I18n.get(lang, "tv.cari_results", query.toString().trim().toUpperCase(Locale.ROOT)));
-        List<LocalTv.Entry> all = Live.cached == null ? new ArrayList<>() : Live.cached;
+        List<LocalTv.Entry> all = new ArrayList<>();
+        if (!Kids.on(home) || Kids.channelAllowed(home, LiveTv.ONCE_CHANNEL)) all.add(LiveTv.ONCE_CHANNEL); // 000 and what is on it
+        if (Live.cached != null) all.addAll(Live.cached);
         Instant now = Instant.now();
         int shown = 0;
         for (LocalTv.Entry e : all) {
             String prog = null;
-            if (Live.epg != null) {
-                List<Epg.Programme> s = Live.epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+            {
+                List<Epg.Programme> s = Epg.of(Live.epg).schedule(e.getName(), now, e.getChannel().getTvgId());
                 if (s != null) for (Epg.Programme p : s) if (p.getTitle().toLowerCase(Locale.ROOT).contains(q)) { prog = p.getTitle(); break; }
                 if (prog == null && s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now)) { /* keep the on-air title only as subtitle below */ }
             }

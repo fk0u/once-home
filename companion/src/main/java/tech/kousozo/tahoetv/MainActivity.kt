@@ -10,6 +10,9 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -112,6 +115,7 @@ class MainActivity : ComponentActivity() {
         applyDebugExtras(intent)
         TvDiscovery.start(applicationContext)
         PushHelper.start(applicationContext)
+        lifecycleScope.launch { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Channels.followOnce() } } // channel 000's schedule, only while the app is on screen
         setContent {
             TahoeTheme {
                 val darkBars = ThemePrefs.dark

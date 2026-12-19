@@ -233,19 +233,33 @@ public class Live extends Activity {
 
     void load() {
         String lang = TvViewer.get(this).getLanguage();
+        Channel000.refresh(this, null);
+        Channel000.guide(this::guideChanged);
         fetch(this, l -> {
                     subLoaded = true;
                     if (retryBtn != null) retryBtn.setVisibility(View.GONE);
                     sub.setText(subtitle(Cfg.p(this).getString("province", "")));
                     ready(l);
                 },
-                e -> { if (grid != null) { grid.show(all); return; } buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
+                e -> guideChanged(),
                 () -> {
                     // fetch() reports list and guide failures here; with channels on screen only the guide is missing
                     if (!all.isEmpty()) return;
                     sub.setText(I18n.get(lang, "tv.guide_load_failed"));
                     if (retryBtn != null && !isFinishing()) { retryBtn.setVisibility(View.VISIBLE); if (all.isEmpty()) retryBtn.requestFocus(); }
                 });
+    }
+
+    /** New guide data: redraw what shows programmes. */
+    void guideChanged() {
+        if (isFinishing() || isDestroyed() || all.isEmpty()) return;
+        if (grid != null) { grid.show(all); return; }
+        View f = getCurrentFocus();
+        LocalTv.Entry on = f != null && f.getTag() instanceof LocalTv.Entry ? (LocalTv.Entry) f.getTag() : null;
+        buildRows();
+        if (on == null) return;
+        for (int i = 0; i < rows.getChildCount(); i++) if (rows.getChildAt(i).getTag() == on) { rows.getChildAt(i).requestFocus(); return; }
+        detail(on);
     }
 
     void updateSortBtn() {
@@ -263,9 +277,8 @@ public class Live extends Activity {
         updateSortBtn();
         Viewer updated = TvViewer.get(this);
         if (!all.isEmpty()) {
-            all = updated.arrange(all);
-            cached = all;
-            filterCat();
+            if (cached != null) cached = updated.arrange(cached);
+            ready(cached != null ? cached : all);
         }
     }
 
@@ -413,7 +426,9 @@ public class Live extends Activity {
     }
 
     void ready(List<LocalTv.Entry> l) {
-        all = Kids.channels(this, l); // kids profile: kids' and documentary channels only
+        all = new ArrayList<>(Kids.channels(this, l)); // kids profile: kids' and documentary channels only
+        all.remove(LiveTv.ONCE_CHANNEL);
+        if (!all.isEmpty() && (!Kids.on(this) || Kids.channelAllowed(this, LiveTv.ONCE_CHANNEL))) all.add(0, LiveTv.ONCE_CHANNEL); // 000, as in the player
         if (grid != null) { grid.show(all); return; }
         filterCat();
         if (!subLoaded) { subLoaded = true; sub.setText(subtitle(Cfg.p(this).getString("province", ""))); }
@@ -494,7 +509,7 @@ public class Live extends Activity {
             r.setPadding(px(20), px(14), px(20), px(14));
             r.setBackground(box(0x0AFFFFFF, 18, 0, 0));
             r.setFocusable(true); r.setFocusableInTouchMode(true); r.setTag(e);
-            TextView num = t(String.format(java.util.Locale.US, "%02d", n), 21, 500, 0x80FFFFFF);
+            TextView num = t(String.format(java.util.Locale.US, "%02d", list.get(0) == LiveTv.ONCE_CHANNEL ? n - 1 : n), 21, 500, 0x80FFFFFF);
             r.addView(num, new LinearLayout.LayoutParams(px(30), -2));
             FrameLayout lb = new FrameLayout(this);
             int c1 = 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF);
@@ -538,7 +553,7 @@ public class Live extends Activity {
     }
 
     Epg.Programme onAir(LocalTv.Entry e, Instant now) {
-        List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         return s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
     }
 
@@ -554,7 +569,7 @@ public class Live extends Activity {
             boolean isFav0 = prefs.getStringSet("fav", new java.util.HashSet<>()).contains(e.getChannel().getUrl());
             favBtn.setText(Ui.iconText(favBtn, isFav0 ? R.drawable.ic_star_filled : R.drawable.ic_star, isFav0 ? Ui.SUN : Ui.TEXT, I18n.get(lang, "tv.fav_short")));
         }
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = onAir(e, now);
         dNow.setText(p != null ? p.getTitle() + "   " + hm.format(p.getStart()) + "–" + hm.format(p.getStop())
                 : epg == null ? I18n.get(lang, "tv.guide_loading_sched") : I18n.get(lang, "tv.guide_no_sched"));
@@ -574,6 +589,7 @@ public class Live extends Activity {
     /** The channel's own source and its backups, healthiest first, minus DRM and DASH (the preview walks them until one plays). */
     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> previewSources(LocalTv.Entry e) {
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new ArrayList<>();
+        if (e == LiveTv.ONCE_CHANNEL && Channel000.source() != null) raw.add(Channel000.source()); // what 000 shows now, before its intro loop
         raw.add(e.getChannel()); raw.addAll(e.getAlternates());
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> ok = new ArrayList<>();
         for (tech.kousozo.tahoetv.core.M3u.Channel c : tech.kousozo.tahoetv.core.SourceHealth.order(raw))
@@ -633,7 +649,7 @@ public class Live extends Activity {
         if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, 0xCCFFF6EC); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
         // up next: label, then time + title per line
         Instant nowT = Instant.now();
-        List<Epg.Programme> sch = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), nowT, e.getChannel().getTvgId());
+        List<Epg.Programme> sch = Epg.of(epg).schedule(e.getName(), nowT, e.getChannel().getTvgId());
         Epg.Programme onAirNow = onAir(e, nowT);
         Epg.Programme nextP = null;
         int shownNext = 0;
