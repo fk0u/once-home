@@ -206,3 +206,10 @@ test("guide rows follow each other, also after a programme that cut into a block
   const rows = grouped(guide(cfg, at("2026-12-10T08:00:00Z"), 24, 5000));
   rows.slice(1).forEach((r, i) => assert.equal(r.start, rows[i].end));
 });
+
+test("courtesy: programmes carry their source, an editor that doesn't know it keeps it", () => {
+  const made = sanitizeChannel({ programs: [cat("a", "Film", 600, { source: "Internet Archive" }), cat("b", "Film", 600)] }).cfg;
+  assert.deepEqual(made.programs.map((p) => p.source), ["Internet Archive", ""]);
+  assert.equal(sanitizeChannel({ programs: [cat("a", "Film", 600)] }, made).cfg.programs[0].source, "Internet Archive");
+  assert.equal(sanitizeChannel({ programs: [cat("a", "Film", 600, { source: "" })] }, made).cfg.programs[0].source, "");
+});

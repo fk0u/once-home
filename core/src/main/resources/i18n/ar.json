@@ -1165,6 +1165,8 @@
  "tv.text_normal": "عادي",
  "tv.text_size": "حجم النص",
  "tv.text_xlarge": "كبير جدًا",
+ "tv.third_now": "يُعرض الآن",
+ "tv.third_source": "المصدر: %s",
  "tv.uninstall": "إلغاء التثبيت",
  "tv.unpin_dock": "إزالة من الشريط",
  "tv.weather_7day": "7 أيام",

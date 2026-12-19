@@ -307,13 +307,13 @@
     return Math.max(0, g);
   }
 
-  /** Channel 000's schedule (GET /api/public/channel000) as guide rows [start, end, title, url, poster, live] on this TV's own
+  /** Channel 000's schedule (GET /api/public/channel000) as guide rows [start, end, title, url, poster, live, source] on this TV's own
    *  clock, which may be wrong: [at] is when the answer arrived here. */
   function onceRows(snap, at) {
     var shift = at - Date.parse(snap && snap.server_time);
     if (isNaN(shift)) return [];
     return (snap.now ? [snap.now] : []).concat(snap.next || []).map(function (p) {
-      return [Date.parse(p.start) + shift, Date.parse(p.end) + shift, p.title || '', p.url || '', p.poster || '', !!p.live];
+      return [Date.parse(p.start) + shift, Date.parse(p.end) + shift, p.title || '', p.url || '', p.poster || '', !!p.live, p.source || ''];
     }).filter(function (r) { return r[3] && r[1] > r[0]; });
   }
   /** The same for people: a block of songs is one row. A server without it: the programmes themselves. */

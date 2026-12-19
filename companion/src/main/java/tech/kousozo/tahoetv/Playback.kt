@@ -391,6 +391,8 @@ object Playback {
 
     /** Channel 000: ask the server what is on air, play it from that second, and follow on to the next programme. */
     private var onceNext: Runnable? = null
+    /** What channel 000 has on air, for its lower third; null = the intro loop. */
+    var onAir by mutableStateOf<Channel000.OnAir?>(null); private set
     private var onceSeekMs = 0L
     private fun playOnce(app: Context, e: LocalTv.Entry) {
         onceNext?.let { ui.removeCallbacks(it) }; onceNext = null
@@ -400,7 +402,7 @@ object Playback {
             ui.post {
                 if (!Channel000.isOnce(entry) || attempt != my) return@post
                 streams = listOf(e.channel.copy(url = on.url, name = on.title ?: on.name))
-                source = 0; onceSeekMs = on.offsetMs
+                source = 0; onceSeekMs = on.offsetMs; onAir = on.takeIf { it.title != null }
                 start(app)
                 player?.repeatMode = if (on.title == null) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 if (on.endsAt > 0) onceNext = Runnable { if (Channel000.isOnce(entry)) playOnce(app, e) }

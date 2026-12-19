@@ -39,7 +39,7 @@
     showOsd();
     video.loop = playing.streams[source] === D.ONCE_LOOP;
     video.src = playing.streams[source];
-    video.load(); play();
+    video.load(); play(); third(7000);
     timer = setTimeout(next, playing.vod || playing.once ? 40000 : 15000);
   }
 
@@ -55,6 +55,21 @@
       var soon = playing.rows.reduce(function (m, r) { return Math.min(m, r[0] > t ? r[0] - t : m, r[1] > t ? r[1] - t : m); }, 60000);
       clearTimeout(onceTimer); onceTimer = setTimeout(onceCheck, soon + 400);
     });
+  }
+  /** Channel 000's lower third: what is on and who it is courtesy of, once the banner is gone and then every 10 minutes. */
+  var thirdTimer = 0;
+  function third(wait) {
+    clearTimeout(thirdTimer); $('third').className = '';
+    thirdTimer = setTimeout(function () {
+      var row = playing && playing.once ? L.onceAt(playing.rows, Date.now()) : null;
+      if (!open || !row || video.getAttribute('src') !== row[3]) return;
+      if (failed || panel || $('osd').className || !(video.currentTime > 0)) return third(3000);
+      $('thirdNow').textContent = (row[5] ? 'LIVE  ·  ' : '') + S().thirdNow;
+      $('thirdTitle').textContent = row[2];
+      $('thirdSource').textContent = row[6] ? Text.fill(S().thirdSource, row[6]) : '';
+      $('third').className = 'show';
+      thirdTimer = setTimeout(function () { third(600000); }, 12000);
+    }, wait);
   }
   function onceSeek() {
     var to = D.onceOffset(video.getAttribute('src'));
@@ -113,6 +128,7 @@
   function showOsd() {
     if (!playing) return;
     $('osd').className = 'show'; $('osdTop').className = 'show';
+    if ($('third').className) third(600000); // the banner says the same
     $('osdBadge').textContent = playing.vod ? S().film : 'LIVE';
     $('osdBadge').className = playing.vod ? 'film' : 'live';
     $('osdClock').textContent = U.clock(new Date().getTime());
@@ -148,7 +164,7 @@
 
   function stop() {
     saveResume(true);
-    clearTimeout(timer); clearTimeout(recentTimer); clearTimeout(onceTimer); clearInterval(slateTimer); silence(); closePanel();
+    clearTimeout(timer); clearTimeout(recentTimer); clearTimeout(onceTimer); clearTimeout(thirdTimer); $('third').className = ''; clearInterval(slateTimer); silence(); closePanel();
     var last = playing; open = false; failed = false; playing = null; release();
     document.body.className = ''; $('osdTop').className = ''; osdFor = null;
     app.stopped(last);

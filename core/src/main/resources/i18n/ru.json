@@ -1165,6 +1165,8 @@
  "tv.text_normal": "Обычный",
  "tv.text_size": "Размер текста",
  "tv.text_xlarge": "Очень крупный",
+ "tv.third_now": "СЕЙЧАС В ЭФИРЕ",
+ "tv.third_source": "Источник: %s",
  "tv.uninstall": "Удалить",
  "tv.unpin_dock": "Убрать из дока",
  "tv.weather_7day": "На 7 дней",

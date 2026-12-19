@@ -61,7 +61,7 @@ export function Finder({ cfg, add: addProgram }: { cfg: Config; add: (p: Program
       const norm = (s: string) => s.normalize("NFD").toLowerCase().replace(/\(.*?\)|[^\p{L}\p{N}]/gu, "").replace(/^the/, "");
       const meta = (await cinemeta(f.title).catch(() => [])).find((m) => norm(f.title) && norm(m.name) === norm(f.title) && (!year || Math.abs(Number(m.year) - Number(year)) <= 1));
       const d = meta ? await cinemetaDetails(meta).catch(() => null) : null;
-      const p: Program = { id: newId("p"), title: (d?.title || f.title).slice(0, 120), description: d?.description || "", category: cat.trim(), poster: d?.poster || `https://archive.org/services/img/${f.identifier}`, live: false, ...file };
+      const p: Program = { id: newId("p"), title: (d?.title || f.title).slice(0, 120), description: d?.description || "", category: cat.trim(), poster: d?.poster || `https://archive.org/services/img/${f.identifier}`, live: false, source: "Internet Archive", ...file };
       addProgram(p);
       setNote(`${p.title} added to ${cat}. Save to publish it.`);
     } catch { setNote(`${f.title} could not be added. Try again in a moment.`); } finally { setBusy(""); }

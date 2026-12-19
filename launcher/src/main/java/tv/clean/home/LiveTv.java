@@ -159,6 +159,8 @@ public class LiveTv extends Activity {
         subLp.bottomMargin = (int) dp(72);
         root.addView(subtitleOverlay, subLp);
 
+        root.addView(third = buildThird());
+
         techPanel = buildTechPanel();
         techPanel.setVisibility(View.GONE);
         root.addView(techPanel);
@@ -308,6 +310,7 @@ public class LiveTv extends Activity {
                         if (index >= 0 && index < list.size()) tech.kousozo.tahoetv.core.DeviceProfile.recordFirstFrameMs(list.get(index).getName(), readyMs);
                     }
                     if (source < order.size()) SourceHealth.report(order.get(source).getUrl(), true);
+                    if (!everReady) thirdIn(7_000);
                     everReady = true; playedThisTune = true; if (readySince < 0) readySince = System.currentTimeMillis(); loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE);
                     hideSlate(); slateRetries = 0;
                     if (techVisible) refreshTechPanel();
@@ -643,7 +646,7 @@ public class LiveTv extends Activity {
         player.setRepeatMode(ONCE_URL.equals(order.get(source).getUrl()) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF); // 000 loops
         long at = Channel000.offsetMs(c.getUrl()); // channel 000: join the programme at the second it is at
         if (at > 0) player.seekTo(at);
-        ui.removeCallbacks(c000Next);
+        ui.removeCallbacks(c000Next); ui.removeCallbacks(showThird); hideThird();
         if (Channel000.isOnce(c.getUrl()) && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         lastWindowEndMs = 0L; lastGrowAt = 0L;
@@ -930,6 +933,44 @@ public class LiveTv extends Activity {
 
     final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.MED).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
 
+    // ------------------------------------------------------------------ Channel 000's lower third
+
+    /** What is on 000 and who it is courtesy of, once the banner is gone and then every 10 minutes. */
+    LinearLayout third; TextView tNow, tTitle, tSource;
+    final Runnable hideThird = () -> { hideThird(); thirdIn(600_000); };
+    final Runnable showThird = this::showThird;
+    void showThird() {
+        if (isFinishing() || !started || index < 0 || index >= list.size() || list.get(index) != ONCE_CHANNEL) return;
+        String title = Channel000.programTitle(), from = Channel000.programSource();
+        if (title.isEmpty() || source >= order.size() || ONCE_URL.equals(order.get(source).getUrl())) return; // the ONCE loop
+        if (!everReady || guide.getVisibility() == View.VISIBLE || slate.getVisibility() == View.VISIBLE || osdShown() || (band != null && band.getAlpha() > 0.05f)) { thirdIn(3_000); return; }
+        String lang = TvViewer.get(this).getLanguage();
+        tNow.setText((Channel000.programLive() ? "LIVE  ·  " : "") + I18n.get(lang, "tv.third_now"));
+        tTitle.setText(title);
+        tSource.setText(I18n.get(lang, "tv.third_source", from)); tSource.setVisibility(from.isEmpty() ? View.GONE : View.VISIBLE);
+        third.setTranslationX(dp(-24)); third.animate().alpha(1).translationX(0).setDuration(Ui.MED).start();
+        ui.postDelayed(hideThird, 12_000);
+    }
+    void thirdIn(long ms) { ui.removeCallbacks(showThird); ui.postDelayed(showThird, ms); }
+    void hideThird() { ui.removeCallbacks(hideThird); third.animate().alpha(0).setDuration(Ui.MED).start(); }
+
+    LinearLayout buildThird() {
+        LinearLayout box = new LinearLayout(this);
+        box.setBackground(Ui.solidRound(0xD90D1514, dp(12)));
+        box.setPadding((int) dp(14), (int) dp(12), (int) dp(24), (int) dp(12));
+        View bar = new View(this); bar.setBackground(Ui.solidRound(Ui.ACCENT, dp(2)));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams((int) dp(4), -1); bl.setMarginEnd((int) dp(14));
+        box.addView(bar, bl);
+        LinearLayout text = new LinearLayout(this); text.setOrientation(LinearLayout.VERTICAL);
+        tNow = Ui.text(this, Ui.CAPTION, 700, Ui.ACCENT); tTitle = Ui.text(this, Ui.HEADLINE, 700, Ui.TEXT); tSource = Ui.text(this, Ui.CAPTION, 500, Ui.TEXT_2);
+        for (TextView t : new TextView[]{tNow, tTitle, tSource}) { t.setMaxWidth((int) dp(560)); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setSingleLine(true); text.addView(t); }
+        box.addView(text);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+        lp.setMarginStart((int) dp(Ui.SAFE_SIDE)); lp.bottomMargin = (int) dp(48);
+        box.setLayoutParams(lp); box.setAlpha(0);
+        return box;
+    }
+
     void dismissBanner() {
         ui.removeCallbacks(hideBanner);
         if (osd != null) osd.animate().alpha(0).setDuration(Ui.MED).start();
@@ -994,6 +1035,7 @@ public class LiveTv extends Activity {
     }
 
     void showBanner() {
+        if (third.getAlpha() > 0) { hideThird(); thirdIn(600_000); } // the banner takes its place
         if (simple) { showBand(); return; }
         if (index < 0) return;
         String lang = TvViewer.get(this).getLanguage();
@@ -2084,7 +2126,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
-        started = false;
+        started = false; ui.removeCallbacks(showThird); hideThird();
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -2103,7 +2145,7 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
-        started = true;
+        started = true; thirdIn(9_000);
         live = this;
         if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
         try {

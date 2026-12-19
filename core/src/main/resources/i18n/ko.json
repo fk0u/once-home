@@ -1165,6 +1165,8 @@
  "tv.text_normal": "보통",
  "tv.text_size": "글자 크기",
  "tv.text_xlarge": "아주 크게",
+ "tv.third_now": "지금 방송 중",
+ "tv.third_source": "제공: %s",
  "tv.uninstall": "삭제",
  "tv.unpin_dock": "독에서 제거",
  "tv.weather_7day": "7일",

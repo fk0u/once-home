@@ -83,6 +83,12 @@ final class Channel000 {
     /** Title of the programme on air, or "" (the banner then shows only the channel name). */
     static String programTitle() { JSONObject n = now(); return n == null ? "" : n.optString("title"); }
 
+    /** Who the programme on air is courtesy of ("Arirang TV"), or "". */
+    static String programSource() { JSONObject n = now(); return n == null ? "" : n.optString("source"); }
+
+    /** True when the programme on air is a relayed live channel, not a file. */
+    static boolean programLive() { JSONObject n = now(); return n != null && n.optBoolean("live"); }
+
     /** True when [url] is something channel 000 plays (the intro loop or a scheduled programme): loops / switches by schedule. */
     static boolean isOnce(String url) {
         if (LiveTv.ONCE_URL.equals(url)) return true;

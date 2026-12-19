@@ -27,7 +27,7 @@ export const DEFAULT_CHANNEL = {
   name: "ONCE",
   tagline: "",
   tz_offset_min: 480, // WITA (Samarinda); Studio sets it
-  programs: [], // {id, title, description, category, url, duration (s), poster, live: a channel to relay, not a file}
+  programs: [], // {id, title, description, category, url, duration (s), poster, live: a channel to relay, not a file, source: who it is courtesy of}
   slots: [], // one-off: {start (ISO), program}
   daily: [], // recurring: {time "HH:MM", days [0..6, 0 = Sunday], program}
   auto: { on: false, blocks: [] }, // the automatic line-up (auto000.mjs)
@@ -72,7 +72,8 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
     if (!(duration >= 5 && duration <= 24 * 3600)) return { error: `Program "${id}" needs a duration between 5 s and 24 h` };
     ids.add(id);
     programs.push({ id, title: str(p.title, 120) || id, description: longStr(p.description, 1000), category: str(p.category, 40),
-      url, duration, poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live });
+      url, duration, poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live,
+      source: p.source === undefined ? was.get(id)?.source || "" : str(p.source, 80) });
   }
   const known = (id) => ids.has(str(id, 40));
   const slots = [];
@@ -227,7 +228,7 @@ export function toXmltv(cfg, entries, logoUrl) {
 }
 
 /** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
-const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, ...(p.live ? { live: true } : {}) });
+const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}) });
 
 export function createChannel000({ dataDir, token = "", now = () => Date.now() } = {}) {
   const enabled = !!dataDir;

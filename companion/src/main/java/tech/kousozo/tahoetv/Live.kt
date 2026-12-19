@@ -776,6 +776,30 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 }
             }
         }
+        // Channel 000's lower third: what is on and who it is courtesy of, when it starts and then every 10 minutes
+        val onAir = Playback.onAir.takeIf { Channel000.isOnce(e) }
+        var third by remember { mutableStateOf(false) }
+        LaunchedEffect(onAir?.title, onAir?.url, busy) {
+            third = false
+            if (onAir == null || busy) return@LaunchedEffect
+            delay(5000)
+            while (true) { third = true; delay(10_000); third = false; delay(600_000) }
+        }
+        AnimatedVisibility(
+            third && !visible && slate == null && !Nav.inPip, Modifier.align(Alignment.BottomStart).zIndex(2f),
+            enter = fadeIn(tween(200, easing = EaseOutTahoe)), exit = fadeOut(tween(180, easing = EaseOutTahoe)),
+        ) {
+            onAir?.let { on ->
+                Column(
+                    Modifier.let { if (full) it.displayCutoutPadding() else it }.padding(if (full) 24.dp else 12.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text((if (on.live) "LIVE  ·  " else "") + tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_now"), color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(on.title.orEmpty(), color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (on.source.isNotBlank()) Text(tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_source", on.source), color = Color.White.copy(alpha = 0.75f), fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
         feedbackPill?.let { msg ->
             Text(
                 msg,

@@ -12,7 +12,7 @@ object Channel000 {
     private const val API = "https://once.kousozo.tech/api/public/channel000"
     private const val INTRO = "https://once.kousozo.tech/channel/once-000.mp4"
 
-    data class OnAir(val name: String, val title: String?, val url: String, val offsetMs: Long, val endsAt: Long)
+    data class OnAir(val name: String, val title: String?, val url: String, val offsetMs: Long, val endsAt: Long, val source: String = "", val live: Boolean = false)
 
     @Volatile var name = "ONCE"; private set
     @Volatile var logo: String? = "https://once.kousozo.tech/api/public/channel000/logo"; private set
@@ -35,6 +35,6 @@ object Channel000 {
         val n = d.optJSONObject("now") ?: return OnAir(name, null, INTRO, 0, 0)
         val took = System.currentTimeMillis() - asked
         val end = runCatching { java.time.Instant.parse(n.optString("end")).toEpochMilli() }.getOrDefault(0L)
-        return OnAir(name, n.optString("title"), n.optString("url"), if (n.optBoolean("live")) 0 else (n.optDouble("offset", 0.0) * 1000).toLong() + took, end) // a relayed channel is joined live
+        return OnAir(name, n.optString("title"), n.optString("url"), if (n.optBoolean("live")) 0 else (n.optDouble("offset", 0.0) * 1000).toLong() + took, end, n.optString("source"), n.optBoolean("live")) // a relayed channel is joined live
     }
 }
