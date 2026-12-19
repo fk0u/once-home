@@ -252,19 +252,31 @@ public class Live extends Activity {
 
     /** Channel 000's schedule, followed while the screen is open. Only its own row is touched: a full redraw would lose the viewer's place. */
     private List<Epg.Programme> onceSeen;
+    private Epg.Programme onceOn;
     private final Runnable onceFollow = new Runnable() { @Override public void run() { Channel000.guide(null); onceChanged(); ui.postDelayed(this, 30_000); } };
     @Override protected void onStart() { super.onStart(); ui.post(onceFollow); }
     @Override protected void onStop() { super.onStop(); ui.removeCallbacks(onceFollow); }
 
     void onceChanged() {
         List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
-        if (now == onceSeen || isFinishing() || isDestroyed() || all.isEmpty()) return;
-        onceSeen = now;
-        if (grid != null) { grid.onceChanged(); return; }
+        Epg.Programme p = onAir(LiveTv.ONCE_CHANNEL, Instant.now()); // also changes by itself, when the next programme begins
+        if ((now == onceSeen && java.util.Objects.equals(p, onceOn)) || isFinishing() || isDestroyed() || all.isEmpty()) return;
+        if (grid != null && !grid.onceChanged()) return; // far down the grid: asked again in 30 s
+        onceSeen = now; onceOn = p;
+        if (grid != null) return;
         if (rows == null || list.isEmpty() || list.get(0) != LiveTv.ONCE_CHANNEL || rows.getChildCount() == 0) return;
-        Epg.Programme p = onAir(LiveTv.ONCE_CHANNEL, Instant.now());
         TextView sub = rows.getChildAt(0).findViewWithTag("prog");
-        if (sub != null && p != null) sub.setText(p.getTitle());
+        if (sub != null) sub.setText(p != null ? p.getTitle() : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), LiveTv.ONCE_CHANNEL.getCategory()));
+        View bar = rows.getChildAt(0).findViewWithTag("bar");
+        if (bar != null) {
+            bar.setVisibility(p != null ? View.VISIBLE : View.INVISIBLE);
+            if (p != null) {
+                View fill = ((android.view.ViewGroup) bar).getChildAt(0);
+                long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
+                float f = Math.min(1f, Math.max(0f, (Instant.now().getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
+                fill.getLayoutParams().width = Math.max(px(4), (int) (px(160) * f)); fill.requestLayout();
+            }
+        }
         if (cur == LiveTv.ONCE_CHANNEL) detail(cur);
     }
 
@@ -552,7 +564,7 @@ public class Live extends Activity {
             if (p != null) {
                 long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
                 float f = Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
-                bar = new FrameLayout(this); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
+                bar = new FrameLayout(this); bar.setTag("bar"); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
                 View fill = new View(this); fill.setBackground(box(Ui.ACCENT, 2, 0, 0));
                 bar.addView(fill, new FrameLayout.LayoutParams(Math.max(px(4), (int) (px(160) * f)), px(4)));
                 r.addView(bar, new LinearLayout.LayoutParams(px(160), px(4)));

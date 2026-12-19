@@ -117,11 +117,16 @@ final class LiveGrid {
         rebuild(focusRow, -1);
     }
 
-    /** New rows for channel 000 (the first row): redraw, unless the viewer is far down the list. */
-    void onceChanged() {
+    /** Channel 000 (the first row) changed: redraw around the programme the viewer is on. False when they are far down the list; ask again later. */
+    boolean onceChanged() {
+        if (chans.isEmpty() || chans.get(0) != LiveTv.ONCE_CHANNEL) return true;
         View f = a.getCurrentFocus();
-        int row = f != null && f.getTag() instanceof Object[] ? (int) ((Object[]) f.getTag())[2] : 0;
-        if (!chans.isEmpty() && chans.get(0) == LiveTv.ONCE_CHANNEL && row < BATCH) rebuild(row, -1);
+        Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
+        int row = on != null ? (int) on[2] : f == null ? 0 : -1; // focus outside the grid stays there
+        if (row >= BATCH) return false;
+        Epg.Programme p = on != null ? (Epg.Programme) on[1] : null;
+        rebuild(row, p != null ? Math.max(0, x(p.getStart().toEpochMilli())) : -1);
+        return true;
     }
 
     /** Draw the ruler and every row for the current window; focus [row], at the cell under [atX] (or the one on air). */

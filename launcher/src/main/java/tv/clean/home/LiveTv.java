@@ -926,18 +926,23 @@ public class LiveTv extends Activity {
 
     long lastPos = -1, stuckSince;
 
-    /** Never started in 20 s, or picture frozen for 12 s → next source. */
     private List<Epg.Programme> onceSeen;
+    private Epg.Programme onceOn;
     /** Follows channel 000's schedule while the player is open: its guide row, and the banner when that is up. */
     void onceGuide() {
+        if (!started) return;
         Channel000.guide(null);
         List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
-        if (now == onceSeen || list.isEmpty() || isFinishing() || isDestroyed()) return;
-        onceSeen = now;
+        Instant t = Instant.now();
+        Epg.Programme p = null;
+        for (Epg.Programme q : now) if (!q.getStart().isAfter(t) && q.getStop().isAfter(t)) { p = q; break; }
+        if ((now == onceSeen && java.util.Objects.equals(p, onceOn)) || list.isEmpty() || isFinishing() || isDestroyed()) return;
+        onceSeen = now; onceOn = p;
         if (list.get(0) == ONCE_CHANNEL) refreshRow(0, null);
         if (onceTuned() && osd.getAlpha() > 0) showBanner();
     }
 
+    /** Never started in 20 s, or picture frozen for 12 s → next source. */
     final Runnable watchdog = new Runnable() { @Override public void run() {
         onceGuide();
         if (player != null && songs == null && index >= 0 && source < streams().size()) {

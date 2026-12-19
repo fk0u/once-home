@@ -162,7 +162,8 @@ export default function Channel0({ active = true }: { active?: boolean }) {
   const key = (c: string) => c.trim().toLowerCase();
   const sizes = new Map<string, number>(); for (const p of cfg.programs) if (key(p.category)) sizes.set(key(p.category), (sizes.get(key(p.category)) || 0) + 1);
   const chosen = new Set([...[...cfg.slots, ...cfg.daily].map((x) => x.program), ...cfg.filler]);
-  const small = cfg.programs.filter((p) => (sizes.get(key(p.category)) || 0) <= 400 || chosen.has(p.id)), menu = small.length ? small : cfg.programs.slice(0, 400);
+  const isSmall = (p: (typeof cfg.programs)[number]) => (sizes.get(key(p.category)) || 0) <= 400, anySmall = cfg.programs.some(isSmall);
+  const menu = cfg.programs.filter((p, i) => (anySmall ? isSmall(p) : i < 400) || chosen.has(p.id));
   const options = menu.map((p) => <option key={p.id} value={p.id}>{p.title} ({len(p.duration)})</option>);
   const upcoming = cfg.slots.map((s, i) => ({ s, i })).filter(({ s }) => Date.parse(s.start) + (byId.get(s.program)?.duration || 0) * 1000 > clock).sort((a, b) => Date.parse(a.s.start) - Date.parse(b.s.start));
   const past = cfg.slots.length - upcoming.length;
