@@ -7,10 +7,11 @@ import { AutoLineup, cinemeta, cinemetaDetails, Finder, type Meta } from "./Chan
 export type Program = { id: string; title: string; description: string; category: string; url: string; duration: number; poster: string; live?: boolean; source?: string };
 type Slot = { start: string; program: string };
 type Daily = { time: string; days: number[]; program: string };
-export type Block = { id: string; name: string; description: string; from: string; to: string; days: number[]; categories: string[]; whole: boolean; max: number };
+export type Block = { id: string; name: string; description: string; from: string; to: string; days: number[]; categories: string[]; chart?: string; whole: boolean; max: number };
 export type Config = { name: string; tagline: string; tz_offset_min: number; programs: Program[]; slots: Slot[]; daily: Daily[]; auto: { on: boolean; blocks: Block[] }; filler: string[]; has_logo: boolean; updated_at: string | null };
 type Item = { id: string; title: string; poster?: string; start: string; end: string };
-type Loaded = Config & { preview: { logo_url: string; now: (Item & { offset: number }) | null; next: Item[] }; guide: { program: string | null; gap?: boolean; title: string; start: string; end: string }[] };
+type Loaded = Config & { preview: { logo_url: string; now: (Item & { offset: number }) | null; next: Item[] }; guide: { program: string | null; gap?: boolean; title: string; start: string; end: string }[]; music?: Music };
+export type Music = { ready: boolean; at: string | null; songs: Record<string, { id: string; title: string; url: string }[]> };
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEK = [1, 2, 3, 4, 5, 6, 0]; // Monday first
@@ -233,7 +234,7 @@ export default function Channel0({ active = true }: { active?: boolean }) {
         {!stale && <button className="btn primary small" type="button" disabled={!dirty || busy} onClick={() => save()}>Save and publish</button>}
       </div>
 
-      <AutoLineup cfg={cfg} put={put} />
+      <AutoLineup cfg={cfg} put={put} music={saved?.music} />
       <Finder cfg={cfg} add={(p) => { setCfg((c) => (c ? { ...c, programs: [...c.programs, p] } : c)); setStatus(""); }} />
 
       <Section title="Programmes" sub="The videos this channel can play. A link to an .mp4 file or an .m3u8 playlist." action={editing !== "" && <button className="btn small" type="button" onClick={() => setEditing("")}>Add programme</button>}>

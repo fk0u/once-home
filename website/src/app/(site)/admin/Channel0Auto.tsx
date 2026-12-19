@@ -2,7 +2,7 @@
 // Channel 0's automatic line-up (blocks that fill themselves from the library) and the film finder: free-to-broadcast films from
 // the Internet Archive, described with Cinemeta. Only works that are in the public domain or openly licensed are offered.
 import { useState } from "react";
-import type { Block, Config, Program } from "./Channel0";
+import type { Block, Config, Program, Music } from "./Channel0";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
@@ -87,7 +87,8 @@ export function Finder({ cfg, add: addProgram }: { cfg: Config; add: (p: Program
 }
 
 // ---------------------------------------------------------------- the line-up
-export function AutoLineup({ cfg, put }: { cfg: Config; put: (p: Partial<Config>) => void }) {
+const CHARTS: Record<string, string> = { id: "Most played in Indonesia", kr: "K-Pop chart" };
+export function AutoLineup({ cfg, put, music }: { cfg: Config; put: (p: Partial<Config>) => void; music?: Music }) {
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { on, blocks } = cfg.auto;
@@ -110,6 +111,11 @@ export function AutoLineup({ cfg, put }: { cfg: Config; put: (p: Partial<Config>
     setOpen(id);
   }
   const summary = (b: Block) => {
+    if (b.chart) {
+      const k = music?.songs[b.chart]?.length || 0;
+      if (k) return `${CHARTS[b.chart]}, from YouTube: ${k} songs, new every day`;
+      return music && !music.ready ? "The server has no YouTube key yet, so other programmes play here" : `${CHARTS[b.chart]}, from YouTube: the songs arrive a moment after you save`;
+    }
     const n = inCats(b).length;
     if (!n) return "No programmes in this category yet, so the block is skipped";
     if (b.whole) return `${b.categories.join(", ")}: up to ${b.max || n} a day from ${n}${b.max && n > b.max ? `, a film returns after ${Math.floor(n / b.max)} days` : ""}`;
@@ -128,7 +134,7 @@ export function AutoLineup({ cfg, put }: { cfg: Config; put: (p: Partial<Config>
       </div>
       {!blocks.length && (
         <div className="c0-starter">
-          <p>Start from a ready-made day: K-Pop ON, Indonesia Daily Hits, cartoons, documentaries, an afternoon film, and two or three films every night from 21:00 to 03:00. It adds 109 free-to-broadcast programmes, and you can change everything before saving.</p>
+          <p>Start from a ready-made day: K-Pop ON, Indonesia Daily Hits, cartoons, documentaries, an afternoon film, and two or three films every night from 21:00 to 03:00. The music is today's chart, played by YouTube's own player. It adds 107 free-to-broadcast programmes, and you can change everything before saving.</p>
           <button className="btn primary small" type="button" disabled={busy} onClick={starter}>Use the ready-made day</button>
         </div>
       )}
@@ -148,11 +154,13 @@ export function AutoLineup({ cfg, put }: { cfg: Config; put: (p: Partial<Config>
               <div className="field"><label htmlFor={b.id + "d"}>Description in the guide (optional)</label><input className="input" id={b.id + "d"} maxLength={300} value={b.description} onChange={(e) => setBlock(b.id, { description: e.target.value })} /></div>
               <div className="field"><label htmlFor={b.id + "f"}>From</label><input className="input" id={b.id + "f"} type="time" required value={b.from} onChange={(e) => e.target.value && setBlock(b.id, { from: e.target.value })} /></div>
               <div className="field"><label htmlFor={b.id + "t"}>To</label><input className="input" id={b.id + "t"} type="time" required value={b.to} onChange={(e) => e.target.value && setBlock(b.id, { to: e.target.value })} /></div>
-              <div className="field wide"><span className="c0-label">Takes programmes from</span>
-                <div className="c0-days" role="group" aria-label="Categories">{cats.map((c) => { const yes = b.categories.includes(c); return <button key={c} type="button" aria-pressed={yes} onClick={() => { const next = yes ? b.categories.filter((x) => x !== c) : [...b.categories, c]; if (next.length) setBlock(b.id, { categories: next }); }}>{c}</button>; })}</div></div>
+              <div className="field wide"><label htmlFor={b.id + "c"}>Music videos from YouTube</label><select className="input" id={b.id + "c"} value={b.chart || ""} onChange={(e) => setBlock(b.id, { chart: e.target.value, ...(e.target.value ? { whole: false, max: 0 } : b.categories.length ? {} : { categories: cats.slice(0, 1) }) })}>
+                <option value="">None, use the categories below</option>{Object.entries(CHARTS).map(([k, v]) => <option key={k} value={k}>{v}, new every day</option>)}</select></div>
+              <div className="field wide"><span className="c0-label">{b.chart ? "Until there are songs, programmes from" : "Takes programmes from"}</span>
+                <div className="c0-days" role="group" aria-label="Categories">{cats.map((c) => { const yes = b.categories.includes(c); return <button key={c} type="button" aria-pressed={yes} onClick={() => { const next = yes ? b.categories.filter((x) => x !== c) : [...b.categories, c]; if (next.length || b.chart) setBlock(b.id, { categories: next }); }}>{c}</button>; })}</div></div>
               <div className="field wide"><span className="c0-label">Days</span>
                 <div className="c0-days" role="group" aria-label="Days">{WEEK.map((w) => { const yes = b.days.includes(w); return <button key={w} type="button" aria-pressed={yes} onClick={() => { const days = yes ? b.days.filter((x) => x !== w) : [...b.days, w].sort(); if (days.length) setBlock(b.id, { days }); }}>{DAYS[w]}</button>; })}</div></div>
-              <div className="field wide"><label className="c0-check"><input type="checkbox" checked={b.whole} onChange={(e) => setBlock(b.id, { whole: e.target.checked, max: e.target.checked ? b.max || 3 : 0 })} />Films: show each one in full and list it by name</label>
+              <div className="field wide"><label className="c0-check"><input type="checkbox" checked={b.whole} disabled={!!b.chart} onChange={(e) => setBlock(b.id, { whole: e.target.checked, max: e.target.checked ? b.max || 3 : 0 })} />Films: show each one in full and list it by name</label>
                 {b.whole && <label className="c0-unit">At most <input className="input" type="number" min={1} max={12} key={b.max} defaultValue={b.max || 3} onBlur={(e) => { const max = Math.max(1, Math.min(12, Math.floor(Number(e.target.value) || 1))); e.target.value = String(max); if (max !== b.max) setBlock(b.id, { max }); }} /> a day</label>}</div>
             </div>
           )}

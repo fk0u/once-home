@@ -222,5 +222,9 @@
   /** The second to start [url] at so every TV shows the same moment; 0 for the loop. */
   function onceOffset(url) { var t = new Date().getTime(), p = L.onceAt(once.rows, t); return p && p[3] === url && !p[5] ? (t - p[0]) / 1000 : 0; }
 
-  root.TahoeData = { once: once, refreshOnce: refreshOnce, onceStreams: onceStreams, onceOffset: onceOffset, ONCE_LOOP: ONCE_LOOP, DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
+  /** A song: it plays in YouTube's own player, in our page that follows the schedule by itself. */
+  function isSong(url) { return /^https:\/\/www\.youtube\.com\/watch/.test(url || ''); }
+  var SONGS = 'https://once.kousozo.tech/channel/music.html';
+
+  root.TahoeData = { isSong: isSong, SONGS: SONGS, once: once, refreshOnce: refreshOnce, onceStreams: onceStreams, onceOffset: onceOffset, ONCE_LOOP: ONCE_LOOP, DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
 })(this);

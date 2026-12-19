@@ -17,6 +17,14 @@ object Channel000 {
     @Volatile var name = "ONCE"; private set
     @Volatile var logo: String? = "https://once.kousozo.tech/api/public/channel000/logo"; private set
 
+    /** The same moment with the intro loop, when its song can't play. */
+    fun OnAir.loop() = copy(title = null, url = INTRO, offsetMs = 0L, source = "")
+
+    const val SONGS = "https://once.kousozo.tech/channel/music.html"
+
+    /** A song: it plays in YouTube's own player ([SONGS] follows the schedule by itself), never as a file. */
+    fun isSong(url: String?) = url?.startsWith("https://www.youtube.com/watch") == true
+
     fun isOnce(e: LocalTv.Entry?) = e?.channel?.url == URL
 
     fun entry() = LocalTv.Entry(M3u.Channel("000 · $name", URL, logo, "ONCE", tvgId = "once.000"), "000 · $name",

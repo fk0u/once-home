@@ -781,7 +781,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
         var third by remember { mutableStateOf(false) }
         LaunchedEffect(onAir?.title, onAir?.url, busy) {
             third = false
-            if (onAir == null || busy) return@LaunchedEffect
+            if (onAir == null || busy || Channel000.isSong(onAir.url)) // a song is named under its picture return@LaunchedEffect
             delay(5000)
             while (true) { third = true; delay(10_000); third = false; delay(600_000) }
         }
@@ -814,7 +814,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        AndroidView({
+        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else AndroidView({
             PlayerView(it).apply {
                 this.player = player
                 useController = false
@@ -1318,6 +1318,37 @@ private fun ChannelLoader(name: String, modifier: Modifier = Modifier) {
     }
 }
 
+
+/** Channel 000's songs: YouTube's own player in our page, which names the song under the picture. Leaving the screen ends it. */
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun SongPlayer(modifier: Modifier) {
+    val lang = PhoneRegion.language
+    val paused = Playback.paused
+    AndroidView({
+        android.webkit.WebView(it).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: android.webkit.WebView, r: android.webkit.WebResourceRequest) = r.isForMainFrame
+                override fun onReceivedError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onReceivedHttpError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceResponse) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.stop(); return true }
+            }
+            webChromeClient = object : android.webkit.WebChromeClient() {
+                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail") Playback.songFailed(v.context) }
+                override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            }
+            layoutParams = ViewGroup.LayoutParams(-1, -1)
+            loadUrl(Channel000.SONGS + "?lang=" + lang)
+        }
+    }, modifier, update = { it.evaluateJavascript("postMessage('once:${if (paused) "pause" else "play"}','*')", null) }, onRelease = { it.destroy() })
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) { // in the background: paused, as YouTube asks
+        val o = androidx.lifecycle.LifecycleEventObserver { _, ev -> if (ev == androidx.lifecycle.Lifecycle.Event.ON_STOP && Playback.song && !Nav.inPip) Playback.pause() }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
+}
 
 /** Setelan pemutar: highest video quality and distance from live, shared with the TV and desktop options. */
 @OptIn(ExperimentalMaterial3Api::class)

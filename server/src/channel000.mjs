@@ -11,6 +11,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { autoAt, grouped } from "./auto000.mjs";
+import { CHARTS, fetchMusic, isYouTube } from "./music000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 
 const str = (v, max = 160) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -103,8 +104,9 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
       const days = [...new Set((Array.isArray(b.days) ? b.days : [0, 1, 2, 3, 4, 5, 6]).map(Number).filter((n) => n >= 0 && n <= 6))].sort();
       const categories = [...new Set((Array.isArray(b.categories) ? b.categories : []).map((c) => str(c, 40)).filter(Boolean))].slice(0, 20);
       if (!days.length) return { error: `Block "${name}" needs at least one day` };
-      if (!categories.length) return { error: `Block "${name}" needs at least one category` };
-      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, whole: !!b.whole,
+      const chart = CHARTS[b.chart] ? b.chart : ""; // today's songs of that chart, the categories only until there are any
+      if (!categories.length && !chart) return { error: `Block "${name}" needs at least one category` };
+      blocks.push({ id, name, description: str(b.description, 300), from: String(b.from), to: String(b.to), days, categories, chart, whole: !!b.whole,
         max: Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
     }
     auto = { on: !!input.auto?.on, blocks };
@@ -230,7 +232,7 @@ export function toXmltv(cfg, entries, logoUrl) {
 /** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
 const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}) });
 
-export function createChannel000({ dataDir, token = "", now = () => Date.now() } = {}) {
+export function createChannel000({ dataDir, token = "", now = () => Date.now(), youtubeKey = "", fetchImpl = fetch } = {}) {
   const enabled = !!dataDir;
   const tokenHash = token ? createHash("sha256").update(token).digest() : null;
   const failures = new RateWindow(10, 15 * 60_000); // wrong keys per address
@@ -247,6 +249,30 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   const hlsFile = enabled ? join(dataDir, "channel000-hls.json") : "";
   let hlsCache = {};
   if (enabled && existsSync(hlsFile)) { try { hlsCache = JSON.parse(readFileSync(hlsFile, "utf8")); } catch { /* none */ } }
+  // Today's songs for the blocks that follow a chart (music000.mjs)
+  const musicFile = enabled ? join(dataDir, "channel000-music.json") : "";
+  let music = { at: 0, songs: {}, found: {} }, musicTried = 0, musicBusy = false;
+  if (enabled && existsSync(musicFile)) { try { music = { ...music, ...JSON.parse(readFileSync(musicFile, "utf8")) }; } catch { /* asked for again */ } }
+  let view = { cfg: null, songs: null, all: null };
+  /** The programming with today's songs in it: the same object until either changes. */
+  const air = () => {
+    if (view.cfg !== cfg || view.songs !== music.songs) view = { cfg, songs: music.songs, all: { ...cfg, music: music.songs } };
+    return view.all;
+  };
+  /** New songs once a day, never in the middle of a block that is playing them (every TV is at the same second of a song). */
+  async function refreshMusic(force = false) {
+    const t = now(), charts = cfg.auto?.on ? [...new Set(cfg.auto.blocks.map((b) => b.chart).filter(Boolean))] : [];
+    if (!enabled || !youtubeKey || !charts.length || musicBusy) return false;
+    const missing = charts.some((c) => !music.songs[c]?.length);
+    if (!force && (t - musicTried < 3_600_000 || (!missing && (t - music.at < 20 * 3_600_000 || onAir(air(), t)?.block?.chart)))) return false;
+    musicBusy = true; musicTried = t;
+    try {
+      music = await fetchMusic(charts, music, { key: youtubeKey, fetchImpl, now: t });
+      writeFileSync(musicFile, JSON.stringify(music), { mode: 0o600 });
+      return true;
+    } catch (e) { console.warn(`[channel000] music: ${e.message}`); return false; } finally { musicBusy = false; }
+  }
+
   const save = () => {
     const tmp = file + ".tmp";
     writeFileSync(tmp, JSON.stringify(cfg), { mode: 0o600 });
@@ -278,6 +304,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   /** The coming day as people read it: blocks and films, not every song. Worked out at most once a minute. */
   let day = { cfg: null, at: 0, rows: [] };
   function schedule(t) {
+    const cfg = air();
     if (day.cfg !== cfg || t - day.at > 60_000 || t < day.at) {
       day = { cfg, at: t, rows: grouped(guide(cfg, t, 24, 20_000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
         poster: e.poster, program: e.program?.id ?? null, start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })) };
@@ -286,7 +313,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   }
 
   function snapshot(base) {
-    const t = now();
+    const t = now(), cfg = air();
     const a = onAir(cfg, t);
     const next = guide(cfg, a ? a.end : t, 12, 8);
     return {
@@ -307,7 +334,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   /** A playlist may pass through only if it sits under a scheduled programme's folder (no open proxy). */
   function allowed(u) {
     if (!/^https?:\/\//i.test(u)) return false;
-    return cfg.programs.some((p) => p.url && u.startsWith(p.url.slice(0, p.url.lastIndexOf("/") + 1)));
+    return cfg.programs.some((p) => p.url && !isYouTube(p.url) && u.startsWith(p.url.slice(0, p.url.lastIndexOf("/") + 1)));
   }
 
   /** Returns true when it answered the request. */
@@ -334,7 +361,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     if (path === "/api/public/channel000/epg.xml" && method === "GET") {
       const logo = cfg.has_logo ? `${base}/api/public/channel000/logo` : "";
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
-      res.end(toXmltv(cfg, guide(cfg, now() - 3_600_000, 49, 40_000), logo));
+      res.end(toXmltv(cfg, guide(air(), now() - 3_600_000, 49, 40_000), logo));
       return true;
     }
     if (path === "/api/public/channel000/logo" && method === "GET") {
@@ -370,7 +397,8 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
   async function edit(req, res, rest, method, cors, base, audit = () => {}) {
     const reply = (code, body) => { send(res, code, body, cors); return true; };
     if (rest === "" && method === "GET") {
-      return reply(200, { ...cfg, preview: snapshot(base), guide: schedule(now()) });
+      return reply(200, { ...cfg, preview: snapshot(base), guide: schedule(now()),
+        music: { ready: !!youtubeKey, at: music.at ? new Date(music.at).toISOString() : null, songs: Object.fromEntries(Object.keys(CHARTS).map((c) => [c, (music.songs[c] || []).map((s) => ({ id: s.id, title: s.title, url: s.url }))])) } });
     }
     if (rest === "" && method === "PUT") {
       let input;
@@ -381,7 +409,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
       }
       const r = sanitizeChannel(input, cfg);
       if (r.error) return reply(400, { error: r.error });
-      cfg = r.cfg; save();
+      cfg = r.cfg; save(); refreshMusic();
       audit("channel000_updated", `${cfg.programs.length} programmes, ${cfg.daily.length} weekly, ${cfg.slots.length} one-off, ${cfg.filler.length} filler, automatic ${cfg.auto.on ? `on with ${cfg.auto.blocks.length} blocks` : "off"}`);
       return reply(200, { ok: true, updated_at: cfg.updated_at, preview: snapshot(base) });
     }
@@ -412,5 +440,5 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     return reply(404, { error: "Not found" });
   }
 
-  return { handle, admin, enabled, get config() { return cfg; } };
+  return { handle, admin, enabled, refreshMusic, get config() { return cfg; } };
 }

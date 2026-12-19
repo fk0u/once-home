@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ONCE 000</title>
+<!-- Channel 000's songs in YouTube's own player, for the TV, phone and webOS apps and the web player. It follows
+     /api/public/channel000 by itself: every screen is at the same second of the same song. YouTube's rules: the player is
+     always visible and nothing is drawn over it, so what is on and who it is courtesy of stand under it. ES5 (old TVs). -->
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0d1514; color: #fff6ec; font-family: Quicksand, "Noto Sans", Roboto, sans-serif; }
+body { display: flex; flex-direction: column; align-items: center; }
+#stage { flex: 1; min-height: 0; width: 100%; position: relative; }
+#box { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; background: #000; }
+#box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; }
+#bar { width: 100%; padding: 1.6vh 4vw 2.6vh; display: flex; align-items: center; }
+#bar i { width: .5vh; min-width: 4px; height: 8.4vh; border-radius: 4px; background: #ffb066; margin-right: 1.6vw; flex-shrink: 0; }
+#text { flex: 1; min-width: 0; }
+#text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#kicker { color: #ffb066; font-weight: 700; letter-spacing: .08em; font-size: 1.9vh; text-transform: uppercase; }
+#title { font-weight: 700; font-size: 3.7vh; line-height: 1.3; }
+#source, #next { font-size: 2vh; color: rgba(255, 246, 236, .72); }
+#next { max-width: 34vw; text-align: right; margin-left: 3vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-aspect-ratio: 16/10) { #kicker, #source { font-size: 12px; } #title { font-size: 17px; } #next { display: none; } #bar { padding: 8px 16px 12px; } #bar i { height: 48px; } }
+@media (max-height: 300px) and (min-aspect-ratio: 16/10) { #bar { padding: 4px 14px 6px; } #bar i { height: 26px; } #kicker, #next { display: none; } #title { font-size: 13px; } #source { font-size: 10px; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="box"><div id="yt"></div></div></div>
+<div id="bar"><i></i><div id="text"><div id="kicker"></div><div id="title">ONCE</div><div id="source"></div></div><div id="next"></div></div>
+<script>
+(function () {
+  'use strict';
+  var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。'] };
+  var lang = (/[?&]lang=(\w\w)/.exec(location.search) || [])[1], W = WORDS[lang] || WORDS[lang ? 'en' : 'id'];
+  function $(id) { return document.getElementById(id); }
+  var player = null, ready = false, on = null, next = null, shift = 0, timer = 0, muteTimer = 0, failTimer = 0;
+
+  function idOf(p) { var m = p && /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(p.url || ''); return m ? m[1] : ''; }
+  function offset() { return Math.max(0, (Date.now() - shift - Date.parse(on.start)) / 1000); }
+
+  /** The player as large as fits above the bar, always 16:9. */
+  function fit() {
+    var s = $('stage'), w = Math.min(s.clientWidth, s.clientHeight * 16 / 9);
+    $('box').style.width = Math.floor(w) + 'px'; $('box').style.height = Math.floor(w * 9 / 16) + 'px';
+  }
+
+  function show() {
+    $('kicker').textContent = W[0] + (on && on.block ? '  ·  ' + on.block : '');
+    $('title').textContent = on ? on.title : 'ONCE';
+    $('source').textContent = on && on.source ? W[1] + on.source : '';
+    $('next').textContent = next ? W[2] + next.title : '';
+    fit();
+  }
+
+  /** The app around this page hears "once:up" or "once:fail" (a WebView too old for YouTube, a video that may not play
+   *  here) as a message or as this page's title, and shows the ONCE loop until the next programme. */
+  function tell(what) { clearTimeout(failTimer); document.title = what; if (window.parent !== window) window.parent.postMessage(what, '*'); }
+  function watch() { clearTimeout(failTimer); failTimer = setTimeout(function () { tell('once:fail'); }, 45000); } // longer than an advertisement
+
+  function play() {
+    var id = idOf(on);
+    if (!ready || !id) { if (ready) player.stopVideo(); return; }
+    watch();
+    player.loadVideoById({ videoId: id, startSeconds: offset() });
+    clearTimeout(muteTimer); // a browser that blocks sound before a click: the picture first
+    muteTimer = setTimeout(function () { var s = player.getPlayerState(); if (s === -1 || s === 5) { player.mute(); player.playVideo(); } }, 4000);
+  }
+
+  function load() {
+    clearTimeout(timer);
+    var x = new XMLHttpRequest();
+    x.open('GET', '/api/public/channel000'); x.timeout = 10000;
+    x.onloadend = function () {
+      var j = null; try { j = x.status === 200 && JSON.parse(x.responseText); } catch (e) { }
+      var wait = 20000;
+      if (j && j.server_time) {
+        shift = Date.now() - Date.parse(j.server_time);
+        var was = on && on.url + on.start; on = j.now; next = (j.next || [])[0] || null; show();
+        if ((on && on.url + on.start) !== was) play();
+        wait = on ? Math.min(60000, Math.max(1000, Date.parse(on.end) + shift - Date.now() + 700)) : 20000;
+      }
+      timer = setTimeout(load, wait);
+    };
+    x.send();
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: function () { ready = true; play(); },
+        onStateChange: function (e) { // an advertisement or a slow start put it behind: back to everybody's second
+          if (e.data === 1) tell('once:up');
+          if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
+        },
+        onError: function () { $('source').textContent = W[3]; tell('once:fail'); }
+      } });
+  };
+  /** Apps with the sound control: "once:mute" / "once:unmute" / "once:pause" / "once:play". */
+  window.addEventListener('message', function (e) {
+    if (!ready) return;
+    if (e.data === 'once:mute') player.mute(); else if (e.data === 'once:unmute') player.unMute();
+    else if (e.data === 'once:pause') { clearTimeout(failTimer); player.pauseVideo(); } else if (e.data === 'once:play') { play(); }
+  });
+  window.addEventListener('resize', fit);
+  show(); load(); watch();
+  var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

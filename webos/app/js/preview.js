@@ -30,7 +30,7 @@
   function once(again) {
     if (!current || !current.once) return;
     var D = root.TahoeData, url = D.onceStreams()[0];
-    if (url === broken) url = D.ONCE_LOOP;
+    if (url === broken || D.isSong(url)) url = D.ONCE_LOOP;
     if (!again && video.getAttribute('src') === url) return;
     video.loop = url === D.ONCE_LOOP;
     video.src = url; video.load();

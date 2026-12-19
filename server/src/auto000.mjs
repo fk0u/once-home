@@ -52,7 +52,7 @@ export function autoAt(cfg, t) {
   const midnight = Math.floor((t + off) / DAY) * DAY - off;
   const pools = plan(cfg, "pools", () => {
     const of = (cats) => cfg.programs.filter((p) => cats.includes(p.category.toLowerCase()));
-    const blocks = auto.blocks.map((b) => of(b.categories.map((c) => c.toLowerCase())));
+    const blocks = auto.blocks.map((b) => (b.chart && cfg.music?.[b.chart]?.length ? cfg.music[b.chart] : of(b.categories.map((c) => c.toLowerCase()))));
     // between blocks: everything that is neither a film block's nor a live relay, if there is anything
     const films = new Set(auto.blocks.flatMap((b, i) => (b.whole ? blocks[i] : [])));
     const mix = [cfg.programs.filter((p) => !films.has(p) && !p.live), cfg.programs.filter((p) => !p.live), cfg.programs].find((x) => x.length);

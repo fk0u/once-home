@@ -14,6 +14,7 @@
     '  <div id="page"></div>',
     '</div>',
     '<div id="player">',
+    '  <div id="songs" hidden></div>',
     '  <div id="status"></div>',
     '  <div id="slate" hidden>',
     '    <img src="largeIcon.png" alt="">',

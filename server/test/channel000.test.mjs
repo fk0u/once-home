@@ -213,3 +213,39 @@ test("courtesy: programmes carry their source, an editor that doesn't know it ke
   assert.equal(sanitizeChannel({ programs: [cat("a", "Film", 600)] }, made).cfg.programs[0].source, "Internet Archive");
   assert.equal(sanitizeChannel({ programs: [cat("a", "Film", 600, { source: "" })] }, made).cfg.programs[0].source, "");
 });
+
+test("music: a block that follows a chart plays today's songs from YouTube, and keeps them when a day goes wrong", async () => {
+  const { fetchMusic, seconds } = await import("../src/music000.mjs");
+  assert.deepEqual([seconds("PT3M41S"), seconds("PT1H"), seconds("P1D")], [221, 3600, 0]);
+  const asked = []; let down = false;
+  const vid = (n) => `video${String(n).padStart(6, "0")}`;
+  const fetchImpl = async (url) => {
+    asked.push(url);
+    if (down) return { ok: false, status: 500 };
+    const u = new URL(url), j = (b) => ({ ok: true, json: async () => b });
+    if (u.hostname.startsWith("rss.")) return j({ feed: { results: Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, artistName: `Artist ${i}`, name: `Song ${i} (feat. X)`, genres: [{ name: "Pop" }] })) } });
+    if (u.pathname.endsWith("/search")) { const n = /Song (\d)/.exec(u.searchParams.get("q"))[1]; return j({ items: [{ id: { videoId: vid(99) }, snippet: { title: "Something else" } }, { id: { videoId: vid(n) }, snippet: { title: `Artist ${n} - Song ${n} [MV]` } }] }); }
+    return j({ items: u.searchParams.get("id").split(",").map((id, i) => ({ id, snippet: { channelTitle: "Label" }, status: { embeddable: i !== 0 }, contentDetails: { duration: "PT3M20S", ...(i === 1 ? { regionRestriction: { blocked: ["ID"] } } : {}) } })) });
+  };
+  const first = await fetchMusic(["id"], {}, { key: "K", fetchImpl, now: 1000 });
+  assert.equal(first.songs.id.length, 7); // one may not be embedded, one is blocked here
+  assert.deepEqual([first.songs.id[0].title, first.songs.id[0].url, first.songs.id[0].duration, first.songs.id[0].source], ["Artist 2 – Song 2 (feat. X)", `https://www.youtube.com/watch?v=${vid(2)}`, 200, "YouTube · Label"]);
+  const searches = () => asked.filter((u) => u.includes("/search")).length, before = searches();
+  await fetchMusic(["id"], first, { key: "K", fetchImpl, now: 2000 });
+  assert.equal(searches(), before); // remembered
+
+  const dir = mkdtempSync(join(tmpdir(), "c000-")); let t = at("2026-12-10T08:00:00Z"); // 16:00 WITA
+  try {
+    const ch = createChannel000({ dataDir: dir, token: "t", now: () => t, youtubeKey: "K", fetchImpl });
+    const put = async (body) => { let code; const req = Object.assign((await import("node:stream")).Readable.from([Buffer.from(JSON.stringify(body))]), { headers: {}, socket: {} }); let out = ""; await ch.admin(req, { writeHead: (c) => { code = c; }, end: (b) => { out = b; } }, "", "PUT", {}, "http://x"); return [code, JSON.parse(out)]; };
+    const [code] = await put({ name: "ONCE", tz_offset_min: 480, programs: library, auto: { on: true, blocks: [block("hits", "Daily Hits", "16:00", "18:00", [], { chart: "id" })] } });
+    assert.equal(code, 200);
+    while (!(await ch.refreshMusic(true))) await new Promise((r) => setTimeout(r, 5));
+    const read = async () => { let out; await ch.handle({ headers: {}, url: "/api/public/channel000" }, { writeHead() {}, end: (b) => { out = JSON.parse(b); } }, "/api/public/channel000", "GET", {}, "http://x"); return out; };
+    const now = (await read()).now;
+    assert.match(now.url, /youtube\.com/); assert.equal(now.block, "Daily Hits"); assert.equal(now.source, "YouTube · Label");
+    down = true; t += 60_000;
+    assert.equal(await ch.refreshMusic(true), false);
+    assert.equal((await read()).now.url, now.url);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

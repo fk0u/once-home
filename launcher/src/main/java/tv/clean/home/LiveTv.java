@@ -257,6 +257,9 @@ public class LiveTv extends Activity {
                 .setUsage(androidx.media3.common.C.USAGE_MEDIA).setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE).build(), true);
         player.setVideoSurfaceView(surface);
         player.addListener(new Player.Listener() {
+            @Override public void onPlayWhenReadyChanged(boolean play, int why) {
+                if (songs != null) songs.evaluateJavascript("postMessage('once:" + (play ? "play" : "pause") + "','*')", null);
+            }
             @Override public void onVideoSizeChanged(VideoSize vs) {
                 if (vs.width > 0 && vs.height > 0) {
                     videoW = vs.width;
@@ -471,7 +474,7 @@ public class LiveTv extends Activity {
     final Runnable c000Next = () -> { if (!isFinishing() && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) Channel000.refresh(this, () -> { source = 0; play(true); }, true); };
     List<M3u.Channel> streams() {
         if (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) { // 000: the Studio schedule first, the intro loop behind it
-            M3u.Channel prog = Channel000.source();
+            M3u.Channel prog = Channel000.program();
             if (prog != null && (order.isEmpty() || !order.get(0).getUrl().equals(prog.getUrl()))) {
                 List<M3u.Channel> o = new ArrayList<>(); o.add(prog); o.add(ONCE_CHANNEL.getChannel()); order = o;
             }
@@ -492,7 +495,7 @@ public class LiveTv extends Activity {
     final Runnable kidsQuotaTick = new Runnable() {
         @Override public void run() {
             if (isFinishing() || !Kids.on(LiveTv.this)) return;
-            if (player != null && player.isPlaying() && index >= 0 && index < list.size()) {
+            if (player != null && (player.isPlaying() || songs != null) && index >= 0 && index < list.size()) {
                 Kids.addChannelSeconds(LiveTv.this, list.get(index).getName(), 30);
             }
             tech.kousozo.tahoetv.core.KidsPolicy.EvalResult ev = Kids.evaluate(LiveTv.this);
@@ -543,6 +546,8 @@ public class LiveTv extends Activity {
             return;
         }
         M3u.Channel c = s.get(source);
+        if (Channel000.isSong(c.getUrl())) { songs(); return; }
+        closeSongs();
         LocalTv.Entry curEntry = list.get(index);
         String chKey = tech.kousozo.tahoetv.core.PlayPrefs.channelTrackKey(curEntry.getChannel().getChannelId(), curEntry.getName());
         if (subtitleOverlay != null) {
@@ -912,7 +917,7 @@ public class LiveTv extends Activity {
 
     /** Never started in 20 s, or picture frozen for 12 s → next source. */
     final Runnable watchdog = new Runnable() { @Override public void run() {
-        if (player != null && index >= 0 && source < streams().size()) {
+        if (player != null && songs == null && index >= 0 && source < streams().size()) {
             long now = System.currentTimeMillis(), pos = player.getCurrentPosition();
             boolean moving = player.isPlaying() && pos != lastPos;
             int state = player.getPlaybackState();
@@ -933,6 +938,56 @@ public class LiveTv extends Activity {
 
     final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.MED).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
 
+    // ------------------------------------------------------------------ Channel 000's songs
+
+    android.webkit.WebView songs;
+    static boolean songsUp; static int songsBad; // two failures and never a song: this TV's WebView is too old for YouTube
+
+    /** Songs play in YouTube's own player, in our page (website/public/channel/music.html), which follows the schedule by
+     *  itself and names the song under the picture. It stays up from song to song; if it can't open, the ONCE loop. */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    void songs() {
+        ui.removeCallbacks(c000Next); ui.removeCallbacks(showThird); hideThird();
+        long left = Channel000.remainingMs();
+        if (left > 0) ui.postDelayed(c000Next, left + 1500);
+        if (songs != null) return;
+        if (!songsUp && songsBad > 1) { source = 1; play(false); return; }
+        player.stop(); player.clearMediaItems(); player.setPlayWhenReady(true);
+        everReady = true; readySince = -1L; timeshifted = false; playedThisTune = true;
+        loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); hideSlate();
+        try {
+            android.webkit.WebView w = new android.webkit.WebView(this);
+            w.setBackgroundColor(Color.BLACK); w.setFocusable(false); w.setFocusableInTouchMode(false);
+            w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true);
+            w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            w.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { return r.isForMainFrame(); } // a TV has no use for links out
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { if (r.isForMainFrame()) songsFailed(v); }
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) { if (r.isForMainFrame()) songsFailed(v); }
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { songsFailed(v); return true; }
+            });
+            w.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:fail".equals(t)) songsFailed(v); }
+                @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); } // not the grey play sign
+            });
+            songs = w;
+            surfaceRoot.addView(w, 1, new FrameLayout.LayoutParams(-1, -1)); // over the video, under everything else
+            w.loadUrl(tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "") + "/channel/music.html?lang=" + TvViewer.get(this).getLanguage());
+        } catch (RuntimeException e) { songsFailed(songs); } // no WebView on this TV
+    }
+    void songsFailed(android.webkit.WebView w) {
+        ui.post(() -> {
+            if (w != songs || isFinishing()) return;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar lagu 000 gagal → putaran ONCE");
+            songsBad++; closeSongs(); source = 1; play(false);
+        });
+    }
+    void closeSongs() {
+        android.webkit.WebView w = songs; songs = null;
+        if (w == null) return;
+        surfaceRoot.removeView(w); w.destroy();
+    }
+
     // ------------------------------------------------------------------ Channel 000's lower third
 
     /** What is on 000 and who it is courtesy of, once the banner is gone and then every 10 minutes. */
@@ -942,7 +997,7 @@ public class LiveTv extends Activity {
     void showThird() {
         if (isFinishing() || !started || index < 0 || index >= list.size() || list.get(index) != ONCE_CHANNEL) return;
         String title = Channel000.programTitle(), from = Channel000.programSource();
-        if (title.isEmpty() || source >= order.size() || ONCE_URL.equals(order.get(source).getUrl())) return; // the ONCE loop
+        if (songs != null || title.isEmpty() || source >= order.size() || ONCE_URL.equals(order.get(source).getUrl())) return; // the ONCE loop
         if (!everReady || guide.getVisibility() == View.VISIBLE || slate.getVisibility() == View.VISIBLE || osdShown() || (band != null && band.getAlpha() > 0.05f)) { thirdIn(3_000); return; }
         String lang = TvViewer.get(this).getLanguage();
         tNow.setText((Channel000.programLive() ? "LIVE  ·  " : "") + I18n.get(lang, "tv.third_now"));
@@ -2121,12 +2176,13 @@ public class LiveTv extends Activity {
 
     private android.net.ConnectivityManager.NetworkCallback netCallback;
 
-    boolean started;
+    boolean started, songsLeft;
     int pendingTune = -1;
 
     @Override protected void onStop() {
         super.onStop();
         started = false; ui.removeCallbacks(showThird); hideThird();
+        if (songs != null) { closeSongs(); songsLeft = true; } // YouTube's player never runs unseen
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -2146,6 +2202,7 @@ public class LiveTv extends Activity {
     @Override protected void onStart() {
         super.onStart();
         started = true; thirdIn(9_000);
+        if (songsLeft) { songsLeft = false; ui.post(c000Next); }
         live = this;
         if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
         try {
@@ -2179,6 +2236,7 @@ public class LiveTv extends Activity {
     }
 
     @Override protected void onDestroy() {
+        closeSongs();
         Live.leaveGuide(this); Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile

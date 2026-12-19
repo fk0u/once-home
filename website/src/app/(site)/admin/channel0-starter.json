@@ -1069,28 +1069,6 @@
    "duration": 630,
    "poster": "https://archive.org/services/img/sprite-fright",
    "source": "Internet Archive"
-  },
-  {
-   "id": "live-arirang",
-   "title": "Arirang TV",
-   "description": "Siaran langsung Arirang TV dari Korea.",
-   "category": "K-Pop",
-   "url": "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8",
-   "duration": 7200,
-   "poster": "",
-   "live": true,
-   "source": "Arirang TV"
-  },
-  {
-   "id": "live-mic",
-   "title": "Music Information Channel",
-   "description": "Siaran langsung saluran musik Indonesia.",
-   "category": "Musik Indonesia",
-   "url": "https://mic.siar.us/mic/live/mic.m3u8",
-   "duration": 7200,
-   "poster": "",
-   "live": true,
-   "source": "Music Information Channel"
   }
  ],
  "blocks": [
@@ -1140,7 +1118,7 @@
   {
    "id": "kpop1",
    "name": "K-Pop ON",
-   "description": "Musik dan budaya pop Korea.",
+   "description": "Video musik K-Pop yang lagi ramai hari ini.",
    "from": "07:00",
    "to": "09:00",
    "days": [
@@ -1152,11 +1130,10 @@
     5,
     6
    ],
-   "categories": [
-    "K-Pop"
-   ],
+   "categories": [],
    "whole": false,
-   "max": 0
+   "max": 0,
+   "chart": "kr"
   },
   {
    "id": "kartun1",
@@ -1182,7 +1159,7 @@
   {
    "id": "hits1",
    "name": "Indonesia Daily Hits",
-   "description": "Musik Indonesia setiap hari.",
+   "description": "Lagu yang paling banyak didengar di Indonesia hari ini.",
    "from": "11:00",
    "to": "13:00",
    "days": [
@@ -1194,11 +1171,10 @@
     5,
     6
    ],
-   "categories": [
-    "Musik Indonesia"
-   ],
+   "categories": [],
    "whole": false,
-   "max": 0
+   "max": 0,
+   "chart": "id"
   },
   {
    "id": "siang",
@@ -1246,7 +1222,7 @@
   {
    "id": "kpop2",
    "name": "K-Pop ON",
-   "description": "Musik dan budaya pop Korea.",
+   "description": "Video musik K-Pop yang lagi ramai hari ini.",
    "from": "17:00",
    "to": "18:30",
    "days": [
@@ -1258,16 +1234,15 @@
     5,
     6
    ],
-   "categories": [
-    "K-Pop"
-   ],
+   "categories": [],
    "whole": false,
-   "max": 0
+   "max": 0,
+   "chart": "kr"
   },
   {
    "id": "hits2",
    "name": "Indonesia Daily Hits",
-   "description": "Musik Indonesia setiap hari.",
+   "description": "Lagu yang paling banyak didengar di Indonesia hari ini.",
    "from": "18:30",
    "to": "20:00",
    "days": [
@@ -1279,11 +1254,10 @@
     5,
     6
    ],
-   "categories": [
-    "Musik Indonesia"
-   ],
+   "categories": [],
    "whole": false,
-   "max": 0
+   "max": 0,
+   "chart": "id"
   },
   {
    "id": "jelajah",

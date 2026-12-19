@@ -61,8 +61,14 @@ final class Channel000 {
 
     private static long endsInMs(JSONObject n) { JSONObject s = snap; return s == null ? 0 : until(s, n, "end"); }
 
+    /** A song: it plays in YouTube's own player (LiveTv.songs), never as a file. */
+    static boolean isSong(String url) { return url != null && url.startsWith("https://www.youtube.com/watch"); }
+
+    /** For previews, which only play files: the scheduled programme, or null for the intro loop. */
+    static M3u.Channel source() { M3u.Channel c = program(); return c == null || isSong(c.getUrl()) ? null : c; }
+
     /** The scheduled programme as a channel source, or null for the intro loop. */
-    static M3u.Channel source() {
+    static M3u.Channel program() {
         JSONObject n = now();
         if (n == null) return null;
         return new M3u.Channel(name(), n.optString("url"), null, "ONCE", java.util.Collections.emptyMap(), false, "once.000", null, null, null, "ID", null, null);

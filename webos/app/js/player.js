@@ -35,6 +35,8 @@
     if (playing.once) { onceRow = L.onceAt(playing.rows, Date.now()); playing.streams = D.onceStreams(); source = Math.min(source, playing.streams.length - 1); }
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
+    if (playing.once && D.isSong(playing.streams[source])) return songs();
+    noSongs();
     status(attempts && !playing.once ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
     showOsd();
     video.loop = playing.streams[source] === D.ONCE_LOOP;
@@ -42,6 +44,25 @@
     video.load(); play(); third(7000);
     timer = setTimeout(next, playing.vod || playing.once ? 40000 : 15000);
   }
+
+  /** Channel 000's songs: YouTube's player stays up from song to song. When it can't play: the ONCE loop until the next
+   *  programme, and for good on a TV whose browser is too old for it (two failures, never a song). */
+  var songsUp = false, songsBad = 0;
+  function songs() {
+    var box = $('songs'), had = !!box.firstChild;
+    if (!songsUp && songsBad > 1) return next();
+    release(); status(''); box.hidden = false;
+    if (had) return;
+    showOsd();
+    var f = document.createElement('iframe');
+    f.setAttribute('allow', 'autoplay; encrypted-media'); f.tabIndex = -1;
+    f.src = D.SONGS + '?lang=' + app.cfg.lang;
+    box.appendChild(f);
+    timer = setTimeout(songsFail, 60000);
+  }
+  function songsFail() { songsBad++; next(); }
+  function noSongs() { var box = $('songs'); clear(box); box.hidden = true; }
+  function tellSongs(what) { var f = $('songs').firstChild; if (f && f.contentWindow) f.contentWindow.postMessage('once:' + what, '*'); return !!f; }
 
   // Channel 000 changes programme by the schedule: asked for again every minute, and the moment the one on air ends.
   var onceTimer = 0, onceRow = null;
@@ -86,7 +107,7 @@
   }
 
   function fail() {
-    failed = true; clearTimeout(timer); release(); status(''); closePanel();
+    failed = true; clearTimeout(timer); noSongs(); release(); status(''); closePanel();
     seconds = Slate.RETRY_SECONDS;
     $('slate').hidden = false;
     drawSlate(); $('osd').className = ''; $('osdTop').className = ''; chime(); // the slate names the channel itself
@@ -165,7 +186,7 @@
   function stop() {
     saveResume(true);
     clearTimeout(timer); clearTimeout(recentTimer); clearTimeout(onceTimer); clearTimeout(thirdTimer); $('third').className = ''; clearInterval(slateTimer); silence(); closePanel();
-    var last = playing; open = false; failed = false; playing = null; release();
+    var last = playing; open = false; failed = false; playing = null; noSongs(); release();
     document.body.className = ''; $('osdTop').className = ''; osdFor = null;
     app.stopped(last);
   }
@@ -261,6 +282,7 @@
     if (k === KEY.RIGHT || k === KEY.GREEN) return optionPanel(0);
     if (k === KEY.YELLOW) return recall();
     if (k === KEY.RED && !playing.vod) return app.toggleFav(playing.key);
+    if ((k === KEY.PLAY || k === KEY.PAUSE) && tellSongs(k === KEY.PLAY ? 'play' : 'pause')) return;
     if (k === KEY.PLAY) { if (playing.once && video.paused) onceSeek(); if (timeshift) { timeshift = false; synced = false; play(); return; } return play(); } // back to the chosen distance from live
     if (k === KEY.PAUSE) { if (!playing.vod) timeshift = true; return video.pause(); }
     if (k >= 48 && k <= 57) return number(k - 48);
@@ -306,6 +328,7 @@
 
   function init(a) {
     app = a; video = $('video'); applyAspect();
+    window.addEventListener('message', function (e) { if (!open || !$('songs').firstChild) return; if (e.data === 'once:up') { clearTimeout(timer); attempts = 0; songsUp = true; } else if (e.data === 'once:fail') { clearTimeout(timer); songsFail(); } });
     video.addEventListener('playing', function () {
       clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
       if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
@@ -333,7 +356,7 @@
     }, 5000);
     document.addEventListener('visibilitychange', function () { // another app on top: let go of the stream
       if (!open) return;
-      if (document.hidden) { saveResume(true); clearTimeout(timer); clearInterval(slateTimer); silence(); if (playing.vod) video.pause(); else release(); }
+      if (document.hidden) { saveResume(true); clearTimeout(timer); clearInterval(slateTimer); silence(); if (playing.vod) video.pause(); else { noSongs(); release(); } }
       else if (playing.vod) play(); else { attempts = 0; tune(); }
     });
     video.onclick = function () { if (open) showOsd(); };

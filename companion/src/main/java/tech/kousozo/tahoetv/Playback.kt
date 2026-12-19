@@ -398,12 +398,14 @@ object Playback {
         onceNext?.let { ui.removeCallbacks(it) }; onceNext = null
         val my = ++attempt
         Thread({
-            val on = Channel000.now()
+            val now = Channel000.now()
+            val on = if (Channel000.isSong(now.url) && (now.url == badSong || !songsUp && songsBad > 1)) with(Channel000) { now.loop() } else now
             ui.post {
                 if (!Channel000.isOnce(entry) || attempt != my) return@post
                 streams = listOf(e.channel.copy(url = on.url, name = on.title ?: on.name))
                 source = 0; onceSeekMs = on.offsetMs; onAir = on.takeIf { it.title != null }
-                start(app)
+                if (Channel000.isSong(on.url)) { player?.stop(); player?.clearMediaItems(); message = null; slate = null; paused = false } // PlayerStage shows YouTube's player
+                else start(app)
                 player?.repeatMode = if (on.title == null) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 if (on.endsAt > 0) onceNext = Runnable { if (Channel000.isOnce(entry)) playOnce(app, e) }
                     .also { ui.postDelayed(it, maxOf(5000L, on.endsAt - System.currentTimeMillis() + 1500)) }
@@ -418,7 +420,14 @@ object Playback {
         play(c, l[((if (i < 0) 0 else i) + dir + l.size) % l.size])
     }
 
-    fun toggle() { val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
+    /** Two failures and never a song: this phone's WebView is too old for YouTube. */
+    private var songsUp = false; private var songsBad = 0; private var badSong = ""
+    fun songUp() { songsUp = true }
+    /** The ONCE loop until the next programme. */
+    fun songFailed(c: Context) { val e = entry ?: return; if (!song) return; songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
+    /** Channel 000 has a song on: it plays in YouTube's own player, only while that is on screen. */
+    val song get() = Channel000.isOnce(entry) && Channel000.isSong(onAir?.url)
+    fun toggle() { if (song) { paused = !paused; return }; val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
     fun pause() { player?.pause(); paused = true }
     fun resume() { player?.play(); paused = false }
 
