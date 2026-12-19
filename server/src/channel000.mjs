@@ -3,12 +3,14 @@
 //                             GET /api/public/channel000/epg.xml  XMLTV guide for the next 48 h
 //                             GET /api/public/channel000/logo     the channel logo
 //  - ONCE Studio (Bearer CHANNEL000_TOKEN): GET/PUT /api/studio/channel000, PUT /api/studio/channel000/logo
+//  - the web admin (its own sign-in, checked in app.mjs): the same under /api/admin/channel000, plus DELETE …/logo
 // TVs play the scheduled file themselves from the right second, so every TV shows the same moment and the server
 // never re-encodes video. Nothing scheduled: the filler loop; no filler either: TVs fall back to the ONCE intro loop.
 // Hospitality's own Channel 0 is separate (hospitality.mjs).
 import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { autoAt, grouped } from "./auto000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 
 const str = (v, max = 160) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -25,9 +27,10 @@ export const DEFAULT_CHANNEL = {
   name: "ONCE",
   tagline: "",
   tz_offset_min: 480, // WITA (Samarinda); Studio sets it
-  programs: [], // {id, title, description, category, url, duration (s), poster}
+  programs: [], // {id, title, description, category, url, duration (s), poster, live: a channel to relay, not a file}
   slots: [], // one-off: {start (ISO), program}
   daily: [], // recurring: {time "HH:MM", days [0..6, 0 = Sunday], program}
+  auto: { on: false, blocks: [] }, // the automatic line-up (auto000.mjs)
   filler: [], // program ids that loop whenever nothing is scheduled
   has_logo: false,
   updated_at: null,
@@ -59,6 +62,7 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
   if (!input || typeof input !== "object") return { error: "Body must be an object" };
   const programs = [];
   const ids = new Set();
+  const was = new Map((prev.programs || []).map((p) => [p.id, p])); // ONCE Studio doesn't know "live" or "auto": leaving them out keeps them
   for (const p of Array.isArray(input.programs) ? input.programs.slice(0, 500) : []) {
     const id = str(p?.id, 40);
     const url = httpUrl(p?.url);
@@ -68,7 +72,7 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
     if (!(duration >= 5 && duration <= 24 * 3600)) return { error: `Program "${id}" needs a duration between 5 s and 24 h` };
     ids.add(id);
     programs.push({ id, title: str(p.title, 120) || id, description: longStr(p.description, 1000), category: str(p.category, 40),
-      url, duration, poster: httpUrl(p.poster) });
+      url, duration, poster: httpUrl(p.poster), live: p.live === undefined ? !!was.get(id)?.live && was.get(id).url === url : !!p.live });
   }
   const known = (id) => ids.has(str(id, 40));
   const slots = [];
@@ -87,6 +91,23 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
     if (!days.length) return { error: "A daily rule needs at least one day" };
     daily.push({ time: d.time, days, program: str(d.program, 40) });
   }
+  let auto = prev.auto || DEFAULT_CHANNEL.auto;
+  if (input.auto !== undefined) {
+    const blocks = [];
+    for (const b of Array.isArray(input.auto?.blocks) ? input.auto.blocks.slice(0, 48) : []) {
+      const name = str(b?.name, 60), id = str(b?.id, 40);
+      if (!name) return { error: "Every block needs a name" };
+      if (!ID.test(id) || blocks.some((x) => x.id === id)) return { error: `Block "${name}" has a missing, invalid or repeated id` };
+      if (!HHMM.test(String(b.from || "")) || !HHMM.test(String(b.to || ""))) return { error: `Block "${name}" needs its times as HH:MM` };
+      const days = [...new Set((Array.isArray(b.days) ? b.days : [0, 1, 2, 3, 4, 5, 6]).map(Number).filter((n) => n >= 0 && n <= 6))].sort();
+      const categories = [...new Set((Array.isArray(b.categories) ? b.categories : []).map((c) => str(c, 40)).filter(Boolean))].slice(0, 20);
+      if (!days.length) return { error: `Block "${name}" needs at least one day` };
+      if (!categories.length) return { error: `Block "${name}" needs at least one category` };
+      blocks.push({ id, name, description: str(b.description, 300), from: b.from, to: b.to, days, categories, whole: !!b.whole,
+        max: Math.min(12, Math.max(0, Math.round(Number(b.max)) || 0)) });
+    }
+    auto = { on: !!input.auto?.on, blocks };
+  }
   const filler = (Array.isArray(input.filler) ? input.filler : []).map((x) => str(x, 40)).filter(known).slice(0, 200);
   const tz = Math.round(Number(input.tz_offset_min ?? prev.tz_offset_min));
   return {
@@ -94,7 +115,7 @@ export function sanitizeChannel(input, prev = DEFAULT_CHANNEL) {
       name: str(input.name, 40) || "ONCE",
       tagline: str(input.tagline, 120),
       tz_offset_min: tz >= -720 && tz <= 840 ? tz : 480,
-      programs, slots, daily, filler,
+      programs, slots, daily, auto, filler,
       has_logo: !!prev.has_logo,
       updated_at: new Date().toISOString(),
     },
@@ -120,7 +141,7 @@ function dailyAt(cfg, t, byId) {
 }
 
 /** What plays at [t] (ms): { program, start, end } or null (TVs then show the ONCE intro loop).
- *  One-off slots win over daily rules; either wins over the filler loop. */
+ *  One-off slots win over daily rules, those over the automatic line-up, and that over the filler loop. */
 export function onAir(cfg, t) {
   const byId = new Map(cfg.programs.map((p) => [p.id, p]));
   const cands = [];
@@ -132,6 +153,11 @@ export function onAir(cfg, t) {
     if (c.start <= t && t < end && (!best || c.rank > best.rank || (c.rank === best.rank && c.start > best.start))) best = { ...c, end };
   }
   if (best) return { program: best.program, start: best.start, end: best.end };
+  const a = autoAt(cfg, t);
+  if (a) {
+    const nextScheduled = cands.reduce((m, c) => (c.start > t && c.start < m ? c.start : m), Infinity);
+    return { ...a, end: Math.min(a.end, nextScheduled) };
+  }
   const loop = cfg.filler.map((id) => byId.get(id)).filter(Boolean);
   const total = loop.reduce((s, p) => s + p.duration * 1000, 0);
   if (!total) return null;
@@ -157,7 +183,7 @@ export function guide(cfg, from, hours = 24, max = 300) {
   while (t < until && out.length < max) {
     const a = onAir(cfg, t);
     if (a) {
-      out.push({ program: a.program, start: a.start, end: a.end });
+      out.push({ program: a.program, start: a.start, end: a.end, block: a.block });
       t = Math.max(a.end, t + 1000);
     } else {
       // nothing until the next scheduled start
@@ -190,17 +216,18 @@ export function toXmltv(cfg, entries, logoUrl) {
   let s = `<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="ONCE">\n  <channel id="${id}"><display-name>${xml(cfg.name)}</display-name>`;
   if (logoUrl) s += `<icon src="${xml(logoUrl)}"/>`;
   s += "</channel>\n";
-  for (const e of entries) {
-    const title = e.program ? e.program.title : cfg.name;
+  for (const e of grouped(entries)) {
+    const title = e.title || cfg.name;
     s += `  <programme start="${xmltvTime(e.start, cfg.tz_offset_min)}" stop="${xmltvTime(e.end, cfg.tz_offset_min)}" channel="${id}"><title>${xml(title)}</title>`;
-    if (e.program?.description) s += `<desc>${xml(e.program.description)}</desc>`;
-    if (e.program?.category) s += `<category>${xml(e.program.category)}</category>`;
+    if (e.description) s += `<desc>${xml(e.description)}</desc>`;
+    if (e.category) s += `<category>${xml(e.category)}</category>`;
     s += "</programme>\n";
   }
   return s + "</tv>\n";
 }
 
-const publicItem = (p) => p && ({ id: p.id, title: p.title, description: p.description, category: p.category, poster: p.poster });
+/** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
+const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description, category: p.category, poster: p.poster, ...(p.live ? { live: true } : {}) });
 
 export function createChannel000({ dataDir, token = "", now = () => Date.now() } = {}) {
   const enabled = !!dataDir;
@@ -247,6 +274,16 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     res.end(json);
   }
 
+  /** The coming day as people read it: blocks and films, not every song. Worked out at most once a minute. */
+  let day = { cfg: null, at: 0, rows: [] };
+  function schedule(t) {
+    if (day.cfg !== cfg || t - day.at > 60_000 || t < day.at) {
+      day = { cfg, at: t, rows: grouped(guide(cfg, t, 24, 3000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
+        poster: e.poster, program: e.program?.id ?? null, start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })) };
+    }
+    return day.rows;
+  }
+
   function snapshot(base) {
     const t = now();
     const a = onAir(cfg, t);
@@ -257,10 +294,11 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
       tagline: cfg.tagline,
       logo_url: cfg.has_logo ? `${base}/api/public/channel000/logo?v=${encodeURIComponent(cfg.updated_at || "")}` : "",
       server_time: new Date(t).toISOString(),
-      now: a ? { ...publicItem(a.program), url: a.program.url, start: new Date(a.start).toISOString(), end: new Date(a.end).toISOString(),
-        offset: Math.max(0, Math.floor((t - a.start) / 1000)) } : null,
-      next: next.filter((e) => e.program).slice(0, 6).map((e) => ({ ...publicItem(e.program), url: e.program.url,
+      now: a ? { ...publicItem(a.program, a.block), url: a.program.url, start: new Date(a.start).toISOString(), end: new Date(a.end).toISOString(),
+        offset: a.program.live ? 0 : Math.max(0, Math.floor((t - a.start) / 1000)), block: a.block?.name || "" } : null,
+      next: next.filter((e) => e.program).slice(0, 6).map((e) => ({ ...publicItem(e.program, e.block), url: e.program.url,
         start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })),
+      schedule: schedule(t).filter((e) => !e.gap && Date.parse(e.end) > t).slice(0, 16),
       updated_at: cfg.updated_at,
     };
   }
@@ -295,7 +333,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
     if (path === "/api/public/channel000/epg.xml" && method === "GET") {
       const logo = cfg.has_logo ? `${base}/api/public/channel000/logo` : "";
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
-      res.end(toXmltv(cfg, guide(cfg, now() - 3_600_000, 49), logo));
+      res.end(toXmltv(cfg, guide(cfg, now() - 3_600_000, 49, 5000), logo));
       return true;
     }
     if (path === "/api/public/channel000/logo" && method === "GET") {
@@ -318,43 +356,60 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now() }
       return true;
     }
 
-    if (path === "/api/studio/channel000" && method === "GET") {
-      send(res, 200, { ...cfg, preview: snapshot(base), guide: guide(cfg, now(), 24, 100).map((e) => ({
-        program: e.program?.id ?? null, title: e.program?.title ?? cfg.name, start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })) });
-      return true;
+    return edit(req, res, path.slice("/api/studio/channel000".length), method, {}, base);
+  }
+
+  /** The web admin's way in: app.mjs has already checked the admin session. [audit] notes who changed what. */
+  async function admin(req, res, rest, method, cors, base, audit = () => {}) {
+    if (!enabled) { send(res, 503, { error: "Channel 000 has no data folder on this server" }, cors); return true; }
+    return edit(req, res, rest, method, cors, base, audit);
+  }
+
+  /** Reading and changing the programming, the same for ONCE Studio and the web admin. Always answers. */
+  async function edit(req, res, rest, method, cors, base, audit = () => {}) {
+    const reply = (code, body) => { send(res, code, body, cors); return true; };
+    if (rest === "" && method === "GET") {
+      return reply(200, { ...cfg, preview: snapshot(base), guide: schedule(now()) });
     }
-    if (path === "/api/studio/channel000" && method === "PUT") {
+    if (rest === "" && method === "PUT") {
       let input;
-      try { input = JSON.parse((await readBody(req, 2_000_000)).toString("utf8")); } catch { send(res, 400, { error: "Invalid JSON" }); return true; }
+      try { input = JSON.parse((await readBody(req, 2_000_000)).toString("utf8")); } catch { return reply(400, { error: "Invalid JSON" }); }
+      // the web admin and ONCE Studio may both be open: an editor that says which version it started from never undoes the other's work
+      if (input && input.base_updated_at !== undefined && (input.base_updated_at || null) !== (cfg.updated_at || null)) {
+        return reply(409, { error: "The channel was changed somewhere else since you opened it", updated_at: cfg.updated_at });
+      }
       const r = sanitizeChannel(input, cfg);
-      if (r.error) { send(res, 400, { error: r.error }); return true; }
+      if (r.error) return reply(400, { error: r.error });
       cfg = r.cfg; save();
-      send(res, 200, { ok: true, updated_at: cfg.updated_at, preview: snapshot(base) });
-      return true;
+      audit("channel000_updated", `${cfg.programs.length} programmes, ${cfg.daily.length} weekly, ${cfg.slots.length} one-off, ${cfg.filler.length} filler, automatic ${cfg.auto.on ? `on with ${cfg.auto.blocks.length} blocks` : "off"}`);
+      return reply(200, { ok: true, updated_at: cfg.updated_at, preview: snapshot(base) });
     }
-    if (path === "/api/studio/channel000/hls" && method === "PUT") {
+    if (rest === "/hls" && method === "PUT") {
       let lists;
-      try { lists = JSON.parse((await readBody(req, 5_000_000)).toString("utf8")).lists || {}; } catch { send(res, 400, { error: "Invalid JSON" }); return true; }
+      try { lists = JSON.parse((await readBody(req, 5_000_000)).toString("utf8")).lists || {}; } catch { return reply(400, { error: "Invalid JSON" }); }
       const keep = {};
       for (const [u, t] of Object.entries(lists)) if (allowed(u) && typeof t === "string" && t.startsWith("#EXTM3U") && t.length <= 2_000_000) keep[u] = t;
       hlsCache = keep;
       writeFileSync(hlsFile, JSON.stringify(hlsCache), { mode: 0o600 });
-      send(res, 200, { ok: true, lists: Object.keys(keep).length });
-      return true;
+      return reply(200, { ok: true, lists: Object.keys(keep).length });
     }
-    if (path === "/api/studio/channel000/logo" && method === "PUT") {
+    if (rest === "/logo" && method === "PUT") {
       let b;
-      try { b = await readBody(req, 512 * 1024); } catch { send(res, 413, { error: "Logo must be 512 KB or less" }); return true; }
+      try { b = await readBody(req, 512 * 1024); } catch { return reply(413, { error: "Logo must be 512 KB or less" }); }
       const png = b[0] === 0x89 && b[1] === 0x50, jpg = b[0] === 0xff && b[1] === 0xd8, webp = b.slice(8, 12).toString() === "WEBP";
-      if (!png && !jpg && !webp) { send(res, 400, { error: "Logo must be PNG, JPEG or WebP" }); return true; }
+      if (!png && !jpg && !webp) return reply(400, { error: "Logo must be PNG, JPEG or WebP" });
       writeFileSync(logoFile, b, { mode: 0o600 });
       cfg = { ...cfg, has_logo: true, updated_at: new Date().toISOString() }; save();
-      send(res, 200, { ok: true });
-      return true;
+      audit("channel000_logo", `${b.length} bytes`);
+      return reply(200, { ok: true, updated_at: cfg.updated_at });
     }
-    send(res, 404, { error: "Not found" });
-    return true;
+    if (rest === "/logo" && method === "DELETE") {
+      cfg = { ...cfg, has_logo: false, updated_at: new Date().toISOString() }; save();
+      audit("channel000_logo", "removed");
+      return reply(200, { ok: true, updated_at: cfg.updated_at });
+    }
+    return reply(404, { error: "Not found" });
   }
 
-  return { handle, enabled, get config() { return cfg; } };
+  return { handle, admin, enabled, get config() { return cfg; } };
 }

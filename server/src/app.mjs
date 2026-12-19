@@ -610,9 +610,16 @@ export function createTahoeServer({
 
     try {
       if (accounts && path.startsWith("/api/account") && (await accounts.handle(req, res, path, method, u))) return;
-      if (path.startsWith("/api/public/channel000") || path.startsWith("/api/studio/channel000")) {
+      const manage000 = /^\/api\/admin\/channel000(\/logo)?$/.exec(path);
+      if (manage000 || path.startsWith("/api/public/channel000") || path.startsWith("/api/studio/channel000")) {
         const proto = String(req.headers["x-forwarded-proto"] || (secureCookies ? "https" : "http")).split(",")[0].trim();
         const base = `${proto}://${req.headers["x-forwarded-host"] || req.headers.host || "localhost"}`;
+        if (manage000) {
+          const who = requireAdmin(req, res, cors);
+          if (!who) return;
+          await channel000.admin(req, res, manage000[1] || "", method, cors, base, (action, details) => addAudit(db, who.username, action, details));
+          return;
+        }
         if (await channel000.handle(req, res, path, method, cors, base)) return;
       }
       if ((path.startsWith("/api/hospitality") || path.startsWith("/api/admin/hospitality")) && (await hospitality.handle(req, res, path, method, u, cors))) return;
