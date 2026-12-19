@@ -100,7 +100,7 @@
     if (on) { $('bugClock').textContent = U.clock(new Date().getTime()); if ($('bugLogo').getAttribute('src') !== playing.logos[0]) $('bugLogo').src = playing.logos[0]; }
     $('bug').className = on ? 'show' : '';
   }
-  $('bugLogo').onerror = function () { if (playing && playing.logos && playing.logos[1]) { playing.logos.shift(); } };
+  $('bugLogo').onerror = function () { if (playing && playing.logos && playing.logos[1] && this.getAttribute('src') === playing.logos[0]) { playing.logos.shift(); } };
   setInterval(bug, 1000);
   function onceSeek() {
     var to = D.onceOffset(video.getAttribute('src'));

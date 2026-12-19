@@ -6,8 +6,9 @@
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ART = new URL("../assets/channel000/", import.meta.url).pathname;
+const ART = fileURLToPath(new URL("../assets/channel000/", import.meta.url));
 export const STREAM_PATH = "/api/public/channel000/live.m3u8";
 export const isStream = (url) => String(url || "").endsWith(STREAM_PATH);
 
@@ -30,16 +31,25 @@ export function playlist(base, name, logo) {
     + `#EXTINF:-1 tvg-id="once.000" tvg-chno="000"${logo ? ` tvg-logo="${logo}"` : ""} group-title="ONCE",${line(name, 80).replace(/[,"]/g, " ")}\n${base}${STREAM_PATH}\n`;
 }
 
-/** [what] gives { title, next, test } for the moment. */
-export function createStream({ dataDir, what, ffmpeg = "ffmpeg", zone = "Asia/Makassar" }) {
+/** The clock's zone for ffmpeg, from minutes east of UTC (POSIX counts the other way). */
+export function posixZone(min) {
+  const m = Math.abs(min), p = (n) => String(n).padStart(2, "0");
+  return `ONCE${min < 0 ? "+" : "-"}${p(Math.floor(m / 60))}:${p(m % 60)}`;
+}
+
+/** [what] gives { title, next, test, tz } for the moment; tz in minutes east of UTC. */
+export function createStream({ dataDir, what, ffmpeg = "ffmpeg" }) {
   const dir = join(dataDir, "stream"), out = join(dir, "live"), music = join(dir, "music.m4a");
   const ready = existsSync(music);
-  let child = null, began = 0, timer = null, stopped = false, shown = "", tracks = [];
+  let child = null, began = 0, timer = null, stopped = false, shown = "", tracks = [], zone = "";
 
   const put = (name, text) => { writeFileSync(join(dir, `${name}.tmp`), text); renameSync(join(dir, `${name}.tmp`), join(dir, name)); };
   /** What is next and, a third of the time, whose music it is (its licence asks for the credit). */
   function draw() {
-    const w = what(), bg = w.test ? "test.png" : "card.png", song = trackAt(tracks, Date.now() - began);
+    const w = what(), z = posixZone(w.tz ?? 480);
+    if (child && z !== zone) child.kill("SIGTERM"); // the channel moved to another time zone: start again with its clock
+    zone = z;
+    const bg = w.test ? "test.png" : "card.png", song = trackAt(tracks, Date.now() - began);
     const sub = !w.test && w.next && Math.floor(Date.now() / 20_000) % 3 ? `Berikutnya: ${w.next}` : song ? `Musik: ${song.title}, Kevin MacLeod (incompetech.com), CC BY 4.0` : "";
     const key = [bg, w.title, sub].join("\n");
     if (key === shown) return;
@@ -75,6 +85,8 @@ export function createStream({ dataDir, what, ffmpeg = "ffmpeg", zone = "Asia/Ma
 
   return {
     ready,
+    /** On air: ffmpeg runs and has written its first playlist. */
+    get running() { return !!child && existsSync(join(out, "live.m3u8")); },
     start() {
       if (!ready) return false;
       try { tracks = JSON.parse(readFileSync(join(dir, "tracks.json"), "utf8")).filter((t) => t.title && t.duration > 0); } catch { tracks = []; }

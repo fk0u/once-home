@@ -307,7 +307,8 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
   function readBody(req, limit) {
     return new Promise((resolve, reject) => {
       const chunks = []; let n = 0;
-      req.on("data", (c) => { n += c.length; if (n > limit) { reject(new Error("too large")); req.destroy(); } else chunks.push(c); });
+      req.on("data", (c) => { n += c.length; if (n <= limit) return chunks.push(c);
+        chunks.length = 0; reject(new Error("too large")); if (n > limit * 4) req.destroy(); }); // the rest is read and dropped, so the 413 reaches the sender
       req.on("end", () => resolve(Buffer.concat(chunks)));
       req.on("error", reject);
     });
@@ -351,8 +352,9 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
 
   /** A playlist may pass through only if it sits under a scheduled programme's folder (no open proxy). */
   function allowed(u) {
-    if (!/^https?:\/\//i.test(u)) return false;
-    return cfg.programs.some((p) => [p, ...(p.parts || [])].some(({ url }) => url && !isYouTube(url) && u.startsWith(url.slice(0, url.lastIndexOf("/") + 1))));
+    const href = (x, base) => { try { return new URL(x, base).href; } catch { return null; } }; // parsed: the host always counts, and ".." is resolved
+    const asked = /^https?:\/\//i.test(u) && href(u);
+    return !!asked && cfg.programs.some((p) => [p, ...(p.parts || [])].some(({ url }) => { const folder = url && !isYouTube(url) && href(".", url); return folder && asked.startsWith(folder); }));
   }
 
   /** What the stream writes in its picture. */
@@ -360,7 +362,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
     const t = now(), rows = schedule(t).filter((e) => Date.parse(e.end) > t), on = rows[0], a = onAir(air(), t);
     const next = rows.find((e) => !e.gap && Date.parse(e.start) > t);
     const at = (iso) => new Date(Date.parse(iso) + cfg.tz_offset_min * 60_000).toISOString().slice(11, 16).replace(":", ".");
-    return { title: on && !on.gap && Date.parse(on.start) <= t ? on.title : cfg.name, next: next ? `${at(next.start)} ${next.title}` : "", test: !a || isStream(a.program.url) };
+    return { title: on && !on.gap && Date.parse(on.start) <= t ? on.title : cfg.name, next: next ? `${at(next.start)} ${next.title}` : "", test: !a || isStream(a.program.url), tz: cfg.tz_offset_min };
   }
   const stream = enabled ? createStream({ dataDir, what: caption }) : null;
 
@@ -386,7 +388,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
       return true;
     }
     if (path === "/api/public/channel000.m3u" && method === "GET") {
-      if (!stream?.ready) { send(res, 404, { error: "The stream is off" }, cors); return true; }
+      if (!stream?.running) { send(res, 404, { error: "The stream is off" }, cors); return true; }
       res.writeHead(200, { "Content-Type": "audio/x-mpegurl; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
       res.end(playlist(base, cfg.name, cfg.has_logo ? `${base}/api/public/channel000/logo` : ""));
       return true;

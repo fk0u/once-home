@@ -22,9 +22,9 @@ object Channel000 {
 
     const val SONGS = "https://once.kousozo.tech/channel/music.html"
 
-    /** A song: it plays in YouTube's own player ([SONGS] follows the schedule by itself), never as a file. */
     /** The channel's own stream has the logo, the clock and what is on in the picture. */
     fun isBranded(url: String) = url.endsWith("/channel000/live.m3u8")
+    /** A song: it plays in YouTube's own player ([SONGS] follows the schedule by itself), never as a file. */
     fun isSong(url: String?) = url?.startsWith("https://www.youtube.com/watch") == true
 
     fun isOnce(e: LocalTv.Entry?) = e?.channel?.url == URL

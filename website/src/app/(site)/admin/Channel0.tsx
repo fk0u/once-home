@@ -209,7 +209,7 @@ export default function Channel0({ active = true }: { active?: boolean }) {
   const setSlot = (i: number, patch: Partial<Slot>) => put({ slots: cfg.slots.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const moveFiller = (i: number, d: number) => { const f = [...cfg.filler], [x] = f.splice(i, 1); f.splice(i + d, 0, x); put({ filler: f }); };
   const nextHour = () => { const t = new Date(Date.now() + off * 60_000); t.setUTCMinutes(0, 0, 0); return new Date(t.getTime() + 3_600_000 - off * 60_000).toISOString(); };
-  const firstProgram = menu[0]?.id;
+  const firstProgram = (menu[0] || cfg.programs[0])?.id;
   const categories = [...new Set(cfg.programs.map((p) => p.category))].sort();
   const listed = cfg.programs.filter((p) => !show.cat || p.category === show.cat), shown = show.all ? listed : listed.slice(0, 12);
   const needs = <p className="dl-sub">Add a programme first, then it can be scheduled here.</p>;

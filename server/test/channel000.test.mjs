@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onAir, guide, sanitizeChannel, toXmltv, createChannel000 } from "../src/channel000.mjs";
 import { rewritePlaylist } from "../src/channel000.mjs";
-import { createStream, line, playlist, trackAt } from "../src/stream000.mjs";
+import { createStream, line, playlist, posixZone, trackAt } from "../src/stream000.mjs";
 import { openDb } from "../src/db.mjs";
 import { createTahoeServer } from "../src/app.mjs";
 import { ensureBootstrapAdmin } from "../src/auth.mjs";
@@ -300,10 +300,26 @@ test("the stream for any player: playlist, song titles and only its own files", 
   const tracks = [{ title: "A", duration: 60 }, { title: "B", duration: 30 }];
   assert.deepEqual([0, 59_000, 61_000, 91_000].map((ms) => trackAt(tracks, ms).title), ["A", "A", "B", "A"]);
   assert.equal(line("a\nb  c", 3), "a…"); assert.equal(line("", 9), " ");
+  assert.deepEqual([480, 420, 0, -330].map(posixZone), ["ONCE-08:00", "ONCE-07:00", "ONCE-00:00", "ONCE+05:30"]);
   const dir = mkdtempSync(join(tmpdir(), "c000-")), s = createStream({ dataDir: dir, what: () => ({ title: "x" }) });
-  assert.equal(s.ready, false); assert.equal(s.start(), false);
+  try {
+  assert.equal(s.ready, false); assert.equal(s.running, false); assert.equal(s.start(), false);
   mkdirSync(join(dir, "stream", "live"), { recursive: true });
   writeFileSync(join(dir, "stream", "live", "live.m3u8"), "#EXTM3U\n#EXTINF:6,\ns7.ts\n"); writeFileSync(join(dir, "stream", "music.m4a"), "secret");
   assert.equal(s.file("live.m3u8").body, "#EXTM3U\n#EXTINF:6,\nlive/s7.ts\n");
   for (const bad of ["../music.m4a", "music.m4a", "s1.ts/../../music.m4a", "s99.ts"]) assert.equal(s.file(bad), null);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the playlist door opens only for the folder of a programme, also when its address has no path", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c000-"));
+  try {
+    writeFileSync(join(dir, "channel000.json"), JSON.stringify({ ...base, programs: [
+      { id: "a", title: "A", url: "https://films.invalid", duration: 60 }, { id: "b", title: "B", url: "https://tv.invalid/one/live.m3u8", duration: 60 }], daily: [], slots: [], filler: [] }));
+    const ch = createChannel000({ dataDir: dir, token: "t" });
+    const code = async (fn) => { let c = 0; await fn({ writeHead(n) { c = n; }, end() {} }); return c; };
+    const ask = (u) => code((res) => ch.handle({ headers: {}, url: "/api/public/channel000/hls?u=" + encodeURIComponent(u) }, res, "/api/public/channel000/hls", "GET", {}, "http://x"));
+    const [other, up, near, own, part] = await Promise.all(["https://elsewhere.invalid/x.m3u8", "https://tv.invalid/one/../two/x.m3u8", "https://films.invalid.evil.invalid/x.m3u8", "https://films.invalid/x.m3u8", "https://tv.invalid/one/720.m3u8"].map(ask));
+    assert.deepEqual([other, up, near, own, part], [403, 403, 403, 502, 502]); // 502: let through, but the host does not exist
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

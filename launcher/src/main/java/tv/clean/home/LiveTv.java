@@ -129,6 +129,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         Channel000.refresh(this, null);
+        Channel000.guide(() -> { if (isFinishing() || isDestroyed() || guide == null) return; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (onceTuned()) showBanner(); });
         super.onCreate(b);
         Diag.install(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -434,8 +435,8 @@ public class LiveTv extends Activity {
         activeRecapChannelId = e.getChannel().getChannelId();
         activeRecapChannelName = e.getName();
         activeRecapShow = "";
-        if (epg != null) {
-            List<tech.kousozo.tahoetv.core.Epg.Programme> sch = epg.schedule(e.getName(), Instant.now(), e.getChannel().getTvgId());
+        {
+            List<tech.kousozo.tahoetv.core.Epg.Programme> sch = Epg.of(epg).schedule(e.getName(), Instant.now(), e.getChannel().getTvgId());
             if (!sch.isEmpty() && !sch.get(0).getStart().isAfter(Instant.now())) activeRecapShow = sch.get(0).getTitle();
         }
         List<M3u.Channel> raw = new ArrayList<>(); raw.add(e.getChannel()); raw.addAll(e.getAlternates());
@@ -1123,7 +1124,7 @@ public class LiveTv extends Activity {
         sNum.setText(String.valueOf(index == 0 ? 0 : index));
         sName.setText(e.getName());
         Instant now = Instant.now();
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         DateTimeFormatter fmt = hm();
         sNow.setText(p != null ? fmt.format(p.getStart()) + "–" + fmt.format(p.getStop()) + "   " + p.getTitle()
@@ -1135,7 +1136,10 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(hideBand); ui.postDelayed(hideBand, 8000);
     }
 
+    boolean onceTuned() { return index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL; }
+
     void showBanner() {
+        Channel000.guide(null); // keep 000's schedule current while the player stays open for hours
         if (third.getAlpha() > 0) { hideThird(); thirdIn(600_000); } // the banner takes its place
         if (simple) { showBand(); return; }
         if (index < 0) return;
@@ -1158,7 +1162,7 @@ public class LiveTv extends Activity {
         buildUpNext();
         Ui.bindLogo(e.getChannel().getLogo(), logo, logoText, e.getName());
         Instant now = Instant.now();
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         Epg.Programme n = s.size() > (p != null ? 1 : 0) ? s.get(p != null ? 1 : 0) : null;
         DateTimeFormatter fmt = hm();
@@ -1473,7 +1477,7 @@ public class LiveTv extends Activity {
         TextView sub = rowView.findViewWithTag("sub");
         if (sub != null) {
             Instant now = Instant.now();
-            List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+            List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
             Epg.Programme p = s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
             boolean reminded = next != null && Reminder.isSet(this, e.getChannel().getUrl(), next.getStart().toEpochMilli());
             sub.setTextColor(reminded ? Ui.ACCENT : Ui.TEXT_3);
@@ -1516,7 +1520,7 @@ public class LiveTv extends Activity {
         r.addView(tile, new LinearLayout.LayoutParams((int) dp(54), (int) dp(36)));
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
         TextView name = Ui.text(this, TvViewer.simpleMode(this) ? 20 : Ui.BODY, 600, Ui.TEXT); name.setText(e.getName()); name.setShadowLayer(0, 0, 0, 0);
-        List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         Epg.Programme nx = null;
         if (s != null) for (Epg.Programme q : s) if (q.getStart().isAfter(now)) { nx = q; break; }

@@ -924,7 +924,7 @@ fun SearchPage() {
             } else emptyList()
             val showMatches = if (filter != SearchFilter.Channels) {
                 all.mapNotNull { e ->
-                    val prog = Channels.epg?.schedule(e.name, now, e.channel.tvgId)?.firstOrNull { it.title.lowercase().contains(effectiveQuery) }
+                    val prog = scheduleOf(Channels.epg, e, now).firstOrNull { it.title.lowercase().contains(effectiveQuery) }
                     prog?.let { e to it }
                 }
             } else emptyList()

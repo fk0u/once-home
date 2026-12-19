@@ -104,6 +104,7 @@ final class LiveGrid {
             nowLine.setVisibility(nx >= 0 && nx <= gridW ? View.VISIBLE : View.GONE);
             nowLine.setTranslationX(chanW + nx);
         }
+        Channel000.guide(null);
         a.ui.removeCallbacks(ticker); a.ui.postDelayed(ticker, 30_000);
     }
     final Runnable ticker = this::tick;
@@ -162,7 +163,7 @@ final class LiveGrid {
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(chanW - px(6), -1); cl.setMarginEnd(px(6));
             r.addView(c, cl);
             // programmes inside the window; one "no schedule" block when the guide has none
-            List<Epg.Programme> s = Live.epg == null ? new ArrayList<>() : Live.epg.schedule(e.getName(), from, e.getChannel().getTvgId());
+            List<Epg.Programme> s = Epg.of(Live.epg).schedule(e.getName(), from, e.getChannel().getTvgId());
             List<Epg.Programme> in = new ArrayList<>();
             for (Epg.Programme p : s) if (p.getStart().isBefore(to)) in.add(p);
             int used = 0;
@@ -190,7 +191,7 @@ final class LiveGrid {
     View chanCell(LocalTv.Entry e, int i) {
             LinearLayout c = new LinearLayout(a); c.setGravity(Gravity.CENTER_VERTICAL);
             c.setPadding(px(14), 0, px(14), 0); c.setBackground(a.box(0x0FFFFFFF, 10, 0, 0));
-            TextView num = a.t(String.valueOf(i + 1), 21, 500, 0x80FFFFFF);
+            TextView num = a.t(String.valueOf(chans.get(0) == LiveTv.ONCE_CHANNEL ? i : i + 1), 21, 500, 0x80FFFFFF);
             c.addView(num, new LinearLayout.LayoutParams(px(46), -2));
             FrameLayout lb = new FrameLayout(a);
             android.widget.ImageView lg = new android.widget.ImageView(a); lg.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -255,7 +256,7 @@ final class LiveGrid {
         iDesc.setText(p != null && p.getDesc() != null ? p.getDesc() : "");
         iDesc.setVisibility(iDesc.getText().length() == 0 ? View.GONE : View.VISIBLE);
         Epg.Programme n = null;
-        if (p != null && Live.epg != null) for (Epg.Programme q : Live.epg.schedule(e.getName(), p.getStop(), e.getChannel().getTvgId()))
+        if (p != null) for (Epg.Programme q : Epg.of(Live.epg).schedule(e.getName(), p.getStop(), e.getChannel().getTvgId()))
             if (!q.getStart().isBefore(p.getStop())) { n = q; break; }
         iNext.setText(n != null ? I18n.get(lang, "tv.guide_next_lbl") + "  " + hm.format(n.getStart()) + "  " + n.getTitle() : "");
         a.cur = e;
