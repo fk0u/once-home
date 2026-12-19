@@ -86,6 +86,9 @@ final class Channel000 {
 
     static String name() { JSONObject s = snap; String v = s == null ? "" : s.optString("name"); return v.isEmpty() ? "ONCE" : v; }
 
+    /** The channel's own logo from the admin page, or "". */
+    static String logo() { JSONObject s = snap; return s == null ? "" : s.optString("logo_url"); }
+
     /** Title of the programme on air, or "" (the banner then shows only the channel name; a song names itself under its picture). */
     static String programTitle() { JSONObject n = now(); return n == null || isSong(n.optString("url")) ? "" : n.optString("title"); }
 

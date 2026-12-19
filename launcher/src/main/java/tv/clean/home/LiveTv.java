@@ -160,6 +160,7 @@ public class LiveTv extends Activity {
         root.addView(subtitleOverlay, subLp);
 
         root.addView(third = buildThird());
+        root.addView(bug = buildBug());
 
         techPanel = buildTechPanel();
         techPanel.setVisibility(View.GONE);
@@ -1020,6 +1021,36 @@ public class LiveTv extends Activity {
     }
     void thirdIn(long ms) { ui.removeCallbacks(showThird); ui.postDelayed(showThird, ms); }
     void hideThird() { ui.removeCallbacks(hideThird); third.animate().alpha(0).setDuration(Ui.MED).start(); }
+
+    /** ONCE's logo and the clock in the corner of channel 000's films, whenever nothing else is up. Never over YouTube's
+     *  player, whose page has its own bar. */
+    LinearLayout bug; android.widget.ImageView bugLogo; TextView bugClock; String bugShown = "";
+    final Runnable bugTick = this::bugTick;
+    void bugTick() {
+        if (isFinishing() || !started) return;
+        boolean on = index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL && songs == null && everReady && !Channel000.programTitle().isEmpty()
+                && source < order.size() && !ONCE_URL.equals(order.get(source).getUrl())
+                && guide.getVisibility() != View.VISIBLE && slate.getVisibility() != View.VISIBLE && !osdShown() && (band == null || band.getAlpha() <= 0.05f);
+        if (on) {
+            bugClock.setText(hm().format(java.time.Instant.now()));
+            String url = Channel000.logo();
+            if (!url.equals(bugShown)) {
+                bugShown = url; bugLogo.setImageResource(R.mipmap.ic_launcher);
+                Logos.fetchAsync(url, b -> { if (url.equals(bugShown)) bugLogo.setImageBitmap(b); });
+            }
+        }
+        bug.setVisibility(on ? View.VISIBLE : View.GONE);
+        ui.postDelayed(bugTick, 1_000);
+    }
+    LinearLayout buildBug() {
+        LinearLayout box = new LinearLayout(this); box.setGravity(Gravity.CENTER_VERTICAL); box.setAlpha(0.85f); box.setVisibility(View.GONE);
+        bugLogo = new android.widget.ImageView(this); bugLogo.setImageResource(R.mipmap.ic_launcher); bugLogo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams((int) dp(44), (int) dp(30)); il.setMarginEnd((int) dp(10)); box.addView(bugLogo, il);
+        bugClock = Ui.text(this, Ui.HEADLINE, 700, Color.WHITE); bugClock.setShadowLayer(dp(4), 0, dp(1), 0xFF000000); box.addView(bugClock);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        lp.setMarginEnd((int) dp(Ui.SAFE_SIDE)); lp.topMargin = (int) dp(28); box.setLayoutParams(lp);
+        return box;
+    }
 
     LinearLayout buildThird() {
         LinearLayout box = new LinearLayout(this);
@@ -2193,7 +2224,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
-        started = false; ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
+        started = false; ui.removeCallbacks(bugTick); ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
         if (songs != null) { closeSongs(); songsLeft = true; } // YouTube's player never runs unseen
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
@@ -2213,7 +2244,7 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
-        started = true; thirdIn(9_000); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
+        started = true; thirdIn(9_000); ui.removeCallbacks(bugTick); ui.post(bugTick); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
         if (songsLeft) { songsLeft = false; ui.post(c000Next); }
         live = this;
         if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
