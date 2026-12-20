@@ -88,11 +88,31 @@ final class Cari extends FrameLayout implements Sheet {
         addAt(right, 1000, 160, 800);
 
         update();
-        Channel000.guide(this::update); // what is on 000 can be searched too
         post(() -> { if (firstKey != null) firstKey.requestFocus(); });
     }
 
     // ------------------------------------------------------------------ search
+
+    /** Channel 000's schedule can be searched too: followed while the sheet is open, keeping the viewer's place in the results. */
+    private List<Epg.Programme> onceSeen;
+    private final Runnable onceFollow = new Runnable() { @Override public void run() {
+        Channel000.guide(null);
+        List<Epg.Programme> rows = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
+        if (rows != onceSeen) {
+            onceSeen = rows;
+            View f = results.findFocus();
+            Object on = f != null ? f.getTag() : null;
+            if (query.length() > 0) update();
+            if (f != null) {
+                View to = firstKey;
+                for (int i = 0; i < results.getChildCount(); i++) if (on != null && results.getChildAt(i).getTag() == on) to = results.getChildAt(i);
+                if (to != null) to.requestFocus();
+            }
+        }
+        postDelayed(this, 3_000);
+    } };
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); removeCallbacks(onceFollow); post(onceFollow); }
+    @Override protected void onDetachedFromWindow() { removeCallbacks(onceFollow); super.onDetachedFromWindow(); }
 
     private void update() {
         String q = query.toString().trim().toLowerCase(Locale.ROOT);
@@ -107,11 +127,10 @@ final class Cari extends FrameLayout implements Sheet {
         Instant now = Instant.now();
         int shown = 0;
         for (LocalTv.Entry e : all) {
-            String prog = null;
+            Epg.Programme prog = null;
             {
                 List<Epg.Programme> s = Epg.of(Live.epg).schedule(e.getName(), now, e.getChannel().getTvgId());
-                if (s != null) for (Epg.Programme p : s) if (p.getTitle().toLowerCase(Locale.ROOT).contains(q)) { prog = p.getTitle(); break; }
-                if (prog == null && s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now)) { /* keep the on-air title only as subtitle below */ }
+                if (s != null) for (Epg.Programme p : s) if (p.getTitle().toLowerCase(Locale.ROOT).contains(q)) { prog = p; break; }
             }
             boolean byName = e.getName().toLowerCase(Locale.ROOT).contains(q);
             if (!byName && prog == null) continue;
@@ -121,8 +140,8 @@ final class Cari extends FrameLayout implements Sheet {
         if (shown == 0) { TextView none = tv(I18n.get(lang, "tv.cari_none"), 30, 600, 0xCCFFF6EC); results.addView(none); }
     }
 
-    private View resultRow(LocalTv.Entry e, String prog, Instant now) {
-        LinearLayout row = new LinearLayout(home); row.setGravity(Gravity.CENTER_VERTICAL);
+    private View resultRow(LocalTv.Entry e, Epg.Programme prog, Instant now) {
+        LinearLayout row = new LinearLayout(home); row.setGravity(Gravity.CENTER_VERTICAL); row.setTag(e);
         row.setPadding(px(12), px(12), px(12), px(12));
         row.setBackground(rowBg(false));
         row.setFocusable(true); row.setFocusableInTouchMode(true); row.setClickable(true);
@@ -139,14 +158,21 @@ final class Cari extends FrameLayout implements Sheet {
         Ui.bindLogo(e.getChannel().getLogo(), logo, fb, e.getName());
         row.addView(th, new LinearLayout.LayoutParams(px(220), px(124)));
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(tv(prog != null ? prog : e.getName(), 30, 600, Ui.TEXT));
+        col.addView(tv(prog != null ? prog.getTitle() : e.getName(), 30, 600, Ui.TEXT));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(6);
-        col.addView(tv(I18n.get(lang, "tv.cari_on_air", e.getName()), 19, 500, 0xCCFFF6EC), sl);
+        col.addView(tv(prog != null && prog.getStart().isAfter(now) ? e.getName() + " · " + when(prog.getStart(), now) : I18n.get(lang, "tv.cari_on_air", e.getName()), 19, 500, 0xCCFFF6EC), sl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(24));
         row.addView(col, cl);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(px(800), -2); rl.bottomMargin = px(18);
         row.setLayoutParams(rl);
         return row;
+    }
+
+    /** The start of a programme still to come, with the day when that isn't today. */
+    private String when(Instant start, Instant now) {
+        java.time.ZoneId z = TvViewer.get(home).getZone();
+        boolean today = start.atZone(z).toLocalDate().equals(now.atZone(z).toLocalDate());
+        return java.time.format.DateTimeFormatter.ofPattern(today ? "HH.mm" : "EEE HH.mm", Locale.forLanguageTag(lang)).withZone(z).format(start);
     }
 
     private GradientDrawable rowBg(boolean focused) {
