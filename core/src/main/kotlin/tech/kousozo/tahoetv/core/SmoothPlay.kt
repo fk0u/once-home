@@ -45,7 +45,7 @@ class SmoothPlay(saved: String? = null) {
             if (drop > 0) { h.level = (h.level - drop).coerceAtLeast(0); h.at = now }
         }
         stalls.clear(); speed = 1f; slowAt = 0L; calmSince = now; lastStall = 0L
-        if (newChannel) { moved = false; bitrateCap = 0; raiseAfter = RAISE_AFTER }
+        if (newChannel) { moved = false; bitrateCap = 0; capAt = 0L; raiseAfter = RAISE_AFTER }
     }
 
     /** How long the server's playlist is: the player can't stay further behind than that. */
@@ -102,10 +102,16 @@ class SmoothPlay(saved: String? = null) {
         return false
     }
 
-    /** May a player that fell behind jump forward to its usual distance? Not soon after a stall: the jump throws away the
-     *  video in hand, and the next stall follows at once. Far behind is another matter. */
-    fun mayJump(now: Long, offsetMs: Long, targetMs: Long): Boolean =
-        lastStall == 0L || now - lastStall > 600_000L || offsetMs > targetMs + 90_000L
+    /** How far a player that fell behind may jump forward, 0 = stay. Falling behind is how a slow line gets its reserve, so
+     *  the jump goes only through video already loaded and leaves a reserve; none soon after a stall. Far behind is
+     *  another matter: then all the way back. */
+    fun jumpMs(now: Long, offsetMs: Long, targetMs: Long, bufferMs: Long): Long {
+        val behind = offsetMs - targetMs
+        if (behind > 90_000L) return behind
+        if (lastStall != 0L && now - lastStall < 600_000L) return 0L
+        val jump = minOf(behind, bufferMs - targetMs.coerceIn(10_000L, 25_000L))
+        return if (jump >= 5_000L) jump else 0L
+    }
 
     companion object {
         private const val MAX_LEVEL = 3

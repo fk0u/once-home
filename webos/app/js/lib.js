@@ -278,16 +278,17 @@
 
   /** A feed that ran dry twice in 3 minutes: its `late` entry { url: [seconds, when] } grows by 10 s (up to 30), and it is
    *  played that much further behind live from then on, with more video in hand. Forgotten after 6 hours without a stall.
-   *  st remembers the last stalls; true when the distance grew. */
+   *  st remembers the last stalls; true when the entry was written, so it must be saved. */
   function noteStall(st, late, url, t) {
     st.at = (st.at || []).filter(function (x) { return t - x < 180000; }); st.at.push(t); st.last = t;
     if (st.at.length < 2) return false;
     var was = lateBy(late, url, t); delete late[url]; late[url] = [Math.min(30, was + 10), t]; st.at = [];
-    return late[url][0] > was;
+    return true;
   }
   function lateBy(late, url, t) { var e = late[url]; return e && t - e[1] < 6 * 3600000 ? e[0] : 0; }
-  /** A jump ahead throws away the loaded video: not within 10 minutes of a stall, unless it is 90 s too far behind. */
-  function mayJump(st, behind, target, t) { return !st.last || t - st.last > 600000 || behind > target + 90; }
+  /** Falling behind is how a slow line gets its reserve: jump ahead only if 10 s of loaded video ([ahead] = all of it) is
+   *  left after it, and not within 10 minutes of a stall; or when it is 90 s too far behind. */
+  function mayJump(st, behind, target, t, ahead) { return behind > target + 90 || ((!st.last || t - st.last > 600000) && ahead - (behind - target) >= 10); }
 
   /** A live feed whose server stops adding segments (its playlist freezes) shows as a buffered end that no longer
    *  moves. st remembers { end, since }; returns true when that end has been still for 12 s and playback is about to

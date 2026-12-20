@@ -108,12 +108,21 @@ export function autoAt(cfg, t) {
   return row ? { program: row.program, start: row.start, end: row.end, ...(after ? { block: after.b } : {}) } : null;
 }
 
+/** The programmes a row's block takes its own from; without a block, those of the same category. */
+export function kindOf(cfg, row) {
+  const b = row.block;
+  if (b?.chart && cfg.music?.[b.chart]?.length) return cfg.music[b.chart];
+  const cats = (b ? b.categories : [row.program.category]).map((c) => c.toLowerCase());
+  return plan(cfg, `kind ${cats.join("|")}`, () => cfg.programs.filter((p) => cats.includes(p.category.toLowerCase())));
+}
+
 /** Guide rows for people: a block of songs or shorts is one programme ("K-Pop ON"), a film is itself. One that was already
  *  running behind a scheduled programme is listed from when it shows. */
 export function grouped(entries) {
   const out = [];
   for (const e of entries) {
     const last = out[out.length - 1];
+    if (e.program?.promo) { if (last) last.end = e.end; continue; } // a promo belongs to the programme before it
     const name = e.block && !e.block.whole ? e.block.name : "";
     if (last && name && last.group === e.block.id && e.start <= last.end) { last.end = e.end; continue; }
     if (last && e.program?.parts && last.program?.id === e.program.id && e.start === last.end) { last.end = e.end; continue; }

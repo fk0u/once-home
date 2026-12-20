@@ -347,16 +347,35 @@ public class LiveTv extends Activity {
             if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
             if (!Kids.on(this) || Kids.channelAllowed(this, ONCE_CHANNEL)) { l = new ArrayList<>(l); l.add(0, ONCE_CHANNEL); } // 000: ONCE's own channel; the rest keep their numbers
+            LocalTv.Entry playing = index >= 0 && index < list.size() ? list.get(index) : null, before = previous >= 0 && previous < list.size() ? list.get(previous) : null;
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
             String wantId = getIntent().getStringExtra("channelId");
             String wantUrl = getIntent().getStringExtra("url"), last = prefs.getString("last", null);
+            if (wantedLater != null) { wantId = wantedLater[0]; last = wantedLater[1]; wantUrl = null; }
             int i = findChannelIndex(wantId, wantUrl != null ? wantUrl : last);
+            // The list comes twice: the viewer's own country first, then all of it. What already plays carries on (a new start
+            // threw away the video in hand ~18 s after opening); only a channel the first list did not have is tuned now.
+            if (playing != null && started && !order.isEmpty() && source < order.size() && !(wantedLater != null && i >= 0)) {
+                int at = findChannelIndex(null, playing.getChannel().getUrl());
+                if (at < 0) at = findChannelIndex(null, order.get(source).getUrl());
+                if (at >= 0) {
+                    index = at; previous = before == null ? -1 : findChannelIndex(null, before.getChannel().getUrl());
+                    if (list.get(at) != ONCE_CHANNEL) {
+                        List<M3u.Channel> more = new ArrayList<>(order);
+                        for (M3u.Channel a : list.get(at).getAlternates()) if (!more.contains(a)) more.add(a); // backups the first list lacked
+                        order = more;
+                    }
+                    guideDirty = true; if (guide.getVisibility() == View.VISIBLE) buildRows();
+                    return;
+                }
+            }
+            String[] missing = i < 0 && (wantId != null || wantUrl != null || last != null) ? new String[]{wantId, wantUrl != null ? wantUrl : last} : null;
             if (i < 0) i = 0;
             guideDirty = true;
             if (guide.getVisibility() == View.VISIBLE) buildRows();
             if (!started) { pendingTune = i; return; } // arrived while hidden: tune when the activity is visible again
-            tune(i);
+            tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
         }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
         ui.post(watchdog);
@@ -406,8 +425,12 @@ public class LiveTv extends Activity {
 
     // ------------------------------------------------------------------ playback
 
+    /** The channel asked for at opening that the first list did not have: {id, url}; any other choice drops it. */
+    private String[] wantedLater;
+
     void tune(int i) {
         if (list.isEmpty()) return;
+        wantedLater = null;
         flushRecapSession();
         if (Kids.on(this)) {
             tech.kousozo.tahoetv.core.KidsPolicy.EvalResult ev = Kids.evaluate(this);
@@ -827,16 +850,17 @@ public class LiveTv extends Activity {
 
     /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
      *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
-     *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
+     *  behind) it jumps ahead again, through video already loaded (SmoothPlay.jumpMs). Never after the viewer paused or rewound. */
     void keepLatency(long now) {
         if (timeshifted || !everReady || targetOffsetMs <= 0 || batchedMs > 0L || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
         long off = liveEdgeOffsetMs();
         if (off == C.TIME_UNSET || now - lastDriftFix < 30_000) return;
         long slack = Math.max(10_000, targetOffsetMs / 2);
-        if (off > targetOffsetMs + slack && smooth.mayJump(now, off, targetOffsetMs)) {
+        long jump = off > targetOffsetMs + slack ? smooth.jumpMs(now, off, targetOffsetMs, player.getTotalBufferedDuration()) : 0L;
+        if (jump > 0L) {
             lastDriftFix = now;
-            tech.kousozo.tahoetv.core.DiagLog.add("live", "tertinggal " + (off / 1000) + " dtk dari siaran (target " + (targetOffsetMs / 1000) + ") → kembali ke jarak latensi");
-            player.seekToDefaultPosition();
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "tertinggal " + (off / 1000) + " dtk dari siaran (target " + (targetOffsetMs / 1000) + ") → maju " + (jump / 1000) + " dtk");
+            if (jump < player.getTotalBufferedDuration()) player.seekTo(player.getCurrentPosition() + jump); else player.seekToDefaultPosition();
         }
     }
 
@@ -896,7 +920,7 @@ public class LiveTv extends Activity {
 
     void onRebuffered() {
         long now = System.currentTimeMillis();
-        if (player == null || timeshifted || now - lastDriftFix < 10_000 || now - sourceStarted < 10_000) return; // our own jump, not a slow connection
+        if (player == null || timeshifted || now - lastDriftFix < 10_000) return; // our own jump, not a slow connection
         Format f = player.getVideoFormat();
         int playing = f == null ? 0 : Math.max(0, f.bitrate);
         tech.kousozo.tahoetv.core.SmoothPlay.Step step = smooth.stalled(now, playing, bwMeter.getBitrateEstimate(), videoBitrate(false) < playing,

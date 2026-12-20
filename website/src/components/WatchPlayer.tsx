@@ -232,7 +232,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       // A slow connection: start at the speed it had last time, stay further behind live with each stall (hls.js never
       // jumps ahead by itself then), and try again before giving up.
       const speed = Number(remember("bw")) || 0;
-      let late = Math.min(30, Number(remember("late:" + src)) || 0), dry: number[] = [], tries = 0, up = 0;
+      let late = Math.min(30, Number(remember("late:" + src)) || 0), dry: number[] = [], tries = 0, up = 0, calm = Date.now();
       const h = hls = new Hls({
         enableWorker: false, maxBufferLength: 60, backBufferLength: 30, capLevelToPlayerSize: true,
         liveSyncDuration: 18 + late, liveMaxLatencyDuration: 150 + late, abrBandWidthFactor: 0.8, abrBandWidthUpFactor: 0.6,
@@ -240,7 +240,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       });
       h.on(Hls.Events.ERROR, (_e, d) => {
         if (d.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR && up && Date.now() - up > 10_000) {
-          const now = Date.now(); dry = dry.filter((t) => now - t < 180_000); dry.push(now);
+          const now = calm = Date.now(); dry = dry.filter((t) => now - t < 180_000); dry.push(now);
           if (dry.length >= 2) { dry = []; late = Math.min(30, late + 10); remember("late:" + src, String(late)); h.config.liveSyncDuration = 18 + late; }
         }
         if (!d.fatal) return;
@@ -248,7 +248,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
         else setTimeout(() => { if (mine === gen && hls === h) h.startLoad(); }, 1000 * tries);
       });
-      h.on(Hls.Events.FRAG_BUFFERED, () => { up ||= Date.now(); tries = 0; if (h.bandwidthEstimate > 0) remember("bw", String(Math.round(h.bandwidthEstimate))); });
+      h.on(Hls.Events.FRAG_BUFFERED, () => { up ||= Date.now(); tries = 0; if (late && Date.now() - calm > 600_000) { calm = Date.now(); late -= 10; remember("late:" + src, String(late)); h.config.liveSyncDuration = 18 + late; } if (h.bandwidthEstimate > 0) remember("bw", String(Math.round(h.bandwidthEstimate))); });
       hls.loadSource(src); hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, start);
     }).catch(fail);

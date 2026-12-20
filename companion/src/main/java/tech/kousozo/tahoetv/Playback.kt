@@ -338,7 +338,7 @@ object Playback {
                     bufferingSince = -1L
                     // every freeze is written down (when, how long, how far behind live, bandwidth) so a report says why
                     DiagLog.add("live", "freeze ${stall} ms, behind live ${p.currentLiveOffset} ms, ~${bandwidthKbps} kbps, ${streams.getOrNull(source)?.url?.substringBefore('?')}")
-                    if (!Channel000.isOnce(entry) && System.currentTimeMillis() - stall - maxOf(startedAt, seekAt) > 10_000) onStall(c, p) // not the start, not a jump
+                    if (!Channel000.isOnce(entry) && System.currentTimeMillis() - stall - maxOf(startedAt, seekAt) > 3_000 && onStall(c, p)) return // another source starts now (a stall right after the start or a jump is not counted)
                 }
                 // a finished playlist, or a "live" window far in the past, is a recording (yesterday's show on a loop)
                 if (!everReady && isRecording(p, streams.getOrNull(source))) { DiagLog.add("live", "rekaman, bukan live → sumber berikutnya"); sawRecording = true; next(c); return }
@@ -395,7 +395,8 @@ object Playback {
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setMaxVideoBitrate(if (cap > 0) cap else Int.MAX_VALUE).build()
     }
 
-    private fun onStall(c: Context, p: ExoPlayer) {
+    /** True when it moved to the next source. */
+    private fun onStall(c: Context, p: ExoPlayer): Boolean {
         val s = smooth(c)
         val playing = maxOf(0, p.videoFormat?.bitrate ?: 0)
         val step = s.stalled(System.currentTimeMillis(), playing, meter?.bitrateEstimate ?: 0L, (videoBitrates(p).minOrNull() ?: Int.MAX_VALUE) < playing, source + 1 < streams.size)
@@ -406,6 +407,7 @@ object Playback {
             tech.kousozo.tahoetv.core.SmoothPlay.Step.NextSource -> { DiagLog.add("live", "buffering berulang, hanya satu kualitas → sumber berikutnya"); source++; start(c) }
             tech.kousozo.tahoetv.core.SmoothPlay.Step.None -> {}
         }
+        return step == tech.kousozo.tahoetv.core.SmoothPlay.Step.NextSource
     }
 
     /** A little slower while the buffer is nearly empty, the quality back up after a calm stretch. */

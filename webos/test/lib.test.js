@@ -122,5 +122,5 @@ test('a feed that keeps running dry is played further back, and no jump follows 
   assert.strictEqual(L.noteStall(st, late, 'a', t + 60000), true); assert.strictEqual(L.lateBy(late, 'a', t + 60000), 10);
   for (let i = 2; i < 20; i++) L.noteStall(st, late, 'a', t + i * 60000);
   assert.strictEqual(L.lateBy(late, 'a', t + 20 * 60000), 30); assert.strictEqual(L.lateBy(late, 'a', t + 8 * 3600000), 0);
-  assert.strictEqual(L.mayJump(st, 70, 20, t + 20 * 60000), false); assert.strictEqual(L.mayJump(st, 111, 20, t + 20 * 60000), true); assert.strictEqual(L.mayJump({}, 70, 20, t), true);
+  assert.strictEqual(L.mayJump(st, 70, 20, t + 20 * 60000, 65), false); assert.strictEqual(L.mayJump(st, 111, 20, t + 20 * 60000, 5), true); assert.strictEqual(L.mayJump({}, 70, 20, t, 65), true); assert.strictEqual(L.mayJump({}, 33, 20, t, 14), false);
 });

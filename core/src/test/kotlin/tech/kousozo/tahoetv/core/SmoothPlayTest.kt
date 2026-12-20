@@ -68,9 +68,10 @@ class SmoothPlayTest {
 
     @Test fun noJumpAheadRightAfterAStall() {
         val s = fresh()
-        assertTrue(s.mayJump(t0, 40_000, 20_000))
+        assertEquals(20_000L, s.jumpMs(t0, 40_000, 20_000, 45_000)); assertEquals(8_000L, s.jumpMs(t0, 40_000, 20_000, 28_000))
+        assertEquals(0L, s.jumpMs(t0, 33_000, 20_000, 14_000)) // the reserve is all there is: a jump would empty it
         s.stalled(t0 + 10_000, 0, 0, false, false)
-        assertFalse(s.mayJump(t0 + 20_000, 60_000, 20_000)); assertTrue(s.mayJump(t0 + 20_000, 115_000, 20_000)); assertTrue(s.mayJump(t0 + 700_000, 60_000, 20_000))
+        assertEquals(0L, s.jumpMs(t0 + 20_000, 60_000, 20_000, 60_000)); assertEquals(95_000L, s.jumpMs(t0 + 20_000, 115_000, 20_000, 5_000)); assertEquals(40_000L, s.jumpMs(t0 + 700_000, 60_000, 20_000, 70_000))
     }
 
     @Test fun damagedMemoryIsIgnored() { assertEquals("", SmoothPlay("x|a,b|,,,").save()); assertEquals(300_000L, SmoothPlay.startBitrate(90_000)) }
