@@ -80,6 +80,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     AutoCloseable pushStream;
     long bootStartMs;
     BroadcastReceiver timeTickReceiver, packageReceiver;
+    private HdmiWatch hdmi;
     InputManager.InputDeviceListener inputListener;
 
     // ---------------------------------------------------------------- lifecycle
@@ -152,6 +153,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED); pf.addAction(Intent.ACTION_PACKAGE_CHANGED); pf.addDataScheme("package");
         packageReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { ui.removeCallbacks(reload); ui.postDelayed(reload, 2000); } };
         registerReceiver(packageReceiver, pf);
+        hdmi = HdmiWatch.start(this);
         inputListener = new InputManager.InputDeviceListener() {
             public void onInputDeviceAdded(int id) { checkGamepad(); }
             public void onInputDeviceRemoved(int id) { checkGamepad(); }
@@ -262,6 +264,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override protected void onDestroy() {
         Live.leaveGuide(this);
         if (timeTickReceiver != null) { try { unregisterReceiver(timeTickReceiver); } catch (IllegalArgumentException ignored) {} timeTickReceiver = null; }
+        if (hdmi != null) { hdmi.stop(); hdmi = null; }
         if (packageReceiver != null) { try { unregisterReceiver(packageReceiver); } catch (IllegalArgumentException ignored) {} packageReceiver = null; }
         if (inputListener != null) {
             InputManager im = (InputManager) getSystemService(INPUT_SERVICE);

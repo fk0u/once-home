@@ -106,7 +106,7 @@ final class RemoteController implements Companion.Listener, Tools {
     }
 
     @Override public void onLaunch(String pkg) {
-        for (Home.App a : home.all) if (a.pkg.equals(pkg)) { home.start(a.launch); return; }
+        for (Home.App a : home.all) if (a.pkg.equals(pkg)) { home.launch(a.launch, a, null); return; } // like OK on its tile: a built-in app that is not installed yet has no intent (v4.0.8 crash)
     }
 
     @Override public void onUrl(String url) {
@@ -326,7 +326,7 @@ final class RemoteController implements Companion.Listener, Tools {
                 case "open_app": {
                     String q = args.optString("name").toLowerCase(Locale.ROOT);
                     for (Home.App a : home.all) if (a.label.toLowerCase(Locale.ROOT).contains(q)) {
-                        home.ui.postDelayed(() -> { home.closeSheet(); home.start(a.launch); }, 1800);
+                        home.ui.postDelayed(() -> { home.closeSheet(); home.launch(a.launch, a, null); }, 1800);
                         return "Membuka " + a.label;
                     }
                     return "Aplikasi tidak ditemukan";

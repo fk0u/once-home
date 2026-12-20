@@ -17,6 +17,17 @@ class SourceHealthTest {
         SourceHealth.resetForTest()
     }
 
+    @Test fun openSourceGoesBeforeALicensedOne() {
+        SourceHealth.resetForTest()
+        val drm = M3u.Channel("Trans7", "http://t/index.mpd", null, null, drm = true, drmType = "com.widevine.alpha")
+        val open = ch("http://t/open.m3u8")
+        SourceHealth.reportMetrics(drm.url, StreamSelector.Metrics(true, 100, 1080, 5_000_000, true, 95.0))
+        SourceHealth.reportMetrics(open.url, StreamSelector.Metrics(true, 900, 0, 0, false, 40.0))
+        assertEquals(listOf(open, drm), SourceHealth.order(listOf(drm, open)))
+        SourceHealth.report(open.url, false)
+        assertEquals(listOf(drm, open), SourceHealth.order(listOf(drm, open)))
+    }
+
     @Test fun ordersLiveByLatencyThenUnknownThenDead() {
         SourceHealth.resetForTest()
         val dead = ch("http://t/dead"); val slow = ch("http://t/slow"); val fast = ch("http://t/fast"); val unknown = ch("http://t/unknown")

@@ -187,7 +187,8 @@ object SourceHealth {
         val st = status(s.url)
         when {
             st == null -> 1_000_000.0
-            st.live -> if (st.score > 0.0) (1000.0 - st.score) + (st.ms.coerceAtMost(9999L) / 10000.0) else st.ms.toDouble()
+            // the probe reads a DRM manifest without its licence, so it looks fine and then fails after 5 s (Trans TV, Trans7)
+            st.live -> (if (s.licensed) 100_000.0 else 0.0) + if (st.score > 0.0) (1000.0 - st.score) + (st.ms.coerceAtMost(9999L) / 10000.0) else st.ms.toDouble()
             else -> 10_000_000.0
         }
     }

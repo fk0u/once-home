@@ -5,6 +5,19 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+### Saluran 000
+- Jadwal baru: SpongeBob siang hari, Viral Hits, On The Spot, dan K-Pop ON dari playlist Apple Music yang sedang ramai.
+- Jadwal saluran 000 muncul di panduan acara TV dan HP, dan judulnya ikut berganti saat acara berikutnya mulai.
+
+### TV
+- TV: **Pindah ke HDMI otomatis.** Saat konsol atau pemutar dinyalakan dan Home sedang tampil, TV membuka port HDMI-nya. Bisa dimatikan di Setelan → Tampilan. (#323)
+- TV: Port HDMI dan AV bisa dibuka dari Pusat Kontrol.
+- TV: Memperbaiki crash saat HP membuka aplikasi bawaan yang belum terpasang.
+- TV: Di panduan grid, pilihanmu tidak lagi berpindah saat jadwal dimuat ulang.
+
+### TV dan HP
+- Trans TV, Trans7, dan saluran lain yang punya sumber terbuka langsung memakainya, tidak lagi menunggu sumber berlisensi yang gagal dulu.
+
 ## 4.0.8
 
 **ONCE v4.0.8** · Saluran 000 kini siaran 24 jam, lengkap dengan lagu-lagu yang sedang populer hari ini.

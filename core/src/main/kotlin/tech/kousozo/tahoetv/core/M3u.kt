@@ -18,6 +18,8 @@ object M3u {
                 ?: slug(name)
 
         /** True when this stream points to an MPEG-DASH (`.mpd`) manifest. */
+        /** Needs a licence server, which often refuses: a source without one goes first. */
+        val licensed: Boolean get() = drm || (isDash && !drmType.isNullOrBlank())
         val isDash: Boolean get() = Drm.isDash(url, drmType, manifestType)
     }
 
