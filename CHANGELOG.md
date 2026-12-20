@@ -20,6 +20,13 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: Memperbaiki crash saat HP membuka aplikasi bawaan yang belum terpasang.
 - TV: Di panduan grid, pilihanmu tidak lagi berpindah saat jadwal dimuat ulang.
 
+### Semua siaran, lebih tahan jaringan lambat
+- **Pemutar belajar dari jaringanmu.** Kecepatan terakhir dan server yang sering tersendat diingat. Siaran berikutnya langsung mulai dengan kualitas yang pas dan cadangan video lebih banyak.
+- TV: Setelah tersendat, siaran tidak lagi meloncat maju dan membuang video yang sudah dimuat. Inilah penyebab buffering yang berulang.
+- TV dan HP: Kualitas turun sendiri kalau jaringan berat, lalu naik lagi saat lancar. Saat cadangan menipis, siaran diputar sedikit lebih pelan supaya tidak berhenti.
+- TV dan HP: Saluran yang hanya punya satu kualitas dan terus tersendat pindah ke sumber lain.
+- webOS dan web: Siaran yang sering tersendat diputar sedikit lebih jauh dari siaran langsung.
+
 ### TV dan HP
 - Trans TV, Trans7, dan saluran lain yang punya sumber terbuka langsung memakainya, tidak lagi menunggu sumber berlisensi yang gagal dulu.
 

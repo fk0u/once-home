@@ -215,6 +215,12 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     video.removeAttribute("src"); video.load();
   }
 
+  /** Kept for this visit only (session storage may be blocked). */
+  function remember(k: string, v?: string) {
+    try { if (v === undefined) return sessionStorage.getItem("once_" + k); sessionStorage.setItem("once_" + k, v); } catch { /* private window */ }
+    return null;
+  }
+
   let gen = 0; // bumps on every channel change, so a late hls.js load for an old channel is dropped
   function play(src: string, user: boolean) {
     const mine = ++gen;
@@ -223,8 +229,26 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     import("hls.js").then(({ default: Hls }) => {
       if (signal.aborted || mine !== gen) return;
       if (!Hls.isSupported()) { message(t("w.cant"), true); return; }
-      hls = new Hls({ enableWorker: false, maxBufferLength: 20 });
-      hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) fail(); });
+      // A slow connection: start at the speed it had last time, stay further behind live with each stall (hls.js never
+      // jumps ahead by itself then), and try again before giving up.
+      const speed = Number(remember("bw")) || 0;
+      let late = Math.min(30, Number(remember("late:" + src)) || 0), dry: number[] = [], tries = 0, up = 0;
+      const h = hls = new Hls({
+        enableWorker: false, maxBufferLength: 60, backBufferLength: 30, capLevelToPlayerSize: true,
+        liveSyncDuration: 18 + late, liveMaxLatencyDuration: 150 + late, abrBandWidthFactor: 0.8, abrBandWidthUpFactor: 0.6,
+        ...(speed > 0 ? { abrEwmaDefaultEstimate: Math.max(300_000, Math.min(20_000_000, speed)) } : {}),
+      });
+      h.on(Hls.Events.ERROR, (_e, d) => {
+        if (d.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR && up && Date.now() - up > 10_000) {
+          const now = Date.now(); dry = dry.filter((t) => now - t < 180_000); dry.push(now);
+          if (dry.length >= 2) { dry = []; late = Math.min(30, late + 10); remember("late:" + src, String(late)); h.config.liveSyncDuration = 18 + late; }
+        }
+        if (!d.fatal) return;
+        if (++tries > 4 || !up) { fail(); return; }
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
+        else setTimeout(() => { if (mine === gen && hls === h) h.startLoad(); }, 1000 * tries);
+      });
+      h.on(Hls.Events.FRAG_BUFFERED, () => { up ||= Date.now(); tries = 0; if (h.bandwidthEstimate > 0) remember("bw", String(Math.round(h.bandwidthEstimate))); });
       hls.loadSource(src); hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, start);
     }).catch(fail);
