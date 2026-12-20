@@ -87,7 +87,7 @@ export function Finder({ cfg, add: addProgram }: { cfg: Config; add: (p: Program
 }
 
 // ---------------------------------------------------------------- the line-up
-const CHARTS: Record<string, string> = { id: "Most played in Indonesia", kr: "K-Pop chart" };
+const CHARTS: Record<string, string> = { id: "Most played in Indonesia", kr: "K-Pop chart", viral: "Viral Hits (Apple Music)", viralk: "Viral K-Pop (Apple Music)", kpopwrld: "KPOPWRLD (Apple Music)" };
 export function AutoLineup({ cfg, put, music }: { cfg: Config; put: (p: Partial<Config>) => void; music?: Music }) {
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
