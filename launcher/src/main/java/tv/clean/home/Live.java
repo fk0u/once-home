@@ -561,12 +561,13 @@ public class Live extends Activity {
             LinearLayout.LayoutParams prl = new LinearLayout.LayoutParams(-2, -2); prl.topMargin = px(6); col.addView(pr, prl);
             LinearLayout.LayoutParams cl2 = new LinearLayout.LayoutParams(0, -2, 1); cl2.setMarginStart(px(20)); r.addView(col, cl2);
             FrameLayout bar = null;
-            if (p != null) {
-                long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
-                float f = Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
+            if (p != null || e == LiveTv.ONCE_CHANNEL) { // 000 is updated in place: its bar waits, hidden, for the next programme
+                long total = p == null ? 1 : Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
+                float f = p == null ? 0f : Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
                 bar = new FrameLayout(this); bar.setTag("bar"); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
                 View fill = new View(this); fill.setBackground(box(Ui.ACCENT, 2, 0, 0));
                 bar.addView(fill, new FrameLayout.LayoutParams(Math.max(px(4), (int) (px(160) * f)), px(4)));
+                if (p == null) bar.setVisibility(View.INVISIBLE);
                 r.addView(bar, new LinearLayout.LayoutParams(px(160), px(4)));
             }
             final TextView fnm = nm, fpr = pr, fnum = num;
