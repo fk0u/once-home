@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-20T04:01:22Z",
+  "updated_at_utc": "2026-12-20T04:31:20Z",
   "playlist": "live.m3u",
-  "channels": 2753,
+  "channels": 2755,
   "left_out_not_live": 75,
   "sources": [
     {
