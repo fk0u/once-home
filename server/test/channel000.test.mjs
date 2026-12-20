@@ -4,7 +4,7 @@ import { grouped } from "../src/auto000.mjs";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { onAir, guide, sanitizeChannel, toXmltv, createChannel000 } from "../src/channel000.mjs";
+import { onAir, guide, paced, playing, sanitizeChannel, toXmltv, createChannel000 } from "../src/channel000.mjs";
 import { rewritePlaylist } from "../src/channel000.mjs";
 import { createStream, line, playlist, posixZone, trackAt } from "../src/stream000.mjs";
 import { openDb } from "../src/db.mjs";
@@ -280,7 +280,7 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
   const half = await fetchMusic(["id"], { at: 5 }, { key: "K", now: 3000, fetchImpl: async (u) => (u.includes("/search") && ++paid > 3 ? { ok: false, status: 403 } : fetchImpl(u)) });
   assert.deepEqual([Object.keys(half.found).length, half.at, half.error], [3, 5, "HTTP 403 from www.googleapis.com"]);
 
-  const dir = mkdtempSync(join(tmpdir(), "c000-")); let t = at("2026-12-10T08:00:00Z"); // 16:00 WITA
+  const dir = mkdtempSync(join(tmpdir(), "c000-")); let t = at("2026-12-10T08:10:00Z"); // 16:10 WITA: what ran before the block has ended
   try {
     const ch = createChannel000({ dataDir: dir, token: "t", now: () => t, youtubeKey: "K", fetchImpl });
     const put = async (body) => { let code; const req = Object.assign((await import("node:stream")).Readable.from([Buffer.from(JSON.stringify(body))]), { headers: {}, socket: {} }); let out = ""; await ch.admin(req, { writeHead: (c) => { code = c; }, end: (b) => { out = b; } }, "", "PUT", {}, "http://x"); return [code, JSON.parse(out)]; };
@@ -292,7 +292,7 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
     const read = async () => { let out; await ch.handle({ headers: {}, url: "/api/public/channel000" }, { writeHead() {}, end: (b) => { out = JSON.parse(b); } }, "/api/public/channel000", "GET", {}, "http://x"); return out; };
     const now = (await read()).now;
     assert.match(now.url, /youtube\.com/); assert.equal(now.block, "Daily Hits"); assert.equal(now.source, "YouTube · Label");
-    down = true; t += 60_000;
+    down = true; t += 1000;
     assert.equal(await ch.refreshMusic(true), false);
     assert.equal((await read()).now.url, now.url);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -325,4 +325,31 @@ test("the playlist door opens only for the folder of a programme, also when its 
     const [other, up, near, own, part] = await Promise.all(["https://elsewhere.invalid/x.m3u8", "https://tv.invalid/one/../two/x.m3u8", "https://films.invalid.evil.invalid/x.m3u8", "https://films.invalid/x.m3u8", "https://tv.invalid/one/720.m3u8"].map(ask));
     assert.deepEqual([other, up, near, own, part], [403, 403, 403, 502, 502]); // 502: let through, but the host does not answer
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("running order: every video to its end, the next one waits, and what is left is a promo of what follows", () => {
+  const cfg = autoCfg(), from = at("2026-12-10T00:00:00Z"), g = paced(cfg, from, 96, 100000);
+  assert.ok(g.length > 300);
+  for (const [i, r] of g.entries()) {
+    if (i) assert.equal(r.start, g[i - 1].end);
+    assert.ok(r.program);
+    if (!r.program.live && !r.program.promo && i && i < g.length - 1) assert.equal(r.end - r.start, r.program.duration * 1000, r.program.title);
+    if (r.program.promo && i && i < g.length - 1) { assert.ok(r.end - r.start <= 45 * 60_000); assert.match(r.program.title, /^(Segera|Lanjut): /); assert.ok(!g[i + 1].program.promo); }
+  }
+  for (const day of [0, 1, 2]) { // no block starts more than a few minutes late
+    const hits = g.find((r) => r.block?.id === "hits" && r.start >= from + day * 864e5), due = at("2026-12-10T08:00:00Z") + day * 864e5;
+    assert.ok(hits.start >= due && hits.start <= due + 6 * 60_000, new Date(hits.start).toISOString());
+  }
+  const mid = g[50]; // the same whenever it is asked, also from a new server
+  assert.equal(playing(autoCfg(), mid.start + 1000).start, mid.start);
+  assert.equal(grouped(g).some((r) => /^(Segera|Lanjut)/.test(r.title)), false); // people's guide lists programmes only
+});
+
+test("a break between the parts of an episode, and the guide still shows one episode", () => {
+  const ep = cat("ep", "Bincang", 0, { parts: [600, 700, 500].map((duration, i) => ({ url: `https://cdn.example/ep${i}.mp4`, duration })) });
+  const cfg = sanitizeChannel({ name: "ONCE", tz_offset_min: 480, programs: [...library, ep], auto: { on: true, blocks: [block("talk", "Bincang", "19:00", "19:30", ["Bincang"], { whole: true, open: true, max: 1 })] } }).cfg;
+  const g = paced(cfg, at("2026-12-10T10:00:00Z"), 4, 1000), i = g.findIndex((r) => r.program.id === "ep"), five = g.slice(i, i + 5);
+  assert.deepEqual(five.map((r) => Math.round((r.end - r.start) / 1000)), [600, 52, 700, 52, 500]);
+  assert.deepEqual(five.map((r) => r.program.part), [undefined, [2, 3], undefined, [3, 3], undefined]); assert.equal(five[1].program.title, "Lanjut: EP");
+  const row = grouped(g).filter((r) => r.title === "EP"); assert.equal(row.length, 1); assert.ok(row[0].end - row[0].start >= 1904_000);
 });

@@ -6,23 +6,53 @@
 <meta name="robots" content="noindex">
 <title>ONCE 000</title>
 <!-- Channel 000's songs in YouTube's own player, for the TV, phone and webOS apps and the web player. It follows
-     /api/public/channel000 by itself: every screen is at the same second of the same song. YouTube's rules: the player is
+     /api/public/channel000 by itself. A screen on a slow line may run up to LATE seconds behind the schedule instead of
+     jumping ahead at every stall: a jump throws the loaded video away and stalls again. YouTube's rules: the player is
      always visible and nothing is drawn over it, so the channel's logo, what is on, who it is courtesy of and the clock stand
-     under it; only once a video has ended does the ONCE card take its place. ES5 (old TVs). -->
+     under it; only once a video has ended does the ONCE card take its place. Between two programmes and in empty time the
+     schedule holds a break (server/src/pace000.mjs): then the card shows ONCE's own advertisements (ads.js) and what comes
+     next, with music. ES5 (old TVs). -->
 <style>
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0d1514; color: #fff6ec; font-family: Quicksand, "Noto Sans", Roboto, sans-serif; }
 body { display: flex; flex-direction: column; align-items: center; }
 #stage { flex: 1; min-height: 0; width: 100%; position: relative; }
 #box { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; background: #000; }
-#box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; }
+#box { overflow: hidden; }
+#box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 #bar { width: 100%; padding: 1.6vh 4vw 2.6vh; display: flex; align-items: center; }
 #bar i { width: .5vh; min-width: 4px; height: 8.4vh; border-radius: 4px; background: #ffb066; margin-right: 1.6vw; flex-shrink: 0; }
 #logo { height: 9vh; max-width: 16vh; object-fit: contain; margin-right: 1.8vw; flex-shrink: 0; }
 #clock { margin-left: 2.4vw; padding-left: 2.4vw; border-left: 1px solid rgba(255, 246, 236, .18); font-weight: 700; font-size: 5vh; line-height: 1.5; flex-shrink: 0; }
 #card { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #0d1514; display: none; align-items: center; justify-content: center; }
 #card.show { display: flex; }
-#card img { width: 24%; max-height: 50%; object-fit: contain; }
+#cardLogo { width: 24%; max-height: 50%; object-fit: contain; -webkit-animation: rise .7s .5s both; animation: rise .7s .5s both; }
+#promo { display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; -webkit-transition: opacity .6s; transition: opacity .6s; }
+#card.promo #promo { display: block; } #card.promo #cardLogo { display: none; } #promo.out { opacity: 0; }
+#promo > * { -webkit-animation: rise .8s .1s both; animation: rise .8s .1s both; }
+#promo .art { position: absolute; right: 6%; top: 14%; height: 72%; max-width: 44%; border-radius: .5em; object-fit: cover; }
+#promo .still { width: 44%; height: 44%; top: 28%; }
+#promo .words { position: absolute; left: 6%; top: 0; bottom: 0; width: 40%; display: flex; flex-direction: column; justify-content: center; }
+#promo .wide { width: 88%; }
+#promo small { font-size: .72em; font-weight: 700; color: #ffb066; letter-spacing: .04em; }
+#promo h2 { font-size: 1.9em; line-height: 1.18; margin: .25em 0 .3em; max-height: 3.6em; overflow: hidden; }
+#promo p { font-size: .78em; line-height: 1.5; color: rgba(255, 246, 236, .78); max-height: 4.5em; overflow: hidden; }
+#promo .row { display: flex; align-items: baseline; padding: .38em 0; border-top: 1px solid rgba(255, 246, 236, .14); font-weight: 700; }
+#promo .row b { width: 4.2em; color: #ffb066; flex-shrink: 0; } #promo .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#promo.ad > * { -webkit-animation: none; animation: none; }
+#promo .scene { position: absolute; left: 7%; right: 7%; top: 0; bottom: 14%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+#promo .w { font-weight: 800; font-size: 3em; line-height: 1.16; letter-spacing: -.02em; -webkit-animation: pop .42s both; animation: pop .42s both; }
+#promo .w.x { font-size: 5.2em; line-height: 1.05; } #promo .w.s { font-size: 1.5em; letter-spacing: 0; line-height: 1.35; }
+#promo .offer { width: 56%; } #promo .offer .w.x { font-size: 3.9em; } #promo .offer .s { font-size: 1.25em; margin-top: .5em; } #promo .url { font-weight: 700; opacity: .9; }
+#promo .qr { position: absolute; right: 0; top: 50%; width: 13em; height: 13em; margin-top: -6.5em; border-radius: .6em; -webkit-animation: pop .5s .25s both; animation: pop .5s .25s both; }
+#promo .bars { position: absolute; left: 0; right: 0; bottom: 0; height: 13%; display: flex; align-items: flex-end; opacity: .85; }
+#promo .bars i { flex: 1; margin: 0 .16em; border-radius: .2em .2em 0 0; background: currentColor; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: beat .5s ease-in-out infinite alternate; animation: beat .5s ease-in-out infinite alternate; }
+@-webkit-keyframes pop { 0% { opacity: 0; -webkit-transform: translateY(.5em) scale(.86); } 60% { opacity: 1; -webkit-transform: translateY(-.06em) scale(1.04); } 100% { opacity: 1; -webkit-transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: translateY(.5em) scale(.86); } 60% { opacity: 1; transform: translateY(-.06em) scale(1.04); } 100% { opacity: 1; transform: none; } }
+@-webkit-keyframes beat { from { -webkit-transform: scaleY(.25); } to { -webkit-transform: scaleY(1); } }
+@keyframes beat { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+@-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(.6em); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
 #text { flex: 1; min-width: 0; }
 #text div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #kicker { color: #ffb066; font-weight: 700; letter-spacing: .08em; font-size: 1.9vh; text-transform: uppercase; }
@@ -34,37 +64,150 @@ body { display: flex; flex-direction: column; align-items: center; }
 </style>
 </head>
 <body>
-<div id="stage"><div id="box"><div id="yt"></div><div id="card"><img id="cardLogo" src="/assets/logo-mark.svg" alt=""></div></div></div>
+<div id="stage"><div id="box"><div id="yt"></div><div id="card"><img id="cardLogo" src="/assets/logo-mark.svg" alt=""><div id="promo"></div></div></div></div>
 <div id="bar"><img id="logo" src="/assets/logo-mark.svg" alt=""><i></i><div id="text"><div id="kicker"></div><div id="title">ONCE</div><div id="source"></div></div><div id="next"></div><div id="clock"></div></div>
+<script src="/channel/ads.js"></script>
 <script>
 (function () {
   'use strict';
-  var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。'] };
+  var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.', 'Segera tayang', 'Jadwal ONCE TV', 'Nanti pukul ', 'Iklan', 'Sesi ', ' dari ', 'Kita jeda dulu'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.', 'Coming up', 'On ONCE TV', 'Later at ', 'Advertisement', 'Part ', ' of ', 'A short break'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。', '即将播出', 'ONCE TV 节目表', '稍后 ', '广告', '第 ', ' / ', '稍事休息'] };
   var lang = (/[?&]lang=(\w\w)/.exec(location.search) || [])[1], W = WORDS[lang] || WORDS[lang ? 'en' : 'id'];
   function $(id) { return document.getElementById(id); }
-  var player = null, ready = false, on = null, next = null, shift = 0, timer = 0, failTimer = 0;
+  var LATE = 90; // seconds a screen may run behind the schedule
+  var player = null, ready = false, on = null, next = null, plan = [], shift = 0, timer = 0, failTimer = 0;
+  var cur = null; // the programme in the player: the one before `on` while this screen finishes it late
+  var upAt = 0, jumpAt = 0, stuckAt = 0, holdAt = 0, stalls = [], paused = false;
+  /** The picture's height for YouTube, which picks the quality by it: full size, then 480 and 360 after repeated stalls.
+   *  Kept for 6 hours, as the page is opened anew on every channel change. */
+  var SIZES = [0, 480, 360], size = 0, calm = Date.now();
+  try { var kept = JSON.parse(localStorage.getItem('once_size') || 'null'); if (kept && Date.now() - kept.at < 216e5) size = Math.min(2, kept.size | 0); } catch (e) { }
 
   function idOf(p) { var m = p && /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(p.url || ''); return m ? m[1] : ''; }
-  function offset() { return Math.max(0, (Date.now() - shift - Date.parse(on.start)) / 1000); }
+  function isPromo(p) { return !!p && /[?&]once=promo$/.test(p.url || ''); }
+  function key(p) { return p ? p.url + p.start : ''; }
+  function since(t) { return (Date.now() - shift - Date.parse(t)) / 1000; }
+  function offset(p) { return Math.max(0, since(p.start)); }
+  function at() { return player.getCurrentTime() || 0; }
+  /** Seconds of `cur` still to play: to the very end of the video, unless its slot was cut short on purpose. */
+  function left() { var d = player.getDuration() || 0, slot = (Date.parse(cur.end) - Date.parse(cur.start)) / 1000; return (d && d < slot + 15 ? d : slot) - at(); }
+  function ahead() { return (player.getVideoLoadedFraction() || 0) * (player.getDuration() || 0) - at(); }
 
   /** The player as large as fits above the bar, always 16:9. */
   function fit() {
     var s = $('stage'), w = Math.min(s.clientWidth, s.clientHeight * 16 / 9);
-    $('box').style.width = Math.floor(w) + 'px'; $('box').style.height = Math.floor(w * 9 / 16) + 'px';
+    w = Math.floor(w); var h = Math.floor(w * 9 / 16), f = $('box').getElementsByTagName('iframe')[0], small = SIZES[size] && SIZES[size] < h ? SIZES[size] : 0;
+    $('card').style.fontSize = Math.max(11, h * 0.042) + 'px';
+    $('box').style.width = w + 'px'; $('box').style.height = h + 'px';
+    if (f) {
+      f.style.width = small ? Math.round(small * 16 / 9) + 'px' : ''; f.style.height = small ? small + 'px' : '';
+      f.style.webkitTransform = f.style.transform = small ? 'scale(' + w / Math.round(small * 16 / 9) + ',' + h / small + ')' : '';
+    }
   }
 
   /** The viewer's own time of day, by the server's clock: many TVs run minutes off. */
   var ticking = 0;
-  function clock() { var d = new Date(Date.now() - shift), m = d.getMinutes(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + (m < 10 ? '.0' : '.') + m; clearTimeout(ticking); ticking = setTimeout(clock, 60200 - d.getTime() % 60000); }
-  function card(up) { $('card').className = up ? 'show' : ''; }
+  function hhmm(d) { var m = d.getMinutes(); return ('0' + d.getHours()).slice(-2) + (m < 10 ? '.0' : '.') + m; }
+  function clock() { var d = new Date(Date.now() - shift); $('clock').textContent = hhmm(d); clearTimeout(ticking); ticking = setTimeout(clock, 60200 - d.getTime() % 60000); }
+  function card(up) { stopPromo(); $('card').className = up ? 'show' : ''; }
+
+  /* ---- breaks: ONCE's own advertisements (ads.js) and what comes next ---- */
+  var AD = 16, timers = [], bed = null, spot = null, muted = false, fades = {}, loaded = {};
+  function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function real(t) { return String(t || '').replace(/^(Segera|Lanjut): /, ''); }
+  function words(kicker, r, wide) { return '<div class="words' + (wide ? ' wide' : '') + '"><small>' + esc(kicker) + '</small><h2>' + esc(r.title) + '</h2><p>' + esc(String(r.description || '').slice(0, 180)) + '</p></div>'; }
+  function feature(kicker, r) { var art = /^https:/.test(r.poster || ''); return (art ? '<img class="art' + (/ytimg\.com/.test(r.poster) ? ' still' : '') + '" src="' + esc(r.poster) + '" alt="" onerror="this.style.display=\'none\'">' : '') + words(kicker, r, !art); }
+  function coming() { var now = Date.now() - shift, rows = [], i; for (i = 0; i < plan.length; i++) if (Date.parse(plan[i].start) > now) rows.push(plan[i]); return rows; }
+  function nextUp() {
+    if (on.part) return feature(W[8] + on.part[0] + W[9] + on.part[1], { title: real(on.title), poster: on.poster });
+    var r = coming()[0]; return feature(W[4], r && r.title === real(on.title) ? r : { title: real(on.title), poster: on.poster });
+  }
+  function schedule() {
+    var rows = coming(), list = '', i;
+    for (i = 0; i < rows.length && i < 6; i++) list += '<div class="row"><b>' + hhmm(new Date(Date.parse(rows[i].start))) + '</b><span>' + esc(rows[i].title) + '</span></div>';
+    return list ? '<div class="words wide"><small>' + esc(W[5]) + '</small><div style="height:.5em"></div>' + list + '</div>' : nextUp();
+  }
+  function later(n) {
+    var rows = coming(), out = [], i; for (i = 1; i < rows.length; i++) if (rows[i].poster && rows[i].description && rows[i].title !== rows[0].title) out.push(rows[i]);
+    return out.length ? feature(W[6] + hhmm(new Date(Date.parse(out[n % out.length].start))), out[n % out.length]) : schedule();
+  }
+
+  /** What fills [secs]: between parts the jingle, advertisements and "back in a moment"; otherwise advertisements in turn with
+   *  the schedule, and at the end what comes next. An advertisement is shown whole or not at all. */
+  function rundown(secs, parts) {
+    var ads = window.ONCE_ADS || [], no = Math.floor(Date.parse(on.start) / 60000), out = [], last = parts ? 6 : 8, t = secs - last, i = 0, turn;
+    if (parts && t >= 6) { out.push(['jingle', 6]); t -= 6; }
+    for (turn = 0; t >= 6; turn++) {
+      if (ads.length && t >= AD && (parts || turn % 2 === 0)) { out.push(['ad', AD, ads[(no + i++) % ads.length]]); t -= AD; }
+      else if (parts) break;
+      else { out.push([turn % 4 === 3 ? 'later' : 'plan', Math.min(t, 8), turn]); t -= Math.min(t, 8); }
+    }
+    out.push(['next', last + Math.max(0, t)]);
+    return out;
+  }
+  function after(secs, f) { timers.push(setTimeout(f, secs * 1000)); }
+  function put(html) { var b = $('promo'); b.className = 'out'; after(0.35, function () { b.innerHTML = html; b.className = ''; b.style.background = b.style.color = ''; }); }
+
+  /** One advertisement: big words in time with the voice, bars that dance with the music, then the name with its QR code. */
+  function advert(a) {
+    var b = $('promo'), bars = '', i;
+    for (i = 0; i < 28; i++) bars += '<i style="-webkit-animation-duration:' + (0.5 * (1 + i % 2)) + 's;animation-duration:' + (0.5 * (1 + i % 2)) + 's;-webkit-animation-delay:-' + (i * 37 % 50) / 100 + 's;animation-delay:-' + (i * 37 % 50) / 100 + 's;height:' + (30 + i * 53 % 70) + '%"></i>';
+    b.className = 'ad'; b.style.background = a.bg; b.style.color = a.ink;
+    b.innerHTML = '<div class="scene"></div><div class="bars" style="color:' + a.pop + '">' + bars + '</div>';
+    var scene = b.firstChild;
+    a.scenes.forEach(function (s) {
+      after(s[0], function () {
+        scene.innerHTML = s[1].map(function (w, k) { return '<div class="w ' + (w[2] || '') + '" style="-webkit-animation-delay:' + w[0] + 's;animation-delay:' + w[0] + 's' + (w[2] === 'x' || k === s[1].length - 1 ? ';color:' + a.pop : '') + '">' + esc(w[1]) + '</div>'; }).join('');
+      });
+    });
+    if (a.end) after(a.end[0], function () {
+      var n = a.qr[0];
+      scene.innerHTML = '<div class="offer"><div class="w x" style="color:' + a.pop + '">' + esc(a.name) + '</div><div class="w s">' + esc(a.end[1]) + '</div><div class="w s url">' + esc(a.url) + '</div></div>'
+        + '<svg class="qr" viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + a.qr[1] + '" fill="#111"/></svg>';
+    });
+  }
+
+  function sound(id, loop) { if (!window.Audio) return null; var a = new Audio('/channel/ads/' + id + '.m4a'); a.loop = !!loop; a.muted = muted; return a; }
+  function fade(a, name, to) { // softly up or down, and off at zero
+    if (!a) return;
+    clearInterval(fades[name]);
+    if (to && a.paused) { a.volume = 0; var p = a.play(); if (p && p['catch']) p['catch'](function () { }); } // a browser that wants a click first: no sound
+    fades[name] = setInterval(function () {
+      var v = a.volume + (to > a.volume ? 0.06 : -0.06);
+      if (Math.abs(to - a.volume) <= 0.06) { v = to; clearInterval(fades[name]); if (!to) a.pause(); }
+      a.volume = Math.max(0, Math.min(1, v));
+    }, 40);
+  }
+  function voice(id) { fade(bed, 'bed', 0); if (spot) spot.pause(); spot = loaded[id] || sound(id); delete loaded[id]; if (spot) { clearInterval(fades.spot); spot.muted = muted; spot.volume = 1; var p = spot.play(); if (p && p['catch']) p['catch'](function () { }); } }
+  function caption(k, t, s) { $('kicker').textContent = k; $('title').textContent = t; $('source').textContent = s; $('next').textContent = ''; }
+
+  function startPromo() {
+    stopPromo(); $('card').className = 'show promo'; $('promo').innerHTML = ''; $('promo').style.background = $('promo').style.color = '';
+    var t = 0;
+    rundown(Math.max(4, -since(on.end)), on.part).forEach(function (s) {
+      if (s[0] === 'ad') loaded[s[2].id] = loaded[s[2].id] || sound(s[2].id); // loaded ahead: the words keep time with the voice
+      after(t, function () {
+        if (s[0] === 'ad') { caption(W[7], s[2].name, s[2].url); voice(s[2].id); advert(s[2]); return; }
+        caption(on.part ? W[10] : W[4], real(on.title), on.part ? W[8] + on.part[0] + W[9] + on.part[1] : '');
+        if (s[0] === 'jingle') { voice('jeda'); advert({ bg: '#ff8a3d', ink: '#23120a', pop: '#fff6ec', scenes: [[0, [[0.5, 'Jangan ke'], [0.8, 'mana-mana!', 'x']]], [1.9, [[0, 'Sebentar lagi lanjut', 's'], [0.5, real(on.title)]]]] }); return; }
+        if (!bed) bed = sound('bed', true);
+        fade(bed, 'bed', 0.6);
+        put(s[0] === 'plan' ? schedule() : s[0] === 'later' ? later(s[2]) : nextUp());
+      });
+      t += s[1];
+    });
+  }
+  function stopPromo() { while (timers.length) clearTimeout(timers.pop()); if (bed && !bed.paused) fade(bed, 'bed', 0); if (spot && !spot.paused) fade(spot, 'spot', 0); }
+
   function brand(url) { url = url || '/assets/logo-mark.svg'; if ($('logo').getAttribute('src') !== url) { $('logo').src = url; $('cardLogo').src = url; } }
   $('logo').onerror = function () { brand('/assets/logo-mark.svg'); };
 
   function show() {
-    $('kicker').textContent = W[0] + (on && on.block ? '  ·  ' + on.block : '');
-    $('title').textContent = on ? on.title : 'ONCE';
-    $('source').textContent = on && on.source ? W[1] + on.source : '';
-    $('next').textContent = next && !(on && next.title === on.title) ? W[2] + next.title : '';
+    var p = cur || on, n = key(p) === key(on) ? next : on;
+    if (isPromo(p)) { if (cur !== p) caption(W[4], real(p.title), ''); fit(); return; }
+    $('kicker').textContent = W[0] + (p && p.block ? '  ·  ' + p.block : '');
+    $('title').textContent = p ? p.title : 'ONCE';
+    $('source').textContent = p && p.source ? W[1] + p.source : '';
+    $('next').textContent = n && !(p && real(n.title) === p.title) ? W[2] + real(n.title) : '';
     fit();
   }
 
@@ -73,11 +216,55 @@ body { display: flex; flex-direction: column; align-items: center; }
   function tell(what) { clearTimeout(failTimer); document.title = what; if (window.parent !== window) window.parent.postMessage(what, '*'); }
   function watch() { clearTimeout(failTimer); failTimer = setTimeout(function () { tell('once:fail'); }, 45000); } // longer than an advertisement
 
-  function play() {
+  /** Start what is on air. [late]: this screen just finished the one before, so it begins at the beginning. */
+  function play(late) {
+    if (!ready) return;
+    cur = on; holdAt = stuckAt = upAt = 0; show();
     var id = idOf(on);
-    if (!ready || !id) { if (ready) { clearTimeout(failTimer); player.stopVideo(); } return; } // not a song: the app around this page plays it
-    watch(); card(false);
-    player.loadVideoById({ videoId: id, startSeconds: offset() });
+    if (isPromo(on)) { player.stopVideo(); tell('once:up'); startPromo(); return; }
+    if (!id) { clearTimeout(failTimer); card(true); player.stopVideo(); return; } // not a song: the app around this page plays it
+    watch(); card(false); jumpAt = Date.now();
+    player.loadVideoById({ videoId: id, startSeconds: offset(on) <= (late ? LATE : 6) ? 0 : offset(on) }); // a few seconds behind beats a missing beginning
+  }
+
+  /** The schedule moved on. A screen that is a little late finishes its programme first. */
+  function moved() {
+    if (paused) { show(); return; } // "once:play" starts what is on by then
+    var st = ready && cur ? player.getPlayerState() : -1;
+    if (idOf(cur) && (idOf(on) || isPromo(on)) && (st === 1 || st === 3 || holdAt) && left() > 1 && since(cur.end) + left() <= LATE) show(); else play(false);
+  }
+
+  /** Once a second: the next programme when a late one is over, and the way out of a stall. */
+  function tick() {
+    if (!ready || !cur || !idOf(cur) || paused) return;
+    var now = Date.now();
+    if (key(cur) !== key(on) && (left() <= 0 || since(cur.end) + left() > LATE + 5)) { play(left() <= 0); return; }
+    if (holdAt && (ahead() >= 15 || ahead() >= left() - 1 || now - holdAt > 10000)) { holdAt = 0; player.playVideo(); }
+    if (size && now - calm > 12e5) resize(size - 1); // 20 minutes without a stall: try a sharper one
+    if (stuckAt && now - stuckAt > 25000) { stuckAt = now; jumpAt = now; player.loadVideoById({ videoId: idOf(cur), startSeconds: at() }); } // a dead connection: open it again
+  }
+
+  function resize(to) { size = to; stalls = []; calm = Date.now(); fit(); try { localStorage.setItem('once_size', JSON.stringify({ size: size, at: calm })); } catch (e) { } }
+
+  /** The video ran dry while playing (not after a start or a jump). */
+  function stalled() {
+    var now = Date.now(); stuckAt = calm = now;
+    stalls.push(now); while (now - stalls[0] > 180000) stalls.shift();
+    if (stalls.length >= 2 && size < 2) resize(size + 1); // twice in 3 minutes: a lighter picture
+  }
+
+  function state(s) {
+    if (!idOf(cur)) return;
+    var now = Date.now();
+    if (s === 1) {
+      card(false); tell('once:up');
+      var wasStuck = stuckAt; stuckAt = 0; if (!upAt) upAt = now;
+      if (wasStuck && !paused && ahead() < 8 && ahead() < left() - 1) { holdAt = now; player.pauseVideo(); return; } // fill up first, or it stalls again at once
+      var lag = offset(cur) - at();
+      if ((lag > LATE || lag < -8) && now - jumpAt > 180000 && offset(cur) < player.getDuration() - 5) { jumpAt = now; player.seekTo(offset(cur), true); }
+    }
+    if (s === 3 && upAt && now - upAt > 3000 && now - jumpAt > 8000 && !stuckAt) stalled();
+    if (s === 0) { stuckAt = holdAt = 0; if (key(cur) !== key(on)) play(true); else card(true); } // over before the next one starts: no row of other videos
   }
 
   function load() {
@@ -89,8 +276,8 @@ body { display: flex; flex-direction: column; align-items: center; }
       var wait = 20000;
       if (j && j.server_time) {
         shift = Date.now() - Date.parse(j.server_time); clock(); brand(j.logo_url);
-        var was = on && on.url + on.start; on = j.now; next = (j.next || [])[0] || null; show();
-        if ((on && on.url + on.start) !== was) play();
+        var was = key(on); on = j.now; next = (j.next || [])[0] || null; plan = j.schedule || []; show();
+        if (key(on) !== was) moved();
         wait = on ? Math.min(60000, Math.max(1000, Date.parse(on.end) + shift - Date.now() + 700)) : 20000;
       }
       timer = setTimeout(load, wait);
@@ -101,27 +288,24 @@ body { display: flex; flex-direction: column; align-items: center; }
   window.onYouTubeIframeAPIReady = function () {
     player = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: location.origin },
       events: {
-        onReady: function () { ready = true; play(); },
-        onStateChange: function (e) { // an advertisement or a slow start put it behind: back to everybody's second
-          if (e.data === 1) { card(false); tell('once:up'); }
-          if (e.data === 0) card(true); // over before the next one starts: no row of other videos
-          if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
-        },
+        onReady: function () { ready = true; fit(); if (on) play(false); },
+        onStateChange: function (e) { if (cur) state(e.data); },
         onAutoplayBlocked: function () { // a browser that wants a click before sound: the picture first, the sound at the first click
           player.mute(); player.playVideo();
           document.addEventListener('click', function () { player.unMute(); }, { once: true });
         },
-        onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(on)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
+        onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(cur)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
       } });
   };
   /** Apps with the sound control: "once:mute" / "once:unmute" / "once:pause" / "once:play". */
   window.addEventListener('message', function (e) {
     if (!ready) return;
+    if (e.data === 'once:mute' || e.data === 'once:unmute') { muted = e.data === 'once:mute'; if (bed) bed.muted = muted; if (spot) spot.muted = muted; }
     if (e.data === 'once:mute') player.mute(); else if (e.data === 'once:unmute') player.unMute();
-    else if (e.data === 'once:pause') { clearTimeout(failTimer); player.pauseVideo(); } else if (e.data === 'once:play') { play(); }
+    else if (e.data === 'once:pause') { paused = true; holdAt = stuckAt = 0; clearTimeout(failTimer); if (isPromo(cur)) stopPromo(); else player.pauseVideo(); } else if (e.data === 'once:play') { paused = false; play(false); }
   });
   window.addEventListener('resize', fit);
-  show(); clock(); load(); watch();
+  show(); clock(); load(); watch(); setInterval(tick, 1000);
   var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 })();
 </script>

@@ -378,6 +378,23 @@ final class Sheets {
                 round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
                 round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+            addInputs(h, lang);
+        }
+
+        private java.util.List<CleanHome.Inputs.Input> inputs;
+
+        /** The TV's own HDMI and AV ports, two to a row (a box or stick has none). */
+        private void addInputs(Home h, String lang) {
+            java.util.List<Item> ports = new java.util.ArrayList<>();
+            if (inputs == null) inputs = CleanHome.Inputs.list(h); // once: this is filled again on every volume step
+            for (CleanHome.Inputs.Input in : inputs) {
+                boolean on = in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
+                ports.add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, on ? I18n.get(lang, "tv.clean_connected") : I18n.get(lang, "tv.clean_inputs"),
+                        () -> { h.closeSheet(); CleanHome.Inputs.open(h, in.id); }).pill().on(on));
+            }
+            for (int i = 0; i < ports.size(); i += 2) {
+                if (i + 1 < ports.size()) add(ports.get(i), ports.get(i + 1)); else add(ports.get(i));
+            }
         }
 
         private static Item round(int icon, String title, Runnable go) { return new Item(icon, title, "", go).round(); }

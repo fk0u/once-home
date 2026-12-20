@@ -11,6 +11,8 @@
   var synced = false, timeshift = false, driftAt = 0; // broadcast latency: lined up after tuning; viewer paused on purpose
   var feed = { end: 0, since: 0 }; // the buffered end of the feed playing, to spot a server whose playlist froze
 
+  var dry = {}, playingAt = 0, seekAt = 0, loaded = 0, slow = 0; // the feed's recent stalls; when it last started or was moved
+
   function S() { return app.S; }
 
   function start(entry, entries, index) {
@@ -31,7 +33,7 @@
   var attempts = 0;
   function tune() {
     failed = false; stuck = 0; lastTime = -1; synced = false; timeshift = false; clearTimeout(timer); clearInterval(slateTimer); silence();
-    feed.end = 0; feed.since = Date.now();
+    feed.end = 0; feed.since = Date.now(); dry = {}; playingAt = 0; loaded = 0; slow = 0;
     if (playing.once) { onceRow = L.onceAt(playing.rows, Date.now()); playing.streams = D.onceStreams(); source = Math.min(source, playing.streams.length - 1); }
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
@@ -307,9 +309,12 @@
     var now = Date.now();
     if (!first && now - driftAt < 30000) return true;
     var s = video.seekable, last = s.length - 1, end = s.end(last); // one range: a gap between ranges is not seekable
-    var target = Math.max(L.LATENCY[app.cfg.latency] || L.LATENCY.standard, U.store.get('lag', {})[playing.streams[source]] || 0); // a batch feed plays further back
+    var url = playing.streams[source], batch = U.store.get('lag', {})[url] || 0;
+    var target = Math.max((L.LATENCY[app.cfg.latency] || L.LATENCY.standard) + L.lateBy(U.store.get('late', {}), url, now), batch); // a feed that stalls, or sends in batches, plays further back
+    var b = video.buffered, ahead = b.length ? b.end(b.length - 1) - video.currentTime : 0;
+    if (!first && !L.mayJump(dry, end - video.currentTime, target, now, ahead)) return true;
     var to = L.liveSeek(s.start(last), end, video.currentTime, target, first);
-    if (to !== null && isFinite(to)) { driftAt = now; try { video.currentTime = to; } catch (e) { } }
+    if (to !== null && isFinite(to)) { driftAt = seekAt = now; try { video.currentTime = to; } catch (e) { } }
     return true;
   }
 
@@ -342,11 +347,19 @@
     video.addEventListener('playing', function () {
       clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
       if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
+      if (!playingAt) playingAt = Date.now();
       if (!synced) synced = keepLatency(true); // no window yet: the watchdog tries again
     });
     video.addEventListener('loadedmetadata', function () { if (playing && playing.once) return onceSeek(); if (resumeAt > 0 && resumeAt < video.duration - 5) video.currentTime = resumeAt; resumeAt = 0; });
     video.addEventListener('timeupdate', function () { saveResume(false); });
-    video.addEventListener('waiting', function () { if (open && !failed) status('…'); });
+    video.addEventListener('waiting', function () {
+      if (!open || failed) return;
+      status('…');
+      var t = Date.now();
+      if (!playing || playing.vod || playing.once || timeshift || !playingAt || t - playingAt < 10000 || t - seekAt < 10000) return; // a start or a jump, not a slow connection
+      var late = U.store.get('late', {});
+      if (L.noteStall(dry, late, playing.streams[source], t)) U.store.set('late', L.trimMap(late, 60));
+    });
     video.addEventListener('error', function () { if (video.getAttribute('src')) next(); });
     video.addEventListener('ended', function () {
       if (!open) return;
@@ -357,6 +370,10 @@
     });
     watchdog = setInterval(function () { // a live picture that stops moving for 20 s is reconnected on the next feed
       if (!open || failed || video.paused || !video.currentTime) return;
+      var b = video.buffered, got = b.length ? b.end(b.length - 1) : 0; // still loading, only slowly: a reconnect would throw that away
+      if (video.currentTime === lastTime && got > loaded + 0.2 && ++slow < 12) { // at most a minute
+        loaded = got; return; }
+      loaded = got; if (video.currentTime !== lastTime) slow = 0;
       if (video.currentTime === lastTime) { if (++stuck >= 4) { stuck = 0; if (!playing.vod && playing.streams.length > 1) source = (source + 1) % playing.streams.length; tune(); } }
       else stuck = 0;
       lastTime = video.currentTime;

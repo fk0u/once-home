@@ -11,8 +11,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { autoAt, grouped, partsOf } from "./auto000.mjs";
+import { autoAt, grouped, kindOf, partsOf } from "./auto000.mjs";
 import { CHARTS, fetchMusic, isYouTube } from "./music000.mjs";
+import { running } from "./pace000.mjs";
 import { createStream, isStream, playlist } from "./stream000.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 
@@ -214,6 +215,17 @@ export function guide(cfg, from, hours = 24, max = 300) {
   return out;
 }
 
+/** What really plays (pace000.mjs): the line-up with every video to its end. Without the automatic line-up, the plan as it is. */
+export function paced(cfg, from, hours = 24, max = 300) {
+  if (!cfg.auto?.on) return guide(cfg, from, hours, max);
+  return running(cfg, from, hours, (mid) => guide(cfg, mid, 24, 40_000), (row) => kindOf(cfg, row), cfg.music?.id || []).slice(0, max);
+}
+export function playing(cfg, t) {
+  if (!cfg.auto?.on) return onAir(cfg, t);
+  const r = paced(cfg, t, 1 / 3600)[0];
+  return r?.program && r.start <= t ? r : null;
+}
+
 function guideNextStart(cfg, t, until) {
   const byId = byIdOf(cfg);
   let next = until;
@@ -246,7 +258,7 @@ export function toXmltv(cfg, entries, logoUrl) {
 }
 
 /** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
-const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}) });
+const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}), ...(p.promo ? { promo: true, ...(p.part ? { part: p.part } : {}) } : {}) });
 
 export function createChannel000({ dataDir, token = "", now = () => Date.now(), youtubeKey = "", fetchImpl = fetch } = {}) {
   const enabled = !!dataDir;
@@ -279,8 +291,9 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
   async function refreshMusic(force = false) {
     const t = now(), charts = cfg.auto?.on ? [...new Set(cfg.auto.blocks.map((b) => b.chart).filter(Boolean))] : [];
     if (!enabled || !youtubeKey || !charts.length || musicBusy) return false;
-    const missing = charts.some((c) => !music.songs[c]?.length), playing = onAir(air(), t)?.block?.chart;
-    if (!force && (t - musicTried < 3_600_000 || music.songs[playing]?.length || (!missing && t - music.at < 20 * 3_600_000))) return false;
+    const missing = charts.some((c) => !music.songs[c]?.length), on = playing(air(), t), chart = on?.block?.chart;
+    // new songs move the rest of that day's running order: while the test card is on, or else when they are very old
+    if (!force && (t - musicTried < 3_600_000 || music.songs[chart]?.length || (!missing && t - music.at < (on?.program.live ? 12 : 34) * 3_600_000))) return false;
     musicBusy = true; musicTried = t;
     try {
       const { error, ...fresh } = await fetchMusic(charts, music, { key: youtubeKey, fetchImpl, now: t });
@@ -325,7 +338,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
   function schedule(t) {
     const cfg = air();
     if (day.cfg !== cfg || t - day.at > 60_000 || t < day.at) {
-      day = { cfg, at: t, rows: grouped(guide(cfg, t, 24, 20_000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
+      day = { cfg, at: t, rows: grouped(paced(cfg, t, 24, 20_000)).map((e) => ({ title: e.title || cfg.name, gap: !e.title, description: e.description, category: e.category,
         poster: e.poster, program: e.program?.id ?? null, start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })) };
     }
     return day.rows;
@@ -333,8 +346,8 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
 
   function snapshot(base) {
     const t = now(), cfg = air();
-    const a = onAir(cfg, t);
-    const next = guide(cfg, a ? a.end : t, 12, 8);
+    const a = playing(cfg, t);
+    const next = paced(cfg, a ? a.end : t, 12, 12);
     return {
       name: cfg.name,
       number: "000",
@@ -343,7 +356,8 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
       server_time: new Date(t).toISOString(),
       now: a ? { ...publicItem(a.program, a.block), url: a.program.url, start: new Date(a.start).toISOString(), end: new Date(a.end).toISOString(),
         offset: a.program.live ? 0 : Math.max(0, Math.floor((t - a.start) / 1000)), block: a.block?.name || "" } : null,
-      next: next.filter((e) => e.program).slice(0, 6).map((e) => ({ ...publicItem(e.program, e.block), url: e.program.url,
+      // promos stay in: an app that cannot reach us follows this list by the clock
+      next: next.filter((e) => e.program).slice(0, 8).map((e) => ({ ...publicItem(e.program, e.block), ...(e.program.promo ? { title: e.program.title.replace(/^(Segera|Lanjut): /, "") } : {}), url: e.program.url,
         start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })),
       schedule: schedule(t).filter((e) => !e.gap && Date.parse(e.end) > t).slice(0, 16),
       updated_at: cfg.updated_at,
@@ -359,7 +373,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
 
   /** What the stream writes in its picture. */
   function caption() {
-    const t = now(), rows = schedule(t).filter((e) => Date.parse(e.end) > t), on = rows[0], a = onAir(air(), t);
+    const t = now(), rows = schedule(t).filter((e) => Date.parse(e.end) > t), on = rows[0], a = playing(air(), t);
     const next = rows.find((e) => !e.gap && Date.parse(e.start) > t);
     const at = (iso) => new Date(Date.parse(iso) + cfg.tz_offset_min * 60_000).toISOString().slice(11, 16).replace(":", ".");
     return { title: on && !on.gap && Date.parse(on.start) <= t ? on.title : cfg.name, next: next ? `${at(next.start)} ${next.title}` : "", test: !a || isStream(a.program.url), tz: cfg.tz_offset_min };
@@ -404,7 +418,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
     if (path === "/api/public/channel000/epg.xml" && method === "GET") {
       const logo = cfg.has_logo ? `${base}/api/public/channel000/logo` : "";
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors });
-      res.end(toXmltv(cfg, guide(air(), now() - 3_600_000, 49, 40_000), logo));
+      res.end(toXmltv(cfg, paced(air(), now() - 3_600_000, 49, 40_000), logo));
       return true;
     }
     if (path === "/api/public/channel000/logo" && method === "GET") {

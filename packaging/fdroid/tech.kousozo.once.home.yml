@@ -54,7 +54,17 @@ Builds:
       - publicBuild
       - fdroidBuild
 
+  - versionName: 4.0.9
+    versionCode: 61
+    commit: v4.0.9
+    subdir: launcher
+    gradle:
+      - yes
+    gradleprops:
+      - publicBuild
+      - fdroidBuild
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 4.0.8
-CurrentVersionCode: 60
+CurrentVersion: 4.0.9
+CurrentVersionCode: 61

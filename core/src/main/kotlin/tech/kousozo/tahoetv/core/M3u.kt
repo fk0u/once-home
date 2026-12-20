@@ -19,6 +19,8 @@ object M3u {
 
         /** True when this stream points to an MPEG-DASH (`.mpd`) manifest. */
         val isDash: Boolean get() = Drm.isDash(url, drmType, manifestType)
+        /** Needs a licence server, which often refuses: a source without one goes first. A key in the playlist itself needs none. */
+        val licensed: Boolean get() = Drm.licenseUrl(drmKey) != null || (isDash && !drmType.isNullOrBlank() && drmKey.isNullOrBlank())
     }
 
     /** Metadata parsed from `#EXTM3U` header directives (EPG XMLTV guide URL, catchup mode, auto-refresh interval). */
