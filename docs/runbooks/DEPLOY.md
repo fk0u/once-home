@@ -102,7 +102,7 @@ Until then, deploy by hand with the steps below.
    Channel 000's running order (`server/src/pace000.mjs`) plays every video to its end, with a 30 s break between programmes
    and a 52 s one between the parts of an episode; the player page fills them with ONCE's own advertisements and the schedule.
    The advertisements are `website/public/channel/ads.js` (one entry each) with their sound in `website/public/channel/ads/`
-   (our own music, from `website/scripts/ad-music.mjs`; voices from ElevenLabs). Upload both with the page.
+   (our own music, from `website/scripts/ad-music.mjs`; voices from ElevenLabs). They reach the live site with a normal website deploy (the Website steps above).
    Saving the channel's settings recalculates the day's running order, so the programme on air can move by a few minutes.
    Channel 000's stream for any player (`/api/public/channel000.m3u`, `server/src/stream000.mjs`) runs while `ffmpeg` is
    installed and `/var/lib/tahoe-server/stream/` holds `music.m4a` and `tracks.json` (`[{ "title", "duration" }]`, seconds, in the

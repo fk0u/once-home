@@ -39,9 +39,10 @@ function compose(kind, bars) {
   }
   return s;
 }
-const voice = (f) => { const b = readFileSync(f), i = b.indexOf("data") + 8, n = (b.length - i) >> 1, v = new Float32Array(n); let p = 0; for (let k = 0; k < n; k++) { v[k] = b.readInt16LE(i + k * 2) / 32768; p = Math.max(p, Math.abs(v[k])); } return v.map((x) => x / p * .86); };
+const voice = (f) => { const b = readFileSync(f); if (b.readUInt16LE(20) !== 1 || b.readUInt16LE(22) !== 1 || b.readUInt32LE(24) !== R || b.readUInt16LE(34) !== 16) throw new Error(f + ": needs 16-bit mono, 44.1 kHz"); const i = b.indexOf("data") + 8, n = (b.length - i) >> 1, v = new Float32Array(n); let p = 0; for (let k = 0; k < n; k++) { v[k] = b.readInt16LE(i + k * 2) / 32768; p = Math.max(p, Math.abs(v[k])); } if (!p) throw new Error(f + ": silent"); return v.map((x) => x / p * .86); };
 function mix(name, s, vo, at, music = 1) {
   let env = 0, g = music; const n = s.l.length, off = Math.round(at * R), out = Buffer.alloc(44 + n * 4);
+  if (vo && off + vo.length > n) throw new Error(name + ": the voice is longer than the music");
   for (let i = 0; i < n; i++) {
     const v = vo && i >= off && i - off < vo.length ? vo[i - off] : 0, ahead = vo ? Math.abs(vo[i - off + 4000] || 0) : 0;
     env = Math.max(env * .99995, ahead); const want = env > .05 ? music * .42 : music; g += (want - g) * (want < g ? .0006 : .00012);

@@ -400,9 +400,9 @@ object Playback {
         override fun run() {
             val p = player ?: return
             val c = appCtx ?: return
-            if (bufferingSince < 0 || !everReady || !p.playWhenReady || Channel000.isOnce(entry)) return
+            if (bufferingSince < 0 || !everReady || Channel000.isOnce(entry)) return
             ui.postDelayed(this, tech.kousozo.tahoetv.core.SmoothPlay.AGAIN_MS)
-            if (bufferingSince - maxOf(startedAt, seekAt) > 3_000) onStall(c, p) // not right after the start or a jump
+            if (p.playWhenReady && bufferingSince - maxOf(startedAt, seekAt) > 3_000) onStall(c, p) // not right after the start or a jump
         }
     }
 

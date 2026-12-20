@@ -22,8 +22,8 @@ class SmoothPlay(saved: String? = null) {
     private var slowAt = 0L
     private var moved = false
 
-    /** Highest video bitrate to play, 0 = no limit. */
-    var bitrateCap = 0; private set
+    /** Highest video bitrate to play, 0 = no limit. The player's own thread reads it too (CappedMeter). */
+    @Volatile var bitrateCap = 0; private set
     /** Playback speed right now. */
     var speed = 1f; private set
 

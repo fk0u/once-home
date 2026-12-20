@@ -7,7 +7,7 @@
 const DAY = 86_400_000, LATE = 5 * 60_000, SHORTEST = 45_000, LONG = 4 * 60_000;
 /** Between two programmes. Also the time a screen on a slow line has to finish its video. */
 export const BUMPER = 30_000;
-/** Between two parts of an episode: the jingle, two advertisements and "we're back" (website/public/channel/ads.js). */
+/** Between two parts of an episode: the jingle, two advertisements and "we're back" (`rundown` in website/public/channel/music.html). */
 export const BREAK = 52_000;
 /** Not a video: the apps hand YouTube addresses to our player page, which shows the promo itself. */
 export const PROMO_URL = "https://www.youtube.com/watch?once=promo";

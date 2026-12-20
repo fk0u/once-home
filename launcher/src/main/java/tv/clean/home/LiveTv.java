@@ -924,9 +924,9 @@ public class LiveTv extends Activity {
     private int loadingBitrate;
     /** While the picture stands still, not after it: waiting for a heavy piece to arrive is what makes a stall long. */
     private final Runnable stallWatch = new Runnable() { @Override public void run() {
-        if (player == null || bufferingSince < 0 || !everReady || !player.getPlayWhenReady()) return;
+        if (player == null || bufferingSince < 0 || !everReady) return;
         ui.postDelayed(this, tech.kousozo.tahoetv.core.SmoothPlay.AGAIN_MS);
-        onRebuffered();
+        if (player.getPlayWhenReady()) onRebuffered();
     }};
 
     void onRebuffered() {
