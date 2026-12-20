@@ -5,6 +5,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- Saluran 000: film dan dokumenter yang tidak bisa diputar kini diganti iklan, jadwal, dan musik ONCE sampai acara berikutnya. Layarnya tidak lagi kosong.
+
 ## 4.0.9
 
 **ONCE v4.0.9** · Saluran 000 lebih jarang tersendat, dan TV pindah sendiri ke HDMI saat konsol dinyalakan.
