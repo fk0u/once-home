@@ -182,13 +182,13 @@ object SourceHealth {
         }
     }
 
-    /** Main stream + backups, best first: live by fuzzy score desc (or latency asc), then unknown, then known dead. Sources marked as recordings are left out. */
+    /** Main stream + backups, best first: live by fuzzy score desc (or latency asc), then unknown, then live ones that need a licence server, then known dead. Sources marked as recordings are left out. */
     @JvmStatic fun order(streams: List<M3u.Channel>): List<M3u.Channel> = streams.filterNot { it.url in banned }.sortedBy { s ->
         val st = status(s.url)
         when {
             st == null -> 1_000_000.0
             // the probe reads a DRM manifest without its licence, so it looks fine and then fails after 5 s (Trans TV, Trans7)
-            st.live -> (if (s.licensed) 100_000.0 else 0.0) + if (st.score > 0.0) (1000.0 - st.score) + (st.ms.coerceAtMost(9999L) / 10000.0) else st.ms.toDouble()
+            st.live -> (if (s.licensed) 2_000_000.0 else 0.0) + if (st.score > 0.0) (1000.0 - st.score) + (st.ms.coerceAtMost(9999L) / 10000.0) else st.ms.toDouble()
             else -> 10_000_000.0
         }
     }

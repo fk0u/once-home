@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex">
 <title>ONCE 000</title>
 <!-- Channel 000's songs in YouTube's own player, for the TV, phone and webOS apps and the web player. It follows
-     /api/public/channel000 by itself: every screen is at the same second of the same song. YouTube's rules: the player is
+     /api/public/channel000 by itself. A screen on a slow line may run up to LATE seconds behind the schedule instead of
+     jumping ahead at every stall: a jump throws the loaded video away and stalls again. YouTube's rules: the player is
      always visible and nothing is drawn over it, so the channel's logo, what is on, who it is courtesy of and the clock stand
      under it; only once a video has ended does the ONCE card take its place. ES5 (old TVs). -->
 <style>
@@ -15,7 +16,8 @@ html, body { height: 100%; overflow: hidden; background: #0d1514; color: #fff6ec
 body { display: flex; flex-direction: column; align-items: center; }
 #stage { flex: 1; min-height: 0; width: 100%; position: relative; }
 #box { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; background: #000; }
-#box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; }
+#box { overflow: hidden; }
+#box iframe, #yt { width: 100%; height: 100%; border: 0; display: block; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
 #bar { width: 100%; padding: 1.6vh 4vw 2.6vh; display: flex; align-items: center; }
 #bar i { width: .5vh; min-width: 4px; height: 8.4vh; border-radius: 4px; background: #ffb066; margin-right: 1.6vw; flex-shrink: 0; }
 #logo { height: 9vh; max-width: 16vh; object-fit: contain; margin-right: 1.8vw; flex-shrink: 0; }
@@ -42,15 +44,33 @@ body { display: flex; flex-direction: column; align-items: center; }
   var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。'] };
   var lang = (/[?&]lang=(\w\w)/.exec(location.search) || [])[1], W = WORDS[lang] || WORDS[lang ? 'en' : 'id'];
   function $(id) { return document.getElementById(id); }
+  var LATE = 90; // seconds a screen may run behind the schedule
   var player = null, ready = false, on = null, next = null, shift = 0, timer = 0, failTimer = 0;
+  var cur = null; // the programme in the player: the one before `on` while this screen finishes it late
+  var upAt = 0, jumpAt = 0, stuckAt = 0, holdAt = 0, stalls = [], paused = false;
+  /** The picture's height for YouTube, which picks the quality by it: full size, then 480 and 360 after repeated stalls.
+   *  Kept for 6 hours, as the page is opened anew on every channel change. */
+  var SIZES = [0, 480, 360], size = 0, calm = Date.now();
+  try { var kept = JSON.parse(localStorage.getItem('once_size') || 'null'); if (kept && Date.now() - kept.at < 216e5) size = Math.min(2, kept.size | 0); } catch (e) { }
 
   function idOf(p) { var m = p && /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/.exec(p.url || ''); return m ? m[1] : ''; }
-  function offset() { return Math.max(0, (Date.now() - shift - Date.parse(on.start)) / 1000); }
+  function key(p) { return p ? p.url + p.start : ''; }
+  function since(t) { return (Date.now() - shift - Date.parse(t)) / 1000; }
+  function offset(p) { return Math.max(0, since(p.start)); }
+  function at() { return player.getCurrentTime() || 0; }
+  /** Seconds of `cur` still to play: to the end of the video or of its slot, whichever is first. */
+  function left() { var d = player.getDuration() || 0, slot = (Date.parse(cur.end) - Date.parse(cur.start)) / 1000; return (d ? Math.min(d, slot) : slot) - at(); }
+  function ahead() { return (player.getVideoLoadedFraction() || 0) * (player.getDuration() || 0) - at(); }
 
   /** The player as large as fits above the bar, always 16:9. */
   function fit() {
     var s = $('stage'), w = Math.min(s.clientWidth, s.clientHeight * 16 / 9);
-    $('box').style.width = Math.floor(w) + 'px'; $('box').style.height = Math.floor(w * 9 / 16) + 'px';
+    w = Math.floor(w); var h = Math.floor(w * 9 / 16), f = $('box').getElementsByTagName('iframe')[0], small = SIZES[size] && SIZES[size] < h ? SIZES[size] : 0;
+    $('box').style.width = w + 'px'; $('box').style.height = h + 'px';
+    if (f) {
+      f.style.width = small ? Math.round(small * 16 / 9) + 'px' : ''; f.style.height = small ? small + 'px' : '';
+      f.style.webkitTransform = f.style.transform = small ? 'scale(' + w / Math.round(small * 16 / 9) + ',' + h / small + ')' : '';
+    }
   }
 
   /** The viewer's own time of day, by the server's clock: many TVs run minutes off. */
@@ -61,10 +81,11 @@ body { display: flex; flex-direction: column; align-items: center; }
   $('logo').onerror = function () { brand('/assets/logo-mark.svg'); };
 
   function show() {
-    $('kicker').textContent = W[0] + (on && on.block ? '  ·  ' + on.block : '');
-    $('title').textContent = on ? on.title : 'ONCE';
-    $('source').textContent = on && on.source ? W[1] + on.source : '';
-    $('next').textContent = next && !(on && next.title === on.title) ? W[2] + next.title : '';
+    var p = cur || on, n = key(p) === key(on) ? next : on;
+    $('kicker').textContent = W[0] + (p && p.block ? '  ·  ' + p.block : '');
+    $('title').textContent = p ? p.title : 'ONCE';
+    $('source').textContent = p && p.source ? W[1] + p.source : '';
+    $('next').textContent = n && !(p && n.title === p.title) ? W[2] + n.title : '';
     fit();
   }
 
@@ -73,11 +94,53 @@ body { display: flex; flex-direction: column; align-items: center; }
   function tell(what) { clearTimeout(failTimer); document.title = what; if (window.parent !== window) window.parent.postMessage(what, '*'); }
   function watch() { clearTimeout(failTimer); failTimer = setTimeout(function () { tell('once:fail'); }, 45000); } // longer than an advertisement
 
-  function play() {
+  /** Start what is on air. [late]: this screen just finished the one before, so it begins at the beginning. */
+  function play(late) {
+    if (!ready) return;
+    cur = on; holdAt = stuckAt = upAt = 0; show();
     var id = idOf(on);
-    if (!ready || !id) { if (ready) { clearTimeout(failTimer); player.stopVideo(); } return; } // not a song: the app around this page plays it
-    watch(); card(false);
-    player.loadVideoById({ videoId: id, startSeconds: offset() });
+    if (!id) { clearTimeout(failTimer); player.stopVideo(); return; } // not a song: the app around this page plays it
+    watch(); card(false); jumpAt = Date.now();
+    player.loadVideoById({ videoId: id, startSeconds: late && offset(on) <= LATE ? 0 : offset(on) });
+  }
+
+  /** The schedule moved on. A screen that is a little late finishes its programme first. */
+  function moved() {
+    if (paused) { show(); return; } // "once:play" starts what is on by then
+    var st = ready && cur ? player.getPlayerState() : -1;
+    if (idOf(cur) && idOf(on) && (st === 1 || st === 3 || holdAt) && left() > 1 && since(cur.end) + left() <= LATE) show(); else play(false);
+  }
+
+  /** Once a second: the next programme when a late one is over, and the way out of a stall. */
+  function tick() {
+    if (!ready || !cur || !idOf(cur) || paused) return;
+    var now = Date.now();
+    if (key(cur) !== key(on) && (left() <= 0.5 || since(cur.end) + left() > LATE + 5)) { play(left() <= 0.5); return; }
+    if (holdAt && (ahead() >= 15 || ahead() >= left() - 1 || now - holdAt > 10000)) { holdAt = 0; player.playVideo(); }
+    if (size && now - calm > 12e5) resize(size - 1); // 20 minutes without a stall: try a sharper one
+    if (stuckAt && now - stuckAt > 25000) { stuckAt = now; jumpAt = now; player.loadVideoById({ videoId: idOf(cur), startSeconds: at() }); } // a dead connection: open it again
+  }
+
+  function resize(to) { size = to; stalls = []; calm = Date.now(); fit(); try { localStorage.setItem('once_size', JSON.stringify({ size: size, at: calm })); } catch (e) { } }
+
+  /** The video ran dry while playing (not after a start or a jump). */
+  function stalled() {
+    var now = Date.now(); stuckAt = calm = now;
+    stalls.push(now); while (now - stalls[0] > 180000) stalls.shift();
+    if (stalls.length >= 2 && size < 2) resize(size + 1); // twice in 3 minutes: a lighter picture
+  }
+
+  function state(s) {
+    var now = Date.now();
+    if (s === 1) {
+      card(false); tell('once:up');
+      var wasStuck = stuckAt; stuckAt = 0; if (!upAt) upAt = now;
+      if (wasStuck && !paused && ahead() < 8 && ahead() < left() - 1) { holdAt = now; player.pauseVideo(); return; } // fill up first, or it stalls again at once
+      var lag = offset(cur) - at();
+      if ((lag > LATE || lag < -8) && now - jumpAt > 180000 && offset(cur) < player.getDuration() - 5) { jumpAt = now; player.seekTo(offset(cur), true); }
+    }
+    if (s === 3 && upAt && now - upAt > 3000 && now - jumpAt > 8000 && !stuckAt) stalled();
+    if (s === 0) { stuckAt = holdAt = 0; if (key(cur) !== key(on)) play(true); else card(true); } // over before the next one starts: no row of other videos
   }
 
   function load() {
@@ -89,8 +152,8 @@ body { display: flex; flex-direction: column; align-items: center; }
       var wait = 20000;
       if (j && j.server_time) {
         shift = Date.now() - Date.parse(j.server_time); clock(); brand(j.logo_url);
-        var was = on && on.url + on.start; on = j.now; next = (j.next || [])[0] || null; show();
-        if ((on && on.url + on.start) !== was) play();
+        var was = key(on); on = j.now; next = (j.next || [])[0] || null; show();
+        if (key(on) !== was) moved();
         wait = on ? Math.min(60000, Math.max(1000, Date.parse(on.end) + shift - Date.now() + 700)) : 20000;
       }
       timer = setTimeout(load, wait);
@@ -101,27 +164,23 @@ body { display: flex; flex-direction: column; align-items: center; }
   window.onYouTubeIframeAPIReady = function () {
     player = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, origin: location.origin },
       events: {
-        onReady: function () { ready = true; play(); },
-        onStateChange: function (e) { // an advertisement or a slow start put it behind: back to everybody's second
-          if (e.data === 1) { card(false); tell('once:up'); }
-          if (e.data === 0) card(true); // over before the next one starts: no row of other videos
-          if (e.data === 1 && on && Math.abs(player.getCurrentTime() - offset()) > 8 && offset() < player.getDuration() - 5) player.seekTo(offset(), true);
-        },
+        onReady: function () { ready = true; fit(); if (on) play(false); },
+        onStateChange: function (e) { if (cur) state(e.data); },
         onAutoplayBlocked: function () { // a browser that wants a click before sound: the picture first, the sound at the first click
           player.mute(); player.playVideo();
           document.addEventListener('click', function () { player.unMute(); }, { once: true });
         },
-        onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(on)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
+        onError: function (e) { if (window.console) console.warn('YouTube error ' + e.data + ' ' + idOf(cur)); $('source').textContent = W[3]; tell(e.data === 100 || e.data === 101 || e.data === 150 ? 'once:skip' : 'once:fail'); }
       } });
   };
   /** Apps with the sound control: "once:mute" / "once:unmute" / "once:pause" / "once:play". */
   window.addEventListener('message', function (e) {
     if (!ready) return;
     if (e.data === 'once:mute') player.mute(); else if (e.data === 'once:unmute') player.unMute();
-    else if (e.data === 'once:pause') { clearTimeout(failTimer); player.pauseVideo(); } else if (e.data === 'once:play') { play(); }
+    else if (e.data === 'once:pause') { paused = true; holdAt = stuckAt = 0; clearTimeout(failTimer); player.pauseVideo(); } else if (e.data === 'once:play') { paused = false; play(false); }
   });
   window.addEventListener('resize', fit);
-  show(); clock(); load(); watch();
+  show(); clock(); load(); watch(); setInterval(tick, 1000);
   var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 })();
 </script>

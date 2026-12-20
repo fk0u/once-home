@@ -381,10 +381,13 @@ final class Sheets {
             addInputs(h, lang);
         }
 
+        private java.util.List<CleanHome.Inputs.Input> inputs;
+
         /** The TV's own HDMI and AV ports, two to a row (a box or stick has none). */
         private void addInputs(Home h, String lang) {
             java.util.List<Item> ports = new java.util.ArrayList<>();
-            for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) {
+            if (inputs == null) inputs = CleanHome.Inputs.list(h); // once: this is filled again on every volume step
+            for (CleanHome.Inputs.Input in : inputs) {
                 boolean on = in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
                 ports.add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, on ? I18n.get(lang, "tv.clean_connected") : I18n.get(lang, "tv.clean_inputs"),
                         () -> { h.closeSheet(); CleanHome.Inputs.open(h, in.id); }).pill().on(on));

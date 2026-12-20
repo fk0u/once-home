@@ -24,6 +24,9 @@ class SourceHealthTest {
         SourceHealth.reportMetrics(drm.url, StreamSelector.Metrics(true, 100, 1080, 5_000_000, true, 95.0))
         SourceHealth.reportMetrics(open.url, StreamSelector.Metrics(true, 900, 0, 0, false, 40.0))
         assertEquals(listOf(open, drm), SourceHealth.order(listOf(drm, open)))
+        val unknown = ch("http://t/unknown.m3u8")
+        assertEquals(listOf(open, unknown, drm), SourceHealth.order(listOf(drm, unknown, open)))
+        assertEquals(false, M3u.Channel("K", "http://t/k.mpd", null, null, drm = true, drmType = "clearkey", drmKey = "00112233445566778899aabbccddeeff:00112233445566778899aabbccddeeff").licensed)
         SourceHealth.report(open.url, false)
         assertEquals(listOf(drm, open), SourceHealth.order(listOf(drm, open)))
     }

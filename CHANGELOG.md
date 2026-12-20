@@ -5,8 +5,13 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+## 4.0.9
+
+**ONCE v4.0.9** · Saluran 000 lebih jarang tersendat, dan TV pindah sendiri ke HDMI saat konsol dinyalakan.
+
 ### Saluran 000
 - Jadwal baru: SpongeBob siang hari, Viral Hits, On The Spot, dan K-Pop ON dari playlist Apple Music yang sedang ramai.
+- **Lebih jarang tersendat.** Di jaringan yang lambat, layar boleh tertinggal sampai 90 detik dari jadwal, tidak lagi meloncat dan memuat ulang videonya. Setelah tersendat, pemutar mengisi cadangan dulu, dan gambarnya diringankan kalau masih berulang.
 - Jadwal saluran 000 muncul di panduan acara TV dan HP, dan judulnya ikut berganti saat acara berikutnya mulai.
 
 ### TV

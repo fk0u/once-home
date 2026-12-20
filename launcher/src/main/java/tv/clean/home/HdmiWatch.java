@@ -32,9 +32,10 @@ final class HdmiWatch extends TvInputManager.TvInputCallback {
     /** null on a box or stick: no HDMI inputs of its own. */
     static HdmiWatch start(Home h) {
         TvInputManager tim = (TvInputManager) h.getSystemService(Context.TV_INPUT_SERVICE);
-        if (tim == null || !hasHdmi(h)) return null;
+        if (tim == null) return null;
         HdmiWatch w = new HdmiWatch(h, tim);
         for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.hdmi) w.states.put(in.id, in.state);
+        if (w.states.isEmpty()) return null;
         try { tim.registerCallback(w, h.ui); } catch (RuntimeException e) { return null; }
         h.registerReceiver(w.screen, new IntentFilter(Intent.ACTION_SCREEN_ON));
         return w;
