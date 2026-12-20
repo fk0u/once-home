@@ -1,8 +1,11 @@
-// Channel 000's music: what people in a country listen to today (Apple Music's public chart), each song matched to its
+// Channel 000's music: what people in a country listen to today (Apple Music's public chart) or one of Apple Music's own
+// playlists, as its public page lists it, each song matched to its
 // official video on YouTube. Only titles, lengths and video ids are kept: the apps play the video in YouTube's own player
 // (website/public/channel/music.html), nothing is downloaded or re-streamed. Needs YOUTUBE_API_KEY; without it, no songs.
 // A search costs 100 of the key's 10,000 daily units, so what was found is remembered (28 days) and new songs are capped.
-export const CHARTS = { id: "Indonesia", kr: "K-Pop" };
+export const CHARTS = { id: "Indonesia", kr: "K-Pop", viral: "Viral Hits", viralk: "Viral K-Pop", kpopwrld: "KPOPWRLD" };
+const PLAYLISTS = { viral: "viral-hits/pl.3de89e62aa3340038e08fa325c3f3f01", viralk: "viral-k-pop/pl.5b7698bbcd01407a92b8457f650bebaf", kpopwrld: "kpopwrld/pl.48229b41bbfc47d7af39dae8e8b5276e" };
+const KOREAN = ["kr", "viralk", "kpopwrld"];
 const DAY = 86_400_000, SONGS = 25, SEARCHES = 60;
 export const isYouTube = (url) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(url || "");
 
@@ -12,6 +15,16 @@ const decode = (s) => String(s || "").replace(/&quot;/g, '"').replace(/&#39;/g, 
 export function seconds(iso) { // PT3M41S
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
   return m ? (m[1] || 0) * 3600 + (m[2] || 0) * 60 + +(m[3] || 0) : 0;
+}
+
+/** The songs on an Apple Music playlist's page, in its order, in the chart's own shape. */
+export function playlistSongs(html) {
+  const data = JSON.parse(/<script[^>]*id="serialized-server-data"[^>]*>([^]*?)<\/script>/.exec(html)?.[1] || "{}");
+  const rows = (data.data || []).flatMap((d) => d?.data?.sections || []).flatMap((s) => s?.items || [])
+    .filter((x) => x?.title && x.artistName && x.contentDescriptor?.identifiers?.storeAdamID)
+    .map((x) => ({ id: String(x.contentDescriptor.identifiers.storeAdamID), name: String(x.title), artistName: String(x.artistName) }));
+  if (!rows.length) throw new Error("no songs on the Apple Music playlist page");
+  return rows;
 }
 
 const OTHER = /\b(cover(ed)?|karaoke|reaction|instrumental|sped ?up|slowed|nightcore|8d|tutorial|dance practice|teaser|short(s)?|parody|remix)\b/i;
@@ -35,13 +48,13 @@ function playable(v) {
     && !(r?.blocked || []).includes("ID") && (!r?.allowed || r.allowed.includes("ID")) && v.contentDetails?.contentRating?.ytRating !== "ytAgeRestricted";
 }
 
-/** [state]: { at, songs: {id: [], kr: []}, found: {"artist|song": {v, at}} }, as it was saved. Returns the new one. A chart that
+/** [state]: { at, songs: {id: [], viral: [], …}, found: {"artist|song": {v, at}} }, as it was saved. Returns the new one. A chart that
  *  went wrong keeps its songs, and the searches already paid for are kept: [error] says so, and [at] stays. */
 export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = Date.now() } = {}) {
-  const get = async (url) => {
+  const get = async (url, text) => {
     const r = await fetchImpl(url, { signal: AbortSignal.timeout(10_000) });
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).hostname}`); // never the address: it holds the key
-    return r.json();
+    return text ? r.text() : r.json();
   };
   const yt = (what, q) => get(`https://www.googleapis.com/youtube/v3/${what}?${new URLSearchParams({ ...q, key })}`);
   const found = {};
@@ -50,11 +63,11 @@ export async function fetchMusic(charts, state, { key, fetchImpl = fetch, now = 
   let searches = 0, error = "";
   for (const chart of charts) try {
     if (!CHARTS[chart]) continue;
-    let rows = (await get(`https://rss.applemarketingtools.com/api/v2/${chart}/music/most-played/50/songs.json`)).feed?.results || [];
+    let rows = PLAYLISTS[chart] ? playlistSongs(await get(`https://music.apple.com/id/playlist/${PLAYLISTS[chart]}`, true)) : (await get(`https://rss.applemarketingtools.com/api/v2/${chart}/music/most-played/50/songs.json`)).feed?.results || [];
     if (chart === "kr") rows = rows.filter((r) => (r.genres || []).some((g) => g.name === "K-Pop"));
-    rows = rows.slice(0, SONGS);
+    rows = rows.slice(0, PLAYLISTS[chart] ? 35 : SONGS); // a playlist has to fill up to 90 minutes
     const latin = new Map(); // Korean titles as the rest of the world writes them
-    if (chart === "kr" && rows.length) {
+    if (KOREAN.includes(chart) && rows.length) {
       try {
         const l = await get(`https://itunes.apple.com/lookup?country=us&id=${rows.map((r) => r.id).join(",")}`);
         for (const x of l.results || []) latin.set(String(x.trackId), x);

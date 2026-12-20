@@ -246,7 +246,7 @@ test("courtesy: programmes carry their source, an editor that doesn't know it ke
 });
 
 test("music: a block that follows a chart plays today's songs from YouTube, and keeps them when a day goes wrong", async () => {
-  const { fetchMusic, seconds } = await import("../src/music000.mjs");
+  const { fetchMusic, playlistSongs, seconds } = await import("../src/music000.mjs");
   const { match } = await import("../src/music000.mjs");
   assert.ok(match(["Dynamite"], ["BTS"], "BTS (방탄소년단) 'Dynamite' Official MV", "HYBE LABELS") > 0);
   assert.ok(match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK - ‘뚜두뚜두 (DDU-DU DDU-DU)’ M/V", "BLACKPINK") > match(["DDU-DU DDU-DU"], ["BLACKPINK"], "BLACKPINK DDU-DU DDU-DU Lyrics", "Fan"));
@@ -267,6 +267,9 @@ test("music: a block that follows a chart plays today's songs from YouTube, and 
     if (u.pathname.endsWith("/search")) { const n = /Song (\d)/.exec(u.searchParams.get("q"))[1]; return j({ items: [{ id: { videoId: vid(99) }, snippet: { title: "Something else" } }, { id: { videoId: vid(98) }, snippet: { title: `Song ${n} MV`, channelTitle: "Somebody" } }, { id: { videoId: vid(97) }, snippet: { title: `Artist ${n} - Song ${n} (Cover)` } }, { id: { videoId: vid(n) }, snippet: { title: `Artist ${n} - Song ${n} [MV]` } }] }); }
     return j({ items: u.searchParams.get("id").split(",").map((id, i) => ({ id, snippet: { title: `Artist ${+id.slice(5)} - Song ${+id.slice(5)} [MV]`, channelTitle: "Label" }, status: { embeddable: i !== 0 }, contentDetails: { duration: "PT3M20S", ...(i === 1 ? { regionRestriction: { blocked: ["ID"] } } : {}) } })) });
   };
+  const page = `<script type="application/json" id="serialized-server-data">${JSON.stringify({ data: [{ data: { sections: [{ items: [{ title: "Header" }] }, { items: [{ title: "Song 2", artistName: "Artist 2", contentDescriptor: { identifiers: { storeAdamID: "2" } } }] }] } }] })}</script>`;
+  assert.deepEqual(playlistSongs(page), [{ id: "2", name: "Song 2", artistName: "Artist 2" }]);
+  assert.throws(() => playlistSongs("<html></html>"), /no songs/); // a changed page keeps yesterday's songs
   const first = await fetchMusic(["id"], {}, { key: "K", fetchImpl, now: 1000 });
   assert.equal(first.songs.id.length, 7); // one may not be embedded, one is blocked here
   assert.deepEqual([first.songs.id[0].title, first.songs.id[0].url, first.songs.id[0].duration, first.songs.id[0].source], ["Artist 2 – Song 2 (feat. X)", `https://www.youtube.com/watch?v=${vid(2)}`, 200, "YouTube · Label"]);
