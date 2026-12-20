@@ -113,7 +113,9 @@ final class LiveGrid {
         chans = list;
         View f = a.getCurrentFocus();
         Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
-        redraw(on != null ? (int) on[2] : 0, on != null ? (Epg.Programme) on[1] : null);
+        int row = on != null ? list.indexOf(on[0]) : 0; // the list may come back in another order
+        if (row < 0) redraw(Math.min((int) on[2], Math.max(0, list.size() - 1)), null); // that channel is gone
+        else redraw(row, on != null ? (Epg.Programme) on[1] : null);
     }
 
     private Epg.Programme keep; // found again by itself where it still exists: narrow cells are drawn wider than their time
