@@ -111,12 +111,12 @@ final class LiveGrid {
     void show(List<LocalTv.Entry> list) {
         if (list != chans) chanCells.clear(); // a new list: old cells (and their logos) can go
         chans = list;
-        int focusRow = 0;
         View f = a.getCurrentFocus();
-        if (f != null && f.getTag() instanceof Object[]) focusRow = (int) ((Object[]) f.getTag())[2];
-        rebuild(focusRow, -1);
+        Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
+        redraw(on != null ? (int) on[2] : 0, on != null ? (Epg.Programme) on[1] : null);
     }
 
+    private Epg.Programme keep; // found again by itself where it still exists: narrow cells are drawn wider than their time
     /** Channel 000 (the first row) changed: redraw around the programme the viewer is on. False when they are far down the list; ask again later. */
     boolean onceChanged() {
         if (chans.isEmpty() || chans.get(0) != LiveTv.ONCE_CHANNEL) return true;
@@ -124,9 +124,15 @@ final class LiveGrid {
         Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
         int row = on != null ? (int) on[2] : f == null ? 0 : -1; // focus outside the grid stays there
         if (row >= BATCH) return false;
-        Epg.Programme p = on != null ? (Epg.Programme) on[1] : null;
-        rebuild(row, p != null ? Math.max(0, x(p.getStart().toEpochMilli())) : -1);
+        redraw(row, on != null ? (Epg.Programme) on[1] : null);
         return true;
+    }
+
+    /** New data under the viewer: every row again, with focus on the programme [p] they were on. */
+    private void redraw(int row, Epg.Programme p) {
+        keep = p;
+        rebuild(row, p != null ? Math.max(0, x(p.getStart().toEpochMilli())) : -1);
+        keep = null;
     }
 
     /** Draw the ruler and every row for the current window; focus [row], at the cell under [atX] (or the one on air). */
@@ -189,7 +195,7 @@ final class LiveGrid {
                 int w = Math.max(px(8), x1 - used);
                 View b = cell(e, p, i, w, now);
                 r.addView(b, new LinearLayout.LayoutParams(w, -1));
-                if (i == row && (want[0] == null || (atX >= 0 ? used <= atX : !p.getStart().isAfter(now)))) want[0] = b;
+                if (i == row && (want[0] == null || p.equals(keep) || (!in.contains(keep) && (atX >= 0 ? used <= atX : !p.getStart().isAfter(now))))) want[0] = b;
                 used += w;
             }
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, rowH); rp.bottomMargin = px(6);

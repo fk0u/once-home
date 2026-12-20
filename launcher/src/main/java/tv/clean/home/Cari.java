@@ -95,11 +95,15 @@ final class Cari extends FrameLayout implements Sheet {
 
     /** Channel 000's schedule can be searched too: followed while the sheet is open, keeping the viewer's place in the results. */
     private List<Epg.Programme> onceSeen;
+    private Epg.Programme onceOn;
     private final Runnable onceFollow = new Runnable() { @Override public void run() {
         Channel000.guide(null);
         List<Epg.Programme> rows = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
-        if (rows != onceSeen) {
-            onceSeen = rows;
+        Instant t = Instant.now();
+        Epg.Programme p = null;
+        for (Epg.Programme q : rows) if (!q.getStart().isAfter(t) && q.getStop().isAfter(t)) { p = q; break; }
+        if (rows != onceSeen || !java.util.Objects.equals(p, onceOn)) { // a new schedule, or the next programme began
+            onceSeen = rows; onceOn = p;
             View f = results.findFocus();
             Object on = f != null ? f.getTag() : null;
             if (query.length() > 0) update();
