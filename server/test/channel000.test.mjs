@@ -334,7 +334,7 @@ test("running order: every video to its end, the next one waits, and what is lef
     if (i) assert.equal(r.start, g[i - 1].end);
     assert.ok(r.program);
     if (!r.program.live && !r.program.promo && i && i < g.length - 1) assert.equal(r.end - r.start, r.program.duration * 1000, r.program.title);
-    if (r.program.promo && i && i < g.length - 1) { assert.ok(r.end - r.start <= 45 * 60_000); assert.match(r.program.title, /^Segera: /); assert.ok(!g[i + 1].program.promo); }
+    if (r.program.promo && i && i < g.length - 1) { assert.ok(r.end - r.start <= 45 * 60_000); assert.match(r.program.title, /^(Segera|Lanjut): /); assert.ok(!g[i + 1].program.promo); }
   }
   for (const day of [0, 1, 2]) { // no block starts more than a few minutes late
     const hits = g.find((r) => r.block?.id === "hits" && r.start >= from + day * 864e5), due = at("2026-12-10T08:00:00Z") + day * 864e5;
@@ -342,5 +342,14 @@ test("running order: every video to its end, the next one waits, and what is lef
   }
   const mid = g[50]; // the same whenever it is asked, also from a new server
   assert.equal(playing(autoCfg(), mid.start + 1000).start, mid.start);
-  assert.equal(grouped(g).some((r) => /^Segera/.test(r.title)), false); // people's guide lists programmes only
+  assert.equal(grouped(g).some((r) => /^(Segera|Lanjut)/.test(r.title)), false); // people's guide lists programmes only
+});
+
+test("a break between the parts of an episode, and the guide still shows one episode", () => {
+  const ep = cat("ep", "Bincang", 0, { parts: [600, 700, 500].map((duration, i) => ({ url: `https://cdn.example/ep${i}.mp4`, duration })) });
+  const cfg = sanitizeChannel({ name: "ONCE", tz_offset_min: 480, programs: [...library, ep], auto: { on: true, blocks: [block("talk", "Bincang", "19:00", "19:30", ["Bincang"], { whole: true, open: true, max: 1 })] } }).cfg;
+  const g = paced(cfg, at("2026-12-10T10:00:00Z"), 4, 1000), i = g.findIndex((r) => r.program.id === "ep"), five = g.slice(i, i + 5);
+  assert.deepEqual(five.map((r) => Math.round((r.end - r.start) / 1000)), [600, 52, 700, 52, 500]);
+  assert.deepEqual(five.map((r) => r.program.part), [undefined, [2, 3], undefined, [3, 3], undefined]); assert.equal(five[1].program.title, "Lanjut: EP");
+  const row = grouped(g).filter((r) => r.title === "EP"); assert.equal(row.length, 1); assert.ok(row[0].end - row[0].start >= 1904_000);
 });

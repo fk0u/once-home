@@ -258,7 +258,7 @@ export function toXmltv(cfg, entries, logoUrl) {
 }
 
 /** A programme for the apps. A relayed channel goes by its block's name ("K-Pop ON"), with its own name in the description. */
-const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}), ...(p.promo ? { promo: true } : {}) });
+const publicItem = (p, block) => p && ({ id: p.id, title: (p.live && block?.name) || p.title, description: p.description || (p.live && block?.name ? p.title : ""), category: p.category, poster: p.poster, source: p.source || (p.live ? p.title : ""), ...(p.live ? { live: true } : {}), ...(p.promo ? { promo: true, ...(p.part ? { part: p.part } : {}) } : {}) });
 
 export function createChannel000({ dataDir, token = "", now = () => Date.now(), youtubeKey = "", fetchImpl = fetch } = {}) {
   const enabled = !!dataDir;
@@ -357,7 +357,7 @@ export function createChannel000({ dataDir, token = "", now = () => Date.now(), 
       now: a ? { ...publicItem(a.program, a.block), url: a.program.url, start: new Date(a.start).toISOString(), end: new Date(a.end).toISOString(),
         offset: a.program.live ? 0 : Math.max(0, Math.floor((t - a.start) / 1000)), block: a.block?.name || "" } : null,
       // promos stay in: an app that cannot reach us follows this list by the clock
-      next: next.filter((e) => e.program).slice(0, 8).map((e) => ({ ...publicItem(e.program, e.block), ...(e.program.promo ? { title: e.program.title.replace(/^Segera: /, "") } : {}), url: e.program.url,
+      next: next.filter((e) => e.program).slice(0, 8).map((e) => ({ ...publicItem(e.program, e.block), ...(e.program.promo ? { title: e.program.title.replace(/^(Segera|Lanjut): /, "") } : {}), url: e.program.url,
         start: new Date(e.start).toISOString(), end: new Date(e.end).toISOString() })),
       schedule: schedule(t).filter((e) => !e.gap && Date.parse(e.end) > t).slice(0, 16),
       updated_at: cfg.updated_at,

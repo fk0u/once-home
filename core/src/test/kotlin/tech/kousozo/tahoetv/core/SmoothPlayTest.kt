@@ -74,5 +74,10 @@ class SmoothPlayTest {
         assertEquals(0L, s.jumpMs(t0 + 20_000, 60_000, 20_000, 60_000)); assertEquals(95_000L, s.jumpMs(t0 + 20_000, 115_000, 20_000, 5_000)); assertEquals(40_000L, s.jumpMs(t0 + 700_000, 60_000, 20_000, 70_000))
     }
 
+    @Test fun theCapIsWhatThePlayerBelieves() {
+        assertEquals(5_000_000L, SmoothPlay.believed(5_000_000, 0)); assertEquals(1_000_000L, SmoothPlay.believed(1_000_000, 1_400_000))
+        assertTrue((SmoothPlay.believed(9_000_000, 1_400_000) * 0.7).toLong() in 1_400_000L..1_400_001L) // just enough for that quality
+    }
+
     @Test fun damagedMemoryIsIgnored() { assertEquals("", SmoothPlay("x|a,b|,,,").save()); assertEquals(300_000L, SmoothPlay.startBitrate(90_000)) }
 }

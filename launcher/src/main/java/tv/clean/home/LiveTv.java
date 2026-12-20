@@ -237,7 +237,7 @@ public class LiveTv extends Activity {
         player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON))
                 .setLoadControl(loadControl)
-                .setBandwidthMeter(bwMeter)
+                .setBandwidthMeter(new CappedMeter(bwMeter, () -> smooth.getBitrateCap()))
                 .setLivePlaybackSpeedControl(new androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setTargetLiveOffsetIncrementOnRebufferMs(5_000).build()) // a stall: stay that much further behind
                 .build();
         player.addAnalyticsListener(new AnalyticsListener() {
@@ -248,6 +248,9 @@ public class LiveTv extends Activity {
             @Override public void onVideoDecoderInitialized(EventTime t, String name, long a, long b) {
                 statsVideoDecoder = name != null ? name : "";
                 tech.kousozo.tahoetv.core.DiagLog.add("live", "video decoder " + name);
+            }
+            @Override public void onLoadStarted(EventTime t, androidx.media3.exoplayer.source.LoadEventInfo i, androidx.media3.exoplayer.source.MediaLoadData d) {
+                if (d.dataType == C.DATA_TYPE_MEDIA && d.trackFormat != null && (d.trackType == C.TRACK_TYPE_VIDEO || d.trackType == C.TRACK_TYPE_DEFAULT)) loadingBitrate = Math.max(0, d.trackFormat.bitrate);
             }
             @Override public void onDroppedVideoFrames(EventTime t, int count, long elapsedMs) {
                 droppedFramesCount += Math.max(0, count);
@@ -303,12 +306,12 @@ public class LiveTv extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_BUFFERING && everReady && bufferingSince < 0) {
                     bufferingSince = System.currentTimeMillis();
+                    ui.removeCallbacks(stallWatch); ui.postDelayed(stallWatch, tech.kousozo.tahoetv.core.SmoothPlay.STALL_MS);
                 } else if (s == Player.STATE_READY) {
                     if (bufferingSince > 0) {
                         rebufferCount++;
                         rebufferMs += Math.max(0L, System.currentTimeMillis() - bufferingSince);
                         bufferingSince = -1L;
-                        onRebuffered();
                     }
                     if (!everReady && isRecording()) { tech.kousozo.tahoetv.core.DiagLog.add("live", "rekaman, bukan live → sumber berikutnya"); sawRecording = true; nextSource(); return; } // a finished/old playlist: not live TV, try the backup
                     if (!everReady) {
@@ -374,7 +377,7 @@ public class LiveTv extends Activity {
             if (i < 0) i = 0;
             guideDirty = true;
             if (guide.getVisibility() == View.VISIBLE) buildRows();
-            if (!started) { pendingTune = i; return; } // arrived while hidden: tune when the activity is visible again
+            if (!started) { pendingTune = i; wantedLater = missing; return; } // arrived while hidden: tune when the activity is visible again
             tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
         }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
@@ -600,7 +603,6 @@ public class LiveTv extends Activity {
         final long extraMs = smooth.extraMs(tuning.getTargetOffsetMs()); // this server stalled here before: more video in hand
         if (extraMs > 0) tech.kousozo.tahoetv.core.DiagLog.add("live", "sering tersendat → mulai " + (extraMs / 1000) + " dtk lebih jauh dari siaran");
         androidx.media3.common.TrackSelectionParameters.Builder tsp = player.getTrackSelectionParameters().buildUpon();
-        tsp.setMaxVideoBitrate(smooth.getBitrateCap() > 0 ? smooth.getBitrateCap() : Integer.MAX_VALUE);
         tsp.clearOverridesOfType(C.TRACK_TYPE_AUDIO).clearOverridesOfType(C.TRACK_TYPE_TEXT);
         if (q.getMaxHeight() > 0) tsp.setMaxVideoSize(Integer.MAX_VALUE, q.getMaxHeight()); else tsp.clearVideoSizeConstraints();
         String remAudio = prefs.getString("tr_a_" + chKey, null);
@@ -684,7 +686,7 @@ public class LiveTv extends Activity {
             player.setMediaSource(hls.createMediaSource(built));
         } else player.setMediaSource(factory.createMediaSource(built));
         targetOffsetMs = tuning.getTargetOffsetMs() + extraMs;
-        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L;
+        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; loadingBitrate = 0; droppedFramesCount = 0L;
         statsVideoDecoder = ""; statsAudioDecoder = "";
         player.setRepeatMode(ONCE_URL.equals(order.get(source).getUrl()) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF); // 000 loops
         long at = Channel000.offsetMs(c.getUrl()); // channel 000: join the programme at the second it is at
@@ -918,16 +920,25 @@ public class LiveTv extends Activity {
     tech.kousozo.tahoetv.core.SmoothPlay smooth;
     private boolean tightNow, zapped = true; private long bufferedSeen;
 
+    /** The video now being fetched: after a stall that can be a heavier one than the picture on screen. */
+    private int loadingBitrate;
+    /** While the picture stands still, not after it: waiting for a heavy piece to arrive is what makes a stall long. */
+    private final Runnable stallWatch = new Runnable() { @Override public void run() {
+        if (player == null || bufferingSince < 0 || !everReady || !player.getPlayWhenReady()) return;
+        ui.postDelayed(this, tech.kousozo.tahoetv.core.SmoothPlay.AGAIN_MS);
+        onRebuffered();
+    }};
+
     void onRebuffered() {
         long now = System.currentTimeMillis();
         if (player == null || timeshifted || now - lastDriftFix < 10_000) return; // our own jump, not a slow connection
         Format f = player.getVideoFormat();
-        int playing = f == null ? 0 : Math.max(0, f.bitrate);
+        int playing = Math.max(loadingBitrate, f == null ? 0 : f.bitrate);
         tech.kousozo.tahoetv.core.SmoothPlay.Step step = smooth.stalled(now, playing, bwMeter.getBitrateEstimate(), videoBitrate(false) < playing,
                 list.get(index) != ONCE_CHANNEL && source + 1 < order.size());
         prefs.edit().putString("smooth", smooth.save()).putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply();
         if (step == tech.kousozo.tahoetv.core.SmoothPlay.Step.Lighter) {
-            applyBitrateCap();
+            if (player.getPlaybackState() == Player.STATE_BUFFERING) { player.stop(); player.prepare(); } // drop the heavy piece, go on from here in the lighter quality
             tech.kousozo.tahoetv.core.DiagLog.add("live", "buffering berulang → kualitas diturunkan ke ≤ " + (smooth.getBitrateCap() / 1000) + " kbps");
         } else if (step == tech.kousozo.tahoetv.core.SmoothPlay.Step.NextSource) {
             tech.kousozo.tahoetv.core.DiagLog.add("live", "buffering berulang, hanya satu kualitas → sumber berikutnya");
@@ -943,18 +954,12 @@ public class LiveTv extends Activity {
         return best ? top : low;
     }
 
-    private void applyBitrateCap() {
-        int cap = smooth.getBitrateCap();
-        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setMaxVideoBitrate(cap > 0 ? cap : Integer.MAX_VALUE).build());
-    }
-
     /** Every 2 s from the watchdog: a little slower while the buffer is nearly empty, the quality back up after a calm stretch. */
     private void smoothTick(long now) {
         if (timeshifted || !everReady || !player.isPlaying() || Channel000.offsetMs(order.get(source).getUrl()) > 0) { setSpeed(1f); return; }
         Timeline tl = player.getCurrentTimeline();
         if (!tl.isEmpty() && player.isCurrentMediaItemLive()) smooth.window(tl.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window()).getDurationMs());
         if (smooth.tick(now, player.getTotalBufferedDuration(), bwMeter.getBitrateEstimate(), videoBitrate(true), tightNow || !(player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET))) {
-            applyBitrateCap();
             tech.kousozo.tahoetv.core.DiagLog.add("live", "jaringan lancar lagi → kualitas " + (smooth.getBitrateCap() > 0 ? "≤ " + (smooth.getBitrateCap() / 1000) + " kbps" : "penuh"));
         }
         setSpeed(smooth.getSpeed());
@@ -2328,7 +2333,7 @@ public class LiveTv extends Activity {
         started = true; thirdIn(9_000); ui.removeCallbacks(bugTick); ui.post(bugTick); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
         if (songsLeft) { songsLeft = false; ui.post(c000Next); }
         live = this;
-        if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
+        if (pendingTune >= 0 && player != null) { int i = pendingTune; String[] later = wantedLater; pendingTune = -1; tune(i); wantedLater = later; recordWhenReady(getIntent()); }
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm != null && netCallback == null) {

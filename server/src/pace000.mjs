@@ -1,18 +1,21 @@
 // Channel 000's running order: the line-up (channel000.mjs, auto000.mjs) says what belongs when, this says what really plays.
 //  - every video plays to its end; what follows waits for it (a few minutes late at most),
 //  - a video that would end much too late makes room for a shorter one of the same kind,
-//  - what is left over, and every change of programme, is a promo of what comes next, shown by the player page.
+//  - what is left over, every change of programme and every break between an episode's parts is ONCE's own: advertisements
+//    and what comes next, shown by the player page.
 // Worked out a day at a time from the line-up alone: the same config always gives the same seconds, also after a restart.
 const DAY = 86_400_000, LATE = 5 * 60_000, SHORTEST = 45_000, LONG = 4 * 60_000;
 /** Between two programmes. Also the time a screen on a slow line has to finish its video. */
 export const BUMPER = 30_000;
+/** Between two parts of an episode: the jingle, two advertisements and "we're back" (website/public/channel/ads.js). */
+export const BREAK = 52_000;
 /** Not a video: the apps hand YouTube addresses to our player page, which shows the promo itself. */
 export const PROMO_URL = "https://www.youtube.com/watch?once=promo";
 
 const name = (r) => (r.block && !r.block.whole ? r.block.name : r.program.title);
 const promo = (start, end) => ({ start, end, program: { id: "once-promo", promo: true, live: false, url: PROMO_URL, title: "ONCE", description: "", category: "", poster: "", source: "" } });
 /** What people see as one programme. */
-const groupOf = (r) => (r.block && !r.block.whole ? `b:${r.block.name}` : r.program ? `p:${r.program.id}` : "song");
+const groupOf = (r) => (r.block && !r.block.whole ? `b:${r.block.id || r.block.name}` : r.program ? `p:${r.program.id}` : "song");
 
 /** The line-up's rows as what they stand for: a video, or an episode with all its parts. [from]: when it may start. */
 function unitsOf(rows) {
@@ -24,7 +27,7 @@ function unitsOf(rows) {
     if (last && last.program?.parts && last.program.id === r.program?.id) { last.to = r.end; continue; }
     const p = r.program, videos = p?.parts || [p];
     out.push({ program: p, block: r.block, from, to: r.end, joined: r.start < from - 1000 || (p?.parts && p.url !== p.parts[0].url),
-      still: !p || p.live, ms: p ? videos.reduce((s, x) => s + x.duration * 1000, 0) : 0 });
+      still: !p || p.live, ms: p ? videos.reduce((s, x) => s + x.duration * 1000, (videos.length - 1) * BREAK) : 0 });
   }
   return out;
 }
@@ -40,7 +43,8 @@ function day(mid, begin, lineup, pool, songs) {
   const lead = (u) => (last()?.program && !last().program.promo && !last().program.live && groupOf(last()) !== groupOf(u) ? BUMPER : 0);
   const place = (u) => {
     breakUntil(t + lead(u));
-    for (const v of u.program.parts || [null]) {
+    for (const [i, v] of (u.program.parts || [null]).entries()) {
+      if (i) { breakUntil(t + BREAK); last().program.part = [i + 1, u.program.parts.length]; }
       const program = v ? { ...u.program, url: v.url, duration: v.duration } : u.program;
       out.push({ program, start: t, end: t += program.duration * 1000, block: u.block });
     }
@@ -71,7 +75,7 @@ function day(mid, begin, lineup, pool, songs) {
     if (!r.program?.promo) return;
     const next = out.slice(i + 1, i + 3).find((x) => x.program) || (i === out.length - 1 ? lineup(mid + DAY).find((x) => x.program) : null);
     r.program.duration = Math.round((r.end - r.start) / 1000);
-    if (next) { r.program.title = `Segera: ${name(next)}`; r.program.poster = next.program.poster || ""; }
+    if (next) { r.program.title = `${r.program.part ? "Lanjut" : "Segera"}: ${r.program.part ? next.program.title : name(next)}`; r.program.poster = next.program.poster || ""; }
   });
   return { rows: out, end: t };
 }

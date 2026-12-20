@@ -10,7 +10,8 @@
      jumping ahead at every stall: a jump throws the loaded video away and stalls again. YouTube's rules: the player is
      always visible and nothing is drawn over it, so the channel's logo, what is on, who it is courtesy of and the clock stand
      under it; only once a video has ended does the ONCE card take its place. Between two programmes and in empty time the
-     schedule holds a promo (server/src/pace000.mjs): then the card shows what comes next, with music. ES5 (old TVs). -->
+     schedule holds a break (server/src/pace000.mjs): then the card shows ONCE's own advertisements (ads.js) and what comes
+     next, with music. ES5 (old TVs). -->
 <style>
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0d1514; color: #fff6ec; font-family: Quicksand, "Noto Sans", Roboto, sans-serif; }
@@ -38,6 +39,18 @@ body { display: flex; flex-direction: column; align-items: center; }
 #promo p { font-size: .78em; line-height: 1.5; color: rgba(255, 246, 236, .78); max-height: 4.5em; overflow: hidden; }
 #promo .row { display: flex; align-items: baseline; padding: .38em 0; border-top: 1px solid rgba(255, 246, 236, .14); font-weight: 700; }
 #promo .row b { width: 4.2em; color: #ffb066; flex-shrink: 0; } #promo .row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#promo.ad > * { -webkit-animation: none; animation: none; }
+#promo .scene { position: absolute; left: 7%; right: 7%; top: 0; bottom: 14%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+#promo .w { font-weight: 800; font-size: 3em; line-height: 1.16; letter-spacing: -.02em; -webkit-animation: pop .42s both; animation: pop .42s both; }
+#promo .w.x { font-size: 5.2em; line-height: 1.05; } #promo .w.s { font-size: 1.5em; letter-spacing: 0; line-height: 1.35; }
+#promo .offer { width: 56%; } #promo .offer .w.x { font-size: 3.9em; } #promo .offer .s { font-size: 1.25em; margin-top: .5em; } #promo .url { font-weight: 700; opacity: .9; }
+#promo .qr { position: absolute; right: 0; top: 50%; width: 13em; height: 13em; margin-top: -6.5em; border-radius: .6em; -webkit-animation: pop .5s .25s both; animation: pop .5s .25s both; }
+#promo .bars { position: absolute; left: 0; right: 0; bottom: 0; height: 13%; display: flex; align-items: flex-end; opacity: .85; }
+#promo .bars i { flex: 1; margin: 0 .16em; border-radius: .2em .2em 0 0; background: currentColor; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation: beat .5s ease-in-out infinite alternate; animation: beat .5s ease-in-out infinite alternate; }
+@-webkit-keyframes pop { 0% { opacity: 0; -webkit-transform: translateY(.5em) scale(.86); } 60% { opacity: 1; -webkit-transform: translateY(-.06em) scale(1.04); } 100% { opacity: 1; -webkit-transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: translateY(.5em) scale(.86); } 60% { opacity: 1; transform: translateY(-.06em) scale(1.04); } 100% { opacity: 1; transform: none; } }
+@-webkit-keyframes beat { from { -webkit-transform: scaleY(.25); } to { -webkit-transform: scaleY(1); } }
+@keyframes beat { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 @-webkit-keyframes rise { from { opacity: 0; -webkit-transform: translateY(.6em); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
 #text { flex: 1; min-width: 0; }
@@ -53,10 +66,11 @@ body { display: flex; flex-direction: column; align-items: center; }
 <body>
 <div id="stage"><div id="box"><div id="yt"></div><div id="card"><img id="cardLogo" src="/assets/logo-mark.svg" alt=""><div id="promo"></div></div></div></div>
 <div id="bar"><img id="logo" src="/assets/logo-mark.svg" alt=""><i></i><div id="text"><div id="kicker"></div><div id="title">ONCE</div><div id="source"></div></div><div id="next"></div><div id="clock"></div></div>
+<script src="/channel/ads.js"></script>
 <script>
 (function () {
   'use strict';
-  var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.', 'Segera tayang', 'Jadwal ONCE TV', 'Nanti pukul ', 'Musik: '], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.', 'Coming up', 'On ONCE TV', 'Later at ', 'Music: '], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。', '即将播出', 'ONCE TV 节目表', '稍后 ', '音乐：'] };
+  var WORDS = { id: ['Sedang tayang', 'Sumber: ', 'Berikutnya: ', 'Video ini tidak bisa diputar. Lagu berikutnya segera mulai.', 'Segera tayang', 'Jadwal ONCE TV', 'Nanti pukul ', 'Iklan', 'Sesi ', ' dari ', 'Kita jeda dulu'], en: ['Now playing', 'Courtesy: ', 'Next: ', 'This video cannot play. The next song starts soon.', 'Coming up', 'On ONCE TV', 'Later at ', 'Advertisement', 'Part ', ' of ', 'A short break'], zh: ['正在播放', '来源：', '下一首：', '该视频无法播放，下一首即将开始。', '即将播出', 'ONCE TV 节目表', '稍后 ', '广告', '第 ', ' / ', '稍事休息'] };
   var lang = (/[?&]lang=(\w\w)/.exec(location.search) || [])[1], W = WORDS[lang] || WORDS[lang ? 'en' : 'id'];
   function $(id) { return document.getElementById(id); }
   var LATE = 90; // seconds a screen may run behind the schedule
@@ -96,55 +110,104 @@ body { display: flex; flex-direction: column; align-items: center; }
   function clock() { var d = new Date(Date.now() - shift); $('clock').textContent = hhmm(d); clearTimeout(ticking); ticking = setTimeout(clock, 60200 - d.getTime() % 60000); }
   function card(up) { stopPromo(); $('card').className = up ? 'show' : ''; }
 
-  /* ---- promos: ONCE's own, in place of advertisements ---- */
-  var slideTimer = 0, slideNo = 0, bed = null, muted = false, volTimer = 0;
+  /* ---- breaks: ONCE's own advertisements (ads.js) and what comes next ---- */
+  var AD = 16, timers = [], bed = null, spot = null, muted = false, fades = {}, loaded = {};
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function real(t) { return String(t || '').replace(/^(Segera|Lanjut): /, ''); }
   function words(kicker, r, wide) { return '<div class="words' + (wide ? ' wide' : '') + '"><small>' + esc(kicker) + '</small><h2>' + esc(r.title) + '</h2><p>' + esc(String(r.description || '').slice(0, 180)) + '</p></div>'; }
   function feature(kicker, r) { var art = /^https:/.test(r.poster || ''); return (art ? '<img class="art' + (/ytimg\.com/.test(r.poster) ? ' still' : '') + '" src="' + esc(r.poster) + '" alt="" onerror="this.style.display=\'none\'">' : '') + words(kicker, r, !art); }
-  /** What comes next, the schedule, and something from later today, in turn. */
-  function slides() {
-    var now = Date.now() - shift, rows = [], out = [], i, r, list = '';
-    for (i = 0; i < plan.length; i++) if (Date.parse(plan[i].start) > now) rows.push(plan[i]);
-    if (!rows.length) return [words('ONCE TV', { title: on ? on.title.replace(/^Segera: /, '') : 'ONCE TV' }, true)];
-    out.push(feature(W[4], rows[0]));
+  function coming() { var now = Date.now() - shift, rows = [], i; for (i = 0; i < plan.length; i++) if (Date.parse(plan[i].start) > now) rows.push(plan[i]); return rows; }
+  function nextUp() {
+    if (on.part) return feature(W[8] + on.part[0] + W[9] + on.part[1], { title: real(on.title), poster: on.poster });
+    var r = coming()[0]; return feature(W[4], r && r.title === real(on.title) ? r : { title: real(on.title), poster: on.poster });
+  }
+  function schedule() {
+    var rows = coming(), list = '', i;
     for (i = 0; i < rows.length && i < 6; i++) list += '<div class="row"><b>' + hhmm(new Date(Date.parse(rows[i].start))) + '</b><span>' + esc(rows[i].title) + '</span></div>';
-    out.push('<div class="words wide"><small>' + esc(W[5]) + '</small><div style="height:.5em"></div>' + list + '</div>');
-    for (i = 1; i < rows.length; i++) { r = rows[i]; if (r.poster && r.description && r.title !== rows[0].title) out.push(feature(W[6] + hhmm(new Date(Date.parse(r.start))), r)); }
-    return out.slice(0, 6);
+    return list ? '<div class="words wide"><small>' + esc(W[5]) + '</small><div style="height:.5em"></div>' + list + '</div>' : nextUp();
   }
-  function slide() {
-    var s = slides(), box = $('promo');
-    box.className = 'out';
-    setTimeout(function () { box.innerHTML = s[slideNo++ % s.length]; box.className = ''; }, slideNo ? 600 : 0);
-    slideTimer = setTimeout(slide, 8000);
+  function later(n) {
+    var rows = coming(), out = [], i; for (i = 1; i < rows.length; i++) if (rows[i].poster && rows[i].description && rows[i].title !== rows[0].title) out.push(rows[i]);
+    return out.length ? feature(W[6] + hhmm(new Date(Date.parse(out[n % out.length].start))), out[n % out.length]) : schedule();
   }
-  function volume(to, then) { // the music comes and goes softly
-    clearInterval(volTimer);
-    volTimer = setInterval(function () {
-      var v = bed.volume + (to > bed.volume ? 0.05 : -0.05);
-      if (Math.abs(to - bed.volume) <= 0.05) { v = to; clearInterval(volTimer); if (then) then(); }
-      bed.volume = Math.max(0, Math.min(1, v));
-    }, 60);
+
+  /** What fills [secs]: between parts the jingle, advertisements and "back in a moment"; otherwise advertisements in turn with
+   *  the schedule, and at the end what comes next. An advertisement is shown whole or not at all. */
+  function rundown(secs, parts) {
+    var ads = window.ONCE_ADS || [], no = Math.floor(Date.parse(on.start) / 60000), out = [], last = parts ? 6 : 8, t = secs - last, i = 0, turn;
+    if (parts && t >= 6) { out.push(['jingle', 6]); t -= 6; }
+    for (turn = 0; t >= 6; turn++) {
+      if (ads.length && t >= AD && (parts || turn % 2 === 0)) { out.push(['ad', AD, ads[(no + i++) % ads.length]]); t -= AD; }
+      else if (parts) break;
+      else { out.push([turn % 4 === 3 ? 'later' : 'plan', Math.min(t, 8), turn]); t -= Math.min(t, 8); }
+    }
+    out.push(['next', last + Math.max(0, t)]);
+    return out;
   }
+  function after(secs, f) { timers.push(setTimeout(f, secs * 1000)); }
+  function put(html) { var b = $('promo'); b.className = 'out'; after(0.35, function () { b.innerHTML = html; b.className = ''; b.style.background = b.style.color = ''; }); }
+
+  /** One advertisement: big words in time with the voice, bars that dance with the music, then the name with its QR code. */
+  function advert(a) {
+    var b = $('promo'), bars = '', i;
+    for (i = 0; i < 28; i++) bars += '<i style="-webkit-animation-duration:' + (0.5 * (1 + i % 2)) + 's;animation-duration:' + (0.5 * (1 + i % 2)) + 's;-webkit-animation-delay:-' + (i * 37 % 50) / 100 + 's;animation-delay:-' + (i * 37 % 50) / 100 + 's;height:' + (30 + i * 53 % 70) + '%"></i>';
+    b.className = 'ad'; b.style.background = a.bg; b.style.color = a.ink;
+    b.innerHTML = '<div class="scene"></div><div class="bars" style="color:' + a.pop + '">' + bars + '</div>';
+    var scene = b.firstChild;
+    a.scenes.forEach(function (s) {
+      after(s[0], function () {
+        scene.innerHTML = s[1].map(function (w, k) { return '<div class="w ' + (w[2] || '') + '" style="-webkit-animation-delay:' + w[0] + 's;animation-delay:' + w[0] + 's' + (w[2] === 'x' || k === s[1].length - 1 ? ';color:' + a.pop : '') + '">' + esc(w[1]) + '</div>'; }).join('');
+      });
+    });
+    if (a.end) after(a.end[0], function () {
+      var n = a.qr[0];
+      scene.innerHTML = '<div class="offer"><div class="w x" style="color:' + a.pop + '">' + esc(a.name) + '</div><div class="w s">' + esc(a.end[1]) + '</div><div class="w s url">' + esc(a.url) + '</div></div>'
+        + '<svg class="qr" viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + a.qr[1] + '" fill="#111"/></svg>';
+    });
+  }
+
+  function sound(id, loop) { if (!window.Audio) return null; var a = new Audio('/channel/ads/' + id + '.m4a'); a.loop = !!loop; a.muted = muted; return a; }
+  function fade(a, name, to) { // softly up or down, and off at zero
+    if (!a) return;
+    clearInterval(fades[name]);
+    if (to && a.paused) { a.volume = 0; var p = a.play(); if (p && p['catch']) p['catch'](function () { }); } // a browser that wants a click first: no sound
+    fades[name] = setInterval(function () {
+      var v = a.volume + (to > a.volume ? 0.06 : -0.06);
+      if (Math.abs(to - a.volume) <= 0.06) { v = to; clearInterval(fades[name]); if (!to) a.pause(); }
+      a.volume = Math.max(0, Math.min(1, v));
+    }, 40);
+  }
+  function voice(id) { fade(bed, 'bed', 0); if (spot) spot.pause(); spot = loaded[id] || sound(id); delete loaded[id]; if (spot) { clearInterval(fades.spot); spot.muted = muted; spot.volume = 1; var p = spot.play(); if (p && p['catch']) p['catch'](function () { }); } }
+  function caption(k, t, s) { $('kicker').textContent = k; $('title').textContent = t; $('source').textContent = s; $('next').textContent = ''; }
+
   function startPromo() {
-    $('card').className = 'show promo'; clearTimeout(slideTimer); slideNo = 0; slide();
-    if (!window.Audio) return;
-    if (!bed) { bed = new Audio('/channel/promo.m4a'); bed.loop = true; }
-    bed.muted = muted; bed.volume = 0;
-    var p = bed.play(); if (p && p['catch']) p['catch'](function () { }); // a browser that wants a click first: a silent promo
-    volume(0.6);
+    stopPromo(); $('card').className = 'show promo'; $('promo').innerHTML = ''; $('promo').style.background = $('promo').style.color = '';
+    var t = 0;
+    rundown(Math.max(4, -since(on.end)), on.part).forEach(function (s) {
+      if (s[0] === 'ad') loaded[s[2].id] = loaded[s[2].id] || sound(s[2].id); // loaded ahead: the words keep time with the voice
+      after(t, function () {
+        if (s[0] === 'ad') { caption(W[7], s[2].name, s[2].url); voice(s[2].id); advert(s[2]); return; }
+        caption(on.part ? W[10] : W[4], real(on.title), on.part ? W[8] + on.part[0] + W[9] + on.part[1] : '');
+        if (s[0] === 'jingle') { voice('jeda'); advert({ bg: '#ff8a3d', ink: '#23120a', pop: '#fff6ec', scenes: [[0, [[0.5, 'Jangan ke'], [0.8, 'mana-mana!', 'x']]], [1.9, [[0, 'Sebentar lagi lanjut', 's'], [0.5, real(on.title)]]]] }); return; }
+        if (!bed) bed = sound('bed', true);
+        fade(bed, 'bed', 0.6);
+        put(s[0] === 'plan' ? schedule() : s[0] === 'later' ? later(s[2]) : nextUp());
+      });
+      t += s[1];
+    });
   }
-  function stopPromo() { clearTimeout(slideTimer); slideTimer = 0; if (bed && !bed.paused) volume(0, function () { bed.pause(); }); }
+  function stopPromo() { while (timers.length) clearTimeout(timers.pop()); if (bed && !bed.paused) fade(bed, 'bed', 0); if (spot && !spot.paused) fade(spot, 'spot', 0); }
+
   function brand(url) { url = url || '/assets/logo-mark.svg'; if ($('logo').getAttribute('src') !== url) { $('logo').src = url; $('cardLogo').src = url; } }
   $('logo').onerror = function () { brand('/assets/logo-mark.svg'); };
 
   function show() {
     var p = cur || on, n = key(p) === key(on) ? next : on;
-    if (isPromo(p)) { $('kicker').textContent = W[4]; $('title').textContent = p.title.replace(/^Segera: /, ''); $('source').textContent = W[7] + '“Bossa Antigua”, Kevin MacLeod (CC BY 4.0)'; $('next').textContent = ''; fit(); return; }
+    if (isPromo(p)) { if (cur !== p) caption(W[4], real(p.title), ''); fit(); return; }
     $('kicker').textContent = W[0] + (p && p.block ? '  ·  ' + p.block : '');
     $('title').textContent = p ? p.title : 'ONCE';
     $('source').textContent = p && p.source ? W[1] + p.source : '';
-    $('next').textContent = n && !(p && n.title === p.title) ? W[2] + n.title : '';
+    $('next').textContent = n && !(p && real(n.title) === p.title) ? W[2] + real(n.title) : '';
     fit();
   }
 
@@ -237,7 +300,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   /** Apps with the sound control: "once:mute" / "once:unmute" / "once:pause" / "once:play". */
   window.addEventListener('message', function (e) {
     if (!ready) return;
-    if (e.data === 'once:mute' || e.data === 'once:unmute') { muted = e.data === 'once:mute'; if (bed) bed.muted = muted; }
+    if (e.data === 'once:mute' || e.data === 'once:unmute') { muted = e.data === 'once:mute'; if (bed) bed.muted = muted; if (spot) spot.muted = muted; }
     if (e.data === 'once:mute') player.mute(); else if (e.data === 'once:unmute') player.unMute();
     else if (e.data === 'once:pause') { paused = true; holdAt = stuckAt = 0; clearTimeout(failTimer); if (isPromo(cur)) stopPromo(); else player.pauseVideo(); } else if (e.data === 'once:play') { paused = false; play(false); }
   });

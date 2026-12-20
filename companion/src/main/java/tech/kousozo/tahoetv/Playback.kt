@@ -271,10 +271,13 @@ object Playback {
             DefaultRenderersFactory(c).setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON),
         ).setLoadControl(loadControl)
-            .setBandwidthMeter(bandwidth(c))
+            .setBandwidthMeter(CappedMeter(bandwidth(c)) { smooth?.bitrateCap ?: 0 })
             .setLivePlaybackSpeedControl(androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setTargetLiveOffsetIncrementOnRebufferMs(5_000).build()) // a stall: stay that much further behind
             .build().also { p ->
         p.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+            override fun onLoadStarted(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, i: androidx.media3.exoplayer.source.LoadEventInfo, d: androidx.media3.exoplayer.source.MediaLoadData) {
+                if (d.dataType == C.DATA_TYPE_MEDIA && (d.trackType == C.TRACK_TYPE_VIDEO || d.trackType == C.TRACK_TYPE_DEFAULT)) d.trackFormat?.let { loadingBitrate = maxOf(0, it.bitrate) }
+            }
             override fun onAudioDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, a: Long, b: Long) {
                 statsAudioDecoder = name; DiagLog.add("live", "audio decoder $name")
             }
@@ -328,6 +331,7 @@ object Playback {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_BUFFERING && everReady && bufferingSince < 0) {
                     bufferingSince = System.currentTimeMillis()
+                    ui.removeCallbacks(stallWatch); ui.postDelayed(stallWatch, tech.kousozo.tahoetv.core.SmoothPlay.STALL_MS)
                     return
                 }
                 if (state != Player.STATE_READY) return
@@ -338,7 +342,6 @@ object Playback {
                     bufferingSince = -1L
                     // every freeze is written down (when, how long, how far behind live, bandwidth) so a report says why
                     DiagLog.add("live", "freeze ${stall} ms, behind live ${p.currentLiveOffset} ms, ~${bandwidthKbps} kbps, ${streams.getOrNull(source)?.url?.substringBefore('?')}")
-                    if (!Channel000.isOnce(entry) && System.currentTimeMillis() - stall - maxOf(startedAt, seekAt) > 3_000 && onStall(c, p)) return // another source starts now (a stall right after the start or a jump is not counted)
                 }
                 // a finished playlist, or a "live" window far in the past, is a recording (yesterday's show on a loop)
                 if (!everReady && isRecording(p, streams.getOrNull(source))) { DiagLog.add("live", "rekaman, bukan live → sumber berikutnya"); sawRecording = true; next(c); return }
@@ -390,19 +393,28 @@ object Playback {
     private fun videoBitrates(p: ExoPlayer): List<Int> = p.currentTracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
         .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { g.getTrackFormat(it).bitrate } }.filter { it > 0 }
 
-    private fun applyBitrateCap(p: ExoPlayer) {
-        val cap = smooth?.bitrateCap ?: 0
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setMaxVideoBitrate(if (cap > 0) cap else Int.MAX_VALUE).build()
+    /** The video now being fetched: after a stall that can be a heavier one than the picture on screen. */
+    private var loadingBitrate = 0
+    /** While the picture stands still, not after it: waiting for a heavy piece to arrive is what makes a stall long. */
+    private val stallWatch = object : Runnable {
+        override fun run() {
+            val p = player ?: return
+            val c = appCtx ?: return
+            if (bufferingSince < 0 || !everReady || !p.playWhenReady || Channel000.isOnce(entry)) return
+            ui.postDelayed(this, tech.kousozo.tahoetv.core.SmoothPlay.AGAIN_MS)
+            if (bufferingSince - maxOf(startedAt, seekAt) > 3_000) onStall(c, p) // not right after the start or a jump
+        }
     }
 
     /** True when it moved to the next source. */
     private fun onStall(c: Context, p: ExoPlayer): Boolean {
         val s = smooth(c)
-        val playing = maxOf(0, p.videoFormat?.bitrate ?: 0)
+        val playing = maxOf(loadingBitrate, p.videoFormat?.bitrate ?: 0)
         val step = s.stalled(System.currentTimeMillis(), playing, meter?.bitrateEstimate ?: 0L, (videoBitrates(p).minOrNull() ?: Int.MAX_VALUE) < playing, source + 1 < streams.size)
         saveSmooth(c)
         when (step) {
-            tech.kousozo.tahoetv.core.SmoothPlay.Step.Lighter -> { applyBitrateCap(p); DiagLog.add("live", "buffering berulang → kualitas diturunkan ke ≤ ${s.bitrateCap / 1000} kbps") }
+            tech.kousozo.tahoetv.core.SmoothPlay.Step.Lighter -> { if (p.playbackState == Player.STATE_BUFFERING) { p.stop(); p.prepare() } // drop the heavy piece, go on from here in the lighter quality
+                DiagLog.add("live", "buffering berulang → kualitas diturunkan ke ≤ ${s.bitrateCap / 1000} kbps") }
             // it works, just too heavy for this connection: not reported as broken
             tech.kousozo.tahoetv.core.SmoothPlay.Step.NextSource -> { DiagLog.add("live", "buffering berulang, hanya satu kualitas → sumber berikutnya"); source++; start(c) }
             tech.kousozo.tahoetv.core.SmoothPlay.Step.None -> {}
@@ -424,7 +436,7 @@ object Playback {
             val tl = p.currentTimeline
             if (live && !tl.isEmpty) s.window(tl.getWindow(p.currentMediaItemIndex, androidx.media3.common.Timeline.Window()).durationMs)
             if (s.tick(now, p.totalBufferedDuration, meter?.bitrateEstimate ?: 0L, videoBitrates(p).maxOrNull() ?: 0, tightNow || !(live || p.duration == C.TIME_UNSET))) {
-                applyBitrateCap(p); DiagLog.add("live", "jaringan lancar lagi → kualitas " + if (s.bitrateCap > 0) "≤ ${s.bitrateCap / 1000} kbps" else "penuh")
+                DiagLog.add("live", "jaringan lancar lagi → kualitas " + if (s.bitrateCap > 0) "≤ ${s.bitrateCap / 1000} kbps" else "penuh")
             }
             if (p.playbackParameters.speed != s.speed) p.setPlaybackSpeed(s.speed)
             if (now - smoothSaved > 120_000) { smoothSaved = now; saveSmooth(c) }
@@ -596,7 +608,7 @@ object Playback {
         }
         DiagLog.add("live", "${e.name} sumber ${source + 1}/${streams.size} ${s.url}")
         everReady = false; retries = 0; message = ""; format = null; paused = false
-        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L
+        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; loadingBitrate = 0; droppedFramesCount = 0L
         statsVideoDecoder = ""; statsAudioDecoder = ""
         val chKey = tech.kousozo.tahoetv.core.PlayPrefs.channelTrackKey(e.channel.channelId, e.name)
         val lp = c.applicationContext.getSharedPreferences("live", 0)
@@ -618,7 +630,6 @@ object Playback {
         }
         val learned = smooth(c)
         learned.begin(s.url, System.currentTimeMillis(), smoothFor != e.channel.url); smoothFor = e.channel.url
-        tsp.setMaxVideoBitrate(if (learned.bitrateCap > 0) learned.bitrateCap else Int.MAX_VALUE)
         p.trackSelectionParameters = tsp.build()
         if (p.playbackParameters.speed != 1f) p.setPlaybackSpeed(1f)
         startedAt = System.currentTimeMillis()

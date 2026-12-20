@@ -12,7 +12,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ### Saluran 000
 - Jadwal baru: SpongeBob siang hari, Viral Hits, On The Spot, dan K-Pop ON dari playlist Apple Music yang sedang ramai.
 - **Video diputar sampai selesai.** Tidak ada lagi acara yang terpotong di tengah. Acara berikutnya menunggu, dan jam di jadwal mengikuti durasi video yang sebenarnya.
-- **Promo ONCE TV** tampil di antara dua acara dan saat ada waktu kosong: acara berikutnya, jadwal hari ini, dan acara nanti malam, dengan musik. Pergantian acara jadi lebih halus.
+- **Jeda iklan dengan musik.** Hitam Putih, On The Spot, dan acara lain yang punya beberapa sesi kini berhenti sebentar di antara sesinya. Iklannya milik ONCE sendiri: ONCE, Tipack, AortaLink, dan jasa kousozo.tech, dengan kode QR yang bisa dipindai. Sesudah itu sesi berikutnya langsung lanjut.
+- **Promo acara** tampil di antara dua acara dan saat ada waktu kosong: acara berikutnya, jadwal hari ini, dan acara nanti malam. Pergantian acara jadi lebih halus.
 - **Lebih jarang tersendat.** Di jaringan yang lambat, layar boleh tertinggal sampai 90 detik dari jadwal, tidak lagi meloncat dan memuat ulang videonya. Setelah tersendat, pemutar mengisi cadangan dulu, dan gambarnya diringankan kalau masih berulang.
 - Jadwal saluran 000 muncul di panduan acara TV dan HP, dan judulnya ikut berganti saat acara berikutnya mulai.
 
@@ -25,8 +26,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ### Semua siaran, lebih tahan jaringan lambat
 - **Pemutar belajar dari jaringanmu.** Kecepatan terakhir dan server yang sering tersendat diingat. Siaran berikutnya langsung mulai dengan kualitas yang pas dan cadangan video lebih banyak.
 - TV: Saluran tidak lagi dimulai ulang beberapa detik setelah TV dibuka.
-- TV dan webOS: Siaran tidak lagi meloncat maju dan membuang video cadangan yang sudah dimuat. Inilah penyebab buffering yang berulang.
-- TV dan HP: Kualitas turun sendiri kalau jaringan berat, lalu naik lagi saat lancar. Saat cadangan menipis, siaran diputar sedikit lebih pelan supaya tidak berhenti.
+- TV dan webOS: Setelah tersendat, siaran tidak lagi buru-buru mengejar siaran langsung dan membuang video cadangan yang sudah dimuat.
+- TV dan HP: Kualitas turun sendiri **saat gambar masih tersendat**, tidak menunggu potongan video yang berat selesai dimuat, lalu naik lagi saat lancar. Saat cadangan menipis, siaran diputar sedikit lebih pelan supaya tidak berhenti.
 - TV dan HP: Saluran yang hanya punya satu kualitas dan terus tersendat pindah ke sumber lain.
 - webOS dan web: Siaran yang sering tersendat diputar sedikit lebih jauh dari siaran langsung.
 

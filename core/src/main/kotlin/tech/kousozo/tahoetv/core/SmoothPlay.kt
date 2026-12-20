@@ -3,7 +3,7 @@ package tech.kousozo.tahoetv.core
 /** Keeps a live channel playing on a poor connection, for the TV and phone players. It learns the way a music app does:
  *  what this connection could carry, and which servers stalled on it, is remembered, so the next start is already right.
  *   - a server that stalled is played further behind live next time (more video in hand),
- *   - repeated stalls lower the picture quality, and a calm stretch raises it again,
+ *   - a stall that lasts, or comes back, lowers the picture quality while it is still going on; a calm stretch raises it again,
  *   - a nearly empty buffer plays a little slower for a while, which nobody hears, instead of stopping,
  *   - a stream with one quality only that still stalls gives way to the channel's next source, once.
  *  No player code here: the apps feed it and apply what it says. Main thread only. */
@@ -63,7 +63,8 @@ class SmoothPlay(saved: String? = null) {
         return minOf(h.level * STEP_MS, room).coerceAtLeast(0L)
     }
 
-    /** The picture stopped to load. [videoBitrate]/[bandwidth] in bit/s, 0 = unknown; [canGoLower] = the stream has a lighter
+    /** The picture stopped to load: told once when it does and again every [AGAIN_MS] while it still stands, so a long stall
+     *  counts as several. [videoBitrate]/[bandwidth] in bit/s, 0 = unknown; [canGoLower] = the stream has a lighter
      *  quality than the one playing; [hasNext] = the channel has another source. */
     fun stalled(now: Long, videoBitrate: Int, bandwidth: Long, canGoLower: Boolean, hasNext: Boolean): Step {
         stalls.addLast(now); lastStall = now; calmSince = now
@@ -124,6 +125,13 @@ class SmoothPlay(saved: String? = null) {
         private const val SLOW_FOR = 90_000L
         private const val SLOW_REST = 180_000L
         private const val MIN_BITRATE = 300_000L
+        /** The first word about a stall, and the next ones. */
+        const val STALL_MS = 1_500L
+        const val AGAIN_MS = 4_000L
+
+        /** What the player may believe about the connection: under a quality cap, no more than that quality needs. Said this way
+         *  (not as a limit on the tracks), a change keeps the video already loaded. */
+        @JvmStatic fun believed(estimate: Long, cap: Int): Long = if (cap > 0) minOf(estimate, (cap / 0.7).toLong() + 1) else estimate
 
         /** The connection speed to start with: the remembered one, as slow as it was. */
         @JvmStatic fun startBitrate(saved: Long): Long = if (saved <= 0L) 5_000_000L else saved.coerceIn(MIN_BITRATE, 80_000_000L)
