@@ -84,10 +84,10 @@ test("a video longer than its slot by a moment still plays to its end; then the 
   const p = songs(1, 200), promo = { title: "Segera: Song 1", promo: true, url: "https://www.youtube.com/watch?once=promo", start: p[0].end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
   const rest = songs(1, 200, 230)[0]; p[0].duration = 203; rest.url = vid(1); rest.title = "Song 1";
   const seen = [];
-  const r = run({ programs: [p[0], promo, rest], secs: 300, rate: () => 4, at: (t, { player, els }) => { if ([201, 215, 240].includes(t)) seen.push([player?.st, els.card?.className || "", els.title.textContent]); } });
+  const r = run({ programs: [p[0], promo, rest], secs: 300, rate: () => 4, at: (t, { player, els }) => { if ([201, 206, 240].includes(t)) seen.push([player?.st, els.card?.className || "", els.title.textContent]); } });
   assert.equal(seen[0][0], 1); // still on its own last seconds
   assert.deepEqual(seen[1].slice(1), ["show promo", "Song 1"]); assert.deepEqual(seen[2], [1, "", "Song 1"]);
-  assert.equal(r.starts.length, 2); assert.equal(r.starts[1][2], 0); assert.ok(r.starts[1][0] >= 230 && r.starts[1][0] < 233);
+  const last = r.starts.at(-1); assert.equal(last[1], rest.url.slice(-11)); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
 });
 
 test("more than 90 seconds late: back to the schedule at the next song", () => {
@@ -115,4 +115,39 @@ test("a video YouTube will not show here: ONCE's own card fills its time, also w
 test("a gap with nothing on air after a programme: the ONCE card, no error", () => {
   const r = run({ programs: songs(1, 200), secs: 260, rate: () => 4, at: (t, p) => { if (t === 230) p.send("once:play"); } });
   assert.equal(r.starts.length, 1); assert.equal(r.title, "ONCE");
+});
+
+test("the bumper: the name, then a few seconds of the programme with nothing over the player, then the card, then the programme from its beginning", () => {
+  const first = songs(1, 200)[0], promo = { title: "Segera: Hitam Putih", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
+  const show = { ...songs(1, 1800, 230)[0], title: "Hitam Putih", url: vid(7), poster: "https://i.ytimg.com/vi/x/hq.jpg" };
+  const seen = {};
+  const r = run({ programs: [first, promo, show], secs: 260, rate: () => 4, at: (t, { player, els }) => {
+    if (t === 212) seen.name = [els.card.className, els.kicker.textContent, els.title.textContent, els.promo.innerHTML];
+    if (t === 220) seen.clip = [els.card.className, player.st, player.id];
+    if (t === 228.5) seen.end = [els.card.className, player.st, els.promo.innerHTML];
+  } });
+  assert.equal(seen.name[0], "show promo"); assert.equal(seen.name[1], "Sesaat lagi"); assert.equal(seen.name[2], "Hitam Putih");
+  assert.match(seen.name[3], /Sesaat lagi Anda akan menyaksikan/); assert.match(seen.name[3], /Hitam Putih/);
+  assert.deepEqual(seen.clip, ["", 1, vid(7).slice(-11)]); // YouTube's own player, not covered
+  assert.equal(seen.end[0], "show promo"); assert.equal(seen.end[1], 5); assert.match(seen.end[2], /Selamat menyaksikan/);
+  const clips = r.starts.filter((s) => s[0] > 210 && s[0] < 229);
+  assert.equal(clips.length, 1); assert.ok(clips[0][2] > 60, "clip from " + clips[0][2]); // one load, then seeks within it
+  const last = r.starts.at(-1); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
+});
+
+test("a bumper whose clip will not start: the card comes back, the programme still starts on time", () => {
+  const first = songs(1, 200)[0], promo = { title: "Segera: Film", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
+  const film = { ...songs(1, 1800, 230)[0], title: "Film", url: vid(8) };
+  const seen = {};
+  const r = run({ programs: [first, promo, film], secs: 250, rate: (t) => (t > 205 && t < 229 ? 0 : 4), at: (t, { els }) => { if (t === 222) seen.card = els.card.className; } });
+  assert.equal(seen.card, "show promo");
+  const last = r.starts.at(-1); assert.equal(last[1], vid(8).slice(-11)); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
+});
+
+test("paused during the bumper's clip: the clip stops under the card instead of playing on with its sound", () => {
+  const first = songs(1, 200)[0], promo = { title: "Segera: Film", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
+  const film = { ...songs(1, 1800, 230)[0], title: "Film", url: vid(9) };
+  const seen = {};
+  run({ programs: [first, promo, film], secs: 226, rate: () => 4, at: (t, p) => { if (t === 218) p.send("once:pause"); if (t === 225) seen.s = [p.player.st, p.els.card.className]; } });
+  assert.deepEqual(seen.s, [5, "show promo"]);
 });

@@ -6,6 +6,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 ## Unreleased
 
 - Saluran 000: film dan dokumenter yang tidak bisa diputar kini diganti iklan, jadwal, dan musik ONCE sampai acara berikutnya. Layarnya tidak lagi kosong.
+- Saluran 000: sebelum setiap acara ada pengantar "Sesaat lagi Anda akan menyaksikan" dengan nama acaranya, suara penyiar, musik, dan beberapa detik cuplikan acaranya.
 
 ## 4.0.9
 
