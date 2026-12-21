@@ -120,7 +120,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   function feature(kicker, r) { var art = /^https:/.test(r.poster || ''); return (art ? '<img class="art' + (/ytimg\.com/.test(r.poster) ? ' still' : '') + '" src="' + esc(r.poster) + '" alt="" onerror="this.style.display=\'none\'">' : '') + words(kicker, r, !art); }
   function coming() { var now = Date.now() - shift, rows = [], i; for (i = 0; i < plan.length; i++) if (Date.parse(plan[i].start) > now) rows.push(plan[i]); return rows; }
   function nextUp() {
-    if (filling) return coming().length ? feature(W[4], coming()[0]) : schedule();
+    if (filling) return coming().length ? feature(W[4], coming()[0]) : words(W[5], { title: 'ONCE' }, true); // not schedule(): with no rows it comes back here
     if (on.part) return feature(W[8] + on.part[0] + W[9] + on.part[1], { title: real(on.title), poster: on.poster });
     var r = coming()[0]; return feature(W[4], r && r.title === real(on.title) ? r : { title: real(on.title), poster: on.poster });
   }
@@ -229,6 +229,7 @@ body { display: flex; flex-direction: column; align-items: center; }
     cur = on; holdAt = stuckAt = upAt = 0; filling = false; show();
     var id = idOf(on);
     if (isPromo(on)) { player.stopVideo(); tell('once:up'); startPromo(); return; }
+    if (!on) { card(true); player.stopVideo(); clearTimeout(failTimer); return; } // a gap in the schedule: the ONCE card until it fills
     if (!id) { instead(); return; } // a plain video file: apps play those themselves and do not open this page then
     watch(); card(false); jumpAt = Date.now();
     player.loadVideoById({ videoId: id, startSeconds: offset(on) <= (late ? LATE : 6) ? 0 : offset(on) }); // a few seconds behind beats a missing beginning
