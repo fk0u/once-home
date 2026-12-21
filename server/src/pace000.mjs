@@ -5,8 +5,9 @@
 //    and what comes next, shown by the player page.
 // Worked out a day at a time from the line-up alone: the same config always gives the same seconds, also after a restart.
 const DAY = 86_400_000, LATE = 5 * 60_000, SHORTEST = 45_000, LONG = 4 * 60_000;
-/** Between two programmes. Also the time a screen on a slow line has to finish its video. */
-export const BUMPER = 30_000;
+/** Between two programmes: an advertisement, the schedule, then the bumper ("Sesaat lagi…", website/public/channel/music.html).
+ *  Also the time a screen on a slow line has to finish its video. */
+export const BUMPER = 45_000;
 /** Between two parts of an episode: the jingle, two advertisements and "we're back" (`rundown` in website/public/channel/music.html). */
 export const BREAK = 52_000;
 /** Not a video: the apps hand YouTube addresses to our player page, which shows the promo itself. */

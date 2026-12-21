@@ -99,7 +99,7 @@ Until then, deploy by hand with the steps below.
    ssh -i "$KEY" "$HOST" 'pm2 restart tahoe-server'
    ```
 
-   Channel 000's running order (`server/src/pace000.mjs`) plays every video to its end, with a 30 s break between programmes
+   Channel 000's running order (`server/src/pace000.mjs`) plays every video to its end, with a 45 s break between programmes (ending in the bumper for what comes next)
    and a 52 s one between the parts of an episode; the player page fills them with ONCE's own advertisements and the schedule.
    The advertisements are `website/public/channel/ads.js` (one entry each) with their sound in `website/public/channel/ads/`
    (our own music, from `website/scripts/ad-music.mjs`; voices from ElevenLabs). They reach the live site with a normal website deploy (the Website steps above).
