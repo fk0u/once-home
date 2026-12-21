@@ -7,7 +7,7 @@
 //   ELEVENLABS_API_KEY=… node website/scripts/soon-voices.mjs <channel000.json> --yes    make the files that are missing
 //
 // <channel000.json>: the channel's saved config (programs[].title, auto.blocks[].name), as on the server or from ONCE Studio.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +25,7 @@ export function slug(t) {
 export function names(cfg) {
   const all = [...(cfg.programs || []).map((p) => p.title), ...(cfg.auto?.blocks || []).map((b) => b.name)];
   const seen = new Map();
-  for (const t of all) { const s = slug(String(t || "").replace(/^(Segera|Lanjut): /, "")); if (s && !seen.has(s)) seen.set(s, String(t).trim()); }
+  for (const t of all) { const name = String(t || "").replace(/^(Segera|Lanjut): /, "").trim(), s = slug(name); if (s && !seen.has(s)) seen.set(s, name); }
   return seen;
 }
 
@@ -37,7 +37,8 @@ async function speak(text, file, key) {
   });
   if (!res.ok) throw new Error(`${text}: ElevenLabs answered ${res.status} ${(await res.text()).slice(0, 200)}`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  writeFileSync(`${file}.part`, Buffer.from(await res.arrayBuffer()));
+  renameSync(`${file}.part`, file); // a run cut short leaves no half file that the next run would skip
 }
 
 async function main() {

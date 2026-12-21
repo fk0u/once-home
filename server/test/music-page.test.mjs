@@ -132,7 +132,19 @@ test("the bumper: the name, then a few seconds of the programme with nothing ove
   assert.equal(seen.end[0], "show promo"); assert.equal(seen.end[1], 5); assert.match(seen.end[2], /Selamat menyaksikan/);
   const clips = r.starts.filter((s) => s[0] > 210 && s[0] < 229);
   assert.equal(clips.length, 1); assert.ok(clips[0][2] > 60, "clip from " + clips[0][2]); // one load, then seeks within it
-  const last = r.starts.at(-1); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
+  const last = r.starts.at(-1); assert.equal(last[1], vid(7).slice(-11)); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
+});
+
+test("a bumper whose clip YouTube refuses: the card comes back, the filler does not take over, the programme starts on time", () => {
+  const first = songs(1, 200)[0], promo = { title: "Segera: Film", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
+  const film = { ...songs(1, 1800, 230)[0], title: "Film", url: vid(6) };
+  const seen = {};
+  const r = run({ programs: [first, promo, film], secs: 250, rate: () => 4, at: (t, { player, els }) => {
+    if (t === 216) player.ev.onError({ data: 150 });
+    if (t === 218) seen.s = [els.card.className, player.st, els.title.textContent];
+  } });
+  assert.deepEqual(seen.s, ["show promo", 5, "Film"]);
+  const last = r.starts.at(-1); assert.equal(last[1], vid(6).slice(-11)); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
 });
 
 test("a bumper whose clip will not start: the card comes back, the programme still starts on time", () => {
