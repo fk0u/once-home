@@ -141,9 +141,9 @@ test("a bumper whose clip YouTube refuses: the card comes back, the filler does 
   const seen = {};
   const r = run({ programs: [first, promo, film], secs: 250, rate: () => 4, at: (t, { player, els }) => {
     if (t === 216) player.ev.onError({ data: 150 });
-    if (t === 218) seen.s = [els.card.className, player.st, els.title.textContent];
+    if (t === 218) seen.s = [els.card.className, player.st, els.title.textContent, /Sesaat lagi Anda akan menyaksikan/.test(els.promo.innerHTML)];
   } });
-  assert.deepEqual(seen.s, ["show promo", 5, "Film"]);
+  assert.deepEqual(seen.s, ["show promo", 5, "Film", true]); // still the bumper, not the filler for a programme that cannot play
   const last = r.starts.at(-1); assert.equal(last[1], vid(6).slice(-11)); assert.equal(last[2], 0); assert.ok(last[0] >= 230 && last[0] < 233);
 });
 
