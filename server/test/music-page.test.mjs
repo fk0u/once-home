@@ -102,3 +102,17 @@ test("paused by the viewer: nothing starts by itself, play returns to what is on
   } });
   assert.equal(did.st, 2); assert.equal(r.starts.length, 2); assert.ok(Math.abs(r.starts[1][2] - 100) < 3); assert.equal(r.title, "Song 1");
 });
+
+test("a video YouTube will not show here: ONCE's own card fills its time, also with nothing scheduled after it", () => {
+  const p = songs(1, 200), seen = {};
+  run({ programs: p, secs: 120, rate: () => 4, at: (t, { player, els }) => {
+    if (t === 5) player.ev.onError({ data: 150 });
+    if (t === 60) { seen.card = els.card.className; seen.st = player.st; seen.html = els.promo.innerHTML; }
+  } });
+  assert.equal(seen.card, "show promo"); assert.equal(seen.st, 5); assert.match(seen.html, /ONCE/);
+});
+
+test("a gap with nothing on air after a programme: the ONCE card, no error", () => {
+  const r = run({ programs: songs(1, 200), secs: 260, rate: () => 4, at: (t, p) => { if (t === 230) p.send("once:play"); } });
+  assert.equal(r.starts.length, 1); assert.equal(r.title, "ONCE");
+});
