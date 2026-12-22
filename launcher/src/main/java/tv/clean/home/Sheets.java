@@ -528,12 +528,12 @@ final class Sheets {
                 for (Home.App x : h.all) if (x.pkg.equals(p)) { here = true; break; }
                 if (!here) it.remove();
             }
-            int at = pins.indexOf(app.pkg);
+            final int shown = HomeDock.fit(h, pins), at = pins.indexOf(app.pkg);
             if (at >= 0) {
                 add(new Item(R.drawable.ic_pin_off, I18n.get(lang, "tv.unpin_dock"), null, () -> { pins.remove(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }),
-                    new Item(R.drawable.ic_arrow_left_right, I18n.get(lang, "tv.move"), (at + 1) + " / " + pins.size() + "  ·  ◀ ▶", null).adjust(dir -> {
+                    new Item(R.drawable.ic_arrow_left_right, I18n.get(lang, "tv.move"), (at < shown ? (at + 1) + " / " + shown : "") + "  ·  ◀ ▶", null).adjust(dir -> {
                         int i = pins.indexOf(app.pkg), j = i + dir;
-                        if (j >= 0 && j < pins.size()) { Collections.swap(pins, i, j); HomeDock.saveDock(h, pins); }
+                        if (j >= 0 && j < shown) { Collections.swap(pins, i, j); HomeDock.saveDock(h, pins); }
                     }));
             } else if (h.dock.size() < HomeDock.dockSlotCap(h))
                 add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());

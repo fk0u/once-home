@@ -66,7 +66,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
         add(this, art, 640, 0, 1280, 800);
         if (ch != null) { // the channel's last frame, else its logo on a soft blob
             art.setBackground(Flow.hero(Identity.channel(ch.getName(), ch.getChannel().getLogo()), px(56)));
-            ImageView logo = new ImageView(h); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ImageView logo = new Flow.Logo(h, px(24));
             TextView fb = text("", 96, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
             add(art, fb, 520, 220, 560, 300);
             add(art, logo, 600, 250, 400, 240);

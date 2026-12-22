@@ -54,6 +54,19 @@ final class HomeDock {
         return l;
     }
 
+    /** Puts the apps that do not fit on the dock (loadApps drops the last regular ones) at the end of [pkgs]; returns how many do fit. */
+    static int fit(Home h, List<String> pkgs) {
+        int cap = dockSlotCap(h), over = pkgs.size() - cap;
+        List<String> hidden = new ArrayList<>();
+        for (int i = pkgs.size() - 1; hidden.size() < over && i >= 0; i--) {
+            String p = pkgs.get(i); boolean keep = LiveTv.PKG.equals(p);
+            for (AppInstaller.App m : MODULES) keep |= Arrays.asList(m.pkgs).contains(p);
+            if (!keep) hidden.add(0, pkgs.remove(i));
+        }
+        pkgs.addAll(hidden);
+        return Math.min(cap, pkgs.size());
+    }
+
     private static List<String> savedPackages(Home h) {
         String saved = h.prefs.getString(dockKey(h), null);
         List<String> defaults = new ArrayList<>(Arrays.asList(h.getResources().getStringArray(R.array.dock_apps)));
