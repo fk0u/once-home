@@ -103,6 +103,7 @@ final class Flow {
         private final Paint left = new Paint(), bottom = new Paint();
         Melt(Context c) {
             super(c); setWillNotDraw(false);
+            setLayerType(LAYER_TYPE_HARDWARE, null); // faded once and kept: a saveLayer here repeated the fade in every frame
             left.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)); bottom.setXfermode(left.getXfermode());
         }
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -111,10 +112,8 @@ final class Flow {
             bottom.setShader(new LinearGradient(0, h * 0.62f, 0, h, 0, 0xFF000000, Shader.TileMode.CLAMP));
         }
         @Override public void draw(Canvas c) {
-            int n = c.saveLayer(0, 0, getWidth(), getHeight(), null);
             super.draw(c);
             c.drawRect(0, 0, getWidth(), getHeight(), left); c.drawRect(0, 0, getWidth(), getHeight(), bottom);
-            c.restoreToCount(n);
         }
     }
 

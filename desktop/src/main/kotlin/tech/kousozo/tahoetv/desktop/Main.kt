@@ -169,7 +169,7 @@ object DeskNav {
 }
 
 @Composable
-fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion = false: snapshots skip the first-run setup
+fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion = false: snapshots skip the first-run setup and "what's new"
     LaunchedEffect(initial) { DeskNav.screen = initial }
     // first run (or "Ubah wilayah" in Settings): language + country before anything else
     if (askRegion && (Settings.country.isBlank() || DeskNav.regionSetup)) { SetupScreen(onDone = { DeskNav.regionSetup = false; DeskNav.screen = Screen.Live }); return }
@@ -195,7 +195,7 @@ fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion
                         Screen.Films -> FilmsScreen()
                         Screen.Recordings -> RecordingsScreen()
                         Screen.Tv -> HomeTvScreen(onRemote = { DeskNav.screen = Screen.Remote })
-                        Screen.Remote -> RemoteScreen(onSetup = { DeskNav.screen = Screen.Tv })
+                        Screen.Remote -> RemoteScreen()
                         Screen.Prefs -> SettingsScreen()
                         Screen.Admin -> AdminScreen()
                     }
@@ -205,7 +205,7 @@ fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion
         DesktopPushBanner(modifier = Modifier.align(Alignment.TopEnd))
         DesktopNotificationDialog()
         DesktopUpdateModal()
-        DesktopWhatsNew(DeskNav.whatsNewFrom)
+        if (askRegion) DesktopWhatsNew(DeskNav.whatsNewFrom)
     }
 }
 

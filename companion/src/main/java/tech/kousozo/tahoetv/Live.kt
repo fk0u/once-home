@@ -1297,12 +1297,12 @@ object Nav {
 const val TV_LIVE = "tv.clean.home.livetv"
 
 @Composable
-fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) = Box(
-    modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.92f)), contentAlignment = Alignment.Center,
-) {
+fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) {
     val img = rememberChannelLogo(e)
-    if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(8.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-    else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = TypeScale.Label, fontWeight = FontWeight.Bold)
+    Box(modifier.clip(RoundedCornerShape(10.dp)).background(logoTile(img).copy(alpha = 0.92f)), contentAlignment = Alignment.Center) {
+        if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(8.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = TypeScale.Label, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable

@@ -240,6 +240,28 @@ fun dominantColor(img: androidx.compose.ui.graphics.ImageBitmap): Color? = Domin
     if (w < 1f) null else Color((r / w).toInt(), (g / w).toInt(), (bl / w).toInt())
 }
 
+/** A white or very light logo on a see-through background: on the usual white tile it would be invisible. Cached. */
+fun lightLogo(img: androidx.compose.ui.graphics.ImageBitmap): Boolean = synchronized(LightCache) {
+    LightCache.getOrPut(img) {
+        runCatching {
+            val b = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), 24, 24, true)
+            var seen = 0; var light = 0
+            val hsv = FloatArray(3)
+            for (y in 0 until 24) for (x in 0 until 24) {
+                val p = b.getPixel(x, y)
+                if (android.graphics.Color.alpha(p) < 128) continue
+                seen++; android.graphics.Color.colorToHSV(p, hsv)
+                if (hsv[1] < 0.15f && hsv[2] > 0.8f) light++
+            }
+            seen in 1..460 && light >= seen * 0.8f // 460 of 576: a logo that fills its picture brings its own background
+        }.getOrDefault(false)
+    }
+}
+private val LightCache = java.util.WeakHashMap<androidx.compose.ui.graphics.ImageBitmap, Boolean>()
+
+/** The tile behind a channel logo: white, or night for a white logo. */
+fun logoTile(img: androidx.compose.ui.graphics.ImageBitmap?): Color = if (img != null && lightLogo(img)) Color(Brand.SURFACE_HI) else Color.White
+
 private object DominantCache {
     private val map = java.util.WeakHashMap<androidx.compose.ui.graphics.ImageBitmap, Any>()
     private val NONE = Any()
@@ -495,30 +517,17 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) = Box(modifier.h
 /** Small monospace caption (times, channel numbers, formats): the "spec sheet" voice. */
 val Mono = FontFamily.Monospace
 
-/** Scrolling page with an eyebrow, large title and subtitle (HIG large-title layout). "Langkah N dari 5" adds a step bar. */
+/** Room for two columns next to each other (tablets, unfolded phones, windows): 840 dp, Material's "expanded" width. */
+val wideScreen: Boolean @Composable get() = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
+
+/** Side by side on a [wideScreen], one under the other on a phone. */
 @Composable
-fun Page(eyebrow: String?, title: String, sub: String? = null, bottomInset: Dp = 88.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().imePadding()
-            .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp + bottomInset),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        val step = eyebrow?.let { Regex("Langkah (\\d) dari (\\d)").find(it) }?.destructured?.let { (a, b) -> a.toInt() to b.toInt() }
-        if (step != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(step.second) { i ->
-                val on by animateColorAsState(
-                    if (i < step.first) Tahoe.Accent else Tahoe.Stroke,
-                    tween(if (ThemePrefs.reduceMotion) 0 else Brand.MOTION_FAST, easing = EaseOutTahoe),
-                    label = "step",
-                )
-                Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(on))
-            }
-        }
-        eyebrow?.let { Text(it.uppercase(), color = Tahoe.Faint, fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp) }
-        Text(title, color = Tahoe.Text, fontSize = TypeScale.Display, fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.a11yHeading())
-        sub?.let { Text(it, color = Tahoe.Dim, fontSize = TypeScale.Body, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 8.dp)) }
-        content()
-    }
+fun TwoColumns(modifier: Modifier = Modifier, spacing: Dp = 16.dp, align: Alignment.Horizontal = Alignment.Start,
+               left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScope.() -> Unit) {
+    val gap = Arrangement.spacedBy(spacing)
+    if (wideScreen) Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.weight(1f), gap, align, left); Column(Modifier.weight(1f), gap, align, right)
+    } else Column(modifier.fillMaxWidth(), gap, align) { left(); right() }
 }
 
 @Composable

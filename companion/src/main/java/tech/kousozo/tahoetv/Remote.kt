@@ -77,7 +77,10 @@ fun RemoteScreen() {
             onCommand = { o -> if (o.optString("t") == "send_log") main.post { Report.send(c) { n -> n?.let { android.widget.Toast.makeText(c, it, android.widget.Toast.LENGTH_LONG).show() } } } }
         }
     }
-    DisposableEffect(link) { link?.open(); onDispose { link?.close() } }
+    DisposableEffect(link) { online = false; link?.open(); onDispose { link?.close() } }
+    // "Connected" only when the TV answers; a few seconds of patience before saying it does not
+    var away by remember(link) { mutableStateOf(false) }
+    LaunchedEffect(link, online) { away = false; if (link != null && !online) { kotlinx.coroutines.delay(6000); away = true } }
     val haptic = LocalHapticFeedback.current
     fun key(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.key(k) }
 
@@ -130,7 +133,8 @@ fun RemoteScreen() {
         ) {
             devState.devices.forEach { d ->
                 val on = d.id == activeDev?.id
-                TvCardTile(d.name.ifBlank { "ONCE" }, if (on) L("remote.connected") else L("remote.tap_control"), if (on) Tahoe.Good else Tahoe.Faint, on) {
+                TvCardTile(d.name.ifBlank { "ONCE" }, L(when { !on -> "remote.tap_control"; online -> "remote.connected"; away -> "remote.away"; else -> "remote.connecting" }),
+                    if (!on || !online && !away) Tahoe.Faint else if (online) Tahoe.Good else Color(tech.kousozo.tahoetv.core.Brand.SUN), on) {
                     if (!on) { Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++ }
                 }
             }
@@ -141,12 +145,17 @@ fun RemoteScreen() {
             }
         }
         // the promise, in green
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tahoe.Good.copy(alpha = 0.12f)).border(1.dp, Tahoe.Good.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Check, null, tint = Tahoe.Good, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp))
-            Text(L("remote.nocode_note"), fontSize = TypeScale.Body, lineHeight = 19.sp)
+        val promise = @Composable {
+            val tone = if (away) Color(tech.kousozo.tahoetv.core.Brand.SUN) else Tahoe.Good
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tone.copy(alpha = 0.12f)).border(1.dp, tone.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (away) Icons.Rounded.Wifi else Icons.Rounded.Check, null, tint = tone, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp))
+                Text(if (away) tech.kousozo.tahoetv.core.I18n.get(lang, "remote.away_hint", tvName) else L("remote.nocode_note"), fontSize = TypeScale.Body, lineHeight = 19.sp)
+            }
         }
+        if (!wideScreen) promise()
 
+        TwoColumns(align = Alignment.CenterHorizontally, left = {
         // remote panel
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Tahoe.Surface)
             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(28.dp))
@@ -209,6 +218,8 @@ fun RemoteScreen() {
             }
         }
 
+        }, right = {
+        if (wideScreen) promise()
         // TV on another network: QR or 6-digit code; install ONCE on a TV
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Tahoe.Surface)
             .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp))
@@ -297,6 +308,7 @@ fun RemoteScreen() {
             if (link != null) RoundGlass(Icons.Rounded.Lock, tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "remote.kids_pin")) { pinDialog = true }
         }
         if (pinDialog) KidsPinDialog(host, token) { pinDialog = false }
+        })
     }
 }
 

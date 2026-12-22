@@ -162,7 +162,7 @@ private fun ChannelListRow(e: LocalTv.Entry, now: Instant, trailing: @Composable
     ) {
         Box(Modifier.size(96.dp, 56.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.5f)))),
             contentAlignment = Alignment.Center) {
-            Box(Modifier.size(58.dp, 38.dp).clip(RoundedCornerShape(9.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(58.dp, 38.dp).clip(RoundedCornerShape(9.dp)).background(logoTile(logo)), contentAlignment = Alignment.Center) {
                 if (logo != null) Image(logo, null, Modifier.padding(4.dp).fillMaxSize(), contentScale = ContentScale.Fit)
                 else Text(e.name.take(3).uppercase(), color = Color(0xFF141216), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold)
             }
@@ -419,7 +419,7 @@ fun ProfileScreen() {
                 }
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TwoColumns(Modifier.padding(horizontal = 16.dp), left = {
             GlassCard(onClick = { Nav.page = "recap" }) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -451,6 +451,7 @@ fun ProfileScreen() {
                 MenuRow(Icons.Rounded.AccountCircle, tech.kousozo.tahoetv.core.AccountText.get(lang, if (Account.signedIn) "display" else "signin"),
                     if (Account.signedIn) Account.email else null) { Nav.page = "account" }
             }
+        }, right = {
             MenuGroup(I18n.get(lang, "profile.help_group")) {
                 MenuRow(Icons.Rounded.Flag, I18n.get(lang, "profile.report")) { Nav.page = "report" }
                 MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, I18n.get(lang, "profile.help_center")) { Nav.page = "help" }
@@ -475,7 +476,7 @@ fun ProfileScreen() {
                 }
             }
             Box(Modifier.fillMaxWidth()) { UpdateCard() }
-        }
+        })
     }
 }
 
@@ -487,6 +488,7 @@ internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composa
     val lang = PhoneRegion.language
     Column(
         Modifier.fillMaxSize().background(Tahoe.Bg).statusBarsPadding().verticalScroll(rememberScrollState())
+            .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 880.dp).fillMaxWidth() // long lines are hard to read on a tablet
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

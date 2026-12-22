@@ -9,9 +9,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import tech.kousozo.tahoetv.core.InstallProblem
+import tech.kousozo.tahoetv.core.Installer
 import tech.kousozo.tahoetv.core.Scan
 import tech.kousozo.tahoetv.core.TvAdb
 import tech.kousozo.tahoetv.core.Web
@@ -20,7 +24,7 @@ import tech.kousozo.tahoetv.core.Web
  *  launcher, make it Home, pair this phone → optionally switch debugging off. Also "restore" for a TV running Tahoe.
  *  Lives in a ViewModel so rotating the phone mid-install doesn't lose anything. */
 class SetupModel(app: Application) : AndroidViewModel(app) {
-    enum class Step { Scan, Connect, Info, Personal, Apply, Done, Restore }
+    enum class Step { Scan, Guide, Connect, Info, Personal, Apply, Done, Restore }
 
     private val ctx get() = getApplication<Application>()
     private val prefs = app.getSharedPreferences("setup", 0)
@@ -30,13 +34,17 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     var scanning by mutableStateOf(false); private set
     var noWifi by mutableStateOf(false); private set
     val found = mutableStateListOf<Scan.Found>()
-    var error by mutableStateOf<String?>(null); private set
+    var problem by mutableStateOf<InstallProblem?>(null); private set
+    private var guideJob: Job? = null
+    /** The guide knows which TV it is for and is watching its port. */
+    var waiting by mutableStateOf(false); private set
 
     var tv: TvAdb? = null; private set
     var version by mutableStateOf<String?>(null); private set
     var installed = emptySet<String>(); private set
     var alreadyOff = emptySet<String>(); private set
     var apps = emptyList<String>(); private set
+    var freeBytes by mutableStateOf(-1L); private set
     val debloat = mutableStateMapOf<String, Boolean>()
 
     var name by mutableStateOf(prefs.getString("name", "").orEmpty())
@@ -53,6 +61,12 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     var adguard by mutableStateOf(prefs.getBoolean("adguard", false))
     var disableStock by mutableStateOf(true)
 
+    val stages = mutableStateMapOf<Installer.Stage, Installer.State>()
+    var sent by mutableStateOf(0f); private set
+    /** ONCE didn't run and the TV has its own Home back / ONCE runs but isn't Home yet: the Done page says so. */
+    var stockReturned by mutableStateOf(false); private set
+    var isHome by mutableStateOf(true); private set
+    private var personalised = false
     val log = mutableStateListOf<String>()
     var tvLogSending by mutableStateOf(false); private set
     var tvLogResult by mutableStateOf<String?>(null); private set
@@ -62,13 +76,27 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------------------------------------------------------- 1. find the TV
     fun scan() {
+        guideJob?.cancel(); problem = null
+        step = Step.Scan
         if (scanning) return
-        step = Step.Scan; found.clear(); noWifi = wifiAddress(ctx) == null
+        found.clear(); noWifi = wifiAddress(ctx) == null
         if (noWifi) return
         scanning = true
         viewModelScope.launch {
-            Scan.run(wifiAddress(ctx)) { f -> viewModelScope.launch { found.add(f); found.sortBy { !it.tahoe } } }
+            Scan.run(wifiAddress(ctx)) { f -> viewModelScope.launch { found.add(f); found.sortBy { it.rank } } }
             scanning = false
+        }
+    }
+
+    /** Shows how to turn debugging on, and moves on by itself the moment the TV's port opens. */
+    fun guide(h: String = "") {
+        step = Step.Guide; problem = null; guideJob?.cancel()
+        waiting = h.isNotBlank()
+        if (!waiting) return
+        host = h
+        guideJob = viewModelScope.launch {
+            while (!withContext(Dispatchers.IO) { Scan.open(h) }) delay(2000)
+            connect(h)
         }
     }
 
@@ -76,15 +104,16 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     fun connect(h: String = host) {
         if (h.isBlank()) return
         host = h.trim(); prefs.edit().putString("last_host", host).apply()
-        step = Step.Connect; error = null
+        guideJob?.cancel(); step = Step.Connect; problem = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 tv?.close()
-                val t = TvAdb.connect(host, java.io.File(ctx.filesDir, "adb"))
+                val t = open(host)
                 installed = t.packages(); alreadyOff = t.disabled(); apps = t.tvApps()
-                val v = t.installedVersion()
+                val v = t.installedVersion(); val free = t.freeBytes()
                 withContext(Dispatchers.Main) {
-                    tv = t; version = v
+                    if (step != Step.Connect) { Thread { t.close() }.start(); return@withContext } // left the page meanwhile
+                    tv = t; version = v; freeBytes = free; personalised = false
                     debloat.clear()
                     TvAdb.CATALOG.filter { it.pkg in installed && !TvAdb.protectedPkg(it.pkg) && it.pkg !in alreadyOff }
                         .forEach { debloat[it.pkg] = it.default }
@@ -94,13 +123,20 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                     step = Step.Info
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { error = e.message ?: e.toString() }
+                val why = InstallProblem.of(e)
+                withContext(Dispatchers.Main) {
+                    if (step != Step.Connect) return@withContext // left the page meanwhile
+                    if (why == InstallProblem.DebugOff) guide(host) else problem = why
+                }
             }
         }
     }
 
-    fun back() { step = when (step) { Step.Personal -> Step.Info; Step.Info, Step.Connect -> Step.Scan; else -> step } }
-    fun next() { step = Step.Personal }
+    private fun open(h: String) = Installer.connect(h, java.io.File(ctx.filesDir, "adb"))
+
+    fun back() { when (step) { Step.Personal -> step = Step.Info; Step.Info, Step.Connect, Step.Guide -> scan(); else -> {} } }
+    fun next() { personalised = true; step = Step.Personal }
+    fun review() { step = Step.Info }
 
     /** Dock choices: apps still enabled after debloat (no point docking PatchWall we're about to switch off). */
     val dockChoices get() = apps.filter { debloat[it] != true && it !in alreadyOff }
@@ -125,82 +161,47 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------------------------------------------------------------- 5. apply
+    /** Safe to call again after a failure: the installer only does what is still missing. */
     fun apply() {
         val t = tv ?: return
+        if (busy) return
         prefs.edit().putString("name", name.trim()).putString("city", city.trim()).putString("avatar", avatar.trim())
             .putString("dock", dock.joinToString(",")).putString("gemini", gemini.trim()).putString("youtube", youtube.trim())
             .putString("tmdb", tmdb.trim()).putBoolean("adguard", adguard).apply()
+        val cfg = buildMap {
+            fun set(k: String, v: String) { v.trim().takeIf { it.isNotEmpty() }?.let { put(k, it) } }
+            set("user_name", name); set("city", city); set("province", region)
+            if (lat != null && lon != null) { put("latitude", "$lat"); put("longitude", "$lon") }
+            set("avatar_url", avatar)
+            // a quick update keeps the Dock as arranged on the TV
+            if (version == null || personalised) set("dock", dock.joinToString(","))
+            set("gemini_key", gemini); set("youtube_key", youtube); set("tmdb_key", tmdb)
+        }
         val disable = debloat.filterValues { it }.keys.toList()
-        step = Step.Apply; log.clear(); busy = true; error = null
+        step = Step.Apply; log.clear(); stages.clear(); sent = 0f; busy = true; problem = null
         viewModelScope.launch(Dispatchers.IO) {
+            val key = "disabled_" + t.serial
+            val events = object : Installer.Events {
+                override fun stage(stage: Installer.Stage, state: Installer.State, progress: Float?) {
+                    viewModelScope.launch(Dispatchers.Main) { stages[stage] = state; progress?.let { sent = it } }
+                }
+                override fun log(line: String) = say(line)
+            }
             try {
-                val key = "disabled_" + t.serial
-                val record = prefs.getStringSet(key, emptySet())!!.toMutableSet()
-                for (pkg in disable) {
-                    if (TvAdb.protectedPkg(pkg)) continue
-                    val ok = "disabled" in t.sh("pm disable-user --user 0 $pkg")
-                    say((if (ok) "✓ dimatikan " else "✗ ") + t.label(pkg))
-                    if (ok) record += pkg
+                val r = Installer(t, { open(host).also { n -> viewModelScope.launch(Dispatchers.Main) { tv = n } } }, events)
+                    .run(Installer.Plan(bundledLauncher(ctx), disable, disableStock, cfg, pair = true, adguard = adguard))
+                val record = prefs.getStringSet(key, emptySet())!! + r.off
+                prefs.edit().putStringSet(key, if (r.stockReturned) record - TvAdb.STOCK_LAUNCHERS.toSet() else record).apply()
+                r.token?.let { token ->
+                    Sync.prefs(ctx).edit().putString("host", host).putString("token", token).apply()
+                    Sync.inst?.connect()
                 }
-                prefs.edit().putStringSet(key, record).apply()
-
-                if (t.sdk >= 26) {
-                    // A reinstall starts clean: the stock launcher back on first (an earlier install, or a removed ONCE,
-                    // may have left it disabled), so the TV always has a working Home while ONCE installs.
-                    TvAdb.STOCK_LAUNCHERS.filter { it in t.disabled() }.forEach { t.sh("pm enable $it"); say("✓ Launcher bawaan dinyalakan lagi: ${t.label(it)}") }
-                    t.installLauncher(bundledLauncher(ctx), ::say)
-                    say("✓ ONCE terpasang")
-                    val home = t.makeHome(::say, disableStock)
-                    if (disableStock && home == TvAdb.PKG) record += TvAdb.STOCK_LAUNCHERS
-                    prefs.edit().putStringSet(key, record).apply()
-                    say(if (home == TvAdb.PKG) "✓ ONCE jadi Home" else "! Home masih $home (cek manual)")
-
-                    val cfg = buildMap {
-                        name.trim().takeIf { it.isNotEmpty() }?.let { put("user_name", it) }
-                        city.trim().takeIf { it.isNotEmpty() }?.let { put("city", it) }
-                        region.takeIf { it.isNotEmpty() }?.let { put("province", it) }
-                        if (lat != null && lon != null) { put("latitude", "$lat"); put("longitude", "$lon") }
-                        avatar.trim().takeIf { it.isNotEmpty() }?.let { put("avatar_url", it) }
-                        if (dock.isNotEmpty()) put("dock", dock.joinToString(","))
-                        gemini.trim().takeIf { it.isNotEmpty() }?.let { put("gemini_key", it) }
-                        youtube.trim().takeIf { it.isNotEmpty() }?.let { put("youtube_key", it) }
-                        tmdb.trim().takeIf { it.isNotEmpty() }?.let { put("tmdb_key", it) }
-                    }
-                    if (home == TvAdb.PKG && !healthy(t)) {
-                        // ONCE is Home but isn't running in front (black screen, crash or freeze on this TV): give the
-                        // TV its own launcher back at once. The TV log is sent only if the user taps "Send TV log".
-                        val stock = TvAdb.STOCK_LAUNCHERS.filter { it in t.packages() }
-                        stock.forEach { t.sh("pm enable $it") }
-                        val comp = stock.firstNotNullOfOrNull { pkg ->
-                            t.sh("cmd package resolve-activity --brief --components -a android.intent.action.MAIN -c android.intent.category.HOME $pkg")
-                                .lines().map { it.trim() }.lastOrNull { it.startsWith("$pkg/") }
-                        }
-                        if (comp != null) {
-                            t.sh("cmd package set-home-activity $comp")
-                            t.sh("input keyevent KEYCODE_HOME")
-                            record -= TvAdb.STOCK_LAUNCHERS.toSet(); prefs.edit().putStringSet(key, record).apply()
-                            say("! ONCE belum bisa jalan normal di TV ini. Launcher bawaan dikembalikan; ONCE tetap ada di daftar aplikasi. Tekan \"Kirim log TV\" agar kami bisa memperbaikinya.")
-                        } else {
-                            say("! ONCE belum bisa jalan normal di TV ini, dan launcher bawaan tidak ditemukan. Tekan \"Pulihkan TV ke bawaan\" atau \"Kirim log TV\".")
-                        }
-                    }
-                    val res = t.configure(cfg, pair = true)
-                    say("✓ Personalisasi tersimpan (${res.optInt("updated")} setelan)")
-                    res.optString("token").takeIf { it.isNotEmpty() }?.let { token ->
-                        Sync.prefs(ctx).edit().putString("host", host).putString("token", token).apply()
-                        Sync.inst?.connect()
-                        say("✓ HP ini tersambung ke TV (notifikasi & musik)")
-                    }
-                } else say("! Android TV ini terlalu lama untuk launcher ONCE (butuh 8.0+). Hanya debloat.")
-                if (adguard) {
-                    t.sh("settings put global private_dns_specifier dns.adguard-dns.com")
-                    t.sh("settings put global private_dns_mode hostname")
-                    say("✓ DNS AdGuard aktif")
-                }
-                withContext(Dispatchers.Main) { step = Step.Done }
+                withContext(Dispatchers.Main) { stockReturned = r.stockReturned; isHome = r.home; step = Step.Done }
             } catch (e: Exception) {
-                say("✗ Berhenti: ${e.message}")
-                withContext(Dispatchers.Main) { error = e.message }
+                say("✗ ${e.message}")
+                // whatever was switched off before the stop still belongs to Restore
+                prefs.edit().putStringSet(key, prefs.getStringSet(key, emptySet())!! + disable.filter { it in runCatching { tv?.disabled() }.getOrNull().orEmpty() }).apply()
+                withContext(Dispatchers.Main) { problem = InstallProblem.of(e) }
             } finally { withContext(Dispatchers.Main) { busy = false } }
         }
     }
@@ -211,20 +212,6 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
             runCatching { t.sh("settings put global adb_enabled 0") } // the connection drops right after
             withContext(Dispatchers.Main) { done() }
         }
-    }
-
-    /** After install: ONCE's process is alive and its Home is the resumed activity within ~15 s, and stays alive. */
-    private fun healthy(t: TvAdb): Boolean {
-        repeat(5) {
-            Thread.sleep(3000)
-            val up = t.sh("pidof ${TvAdb.PKG}").trim().isNotEmpty()
-            val front = t.foregroundApp() == TvAdb.PKG
-            if (up && front) {
-                Thread.sleep(5000) // still alive a little later (crash loops die within seconds)
-                return t.sh("pidof ${TvAdb.PKG}").trim().isNotEmpty() && t.foregroundApp() == TvAdb.PKG
-            }
-        }
-        return false
     }
 
     // ---------------------------------------------------------------- TV log
@@ -256,19 +243,14 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     // ---------------------------------------------------------------- restore
     fun restore() {
         val t = tv ?: return
-        step = Step.Restore; log.clear(); busy = true
+        step = Step.Restore; log.clear(); busy = true; problem = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val key = "disabled_" + t.serial
-                val record = prefs.getStringSet(key, emptySet())!! + TvAdb.STOCK_LAUNCHERS
-                record.filter { it in installed }.forEach { t.sh("pm enable $it"); say("✓ dinyalakan ${t.label(it)}") }
-                t.sh("settings put global private_dns_mode opportunistic")
-                t.sh("settings delete secure screensaver_components")
-                say(t.sh("pm uninstall ${TvAdb.PKG}; ${TvAdb.OLD_PKGS.joinToString("; ") { "pm uninstall $it" }}").trim() + " (uninstall ONCE)")
-                t.sh("input keyevent KEYCODE_HOME")
+                Installer.restore(t, prefs.getStringSet(key, emptySet())!!, ::say)
                 prefs.edit().remove(key).apply()
                 say("✓ Selesai")
-            } catch (e: Exception) { say("✗ ${e.message}") }
+            } catch (e: Exception) { say("✗ ${e.message}"); withContext(Dispatchers.Main) { problem = InstallProblem.of(e) } }
             finally { withContext(Dispatchers.Main) { busy = false } }
         }
     }

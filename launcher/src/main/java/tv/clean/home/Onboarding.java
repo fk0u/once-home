@@ -372,6 +372,16 @@ public class Onboarding extends Activity {
         button(i("ob.skip_setup"), false, this::finishSetup); // the suggested language, country and looks are fine as they are
         button(hint("start"), true, () -> { root.removeView(w); render(); });
         footer = saved;
+        // the page behind is only a backdrop: up and down must not walk into it
+        java.util.Map<android.view.ViewGroup, Integer> behind = new java.util.HashMap<>();
+        for (int n = 0; n < root.getChildCount(); n++) if (root.getChildAt(n) instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root.getChildAt(n);
+            behind.put(g, g.getDescendantFocusability()); g.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+        w.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) { for (java.util.Map.Entry<android.view.ViewGroup, Integer> b : behind.entrySet()) b.getKey().setDescendantFocusability(b.getValue()); }
+        });
         root.addView(w, new FrameLayout.LayoutParams(-1, -1));
         View go = btns.getChildAt(btns.getChildCount() - 1); go.post(go::requestFocus);
         if (!Cfg.lite(this)) { w.setAlpha(0f); w.animate().alpha(1f).setDuration(500).start(); logo.setScaleX(0.8f); logo.setScaleY(0.8f); logo.animate().scaleX(1f).scaleY(1f).setDuration(700).start(); }
