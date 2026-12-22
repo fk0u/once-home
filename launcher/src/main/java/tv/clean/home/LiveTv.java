@@ -84,6 +84,21 @@ public class LiveTv extends Activity {
     FrameLayout progressTrack;
     List<LocalTv.Entry> list = new ArrayList<>();
 
+    private static String lastKey; private static LocalTv.Entry lastEntry; private static List<LocalTv.Entry> lastList;
+
+    /** The channel watched last, or null (never watched, or no longer in the list). Cheap to ask often. */
+    static LocalTv.Entry lastWatched(Context c) {
+        String rc = c.getSharedPreferences("live", MODE_PRIVATE).getString("recent", "");
+        int nl = rc.indexOf('\n'); String url = nl < 0 ? rc : rc.substring(0, nl);
+        List<LocalTv.Entry> all = Live.cached;
+        if (ONCE_URL.equals(url)) return ONCE_CHANNEL; // channel 000 is not part of the list
+        if (url.isEmpty() || all == null) return null;
+        if (all == lastList && url.equals(lastKey)) return lastEntry;
+        lastList = all; lastKey = url; lastEntry = null;
+        for (LocalTv.Entry e : all) if (e.getChannel().getUrl().equals(url)) { lastEntry = e; break; }
+        return lastEntry;
+    }
+
     /** Channel 000: ONCE's own calm loop (made with Remotion in motion/), served from the ONCE website. Numbers = list index. */
     static final String ONCE_URL = "https://once.kousozo.tech/channel/once-000.mp4";
     static final LocalTv.Entry ONCE_CHANNEL = new LocalTv.Entry(

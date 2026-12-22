@@ -90,12 +90,45 @@ final class Flow {
 
 
 
-    /** Children cut to a blob (the hero's channel picture). */
-    static final class BlobFrame extends android.widget.FrameLayout {
-        private final int seed; private Path path;
-        BlobFrame(Context c, int seed) { super(c); this.seed = seed; setWillNotDraw(false); }
-        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); path = blob(0, 0, w, h, seed, 0.10f); }
+    /** Children cut to an expressive shape (the hero's channel picture). */
+    static final class ShapeFrame extends android.widget.FrameLayout {
+        private final int kind; private Path path;
+        ShapeFrame(Context c, int kind) { super(c); this.kind = kind; setWillNotDraw(false); }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); path = shape(kind, 0, 0, w, h); }
         @Override public void draw(Canvas c) { if (path == null) { super.draw(c); return; } c.save(); c.clipPath(path); super.draw(c); c.restore(); } // the background too
+    }
+
+    /** Fades out to nothing over its left 45% and its lower third, whatever is behind it. */
+    static final class Melt extends android.widget.FrameLayout {
+        private final Paint left = new Paint(), bottom = new Paint();
+        Melt(Context c) {
+            super(c); setWillNotDraw(false);
+            left.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)); bottom.setXfermode(left.getXfermode());
+        }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            super.onSizeChanged(w, h, ow, oh);
+            left.setShader(new LinearGradient(0, 0, w * 0.45f, 0, new int[]{0xFF000000, 0xCC000000, 0}, null, Shader.TileMode.CLAMP));
+            bottom.setShader(new LinearGradient(0, h * 0.62f, 0, h, 0, 0xFF000000, Shader.TileMode.CLAMP));
+        }
+        @Override public void draw(Canvas c) {
+            int n = c.saveLayer(0, 0, getWidth(), getHeight(), null);
+            super.draw(c);
+            c.drawRect(0, 0, getWidth(), getHeight(), left); c.drawRect(0, 0, getWidth(), getHeight(), bottom);
+            c.restoreToCount(n);
+        }
+    }
+
+    /** A logo with its own corners rounded: many channel logos are pictures with a solid background. */
+    static final class Logo extends ImageView {
+        private final float r; private final RectF box = new RectF(); private final Path clip = new Path();
+        Logo(Context c, float r) { super(c); this.r = r; setScaleType(ScaleType.FIT_CENTER); }
+        @Override protected void onDraw(Canvas c) {
+            Drawable d = getDrawable();
+            if (d == null) return;
+            box.set(0, 0, d.getIntrinsicWidth(), d.getIntrinsicHeight()); getImageMatrix().mapRect(box);
+            clip.reset(); clip.addRoundRect(box, r, r, Path.Direction.CW);
+            c.save(); c.clipPath(clip); super.onDraw(c); c.restore();
+        }
     }
 
     /** The Material 3 Expressive shapes of Pixel's Android (circle, cookies, clover, sunny, squircle), picked per app. */
@@ -169,7 +202,7 @@ final class Flow {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setShader(new LinearGradient(0, 0, w, h, BG, BG2, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
-        edges(c, w, h, 1f);
+        edges(c, w, h, 0.36f); // a hint of colour: the hero and the banners lead
         return bm;
     }
 
@@ -227,52 +260,47 @@ final class Flow {
                 add(all, grad(b.left, b.top, b.right, b.bottom, BG, BG2));
                 float w = b.width(), h = b.height(), x = b.left, y = b.top;
                 float[][] e = edgeSpec(w, h);
-                for (float[] k : e) { Paint p = grad(x + k[0], y + k[1], x + k[0] + k[2], y + k[1] + k[3], (int) k[5], (int) k[6]); p.setAlpha(Math.round(255 * k[7] * 0.9f * 0.85f)); add(blob(x + k[0], y + k[1], k[2], k[3], (int) k[4], 0.16f), p); }
+                for (float[] k : e) { Paint p = grad(x + k[0], y + k[1], x + k[0] + k[2], y + k[1] + k[3], (int) k[5], (int) k[6]); p.setAlpha(Math.round(255 * k[7] * 0.30f)); add(blob(x + k[0], y + k[1], k[2], k[3], (int) k[4], 0.16f), p); }
             }
             @Override public int getOpacity() { return PixelFormat.OPAQUE; }
         };
     }
 
-    /** The hero card: a wide plum-to-violet blob, with pink and peach blobs washing in from the right. */
-    static Drawable hero(int seed) {
+    /** The hero card in [color] (a channel's own): a deep tone where the text sits, large expressive shapes in lighter tones to the right. */
+    static Drawable hero(int color, float radius) {
+        final int deep = Identity.tone(color, 0.26f), mid = Identity.tone(color, 0.50f), light = Identity.tone(color, 0.78f);
         return new Layers() {
             @Override void build(Rect b) {
                 float w = b.width(), h = b.height(), l = b.left, t = b.top;
-                Path base = blob(l, t, w, h, seed, 0.05f);
-                add(base, grad(l, 0, b.right, 0, PLUM, VIOLET));
-                clip = base; firstClipped = 1;
-                add(blob(l + w * 0.52f, t - h * 0.05f, w * 0.55f, h, seed + 1, 0.14f), grad(l + w * 0.5f, t, b.right, b.bottom, 0xFF9B4FC9, PINK));
-                add(blob(l + w * 0.76f, t + h * 0.38f, w * 0.30f, h * 0.75f, seed + 2, 0.14f), grad(l + w * 0.75f, t + h * 0.4f, b.right, b.bottom, PINK, ORANGE));
-                add(blob(l + w * 0.40f, t + h * 0.70f, w * 0.40f, h * 0.55f, seed + 3, 0.14f), grad(l + w * 0.38f, b.bottom, l + w * 0.7f, t + h * 0.6f, 0xFFB45CC0, PINK));
+                Path card = new Path(); card.addRoundRect(new RectF(b), radius, radius, Path.Direction.CW);
+                add(card, grad(l, 0, b.right, 0, deep, mid));
+                clip = card; firstClipped = 1;
+                add(shape(1, l + w * 0.60f, t - h * 0.45f, h * 1.9f, h * 1.9f), solid(light, 70));
+                add(shape(4, l + w * 0.86f, t + h * 0.42f, h * 0.95f, h * 0.95f), solid(light, 120));
+                add(shape(2, l + w * 0.52f, t + h * 0.66f, h * 0.62f, h * 0.62f), solid(light, 46));
             }
         };
     }
 
-    /** "On now" cards: a two-tone gradient with soft waves along the bottom, in four palettes. */
-    static Drawable waves(int i, float radius) {
-        int[][] pal = {{0xFF9A86F0, 0xFF5B3FC6, 0xFFB7A6FF}, {0xFFF19AB8, 0xFFE0609A, 0xFFF6B08A}, {0xFF8CA4F6, 0xFF5577E6, 0xFF9CCBFF}, {0xFF8ACFA4, 0xFF5BAE84, 0xFFF3D46E}};
-        int[] k = pal[Math.abs(i) % pal.length];
+    /** A card in [color]: two tones and one large expressive shape, picked by [i]. */
+    static Drawable card(int color, int i, float radius) {
+        final int a = Identity.tone(color, 0.62f), z = Identity.tone(color, 0.30f), light = Identity.tone(color, 0.92f);
+        final int kind = 1 + Math.abs(i) % 4;
         return new Layers() {
             @Override void build(Rect b) {
+                float w = b.width(), h = b.height();
                 Path card = new Path(); card.addRoundRect(new RectF(b), radius, radius, Path.Direction.CW);
-                add(card, grad(b.left, b.top, b.right, b.bottom, k[0], k[1]));
+                add(card, grad(b.left, b.top, b.right, b.bottom, a, z));
                 clip = card; firstClipped = 1;
-                add(wave(b, 0.55f, 0.16f, 1.2f, 0.2f), solid(k[1], 170));
-                add(wave(b, 0.72f, 0.14f, 0.9f, 2.1f), solid(k[2], 220));
+                add(shape(kind, b.left + w * 0.46f, b.top - h * 0.18f, h * 1.36f, h * 1.36f), solid(light, 56));
             }
         };
     }
 
-    private static Path wave(Rect b, float at, float amp, float freq, float phase) {
-        Path p = new Path(); float w = b.width(), h = b.height();
-        p.moveTo(b.left, b.bottom);
-        for (int i = 0; i <= 48; i++) {
-            float x = b.left + w * i / 48f;
-            float y = b.top + h * at - h * amp * (float) Math.sin(phase + freq * Math.PI * i / 48f);
-            p.lineTo(x, y);
-        }
-        p.lineTo(b.right, b.bottom); p.close();
-        return p;
+    /** As card(), in one of the look's own colours: for things that have none. */
+    static Drawable waves(int i, float radius) {
+        int[] pal = {0xFF7C5BE6, 0xFFE0609A, 0xFF5577E6, 0xFF5BAE84};
+        return card(pal[Math.abs(i) % pal.length], i, radius);
     }
 
     /** A rounded-rect focus ring in lilac, for focus on views that are not blobs. */

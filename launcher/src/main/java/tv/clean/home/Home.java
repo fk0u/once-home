@@ -39,6 +39,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     static final class App {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
         boolean icon; // banner is a square app icon (Mac look), drawn on its own transparent corners
+        Drawable card; // Material Flow's app row: the real TV banner, or one drawn in the app's own colours
         Drawable real; // the app's own TV banner, kept when a look redraws [banner] (Material Flow's brand pills)
         boolean builtin; // Music / Karkade, installed or not
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
@@ -126,7 +127,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         });
         About.dailyCheck(this);
-        Live.fetch(this, l -> { if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
+        Live.fetch(this, l -> { if (cleanOn() && !isDestroyed()) clean.showLast(); if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
         dockSize = Math.max(4, Math.min(7, getResources().getInteger(R.integer.dock_size)));
         rawCols = Math.max(4, Math.min(7, getResources().getInteger(R.integer.columns)));
         cols = DockGrid.effectiveCols(rawCols, TvViewer.simpleMode(this));
@@ -2144,7 +2145,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void openControl() { openSheet(new Sheets.Control(this)); }
     void openPair() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new ConnectSheets.Pair(this)); }
     void openAssistant() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new Assistant(this, remote)); }
-    void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, focusedTile())); }
+    void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, clean != null ? null : focusedTile())); }
 
     // ---------------------------------------------------------------- keys (remote, gamepad, phone)
 

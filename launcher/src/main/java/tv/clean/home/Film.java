@@ -36,10 +36,10 @@ final class Film extends FrameLayout implements Sheet {
         TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
         addAt(tv(I18n.get(lang, Flow.on(h) ? "tv.flow_film_hint" : "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
-        ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
-        body = new LinearLayout(h); body.setOrientation(LinearLayout.VERTICAL);
+        ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setClipChildren(false); sv.setPadding(px(28), px(8), px(28), px(8)); // room for the focused poster's frame at both ends
+        body = new LinearLayout(h); body.setOrientation(LinearLayout.VERTICAL); body.setClipChildren(false);
         sv.addView(body, new ScrollView.LayoutParams(-1, -2));
-        addAt(sv, 104, 170, 1712, 880);
+        addAt(sv, 84, 170, 1752, 880);
         fill();
         post(() -> { View f = firstCard(); if (f != null) f.requestFocus(); });
     }
@@ -61,12 +61,12 @@ final class Film extends FrameLayout implements Sheet {
         body.addView(tv(label, 30, 600, Ui.TEXT));
         HorizontalScrollView hs = new HorizontalScrollView(home);
         hs.setHorizontalScrollBarEnabled(false); hs.setClipChildren(false); hs.setClipToPadding(false);
-        hs.setPadding(px(10), px(24), px(10), px(24));
+        hs.setPadding(px(20), px(24), px(20), px(24));
         LinearLayout row = new LinearLayout(home); row.setClipChildren(false);
         int n = 0;
         for (FilmLibrary.Title t : titles) { View c = card(t); row.addView(c); if (n++ < 10) ((Runnable) c.getTag(R.id.film_poster)).run(); }
         hs.addView(row);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(1700), -2); lp.setMarginStart(-px(10)); lp.bottomMargin = px(12);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(1720), -2); lp.setMarginStart(-px(20)); lp.bottomMargin = px(12);
         body.addView(hs, lp);
     }
 
@@ -75,7 +75,7 @@ final class Film extends FrameLayout implements Sheet {
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
         FrameLayout box = new FrameLayout(home);
         boolean flow = Flow.on(home);
-        GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, flow ? new int[]{0xFF7C45D6, 0xFF4A2470} : new int[]{0xFF22305A, 0xFF111628}); ph.setCornerRadius(px(flow ? 28 : 18));
+        GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, flow ? Identity.pair(t.getTitle()) : new int[]{0xFF22305A, 0xFF111628}); ph.setCornerRadius(px(flow ? 28 : 18));
         box.setBackground(ph);
         TextView fallback = tv(t.getTitle(), 26, 700, 0xCCFFFFFF);
         fallback.setSingleLine(false); fallback.setMaxLines(5); fallback.setGravity(Gravity.CENTER); fallback.setPadding(px(14), px(14), px(14), px(14));

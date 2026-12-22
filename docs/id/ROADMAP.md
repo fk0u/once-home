@@ -36,6 +36,10 @@ Detail per rilis: [CHANGELOG.md](../../CHANGELOG.md).
 - [#34](https://github.com/fk0u/once-home/issues/34) Kontrol pemutar auto-hide & [#37](https://github.com/fk0u/once-home/issues/37) Verifikasi fisik banyak TV / banyak pengendali
 - [#55](https://github.com/fk0u/once-home/issues/55) Tanda tangan & notarisasi macOS/Windows
 
+## 2027: ONCE 5.0
+
+- [ROADMAP-2027.md](../ROADMAP-2027.md): usulan pembaruan besar: ringan di TV 1 GB, Tizen dan webOS lengkap, beranda yang hidup.
+
 ## Nanti (Diparkir)
 
 - [#40](https://github.com/fk0u/once-home/issues/40) Google TV & webOS (Tizen nanti)

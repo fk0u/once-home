@@ -251,6 +251,18 @@ final class Ui {
         return n == 0 ? 0xFF2C2C2E : Color.rgb((int) (r / n), (int) (g / n), (int) (b / n));
     }
 
+    /** The small "Install" label on Music and Karkade while they are not on the TV yet. */
+    static TextView installBadge(Context c, String lang, float textPx) {
+        TextView t = new TextView(c);
+        t.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "common.install")); t.setTypeface(font(c, 700)); t.setTextColor(0xFFFFFFFF);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx); t.setIncludeFontPadding(false); t.setSingleLine();
+        int p = Math.round(textPx * 0.5f); t.setPadding(Math.round(p * 1.6f), p, Math.round(p * 1.6f), p);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0xB3000000);
+        float r = textPx; g.setCornerRadii(new float[]{0, 0, 0, 0, 0, 0, r, r}); // sits in the banner's top right corner
+        t.setBackground(g);
+        return t;
+    }
+
     /** Binds a channel logo (cached via [Logos]) onto an ImageView with fallback initials. */
     static void bindLogo(String url, android.widget.ImageView iv, TextView fallback, String name) {
         String init = tech.kousozo.tahoetv.core.Monogram.of(name);

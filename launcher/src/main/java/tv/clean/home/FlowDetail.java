@@ -3,8 +3,6 @@ package tv.clean.home;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Path;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
@@ -32,8 +30,8 @@ import tech.kousozo.tahoetv.core.LocalTv;
 import tech.kousozo.tahoetv.core.MediaScraper;
 import tech.kousozo.tahoetv.core.OnboardingText;
 
-/** Material Flow's detail page, after the series draft: the picture large on the right fading into plum with a
- *  pink wave, a chip, the title, a meta line, a short description, Watch / Favourite / More, then one row below.
+/** Material Flow's detail page, after the series draft: the picture large on the right fading into the page in
+ *  its own colour, a chip, the title, a meta line, a short description, Watch / Favourite / More, then one row below.
  *  For a channel: what's on, how long is left, and the schedule (or similar channels when the guide has none).
  *  For a library title: film or series, its year and episodes, and the episodes to start from (or more titles). */
 final class FlowDetail extends FrameLayout implements Sheet {
@@ -64,11 +62,11 @@ final class FlowDetail extends FrameLayout implements Sheet {
     // ------------------------------------------------------------------ the picture on the right
 
     private void art() {
-        FrameLayout art = new FrameLayout(h);
+        FrameLayout art = new Flow.Melt(h); // melts into the page on the left and at the bottom
         add(this, art, 640, 0, 1280, 800);
         if (ch != null) { // the channel's last frame, else its logo on a soft blob
-            art.setBackground(Flow.hero(ch.getName().hashCode()));
-            ImageView logo = new ImageView(h); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            Identity.tint(ch, c -> art.setBackground(Flow.hero(c, px(56))));
+            ImageView logo = new Flow.Logo(h, px(24));
             TextView fb = text("", 96, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
             add(art, fb, 520, 220, 560, 300);
             add(art, logo, 600, 250, 400, 240);
@@ -78,9 +76,9 @@ final class FlowDetail extends FrameLayout implements Sheet {
             String url = ch.getChannel().getUrl(); int w = px(1280);
             Net.local.execute(() -> { Bitmap b = snapshot(url, w); if (b != null) snap.post(() -> snap.setImageBitmap(b)); });
         } else { // a library title: its poster standing on the blob
-            art.setBackground(Flow.hero(film.getKey().hashCode()));
+            art.setBackground(Flow.hero(Identity.pair(film.getTitle())[0], px(56)));
             FrameLayout card = new FrameLayout(h);
-            GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF7C45D6, 0xFF4A2470}); ph.setCornerRadius(px(40));
+            GradientDrawable ph = new GradientDrawable(GradientDrawable.Orientation.TL_BR, Identity.pair(film.getTitle())); ph.setCornerRadius(px(40));
             card.setBackground(ph); Ui.clip(card, px(40)); card.setElevation(px(24));
             TextView fb = text(film.getTitle(), 40, 800, 0xE6FFFFFF); fb.setSingleLine(false); fb.setMaxLines(4); fb.setGravity(Gravity.CENTER); fb.setPadding(px(30), 0, px(30), 0);
             card.addView(fb, new LayoutParams(-1, -1));
@@ -90,31 +88,6 @@ final class FlowDetail extends FrameLayout implements Sheet {
             boolean series = film.getKind() == FilmLibrary.Kind.Series;
             MediaScraper.prefetchPoster(film.getTitle(), film.getYear(), series, url -> { img.post(() -> Logos.fetchAsync(url, (Bitmap b) -> { img.setImageBitmap(b); fb.setVisibility(GONE); })); return kotlin.Unit.INSTANCE; });
         }
-        View left = new View(h); // the picture melts into the page on the left and at the bottom
-        left.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Flow.BG, 0xCC221627, 0x00221627}));
-        add(art, left, 0, 0, 560, 800);
-        View bottom = new View(h);
-        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x001C1121, 0xF21C1121}));
-        add(art, bottom, 0, 520, 1280, 280);
-        View wave = new View(h); wave.setBackground(wave());
-        add(art, wave, 360, 560, 920, 240);
-    }
-
-    /** The pink-to-violet wave along the bottom of the picture (the draft's petals). */
-    private static Drawable wave() {
-        return new Flow.Layers() {
-            @Override void build(Rect b) {
-                float w = b.width(), hh = b.height(), l = b.left, t = b.top;
-                Path back = new Path();
-                back.moveTo(l, t + hh); back.cubicTo(l + w * 0.30f, t + hh * 0.55f, l + w * 0.55f, t + hh * 0.20f, l + w, t + hh * 0.05f);
-                back.lineTo(l + w, t + hh); back.close();
-                add(back, grad(l, t, l + w, t + hh, 0x997C45D6, 0xCCE47CB8));
-                Path front = new Path();
-                front.moveTo(l + w * 0.35f, t + hh); front.cubicTo(l + w * 0.55f, t + hh * 0.55f, l + w * 0.78f, t + hh * 0.42f, l + w, t + hh * 0.30f);
-                front.lineTo(l + w, t + hh); front.close();
-                add(front, grad(l + w * 0.4f, t, l + w, t + hh, Flow.PINK, Flow.ORANGE));
-            }
-        };
     }
 
     // ------------------------------------------------------------------ back button
@@ -241,8 +214,8 @@ final class FlowDetail extends FrameLayout implements Sheet {
 
     private View channelCard(LocalTv.Entry e, int i) {
         FrameLayout c = new FrameLayout(h);
-        c.setBackground(Flow.waves(i, px(30))); Ui.clip(c, px(30));
-        ImageView logo = new ImageView(h); logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        Identity.tint(e, col -> c.setBackground(Flow.card(col, i, px(30)))); Ui.clip(c, px(30));
+        ImageView logo = new Flow.Logo(h, px(14));
         TextView fb = text("", 48, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
         c.addView(fb, new LayoutParams(-1, -1));
         c.addView(logo, new LayoutParams(px(150), px(80), Gravity.CENTER));

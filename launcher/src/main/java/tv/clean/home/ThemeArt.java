@@ -56,8 +56,10 @@ final class ThemeArt {
             a.color = Ui.average(a.banner);
             return;
         }
-        if ("tvos".equals(look) && a.real != null && !a.builtin && !icons) { // tvOS Default: an app's own TV banner, as on Apple TV's Top Shelf
-            a.banner = a.real; a.icon = false; a.color = Ui.average(a.real);
+        if (("tvos".equals(look) || "minimal".equals(look)) && !icons && !TvViewer.simpleMode(h)) { // tvOS Default and Clean: an app's own TV banner, else one in its own colours
+            if (a.real != null && !a.builtin) a.banner = a.real;
+            else if (on(h)) a.banner = Identity.banner(h, a, HomeDock.rawIcon(h, pm, a));
+            a.icon = false; a.color = Ui.average(a.banner);
             return;
         }
         if (b == null) { if (icons) HomeDock.iconize(h, pm, a, "compact".equals(look) ? 0.30f : 0.225f); return; } // Mac and Ringkas show every app as an icon (their look), in their own corner radius
@@ -65,8 +67,7 @@ final class ThemeArt {
             case "mac": a.banner = squircle(h, b, 0.225f); a.icon = true; break;
             case "compact": a.banner = squircle(h, b, 0.30f); a.icon = true; break;
             case "classic": a.banner = glossy(h, b); a.icon = false; break;
-            case "minimal": a.banner = line(h, b, a.label, Variant.light(h)); a.icon = false; break;
-            default: a.banner = wide(h, b, a.label); a.icon = false; break;
+            default: return;
         }
         a.color = b.color;
     }
@@ -136,36 +137,6 @@ final class ThemeArt {
             glyph(c, cv, b.glyph, 0x55000000, W / 2f, H / 2f + 5, H * 0.50f);
             glyph(c, cv, b.glyph, ink, W / 2f, H / 2f, H * 0.50f);
         }
-        return new BitmapDrawable(c.getResources(), bm);
-    }
-
-    /** Clean: a thin line glyph and the name on a dark tile (paper white in the Light variation). */
-    static Drawable line(Context c, Brand b, String label, boolean light) {
-        int W = 320, H = 180;
-        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bm);
-        cv.drawColor(light ? 0xFFFFFFFF : 0xFF17181B);
-        glyph(c, cv, b.glyph, light ? 0xFF1C1C1F : 0xFFF5F5F7, W / 2f, H * 0.42f, H * 0.27f);
-        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG); tp.setColor(light ? 0xFF6B6E75 : 0xFF8C8F96); tp.setTypeface(Ui.font(c, 500)); tp.setTextSize(21); tp.setTextAlign(Paint.Align.CENTER);
-        cv.drawText(label.length() > 22 ? label.substring(0, 21) + "…" : label, W / 2f, H * 0.82f, tp); // the name sits inside the tile, as in the draft
-        return new BitmapDrawable(c.getResources(), bm);
-    }
-
-    /** tvOS: a wide banner in the brand colour with the glyph and the name side by side. */
-    static Drawable wide(Context c, Brand b, String label) {
-        int W = 320, H = 180;
-        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bm);
-        int bg = b.color, ink = b.ink;
-        if (b.glyph == R.drawable.ic_play && b.color == 0xFFE62117) { bg = 0xFFFFFFFF; ink = 0xFFE62117; } // YouTube: red on white
-        if (b.color == 0xFF1DB954) { bg = 0xFF121212; ink = 0xFF1DB954; } // Spotify: green on black
-        cv.drawColor(bg);
-        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG); tp.setColor(ink); tp.setTypeface(Ui.font(c, 700)); tp.setTextSize(34);
-        String l = label.length() > 14 ? label.substring(0, 13) + "…" : label;
-        float g = 40, gap = 12, tw = tp.measureText(l), x = (W - g - gap - tw) / 2f;
-        glyph(c, cv, b.glyph, ink, x + g / 2f, H / 2f, g);
-        Paint.FontMetrics fm = tp.getFontMetrics();
-        cv.drawText(l, x + g + gap, H / 2f - (fm.ascent + fm.descent) / 2f, tp);
         return new BitmapDrawable(c.getResources(), bm);
     }
 

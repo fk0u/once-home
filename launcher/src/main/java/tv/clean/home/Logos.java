@@ -38,17 +38,31 @@ final class Logos {
             onLoaded.accept(hit);
             return;
         }
+        synchronized (waiting) { // a card asks for its picture and its colour: one download serves both
+            java.util.List<Cb<Bitmap>> w = waiting.get(url);
+            if (w != null) { w.add(onLoaded); return; }
+            w = new java.util.ArrayList<>(); w.add(onLoaded); waiting.put(url, w);
+        }
         pool.execute(() -> {
             Bitmap b = null;
-            tech.kousozo.tahoetv.core.DiskCache d = disk;
-            byte[] stored = d == null ? null : d.get(url);
-            if (stored != null) b = decode(stored);
-            if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
-            if (b == null) return;
+            try { b = load(url); } catch (RuntimeException | OutOfMemoryError ignored) {}
             final Bitmap done = b;
-            cache.put(url, done);
-            main.post(() -> onLoaded.accept(done));
+            if (done != null) cache.put(url, done);
+            java.util.List<Cb<Bitmap>> w;
+            synchronized (waiting) { w = waiting.remove(url); }
+            if (done != null && w != null) main.post(() -> { for (Cb<Bitmap> cb : w) cb.accept(done); });
         });
+    }
+
+    private static final java.util.Map<String, java.util.List<Cb<Bitmap>>> waiting = new java.util.HashMap<>();
+
+    private static Bitmap load(String url) {
+        Bitmap b = null;
+        tech.kousozo.tahoetv.core.DiskCache d = disk;
+        byte[] stored = d == null ? null : d.get(url);
+        if (stored != null) b = decode(stored);
+        if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
+        return b;
     }
 
     private static byte[] download(String url) {
