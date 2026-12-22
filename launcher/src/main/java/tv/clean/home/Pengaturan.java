@@ -414,7 +414,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** Clean (#272): the background, which header lines show, and the Game Day panel with its leagues. */
     private void minimalRows() {
-        String bg = cfg.getString("clean_bg", "glow");
+        String bg = Cfg.cleanWall(getContext()) ? "wall" : "glow";
         linkRow(I18n.get(lang, "tv.clean_bg"), I18n.get(lang, "tv.clean_bg_" + bg), () -> { cfg.edit().putString("clean_bg", "glow".equals(bg) ? "wall" : "glow").commit(); home.closeSheet(); home.recreate(); });
         String sub = I18n.get(lang, "tv.style_minimal");
         toggleRow(I18n.get(lang, "tv.min_greet"), sub, "min_greet", true);

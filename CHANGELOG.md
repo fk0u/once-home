@@ -7,6 +7,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 - Saluran 000: film dan dokumenter yang tidak bisa diputar kini diganti iklan, jadwal, dan musik ONCE sampai acara berikutnya. Layarnya tidak lagi kosong.
 - Saluran 000: sebelum setiap acara ada pengantar "Sesaat lagi Anda akan menyaksikan" dengan nama acaranya, suara penyiar, musik, dan beberapa detik cuplikan acaranya.
+- TV: tema Clean sudah bisa dipakai. Di belakang dock hanya ada wallpaper, dan jaringan, Pusat Kontrol, profil, serta pengaturan menyatu dalam satu pil. Jadwal olahraga yang sudah lewat tidak lagi tampil sebagai "Berikutnya" (#272).
 
 ## 4.0.9
 

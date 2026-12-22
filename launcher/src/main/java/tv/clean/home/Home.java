@@ -767,7 +767,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
         dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
         if (minBox != null) minBox.setVisibility(View.GONE);
-        hero.setVisibility("wall".equals(Cfg.p(this).getString("clean_bg", "glow")) ? View.VISIBLE : View.INVISIBLE);
+        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE);
         clean.setVisibility(View.VISIBLE);
     }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
