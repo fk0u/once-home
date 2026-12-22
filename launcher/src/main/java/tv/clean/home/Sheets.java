@@ -108,7 +108,7 @@ final class Sheets {
                         if (cur.enter != null) { cur.enter.run(); if (cur.adjust != null && isAttachedToWindow()) refresh(); } // steppers: OK changes the value too
                         else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
                     });
-                    LinearLayout.LayoutParams lp = it.round && roundSize > 0 ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -2, 1);
+                    LinearLayout.LayoutParams lp = it.round && roundSize > 0 ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -1, 1); // tiles beside each other are equally tall
                     if (i > 0) lp.setMarginStart(it.round && roundSize > 0 ? 0 : (int) (10 * d));
                     if (rounds && i > 0) line.addView(new Space(getContext()), new LinearLayout.LayoutParams(0, 1, 1)); // circles spread across the row
                     line.addView(v, lp); vs.add(v);
@@ -502,11 +502,12 @@ final class Sheets {
     }
 
     static final class AppMenu extends Grid {
-        final Home.App app;
+        final Home.App app; final boolean tile;
 
+        /** [anchor]: the dock tile it was opened from, or null (Material Flow and Clean draw their own). */
         AppMenu(Home h, Home.App app, Tile anchor) {
             super(h, 340, Gravity.CENTER);
-            this.app = app;
+            this.app = app; tile = anchor != null;
             setBackgroundColor(0x66000000);
             rebuild();
         }
@@ -515,17 +516,22 @@ final class Sheets {
             Home h = home;
             String lang = TvViewer.get(h).getLanguage();
             header(I18n.get(lang, app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
-            add(new Item(R.drawable.ic_play, I18n.get(lang, "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, h.focusedTile()); }).wide());
+            add(new Item(app.module != null ? R.drawable.ic_download : R.drawable.ic_play, I18n.get(lang, app.module != null ? "common.install" : "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, tile ? h.focusedTile() : null); }).wide());
             if (h.kids()) return;
             if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {
                 Trending.Video v = h.trending.get(h.trendIndex % h.trending.size());
                 add(new Item(R.drawable.ic_tv, I18n.get(lang, "tv.play_trending"), v.title, () -> { h.closeSheet(); h.start(Trending.watch(v.id)); }).wide());
             }
             List<String> pins = HomeDock.dockPackages(h);
+            for (Iterator<String> it = pins.iterator(); it.hasNext(); ) { // apps no longer on the TV hold no place: Move goes one visible step
+                String p = it.next(); boolean here = p.equals(app.pkg);
+                for (Home.App x : h.all) if (x.pkg.equals(p)) { here = true; break; }
+                if (!here) it.remove();
+            }
             int at = pins.indexOf(app.pkg);
             if (at >= 0) {
                 add(new Item(R.drawable.ic_pin_off, I18n.get(lang, "tv.unpin_dock"), null, () -> { pins.remove(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }),
-                    new Item(R.drawable.ic_arrow_left_right, I18n.get(lang, "tv.move"), "◀ ▶", null).adjust(dir -> {
+                    new Item(R.drawable.ic_arrow_left_right, I18n.get(lang, "tv.move"), (at + 1) + " / " + pins.size() + "  ·  ◀ ▶", null).adjust(dir -> {
                         int i = pins.indexOf(app.pkg), j = i + dir;
                         if (j >= 0 && j < pins.size()) { Collections.swap(pins, i, j); HomeDock.saveDock(h, pins); }
                     }));

@@ -36,6 +36,10 @@ Per-release details: [CHANGELOG.md](../CHANGELOG.md).
 - [#34](https://github.com/fk0u/once-home/issues/34) Auto-hiding player controls & [#37](https://github.com/fk0u/once-home/issues/37) Multi-TV / multi-controller physical verification
 - [#55](https://github.com/fk0u/once-home/issues/55) Signed & notarized macOS/Windows installers
 
+## 2027: ONCE 5.0
+
+- [ROADMAP-2027.md](ROADMAP-2027.md): the proposed big update (Indonesian): light on 1 GB TVs, Tizen and full webOS, a live home screen.
+
 ## Later (Parked)
 
 - [#40](https://github.com/fk0u/once-home/issues/40) Google TV & webOS (Tizen later)

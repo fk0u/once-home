@@ -31,6 +31,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import tech.kousozo.tahoetv.core.LocalTv;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -42,6 +43,7 @@ import java.util.Map;
 import java.util.TimeZone;
 import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.I18n;
+import tech.kousozo.tahoetv.core.LocalTv;
 
 /**
  * Clean (#272): a home in the manner of Gathin23's cleanyourtv launcher (MIT): a header with the greeting, a large clock,
@@ -73,12 +75,13 @@ final class CleanHome extends FrameLayout {
     LinearLayout sportPanel; TextView sportKicker, sportWhen, sportHead, sportSub; LinearLayout sportDots; View sportBar;
     // grid
     FrameLayout gridFrame, gridContent;
-    View band; Glass glass; TextView libPill;
+    View band; Glass glass; TextView libPill, lastPill; LinearLayout foot; // under the dock: carry on with the last channel, App library
+    LocalTv.Entry last; boolean onLast;
     final List<App> apps = new ArrayList<>();
     final List<FrameLayout> cards = new ArrayList<>();
     final List<TextView> names = new ArrayList<>();
     float gridTop, gridH, cell, tileW, tileH, itemH, dockRowH, padTop, scroll;
-    // focus: TOP = the pills, GRID = a tile, LIB = the App library pill
+    // focus: TOP = the pills, GRID = a tile, LIB = the row under the dock (App library, or the last channel when onLast)
     static final int TOP = 0, GRID = 1, LIB = 2;
     int area = GRID, index = 0, pillIndex = 0, lastGrid = 0;
     boolean longFired;
@@ -250,7 +253,7 @@ final class CleanHome extends FrameLayout {
     /** pill_bg: frosted white glass, solid near-white when focused, with dark text and icon. */
     void stylePill(TextView t, boolean focused) {
         GradientDrawable g;
-        if (!focused && t != libPill) g = new GradientDrawable(); // the shared pill shows through
+        if (!focused && t != libPill && t != lastPill) g = new GradientDrawable(); // the shared pill shows through
         else if (light) { g = new GradientDrawable(); g.setColor(focused ? 0xFF15171C : 0xFFFFFFFF); if (!focused) g.setStroke(Math.max(1, (int) px(1)), 0x1A000000); } // paper white: white pills, the focused one inked
         else if (focused) { g = new GradientDrawable(); g.setColor(0xF5FFFFFF); }
         else { g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x2EFFFFFF, 0x14FFFFFF}); g.setStroke(Math.max(1, (int) px(1)), 0x38FFFFFF); }
@@ -315,7 +318,29 @@ final class CleanHome extends FrameLayout {
         libPill.setCompoundDrawablesRelative(d, null, null, null); libPill.setCompoundDrawablePadding((int) px(9));
         libPill.setPadding((int) px(16), 0, (int) px(20), 0);
         stylePill(libPill, false);
+        lastPill = text(15, 500, 0xFFFFFFFF, 0.01f);
+        lastPill.setGravity(Gravity.CENTER); lastPill.setSingleLine(true); lastPill.setEllipsize(TextUtils.TruncateAt.END); lastPill.setMaxWidth((int) px(320));
+        Drawable pd = h.getDrawable(R.drawable.ic_play).mutate(); pd.setBounds(0, 0, s, s);
+        lastPill.setCompoundDrawablesRelative(pd, null, null, null); lastPill.setCompoundDrawablePadding((int) px(9));
+        lastPill.setPadding((int) px(16), 0, (int) px(20), 0); lastPill.setVisibility(GONE);
+        lastPill.setOnClickListener(v -> openLast());
+        libPill.setOnClickListener(v -> openLibrary());
+        stylePill(lastPill, false);
+        foot = new LinearLayout(h); foot.setClipChildren(false); foot.setClipToPadding(false);
+        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(-2, (int) px(42)); a.rightMargin = (int) px(18);
+        foot.addView(lastPill, a); foot.addView(libPill, new LinearLayout.LayoutParams(-2, (int) px(42)));
     }
+
+    /** "Continue watching · channel": the channel watched last, one press away. */
+    void showLast() {
+        last = h.kids() || h.guest() ? null : LiveTv.lastWatched(h);
+        if (last == null) { onLast = false; lastPill.setVisibility(GONE); return; }
+        String s = I18n.get(lang, "tv.v2_continue") + "  ·  " + last.getName();
+        if (!s.contentEquals(lastPill.getText())) lastPill.setText(s);
+        lastPill.setVisibility(VISIBLE);
+    }
+
+    void openLast() { if (last != null) h.start(new android.content.Intent(h, LiveTv.class).putExtra("url", last.getChannel().getUrl())); }
 
     // ------------------------------------------------------------------ apps
 
@@ -339,7 +364,7 @@ final class CleanHome extends FrameLayout {
             card.addView(img, new FrameLayout.LayoutParams(-1, -1));
             card.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius); } });
             card.setClipToOutline(true);
-            if (x.a.module != null) card.setAlpha(0.55f); // a built-in module that is not installed yet
+            if (x.a.module != null) card.addView(Ui.installBadge(h, lang, px(10)), new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END)); // not on the TV yet
             float cx = cellX(i), cy = cardY(i);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) tileW, (int) tileH);
             lp.leftMargin = (int) cx; lp.topMargin = (int) cy;
@@ -351,7 +376,7 @@ final class CleanHome extends FrameLayout {
             TextView nm = text(14, 500, 0xF2FFFFFF, 0.02f);
             nm.setText(x.a.label); nm.setGravity(Gravity.CENTER); nm.setSingleLine(true); nm.setEllipsize(TextUtils.TruncateAt.END); nm.setIncludeFontPadding(false);
             nm.setAlpha(0f); nm.setTranslationY(-px(6));
-            if (ThemeArt.on(h) && ThemeArt.brand(x.a) != null) nm.setVisibility(View.GONE); // the themed tile already carries the name
+            if (x.a.real == null || x.a.builtin) nm.setVisibility(View.GONE); // the drawn banner already carries the name
             FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams((int) (tileW * 1.2f), (int) px(22));
             nl.leftMargin = (int) (cx - tileW * 0.1f); nl.topMargin = (int) (cy + tileH + px(7) + tileH * (FOCUS_SCALE - 1) / 2);
             gridContent.addView(nm, nl);
@@ -374,8 +399,7 @@ final class CleanHome extends FrameLayout {
         float libTop = padTop + dockRowH + Math.max(0, rows - 1) * itemH;
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-2, (int) px(42), Gravity.CENTER_HORIZONTAL);
         ll.topMargin = (int) (libTop + px(21));
-        gridContent.addView(libPill, ll);
-        libPill.setOnClickListener(v -> openLibrary());
+        gridContent.addView(foot, ll);
         FrameLayout.LayoutParams cl = (FrameLayout.LayoutParams) gridContent.getLayoutParams();
         cl.height = (int) (libTop + px(84) + px(40));
         gridContent.setLayoutParams(cl);
@@ -388,7 +412,8 @@ final class CleanHome extends FrameLayout {
     }
 
     int rows() { return (apps.size() + COLS - 1) / COLS; }
-    float cellX(int i) { return px(10) + (i % COLS) * cell + (cell - tileW) / 2f; }
+    /** A single short row sits in the middle, over the App library pill. */
+    float cellX(int i) { return px(10) + (i % COLS) * cell + (cell - tileW) / 2f + (apps.size() < COLS ? (COLS - apps.size()) * cell / 2f : 0); }
     float itemTop(int i) { int r = i / COLS; return r == 0 ? padTop + px(6) : padTop + dockRowH + (r - 1) * itemH; }
     float cardY(int i) { return itemTop(i) + px(8); }
 
@@ -403,8 +428,11 @@ final class CleanHome extends FrameLayout {
             if (p != pillViews.get(i) && avatar.getImageTintList() != null) avatar.setImageTintList(Ui.tint(pillViews.get(i).getCurrentTextColor())); // no photo: the drawn figure follows its pill
             p.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
         }
-        stylePill(libPill, area == LIB);
-        libPill.animate().scaleX(area == LIB ? 1.06f : 1f).scaleY(area == LIB ? 1.06f : 1f).setDuration(d / 2).start();
+        for (TextView t : new TextView[]{libPill, lastPill}) {
+            boolean f = area == LIB && (t == lastPill) == onLast;
+            stylePill(t, f);
+            t.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
+        }
         for (int i = 0; i < cards.size(); i++) {
             boolean f = area == GRID && i == index;
             View c = cards.get(i);
@@ -518,7 +546,7 @@ final class CleanHome extends FrameLayout {
         if (library != null) { library.press(); return true; }
         if (menu != null) { menu.press(); return true; }
         if (area == TOP && pillIndex < pillActions.size()) pillActions.get(pillIndex).run();
-        else if (area == LIB) openLibrary();
+        else if (area == LIB) { if (onLast) openLast(); else openLibrary(); }
         else if (area == GRID && index < apps.size()) launch(index);
         return true;
     }
@@ -530,6 +558,7 @@ final class CleanHome extends FrameLayout {
             render(true); return;
         }
         if (area == LIB) {
+            if (dc != 0) onLast = dc < 0 && last != null;
             if (dr < 0 && !apps.isEmpty()) { area = GRID; index = Math.min(apps.size() - 1, (rows() - 1) * COLS + Math.min(lastGrid % COLS, (apps.size() - 1) % COLS)); }
             render(true); return;
         }
@@ -542,7 +571,7 @@ final class CleanHome extends FrameLayout {
             else index -= COLS;
         } else if (dr > 0) {
             if (r < rows() - 1) index = Math.min(apps.size() - 1, index + COLS);
-            else area = LIB;
+            else { area = LIB; onLast = false; }
         }
         render(true);
     }
@@ -597,6 +626,7 @@ final class CleanHome extends FrameLayout {
         String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
         greet.setText(name.isEmpty() || "kids".equals(variant) ? hello : hello + ", " + name);
         greet.setVisibility(greetOn ? VISIBLE : INVISIBLE);
+        if (lastPill != null) showLast();
         String pat = Acct.clockPattern(h, false);
         boolean twelve = pat.contains("h") && !pat.contains("H");
         SimpleDateFormat cf = new SimpleDateFormat(pat.replace("a", "").trim(), loc); cf.setTimeZone(tz);

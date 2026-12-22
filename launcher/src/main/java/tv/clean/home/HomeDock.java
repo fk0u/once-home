@@ -34,8 +34,27 @@ final class HomeDock {
         return wdp < 1100 ? 6 : wdp < 1500 ? 8 : 10;
     }
 
+    private static final AppInstaller.App[] MODULES = {AppInstaller.ONMUSIC, AppInstaller.KARKADE};
+
+    /** Which built-in modules were taken off this dock (a comma-separated list of their ids). */
+    private static String offKey(Home h) { return dockKey(h) + "_off"; }
+
+    /** The dock's apps in order. Music and Karkade are on it until someone takes them off, installed or not. */
     static List<String> dockPackages(Home h) {
         if (h.kids()) return new ArrayList<>(Kids.apps(h));
+        List<String> l = savedPackages(h);
+        List<String> off = Arrays.asList(h.prefs.getString(offKey(h), "").split(","));
+        for (AppInstaller.App m : MODULES) {
+            String now = m.installedPkg(h); if (now == null) now = m.pkgs[0];
+            int at = -1;
+            for (String p : m.pkgs) { int i = l.indexOf(p); if (i >= 0 && (at < 0 || i < at)) at = i; }
+            if (at >= 0) { l.set(at, now); for (int i = l.size() - 1; i > at; i--) if (Arrays.asList(m.pkgs).contains(l.get(i))) l.remove(i); } // one tile, under the id it has now
+            else if (!off.contains(m.id)) l.add(now);
+        }
+        return l;
+    }
+
+    private static List<String> savedPackages(Home h) {
         String saved = h.prefs.getString(dockKey(h), null);
         List<String> defaults = new ArrayList<>(Arrays.asList(h.getResources().getStringArray(R.array.dock_apps)));
         defaults.add(0, LiveTv.PKG);
@@ -54,6 +73,9 @@ final class HomeDock {
 
     static void saveDock(Home h, List<String> pkgs) {
         android.content.SharedPreferences.Editor ed = h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true);
+        List<String> off = new ArrayList<>();
+        for (AppInstaller.App m : MODULES) if (Collections.disjoint(Arrays.asList(m.pkgs), pkgs)) off.add(m.id); // left out on purpose: it stays off
+        ed.putString(offKey(h), TextUtils.join(",", off));
         if (!h.guest()) ed.putBoolean("dock_live", true); // the owner's order: no migration may move ONCE Live back (a guest dock is separate)
         ed.apply();
         loadApps(h);
@@ -68,7 +90,7 @@ final class HomeDock {
     static Drawable rawIcon(Home h, PackageManager pm, Home.App a) {
         try {
             if (LiveTv.PKG.equals(a.pkg)) return h.getApplicationInfo().loadIcon(pm);
-            if (a.module != null) return h.getDrawable(a.module == AppInstaller.KARKADE ? R.drawable.ic_gamepad_2 : R.drawable.ic_music);
+            if (a.module != null) return Identity.icon(h, a.module == AppInstaller.KARKADE);
             return pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) { return null; }
     }
@@ -120,9 +142,10 @@ final class HomeDock {
             if (h.kids()) found.keySet().retainAll(Kids.apps(h));
             int cap = dockSlotCap(h);
             List<Home.App> d = new ArrayList<>();
-            for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && d.size() < cap) d.add(a); }
-            for (Home.App a : found.values()) if (a.builtin && !d.contains(a)) d.add(a); // built-in modules keep a dock spot, installed or not
+            for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && !d.contains(a)) d.add(a); }
             for (int i = d.size() - 1; d.size() > cap && i >= 0; i--) if (!d.get(i).builtin && !LiveTv.PKG.equals(d.get(i).pkg)) d.remove(i); // the cap is the whole dock: drop the last regular apps
+            while (d.size() > cap) d.remove(d.size() - 1);
+            if (Flow.on(h)) for (Home.App a : d) a.card = a.real != null && !a.builtin ? a.real : Identity.banner(h, a, rawIcon(h, pm, a)); // Material Flow's app row
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
             h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });
