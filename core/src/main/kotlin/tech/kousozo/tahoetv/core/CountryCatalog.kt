@@ -214,6 +214,20 @@ object CountryCatalog {
         "RU" to "Europe/Moscow",
     )
 
+    /** Clocks people in a country live by that no city above has; one zone per clock (from the tz database's zone.tab). */
+    private val MORE_ZONES: Map<String, List<String>> = mapOf(
+        "US" to listOf("America/Denver", "America/Phoenix", "America/Anchorage", "America/Adak", "Pacific/Honolulu"),
+        "AU" to listOf("Australia/Lord_Howe", "Australia/Darwin", "Australia/Eucla"),
+        "NZ" to listOf("Pacific/Chatham"),
+        "CA" to listOf("America/St_Johns", "America/Halifax", "America/Blanc-Sablon", "America/Atikokan", "America/Resolute", "America/Cambridge_Bay",
+            "America/Regina", "America/Whitehorse"), // no summer time; newer tz data gives them neighbours' clocks, older data doesn't
+        "CN" to listOf("Asia/Urumqi"),
+        "BR" to listOf("America/Noronha", "America/Campo_Grande", "America/Eirunepe"),
+        "MX" to listOf("America/Cancun", "America/Matamoros", "America/Ciudad_Juarez", "America/Mazatlan", "America/Tijuana"),
+        "ES" to listOf("Atlantic/Canary"),
+        "RU" to listOf("Europe/Kaliningrad", "Europe/Astrakhan", "Asia/Yekaterinburg", "Asia/Omsk", "Asia/Novosibirsk", "Asia/Irkutsk", "Asia/Chita", "Asia/Vladivostok", "Asia/Magadan", "Asia/Kamchatka"),
+    )
+
     private val GENERIC_PLACE_WORDS = setOf(
         "kota", "kabupaten", "daerah", "provinsi", "city", "state", "province",
         "prefecture", "region", "metro", "new", "north", "south", "east", "west",
@@ -226,12 +240,13 @@ object CountryCatalog {
         return CITIES[cc].orEmpty()
     }
 
-    /** The first city on the [device]'s clock, e.g. Makassar for a phone set to +8 in Indonesia. */
+    /** The first city on the [device]'s clock, e.g. Makassar for a phone set to +8 in Indonesia. Null when we know none there
+     *  (Denver, Yekaterinburg): better no city than one on another clock. */
     @JvmStatic
     @JvmOverloads
     fun defaultCity(country: String, language: String = "en", device: java.time.ZoneId = java.time.ZoneId.systemDefault()): CityOption? {
-        val cities = suggestedCities(country, language); val zone = defaultZone(country, device)
-        return cities.firstOrNull { it.zoneId == zone } ?: cities.firstOrNull()
+        val zone = defaultZone(country, device)
+        return suggestedCities(country, language).firstOrNull { it.zoneId == zone }
     }
 
     /** The usual zone of [country], for a place whose own zone nobody told; the device may be somewhere else entirely. */
@@ -243,7 +258,7 @@ object CountryCatalog {
     @JvmOverloads
     fun defaultZone(country: String, device: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
         val cc = Region.country(country) ?: return device.id
-        val zones = (listOfNotNull(ZONES[cc]) + CITIES[cc].orEmpty().map { it.zoneId }).distinct()
+        val zones = (listOfNotNull(ZONES[cc]) + CITIES[cc].orEmpty().map { it.zoneId } + MORE_ZONES[cc].orEmpty()).distinct()
         return zones.firstOrNull { it == device.id } ?: zones.firstOrNull { sameClock(it, device) } ?: zones.firstOrNull() ?: device.id
     }
 
