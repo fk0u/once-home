@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-22T12:01:21Z`
-- **Last Checked (WIB):** `2026-12-22 19:01:21 WIB`
-- **Batch Slot:** `24`
+- **Last Checked (UTC):** `2026-12-22T12:31:21Z`
+- **Last Checked (WIB):** `2026-12-22 19:31:21 WIB`
+- **Batch Slot:** `25`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `1993 ms`
+- **Channels Probed:** `80` (🟢 Live: `67` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `13`)
+- **Average Live Latency:** `1805 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 288 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 59 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 90 ms | 2605 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 98 ms | 2526 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 76 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 67 ms | 107 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 78 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 141 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 231 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 446 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 55 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 84 ms | 2605 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 100 ms | 2526 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 71 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 79 ms | 107 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 121 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 124 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 63 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 331 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 544 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 546 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 581 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 598 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 650 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 681 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 761 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 768 ms |
-| Dens ShowBiz (DensTV) | `dhanytv` | 🟢 live | 200 | 968 ms |
-| Detective Conan | `dhanytv` | 🟢 live | 200 | 1035 ms |
-| Dinner Date | `dhanytv` | 🟢 live | 200 | 1117 ms |
-| Det store eksperiment | `dhanytv` | 🟢 live | 200 | 1208 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1295 ms |
-| Det stora experimentet | `dhanytv` | 🟢 live | 200 | 1527 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1539 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 1547 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1550 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1556 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1558 ms |
-| Det store eksperimentet | `dhanytv` | 🟢 live | 200 | 1564 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1565 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1569 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1573 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 1576 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 1608 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 1652 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1655 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1660 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 1666 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 1684 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1788 ms |
-| Der Chef | `dhanytv` | 🟢 live | 200 | 1918 ms |
-| Digimon Adventure | `dhanytv` | 🟢 live | 200 | 1936 ms |
-| Ditzel &amp; Turbomodul | `dhanytv` | 🟢 live | 200 | 2068 ms |
-| Die Sieben-Millionen-Dollar-Frau | `dhanytv` | 🟢 live | 200 | 2105 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2165 ms |
-| Dog Whisperer with Cesar Millan | `dhanytv` | 🟢 live | 200 | 2166 ms |
-| femme flic | `dhanytv` | 🟢 live | 200 | 2179 ms |
-| Die Thundermans | `dhanytv` | 🟢 live | 200 | 2200 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2225 ms |
-| Discovery Turbo TV | `dhanytv` | 🟢 live | 200 | 2225 ms |
-| Dog The Bounty Hunter | `dhanytv` | 🟢 live | 200 | 2257 ms |
-| Die fliegenden Ärzte | `dhanytv` | 🟢 live | 200 | 2425 ms |
-| Diagnosis Murder | `dhanytv` | 🟢 live | 200 | 2516 ms |
-| Doc Martin | `dhanytv` | 🟢 live | 200 | 2516 ms |
-| Doctor Who Classic | `dhanytv` | 🟢 live | 200 | 2624 ms |
-| Divaernes Dilemmaer | `dhanytv` | 🟢 live | 200 | 2661 ms |
-| Dinos 24/7 | `dhanytv` | 🟢 live | 200 | 2667 ms |
-| Dollars | `dhanytv` | 🟢 live | 200 | 2779 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 307 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 321 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 327 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 387 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 530 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 534 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 534 ms |
+| TVRI West Nusa Tenggara (720p) | `iptv-org-id` | 🟢 live | 200 | 535 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 541 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 545 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 571 ms |
+| TVRI West Java (480p) | `iptv-org-id` | 🟢 live | 200 | 577 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 622 ms |
+| TVRI Yogyakarta (720p) | `iptv-org-id` | 🟢 live | 200 | 627 ms |
+| TVRI West Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 680 ms |
+| TVRI West Sumatra (720p) | `iptv-org-id` | 🟢 live | 200 | 680 ms |
+| TVRI West Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 714 ms |
+| BTV (1080p) | `iptv-org-id` | 🟢 live | 200 | 782 ms |
+| Dragon TV | `dhanytv` | 🟢 live | 200 | 845 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 897 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 917 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1046 ms |
+| TVRI West Papua (1080p) | `iptv-org-id` | 🟢 live | 200 | 1329 ms |
+| TVRI World (1080p) | `iptv-org-id` | 🟢 live | 200 | 1331 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1337 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1349 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1351 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 1421 ms |
+| Medicine Woman | `dhanytv` | 🟢 live | 200 | 1554 ms |
+| Dynasty | `dhanytv` | 🟢 live | 200 | 1586 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 1646 ms |
+| Eine schrecklich nette Familie | `dhanytv` | 🟢 live | 200 | 1710 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1715 ms |
+| Earth: Final Conflict | `dhanytv` | 🟢 live | 200 | 1941 ms |
+| El Encantador de Perros | `dhanytv` | 🟢 live | 200 | 1995 ms |
+| Duri a Morire | `dhanytv` | 🟢 live | 200 | 1997 ms |
+| Dragon Ball Z | `dhanytv` | 🟢 live | 200 | 2017 ms |
+| En el punto de mira | `dhanytv` | 🟢 live | 200 | 2026 ms |
+| El Capo | `dhanytv` | 🟢 live | 200 | 2079 ms |
+| El Comisario | `dhanytv` | 🟢 live | 200 | 2096 ms |
+| Ein Engel auf Erden | `dhanytv` | 🟢 live | 200 | 2113 ms |
+| Dynastiet | `dhanytv` | 🟢 live | 200 | 2153 ms |
+| La Exploradora | `dhanytv` | 🟢 live | 200 | 2155 ms |
+| El Rey Rebel | `dhanytv` | 🟢 live | 200 | 2225 ms |
+| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 2255 ms |
+| Dragon Ball | `dhanytv` | 🟢 live | 200 | 2264 ms |
+| Dynastin | `dhanytv` | 🟢 live | 200 | 2270 ms |
+| Dulce by elGourmet | `dhanytv` | 🟢 live | 200 | 2281 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 2367 ms |
+| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2397 ms |
