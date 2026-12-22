@@ -40,8 +40,10 @@ body { display: flex; flex-direction: column; align-items: center; }
 #promo small { font-size: .72em; font-weight: 700; color: #ffb066; letter-spacing: .04em; }
 #promo h2 { font-size: 1.9em; line-height: 1.18; margin: .25em 0 .3em; max-height: 3.6em; overflow: hidden; }
 #promo p { font-size: .78em; line-height: 1.5; color: rgba(255, 246, 236, .78); max-height: 4.5em; overflow: hidden; }
+#promo .soon { position: absolute; left: 0; top: 0; right: 0; bottom: 0; } /* its animation makes it the frame its parts are placed in */
 #promo .soon .words { width: 46%; } #promo .soon .wide { width: 88%; }
 #promo .soon h2 { font-size: 2.4em; -webkit-animation: pop .5s 1.9s both; animation: pop .5s 1.9s both; }
+#promo .soon.end h2 { -webkit-animation-delay: .1s; animation-delay: .1s; }
 #promo .soon .line { height: .22em; margin-top: .6em; border-radius: .2em; background: #ffb066; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-animation: grow linear both; animation: grow linear both; }
 @-webkit-keyframes grow { from { -webkit-transform: scaleX(0); } to { -webkit-transform: scaleX(1); } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -193,7 +195,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   function startPromo() {
     stopPromo(); $('card').className = 'show promo'; $('promo').innerHTML = ''; $('promo').style.background = $('promo').style.color = '';
     var t = 0, u = filling || !on.part ? upcoming() : null;
-    if (u) { loaded.soon = loaded.soon || sound('/channel/ads/soon.mp3'); loaded.name = sound('/channel/soon/' + slug(u.title) + '.mp3'); }
+    if (u) { loaded.soon = loaded.soon || sound('/channel/ads/soon.mp3'); loaded.name = sound('/channel/soon/' + spoken(u.title) + '.mp3'); }
     rundown(Math.max(4, -since(on.end)), filling ? null : on.part, !!u).forEach(function (s) {
       if (s[0] === 'ad') loaded[s[2].id] = loaded[s[2].id] || sound(s[2].id); // loaded ahead: the words keep time with the voice
       var len = s[1];
@@ -214,17 +216,19 @@ body { display: flex; flex-direction: column; align-items: center; }
 
   /* ---- the bumper before a programme ---- */
   var SOON = 20, teasing = false, teaseUp = false, teaseMuted = false;
-  /** Names as the file names in /channel/soon/ (website/scripts/soon-voices.mjs makes them the same way). */
+  /** The part of a name the voice says, as its file name in /channel/soon/ (website/scripts/soon-voices.mjs makes them the same
+   *  way): no episode, part or year, so one recording serves a whole series. */
+  function spoken(t) { return slug(String(t || '').replace(/(: | \| ).*$/, '').replace(/\s*\([^)]*\)/g, '').replace(/ Episode \d+$/i, '')); }
   function slug(t) { t = String(t || '').toLowerCase(); return (t.normalize ? t.normalize('NFKD') : t).replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
-  /** The programme right after this one, if it follows straight on and is not itself ONCE's own promo. */
+  /** The programme right after this one, if it follows straight on and is neither ONCE's own promo nor a relay (the test card at night). */
   function upcoming() {
     var n = next;
-    if (!n || !on || isPromo(n) || Math.abs(Date.parse(n.start) - Date.parse(on.end)) > 5000) return null;
-    return { title: isPromo(on) && !filling ? real(on.title) : real(n.title), poster: n.poster || on.poster || '', vid: n.live ? '' : idOf(n), secs: (Date.parse(n.end) - Date.parse(n.start)) / 1000 };
+    if (!n || !on || n.live || isPromo(n) || Math.abs(Date.parse(n.start) - Date.parse(on.end)) > 5000) return null;
+    return { title: isPromo(on) && !filling ? real(on.title) : real(n.title), poster: n.poster || on.poster || '', vid: idOf(n), secs: (Date.parse(n.end) - Date.parse(n.start)) / 1000 };
   }
   function soonCard(u, kicker, secs) {
     var art = /^https:/.test(u.poster);
-    return '<div class="soon">' + (art ? '<img class="art' + (/ytimg\.com/.test(u.poster) ? ' still' : '') + '" src="' + esc(u.poster) + '" alt="" onerror="this.style.display=\'none\'">' : '')
+    return '<div class="soon' + (secs ? '' : ' end') + '">' + (art ? '<img class="art' + (/ytimg\.com/.test(u.poster) ? ' still' : '') + '" src="' + esc(u.poster) + '" alt="" onerror="this.style.display=\'none\'">' : '')
       + '<div class="words' + (art ? '' : ' wide') + '"><small>' + esc(kicker) + '</small><h2>' + esc(u.title) + '</h2>'
       + (secs ? '<div class="line" style="-webkit-animation-duration:' + secs + 's;animation-duration:' + secs + 's"></div>' : '') + '</div></div>';
   }
@@ -235,8 +239,9 @@ body { display: flex; flex-direction: column; align-items: center; }
     if (spot && spot !== a) spot.pause();
     spot = a; clearInterval(fades.spot); a.muted = muted; a.volume = 1;
     var done = false, go = function () { if (!done) { done = true; say(list); } };
-    a.onended = a.onerror = go; // no file (yet): the next one, or the music alone
-    var p = a.play(); if (p && p['catch']) p['catch'](go);
+    var none = function () { if (!done && /\/soon\/(?!umum\.mp3)/.test(a.src)) list.unshift(sound('/channel/soon/umum.mp3')); go(); }; // no recording of this name: the general one, or the music alone
+    a.onended = go; a.onerror = none;
+    var p = a.play(); if (p && p['catch']) p['catch'](none);
   }
   /** [len] seconds: the card with the name, the voice, then a few seconds from the programme in YouTube's player. */
   function bumper(u, len) {
