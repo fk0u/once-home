@@ -380,6 +380,7 @@ final class CleanHome extends FrameLayout {
             FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams((int) (tileW * 1.2f), (int) px(22));
             nl.leftMargin = (int) (cx - tileW * 0.1f); nl.topMargin = (int) (cy + tileH + px(7) + tileH * (FOCUS_SCALE - 1) / 2);
             gridContent.addView(nm, nl);
+            nm.setAlpha(0f); nm.setTranslationY(-px(6)); // shown when its tile is focused
             names.add(nm);
             if (i < COLS) { bandL = Math.min(bandL, cx); bandR = Math.max(bandR, cx + tileW); bandT = cy; bandB = cy + tileH; }
         }
@@ -426,20 +427,20 @@ final class CleanHome extends FrameLayout {
             View p = pillViews.get(i).getParent() instanceof FrameLayout ? (View) pillViews.get(i).getParent() : pillViews.get(i);
             boolean f = area == TOP && pillIndex == i;
             if (p != pillViews.get(i) && avatar.getImageTintList() != null) avatar.setImageTintList(Ui.tint(pillViews.get(i).getCurrentTextColor())); // no photo: the drawn figure follows its pill
-            p.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
+            if (turned(p, f)) p.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
         }
         for (TextView t : new TextView[]{libPill, lastPill}) {
             boolean f = area == LIB && (t == lastPill) == onLast;
             stylePill(t, f);
-            t.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
+            if (turned(t, f)) t.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
         }
         for (int i = 0; i < cards.size(); i++) {
             boolean f = area == GRID && i == index;
             View c = cards.get(i);
-            c.animate().scaleX(f ? FOCUS_SCALE : 1f).scaleY(f ? FOCUS_SCALE : 1f).translationZ(f ? px(6) : 0).setDuration(d == 0 ? 0 : 160).start();
+            if (turned(c, f)) c.animate().scaleX(f ? FOCUS_SCALE : 1f).scaleY(f ? FOCUS_SCALE : 1f).translationZ(f ? px(6) : 0).setDuration(d == 0 ? 0 : 160).start();
             TextView n = names.get(i);
             boolean show = f && i >= COLS; // the dock's name is the big title above it, or only on its tile
-            n.animate().alpha(show ? 1f : 0f).translationY(show ? 0 : -px(6)).setDuration(d == 0 ? 0 : 200).start();
+            if (turned(n, show)) n.animate().alpha(show ? 1f : 0f).translationY(show ? 0 : -px(6)).setDuration(d == 0 ? 0 : 200).start();
         }
         // scroll: the dock parks on its line; a lower row (or the library pill) scrolls just into view with its glass
         float target = scroll;
@@ -478,6 +479,11 @@ final class CleanHome extends FrameLayout {
         } else if (area != TOP) heroName.animate().alpha(0f).setDuration(d == 0 ? 0 : 150).start();
         if (area == GRID) lastGrid = index;
     }
+
+    /** Views currently raised or shown. A move of the focus changes two tiles; animating all of them (a hundred on a full
+     *  TV) cost most of the frame on slow boxes. */
+    private final java.util.Set<View> raised = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private boolean turned(View v, boolean on) { return on ? raised.add(v) : raised.remove(v); }
 
     float scrollFor(int i) { return i < COLS ? 0 : scroll; }
 

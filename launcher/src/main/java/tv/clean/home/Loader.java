@@ -28,7 +28,7 @@ final class Loader extends LinearLayout {
 
         tile = new FrameLayout(c);
         GradientDrawable bg = new GradientDrawable(); bg.setColor(0xF5FFFFFF); bg.setCornerRadius(18 * d);
-        tile.setBackground(bg); Ui.clip(tile, 18 * d);
+        tile.setBackground(bg); tile.setTag(Ui.TILE); Ui.clip(tile, 18 * d);
         logoText = Ui.text(c, Ui.HEADLINE, 800, Ui.INK); logoText.setShadowLayer(0, 0, 0, 0); logoText.setGravity(Gravity.CENTER);
         logo = new ImageView(c); logo.setScaleType(ImageView.ScaleType.FIT_CENTER); logo.setPadding((int) (12 * d), (int) (12 * d), (int) (12 * d), (int) (12 * d));
         tile.addView(logoText, new FrameLayout.LayoutParams(-1, -1)); tile.addView(logo, new FrameLayout.LayoutParams(-1, -1));

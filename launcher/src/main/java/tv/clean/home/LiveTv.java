@@ -1605,7 +1605,7 @@ public class LiveTv extends Activity {
         r.addView(num, new LinearLayout.LayoutParams((int) dp(34), -2));
         FrameLayout tile = new FrameLayout(this);
         android.graphics.drawable.GradientDrawable tg = new android.graphics.drawable.GradientDrawable(); tg.setColor(0xF5FFFFFF); tg.setCornerRadius(dp(8));
-        tile.setBackground(tg);
+        tile.setBackground(tg); tile.setTag(Ui.TILE);
         android.widget.ImageView iv = new android.widget.ImageView(this); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         iv.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
         TextView it = Ui.text(this, Ui.CAPTION, 800, Ui.INK); it.setShadowLayer(0, 0, 0, 0); it.setGravity(Gravity.CENTER);

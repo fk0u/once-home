@@ -102,6 +102,7 @@ tasks.register("snapshots", Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     filter { includeTestsMatching "*Snapshots*" }
+    systemProperty "snapshots.only", findProperty("only") ?: "" // -Ponly=Tv renders just that screen
     systemProperty "snapshots.out", layout.buildDirectory.dir("snapshots").get().asFile.path
     outputs.upToDateWhen { false }
 }

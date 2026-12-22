@@ -269,15 +269,43 @@ final class Ui {
         fallback.setText(init);
         iv.setTag(url);
         Bitmap hit = Logos.cached(url);
-        iv.setImageBitmap(hit);
+        iv.setImageBitmap(hit); logoTile(iv, hit);
         fallback.setVisibility(hit == null ? View.VISIBLE : View.INVISIBLE);
         if (url == null || hit != null) return;
         Logos.fetchAsync(url, b -> {
             if (url.equals(iv.getTag())) {
-                iv.setImageBitmap(b);
+                iv.setImageBitmap(b); logoTile(iv, b);
                 fallback.setVisibility(View.INVISIBLE);
             }
         });
+    }
+
+    static final String TILE = "logo-tile";
+    /** A logo's own white tile (a parent tagged [TILE]) turns dark for a white logo, which would vanish on it. */
+    private static void logoTile(View iv, Bitmap b) {
+        if (!(iv.getParent() instanceof View)) return;
+        View tile = (View) iv.getParent();
+        if (TILE.equals(tile.getTag()) && tile.getBackground() instanceof android.graphics.drawable.GradientDrawable)
+            ((android.graphics.drawable.GradientDrawable) tile.getBackground()).setColor(b != null && lightLogo(b) ? tech.kousozo.tahoetv.core.Brand.SURFACE_HI : 0xF5FFFFFF);
+    }
+
+    /** White or nearly, on a see-through background. A logo that fills its picture brings its own background. */
+    private static final java.util.WeakHashMap<Bitmap, Boolean> LIGHT = new java.util.WeakHashMap<>(); // rows are rebuilt often, a logo is looked at once
+    static boolean lightLogo(Bitmap b) {
+        Boolean known = LIGHT.get(b);
+        if (known == null) LIGHT.put(b, known = looksLight(b));
+        return known;
+    }
+    private static boolean looksLight(Bitmap b) {
+        int seen = 0, light = 0, edge = 0; float[] hsv = new float[3];
+        for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
+            int p = b.getPixel(x * b.getWidth() / 24, y * b.getHeight() / 24);
+            if (Color.alpha(p) < 128) continue;
+            if (x == 0 || y == 0 || x == 23 || y == 23) edge++;
+            seen++; Color.colorToHSV(p, hsv);
+            if (hsv[1] < 0.15f && hsv[2] > 0.8f) light++;
+        }
+        return seen > 0 && edge < 74 && light >= seen * 0.8f; // solid along 80 % of its 92 edge points: it brings its own background
     }
 
     /** An icon in the middle of a line of text, tinted and sized to the text: replaces emoji and symbol glyphs, which look different on every TV. */

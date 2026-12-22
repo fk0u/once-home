@@ -511,7 +511,11 @@ private fun FigmaHome(onLive: () -> Unit, weather: Web.Weather?, next: Pair<Stri
                     .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("%02d".format(i + 1), Modifier.weight(0.5f), fontSize = 16.sp, color = Tahoe.Faint, maxLines = 1)
                     Row(Modifier.weight(2.2f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(28.dp, 20.dp).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(listOf(tint(r.entry.name, 0.45f), tint(r.entry.name, 1f)))))
+                        val logo = rememberImage(r.entry.channel.logo)
+                        Box(Modifier.size(40.dp, 28.dp).clip(RoundedCornerShape(7.dp)).background(if (logo != null) Brush.linearGradient(listOf(Color.White, Color.White))
+                            else Brush.linearGradient(listOf(tint(r.entry.name, 0.45f), tint(r.entry.name, 1f)))), contentAlignment = Alignment.Center) {
+                            if (logo != null) androidx.compose.foundation.Image(logo, null, Modifier.fillMaxSize().padding(4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                        }
                         Text(r.entry.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(r.programme?.title ?: "", Modifier.weight(2.6f), fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

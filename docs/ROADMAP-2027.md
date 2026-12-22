@@ -24,7 +24,8 @@ Tahun 2026 menghasilkan launcher, siaran langsung, saluran 000, remote HP, deskt
 ### Januari-Maret: fondasi
 
 - **Mode hemat memori.** Ukur pemakaian RAM Beranda dan ONCE Live di TV 1 GB, lalu tetapkan batasnya. TV uji pernah memulai ulang saat memori hampir habis, dan penyebab pastinya belum diketahui. Ini pekerjaan pertama.
-- **Pemasangan yang tidak membingungkan.** Aplikasi HP memeriksa sendiri kenapa pemasangan gagal (Wi-Fi berbeda, debugging mati, ruang penuh) dan menyebut langkah berikutnya.
+- **Pemasangan yang tidak membingungkan.** Dimulai Desember 2026, rinciannya di [Pemasangan dari HP dan laptop](#pemasangan-dari-hp-dan-laptop).
+- **HP, tablet, dan laptop setara.** Rinciannya di [HP, tablet, dan laptop](#hp-tablet-dan-laptop).
 - **Tema selesai semua.** Ringkas dan Mac dibuka setelah setara dengan tvOS, Material Flow, Classic, dan Clean.
 - **Aksesibilitas, lanjutan** (dasarnya sudah ada lewat [#64](https://github.com/fk0u/once-home/issues/64)): uji TalkBack, teks besar, dan cincin fokus di setiap tema baru.
 
@@ -53,6 +54,48 @@ Tahun 2026 menghasilkan launcher, siaran langsung, saluran 000, remote HP, deskt
 - **Olahraga lebih luas:** voli, bulu tangkis, dan basket di samping sepak bola, bila sumber jadwalnya gratis dan andal.
 - **Tema komunitas:** warna, wallpaper, dan susunan bisa dibagikan sebagai satu berkas.
 - **Perapian:** laporan crash, terjemahan, dan utang teknis dari paruh pertama.
+
+## Rincian per bagian
+
+### Pemasangan dari HP dan laptop
+
+Satu mesin pemasang di `core` dipakai HP, tablet, dan laptop, jadi perbaikannya hanya sekali.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Pasang sekali tekan, daftar tahap dengan persentase, sebab gagal dan langkah berikutnya dalam bahasa biasa | Sudah ditulis, belum dirilis |
+| 1 | Pengiriman per 4 MB yang melanjutkan setelah Wi-Fi putus, cek ruang, cek checksum | Sudah ditulis, belum dirilis |
+| 1 | ONCE dipastikan berjalan dan tampil (kalau TV tidak mau menyebut aplikasi terdepan, cukup dipastikan berjalan). Kalau tidak, launcher bawaan dikembalikan | Sudah ditulis, belum dirilis |
+| 1 | TV Samsung dan LG dikenali dan dijelaskan, bukan sekadar "tidak ditemukan" | Sudah ditulis, belum dirilis |
+| 2 | Kode pairing "Wireless debugging" untuk Android TV 11 ke atas yang tidak punya ADB lewat jaringan biasa | Kuartal 1 |
+| 2 | Pasang ke beberapa TV sekaligus | Kuartal 1 |
+| 3 | Pasang ke LG dari laptop lewat Developer Mode | Kuartal 2, sesudah webOS lengkap |
+
+**Ukuran berhasil:** dari menemukan TV sampai ONCE tampil kurang dari 3 menit di Wi-Fi rumah, dan setiap kegagalan menyebut satu langkah yang bisa dilakukan.
+
+### HP, tablet, dan laptop
+
+- **HP:** pasang dan sambungkan TV langsung dari Beranda, dan tombol utama selalu terjangkau ibu jari.
+- **Tablet:** daftar dan isi berdampingan di setiap halaman, bukan tampilan HP yang ditarik lebar.
+- **Laptop:** semua teks ikut bahasa pilihan, semua halaman bisa dipakai dari papan ketik, dan pemasangan tetap berjalan saat pindah halaman.
+
+**Ukuran berhasil:** tidak ada halaman yang terpotong di lebar 360, 800, dan 1280 dp dengan teks besar.
+
+### Kelancaran di TV
+
+Diukur dengan `dumpsys gfxinfo` pada versi rilis di TV asli, bukan di emulator.
+
+| Yang diukur | Target |
+|---|---|
+| Waktu per frame saat pindah fokus (persentil 90) | di bawah 16 ms di TV 2 GB, di bawah 33 ms di TV 1 GB |
+| Beranda tampil setelah tombol Home | di bawah 1 detik |
+| Memori Beranda saat diam | ditetapkan setelah pengukuran pertama di TV 1 GB |
+
+### Urutan kerja kuartal 1
+
+1. Januari: ukur memori dan frame di TV 1 GB, lalu perbaiki tiga penyebab terbesar.
+2. Februari: kode pairing Wireless debugging dan halaman tablet yang tersisa.
+3. Maret: tema Ringkas dan Mac dibuka, uji aksesibilitas, lalu rilis 4.3.
 
 ## Yang tidak dikerjakan
 
