@@ -24,7 +24,7 @@ export function slug(t) {
 }
 
 /** The same as `spoken` in music.html: no episode, part or year, so one recording serves a whole series. */
-export const heard = (t) => String(t || "").replace(/(: | \| ).*$/, "").replace(/\s*\([^)]*\)/g, "").replace(/ (Episode )?\d+$/i, "");
+export const heard = (t) => String(t || "").replace(/(: | \| ).*$/, "").replace(/\s*\([^)]*\)/g, "").replace(/ Episode \d+$/i, "");
 
 /** Every name a bumper can announce: programmes, and blocks (a block that is not one whole programme goes by its name). */
 export function names(cfg) {

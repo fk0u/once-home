@@ -195,7 +195,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   function startPromo() {
     stopPromo(); $('card').className = 'show promo'; $('promo').innerHTML = ''; $('promo').style.background = $('promo').style.color = '';
     var t = 0, u = filling || !on.part ? upcoming() : null;
-    if (u) { loaded.soon = loaded.soon || sound('/channel/ads/soon.mp3'); loaded.name = sound('/channel/soon/' + spoken(u.title) + '.mp3'); if (loaded.name) loaded.name.other = sound('/channel/soon/umum.mp3'); }
+    if (u) { loaded.soon = loaded.soon || sound('/channel/ads/soon.mp3'); loaded.name = sound('/channel/soon/' + spoken(u.title) + '.mp3'); }
     rundown(Math.max(4, -since(on.end)), filling ? null : on.part, !!u).forEach(function (s) {
       if (s[0] === 'ad') loaded[s[2].id] = loaded[s[2].id] || sound(s[2].id); // loaded ahead: the words keep time with the voice
       var len = s[1];
@@ -218,7 +218,7 @@ body { display: flex; flex-direction: column; align-items: center; }
   var SOON = 20, teasing = false, teaseUp = false, teaseMuted = false;
   /** The part of a name the voice says, as its file name in /channel/soon/ (website/scripts/soon-voices.mjs makes them the same
    *  way): no episode, part or year, so one recording serves a whole series. */
-  function spoken(t) { return slug(String(t || '').replace(/(: | \| ).*$/, '').replace(/\s*\([^)]*\)/g, '').replace(/ (Episode )?\d+$/i, '')); }
+  function spoken(t) { return slug(String(t || '').replace(/(: | \| ).*$/, '').replace(/\s*\([^)]*\)/g, '').replace(/ Episode \d+$/i, '')); }
   function slug(t) { t = String(t || '').toLowerCase(); return (t.normalize ? t.normalize('NFKD') : t).replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
   /** The programme right after this one, if it follows straight on and is neither ONCE's own promo nor a relay (the test card at night). */
   function upcoming() {
@@ -239,7 +239,7 @@ body { display: flex; flex-direction: column; align-items: center; }
     if (spot && spot !== a) spot.pause();
     spot = a; clearInterval(fades.spot); a.muted = muted; a.volume = 1;
     var done = false, go = function () { if (!done) { done = true; say(list); } };
-    var none = function () { if (!done && a.other) list.unshift(a.other); go(); }; // no recording of this name: the general one, or the music alone
+    var none = function () { if (!done && /\/soon\/(?!umum)/.test(a.src)) list.unshift(sound('/channel/soon/umum.mp3')); go(); }; // no recording of this name: the general one, or the music alone
     a.onended = go; a.onerror = none;
     var p = a.play(); if (p && p['catch']) p['catch'](none);
   }

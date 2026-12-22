@@ -172,12 +172,13 @@ test("the bumper's voice: one recording serves a whole series, and a name withou
   assert.deepEqual(voices("Hitam Putih: Sheila Majid"), ["soon.mp3", "hitam-putih.mp3"]);
   assert.deepEqual(voices("Upin & Ipin"), ["soon.mp3", "upin-ipin.mp3"]);
   assert.deepEqual(voices("The Stranger (1946)"), ["soon.mp3", "the-stranger.mp3"]);
+  assert.deepEqual(voices("Apollo 13 (1995)").slice(0, 2), ["soon.mp3", "apollo-13.mp3"]); // a number that is part of the name stays
   assert.deepEqual(voices("Judul Baru"), ["soon.mp3", "judul-baru.mp3", "umum.mp3"]);
 });
 
 test("before the test card at night (a relay): no \"you are about to watch\"", () => {
   const first = songs(1, 200)[0], promo = { title: "Segera: Istirahat Siaran", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
   const seen = {};
-  run({ programs: [first, promo, { ...songs(1, 1800, 230)[0], title: "Istirahat Siaran", live: true }], secs: 226, rate: () => 4, at: (t, { els }) => { if (t === 222) seen.html = els.promo.innerHTML; } });
-  assert.doesNotMatch(seen.html, /Anda akan menyaksikan/); assert.match(seen.html, /Istirahat Siaran/);
+  const r = run({ programs: [first, promo, { ...songs(1, 1800, 230)[0], title: "Istirahat Siaran", live: true }], secs: 226, rate: () => 4, sounds: /./, at: (t, { els }) => { if (t === 222) seen.html = els.promo.innerHTML; } });
+  assert.doesNotMatch(seen.html, /Anda akan menyaksikan/); assert.match(seen.html, /Istirahat Siaran/); assert.ok(!r.said.some((f) => /soon/.test(f)), r.said.join());
 });
