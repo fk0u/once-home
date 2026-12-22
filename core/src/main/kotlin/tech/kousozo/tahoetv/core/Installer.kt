@@ -36,6 +36,8 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
     class Result(val off: Set<String>, val home: Boolean, val stockReturned: Boolean, val token: String?, val tv: TvAdb)
 
     private val off = linkedSetOf<String>()
+    /** What this install has switched off so far: after a failure it still belongs to Restore. */
+    val switchedOff: Set<String> get() = off
 
     fun run(plan: Plan): Result {
         if (tv.sdk < TvAdb.MIN_SDK) {
@@ -51,12 +53,13 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
         if (same) {
             events.log("APK yang sama sudah terpasang, tidak dikirim lagi")
             events.stage(Stage.Send, State.Skipped); events.stage(Stage.Install, State.Skipped)
+            retry { it.forgetSent(sha.take(TAG)) } // an earlier try may have lost the line before tidying up
         } else put(plan.apk, sha)
         val home = stage(Stage.Home, warn = { !it }) { retry { it.makeHome(events::log, plan.disableStock) == TvAdb.PKG } }
         if (home && plan.disableStock) off += TvAdb.STOCK_LAUNCHERS
-        var returned = false
+        var returned = false; var works = home
         if (home) stage(Stage.Verify, warn = { !it }) {
-            retry { runs(it) }.also { ok -> if (!ok) returned = retry { giveBackStock(it) } }
+            retry { runs(it) }.also { ok -> works = ok; if (!ok) returned = retry { giveBackStock(it) } }
         } else events.stage(Stage.Verify, State.Skipped)
         val token = stage(Stage.Personal) {
             val r = retry { it.configure(plan.config, plan.pair) }
@@ -64,7 +67,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
             dns(plan)
             r.optString("token").takeIf { t -> t.isNotEmpty() }
         }
-        return Result(off, home && !returned, returned, token, tv)
+        return Result(off, works, returned, token, tv)
     }
 
     // ---------------------------------------------------------------- stages
@@ -92,12 +95,12 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
     private fun put(apk: File, sha: String) {
         var sending = true
         var shown = -1 // percent; a repeated piece doesn't make it go back
-        val tag = sha.take(12)
+        val tag = sha.take(TAG)
         try {
             // a reinstall starts with a working Home: an earlier install may have left the stock launcher off
             retry { t -> TvAdb.STOCK_LAUNCHERS.filter { it in t.disabled() }.forEach { t.sh("pm enable $it") } }
             retry { t ->
-                if (t.installedSha() == sha) return@retry // the install finished just before the connection dropped
+                if (t.installedSha() == sha) { t.forgetSent(tag); return@retry } // the install finished just before the connection dropped
                 sending = true
                 events.stage(Stage.Send, State.Running)
                 if (t.remoteSha(tag) != sha) {
@@ -143,6 +146,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
 
     private fun dns(plan: Plan) {
         if (!plan.adguard) return
+        if (tv.sdk < 28) { events.log("! DNS AdGuard butuh Android 9 ke atas, dilewati"); return } // private DNS came with Android 9
         retry { it.sh("settings put global private_dns_specifier dns.adguard-dns.com"); it.sh("settings put global private_dns_mode hostname") }
         events.log("DNS AdGuard aktif")
     }
@@ -182,7 +186,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
         var tries = 0
         var broken = false
         while (true) try {
-            if (broken) { tv = reconnect(); broken = false; events.log("Tersambung lagi") }
+            if (broken) { tv.close(); tv = reconnect(); broken = false; events.log("Tersambung lagi") }
             return watched(tv) { block(tv) }
         } catch (e: Exception) {
             // only a lost connection is worth repeating; "no space" or "wrong signature" will not change. While Wi-Fi is
@@ -198,6 +202,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
 
     companion object {
         private const val MB = 1024 * 1024
+        private const val TAG = 12 // of the checksum, names the file on the TV
         internal var pause = 3000L // tests shorten it
 
         /** Opens the TV, and turns every failure into a reason the user can act on. */

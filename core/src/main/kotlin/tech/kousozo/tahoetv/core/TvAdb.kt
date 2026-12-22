@@ -70,11 +70,13 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
                 // (seen about once in ten sends). A push does end with an answer, so small pushes keep the two in step.
                 val crumbs = bytes.indices.step(CRUMB).map { i -> "$part${i / CRUMB}" to okio.Buffer().write(bytes, i, minOf(CRUMB, n - i)) }
                 crumbs.forEach { (path, data) ->
-                    val len = data.size
+                    val len = data.size; val before = sent; var read = 0L
                     // push reports a full disk as a result, not as an exception
-                    val r = adb.push(data, path, 420 /* 0644 */, System.currentTimeMillis())
+                    val r = adb.push(object : okio.ForwardingSource(data) { // each bit that leaves counts, so slow Wi-Fi is not taken for a dead line
+                        override fun read(sink: okio.Buffer, byteCount: Long) = super.read(sink, byteCount).also { if (it > 0) { read += it; progress((before + read).toFloat() / total) } }
+                    }, path, 420 /* 0644 */, System.currentTimeMillis())
                     if (r is dadb.SyncResult.Failure) full(to, "$r")
-                    sent += len; progress(sent.toFloat() / total)
+                    sent += len
                 }
                 val parts = crumbs.joinToString(" ") { it.first }
                 val out = sh("cat $parts >> $to; rm -f $parts")
@@ -89,7 +91,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         throw InstallException(if ("space" in why.lowercase()) InstallProblem.NoSpace else InstallProblem.Unknown, why)
     }
 
-    fun forgetSent(tag: String) { sh("rm -f ${sentPath(tag)}") }
+    fun forgetSent(tag: String) { sh("rm -f ${sentPath(tag)} ${sentPath(tag)}.part*") }
 
     fun installSent(tag: String) {
         val r = sh("pm install -r -g ${sentPath(tag)}").trim()
@@ -185,7 +187,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         val STOCK_LAUNCHERS = listOf("com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
             "com.google.android.leanbacklauncher") // the last one: Android 6 and 7
 
-        /** Blocking. Waits up to ~60 s so there is time to accept the prompt on the TV. */
+        /** Blocking. Waits up to 5 minutes, so there is time to accept the prompt on the TV. */
         fun connect(host: String, keyDir: File, port: Int = 5555): TvAdb {
             val dir = keyDir
             val priv = File(dir, "adbkey"); val pub = File(dir, "adbkey.pub")

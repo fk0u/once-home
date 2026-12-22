@@ -261,7 +261,7 @@
  "fix.signature": "Hay otra versión de ONCE instalada",
  "fix.signature_do": "Desinstala ONCE en la TV y reintenta. Se perderán sus ajustes.",
  "fix.too_old": "Esta TV es demasiado antigua para ONCE Home",
- "fix.too_old_do": "ONCE Home necesita Android 8 o superior. Desactivar apps de fábrica sí funciona.",
+ "fix.too_old_do": "ONCE Home necesita Android 6 o superior. Desactivar apps de fábrica sí funciona.",
  "fix.unknown": "La TV devolvió un error",
  "fix.unknown_do": "Reinicia la TV y reintenta. ¿Sigue fallando? Envía el registro para que lo arreglemos.",
  "fix.unreachable": "La TV no responde",

@@ -514,7 +514,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 animationSpec = tween(if (ThemePrefs.reduceMotion) 200 else tech.kousozo.tahoetv.core.Brand.MOTION_SLOW, easing = EaseInOutTahoe),
                 label = "hero",
             ) { curHero ->
-            if (curHero != null) ChannelArt(curHero, Modifier.fillMaxSize(), logoScale = if (wideHome) 1.7f else 0.8f, logoTop = 128.dp, logoEnd = if (wideHome) 96.dp else null, // beside the text on a tablet, above it on a phone
+            if (curHero != null) ChannelArt(curHero, Modifier.fillMaxSize(), logoScale = if (wideScreen) 1.7f else if (wideHome) 1.1f else 0.8f, logoTop = 128.dp, logoEnd = if (wideHome) 96.dp else null, // beside the text on a tablet, above it on a phone
                 programme = nowOn(Channels.epg, curHero, now)?.title)
             }
             // ONE preview surface for the hero channel, edge to edge: the picture fills the whole hero (cropped at the sides), not a letterboxed strip
@@ -546,8 +546,9 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 if (curHero == null && !Channels.failed) HeroPlaceholder(Modifier.align(Alignment.BottomStart).padding(horizontal = if (wideHome) 36.dp else 20.dp, vertical = 40.dp))
                 if (curHero != null) Column(
                     Modifier.align(Alignment.TopStart)
-                        .widthIn(max = if (wideHome) 680.dp else androidx.compose.ui.unit.Dp.Unspecified)
-                        .padding(start = if (wideHome) 36.dp else 20.dp, end = 20.dp, top = if (wideHome) 156.dp else 236.dp),
+                        // the logo stands at the right on a tablet: its width + 96 dp from the edge + some air stays free
+                        .padding(start = if (wideHome) 36.dp else 20.dp, end = if (wideScreen) 344.dp else if (wideHome) 264.dp else 20.dp, top = if (wideHome) 156.dp else 236.dp)
+                        .widthIn(max = if (wideHome) 624.dp else androidx.compose.ui.unit.Dp.Unspecified),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     val prog = nowOn(Channels.epg, curHero, now)
@@ -642,7 +643,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
 
         // ONCE Arcade entertainment banner (built-in WebView games + Phone web controller/camera)
         // (tablets have Arcade in the side rail)
-        if (!wideHome) Surface(
+        if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600) Surface(
             Modifier.padding(horizontal = 20.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .clickable(role = Role.Button) { Nav.page = "arcade" },

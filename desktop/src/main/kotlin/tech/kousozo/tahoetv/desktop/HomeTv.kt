@@ -122,7 +122,7 @@ internal object TvSetup {
             override fun log(line: String) = say(line)
         }
         scope.launch(Dispatchers.IO) {
-            val r = runCatching { Installer(tv, { Installer.connect(tv.host, Settings.adbDir) }, events).run(Installer.Plan(bundledApk(), disable, disableStock, cfg)) }
+            val r = runCatching { Installer(tv, { Installer.connect(tv.host, Settings.adbDir).also { n -> scope.launch { Session.tv = n } } }, events).run(Installer.Plan(bundledApk(), disable, disableStock, cfg)) }
             r.onSuccess { runCatching { read(it.tv) } }
             withContext(Dispatchers.Main) {
                 r.onSuccess { Session.tv = it.tv; result = it }.onFailure { say("✗ ${it.message}"); problem = InstallProblem.of(it) }
@@ -161,7 +161,8 @@ internal object TvSetup {
 fun HomeTvScreen(onRemote: () -> Unit) {
     val tv = Session.tv
     // connected from the Remote screen: this page hasn't looked at the TV yet
-    LaunchedEffect(tv) { if (tv != null && TvSetup.installed == null) withContext(Dispatchers.IO) { runCatching { TvSetup.read(tv) } } }
+    LaunchedEffect(tv) { if (tv != null && TvSetup.installed == null) withContext(Dispatchers.IO) { runCatching { TvSetup.read(tv) } }
+        .onFailure { TvSetup.host = tv.host; TvSetup.problem = InstallProblem.of(it); Session.tv = null } } // back to the list, with the reason and "try again"
     if (tv == null) FindTv() else ManageTv(tv, onRemote)
 }
 
@@ -269,7 +270,7 @@ private fun ManageTv(tv: TvAdb, onRemote: () -> Unit) {
             IconAction(Icons.Rounded.SettingsRemote, t("nav.remote"), onClick = onRemote)
             IconAction(Icons.Rounded.AddToQueue, t("setup.another_tv"), enabled = !s.busy) { s.leave() }
             IconAction(Icons.Rounded.Shield, t("setup.usb_off_btn"), enabled = !s.busy) { s.leave(debuggingOff = true) }
-            IconAction(Icons.Rounded.Restore, t("setup.restore_btn"), color = Tahoe.Bad, enabled = !s.busy) { confirm = true }
+            if (s.version != null || ran) IconAction(Icons.Rounded.Restore, t("setup.restore_btn"), color = Tahoe.Bad, enabled = !s.busy) { confirm = true }
         }
     }, right = {
         if (s.installed == null) return@TwoPane

@@ -28,9 +28,12 @@ class InstallerTest {
         var trimmed = false
         var okPushes = 0; var bytes = 0L; var sdk = "28"
 
+        var opened = 0; var stock = true
         fun open(): TvAdb {
+            opened++; var closed = false // a lost line stays lost: only a new connection works
             val adb = Proxy.newProxyInstance(Dadb::class.java.classLoader, arrayOf(Dadb::class.java)) { _, m, a ->
-                when (m.name) {
+                if (closed && m.name in listOf("open", "shell", "push")) throw IllegalStateException("closed")
+                try { when (m.name) {
                     "supportsFeature" -> sdk.toInt() >= 24 // shell v2 came with Android 7
                     "open" -> object : dadb.AdbStream {
                         override val source = okio.Buffer().writeUtf8(shell((a!![0] as String).also { check(it.startsWith("exec:")) }.removePrefix("exec:")))
@@ -38,7 +41,7 @@ class InstallerTest {
                         override fun close() {}
                     }
                     "shell" -> AdbShellResponse(check(sdk.toInt() >= 24) { "no shell v2 on Android 6" }.let { "" } + shell(a!![0] as String), "", 0)
-                    "close" -> { hungUp.countDown(); null }
+                    "close" -> { closed = true; hungUp.countDown(); null }
                     "push" -> {
                         if (hang) { hang = false; check(hungUp.await(5, java.util.concurrent.TimeUnit.SECONDS)) { "nobody hung up" }; throw IllegalStateException("closed") } // what the library really throws then
                         pushes++
@@ -48,7 +51,7 @@ class InstallerTest {
                         parts[a[1] as String] = b; bytes += len; SyncResult.Success
                     }
                     else -> null
-                }
+                } } catch (e: AdbConnectionClosedException) { closed = true; throw e }
             } as Dadb
             return TvAdb("tv", adb).also { it.props["ro.build.version.sdk"] = sdk }
         }
@@ -76,7 +79,7 @@ class InstallerTest {
             c == "pm list packages -d" -> off.joinToString("\n") { "package:$it" }
             c.startsWith("pm list packages") -> "package:com.google.android.tvlauncher\npackage:com.miui.tv.analytics"
             c.startsWith("cmd package set-home-activity") -> { home = c.substringAfterLast(' ').substringBefore('/'); "" }
-            c.startsWith("cmd package resolve-activity --brief") -> "com.google.android.tvlauncher/.MainActivity"
+            c.startsWith("cmd package resolve-activity --brief") -> if (stock) "com.google.android.tvlauncher/.MainActivity" else "No activity found"
             c.startsWith("cmd package resolve-activity") -> "packageName=$home"
             c.startsWith("pidof") -> if (runs) "123" else ""
             c.startsWith("dumpsys activity") -> "topResumedActivity=ActivityRecord{1 u0 $home/.Home t1}"
@@ -96,7 +99,9 @@ class InstallerTest {
     private fun install(tv: FakeTv, disable: List<String> = listOf("com.miui.tv.analytics")) =
         Installer(tv.open(), { tv.open() }, seen) { true }.run(Installer.Plan(apk, disable, config = mapOf("user_name" to "A"), pair = true))
 
-    @BeforeTest fun quick() { Installer.pause = 1 }
+    private val normalPause = Installer.pause
+    @BeforeTest fun quick() { Installer.pause = 20 } // ten of these without news = a dead line, so not shorter than handling one piece takes
+    @AfterTest fun normal() { Installer.pause = normalPause }
 
     @Test fun cleanInstallRunsEveryStage() {
         val tv = FakeTv(apk); val r = install(tv)
@@ -109,18 +114,18 @@ class InstallerTest {
 
     @Test fun droppedWifiReconnectsAndFinishes() {
         val tv = FakeTv(apk).apply { dropPushes = 2 }
-        assertTrue(install(tv).home); assertEquals(3, tv.pushes)
+        assertTrue(install(tv).home); assertEquals(3, tv.pushes); assertEquals(3, tv.opened)
     }
 
     @Test fun wifiAwayForAWhileIsWaitedOut() {
         val tv = FakeTv(apk).apply { dropPushes = 1 }; var away = 3
-        val r = Installer(tv.open(), { if (away-- > 0) throw InstallException(InstallProblem.Unreachable) else tv.open() }, seen).run(Installer.Plan(apk))
+        val r = Installer(tv.open(), { if (away-- > 0) throw InstallException(InstallProblem.Unreachable) else tv.open() }, seen) { true }.run(Installer.Plan(apk))
         assertTrue(r.home)
     }
 
     @Test fun wifiGoneForGoodSaysTheConnectionDropped() {
         val tv = FakeTv(apk).apply { dropPushes = 1 }
-        val e = assertFailsWith<InstallException> { Installer(tv.open(), { throw InstallException(InstallProblem.Unreachable) }, seen).run(Installer.Plan(apk)) }
+        val e = assertFailsWith<InstallException> { Installer(tv.open(), { throw InstallException(InstallProblem.Unreachable) }, seen) { true }.run(Installer.Plan(apk)) }
         assertEquals(InstallProblem.Lost, e.problem); assertEquals(State.Failed, seen.last[Stage.Send])
     }
 
@@ -155,10 +160,26 @@ class InstallerTest {
         assertTrue(TvAdb.STOCK_LAUNCHERS.none { it in r.off })
     }
 
+    @Test fun noHomeAtAllIsNotCalledASuccess() {
+        val r = install(FakeTv(apk).apply { runs = false; stock = false })
+        assertFalse(r.home); assertFalse(r.stockReturned); assertEquals(State.Warn, seen.last[Stage.Verify])
+    }
+
+    @Test fun whatWasSwitchedOffIsKnownAfterAFailure() {
+        val tv = FakeTv(apk).apply { dropPushes = 1 }
+        val i = Installer(tv.open(), { throw InstallException(InstallProblem.Unreachable) }, seen) { true }
+        assertFailsWith<InstallException> { i.run(Installer.Plan(apk, listOf("com.miui.tv.analytics"))) }
+        assertEquals(setOf("com.miui.tv.analytics"), i.switchedOff)
+    }
+
+    @Test fun onlyRealAddressesCountAsOne() {
+        assertTrue(Scan.isIp(" 192.168.1.20 ")); assertFalse(Scan.isIp("999.999.999.999")); assertFalse(Scan.isIp("192.168.1")); assertFalse(Scan.isIp("1.2.3.x"))
+    }
+
     @Test fun aDropCarriesOnInsteadOfStartingOver() {
         val big = File.createTempFile("once", ".apk").apply { writeBytes(ByteArray(10_000_000) { (it * 31).toByte() }); deleteOnExit() }
         val tv = FakeTv(big).apply { okPushes = 10; dropPushes = 3 } // 512 KB each, joined on the TV every 8
-        assertTrue(Installer(tv.open(), { tv.open() }, seen).run(Installer.Plan(big)).home)
+        assertTrue(Installer(tv.open(), { tv.open() }, seen) { true }.run(Installer.Plan(big)).home)
         assertEquals(big.length() + 2 * 512 * 1024, tv.bytes) // only the unfinished 4 MB goes again
         assertEquals(Checksum.sha256(big), tv.installed)
         assertEquals(seen.sent.sorted(), seen.sent)
@@ -188,7 +209,7 @@ class InstallerTest {
 
     @Test fun oldTvIsOnlyTidied() {
         val tv = FakeTv(apk).apply { sdk = "22" }; val adb = tv.open()
-        val r = Installer(adb, { adb }, seen).run(Installer.Plan(apk, listOf("com.miui.tv.analytics")))
+        val r = Installer(adb, { adb }, seen) { true }.run(Installer.Plan(apk, listOf("com.miui.tv.analytics")))
         assertFalse(r.home); assertEquals(0, tv.pushes); assertEquals(setOf("com.miui.tv.analytics"), r.off)
     }
 
@@ -208,7 +229,6 @@ class InstallerTest {
     } }
 
     @Test fun closedPortMeansDebuggingIsOff() {
-        val free = java.net.ServerSocket(0).use { it.localPort }
-        assertEquals(InstallProblem.DebugOff, Installer.probe("127.0.0.1", free))
+        assertEquals(InstallProblem.DebugOff, Installer.probe("127.0.0.1", 1)) // a reserved port nothing listens on, unlike a just-freed one
     }
 }

@@ -245,15 +245,16 @@ fun lightLogo(img: androidx.compose.ui.graphics.ImageBitmap): Boolean = synchron
     LightCache.getOrPut(img) {
         runCatching {
             val b = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), 24, 24, true)
-            var seen = 0; var light = 0
+            var seen = 0; var light = 0; var edge = 0
             val hsv = FloatArray(3)
             for (y in 0 until 24) for (x in 0 until 24) {
                 val p = b.getPixel(x, y)
                 if (android.graphics.Color.alpha(p) < 128) continue
+                if (x == 0 || y == 0 || x == 23 || y == 23) edge++
                 seen++; android.graphics.Color.colorToHSV(p, hsv)
                 if (hsv[1] < 0.15f && hsv[2] > 0.8f) light++
             }
-            seen in 1..460 && light >= seen * 0.8f // 460 of 576: a logo that fills its picture brings its own background
+            seen > 0 && edge < 74 && light >= seen * 0.8f // solid along 80 % of its 92 edge points: it brings its own background
         }.getOrDefault(false)
     }
 }

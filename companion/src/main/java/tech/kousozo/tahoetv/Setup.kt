@@ -91,7 +91,7 @@ private fun Frame(
 
 @Composable
 private fun StepBar(index: Int, modifier: Modifier) = Row(
-    modifier.semantics(mergeDescendants = true) { contentDescription = "${index + 1}/${STEPS.size} ${t(STEPS[index])}" }, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    modifier.semantics(mergeDescendants = true) { contentDescription = index.coerceAtMost(STEPS.lastIndex).let { "${it + 1}/${STEPS.size} ${t(STEPS[it])}" } }, horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
     STEPS.forEachIndexed { i, k ->
         Column(Modifier.weight(1f).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -213,12 +213,14 @@ private fun Find(m: SetupModel, exit: () -> Unit) {
 private fun Guide(m: SetupModel, back: () -> Unit) {
     var google by remember { mutableStateOf(false) }
     val waiting = m.waiting
-    Frame(1, TvScene.Guide, t("setup.guide_title"), t("setup.guide_sub"), onBack = back, action = if (!waiting) null else ({
-        Row(Modifier.fillMaxWidth().height(54.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
+    Frame(1, TvScene.Guide, t("setup.guide_title"), t("setup.guide_sub"), onBack = back, action = {
+        // opened as plain help: no TV to watch yet, so look for it again once debugging is on
+        if (!waiting) PrimaryButton(t("setup.rescan"), icon = Icons.Rounded.Refresh) { m.scan() }
+        else Row(Modifier.fillMaxWidth().height(54.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
             CircularProgressIndicator(Modifier.size(20.dp), color = Tahoe.Accent, strokeWidth = 2.5.dp)
             Text(t("setup.guide_wait"), color = Tahoe.Dim, fontSize = TypeScale.Body)
         }
-    })) {
+    }) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Chip("Android TV", !google) { google = false }
             Chip("Google TV", google) { google = true }
@@ -304,7 +306,7 @@ private fun Personal(m: SetupModel, back: () -> Unit) {
     val c = LocalContext.current
     val tv = m.tv ?: return
     var keys by remember { mutableStateOf(false) }
-    Frame(2, TvScene.Done, t("setup.personal_title"), t("setup.personal_sub"), onBack = back, action = {
+    Frame(2, TvScene.Ready, t("setup.personal_title"), t("setup.personal_sub"), onBack = back, action = {
         PrimaryButton(t("setup.install_tv_btn"), icon = Icons.Rounded.Download) { m.apply() }
     }) {
         Field(m.name, { m.name = it }, t("setup.name_hint"))

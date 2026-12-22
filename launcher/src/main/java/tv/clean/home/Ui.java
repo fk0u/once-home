@@ -290,15 +290,22 @@ final class Ui {
     }
 
     /** White or nearly, on a see-through background. A logo that fills its picture brings its own background. */
+    private static final java.util.WeakHashMap<Bitmap, Boolean> LIGHT = new java.util.WeakHashMap<>(); // rows are rebuilt often, a logo is looked at once
     static boolean lightLogo(Bitmap b) {
-        int seen = 0, light = 0; float[] hsv = new float[3];
+        Boolean known = LIGHT.get(b);
+        if (known == null) LIGHT.put(b, known = looksLight(b));
+        return known;
+    }
+    private static boolean looksLight(Bitmap b) {
+        int seen = 0, light = 0, edge = 0; float[] hsv = new float[3];
         for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
             int p = b.getPixel(x * b.getWidth() / 24, y * b.getHeight() / 24);
             if (Color.alpha(p) < 128) continue;
+            if (x == 0 || y == 0 || x == 23 || y == 23) edge++;
             seen++; Color.colorToHSV(p, hsv);
             if (hsv[1] < 0.15f && hsv[2] > 0.8f) light++;
         }
-        return seen > 0 && seen <= 460 && light >= seen * 0.8f;
+        return seen > 0 && edge < 74 && light >= seen * 0.8f; // solid along 80 % of its 92 edge points: it brings its own background
     }
 
     /** An icon in the middle of a line of text, tinted and sized to the text: replaces emoji and symbol glyphs, which look different on every TV. */

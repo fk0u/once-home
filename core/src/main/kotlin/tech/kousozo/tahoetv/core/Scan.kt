@@ -39,7 +39,7 @@ object Scan {
         }
     }
 
-    fun isIp(s: String) = Regex("\\d{1,3}(\\.\\d{1,3}){3}").matches(s.trim())
+    fun isIp(s: String) = s.trim().split('.').let { p -> p.size == 4 && p.all { o -> o.length in 1..3 && o.all { it in '0'..'9' } && o.toInt() <= 255 } }
 
     /** This machine's LAN IPv4 (first non-loopback, site-local), e.g. "192.168.18.20". Android passes its Wi-Fi address instead. */
     fun localAddress(): String? = java.net.NetworkInterface.getNetworkInterfaces().toList()
@@ -73,7 +73,7 @@ object Scan {
         if (8001 in open) json("http://$ip:8001/api/v2/")?.optJSONObject("device")?.takeIf { it.optString("type").contains("Samsung", true) || it.optString("OS") == "Tizen" }
             ?.let { return Found(ip, it.optString("name").ifBlank { "Samsung" }, null, adb = false, tahoe = false, kind = Kind.Samsung) }
         // LG's TV control port greets with this exact text; a developer's web server on 3000 does not
-        if (3000 in open && get("http://$ip:3000/")?.trim() == "Hello world") return Found(ip, "LG webOS", null, adb = false, tahoe = false, kind = Kind.Lg)
+        if (3000 in open && get("http://$ip:3000/")?.trim().equals("Hello world", ignoreCase = true)) return Found(ip, "LG webOS", null, adb = false, tahoe = false, kind = Kind.Lg)
         return null
     }
 
@@ -83,7 +83,11 @@ object Scan {
     private fun get(url: String): String? = runCatching {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 800; c.readTimeout = 1500
-        try { c.inputStream.bufferedReader().use { r -> val b = CharArray(8192); val n = r.read(b); if (n > 0) String(b, 0, n) else "" } } finally { c.disconnect() }
+        try { c.inputStream.bufferedReader().use { r ->
+            val all = StringBuilder(); val b = CharArray(8192)
+            while (all.length < 262_144) { val n = r.read(b); if (n < 0) break; all.append(b, 0, n) } // a stranger's endless page must not fill the memory
+            all.toString()
+        } } finally { c.disconnect() }
     }.getOrNull()
     private fun json(url: String): JSONObject? = runCatching { JSONObject(get(url)!!) }.getOrNull()
 

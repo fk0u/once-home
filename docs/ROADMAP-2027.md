@@ -65,7 +65,7 @@ Satu mesin pemasang di `core` dipakai HP, tablet, dan laptop, jadi perbaikannya 
 |---|---|---|
 | 1 | Pasang sekali tekan, daftar tahap dengan persentase, sebab gagal dan langkah berikutnya dalam bahasa biasa | Sudah ditulis, belum dirilis |
 | 1 | Pengiriman per 4 MB yang melanjutkan setelah Wi-Fi putus, cek ruang, cek checksum | Sudah ditulis, belum dirilis |
-| 1 | ONCE dipastikan tampil. Kalau tidak, launcher bawaan dikembalikan | Sudah ditulis, belum dirilis |
+| 1 | ONCE dipastikan berjalan dan tampil (kalau TV tidak mau menyebut aplikasi terdepan, cukup dipastikan berjalan). Kalau tidak, launcher bawaan dikembalikan | Sudah ditulis, belum dirilis |
 | 1 | TV Samsung dan LG dikenali dan dijelaskan, bukan sekadar "tidak ditemukan" | Sudah ditulis, belum dirilis |
 | 2 | Kode pairing "Wireless debugging" untuk Android TV 11 ke atas yang tidak punya ADB lewat jaringan biasa | Kuartal 1 |
 | 2 | Pasang ke beberapa TV sekaligus | Kuartal 1 |

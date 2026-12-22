@@ -78,6 +78,8 @@ fun RemoteScreen() {
         }
     }
     DisposableEffect(link) { online = false; link?.open(); onDispose { link?.close() } }
+    // reached through the relay, or no longer: the link knows, but tells only when a connection opens or closes
+    LaunchedEffect(link) { while (link != null) { online = link.connected; kotlinx.coroutines.delay(2000) } }
     // "Connected" only when the TV answers; a few seconds of patience before saying it does not
     var away by remember(link) { mutableStateOf(false) }
     LaunchedEffect(link, online) { away = false; if (link != null && !online) { kotlinx.coroutines.delay(6000); away = true } }

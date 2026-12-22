@@ -187,9 +187,9 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                 }
                 override fun log(line: String) = say(line)
             }
+            val installer = Installer(t, { open(host).also { n -> viewModelScope.launch(Dispatchers.Main) { tv = n } } }, events)
             try {
-                val r = Installer(t, { open(host).also { n -> viewModelScope.launch(Dispatchers.Main) { tv = n } } }, events)
-                    .run(Installer.Plan(bundledLauncher(ctx), disable, disableStock, cfg, pair = true, adguard = adguard))
+                val r = installer.run(Installer.Plan(bundledLauncher(ctx), disable, disableStock, cfg, pair = true, adguard = adguard))
                 val record = prefs.getStringSet(key, emptySet())!! + r.off
                 prefs.edit().putStringSet(key, if (r.stockReturned) record - TvAdb.STOCK_LAUNCHERS.toSet() else record).apply()
                 r.token?.let { token ->
@@ -200,7 +200,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 say("✗ ${e.message}")
                 // whatever was switched off before the stop still belongs to Restore
-                prefs.edit().putStringSet(key, prefs.getStringSet(key, emptySet())!! + disable.filter { it in runCatching { tv?.disabled() }.getOrNull().orEmpty() }).apply()
+                prefs.edit().putStringSet(key, prefs.getStringSet(key, emptySet())!! + installer.switchedOff).apply()
                 withContext(Dispatchers.Main) { problem = InstallProblem.of(e) }
             } finally { withContext(Dispatchers.Main) { busy = false } }
         }

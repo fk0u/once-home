@@ -53,7 +53,7 @@ fun TvArt(scene: TvScene, progress: Float = 0f, modifier: Modifier = Modifier, w
                     Column(Modifier.weight(0.8f).fillMaxHeight(), verticalArrangement = Arrangement.Center) { Bar(0.9f, width, 0.9f); Spacer(Modifier.height(width * 0.03f)); Bar(0.6f, width, 0.35f) }
                     Column(Modifier.weight(1.2f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(width * 0.02f, Alignment.CenterVertically)) {
                         Bar(0.7f, width, 0.3f); Bar(0.8f, width, 0.3f)
-                        val press = (beat * 7).toInt() + 1
+                        val press = ((beat * 7).toInt() + 1).coerceAtMost(7)
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Color.White).padding(horizontal = width * 0.03f, vertical = width * 0.018f), verticalAlignment = Alignment.CenterVertically) {
                             Text("Build", color = Color(Brand.INK), fontSize = (width.value * 0.045f).sp, lineHeight = (width.value * 0.05f).sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text("$press/7", color = Color(Brand.LAKE), fontSize = (width.value * 0.045f).sp, lineHeight = (width.value * 0.05f).sp, fontWeight = FontWeight.Bold)
