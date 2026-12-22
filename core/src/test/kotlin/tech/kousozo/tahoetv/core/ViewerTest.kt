@@ -40,6 +40,12 @@ class ViewerTest {
         assertEquals("Asia/Jakarta", zone("ID", "Europe/London")) // a clock nobody there uses: the country's usual zone
         assertEquals("America/Los_Angeles", zone("US", "America/Los_Angeles"))
         assertEquals("Asia/Tokyo", zone("JP", "Asia/Makassar"))
+        for ((cc, z) in listOf("US" to "America/Denver", "US" to "America/Phoenix", "RU" to "Asia/Yekaterinburg", "CA" to "America/Halifax", "BR" to "America/Noronha"))
+            assertEquals(z, zone(cc, z))
+        assertEquals("America/Denver", zone("US", "America/Boise")) // same clock
+        assertEquals(null, CountryCatalog.defaultCity("US", "en", java.time.ZoneId.of("America/Denver"))) // not New York
+        for (cc in java.util.Locale.getISOCountries()) // every country with cities starts with one when the device's clock says nothing
+            if (CountryCatalog.suggestedCities(cc).isNotEmpty()) assertTrue(CountryCatalog.defaultCity(cc, "en", java.time.ZoneId.of("Pacific/Kiritimati")) != null, cc)
         assertEquals("Makassar", CountryCatalog.defaultCity("ID", "id", java.time.ZoneId.of("Asia/Kuala_Lumpur"))?.city)
         assertEquals("Jakarta", CountryCatalog.defaultCity("ID", "id", java.time.ZoneId.of("Asia/Jakarta"))?.city)
         assertEquals("Asia/Jakarta", CountryCatalog.usualZone("ID")) // a searched place doesn't follow the device
