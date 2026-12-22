@@ -52,7 +52,7 @@ final class Sports {
                 g.league = o.optString("league"); g.home = o.optString("home"); g.away = o.optString("away");
                 g.homeScore = o.optString("hs"); g.awayScore = o.optString("as"); g.event = o.optString("event");
                 g.at = o.optLong("at"); g.done = o.optBoolean("done");
-                if (!g.done && g.at > 0 && g.at < System.currentTimeMillis() - 3 * 3_600_000L) continue; // "next" from an old answer: long over
+                if (!g.done && g.at < System.currentTimeMillis() - 3 * 3_600_000L) continue; // "next" from an old answer is long over; one with no time cannot be told apart
                 out.add(g);
             }
         } catch (Exception ignored) {}
