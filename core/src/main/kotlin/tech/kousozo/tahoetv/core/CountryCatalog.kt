@@ -226,15 +226,32 @@ object CountryCatalog {
         return CITIES[cc].orEmpty()
     }
 
+    /** The first city on the [device]'s clock, e.g. Makassar for a phone set to +8 in Indonesia. */
     @JvmStatic
-    fun defaultCity(country: String, language: String = "en"): CityOption? =
-        suggestedCities(country, language).firstOrNull()
-
-    @JvmStatic
-    fun defaultZone(country: String): String {
-        val cc = Region.country(country) ?: return java.time.ZoneId.systemDefault().id
-        return ZONES[cc] ?: suggestedCities(cc).firstOrNull()?.zoneId ?: java.time.ZoneId.systemDefault().id
+    @JvmOverloads
+    fun defaultCity(country: String, language: String = "en", device: java.time.ZoneId = java.time.ZoneId.systemDefault()): CityOption? {
+        val cities = suggestedCities(country, language); val zone = defaultZone(country, device)
+        return cities.firstOrNull { it.zoneId == zone } ?: cities.firstOrNull()
     }
+
+    /** The usual zone of [country], for a place whose own zone nobody told; the device may be somewhere else entirely. */
+    internal fun usualZone(country: String): String = Region.country(country)?.let { ZONES[it] ?: CITIES[it]?.firstOrNull()?.zoneId } ?: java.time.ZoneId.systemDefault().id
+
+    /** The zone to start with in [country]. Countries with several: the one whose clock runs like the [device]'s, so a TV set to
+     *  +8 in Indonesia (often as Asia/Kuala_Lumpur) starts on Makassar time, not on Jakarta's. */
+    @JvmStatic
+    @JvmOverloads
+    fun defaultZone(country: String, device: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+        val cc = Region.country(country) ?: return device.id
+        val zones = (listOfNotNull(ZONES[cc]) + CITIES[cc].orEmpty().map { it.zoneId }).distinct()
+        return zones.firstOrNull { it == device.id } ?: zones.firstOrNull { sameClock(it, device) } ?: zones.firstOrNull() ?: device.id
+    }
+
+    /** Same time now and half a year on, so summer time counts too. */
+    private fun sameClock(zone: String, device: java.time.ZoneId): Boolean = runCatching {
+        val now = java.time.Instant.now(); val rules = java.time.ZoneId.of(zone).rules
+        listOf(now, now.plus(java.time.Duration.ofDays(182))).all { rules.getOffset(it) == device.rules.getOffset(it) }
+    }.getOrDefault(false)
 
     /** City + region keywords for local/regional TV station prioritization in any country.
      *  Keeps [LocalTv.nearKeywords] exact semantics for Indonesia while also supporting city/state matching abroad. */

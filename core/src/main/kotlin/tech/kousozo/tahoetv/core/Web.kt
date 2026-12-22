@@ -246,7 +246,7 @@ object Web {
                     lon = lon,
                     region = admin1.ifBlank { subDistrict },
                     country = cc,
-                    timeZone = CountryCatalog.defaultZone(cc.ifBlank { country.orEmpty() }),
+                    timeZone = CountryCatalog.usualZone(cc.ifBlank { country.orEmpty() }),
                 )
             }
         }.getOrDefault(emptyList())
