@@ -96,7 +96,8 @@ final class CleanHome extends FrameLayout {
         setClipChildren(false);
         variant = tv.clean.home.theme.Variant.of(h, "minimal");
         light = "light".equals(variant);
-        boolean wall = "wall".equals(Cfg.p(h).getString("clean_bg", "glow")) && !light && !"kids".equals(variant);
+        plain = Cfg.cleanWall(h) && !"kids".equals(variant);
+        wall = plain && !light;
         if (!wall) setBackgroundColor(light ? 0xFFF3F2EF : "kids".equals(variant) ? 0xFF0D1A2E : Color.BLACK); // Light: paper white; Kids: night blue
         ambient = new View(h);
         ambient.setAlpha(0f);
@@ -118,6 +119,9 @@ final class CleanHome extends FrameLayout {
     /** The Figma variation: "default", "gameoff" (no Game Day), "light" (paper white) or "kids". */
     String variant = "default";
     boolean light;
+    /** Nothing changes behind the dock when the focus moves: no glow in the app's colour and no big app name.
+     *  wall: over the wallpaper; the paper-white variation keeps its own paper. */
+    boolean plain, wall;
 
     /** White text and lines become near-black on the paper-white variation, keeping their alpha. */
     int ink(int color) { return light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
@@ -131,6 +135,7 @@ final class CleanHome extends FrameLayout {
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u * Ui.textScale(h));
         t.setTextColor(color);
         t.setLetterSpacing(spacing);
+        if (wall) t.setShadowLayer(px(4), 0, 0, 0x73000000); // readable on a bright wallpaper
         return t;
     }
 
@@ -164,6 +169,9 @@ final class CleanHome extends FrameLayout {
         top.addView(left, ll);
 
         pills = new LinearLayout(h); pills.setOrientation(LinearLayout.HORIZONTAL); pills.setClipChildren(false); pills.setClipToPadding(false);
+        pills.setPadding((int) px(3), (int) px(3), (int) px(3), (int) px(3)); // one round pill for all of them: network, Control Center, profile, settings
+        GradientDrawable one = new GradientDrawable(); one.setCornerRadius(px(24)); one.setColor(light ? 0xFFFFFFFF : 0x8C141416); one.setStroke(Math.max(1, (int) px(1)), light ? 0x1A000000 : 0x2EFFFFFF);
+        pills.setBackground(one);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2); pl.gravity = Gravity.BOTTOM; pl.bottomMargin = (int) px(6);
         top.addView(pills, pl);
         header.addView(top, new LinearLayout.LayoutParams(-1, -2));
@@ -216,7 +224,7 @@ final class CleanHome extends FrameLayout {
         if (iconOnly) t.setPadding((int) px(10), 0, (int) px(10), 0);
         else { t.setText(label); t.setCompoundDrawablePadding((int) px(9)); t.setPadding((int) px(16), 0, (int) px(20), 0); }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(iconOnly ? (int) px(42) : -2, (int) px(42));
-        lp.leftMargin = (int) px(10);
+        lp.leftMargin = pillViews.isEmpty() ? 0 : (int) px(2);
         pills.addView(t, lp);
         pillViews.add(t); pillActions.add(action);
         stylePill(t, false);
@@ -224,30 +232,33 @@ final class CleanHome extends FrameLayout {
         return t;
     }
 
+    ImageView avatar;
     void avatarPill() {
         TextView t = pill(R.drawable.ic_toggles, null, h::showProfiles); // a pill for focus; the photo sits on it
         t.setCompoundDrawablesRelative(null, null, null, null);
         t.setContentDescription(I18n.get(lang, "tv.cc_switch_profile"));
         FrameLayout wrap = new FrameLayout(h);
-        View av = Avatar.view(h, (int) (34 * u / h.getResources().getDisplayMetrics().density), !h.guest() && !h.kids());
+        ImageView av = avatar = Avatar.view(h, (int) (34 * u / h.getResources().getDisplayMetrics().density), !h.guest() && !h.kids());
         int idx = pills.indexOfChild(t);
         pills.removeView(t);
         wrap.addView(t, new FrameLayout.LayoutParams(-1, -1));
         wrap.addView(av, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) px(42), (int) px(42)); lp.leftMargin = (int) px(10);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) px(42), (int) px(42)); lp.leftMargin = (int) px(2);
         pills.addView(wrap, idx, lp);
     }
 
     /** pill_bg: frosted white glass, solid near-white when focused, with dark text and icon. */
     void stylePill(TextView t, boolean focused) {
         GradientDrawable g;
-        if (light) { g = new GradientDrawable(); g.setColor(focused ? 0xFF15171C : 0xFFFFFFFF); if (!focused) g.setStroke(Math.max(1, (int) px(1)), 0x1A000000); } // paper white: white pills, the focused one inked
+        if (!focused && t != libPill) g = new GradientDrawable(); // the shared pill shows through
+        else if (light) { g = new GradientDrawable(); g.setColor(focused ? 0xFF15171C : 0xFFFFFFFF); if (!focused) g.setStroke(Math.max(1, (int) px(1)), 0x1A000000); } // paper white: white pills, the focused one inked
         else if (focused) { g = new GradientDrawable(); g.setColor(0xF5FFFFFF); }
         else { g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x2EFFFFFF, 0x14FFFFFF}); g.setStroke(Math.max(1, (int) px(1)), 0x38FFFFFF); }
         g.setCornerRadius(px(21));
         t.setBackground(g);
         int c = light ? (focused ? 0xFFFFFFFF : 0xFF15171C) : focused ? 0xFF111111 : 0xFFFFFFFF;
         t.setTextColor(c);
+        if (wall) t.setShadowLayer(focused ? 0 : px(4), 0, 0, 0x73000000);
         for (Drawable d : t.getCompoundDrawablesRelative()) if (d != null) d.setTint(c);
     }
 
@@ -267,17 +278,17 @@ final class CleanHome extends FrameLayout {
         top.addView(kw, new LinearLayout.LayoutParams(0, -2, 1));
         sportPanel.addView(top, new LinearLayout.LayoutParams(-1, -2)); // a wrap-width row clipped the caps kicker
         sportHead = text(34, 300, 0xFFFFFFFF, -0.01f); sportHead.setSingleLine(true); sportHead.setIncludeFontPadding(false);
-        sportHead.setEllipsize(TextUtils.TruncateAt.END); sportHead.setMaxWidth((int) px(560));
+        sportHead.setEllipsize(TextUtils.TruncateAt.END); sportHead.setMaxWidth((int) px(820));
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = (int) px(8);
         sportPanel.addView(sportHead, hl);
         sportSub = text(12, 500, 0x99FFFFFF, 0.12f); sportSub.setSingleLine(true);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = (int) px(12);
         sportPanel.addView(sportSub, sl);
         sportDots = new LinearLayout(h);
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = (int) px(12);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = (int) px(8);
         sportPanel.addView(sportDots, dl);
-        LayoutParams lp = new LayoutParams((int) px(600), -2);
-        lp.leftMargin = (int) px(60); lp.topMargin = (int) Math.max(px(158), headerBottom + px(22));
+        LayoutParams lp = new LayoutParams((int) px(840), -2);
+        lp.leftMargin = (int) px(60); lp.topMargin = (int) Math.max(px(150), headerBottom + px(14));
         addView(sportPanel, lp);
     }
 
@@ -315,6 +326,7 @@ final class CleanHome extends FrameLayout {
         for (Home.App a : dock) { App x = new App(); x.a = a; x.color = vivid(a); apps.add(x); }
         gridContent.removeAllViews(); cards.clear(); names.clear();
         gridContent.addView(band, new FrameLayout.LayoutParams(1, 1));
+        padTop = gridH - dockRowH - px(plain && rows() <= 1 ? 72 : 30); // one row and no big name above it: room for the whole App library pill
         float bandL = Float.MAX_VALUE, bandR = 0, bandT = 0, bandB = 0;
         float radius = px(16) * Math.min(1f, tileW / px(180));
         for (int i = 0; i < apps.size(); i++) {
@@ -388,6 +400,7 @@ final class CleanHome extends FrameLayout {
         for (int i = 0; i < pillViews.size(); i++) {
             View p = pillViews.get(i).getParent() instanceof FrameLayout ? (View) pillViews.get(i).getParent() : pillViews.get(i);
             boolean f = area == TOP && pillIndex == i;
+            if (p != pillViews.get(i) && avatar.getImageTintList() != null) avatar.setImageTintList(Ui.tint(pillViews.get(i).getCurrentTextColor())); // no photo: the drawn figure follows its pill
             p.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(d / 2).start();
         }
         stylePill(libPill, area == LIB);
@@ -397,7 +410,7 @@ final class CleanHome extends FrameLayout {
             View c = cards.get(i);
             c.animate().scaleX(f ? FOCUS_SCALE : 1f).scaleY(f ? FOCUS_SCALE : 1f).translationZ(f ? px(6) : 0).setDuration(d == 0 ? 0 : 160).start();
             TextView n = names.get(i);
-            boolean show = f && i >= COLS; // the dock's name is the big title above it
+            boolean show = f && i >= COLS; // the dock's name is the big title above it, or only on its tile
             n.animate().alpha(show ? 1f : 0f).translationY(show ? 0 : -px(6)).setDuration(d == 0 ? 0 : 200).start();
         }
         // scroll: the dock parks on its line; a lower row (or the library pill) scrolls just into view with its glass
@@ -405,7 +418,7 @@ final class CleanHome extends FrameLayout {
         if (area == GRID && index < COLS) target = 0;
         else if (area == GRID || area == LIB) {
             float top = area == LIB ? padTop + dockRowH + Math.max(0, rows() - 1) * itemH : itemTop(index);
-            float bottom = top + (area == LIB ? px(84) : itemH) + px(6);
+            float bottom = top + (area == LIB ? px(66) : itemH) + px(6);
             if (bottom - target > gridH) target = bottom - gridH;
             if (top - px(12) - target < 0) target = top - px(12);
             target = Math.max(0, target);
@@ -423,8 +436,8 @@ final class CleanHome extends FrameLayout {
         // the big title above the dock and the glow in the app's colour
         if (area == GRID && index < apps.size()) {
             App x = apps.get(index);
-            glow(x.color, d);
-            boolean dockApp = index < COLS;
+            if (!plain) glow(x.color, d);
+            boolean dockApp = index < COLS && !plain;
             if (dockApp) {
                 heroName.measure(0, 0);
                 float y = gridTop + cardY(index) - scrollFor(index) - px(14) - px(26) - heroName.getMeasuredHeight();
@@ -640,7 +653,7 @@ final class CleanHome extends FrameLayout {
         int count = Math.min(games.size(), 8);
         for (int i = 0; i < count && games.size() > 1; i++) {
             View dot = new View(h);
-            GradientDrawable g2 = new GradientDrawable(); g2.setShape(GradientDrawable.OVAL); g2.setColor(i == gameTurn % games.size() ? 0xE6FFFFFF : 0x4DFFFFFF);
+            GradientDrawable g2 = new GradientDrawable(); g2.setShape(GradientDrawable.OVAL); g2.setColor(ink(i == gameTurn % games.size() ? 0xE6FFFFFF : 0x4DFFFFFF));
             dot.setBackground(g2);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) px(6), (int) px(6)); lp.rightMargin = (int) px(6);
             sportDots.addView(dot, lp);
@@ -776,7 +789,7 @@ final class CleanHome extends FrameLayout {
                 r.setBackground(g);
                 int col = f ? 0xFF111111 : 0xFFFFFFFF;
                 ((ImageView) r.getChildAt(0)).setImageTintList(Ui.tint(col));
-                ((TextView) r.findViewWithTag("t")).setTextColor(col);
+                TextView t = r.findViewWithTag("t"); t.setTextColor(col); t.setShadowLayer(0, 0, 0, 0); // the menu has its own solid panel
                 TextView s = r.findViewWithTag("s"); if (s != null) s.setTextColor(f ? 0xE6111111 : 0x73FFFFFF);
             }
         }

@@ -158,7 +158,7 @@ final class Hero extends FrameLayout {
             case "tvos/default": return -2; // drawn: the navy and amber aurora
             case "material/default": return -3; // drawn: Material Flow's plum with blobs
             case "minimal/light": return -8; // paper white
-            default: return t.equals("minimal") ? -7 : 0; // Clean: near black with a red glow
+            default: return t.equals("minimal") && !Cfg.cleanWall(c) ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
         }
     }
 
