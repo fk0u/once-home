@@ -87,6 +87,13 @@ final class Identity {
         return c;
     }
 
+    /** Calls [paint] with the channel's colour now, and again when its logo has arrived with a better one. */
+    static void tint(tech.kousozo.tahoetv.core.LocalTv.Entry e, Cb<Integer> paint) {
+        String logo = e.getChannel().getLogo(); int first = channel(e.getName(), logo);
+        paint.accept(first);
+        if (logo != null && Logos.cached(logo) == null) Logos.fetchAsync(logo, b -> { int c = channel(e.getName(), logo); if (c != first) paint.accept(c); });
+    }
+
     // ------------------------------------------------------------------ banners
 
     /** The banner of an app that has none of its own. [icon] is its launcher icon. */

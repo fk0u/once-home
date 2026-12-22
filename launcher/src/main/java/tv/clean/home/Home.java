@@ -2145,7 +2145,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void openControl() { openSheet(new Sheets.Control(this)); }
     void openPair() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new ConnectSheets.Pair(this)); }
     void openAssistant() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new Assistant(this, remote)); }
-    void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, focusedTile())); }
+    void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, clean != null ? null : focusedTile())); }
 
     // ---------------------------------------------------------------- keys (remote, gamepad, phone)
 

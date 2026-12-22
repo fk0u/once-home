@@ -65,7 +65,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
         FrameLayout art = new Flow.Melt(h); // melts into the page on the left and at the bottom
         add(this, art, 640, 0, 1280, 800);
         if (ch != null) { // the channel's last frame, else its logo on a soft blob
-            art.setBackground(Flow.hero(Identity.channel(ch.getName(), ch.getChannel().getLogo()), px(56)));
+            Identity.tint(ch, c -> art.setBackground(Flow.hero(c, px(56))));
             ImageView logo = new Flow.Logo(h, px(24));
             TextView fb = text("", 96, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
             add(art, fb, 520, 220, 560, 300);
@@ -214,7 +214,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
 
     private View channelCard(LocalTv.Entry e, int i) {
         FrameLayout c = new FrameLayout(h);
-        c.setBackground(Flow.card(Identity.channel(e.getName(), e.getChannel().getLogo()), i, px(30))); Ui.clip(c, px(30));
+        Identity.tint(e, col -> c.setBackground(Flow.card(col, i, px(30)))); Ui.clip(c, px(30));
         ImageView logo = new Flow.Logo(h, px(14));
         TextView fb = text("", 48, 800, 0x8CFFFFFF); fb.setGravity(Gravity.CENTER);
         c.addView(fb, new LayoutParams(-1, -1));

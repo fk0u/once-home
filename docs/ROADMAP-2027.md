@@ -26,16 +26,16 @@ Tahun 2026 menghasilkan launcher, siaran langsung, saluran 000, remote HP, deskt
 - **Mode hemat memori.** Ukur pemakaian RAM Beranda dan ONCE Live di TV 1 GB, lalu tetapkan batasnya. TV uji pernah memulai ulang saat memori hampir habis, dan penyebab pastinya belum diketahui. Ini pekerjaan pertama.
 - **Pemasangan yang tidak membingungkan.** Aplikasi HP memeriksa sendiri kenapa pemasangan gagal (Wi-Fi berbeda, debugging mati, ruang penuh) dan menyebut langkah berikutnya.
 - **Tema selesai semua.** Ringkas dan Mac dibuka setelah setara dengan tvOS, Material Flow, Classic, dan Clean.
-- **Aksesibilitas** ([#64](https://github.com/fk0u/once-home/issues/64)): TalkBack, ukuran huruf, dan cincin fokus yang jelas.
+- **Aksesibilitas, lanjutan** (dasarnya sudah ada lewat [#64](https://github.com/fk0u/once-home/issues/64)): uji TalkBack, teks besar, dan cincin fokus di setiap tema baru.
 
 **Selesai bila:** dua jam menonton di TV 1 GB tanpa mulai ulang dan tanpa ditutup sistem.
 
 ### April-Juni: platform
 
 - **Tizen (Samsung), beta.** Mulai dari kode web webOS: siaran langsung, panduan acara, dan saluran 000. Belum ada kode Tizen di repo ini, jadi langkah pertamanya percobaan dua minggu di satu TV Samsung.
-- **webOS (LG) lengkap.** Sekarang hanya siaran langsung. Tambah beranda di dalam aplikasi, favorit, profil anak, dan remote HP.
-- **Sinkron antarperangkat** ([#93](https://github.com/fk0u/once-home/issues/93)): favorit, saluran terakhir, urutan aplikasi, dan tema ikut akun.
-- **ONCE Connect** ([#88](https://github.com/fk0u/once-home/issues/88)): pindahkan tontonan dari HP ke TV dan sebaliknya.
+- **webOS (LG), sisanya.** Beranda, jadwal, favorit, dan profil anak sudah ada. Yang belum: remote dari HP, akun dan pindah tontonan, notifikasi server, serta pembaruan otomatis.
+- **Sinkron antarperangkat.** Akun sudah menyamakan profil, wallpaper, dan tampilan. Tambah favorit, saluran terakhir, dan urutan aplikasi.
+- **ONCE Connect, diperluas.** Kendali siaran dari HP sudah ada ([#88](https://github.com/fk0u/once-home/issues/88)) untuk Android TV dan desktop. Tambah LG dan Samsung.
 
 **Selesai bila:** satu orang bisa menonton saluran favorit yang sama di Android TV, LG, dan Samsung tanpa mengatur ulang.
 

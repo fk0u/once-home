@@ -118,6 +118,7 @@ final class FirstHome extends FrameLayout {
         if (ch != null) for (int i = 0; i < Math.min(10, ch.size()); i++) { LocalTv.Entry e = ch.get(i); b.append('|').append(e.getName()).append('@').append(e.getChannel().getUrl()).append('/').append(e.getCategory()); } // a refreshed source or category replaces the card
         b.append('#').append(recent());
         b.append('#'); for (Home.App a : h.dock) b.append(a.pkg).append(',');
+        if ("classic".equals(look)) b.append('#').append(HomeDock.dockPackages(h)); // its row holds every app: pinning one may leave the order as it was
         b.append('#'); for (Trending.Video v : h.posters()) b.append(v.id).append(',');
         JSONObject m = h.phoneMedia();
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
@@ -379,7 +380,7 @@ final class FirstHome extends FrameLayout {
 
     // ------------------------------------------------------------------ Material Flow: one Home (the v2 layout with the v1 hero)
 
-    private int heroAt;
+    private int heroAt, heroFill; // which channel is up; which filling of the hero this is (a late logo must not colour the next one)
     private final Runnable heroTurn = () -> { if (!isShown()) { postDelayed(this.heroTurn, 12_000); return; } heroAt++; flowHero(true); }; // covered: wait, don't rebuild
 
     private FrameLayout matHero;
@@ -510,10 +511,10 @@ final class FirstHome extends FrameLayout {
         }
         int idx = heroAt % n;
         LocalTv.Entry e = chans.get(idx);
-        final int at = heroAt;
-        tinted(e, c -> { if (at == heroAt) matHero.setBackground(Flow.hero(c, px(56))); }); // the banner wears the channel's own colour
+        final int at = ++heroFill;
+        Identity.tint(e, c -> { if (at == heroFill) matHero.setBackground(Flow.hero(c, px(56))); }); // the banner wears the channel's own colour
         Flow.ShapeFrame pic = new Flow.ShapeFrame(h, 1);
-        tinted(e, c -> pic.setBackgroundColor(Tile.blend(Identity.tone(c, 0.95f), 0xFFFFFFFF, 0.72f)));
+        Identity.tint(e, c -> pic.setBackgroundColor(Tile.blend(Identity.tone(c, 0.95f), 0xFFFFFFFF, 0.72f)));
         FrameLayout sh = new FrameLayout(h); picture(sh, e, 190, 130, 356, 0x99000000); pic.addView(sh, new LayoutParams(-1, -1));
         matHero.addView(pic, at(1236, 18, 356, 356));
         LinearLayout chip = new LinearLayout(h); chip.setGravity(Gravity.CENTER_VERTICAL); chip.setPadding(px(18), px(8), px(22), px(8));
@@ -556,7 +557,7 @@ final class FirstHome extends FrameLayout {
      *  guide knows it, the programme with how far along it is. */
     private FrameLayout flowCard(LocalTv.Entry e, int i, float w, float hgt) {
         FrameLayout c = new FrameLayout(h);
-        tinted(e, col -> c.setBackground(Flow.card(col, i, px(30))));
+        Identity.tint(e, col -> c.setBackground(Flow.card(col, i, px(30))));
         Ui.clip(c, px(30));
         picture(c, e, w * 0.40f, hgt * 0.40f, w, 0x8CFFFFFF);
         TextView nm = tv(e.getName(), 24, 700, 0xFFFFFFFF); nm.setPadding(px(16), px(6), px(16), px(6)); nm.setBackground(round(0xB31E1424, 999));
@@ -686,8 +687,11 @@ final class FirstHome extends FrameLayout {
         // The tiles: ONCE's own channels first (as Movies, TV Shows, Music, Computers, Settings were), then every app
         List<Object> items = new ArrayList<>();
         Home.App live = null, music = null, games = null;
+        List<String> pins = HomeDock.dockPackages(h);
+        List<Home.App> off = new ArrayList<>(); // Music or Karkade taken off: they leave the first row for the very end, where they can be pinned again
         for (Home.App a : h.dock) {
             if (LiveTv.PKG.equals(a.pkg)) live = a;
+            else if ((kGames(a) || kMusic(a)) && !pins.contains(a.pkg)) off.add(a);
             else if (kGames(a)) { if (games == null) games = a; }
             else if (kMusic(a) && music == null) music = a;
         }
@@ -701,7 +705,8 @@ final class FirstHome extends FrameLayout {
         if (music != null) items.add(music); else if (loading) items.add("music");
         if (games != null) items.add(games); else if (loading) items.add("games");
         if (!h.kids()) items.add("settings");
-        for (Home.App a : h.dock) if (a != live && a != music && a != games) items.add(a);
+        for (Home.App a : h.dock) if (a != live && a != music && a != games && !off.contains(a)) items.add(a);
+        items.addAll(off);
 
         int rows = (items.size() + 4) / 5; // the page is as tall as its rows, or the names under the lower rows get no room
         kPage.getLayoutParams().height = Math.max(h.H, px(K_GRID + rows * K_ROW + 120)); kPage.requestLayout();
@@ -1275,13 +1280,6 @@ final class FirstHome extends FrameLayout {
         ImageView i = Ui.icon(h, icon, 0, tint); parent.addView(i, at(28, y, 34, 34));
         TextView t = tv("", size, 600, ink); parent.addView(t, at(78, y - 2, 460, -1));
         return t;
-    }
-
-    /** Calls [paint] with the channel's colour now, and again when its logo has arrived with a better one. */
-    private void tinted(LocalTv.Entry e, Cb<Integer> paint) {
-        String logo = e.getChannel().getLogo(); int first = Identity.channel(e.getName(), logo);
-        paint.accept(first);
-        if (logo != null && Logos.cached(logo) == null) Logos.fetchAsync(logo, b -> { int c = Identity.channel(e.getName(), logo); if (c != first) paint.accept(c); });
     }
 
     /** The channel's logo in the middle of [into], and its last captured frame over it when there is one. */

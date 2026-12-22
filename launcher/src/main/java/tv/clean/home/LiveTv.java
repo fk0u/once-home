@@ -91,6 +91,7 @@ public class LiveTv extends Activity {
         String rc = c.getSharedPreferences("live", MODE_PRIVATE).getString("recent", "");
         int nl = rc.indexOf('\n'); String url = nl < 0 ? rc : rc.substring(0, nl);
         List<LocalTv.Entry> all = Live.cached;
+        if (ONCE_URL.equals(url)) return ONCE_CHANNEL; // channel 000 is not part of the list
         if (url.isEmpty() || all == null) return null;
         if (all == lastList && url.equals(lastKey)) return lastEntry;
         lastList = all; lastKey = url; lastEntry = null;

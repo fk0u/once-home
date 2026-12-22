@@ -535,7 +535,7 @@ final class Sheets {
                         int i = pins.indexOf(app.pkg), j = i + dir;
                         if (j >= 0 && j < shown) { Collections.swap(pins, i, j); HomeDock.saveDock(h, pins); }
                     }));
-            } else if (h.dock.size() < HomeDock.dockSlotCap(h))
+            } else if (pins.size() < HomeDock.dockSlotCap(h)) // the pinned ones: Classic's row also lists every other app
                 add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());
             else add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.dock_full"), I18n.get(lang, "tv.dock_remove_one", String.valueOf(HomeDock.dockSlotCap(h))), null).wide());
             Item info = new Item(R.drawable.ic_info, I18n.get(lang, "tv.info"), null, () -> { h.closeSheet(); h.start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg))); });
