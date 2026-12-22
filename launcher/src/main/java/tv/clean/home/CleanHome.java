@@ -176,7 +176,7 @@ final class CleanHome extends FrameLayout {
         top.addView(pills, pl);
         header.addView(top, new LinearLayout.LayoutParams(-1, -2));
         stats = text(14, 500, 0xD9FFFFFF, 0.04f); stats.setSingleLine(true); stats.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = (int) px(2);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = (int) px(2); sl.leftMargin = (int) px(4); // under the greeting
         header.addView(stats, sl);
         buildPills();
 
@@ -641,7 +641,7 @@ final class CleanHome extends FrameLayout {
         gameShown = !games.isEmpty();
         if (games.isEmpty()) { sportPanel.setVisibility(GONE); return; }
         Sports.Game g = games.get(gameTurn % games.size());
-        sportKicker.setText(g.league + "  ·  " + I18n.get(lang, g.done ? "tv.sport_result" : "tv.sport_next"));
+        sportKicker.setText(g.league + "  ·  " + I18n.get(lang, g.done ? "tv.sport_result" : g.at <= System.currentTimeMillis() ? "tv.mh_live" : "tv.sport_next")); // kicked off, no result yet
         String when = Sports.when(lang, g.at, Prayer.tz(h));
         sportWhen.setText(when); sportWhen.setVisibility(when.isEmpty() ? GONE : VISIBLE);
         boolean teams = !g.home.isEmpty() && !g.away.isEmpty();
