@@ -9,7 +9,7 @@ const T0 = Date.parse("2026-12-20T09:00:00Z");
 const vid = (n) => "https://www.youtube.com/watch?v=" + String(n).padStart(11, "v");
 
 /** Runs the page for [secs]; rate(t) = seconds of video loaded per second at full size. */
-function run({ programs, secs, rate, startAt = 0, adSecs = 0, at = () => {} }) {
+function run({ programs, secs, rate, startAt = 0, adSecs = 0, sounds, at = () => {} }) {
   const code = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(PAGE, "utf8"))[1];
   let now = T0 + startAt * 1000, seq = 0, player;
   const timers = new Map(), els = {}, titles = [], store = {}, listeners = {};
@@ -46,13 +46,15 @@ function run({ programs, secs, rate, startAt = 0, adSecs = 0, at = () => {} }) {
     addEventListener: (k, f) => { listeners[k] = f; },
     XMLHttpRequest: class { open() {} send() { set(() => { const i = programs.findIndex((p) => Date.parse(p.start) <= now && now < Date.parse(p.end)); this.status = 200; this.responseText = JSON.stringify({ server_time: new Date(now).toISOString(), now: programs[i] || null, next: programs.slice(i + 1, i + 3) }); this.onloadend(); }, 200); } },
   };
+  const said = [];
+  if (sounds) ctx.Audio = class { constructor(src) { this.src = src; this.paused = true; } pause() { this.paused = true; } play() { this.paused = false; if (this.loop) return; said.push(this.src); set(() => (sounds.test(this.src) ? this.onended : this.onerror)?.(), 1500); } };
   ctx.window = ctx; ctx.parent = ctx; vm.createContext(ctx); vm.runInContext(code, ctx);
   for (const end = now + secs * 1000; now < end;) {
     now += 250;
     for (const [i, t] of [...timers]) if (t.at <= now && timers.has(i)) { if (t.every) t.at = now + t.every; else timers.delete(i); t.fn(); }
     player?.step(0.25); at((now - T0) / 1000, { player, els, send: (d) => listeners.message({ data: d }) });
   }
-  return { ...log, titles, player, title: els.title?.textContent, frame: els.frame?.style };
+  return { ...log, said, titles, player, title: els.title?.textContent, frame: els.frame?.style };
 }
 
 const songs = (n, secs, from = 0) => Array.from({ length: n }, (_, i) => ({ title: "Song " + i, url: vid(i), duration: secs, start: new Date(T0 + (from + i * secs) * 1000).toISOString(), end: new Date(T0 + (from + (i + 1) * secs) * 1000).toISOString() }));
@@ -162,4 +164,20 @@ test("paused during the bumper's clip: the clip stops under the card instead of 
   const seen = {};
   run({ programs: [first, promo, film], secs: 226, rate: () => 4, at: (t, p) => { if (t === 218) p.send("once:pause"); if (t === 225) seen.s = [p.player.st, p.els.card.className]; } });
   assert.deepEqual(seen.s, [5, "show promo"]);
+});
+
+test("the bumper's voice: one recording serves a whole series, and a name without one gets the general line", () => {
+  const first = songs(1, 200)[0], promo = (t) => ({ title: "Segera: " + t, promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 });
+  const voices = (title) => run({ programs: [first, promo(title), { ...songs(1, 1800, 230)[0], title, url: vid(7) }], secs: 226, rate: () => 4, sounds: /hitam-putih|upin-ipin|the-stranger|ads|umum/ }).said.filter((f) => /soon/.test(f)).map((f) => f.split("/").pop());
+  assert.deepEqual(voices("Hitam Putih: Sheila Majid"), ["soon.mp3", "hitam-putih.mp3"]);
+  assert.deepEqual(voices("Upin & Ipin"), ["soon.mp3", "upin-ipin.mp3"]);
+  assert.deepEqual(voices("The Stranger (1946)"), ["soon.mp3", "the-stranger.mp3"]);
+  assert.deepEqual(voices("Judul Baru"), ["soon.mp3", "judul-baru.mp3", "umum.mp3"]);
+});
+
+test("before the test card at night (a relay): no \"you are about to watch\"", () => {
+  const first = songs(1, 200)[0], promo = { title: "Segera: Istirahat Siaran", promo: true, url: "https://www.youtube.com/watch?once=promo", start: first.end, end: new Date(T0 + 230e3).toISOString(), duration: 30 };
+  const seen = {};
+  run({ programs: [first, promo, { ...songs(1, 1800, 230)[0], title: "Istirahat Siaran", live: true }], secs: 226, rate: () => 4, at: (t, { els }) => { if (t === 222) seen.html = els.promo.innerHTML; } });
+  assert.doesNotMatch(seen.html, /Anda akan menyaksikan/); assert.match(seen.html, /Istirahat Siaran/);
 });
