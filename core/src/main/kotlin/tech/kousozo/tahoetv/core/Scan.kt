@@ -84,8 +84,8 @@ object Scan {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 800; c.readTimeout = 1500
         try { c.inputStream.bufferedReader().use { r ->
-            val all = StringBuilder(); val b = CharArray(8192)
-            while (all.length < 262_144) { val n = r.read(b); if (n < 0) break; all.append(b, 0, n) } // a stranger's endless page must not fill the memory
+            val all = StringBuilder(); val b = CharArray(8192); val until = System.nanoTime() + 3_000_000_000
+            while (all.length < 262_144 && System.nanoTime() < until) { val n = r.read(b); if (n < 0) break; all.append(b, 0, n) } // a stranger's endless or dripping page must not fill the memory or hold up the scan
             all.toString()
         } } finally { c.disconnect() }
     }.getOrNull()

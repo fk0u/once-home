@@ -261,7 +261,7 @@
  "fix.signature": "別のビルドのONCEが入っています",
  "fix.signature_do": "先にテレビのONCEを削除して再試行してください。設定は初期化されます。",
  "fix.too_old": "このテレビはONCE Homeには古すぎます",
- "fix.too_old_do": "ONCE HomeにはAndroid 6以降が必要です。標準アプリの無効化は使えます。",
+ "fix.too_old_do": "ONCE HomeにはAndroid 6以降が必要です。標準アプリの無効化は引き続き可能です。",
  "fix.unknown": "テレビがエラーを返しました",
  "fix.unknown_do": "テレビを再起動して再試行してください。直らない場合はログを送ってください。",
  "fix.unreachable": "テレビが応答しません",

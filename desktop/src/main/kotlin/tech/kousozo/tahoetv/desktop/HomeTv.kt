@@ -161,7 +161,7 @@ internal object TvSetup {
 fun HomeTvScreen(onRemote: () -> Unit) {
     val tv = Session.tv
     // connected from the Remote screen: this page hasn't looked at the TV yet
-    LaunchedEffect(tv) { if (tv != null && TvSetup.installed == null) withContext(Dispatchers.IO) { runCatching { TvSetup.read(tv) } }
+    LaunchedEffect(tv) { if (tv != null && TvSetup.installed == null) withContext(Dispatchers.IO) { runCatching { TvSetup.read(tv) }.onFailure { tv.close() } }
         .onFailure { TvSetup.host = tv.host; TvSetup.problem = InstallProblem.of(it); Session.tv = null } } // back to the list, with the reason and "try again"
     if (tv == null) FindTv() else ManageTv(tv, onRemote)
 }
