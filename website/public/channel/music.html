@@ -239,7 +239,7 @@ body { display: flex; flex-direction: column; align-items: center; }
     if (spot && spot !== a) spot.pause();
     spot = a; clearInterval(fades.spot); a.muted = muted; a.volume = 1;
     var done = false, go = function () { if (!done) { done = true; say(list); } };
-    var none = function () { if (!done && /\/soon\/(?!umum)/.test(a.src)) list.unshift(sound('/channel/soon/umum.mp3')); go(); }; // no recording of this name: the general one, or the music alone
+    var none = function () { if (!done && /\/soon\/(?!umum\.mp3)/.test(a.src)) list.unshift(sound('/channel/soon/umum.mp3')); go(); }; // no recording of this name: the general one, or the music alone
     a.onended = go; a.onerror = none;
     var p = a.play(); if (p && p['catch']) p['catch'](none);
   }
