@@ -21,6 +21,7 @@ public class Keys extends AccessibilityService {
     @Override public boolean onUnbind(Intent i) { inst = null; return super.onUnbind(i); }
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
+        RemoteWatch.pressed(this, e); // also while another app is in front
         if (e.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
         if (e.getAction() == KeyEvent.ACTION_UP)
             startActivity(new Intent(Intent.ACTION_ALL_APPS).setClass(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

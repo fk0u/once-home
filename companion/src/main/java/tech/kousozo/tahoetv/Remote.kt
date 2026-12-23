@@ -89,6 +89,8 @@ fun RemoteScreen() {
     // "Connected" only when the TV answers; a few seconds of patience before saying it does not
     var away by remember(link) { mutableStateOf(false) }
     LaunchedEffect(link, online) { away = false; if (link != null && !online) { kotlinx.coroutines.delay(6000); away = true } }
+    // no answer: the TV may have a new address after the router restarted, so look for it again until it is back
+    LaunchedEffect(away) { while (away) { TvDiscovery.again(c); kotlinx.coroutines.delay(20_000) } }
     val haptic = LocalHapticFeedback.current
     fun key(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.key(k) }
     fun down(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.keyDown(k) }
@@ -208,16 +210,14 @@ fun RemoteScreen() {
                 LabeledKey(Icons.Rounded.Menu, L("remote.menu")) { key("menu") }
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
-            // D4b: the remote has no buzzer, so the phone takes over: the TV opens its search screen, this stays a full remote
+            // the remote has no buzzer: FindRemotePage listens for it instead
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundGlass(if (swipe) Icons.Rounded.Gamepad else Icons.Rounded.Swipe, L(if (swipe) "remote.swipe_off" else "remote.swipe_on")) {
                     swipe = !swipe; p.edit().putBoolean("remote_swipe", swipe).apply()
                 }
                 androidx.compose.material3.TextButton(onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    runCatching { val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80); tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); main.postDelayed({ tg.release() }, 600) }
-                    link?.key("find_remote")
-                    android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
+                    Nav.page = "findremote"
                 }, modifier = Modifier.weight(1f)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
                 if (link != null) RoundGlass(Icons.Rounded.Slideshow, L("show.title")) { Nav.page = "showtv" } else Spacer(Modifier.size(48.dp))
             }

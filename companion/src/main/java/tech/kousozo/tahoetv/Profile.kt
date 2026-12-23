@@ -1072,6 +1072,14 @@ fun ConnectTvPage() {
             }
         }
 
+        // the remote without opening the app first
+        val tile = android.os.Build.VERSION.SDK_INT >= 33
+        val widget = remember { Shortcuts.canPinWidget(c) }
+        if (tile || widget) MenuGroup(I18n.get(lang, "link.quick")) {
+            if (widget) MenuRow(Icons.Rounded.Widgets, I18n.get(lang, "link.widget")) { Shortcuts.pinWidget(c) }
+            if (tile) MenuRow(Icons.Rounded.SettingsRemote, I18n.get(lang, "link.add_tile")) { Shortcuts.requestTile(c) }
+        }
+
         IconRow {
             RoundGlass(Icons.Rounded.QrCodeScanner, I18n.get(lang, "remote.qr_short"), size = 56.dp, filled = true) { showQr = true }
             RoundGlass(Icons.Rounded.Pin, I18n.get(lang, "connect.pin_short"), size = 56.dp) { pinFor = "" }
@@ -1472,6 +1480,7 @@ fun NavPage(page: String) {
         "account" -> AccountPage()
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
+        "findremote" -> FindRemotePage()
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
         "setup" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }

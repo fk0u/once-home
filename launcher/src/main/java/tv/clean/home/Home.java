@@ -160,7 +160,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             companion = new Companion(this, remote);
             companion.startAll();
         });
-        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); } }; // looks once a day, however long the TV stays on Home
+        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); RemoteWatch.minute(Home.this); } }; // looks once a day, however long the TV stays on Home
         registerReceiver(timeTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
         IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED); pf.addAction(Intent.ACTION_PACKAGE_CHANGED); pf.addDataScheme("package");
@@ -2287,9 +2287,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
     }
 
-    /** D4: the last key a physical remote sent (the phone's keys are virtual and don't count). */
-    long lastKeyAt; String lastKeyFrom = "";
-    void openFindRemote() { closeSheet(); openSheet(new FindRemote(this)); }
+    void openFindRemote() { closeSheet(); openSheet(new FindRemote(this, false)); }
+    /** Asked for on the phone: the first key of the real remote means it was found. */
+    void huntRemote() { closeSheet(); openSheet(new FindRemote(this, true)); }
 
     static boolean systemKey(int k) {
         switch (k) {
@@ -2302,7 +2302,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getDevice() != null && !e.getDevice().isVirtual()) { lastKeyAt = System.currentTimeMillis(); lastKeyFrom = e.getDevice().getName(); }
+        if (RemoteWatch.pressed(this, e) && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (systemKey(k)) { // volume, mute, media and power belong to the system even while a sheet or the profile picker is open

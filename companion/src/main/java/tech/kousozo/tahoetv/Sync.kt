@@ -118,6 +118,7 @@ class Sync : NotificationListenerService() {
             )
             return@runCatching
         }
+        if (o.optString("t") == "ring_phone") { Ring.start(this); return@runCatching }
         val tc = media?.transportControls ?: return@runCatching
         if (o.optString("t") != "media_cmd") return@runCatching
         when (o.optString("c")) { "play" -> tc.play(); "pause" -> tc.pause(); "next" -> tc.skipToNext(); "prev" -> tc.skipToPrevious() }
@@ -224,6 +225,7 @@ class Sync : NotificationListenerService() {
             Handler(Looper.getMainLooper()).post {
                 Pairing.tick++
                 inst?.connect()
+                RemoteWidget.redraw(c.applicationContext)
             }
         }
 
@@ -303,6 +305,9 @@ object TvDiscovery {
         discoveryListener = listener
         runCatching { mgr.discoverServices("_tahoetv._tcp.", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, listener) }
     }
+
+    /** Look again from the start: a TV that got a new address is found and remembered under its id. */
+    fun again(ctx: Context) { stop(); start(ctx) }
 
     fun stop() {
         val l = discoveryListener ?: return

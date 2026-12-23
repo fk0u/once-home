@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (b == null) { pairFrom(intent); shareFrom(intent) }
+        if (b == null) { pairFrom(intent); shareFrom(intent); Shortcuts.open(intent) }
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
             != android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
         PhoneRegion.load(this)
         applyDebugExtras(intent)
         TvDiscovery.start(applicationContext)
+        Shortcuts.publish(applicationContext)
         PushHelper.start(applicationContext)
         lifecycleScope.launch { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Channels.followOnce() } } // channel 000's schedule, only while the app is on screen
         setContent {
@@ -324,6 +325,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         pairFrom(intent)
         shareFrom(intent)
+        Shortcuts.open(intent)
         applyDebugExtras(intent)
         if (intent.getBooleanExtra("open_update_modal", false)) PushHelper.openUpdateModal(this)
     }
@@ -795,6 +797,19 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(tech.kousozo.tahoetv.core.I18n.get(lang, if (paired) "home.your_tv" else "tv.connect_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.a11yHeading())
         if (!paired && !open) {
+            // a TV on this Wi-Fi is one tap away, no code and no typing
+            TvDiscovery.discovered.take(3).forEach { f ->
+                GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "ONCE") { setHost(it); setOpen(true) } }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Icon(Icons.Rounded.Tv, null, tint = Tahoe.Accent, modifier = Modifier.size(28.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(f.name ?: "ONCE", fontSize = TypeScale.Body, fontWeight = FontWeight.Bold)
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "link.found_tv") + " · " + tech.kousozo.tahoetv.core.I18n.get(lang, "remote.tap_connect"), color = Tahoe.Dim, fontSize = TypeScale.Label)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint)
+                    }
+                }
+            }
             // first visit: the two things people come for, in words
             val connect = @Composable {
                 GlassCard {

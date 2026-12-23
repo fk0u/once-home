@@ -4,4 +4,14 @@
         <item name="android:windowBackground">@color/icon_bg</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/icon_bg</item>
     </style>
+    <!-- One key of the home screen remote -->
+    <style name="WidgetKey">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:background">@drawable/w_key</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">10dp</item>
+    </style>
 </resources>
