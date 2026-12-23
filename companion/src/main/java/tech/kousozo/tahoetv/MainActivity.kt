@@ -796,7 +796,16 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
         Text(tech.kousozo.tahoetv.core.I18n.get(lang, if (paired) "home.your_tv" else "tv.connect_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.a11yHeading())
         if (!paired && !open) {
             // first visit: the two things people come for, in words
-            TwoColumns(spacing = 12.dp, left = {
+            val connect = @Composable {
+                GlassCard {
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.connect_desc"), color = Tahoe.Dim, fontSize = TypeScale.Label, lineHeight = 18.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SecondaryButton(tech.kousozo.tahoetv.core.I18n.get(lang, "profile.connect_tv"), Icons.Rounded.Tv) { Nav.page = "connect" } }
+                        RoundGlass(Icons.Rounded.QrCodeScanner, tech.kousozo.tahoetv.core.I18n.get(lang, "qr.scan_btn"), size = 50.dp) { onScanQr() }
+                    }
+                }
+            }
+            if (!BuildConfig.TV_INSTALL) connect() else TwoColumns(spacing = 12.dp, left = {
                 GlassCard {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { Nav.page = "setup" }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -808,15 +817,7 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint)
                     }
                 }
-            }, right = {
-                GlassCard {
-                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.connect_desc"), color = Tahoe.Dim, fontSize = TypeScale.Label, lineHeight = 18.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { SecondaryButton(tech.kousozo.tahoetv.core.I18n.get(lang, "profile.connect_tv"), Icons.Rounded.Tv) { Nav.page = "connect" } }
-                        RoundGlass(Icons.Rounded.QrCodeScanner, tech.kousozo.tahoetv.core.I18n.get(lang, "qr.scan_btn"), size = 50.dp) { onScanQr() }
-                    }
-                }
-            })
+            }, right = { connect() })
             return@Column
         }
         GlassCard {

@@ -104,7 +104,35 @@ Ajukan lewat menu submit di aplikasi Orion Store atau formulir di repo-nya, deng
 
 Pengelola Orion meninjau setiap pengajuan secara manual.
 
+## 8. Galaxy Store (Samsung)
+
+Untuk aplikasi **HP dan tablet**. TV Samsung memakai Tizen, jadi tidak bisa memasang aplikasi ini dari Galaxy Store.
+
+**Versi tokonya berbeda.** Aturan Samsung melarang aplikasi memperbarui dirinya sendiri atau menawarkan APK lain
+([aturan 1.1.8, 1.2.8, dan 3.2.2](https://developer.samsung.com/galaxy-store/distribution-guide.html)). Build `-PstoreBuild`
+karena itu tidak punya pembaruan bawaan, tidak membawa APK TV, tidak meminta izin memasang aplikasi, dan menyembunyikan
+menu "Pasang di TV". Remote, transmisi, dan semua fitur lain tetap ada. `tools/store-check.sh` memeriksanya setiap kali.
+
+### Sekali di awal (hanya pemilik akun)
+
+1. Daftar di [Seller Portal](https://seller.samsungapps.com) dan ajukan **commercial seller**. API-nya
+   [hanya untuk status itu](https://developer.samsung.com/galaxy-store/galaxy-store-developer-api/get-started-with-the-gsd-api.html).
+2. Di GitHub: **Actions → Galaxy Store → Run workflow** pada `main`, biarkan "upload" mati. Unduh artifact `ONCE-Galaxy-Store`.
+3. Di Seller Portal: **Add new application**, unggah APK itu, isi teks dan gambar dari `companion/fastlane/metadata/android/`,
+   lalu kirim. Versi pertama [harus lewat tangan](https://developer.samsung.com/galaxy-store/blog/en/2026/11/13/automate-your-galaxy-store-application-deployment-using-the-galaxy-store-fastlane-plugin).
+4. Untuk rilis berikutnya: **Assistance → API Service**, buat service account dan access token.
+5. Di GitHub: **Settings → Environments → release → Environment secrets**, isi `GALAXY_ACCESS_TOKEN`,
+   `GALAXY_SERVICE_ACCOUNT_ID`, dan `GALAXY_CONTENT_ID` (12 angka, ada di halaman aplikasinya).
+
+### Setiap versi baru
+
+Jalankan workflow yang sama dengan "upload" menyala. APK masuk ke Seller Portal sebagai **draf**. Periksa, lalu tekan
+**Submit** sendiri. `versionCode` harus naik dari versi di toko. Workflow ini tidak pernah jalan sendiri.
+
+**Risiko penolakan:** peninjau bisa menanyakan hak siar saluran TV. Siapkan penjelasan bahwa salurannya siaran publik dari
+penyedianya, dan bahwa pengguna bisa memakai playlist sendiri.
+
 ## Setiap rilis baru
 
 GitHub, IzzyOnDroid, Orion, dan GitLab ikut otomatis. F-Droid otomatis lewat `AutoUpdateMode` setelah resepnya diterima.
-Aptoide dan APKPure perlu unggah manual.
+Aptoide dan APKPure perlu unggah manual. Galaxy Store lewat workflow-nya, lalu Submit dengan tangan.

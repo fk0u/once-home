@@ -248,7 +248,7 @@ fun RemoteScreen() {
                 RoundGlass(Icons.Rounded.QrCodeScanner, L("remote.qr_short"), size = 56.dp, filled = true) { qr = true }
                 RoundGlass(Icons.Rounded.Dialpad, L("remote.enter_pin"), size = 56.dp) { pinFor = host }
             }
-            Row(
+            if (BuildConfig.TV_INSTALL) Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button) { Nav.page = "setup" }
                     .semantics(mergeDescendants = true) {}

@@ -459,7 +459,7 @@ fun ProfileScreen() {
                             .onSuccess { open(c, it) }.onFailure { Toast.makeText(c, it.message, Toast.LENGTH_LONG).show() }
                     }
                 }
-                MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address
             MenuGroup(tech.kousozo.tahoetv.core.AccountText.get(lang, "title")) {
@@ -1067,7 +1067,7 @@ fun ConnectTvPage() {
                     NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 }
             }
-            MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
+            if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
                 Nav.page = "setup"
             }
         }
@@ -1212,18 +1212,18 @@ fun HelpCenterPage() {
         Triple(Icons.Rounded.Tv, I18n.get(lang, "help.topic_install"), 0),
         Triple(Icons.Rounded.Wifi, I18n.get(lang, "help.topic_remote"), 1),
         Triple(Icons.Rounded.LiveTv, I18n.get(lang, "help.topic_channels"), 2),
-    )
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1)
     val faqs = listOf(
         I18n.get(lang, "help.q1") to I18n.get(lang, "help.a1"),
         I18n.get(lang, "help.q2") to I18n.get(lang, "help.a2"),
         I18n.get(lang, "help.q3") to I18n.get(lang, "help.a3"),
         I18n.get(lang, "help.q4") to I18n.get(lang, "help.a4"),
-    ).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
 
     PageScaffold(I18n.get(lang, "profile.help_center")) {
         SearchPill(query, { query = it }, I18n.get(lang, "help.search_hint"), active = query.isNotBlank())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            topics.forEach { (icon, title, idx) ->
+            topics.forEachIndexed { idx, (icon, title) ->
                 Column(
                     Modifier.weight(1f).heightIn(min = 94.dp).clip(RoundedCornerShape(20.dp)).background(Tahoe.Surface)
                         .border(1.dp, Tahoe.Stroke.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
@@ -1474,7 +1474,7 @@ fun NavPage(page: String) {
         "showtv" -> ShowOnTvPage()
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
-        "setup" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }
+        "setup" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }
         "arcade" -> { BackHandler { Nav.back() }; ArcadeScreen(onClose = { Nav.back() }) }
     }
 }

@@ -55,6 +55,10 @@ jobs:
         run: ./gradlew --no-daemon -PpublicBuild :launcher:assembleDebug :launcher:compileHospitalityJavaWithJavac :companion:assembleDebug :launcher:lintDebug :companion:lintDebug
       - name: Lean budget (no ads/analytics SDKs, launcher APK size)
         run: sh tools/lean-budget.sh
+      - name: Store version of the phone app (installs nothing, no updater)
+        run: |
+          ./gradlew --no-daemon -PpublicBuild -PstoreBuild :companion:assembleDebug
+          ALLOW_DEBUG=1 sh tools/store-check.sh companion/build/outputs/apk/debug/companion-debug.apk
 
   # A fresh install must start: the 3.8.0 phone app crashed on the last onboarding step after its data was cleared, and
   # nothing in CI opened the app. This installs the debug build on an emulator, clears its data, starts it and lets the
