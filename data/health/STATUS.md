@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-23T11:31:24Z`
-- **Last Checked (WIB):** `2026-12-23 18:31:24 WIB`
-- **Batch Slot:** `23`
+- **Last Checked (UTC):** `2026-12-23T12:01:21Z`
+- **Last Checked (WIB):** `2026-12-23 19:01:21 WIB`
+- **Batch Slot:** `24`
 - **Servers Online:** `8/9`
 - **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `712 ms`
+- **Average Live Latency:** `486 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 373 ms | non-playlist response (e.g. WAF/redirect) |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 427 ms | non-playlist response (e.g. WAF/redirect) |
 | iptv-org Indonesia | `m3u` | 🟢 online | 200 | 135 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 100 ms | 2556 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 89 ms | 2468 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 110 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 81 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 14 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 141 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 203 ms | valid XMLTV |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 185 ms | 2556 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 268 ms | 2468 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 142 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 138 ms | 105 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 122 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 410 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 216 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Die Nanny | `dhanytv` | 🟢 live | 200 | 54 ms |
-| Doc Martin | `dhanytv` | 🟢 live | 200 | 59 ms |
-| Dog el cazarrecompensas | `dhanytv` | 🟢 live | 200 | 59 ms |
-| Dog Whisperer VIDAA TEST | `dhanytv` | 🟢 live | 200 | 61 ms |
-| Doctor Who | `dhanytv` | 🟢 live | 200 | 66 ms |
-| Due Fantagenitori | `dhanytv` | 🟢 live | 200 | 71 ms |
-| Duck Dynasty | `dhanytv` | 🟢 live | 200 | 74 ms |
-| Dog The Bounty Hunter | `dhanytv` | 🟢 live | 200 | 79 ms |
-| Divaernes Dilemmaer | `dhanytv` | 🟢 live | 200 | 84 ms |
-| Dog Whisperer with Cesar Millan | `dhanytv` | 🟢 live | 200 | 84 ms |
-| Discovery Turbo TV | `dhanytv` | 🟢 live | 200 | 89 ms |
-| Doraemon | `dhanytv` | 🟢 live | 200 | 91 ms |
-| Medicine Woman | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Digimon Adventure | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Dr. G | `dhanytv` | 🟢 live | 200 | 105 ms |
-| Dossiers FBI | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Distretto di Polizia | `dhanytv` | 🟢 live | 200 | 112 ms |
-| Die glorreichen Sieben | `dhanytv` | 🟢 live | 200 | 127 ms |
-| Die fliegenden Ärzte | `dhanytv` | 🟢 live | 200 | 129 ms |
-| Dollars | `dhanytv` | 🟢 live | 200 | 130 ms |
-| Doctor Who Classic | `dhanytv` | 🟢 live | 200 | 134 ms |
-| Dominance FC TV | `dhanytv` | 🟢 live | 200 | 135 ms |
-| Doctor Who: Christmas | `dhanytv` | 🟢 live | 200 | 157 ms |
-| Don Matteo | `dhanytv` | 🟢 live | 200 | 179 ms |
-| Dragon Ball Z | `dhanytv` | 🟢 live | 200 | 182 ms |
-| Dinner Date | `dhanytv` | 🟢 live | 200 | 184 ms |
-| Dragon Ball | `dhanytv` | 🟢 live | 200 | 189 ms |
-| Die Thundermans | `dhanytv` | 🟢 live | 200 | 190 ms |
-| Die Sieben-Millionen-Dollar-Frau | `dhanytv` | 🟢 live | 200 | 193 ms |
-| Ditzel &amp; Turbomodul | `dhanytv` | 🟢 live | 200 | 206 ms |
-| Dinos 24/7 | `dhanytv` | 🟢 live | 200 | 212 ms |
-| Dora TV | `dhanytv` | 🟢 live | 200 | 212 ms |
-| Drake &amp; Josh | `dhanytv` | 🟢 live | 200 | 212 ms |
-| La Exploradora | `dhanytv` | 🟢 live | 200 | 226 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 397 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 560 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 645 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 649 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 718 ms |
-| Dragon TV | `dhanytv` | 🟢 live | 200 | 978 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1280 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1300 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 1335 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 1367 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1372 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 1373 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 1394 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 1398 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1521 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 1570 ms |
+| Duri a Morire | `dhanytv` | 🟢 live | 200 | 84 ms |
+| Eine himmlische Familie | `dhanytv` | 🟢 live | 200 | 88 ms |
+| Eine schrecklich nette Familie | `dhanytv` | 🟢 live | 200 | 91 ms |
+| Escape to the Country | `dhanytv` | 🟢 live | 200 | 95 ms |
+| Estrellas de Acción | `dhanytv` | 🟢 live | 200 | 95 ms |
+| Enchufe.TV | `dhanytv` | 🟢 live | 200 | 100 ms |
+| El Rey Rebel | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Extreme Makeover Home Edition | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Ex On The Beach | `dhanytv` | 🟢 live | 200 | 110 ms |
+| Enquêtes de Choc | `dhanytv` | 🟢 live | 200 | 112 ms |
+| El Reino Infantil | `dhanytv` | 🟢 live | 200 | 113 ms |
+| ET | `dhanytv` | 🟢 live | 200 | 114 ms |
+| Et Ton Cash | `dhanytv` | 🟢 live | 200 | 114 ms |
+| Empeños a lo bestia | `dhanytv` | 🟢 live | 200 | 117 ms |
+| Evidence of Evil | `dhanytv` | 🟢 live | 200 | 119 ms |
+| El Mueble | `dhanytv` | 🟢 live | 200 | 120 ms |
+| Extreme Expeditions | `dhanytv` | 🟢 live | 200 | 121 ms |
+| Eventyrlig Oppussing | `dhanytv` | 🟢 live | 200 | 123 ms |
+| El Encantador de Perros | `dhanytv` | 🟢 live | 200 | 130 ms |
+| El Capo | `dhanytv` | 🟢 live | 200 | 131 ms |
+| El Comisario | `dhanytv` | 🟢 live | 200 | 132 ms |
+| Dynastin | `dhanytv` | 🟢 live | 200 | 142 ms |
+| El Detective Endeavour | `dhanytv` | 🟢 live | 200 | 143 ms |
+| Dynastiet | `dhanytv` | 🟢 live | 200 | 144 ms |
+| Everybody Hates Chris | `dhanytv` | 🟢 live | 200 | 144 ms |
+| Ein Engel auf Erden | `dhanytv` | 🟢 live | 200 | 147 ms |
+| Dulce by elGourmet | `dhanytv` | 🟢 live | 200 | 151 ms |
+| FailArmy | `dhanytv` | 🟢 live | 200 | 152 ms |
+| Dynasty | `dhanytv` | 🟢 live | 200 | 156 ms |
+| Earth: Final Conflict | `dhanytv` | 🟢 live | 200 | 156 ms |
+| Embrujadas | `dhanytv` | 🟢 live | 200 | 158 ms |
+| Efterlyst | `dhanytv` | 🟢 live | 200 | 160 ms |
+| Ein Hauch von Himmel | `dhanytv` | 🟢 live | 200 | 161 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 350 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 360 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 377 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 413 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 452 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 466 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 577 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 587 ms |
+| En el punto de mira | `dhanytv` | 🟢 live | 200 | 608 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 613 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 632 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 663 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 673 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 711 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 712 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 718 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 734 ms |
