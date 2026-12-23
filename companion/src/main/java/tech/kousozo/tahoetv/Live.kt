@@ -1474,7 +1474,7 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
             }
             Text(
                 if (reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet)
-                    (if (lang == "id") "Koneksi internet terputus. Periksa Wi-Fi atau jaringan Anda." else "Internet connection lost. Check your Wi-Fi or network.")
+                    tech.kousozo.tahoetv.core.I18n.get(lang, "offline.lost")
                 else tech.kousozo.tahoetv.core.Slate.headline(lang, wording),
                 color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis,

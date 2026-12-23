@@ -1,23 +1,24 @@
 # Translating ONCE
 
-ONCE speaks English, Indonesian, Chinese and Arabic (right-to-left) in full; Arabic is the first language kept
-as a community JSON file. Adding or improving a language never requires editing the 3 000-line `I18n.kt`.
+ONCE speaks 16 languages. English, Indonesian and Chinese are written in the code; the others (Arabic, Hindi, Korean,
+Japanese, Russian, Spanish, Malay, Thai, Vietnamese, French, Brazilian Portuguese, German and Turkish) are community JSON
+files. Those started as machine translations, so corrections from people who speak the language are very welcome. Adding or improving a language never requires editing the 3 000-line `I18n.kt`.
 
 ## Improve an existing community language (e.g. Arabic)
 
 1. Open `core/src/main/resources/i18n/<lang>.json` (e.g. `ar.json`). It maps keys to text.
 2. Find the English text for a key in `core/src/main/kotlin/tech/kousozo/tahoetv/core/I18n.kt` (`private val EN`).
-3. Add or fix entries. Keys you leave out fall back to English automatically.
+3. Add or fix entries. A key you leave out shows in English, and `I18nTest` asks for it.
 4. Keep every placeholder: `%s` (text) and `%d` (number) must appear the same number of times as in English.
-5. Run `./gradlew :core:test`. `I18nTest` rejects unknown keys, blank text and mismatched placeholders.
+5. Run `./gradlew :core:test`. `I18nTest` rejects missing and unknown keys, blank text and mismatched placeholders.
 
 ## Add a new language
 
 | Where | What to add |
 | --- | --- |
 | `core/.../Region.kt` | the ISO 639-1 code in `LANGUAGES` (and in `RTL` if it is written right-to-left) |
-| `core/src/main/resources/i18n/<lang>.json` | app strings (start with the `nav.*`, `home.*`, `live.*` keys) |
-| `core/.../OnboardingText.kt` | the name in `LANGUAGE_NAMES` (in its own script) and a full onboarding table |
+| `core/src/main/resources/i18n/<lang>.json` | every app string, plus `onboarding.*` (`OnboardingText.kt`), `account.*` (`AccountText.kt`) and `slate.*` (`Slate.kt`) |
+| `core/.../OnboardingText.kt` | the name in `LANGUAGE_NAMES` (in its own script) |
 | `core/.../Brand.kt` | `tagline(lang)` |
 | `website/src/lib/i18n.ts` | a block for the site, a `data-lang` button in the `.lang` groups of `website/src/app/(site)/page.tsx` and `watch/page.tsx`, and the code in `I18N_RTL` if RTL |
 | `README.<lang>.md` (optional) | a translated README linked from the language bar in `README.md` |

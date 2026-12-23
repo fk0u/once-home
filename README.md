@@ -16,7 +16,7 @@
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Bintang" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="LICENSE"><img alt="Lisensi GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
   <img alt="Android TV 6+" src="https://img.shields.io/badge/Android%20TV-6%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="9 bahasa" src="https://img.shields.io/badge/bahasa-9-9B5DE5">
+  <img alt="16 bahasa" src="https://img.shields.io/badge/bahasa-16-9B5DE5">
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@ ONCE dibuat dan diuji setiap hari di **Xiaomi Mi TV Stick (Android 9, RAM 1 GB)*
 | 🖥️ **Aplikasi desktop** | TV online, rekam acara (DVR), server IPTV rumahan untuk VLC/Kodi/TiviMate, dan remote TV dengan mirroring. |
 | 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) memutar saluran HLS terbuka tanpa memasang apa pun. |
 | 🪶 **Mode ringan** | Animasi dan efek dikurangi untuk TV dan box yang lambat. |
-| 🌍 **9 bahasa** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🌍 **16 bahasa** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español, Bahasa Melayu, ไทย, Tiếng Việt, Français, Português, Deutsch, Türkçe. |
 | 🛡️ **Pembaruan aman** | APK rilis disertai checksum SHA-256. Admin bisa memblokir versi lama; TV lalu menampilkan layar pembaruan. |
 
 ## Tangkapan layar

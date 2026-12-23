@@ -16,7 +16,7 @@
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
   <img alt="Android TV 6+" src="https://img.shields.io/badge/Android%20TV-6%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="9 languages" src="https://img.shields.io/badge/languages-9-9B5DE5">
+  <img alt="16 languages" src="https://img.shields.io/badge/languages-16-9B5DE5">
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@ ONCE is built and tested every day on a **Xiaomi Mi TV Stick (Android 9, 1 GB RA
 | 🖥️ **Desktop apps** | Live TV, recording (DVR), a home IPTV server for VLC/Kodi/TiviMate, and a TV remote with mirroring. |
 | 🌐 **In the browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) plays open HLS channels with nothing to install. |
 | 🪶 **Lite mode** | Fewer animations and effects for slow TVs and boxes. |
-| 🌍 **9 languages** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🌍 **16 languages** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español, Bahasa Melayu, ไทย, Tiếng Việt, Français, Português, Deutsch, Türkçe. |
 | 🛡️ **Safe updates** | Release APKs ship with SHA-256 checksums. The admin can block old versions; the TV then shows an update screen. |
 
 ## Screenshots

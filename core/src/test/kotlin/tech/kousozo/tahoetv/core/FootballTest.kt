@@ -55,10 +55,12 @@ class FootballTest {
         val asked = ArrayList<String>()
         val soon = Instant.now().plusSeconds(86_400).toString().take(19)
         val ev = """{"idEvent":"9","strHomeTeam":"Persib","strAwayTeam":"Persija","strTimestamp":"$soon","strSeason":"2026-2027","intRound":"16","strPostponed":"no"}"""
-        val got = Football.load("http://server", 0) { u -> asked += u
+        var early = 0
+        val got = Football.load("http://server", 0, { u: String -> asked += u
             when { "server" in u -> throw java.io.IOException("HTTP 404"); "eventsnextleague.php?id=4790" in u || "eventsround" in u -> """{"events":[$ev]}"""
-                "lookuptv" in u -> """{"tvevent":[{"strCountry":"Indonesia","strChannel":"Indosiar"}]}"""; else -> """{"events":null}""" } }
+                "lookuptv" in u -> """{"tvevent":[{"strCountry":"Indonesia","strChannel":"Indosiar"}]}"""; else -> """{"events":null}""" } }) { early = it.size }
         assertEquals("Indosiar", got.single().tv.single().channel); assertEquals("Liga 1", got.single().league)
-        assertEquals(emptyList(), Football.load("http://server", 0) { throw java.io.IOException("offline") })
+        assertEquals(1, early) // shown before the channels are known
+        assertEquals(emptyList(), Football.load("http://server", 0, { throw java.io.IOException("offline") }))
     }
 }

@@ -3,6 +3,15 @@ package tech.kousozo.tahoetv.core
 /** More of [I18n]'s built-in tables: the viewer's own themes, football and reminders (4.1). */
 internal object I18nMore {
     val EN = mapOf(
+        "ob.hello" to "Welcome to ONCE",
+        "ob.hello_sub" to "Let's set up your TV in about 2 minutes: language, location, then your favourite channels. You can change everything later in Settings.",
+        "ob.key_move" to "Move",
+        "ob.key_ok" to "Select",
+        "ob.key_back" to "Back",
+        "ob.start" to "Get started",
+        "ob.legend" to "▲▼ move  ·  OK select  ·  ↩ back  ·  ▶ jump to Next",
+        "offline.lost" to "Internet connection lost. Check your Wi-Fi or network.",
+        "offline.resume" to "The broadcast resumes by itself once the internet is back, or press OK to try again.",
         "theme.title" to "My themes",
         "theme.offline" to "Your TV is not answering. Check that both are on the same Wi-Fi.",
         "theme.phone" to "Design a TV theme",
@@ -98,6 +107,15 @@ internal object I18nMore {
         "remind.film_now" to "Now on %s",
     )
     val ID = mapOf(
+        "ob.hello" to "Selamat datang di ONCE",
+        "ob.hello_sub" to "Kita siapkan TV-mu dalam ± 2 menit: bahasa, lokasi, lalu saluran favorit. Semua bisa diubah lagi nanti di Pengaturan.",
+        "ob.key_move" to "Pindah pilihan",
+        "ob.key_ok" to "Pilih / centang",
+        "ob.key_back" to "Kembali",
+        "ob.start" to "Mulai",
+        "ob.legend" to "▲▼ pindah  ·  OK pilih  ·  ↩ kembali  ·  ▶ ke tombol Lanjut",
+        "offline.lost" to "Koneksi internet terputus. Periksa Wi-Fi atau jaringanmu.",
+        "offline.resume" to "Siaran tersambung lagi sendiri begitu internet aktif, atau tekan OK untuk mencoba lagi.",
         "theme.title" to "Tema saya",
         "theme.offline" to "TV tidak menjawab. Pastikan keduanya di Wi-Fi yang sama.",
         "theme.phone" to "Rancang tema TV",
@@ -193,6 +211,15 @@ internal object I18nMore {
         "remind.film_now" to "Kini tayang di %s",
     )
     val ZH = mapOf(
+        "ob.hello" to "欢迎使用 ONCE",
+        "ob.hello_sub" to "大约 2 分钟即可设置好：语言、位置和喜爱的频道。之后都可以在设置中更改。",
+        "ob.key_move" to "移动",
+        "ob.key_ok" to "选择",
+        "ob.key_back" to "返回",
+        "ob.start" to "开始",
+        "ob.legend" to "▲▼ 移动  ·  OK 选择  ·  ↩ 返回  ·  ▶ 跳到“下一步”",
+        "offline.lost" to "网络连接已断开，请检查 Wi-Fi 或网络。",
+        "offline.resume" to "网络恢复后会自动继续播放，也可以按 OK 重试。",
         "theme.title" to "我的主题",
         "theme.offline" to "电视没有响应。请确认两台设备在同一个 Wi-Fi 上。",
         "theme.phone" to "设计电视主题",

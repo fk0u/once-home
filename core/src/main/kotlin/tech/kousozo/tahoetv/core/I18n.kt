@@ -1348,18 +1348,12 @@ object I18n {
         "tv.hdmi_auto" to "Switch to HDMI automatically",
         "tv.hdmi_auto_sub" to "Home opens the port when a console or player is turned on",
         "tv.clean_settings" to "Settings",
-        "tv.clean_tv_settings" to "TV system settings",
-        "tv.clean_picture" to "Picture",
-        "tv.clean_network" to "Network",
-        "tv.clean_apps" to "Apps",
-        "tv.clean_launcher" to "ONCE settings",
         "tv.clean_library" to "App library",
         "tv.clean_lib_hint" to "Press to add to Home or take off · Hold to open",
         "tv.clean_lib_count" to "%s apps",
         "tv.clean_add" to "Add to Home",
         "tv.clean_on_home" to "On Home",
         "tv.clean_connected" to "Connected",
-        "tv.clean_no_inputs" to "No inputs",
         "tv.clean_bg" to "Background",
         "tv.clean_bg_glow" to "App glow",
         "tv.clean_bg_wall" to "Wallpaper",
@@ -2944,18 +2938,12 @@ object I18n {
         "tv.hdmi_auto" to "Pindah ke HDMI otomatis",
         "tv.hdmi_auto_sub" to "Home membuka port-nya saat konsol atau pemutar dinyalakan",
         "tv.clean_settings" to "Pengaturan",
-        "tv.clean_tv_settings" to "Pengaturan TV",
-        "tv.clean_picture" to "Gambar",
-        "tv.clean_network" to "Jaringan",
-        "tv.clean_apps" to "Aplikasi",
-        "tv.clean_launcher" to "Pengaturan ONCE",
         "tv.clean_library" to "Pustaka aplikasi",
         "tv.clean_lib_hint" to "Tekan untuk tambah atau hapus dari Home · Tahan untuk membuka",
         "tv.clean_lib_count" to "%s aplikasi",
         "tv.clean_add" to "Tambah ke Home",
         "tv.clean_on_home" to "Di Home",
         "tv.clean_connected" to "Terhubung",
-        "tv.clean_no_inputs" to "Tidak ada input",
         "tv.clean_bg" to "Latar",
         "tv.clean_bg_glow" to "Cahaya aplikasi",
         "tv.clean_bg_wall" to "Wallpaper",
@@ -4540,18 +4528,12 @@ object I18n {
         "tv.hdmi_auto" to "自动切换到 HDMI",
         "tv.hdmi_auto_sub" to "游戏机或播放器开机时，主页会打开对应接口",
         "tv.clean_settings" to "设置",
-        "tv.clean_tv_settings" to "电视系统设置",
-        "tv.clean_picture" to "画面",
-        "tv.clean_network" to "网络",
-        "tv.clean_apps" to "应用",
-        "tv.clean_launcher" to "ONCE 设置",
         "tv.clean_library" to "应用库",
         "tv.clean_lib_hint" to "按下添加到主屏或移除 · 长按打开",
         "tv.clean_lib_count" to "%s 个应用",
         "tv.clean_add" to "添加到主屏",
         "tv.clean_on_home" to "已在主屏",
         "tv.clean_connected" to "已连接",
-        "tv.clean_no_inputs" to "没有输入源",
         "tv.clean_bg" to "背景",
         "tv.clean_bg_glow" to "应用光晕",
         "tv.clean_bg_wall" to "壁纸",
@@ -4803,6 +4785,10 @@ object I18n {
         val j = org.json.JSONObject(stream.use { it.bufferedReader(Charsets.UTF_8).readText() })
         j.keys().asSequence().associateWith { j.getString(it) }.filterValues { it.isNotBlank() }
     }.getOrDefault(emptyMap())
+
+    /** The texts of one other table ("onboarding", "account") kept in the same community file, without the prefix. */
+    internal fun section(lang: String, name: String): Map<String, String> =
+        community(lang).filterKeys { it.startsWith("$name.") }.mapKeys { it.key.substringAfter('.') }
 
     /** Every app language ([Region.LANGUAGES]) → its table; community languages fall back to English per key. */
     internal val TABLES: Map<String, Map<String, String>> by lazy {

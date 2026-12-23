@@ -1,6 +1,6 @@
 package tech.kousozo.tahoetv.core
 
-/** Strings for the account and display screens on phone, TV and desktop (English and Indonesian; others fall back to English). */
+/** Strings for the account and display screens on phone, TV and desktop (English and Indonesian here, the other languages in their community JSON file as "account.<key>"). */
 object AccountText {
     private val EN = mapOf(
         "title" to "Account", "sub" to "Sign in to keep your profile, photo and wallpaper on every device.",
@@ -40,7 +40,9 @@ object AccountText {
         "continue_here" to "Lanjutkan: %s", "continue_from" to "Dari %s", "handoff_on" to "Lanjutkan di perangkat lain", "handoff_sub" to "TV, HP, dan Mac menawarkan melanjutkan tontonanmu",
         "phones" to "HP yang terhubung", "phones_sub" to "Tekan OK pada HP untuk mencabut aksesnya", "phones_none" to "Belum ada HP yang terhubung", "phones_paired" to "Terhubung %s", "revoke_all" to "Cabut semua HP", "revoked" to "Akses dicabut",
     )
-    @JvmStatic val tables: Map<String, Map<String, String>> = mapOf("en" to EN, "id" to ID)
+    @JvmStatic val tables: Map<String, Map<String, String>> by lazy {
+        Region.LANGUAGES.associateWith { l -> when (l) { "en" -> EN; "id" -> ID; else -> EN + I18n.section(l, "account").filterKeys { it in EN } } }
+    }
 
     @JvmStatic @JvmOverloads fun get(lang: String, key: String, arg: String? = null): String {
         val t = (tables[lang] ?: EN)[key] ?: EN[key] ?: key

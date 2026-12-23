@@ -141,6 +141,18 @@ object Brand {
         "en" -> "ONCE: calm, simple TV for the whole family."
         "zh" -> "ONCE：安静、简单，全家都会用的电视。"
         "ar" -> "ONCE: تلفاز هادئ وبسيط لكل العائلة."
+        "ms" -> "ONCE: TV yang tenang dan mudah untuk seisi keluarga."
+        "th" -> "ONCE: ทีวีที่สงบและใช้ง่ายสำหรับทุกคนในบ้าน"
+        "vi" -> "ONCE: TV nhẹ nhàng, đơn giản cho cả nhà."
+        "fr" -> "ONCE : une télé calme et simple, pour toute la famille."
+        "pt" -> "ONCE: TV calma e simples para toda a família."
+        "de" -> "ONCE: ruhiges, einfaches Fernsehen für die ganze Familie."
+        "tr" -> "ONCE: bütün aile için sakin ve kolay TV."
+        "hi" -> "ONCE: पूरे परिवार के लिए शांत, आसान TV."
+        "ko" -> "ONCE: 온 가족을 위한 차분하고 쉬운 TV."
+        "ja" -> "ONCE：家族みんなの、静かでシンプルなテレビ。"
+        "ru" -> "ONCE: спокойное и простое ТВ для всей семьи."
+        "es" -> "ONCE: una TV tranquila y sencilla para toda la familia."
         else -> TAGLINE
     }
 

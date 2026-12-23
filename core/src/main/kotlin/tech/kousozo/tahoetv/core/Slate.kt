@@ -100,13 +100,19 @@ object Slate {
         "zh" to "在 WhatsApp 关注 ONCE OFFICIAL 频道获取服务动态", "ar" to "تابع قناة ONCE OFFICIAL على واتساب لأخبار الخدمة",
     )
 
+    /** The languages without texts above keep theirs in the community JSON file, as "slate.<key>". */
+    private val extra = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+    private fun own(lang: String, key: String): String? = extra.getOrPut(lang) { I18n.section(lang, "slate") }[key]
+
     /** The announcement in the viewer's language only; [n] (the retry count, say) picks the wording so it changes between tries. */
     @JvmStatic fun headline(viewerLanguage: String?, n: Int): String {
-        val l = HEADLINES.getValue(Region.language(viewerLanguage).takeIf { it in HEADLINES } ?: "en")
+        val lang = Region.language(viewerLanguage)
+        val l = HEADLINES[lang] ?: HEADLINES.getValue("en").mapIndexed { i, en -> own(lang, "headline_$i") ?: en }
         return l[Math.floorMod(n, l.size)]
     }
     /** "Follow our WhatsApp channel" in the viewer's language; the link itself is [Brand.WHATSAPP_CHANNEL]. */
-    @JvmStatic fun follow(viewerLanguage: String?): String = FOLLOW.getValue(Region.language(viewerLanguage).takeIf { it in FOLLOW } ?: "en")
+    @JvmStatic fun follow(viewerLanguage: String?): String =
+        Region.language(viewerLanguage).let { FOLLOW[it] ?: own(it, "follow") } ?: FOLLOW.getValue("en")
 
     /** Languages in display order: the viewer's (if it's one of the three) first. */
     @JvmStatic fun order(viewerLanguage: String?): List<String> {
@@ -115,12 +121,12 @@ object Slate {
     }
 
     @JvmStatic fun message(lang: String): String = MESSAGE[lang] ?: MESSAGE.getValue("en")
-    @JvmStatic fun reason(lang: String, r: Reason): String = REASON.getValue(r)[lang] ?: REASON.getValue(r).getValue("en")
+    @JvmStatic fun reason(lang: String, r: Reason): String = REASON.getValue(r)[lang] ?: own(lang, "reason_$r") ?: REASON.getValue(r).getValue("en")
     /** A button or status label in the viewer's language (English for others). */
     @JvmStatic fun label(viewerLanguage: String?, key: String): String {
         val l = Region.language(viewerLanguage)
         val m = LABEL.getValue(key)
-        return m[l] ?: m.getValue("en")
+        return m[l] ?: own(l, key) ?: m.getValue("en")
     }
 
     @JvmStatic fun reportTitle(lang: String?, channel: String): String {
