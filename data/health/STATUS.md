@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-23T08:31:41Z`
-- **Last Checked (WIB):** `2026-12-23 15:31:41 WIB`
-- **Batch Slot:** `17`
+- **Last Checked (UTC):** `2026-12-23T09:01:27Z`
+- **Last Checked (WIB):** `2026-12-23 16:01:27 WIB`
+- **Batch Slot:** `18`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `1` · 🟠 Replay: `0` · 🔴 Dead: `15`)
-- **Average Live Latency:** `354 ms`
+- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
+- **Average Live Latency:** `436 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 342 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 116 ms | 177 channels |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 295 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 132 ms | 177 channels |
 | DhanyTV Free | `m3u` | 🟢 online | 200 | 154 ms | 2556 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 187 ms | 2468 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 147 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 108 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 94 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 265 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 82 ms | valid XMLTV |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 122 ms | 2468 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 143 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 140 ms | 105 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 128 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 259 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 77 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Axel! | `dhanytv` | 🟢 live | 200 | 98 ms |
-| Beverly Hillbillies | `dhanytv` | 🟢 live | 200 | 99 ms |
-| BET Drama Hits | `dhanytv` | 🟢 live | 200 | 100 ms |
-| Beauty and the Beast | `dhanytv` | 🟢 live | 200 | 101 ms |
-| BET Throwbacks | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Ax Men - Die Holzfäller | `dhanytv` | 🟢 live | 200 | 102 ms |
-| BBC Top Gear | `dhanytv` | 🟢 live | 200 | 102 ms |
-| BET Cinema | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Bar Rescue | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Beverly Hills 90210 | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Azteca Deportes Premium | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Best of Paradise Hotel: Pandoras Ask | `dhanytv` | 🟢 live | 200 | 104 ms |
-| BET | `dhanytv` | 🟢 live | 200 | 104 ms |
-| BET x Tyler Perry Comedy | `dhanytv` | 🟢 live | 200 | 104 ms |
-| BET25 LIVE | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Best of Dr. Phil | `dhanytv` | 🟢 live | 200 | 105 ms |
-| Best of Magnus Midtbø | `dhanytv` | 🟢 live | 200 | 105 ms |
-| Best of Paradise Hotel: Finalveckan | `dhanytv` | 🟢 live | 200 | 105 ms |
-| Bad Girls Club | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Battlestar Galactica | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Beavis and Butt-Head | `dhanytv` | 🟢 live | 200 | 106 ms |
-| BET Visionaries | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Azteca UNO -1 hora | `dhanytv` | 🟢 live | 200 | 107 ms |
-| BBC Series | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Beach Day | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Best of Paradise Hotel: Skolveckan | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Best of Paradise Hotel: Kyssar &amp; kärlek | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Best of The Drew Barrymore Show | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Best of Bobby Flay by Food Network | `dhanytv` | 🟢 live | 200 | 110 ms |
-| Barbie &amp; Friends | `dhanytv` | 🟢 live | 200 | 114 ms |
-| Ax Men | `dhanytv` | 🟢 live | 200 | 119 ms |
-| BET x Tyler Perry Drama | `dhanytv` | 🟢 live | 200 | 125 ms |
-| Barça 24H | `dhanytv` | 🟢 live | 200 | 199 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 278 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 279 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 502 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 506 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 506 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 507 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 508 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 510 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 512 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 513 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 515 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 516 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 520 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 562 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 576 ms |
+| Bounce XL | `dhanytv` | 🟢 live | 200 | 122 ms |
+| Boligkjøp i blinde | `dhanytv` | 🟢 live | 200 | 127 ms |
+| Boligjakten | `dhanytv` | 🟢 live | 200 | 130 ms |
+| Big Time Rush | `dhanytv` | 🟢 live | 200 | 136 ms |
+| Boruto: Naruto Next Generations | `dhanytv` | 🟢 live | 200 | 138 ms |
+| Bob Esponja Pantalones Cuadrados | `dhanytv` | 🟢 live | 200 | 139 ms |
+| Bondi Rescue | `dhanytv` | 🟢 live | 200 | 139 ms |
+| Bonanza | `dhanytv` | 🟢 live | 200 | 142 ms |
+| Bob l'éponge | `dhanytv` | 🟢 live | 200 | 146 ms |
+| BIG BROTHER CLASSIC | `dhanytv` | 🟢 live | 200 | 150 ms |
+| Blue Mountain State | `dhanytv` | 🟢 live | 200 | 155 ms |
+| Britain's Next Top Model | `dhanytv` | 🟢 live | 200 | 155 ms |
+| Bienvenidos a la zona | `dhanytv` | 🟢 live | 200 | 160 ms |
+| Big Brother | `dhanytv` | 🟢 live | 200 | 164 ms |
+| Beyond History | `dhanytv` | 🟢 live | 200 | 165 ms |
+| Blaze Live | `dhanytv` | 🟢 live | 200 | 165 ms |
+| Black Ink Crew | `dhanytv` | 🟢 live | 200 | 169 ms |
+| Brøndby TV | `dhanytv` | 🟢 live | 200 | 175 ms |
+| Boligkøb i blinde | `dhanytv` | 🟢 live | 200 | 176 ms |
+| Black Family Sitcoms | `dhanytv` | 🟢 live | 200 | 178 ms |
+| Broad City | `dhanytv` | 🟢 live | 200 | 178 ms |
+| Bronco | `dhanytv` | 🟢 live | 200 | 181 ms |
+| Bull | `dhanytv` | 🟢 live | 200 | 182 ms |
+| Big A Anime | `dhanytv` | 🟢 live | 200 | 183 ms |
+| Beyond the Gates | `dhanytv` | 🟢 live | 200 | 188 ms |
+| Bloomberg TV+ | `dhanytv` | 🟢 live | 200 | 188 ms |
+| Blue Bloods | `dhanytv` | 🟢 live | 200 | 190 ms |
+| Black Beard Project | `dhanytv` | 🟢 live | 200 | 191 ms |
+| Bravo Vault | `dhanytv` | 🟢 live | 200 | 194 ms |
+| Bloodline Detectives | `dhanytv` | 🟢 live | 200 | 196 ms |
+| Bob Esponja | `dhanytv` | 🟢 live | 200 | 199 ms |
+| Bromas Gags - Just for Laughs | `dhanytv` | 🟢 live | 200 | 241 ms |
+| British Screen Classics | `dhanytv` | 🟢 live | 200 | 273 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 305 ms |
+| Beyond Belief: Fact or Fiction | `dhanytv` | 🟢 live | 200 | 309 ms |
+| Bizarre Foods with Andrew Zimmern | `dhanytv` | 🟢 live | 200 | 356 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 409 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 425 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 474 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 493 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 496 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 499 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 514 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 543 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 565 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 567 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 571 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 593 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 632 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 644 ms |
