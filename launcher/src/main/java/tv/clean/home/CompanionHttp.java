@@ -43,6 +43,7 @@ final class CompanionHttp {
             if (uri.equals("/apps")) return handleApps(c);
             if (uri.equals("/upload") && s.getMethod() == NanoHTTPD.Method.POST) return c.upload(s);
             if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
+            if (uri.equals("/open") && s.getMethod() == NanoHTTPD.Method.POST) return handleOpen(c, s);
             if (uri.equals("/show")) return onUi(c, () -> { });
             if (uri.equals("/show/control") && s.getMethod() == NanoHTTPD.Method.POST) {
                 JSONObject o;
@@ -164,6 +165,20 @@ final class CompanionHttp {
         for (int i = 0; i < videos.length; i++) videos[i] = v.optBoolean(i);
         DiagLog.add("show", videos.length + " berkas dari HP");
         return onUi(c, () -> c.ctx.startActivity(ShowActivity.intent(c.ctx, base, key, videos, o.optInt("index"))));
+    }
+
+    /** POST /open {id, name, url} or {youtube}: see TvOpen in core. 409 when the app for it isn't on this TV. */
+    private static NanoHTTPD.Response handleOpen(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        JSONObject o;
+        try { o = small(s, 4096); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+        if (o == null || o.optString("youtube").trim().isEmpty() && o.optString("name").trim().isEmpty()) return badRequest();
+        if (Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
+            return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
+        Boolean[] ok = new Boolean[1];
+        CountDownLatch done = new CountDownLatch(1);
+        c.ui.post(() -> { try { ok[0] = c.l.onOpen(o); } finally { done.countDown(); } });
+        if (!done.await(3, TimeUnit.SECONDS) || ok[0] == null) return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
+        return Companion.json(ok[0] ? NanoHTTPD.Response.Status.OK : NanoHTTPD.Response.Status.CONFLICT, new JSONObject().put("ok", ok[0]));
     }
 
     private static NanoHTTPD.Response handleViewer(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {

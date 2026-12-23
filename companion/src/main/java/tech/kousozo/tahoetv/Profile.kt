@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -442,6 +443,9 @@ fun ProfileScreen() {
             }
             MenuGroup(I18n.get(lang, "profile.activity")) {
                 MenuRow(Icons.Rounded.Movie, I18n.get(lang, "tv.mh_tab_film")) { Nav.page = "films" }
+                MenuRow(Icons.Rounded.TravelExplore, I18n.get(lang, "watch.title")) { Nav.page = "watch" }
+                MenuRow(Icons.Rounded.Lyrics, I18n.get(lang, "song.title")) { Nav.page = "songs" }
+                if (Discovery.country() == tech.kousozo.tahoetv.core.Region.HOME) MenuRow(Icons.AutoMirrored.Rounded.TrendingUp, I18n.get(lang, "rate.title")) { Nav.page = "rates" } // rates to the rupiah
                 MenuRow(Icons.Rounded.History, I18n.get(lang, "profile.history")) { Nav.page = "history" }
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
                 MenuRow(Icons.Rounded.Slideshow, I18n.get(lang, "show.title")) { Nav.page = "showtv" }
@@ -485,8 +489,8 @@ fun ProfileScreen() {
 // ============================================================================ pages over the tabs
 
 @Composable
-internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    BackHandler { Nav.page = null }
+internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.page = null }, content: @Composable ColumnScope.() -> Unit) {
+    BackHandler(onBack = onBack)
     val lang = PhoneRegion.language
     Column(
         Modifier.fillMaxSize().background(Tahoe.Bg).statusBarsPadding().verticalScroll(rememberScrollState())
@@ -495,7 +499,7 @@ internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composa
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BackCircle(I18n.get(lang, "common.back")) { Nav.page = null }
+            BackCircle(I18n.get(lang, "common.back"), onClick = onBack)
             Spacer(Modifier.weight(1f))
             trailing?.invoke()
         }
@@ -1446,6 +1450,9 @@ fun NavPage(page: String) {
     when (page) {
         "history" -> HistoryPage()
         "films" -> FilmsPage()
+        "watch" -> WatchPage()
+        "songs" -> SongsPage()
+        "rates" -> RatesPage()
         "notifications" -> NotificationsPage()
         "settings" -> SettingsPage()
         "search" -> SearchPage()

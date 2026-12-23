@@ -378,6 +378,9 @@ final class Sheets {
                 round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
                 round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+            add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
+            if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
+                add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
             addInputs(h, lang);
         }
 
@@ -428,6 +431,7 @@ final class Sheets {
                         I18n.get(lang, "tv.cc_on_phone", h.phoneMedia.optString("artist")), () -> {
                     h.phoneMediaCommand(playing ? "pause" : "play");
                 }).wide().on(playing).adjust(dir -> h.phoneMediaCommand(dir > 0 ? "next" : "prev")));
+                if (!h.kids()) add(new Item(R.drawable.ic_music, I18n.get(lang, "song.lyrics"), "", () -> { h.closeSheet(); h.openSheet(new Lirik(h)); }).wide());
             }
         }
 

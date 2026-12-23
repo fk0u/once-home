@@ -188,9 +188,14 @@ class Sync : NotificationListenerService() {
             val title = m?.getText(MediaMetadata.METADATA_KEY_TITLE)
             if (title == null || !prefs(this).getBoolean("media", true)) { send(JSONObject().put("t", "media").put("stopped", true)); return }
             val app = appLabel(media!!.packageName)
+            val st = media?.playbackState
+            // where the song is, for the lyrics on the TV: the state holds the position at its last update, not now
+            val pos = st?.takeIf { it.position >= 0 }?.let { it.position + if (it.state == PlaybackState.STATE_PLAYING && it.lastPositionUpdateTime > 0) ((android.os.SystemClock.elapsedRealtime() - it.lastPositionUpdateTime) * it.playbackSpeed).toLong() else 0L }
             send(JSONObject().put("t", "media").put("title", "$title")
                 .put("artist", m.getText(MediaMetadata.METADATA_KEY_ARTIST)?.toString() ?: app).put("app", app)
-                .put("playing", media?.playbackState?.state == PlaybackState.STATE_PLAYING))
+                .put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0))
+                .apply { if (pos != null) put("pos", pos) }
+                .put("playing", st?.state == PlaybackState.STATE_PLAYING))
         }
     }
 

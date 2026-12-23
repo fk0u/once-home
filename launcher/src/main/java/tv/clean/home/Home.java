@@ -72,6 +72,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     Sheet sheet; View sheetView;
     Lock.Profiles profiles; // boot "who's watching" screen
     JSONObject weather, phoneMedia;
+    long phoneMediaAt; // elapsedRealtime when the phone last said where its song is
     String launchedKidsAppLabel;
     long launchedKidsAtMs;
     List<Trending.Video> trending = new ArrayList<>(), netflix = new ArrayList<>(), served = new ArrayList<>();

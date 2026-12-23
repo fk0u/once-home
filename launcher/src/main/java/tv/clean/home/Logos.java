@@ -31,37 +31,41 @@ final class Logos {
         return url == null ? null : cache.get(url);
     }
 
-    static void fetchAsync(String url, Cb<Bitmap> onLoaded) {
+    static void fetchAsync(String url, Cb<Bitmap> onLoaded) { fetchAsync(url, 200, onLoaded); }
+
+    /** [side]: the picture's longer side is kept at least this long (200 for logos and cards). */
+    static void fetchAsync(String url, int side, Cb<Bitmap> onLoaded) {
         if (url == null || url.isEmpty()) return;
-        Bitmap hit = cache.get(url);
+        final String key = side == 200 ? url : side + "|" + url;
+        Bitmap hit = cache.get(key);
         if (hit != null) {
             onLoaded.accept(hit);
             return;
         }
         synchronized (waiting) { // a card asks for its picture and its colour: one download serves both
-            java.util.List<Cb<Bitmap>> w = waiting.get(url);
+            java.util.List<Cb<Bitmap>> w = waiting.get(key);
             if (w != null) { w.add(onLoaded); return; }
-            w = new java.util.ArrayList<>(); w.add(onLoaded); waiting.put(url, w);
+            w = new java.util.ArrayList<>(); w.add(onLoaded); waiting.put(key, w);
         }
         pool.execute(() -> {
             Bitmap b = null;
-            try { b = load(url); } catch (RuntimeException | OutOfMemoryError ignored) {}
+            try { b = load(url, side); } catch (RuntimeException | OutOfMemoryError ignored) {}
             final Bitmap done = b;
-            if (done != null) cache.put(url, done);
+            if (done != null) cache.put(key, done);
             java.util.List<Cb<Bitmap>> w;
-            synchronized (waiting) { w = waiting.remove(url); }
+            synchronized (waiting) { w = waiting.remove(key); }
             if (done != null && w != null) main.post(() -> { for (Cb<Bitmap> cb : w) cb.accept(done); });
         });
     }
 
     private static final java.util.Map<String, java.util.List<Cb<Bitmap>>> waiting = new java.util.HashMap<>();
 
-    private static Bitmap load(String url) {
+    private static Bitmap load(String url, int side) {
         Bitmap b = null;
         tech.kousozo.tahoetv.core.DiskCache d = disk;
         byte[] stored = d == null ? null : d.get(url);
-        if (stored != null) b = decode(stored);
-        if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw); if (b != null && d != null) d.put(url, raw); } }
+        if (stored != null) b = decode(stored, side);
+        if (b == null) { byte[] raw = download(url); if (raw != null) { b = decode(raw, side); if (b != null && d != null) d.put(url, raw); } }
         return b;
     }
 
@@ -77,11 +81,11 @@ final class Logos {
         } catch (Exception e) { return null; }
     }
 
-    private static Bitmap decode(byte[] data) {
+    private static Bitmap decode(byte[] data, int side) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);
-            o.inSampleSize = 1; while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 200) o.inSampleSize *= 2;
+            o.inSampleSize = 1; while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= side) o.inSampleSize *= 2;
             o.inJustDecodeBounds = false;
             return BitmapFactory.decodeByteArray(data, 0, data.length, o);
         } catch (Exception e) { return null; }

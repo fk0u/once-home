@@ -26,6 +26,7 @@ final class Film extends FrameLayout implements Sheet {
     private final float S;
     private final String lang;
     private final LinearLayout body;
+    private TextView where; // "Where to watch", not on the Kids profile
 
     Film(Home h) {
         super(h);
@@ -36,6 +37,14 @@ final class Film extends FrameLayout implements Sheet {
         TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
         addAt(tv(I18n.get(lang, Flow.on(h) ? "tv.flow_film_hint" : "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
+        if (!h.kids()) { // most of what people look for is on a streaming service, not in this library
+            where = tv(I18n.get(lang, "watch.title"), 24, 600, Ui.TEXT); where.setGravity(Gravity.CENTER); where.setPadding(px(36), 0, px(36), 0);
+            where.setText(Ui.iconText(where, R.drawable.ic_search_cari, Ui.TEXT, where.getText())); where.setBackground(pill(false));
+            where.setFocusable(true); where.setFocusableInTouchMode(true); where.setClickable(true);
+            where.setOnFocusChangeListener((v, f) -> where.setBackground(pill(f)));
+            where.setOnClickListener(v -> h.openSheet(new Tonton(h)));
+            LayoutParams wl = new LayoutParams(-2, px(76), Gravity.TOP | Gravity.END); wl.topMargin = px(64); wl.setMarginEnd(px(112)); addView(where, wl);
+        }
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setClipChildren(false); sv.setPadding(px(28), px(8), px(28), px(8)); // room for the focused poster's frame at both ends
         body = new LinearLayout(h); body.setOrientation(LinearLayout.VERTICAL); body.setClipChildren(false);
         sv.addView(body, new ScrollView.LayoutParams(-1, -2));
@@ -125,7 +134,9 @@ final class Film extends FrameLayout implements Sheet {
         return g;
     }
 
-    private View firstCard() { return find(body); }
+    private GradientDrawable pill(boolean focused) { GradientDrawable g = frame(focused); g.setCornerRadius(px(38)); if (!focused) g.setColor(0x1AFFFFFF); return g; }
+
+    private View firstCard() { View c = find(body); return c != null ? c : where; }
     private View find(View v) {
         if (v.getTag() instanceof FilmLibrary.Title) return v;
         if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) { View r = find(g.getChildAt(i)); if (r != null) return r; } }

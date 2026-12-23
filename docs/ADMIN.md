@@ -77,6 +77,8 @@ raw text frames. Errors return `{"error": "<message>"}` with a 4xx or
 | `GET /api/public/stats` | Fleet totals, latest release, update policy, announcement | Totals only, no device data |
 | `GET /api/public/catalog` | Channel catalogue | `503` while it loads |
 | `GET /api/public/channels/preview?q=&group=` | Channels the browser player can play | Filter by name or group |
+| `GET /api/public/discover/watch?q=&country=&lang=` | Where a title can be watched; popular titles without `q` | From JustWatch, cached. `503` when the source is down |
+| `GET /api/public/discover/songs?q=` · `lyrics?title=&artist=&seconds=` · `markets` | Song search, lyrics, exchange rates | From Apple, LRCLIB and Google Finance, cached |
 | `GET /api/releases/latest` | Latest GitHub release and update policy | `503` if GitHub is unreachable |
 
 ### Devices (called by the apps)

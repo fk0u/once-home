@@ -25,6 +25,8 @@ Out of the box, `:core` reads only public, community-maintained playlists and XM
 
 Users can also supply their own local `.m3u`/`.m3u8` files or playlist URLs on their own device; those custom playlists are never uploaded or shared. For streams carrying standard `#KODIPROP` / license URLs (such as DASH `.mpd`, `ClearKey`, `Widevine`, or `PlayReady`), ONCE supports direct in-app playback via `Drm`, `DashToHls`, and `CencDecrypt`.
 
+**Where to watch, songs, lyrics and rates (information only, no media):** availability from [JustWatch](https://www.justwatch.com), song details from Apple's iTunes Search, lyrics from [LRCLIB](https://lrclib.net), and rates from Google Finance, all through the ONCE server. JustWatch and Google Finance have no public API for this, so these pages can stop working without notice. ONCE only opens the official app or page of the service. Lyrics belong to their writers. The approach follows public scripts by ayashiiiyo (JustWatch, Google Finance) and XvnSynC (Apple Music).
+
 ### 3. Free-to-air only & no DRM circumvention
 
 Every public source passes through [`Sources.free()`](../core/src/main/kotlin/tech/kousozo/tahoetv/core/Sources.kt) before appearing in the TV, phone, or desktop channel list:
@@ -66,6 +68,8 @@ Secara bawaan, modul `:core` hanya membaca daftar putar publik dan panduan acara
 - **Pembaruan otomatis:** Playlist bawaan diperbarui otomatis setiap 24 jam (`Sources.scheduleDailyRefresh`), dan `MediaScraper` mengambil logo saluran serta thumbnail acara yang sedang tayang.
 
 Pengguna juga dapat menambahkan file `.m3u`/`.m3u8` atau URL playlist pribadi di perangkat masing-masing tanpa pernah diunggah ke luar perangkat.
+
+**Tonton di mana, lagu, lirik, dan kurs (hanya informasi, tanpa media):** ketersediaan dari [JustWatch](https://www.justwatch.com), data lagu dari iTunes Search milik Apple, lirik dari [LRCLIB](https://lrclib.net), dan kurs dari Google Finance, semuanya lewat server ONCE. JustWatch dan Google Finance tidak punya API publik untuk ini, jadi halamannya bisa berhenti bekerja sewaktu-waktu. ONCE hanya membuka aplikasi atau halaman resmi layanannya. Lirik adalah milik penciptanya. Caranya mengikuti skrip publik dari ayashiiiyo (JustWatch, Google Finance) dan XvnSynC (Apple Music).
 
 ### 3. Khusus siaran gratis & tanpa pembobolan DRM
 
