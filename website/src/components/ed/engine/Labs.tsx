@@ -15,7 +15,7 @@ export function ServerLab() {
   const scored = servers.map((s) => ({ ...s, score: fuzzyScore(s.ms, s.h, s.mbps * 1e6, s.abr) })), best = scored.reduce((a, b) => (b.score > a.score ? b : a)).id;
   const set = (id: string, p: Partial<Server>) => setServers((x) => x.map((s) => (s.id === id ? { ...s, ...p } : s)));
   const first = useRef(best);
-  useEffect(() => { if (first.current === best) return; first.current = best; if (still()) return; import("gsap").then(({ gsap }) => gsap.fromTo(box.current!.querySelector(`[data-s="${best}"]`), { y: -10 }, { y: 0, duration: 0.8, ease: "elastic.out(1, .5)" })); }, [best]);
+  useEffect(() => { if (first.current === best) return; first.current = best; if (still()) return; import("gsap").then(({ gsap }) => { const el = box.current?.querySelector(`[data-s="${best}"]`); if (el) gsap.fromTo(el, { y: -10 }, { y: 0, duration: 0.8, ease: "elastic.out(1, .5)" }); }); }, [best]);
   return (
     <section className="ed-section ed-wrap" id="server">
       <SectionHead title={t({ id: "Tiga server, satu saluran. Siapa yang menang?", en: "Three servers, one channel. Which one wins?" })} lead={t({ id: "Geser angkanya. Rumus penilaiannya sama persis dengan yang ada di aplikasi.", en: "Move the sliders. The scoring is exactly the one in the app." })} />
@@ -33,7 +33,7 @@ export function ServerLab() {
   );
 }
 
-type Row = { name: string } & Probe;
+type Row = { name: string; url: string } & Probe;
 function RealTest() {
   const t = useT(), [rows, setRows] = useState<Row[]>([]), [run, setRun] = useState<"idle" | "busy" | "done" | "fail">("idle");
   const start = async () => {
@@ -41,7 +41,7 @@ function RealTest() {
     try {
       const d = await fetch("/api/public/channels/preview?q=&group=").then((r) => (r.ok ? r.json() : Promise.reject())); const hosts = new Set<string>();
       const pick = (d.items as { name: string; stream: string }[]).filter((c) => { if (!c.stream) return false; const h = new URL(c.stream).host; if (hosts.has(h) || hosts.size >= 12) return false; hosts.add(h); return true; });
-      await Promise.all(pick.map(async (c) => { const p = await probe(c.stream); setRows((r) => [...r, { name: c.name.replace(/\s*[([].*$/, ""), ...p }].sort((a, b) => b.score - a.score || Number(b.state === "replay") - Number(a.state === "replay"))); }));
+      await Promise.all(pick.map(async (c) => { const p = await probe(c.stream); setRows((r) => [...r, { name: c.name.replace(/\s*[([].*$/, ""), url: c.stream, ...p }].sort((a, b) => b.score - a.score || Number(b.state === "replay") - Number(a.state === "replay"))); }));
       setRun("done");
     } catch { setRun("fail"); }
   };
@@ -52,7 +52,7 @@ function RealTest() {
       <div><h3>{t({ id: "Sekarang dengan server sungguhan", en: "Now with real servers" })}</h3><p>{t({ id: "Browsermu menghubungi sampai 12 server saluran publik, lalu menilainya dari koneksimu sendiri. Hasilnya tidak dikirim ke mana pun.", en: "Your browser contacts up to 12 public channel servers and scores them over your own connection. The results are not sent anywhere." })}</p>
         <button type="button" className="ed-btn" onClick={start} disabled={run === "busy"}>{run === "busy" ? t({ id: "Sedang menguji…", en: "Testing…" }) : run === "done" ? t({ id: "Uji lagi", en: "Test again" }) : t({ id: "Uji koneksiku", en: "Test my connection" })}</button>
         <p className="lb-note" role="status">{run === "done" ? t({ id: `${live.length} dari ${rows.length} server siap diputar dari browser ini.${live[0] ? ` Terbaik: ${live[0].name}.` : ""}`, en: `${live.length} of ${rows.length} servers can play from this browser.${live[0] ? ` Best: ${live[0].name}.` : ""}` }) : run === "fail" ? t({ id: "Daftar saluran tidak bisa dibuka. Coba lagi sebentar lagi.", en: "The channel list can't be opened. Try again in a moment." }) : ""}</p></div>
-      <ol className="lb-rows">{rows.length ? rows.map((r) => <li key={r.name} className={r.state}><span>{r.name}</span><small>{word(r)}</small><b>{r.state === "live" ? Math.round(r.score) : "–"}</b></li>) : <li className="empty">{t({ id: "Hasilnya muncul di sini.", en: "Results show up here." })}</li>}</ol>
+      <ol className="lb-rows">{rows.length ? rows.map((r) => <li key={r.url} className={r.state}><span>{r.name}</span><small>{word(r)}</small><b>{r.state === "live" ? Math.round(r.score) : "–"}</b></li>) : <li className="empty">{t({ id: "Hasilnya muncul di sini.", en: "Results show up here." })}</li>}</ol>
     </div>
   );
 }
@@ -69,7 +69,7 @@ type Sample = { t: number; a: number; b: number; as: boolean; bs: boolean };
 
 export function BufferLab() {
   const t = useT(), { lang } = useLang(), [net, setNet] = useState<Net>("cut"), [log, setLog] = useState<{ n: number; at: number; k: Note; v?: number }[]>([]), [sum, setSum] = useState({ a: 0, b: 0, an: 0, bn: 0, behind: 12, q: 2 }), [round, setRound] = useState(0), [run, setRun] = useState(true);
-  const cv = useRef<HTMLCanvasElement>(null), sec = useRef<HTMLElement>(null), netRef = useRef(net), runRef = useRef(run), again = useRef(() => {}); netRef.current = net; runRef.current = run;
+  const cv = useRef<HTMLCanvasElement>(null), sec = useRef<HTMLElement>(null), netRef = useRef(net), runRef = useRef(run), again = useRef(() => {}), wakeRef = useRef(() => {}); netRef.current = net; runRef.current = run;
   useEffect(() => {
     const c = cv.current!, g = c.getContext("2d")!; const font = `600 13px ${getComputedStyle(c).fontFamily}`; let raf = 0, seen = false, last = 0, now = 1, carry = 0, shown = 0, n = 0; const data: Sample[] = [];
     const a = new SimPlayer(new SmoothPlay(), (k, v) => { if (k === "stall") return; const x = { n: ++n, at: now, k, v }; setLog((l) => [x, ...l].slice(0, 6)); }), b = new SimPlayer(null); setLog([]);
@@ -88,14 +88,15 @@ export function BufferLab() {
     for (let i = 0; i < 480; i++) step(); // the chart opens with two minutes on it
     draw(); setSum({ a: a.stallMs, b: b.stallMs, an: a.stallCount, bn: b.stallCount, behind: a.behind / 1000, q: a.q });
     const loop = (ts: number) => {
-      raf = 0; if (!seen || document.hidden) { last = 0; return; } const d = last ? Math.min(100, ts - last) : 16; last = ts;
-      if (runRef.current) { carry += d * RATE; while (carry >= DT) { carry -= DT; step(); } draw(); if (ts - shown > 250) { shown = ts; setSum({ a: a.stallMs, b: b.stallMs, an: a.stallCount, bn: b.stallCount, behind: a.behind / 1000, q: a.q }); } }
+      raf = 0; if (!seen || document.hidden || !runRef.current) { last = 0; return; } const d = last ? Math.min(100, ts - last) : 16; last = ts;
+      { carry += d * RATE; while (carry >= DT) { carry -= DT; step(); } draw(); if (ts - shown > 250) { shown = ts; setSum({ a: a.stallMs, b: b.stallMs, an: a.stallCount, bn: b.stallCount, behind: a.behind / 1000, q: a.q }); } }
       raf = requestAnimationFrame(loop);
     };
     if (still()) setRun(false);
-    const wake = () => { if (seen && !raf) raf = requestAnimationFrame(loop); }, io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }); io.observe(sec.current!); document.addEventListener("visibilitychange", wake); addEventListener("resize", draw);
+    const wake = wakeRef.current = () => { if (seen && !raf) raf = requestAnimationFrame(loop); }, io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }); io.observe(sec.current!); document.addEventListener("visibilitychange", wake); addEventListener("resize", draw);
     return () => { cancelAnimationFrame(raf); seen = false; io.disconnect(); document.removeEventListener("visibilitychange", wake); removeEventListener("resize", draw); };
   }, [round]);
+  useEffect(() => { if (run) wakeRef.current(); }, [run]);
   const nf = (v: number, d = 0) => v.toLocaleString(lang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: d }), mb = (v = 0) => nf(v / 1e6, 1) + " Mbps";
   const say = (k: Note, v?: number) => k === "lighter" ? t({ id: `Kualitas diturunkan, paling tinggi ${mb(v)}`, en: `Quality lowered, ${mb(v)} at most` }) : k === "raise" ? t({ id: "Tenang cukup lama, kualitas dinaikkan lagi", en: "Calm for a while, quality raised again" }) : k === "slow" ? t({ id: `Diputar ${nf((1 - (v ?? 1)) * 100)}% lebih pelan supaya tidak berhenti`, en: `Playing ${nf((1 - (v ?? 1)) * 100)}% slower instead of stopping` }) : k === "next" ? t({ id: "Pindah ke server cadangan", en: "Moving to the backup server" }) : t({ id: `Belajar dari tadi: mulai ${nf((v ?? 0) / 1000)} detik lebih belakang`, en: `Learned from before: starts ${nf((v ?? 0) / 1000)} s further behind` });
   return (

@@ -17,16 +17,37 @@ export function fuzzyScore(latencyMs: number, height: number, bps: number, abr: 
 }
 
 export type Probe = { state: "live" | "replay" | "dead" | "blocked"; ms: number; height: number; bps: number; abr: boolean; score: number };
+/** The first 256 KB of an answer; the rest is not downloaded. */
+async function head(r: Response) {
+  const rd = r.body!.getReader(), dec = new TextDecoder(); let s = "";
+  for (;;) { const { done, value } = await rd.read(); if (done) return s; s += dec.decode(value, { stream: true }); if (s.length > 262_144) { rd.cancel().catch(() => {}); return s; } }
+}
+/** A finished video, or a broadcast whose newest stamped segment is over 15 minutes old (HlsProbe in the app). */
+function over(m: string) {
+  if (m.includes("#EXT-X-ENDLIST") || /#EXT-X-PLAYLIST-TYPE:\s*VOD/i.test(m)) return true;
+  const last = m.lastIndexOf("#EXT-X-PROGRAM-DATE-TIME:"); if (last < 0) return false;
+  const after = m.slice(last), at = Date.parse(after.slice(25).split("\n")[0].trim()); let more = 0; for (const x of after.matchAll(/#EXTINF:([\d.]+)/g)) more += Number(x[1]) * 1000;
+  return Number.isFinite(at) && Date.now() - (at + more) > 15 * 60_000;
+}
 /** Asks a server for its playlist from this browser and judges it as the app does. "blocked": the server answers apps only. */
 export async function probe(url: string, signal?: AbortSignal, timeout = 5000): Promise<Probe> {
   const t0 = performance.now(), none = { height: 0, bps: 0, abr: false, score: 0 };
   const ms = () => Math.round(performance.now() - t0);
+  const limit = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
+  const opts = (): RequestInit => ({ signal: limit, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
   try {
-    const r = await fetch(url, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+    const r = await fetch(url, opts());
     if (!r.ok) return { state: "dead", ms: ms(), ...none };
-    const text = (await r.text()).slice(0, 262144), took = ms();
+    const text = await head(r), took = ms();
     if (!text.trimStart().startsWith("#EXTM3U")) return { state: "dead", ms: took, ...none };
-    if (text.includes("#EXT-X-ENDLIST")) return { state: "replay", ms: took, ...none };
+    if (over(text)) return { state: "replay", ms: took, ...none };
+    // a list of qualities says nothing about being live: ask one of them, as the app does
+    const variant = text.match(/#EXT-X-STREAM-INF[^\n]*\n\s*([^#\s][^\n]*)/)?.[1]?.trim();
+    if (variant) {
+      const v = await fetch(new URL(variant, r.url), opts()), media = v.ok ? await head(v) : "";
+      if (!media.trimStart().startsWith("#EXTM3U")) return { state: "dead", ms: took, ...none };
+      if (over(media)) return { state: "replay", ms: took, ...none };
+    }
     const all = (re: RegExp) => [...text.matchAll(re)].map((m) => Number(m[1]));
     const height = Math.max(0, ...all(/RESOLUTION=\d+x(\d+)/gi)), bps = Math.max(0, ...all(/[:,]BANDWIDTH=(\d+)/gi)), abr = (text.match(/#EXT-X-STREAM-INF/g)?.length ?? 0) > 1;
     return { state: "live", ms: took, height, bps, abr, score: fuzzyScore(took, height, bps, abr) };
@@ -97,7 +118,7 @@ export type Note = "stall" | "lighter" | "next" | "slow" | "raise" | "deeper";
 export class SimPlayer {
   buffer = 8000; behind = TARGET; est = 4_000_000; q = 2; stalling = false; stallMs = 0; stallCount = 0; private inStall = 0; private told = 0; private lastQ = 0; private lastTick = 0;
   smooth: SmoothPlay | null; private note: (kind: Note, value?: number) => void;
-  constructor(smooth: SmoothPlay | null, note: (kind: Note, value?: number) => void = () => {}) { this.smooth = smooth; this.note = note; smooth?.window(90_000); smooth?.begin("a", 1, true); }
+  constructor(smooth: SmoothPlay | null, note: (kind: Note, value?: number) => void = () => {}) { this.smooth = smooth; this.note = note; smooth?.begin("a", 1, true); smooth?.window(90_000); }
   /** The channel is opened again, now: what was learned about the server decides how far behind live it starts. */
   reopen(now: number) { this.smooth?.begin("a", now, true); const extra = this.smooth?.extra(TARGET) ?? 0; this.behind = TARGET + extra; this.buffer = 2500; this.stalling = false; this.inStall = 0; if (extra) this.note("deeper", extra); }
   step(now: number, dt: number, bps: number) {

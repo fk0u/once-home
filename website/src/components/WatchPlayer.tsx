@@ -148,14 +148,14 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
         // channels the browser can play first; the rest stay visible but marked "app only"
         channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
         if (!group && (!s || "000 once".includes(decodeURIComponent(s).toLowerCase()))) channels.unshift(onceChannel);
-        renderGroups(); renderList();
+        q(".w-list").classList.remove("busy"); renderGroups(); renderList();
         const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
         if (!current && want) {
           const hit = channels.find((c) => c.name.toLowerCase() === want.toLowerCase());
           if (hit) select(hit, false);
         }
       })
-      .catch(() => { if (signal.aborted) return; const l = q(".w-list"); l.textContent = ""; l.append(li(t("w.offline"))); });
+      .catch(() => { if (signal.aborted) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
   }
 
   function renderGroups() {
@@ -173,7 +173,8 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
 
   function renderList() {
     const list = q(".w-list");
-    list.textContent = "";
+    if (list.classList.contains("busy")) return; // still loading: channel 000 may answer before the directory
+    wanted.disconnect(); waiting.clear(); list.textContent = "";
     if (!channels.length) { list.append(li(t("w.none"))); return; }
     channels.forEach((c) => {
       const item = document.createElement("li");
@@ -336,7 +337,7 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
       <aside className="guide" aria-label="Channels">
         <input className="input w-search" type="search" placeholder="Search channels" aria-label="Search channels" />
         <div className="pills-row w-groups"></div>
-        <ol className="w-list"><li className="dl-sub" data-i18n="exp.loading">Loading public directory…</li></ol>
+        <ol className="w-list busy"><li className="dl-sub" data-i18n="exp.loading">Loading public directory…</li></ol>
       </aside>
     </main>
   );

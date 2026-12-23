@@ -15,9 +15,9 @@ export const APPS: { id: AppId; name: Two; kicker: Two; line: Two; act: Two; ico
 ];
 
 export type Look = "tvos" | "flow" | "classic" | "clean";
-export const LOOKS: { id: Look; name: string; line: Two }[] = [
-  { id: "tvos", name: "tvOS Default", line: { id: "Gelap, kaca, banner asli aplikasi", en: "Dark, glass, the apps' own banners" } },
-  { id: "flow", name: "Material Flow", line: { id: "Ungu hangat dengan bentuk organik", en: "Warm plum with organic shapes" } },
-  { id: "classic", name: "Klasik", line: { id: "Panggung mengilap gaya 2013", en: "The glossy stage of 2013" } },
-  { id: "clean", name: "Clean", line: { id: "Jam besar di atas pemandangan", en: "A big clock over a landscape" } },
+export const LOOKS: { id: Look; name: Two; line: Two }[] = [
+  { id: "tvos", name: { id: "tvOS Default", en: "tvOS Default" }, line: { id: "Gelap, kaca, banner asli aplikasi", en: "Dark, glass, the apps' own banners" } },
+  { id: "flow", name: { id: "Material Flow", en: "Material Flow" }, line: { id: "Ungu hangat dengan bentuk organik", en: "Warm plum with organic shapes" } },
+  { id: "classic", name: { id: "Klasik", en: "Classic" }, line: { id: "Panggung mengilap gaya 2013", en: "The glossy stage of 2013" } },
+  { id: "clean", name: { id: "Clean", en: "Clean" }, line: { id: "Jam besar di atas pemandangan", en: "A big clock over a landscape" } },
 ];

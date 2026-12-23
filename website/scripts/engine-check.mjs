@@ -1,5 +1,6 @@
 // Checks src/lib/engine.ts against values printed by the Kotlin engine: node scripts/engine-check.mjs <dump.json>
 // dump = { score: [[latency, height, bps, abr, stability, score]…], play: [[op, now, buffer, bandwidth, bitrate, result, cap, speed, extra, jump]…] }
+// Needs Node 22.18 or newer (it reads the .ts file directly).
 // op 0 = stalled(), 1 = begin(), 2 = tick(), on one SmoothPlay with a 90 s window.
 import { readFileSync } from "node:fs";
 import { fuzzyScore, SmoothPlay } from "../src/lib/engine.ts";

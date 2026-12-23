@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE + "/play" },
   icons: { icon: { url: "/assets/logo-mark.svg", type: "image/svg+xml" } },
 };
-// play.css turns the zoom gestures off (touch-action: none) because they fire while thumbs are on the sticks; the browser's own zoom stays for who needs it
+// play.css turns the zoom gestures off on the game screen (touch-action: none), where they fire while thumbs are on the sticks; everywhere else you can zoom
 export const viewport: Viewport = { themeColor: "#0b1220", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function PlayLayout({ children }: { children: React.ReactNode }) {

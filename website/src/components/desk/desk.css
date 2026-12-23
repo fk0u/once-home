@@ -131,4 +131,4 @@
 @media (prefers-reduced-motion: reduce) { .desk .c0-switch, .desk .c0-switch i { transition: none; } }
 
 /* room for the channel list before it arrives, so nothing below jumps */
-@media (max-width: 960px) { .desk .w-list { min-height: 60vh; } }
+@media (max-width: 960px) { .desk .w-list.busy { min-height: 60vh; } }

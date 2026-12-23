@@ -8,7 +8,7 @@ import { APPS, LOOKS, Mark, type AppId, type Look } from "./apps";
 import { probe } from "@/lib/engine";
 
 export type Key = "up" | "down" | "left" | "right" | "ok" | "back" | "home" | "next" | "prev";
-export type TvHandle = { press(k: Key): void };
+export type TvHandle = { press(k: Key): void; key(e: KeyboardEvent | globalThis.KeyboardEvent): void };
 export type Did = "move" | "live" | "zap" | "look" | "guide" | "calm";
 type Screen = "home" | "live" | "play" | "guide" | "look" | "calm";
 type Channel = { name: string; group: string; stream: string; ready?: boolean };
@@ -46,9 +46,11 @@ export default function Tv({ ref, look, setLook, onDid, onScreen }: { ref: Ref<T
     try { const d = await fetch("/api/public/channel000", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)); const z = d && { name: d.name, now: d.now, next: d.next || [] }; setZero(z); return z; } catch { setZero(null); return null; }
   }, []);
 
-  const tune = (i: number) => { const c = channels?.[i]; if (!c) return; setAt(i); setState("wait"); setBanner(true); setPlaying({ name: c.name, sub: c.group, url: c.stream }); setScreen("play"); };
+  const turn = useRef(0); // the latest thing asked for; a slower, older answer is dropped
+  const tune = (i: number) => { const c = channels?.[i]; if (!c) return; turn.current++; setAt(i); setState("wait"); setBanner(true); setPlaying({ name: c.name, sub: c.group, url: c.stream }); setScreen("play"); };
   const tuneZero = async () => {
-    setState("wait"); setBanner(true); setPlaying(null); setScreen("play"); const t0 = Date.now(), z = await askZero(), n = z?.now;
+    const mine = ++turn.current;
+    setState("wait"); setBanner(true); setPlaying(null); setScreen("play"); const t0 = Date.now(), z = await askZero(), n = z?.now; if (turn.current !== mine) return;
     if (!n) { setPlaying({ name: "000 · ONCE", sub: t({ id: "Sebentar lagi mulai", en: "Starting soon" }), url: INTRO, loop: true }); return; }
     const song = /^https:\/\/www\.youtube\.com\/watch/.test(n.url), hls = /\.m3u8(\?|$)/i.test(n.url);
     setPlaying({ name: n.title, sub: "000 · " + (z?.name || "ONCE"), url: hls ? "/api/public/channel000/hls?u=" + encodeURIComponent(n.url) : n.url, offset: hls ? 0 : n.offset + (Date.now() - t0) / 1000, song });
@@ -86,6 +88,7 @@ export default function Tv({ ref, look, setLook, onDid, onScreen }: { ref: Ref<T
   const zap = (d: number) => { if (!fromLive || !channels) return; const i = channels.findIndex((c) => c.stream === playing!.url); tune((i + d + channels.length) % channels.length); onDid("zap"); };
 
   const press = (k: Key) => {
+    if (k === "home" || k === "back") turn.current++;
     if (k === "home") { setScreen("home"); return; }
     if (screen === "home") {
       if (k === "left" || k === "right") { setApp((a) => Math.min(APPS.length - 1, Math.max(0, a + (k === "right" ? 1 : -1)))); onDid("move"); }
@@ -99,19 +102,20 @@ export default function Tv({ ref, look, setLook, onDid, onScreen }: { ref: Ref<T
       const n = screen === "live" ? channels?.length ?? 0 : LOOKS.length, d = { left: -1, right: 1, up: -COLS, down: COLS, next: 1, prev: -1 }[k as "left"];
       if (k === "ok") { if (screen === "live") tune(at); else pick(LOOKS[at].id); }
       else if (d) setAt((i) => (i + d >= 0 && i + d < n ? i + d : i));
-    } else if (screen === "guide") { if (k === "ok") tuneZero(); else if (k === "up" || k === "down") setAt((i) => Math.min(Math.max(0, zero?.next.length ?? 0), Math.max(0, i + (k === "down" ? 1 : -1)))); }
+    } else if (screen === "guide") { if (k === "ok") tuneZero(); else if (k === "up" || k === "down") setAt((i) => Math.max(0, Math.min(Math.min(12, (zero?.next.length ?? 0) + (zero?.now ? 1 : 0)) - 1, i + (k === "down" ? 1 : -1)))); }
   };
-  useImperativeHandle(ref, () => ({ press }));
-  const key = (e: KeyboardEvent) => {
+  useImperativeHandle(ref, () => ({ press, key }));
+  function key(e: KeyboardEvent | globalThis.KeyboardEvent) {
     const k = ({ ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "ok", " ": "ok", Escape: "back", Backspace: "back", PageUp: "next", PageDown: "prev", Home: "home" } as Record<string, Key>)[e.key];
+    if (screen === "home" && (k === "up" || k === "down")) return; // nothing there to move to: the page scrolls as usual
     if (k && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); press(k); }
-  };
+  }
   useEffect(() => { const el = box.current?.querySelector<HTMLElement>(".tv-scroll .on"), p = el?.closest<HTMLElement>(".tv-scroll"); if (el && p) p.scrollTo({ top: el.offsetTop - p.clientHeight / 2 + el.offsetHeight / 2, behavior: "smooth" }); }, [at, screen]);
 
   const cur = APPS[app], h = now?.getHours() ?? 8;
   const greet = h >= 5 && h < 11 ? { id: "Selamat pagi", en: "Good morning" } : h >= 11 && h < 15 ? { id: "Selamat siang", en: "Good afternoon" } : h >= 15 && h < 18 ? { id: "Selamat sore", en: "Good afternoon" } : { id: "Selamat malam", en: "Good evening" };
   const clock = now ? time(now) : "", date = now ? now.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }) : "";
-  const say = screen === "home" ? t(cur.name) : screen === "live" ? channels?.[at]?.name ?? "" : screen === "look" ? LOOKS[at]?.name ?? "" : screen === "play" ? playing?.name ?? "" : "";
+  const say = screen === "home" ? t(cur.name) : screen === "live" ? channels?.[at]?.name ?? "" : screen === "look" ? LOOKS[at] ? t(LOOKS[at].name) : "" : screen === "play" ? playing?.name ?? "" : "";
   return (
     <div className="tv-os" data-look={look} data-screen={screen} ref={box} tabIndex={0} role="application" onKeyDown={key}
       aria-label={t({ id: "TV ONCE. Tombol panah untuk pindah, Enter untuk membuka, Escape untuk kembali.", en: "The ONCE TV. Arrow keys move, Enter opens, Escape goes back." })}>
@@ -136,7 +140,7 @@ export default function Tv({ ref, look, setLook, onDid, onScreen }: { ref: Ref<T
           : <div className="tv-scroll"><ol className="guide-list">{[...(zero.now ? [zero.now] : []), ...zero.next].slice(0, 12).map((s, i) => <li key={s.start + i} className={i === at ? "on" : ""}><time>{time(s.start)}</time><span>{s.title}</span>{i === 0 && zero.now && <em>{t({ id: "Sekarang", en: "Now" })}</em>}</li>)}</ol></div>}
       </div>}
       {screen === "look" && <div className="tv-page"><header><h2>{t({ id: "Pilih tema", en: "Choose a look" })}</h2><time>{clock}</time></header>
-        <div className="looks">{LOOKS.map((l, i) => <button key={l.id} type="button" tabIndex={-1} className={`lk l-${l.id}${i === at ? " on" : ""}`} onClick={() => pick(l.id)}><i aria-hidden="true"><s /><s /><s /><s /></i><span>{l.name}</span><small>{t(l.line)}</small></button>)}</div>
+        <div className="looks">{LOOKS.map((l, i) => <button key={l.id} type="button" tabIndex={-1} className={`lk l-${l.id}${i === at ? " on" : ""}`} onClick={() => pick(l.id)}><i aria-hidden="true"><s /><s /><s /><s /></i><span>{t(l.name)}</span><small>{t(l.line)}</small></button>)}</div>
       </div>}
       {screen === "calm" && <div className="tv-calm"><time>{clock}</time><span>{date}</span></div>}
       {screen === "play" && <div className="tv-play" onClick={() => !playing?.song && setBanner((b) => !b)}>

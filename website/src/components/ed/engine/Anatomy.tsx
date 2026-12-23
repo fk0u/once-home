@@ -24,16 +24,16 @@ const ART = [
 ];
 
 export default function Anatomy() {
-  const t = useT(), root = useRef<HTMLElement>(null), [at, setAt] = useState(-1);
+  const t = useT(), root = useRef<HTMLElement>(null), [at, setAt] = useState(0), [flat, setFlat] = useState(false);
   useEffect(() => {
-    const el = root.current!; if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; let undo = () => {}, gone = false;
+    const el = root.current!; if (matchMedia("(prefers-reduced-motion: reduce), (max-height: 520px)").matches) return; let undo = () => {}, gone = false;
     const io = new IntersectionObserver(([e]) => { // GSAP is fetched when the section comes near
       if (!e.isIntersecting) return; io.disconnect();
       Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
         if (gone) return; gsap.registerPlugin(ScrollTrigger);
         const ctx = gsap.context(() => {
           const q = gsap.utils.selector(el), layers = q(".an-layer"), n = layers.length, small = innerWidth < 881, gap = small ? 58 : 92;
-          const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.7, onUpdate: (s) => setAt(Math.min(n - 1, Math.floor(s.progress * tl.duration() - 0.85))) } });
+          const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.7, onUpdate: (s) => setAt(Math.min(n - 1, Math.max(0, Math.floor(s.progress * tl.duration() - 0.85)))) } });
           // 1: turn and open
           tl.to(q(".an-tv"), { rotationY: small ? -34 : -40, rotationX: small ? 14 : 10, scale: small ? 0.66 : 0.76, duration: 0.9 }, 0)
             .to(q(".an-front"), { z: gap * 3.5, duration: 0.9 }, 0).to(q(".an-front"), { x: "-16%", opacity: 0.35, duration: 0.4 }, 0.95).to(q(".an-shell"), { z: -gap * 3.1, duration: 0.9 }, 0);
@@ -47,12 +47,12 @@ export default function Anatomy() {
           tl.to(layers, { x: 0, y: 0, scale: 1, z: 0, rotationY: 0, rotationX: 0, opacity: 0, duration: 0.8 }, n + 1).to(q(".an-front, .an-shell"), { x: 0, z: 0, opacity: 1, duration: 0.8 }, n + 1).to(q(".an-tv"), { rotationY: -10, rotationX: 3, scale: 0.92, duration: 0.8 }, n + 1).to(q(".an-screen"), { backgroundColor: "#1b120d", duration: 0.4 }, n + 1.3).fromTo(q(".an-screen svg"), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5 }, n + 1.4);
         }, el);
         undo = () => ctx.revert();
-      });
+      }).catch(() => setFlat(true)); // no animation: the steps become a list
     }, { rootMargin: "60% 0px" });
     io.observe(el); return () => { gone = true; io.disconnect(); undo(); };
   }, []);
   return (
-    <section className="an" ref={root} aria-label={t({ id: "Lima langkah di dalam TV", en: "Five steps inside the TV" })}>
+    <section className={`an${flat ? " flat" : ""}`} ref={root} aria-label={t({ id: "Lima langkah di dalam TV", en: "Five steps inside the TV" })}>
       <div className="an-pin">
         <ol className="an-text">{STEPS.map((s, i) => <li key={s.src} className={i === at ? "on" : ""}><h2>{t({ id: s.id[0], en: s.en[0] })}</h2><p>{t({ id: s.id[1], en: s.en[1] })}</p><a href={`${SRC}${s.src}.kt`}>{s.src}.kt</a></li>)}</ol>
         <div className="an-view" aria-hidden="true"><div className="an-tv">

@@ -57,7 +57,7 @@ export default function Meadow({ homes }: { homes: number | null }) {
     };
     // The words and the still picture come first; the 3D scene waits for the first sign of the visitor, or a quiet moment.
     // Where the browser would draw WebGL on the processor (failIfMajorPerformanceCaveat) the still picture stays.
-    const signs = ["pointermove", "touchstart", "scroll", "keydown"], sign = () => { signs.forEach((s) => removeEventListener(s, sign)); start(); };
+    const signs = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"], sign = () => { signs.forEach((s) => removeEventListener(s, sign)); start(); };
     signs.forEach((s) => addEventListener(s, sign, { passive: true })); const idle = setTimeout(sign, 3500); stop.push(() => signs.forEach((s) => removeEventListener(s, sign)));
     return () => { gone = true; mounted.current = false; clearTimeout(idle); cancelAnimationFrame(raf); stop.forEach((f) => f()); world.current?.dispose(); world.current = null; sound.current?.close(); sound.current = null; };
   }, []);

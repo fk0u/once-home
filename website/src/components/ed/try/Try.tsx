@@ -54,6 +54,15 @@ function Body() {
     return () => { off(); gs.current?.killTweensOf("*"); };
   }, []);
 
+  useEffect(() => { // the arrow keys work without a click first, while the TV is in view and nothing else has the keyboard
+    const on = (e: KeyboardEvent) => {
+      const a = document.activeElement, free = !a || a === document.body || (!!a.closest(".tr-remote") && e.key.startsWith("Arrow")); if (e.defaultPrevented || !free) return;
+      const r = stage.current?.querySelector(".tv-glass")?.getBoundingClientRect(); if (!r || r.top < 0 || r.bottom > innerHeight || !/^(Arrow|Enter$|Escape$)/.test(e.key)) return;
+      tv.current?.key(e);
+    };
+    addEventListener("keydown", on); return () => removeEventListener("keydown", on);
+  }, []);
+
   const press = (k: Key) => {
     tv.current?.press(k); const g = gs.current; if (!g) return;
     const d = { left: { x: -5 }, right: { x: 5 }, up: { y: -4 }, down: { y: 4 } }[k as "left"];
