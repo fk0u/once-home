@@ -199,6 +199,15 @@ internal object I18nMore {
         "pad.old" to "Update ONCE on the TV first.",
         "pad.left_stick" to "Left stick",
         "pad.right_stick" to "Right stick",
+        "bt.title" to "Bluetooth remote",
+        "bt.sub" to "Works without Wi-Fi and in every app on the TV. Beta.",
+        "bt.unsupported" to "This phone can't act as a Bluetooth remote. It needs Android 9 or newer, and some makers leave this out.",
+        "bt.permission" to "ONCE needs permission to connect to nearby devices. It only connects to the TV you choose.",
+        "bt.allow" to "Continue",
+        "bt.connecting" to "Connecting to %s…",
+        "bt.how" to "First time: tap the button below, then on the TV open Settings, Bluetooth, and add a device. Choose this phone. You need a working remote once for this.",
+        "bt.visible" to "Let the TV find this phone",
+        "bt.keep_open" to "Keep this page open while you use it.",
     )
     val ID = mapOf(
         "ob.hello" to "Selamat datang di ONCE",
@@ -397,6 +406,15 @@ internal object I18nMore {
         "pad.old" to "Perbarui ONCE di TV dulu.",
         "pad.left_stick" to "Stik kiri",
         "pad.right_stick" to "Stik kanan",
+        "bt.title" to "Remote Bluetooth",
+        "bt.sub" to "Tetap bisa tanpa Wi-Fi, dan di semua aplikasi TV. Beta.",
+        "bt.unsupported" to "HP ini tidak bisa menjadi remote Bluetooth. Butuh Android 9 ke atas, dan sebagian merek tidak menyediakannya.",
+        "bt.permission" to "ONCE perlu izin untuk tersambung ke perangkat di sekitar. ONCE hanya tersambung ke TV yang kamu pilih.",
+        "bt.allow" to "Lanjut",
+        "bt.connecting" to "Menyambung ke %s…",
+        "bt.how" to "Pertama kali: ketuk tombol di bawah, lalu di TV buka Setelan, Bluetooth, tambah perangkat. Pilih HP ini. Sekali ini saja butuh remote yang masih berfungsi.",
+        "bt.visible" to "Biar TV menemukan HP ini",
+        "bt.keep_open" to "Biarkan halaman ini terbuka selama dipakai.",
     )
     val ZH = mapOf(
         "ob.hello" to "欢迎使用 ONCE",
@@ -595,5 +613,14 @@ internal object I18nMore {
         "pad.old" to "请先更新电视上的 ONCE。",
         "pad.left_stick" to "左摇杆",
         "pad.right_stick" to "右摇杆",
+        "bt.title" to "蓝牙遥控器",
+        "bt.sub" to "无需 Wi-Fi，可在电视的所有应用中使用。测试版。",
+        "bt.unsupported" to "这部手机无法充当蓝牙遥控器。需要 Android 9 或更高版本，且部分厂商不提供此功能。",
+        "bt.permission" to "ONCE 需要连接附近设备的权限，且只会连接你选择的电视。",
+        "bt.allow" to "继续",
+        "bt.connecting" to "正在连接 %s…",
+        "bt.how" to "首次使用：点按下方按钮，然后在电视上打开设置、蓝牙、添加设备，选择这部手机。这一步需要一个能用的遥控器，仅此一次。",
+        "bt.visible" to "让电视找到这部手机",
+        "bt.keep_open" to "使用时请保持此页面打开。",
     )
 }

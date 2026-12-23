@@ -26,6 +26,15 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan mencarinya di YouTube TV.
 - TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, dan Bitcoin dalam rupiah, serta angka IHSG. Hanya tampil kalau negaramu Indonesia.
 - TV: tanggal Hijriah di halaman Shalat kini ikut berganti setiap hari, sama dengan yang di Beranda.
+- **Modul Beranda.** Tambah kartu ke Beranda TV: jam negara lain, hitung mundur, catatan, berita dari situs pilihanmu (RSS atau JSON), jadwal bola, acara yang sedang tayang, dan kurs. Urutkan, ubah, atau lepas dari TV atau dari HP. Berlaku di semua tema.
+- **Pilih tampilan dengan pratinjau besar.** Tema Beranda dan tampilan ONCE Live kini dipilih dari pratinjau sebesar layar, jadi hasilnya terlihat sebelum dipakai.
+- **Cari remote yang hilang.** Dari HP, TV memancing remote dan memberi tahu begitu remotenya bergerak atau ditekan, dan HP mencatat di mana terakhir ditemukan. Remote inframerah tidak bisa dilacak; HP bisa dipakai sebagai gantinya. Sebaliknya, TV bisa membunyikan HP yang hilang.
+- **HP jadi mouse dan gamepad untuk TV (beta).** Kursornya kursor asli TV, jadi berlaku juga di aplikasi lain yang mendukungnya. Banyak aplikasi TV mengabaikan mouse dan gamepad. Butuh debugging di TV, dan tidak bisa dipakai di profil Anak.
+- **Remote Bluetooth (beta).** HP bisa mengendalikan TV tanpa Wi-Fi, di aplikasi apa pun. Pasangkan sekali lewat setelan Bluetooth TV. Butuh Android 9 ke atas, dan tidak semua merek HP mendukungnya.
+- HP: remote ONCE lebih cepat dibuka lewat widget, tombol di panel cepat, dan menu tahan di ikon aplikasi.
+- TV: **tombol Kembali mundur satu langkah.** Dari halaman di dalam halaman, Kembali membuka halaman sebelumnya, tidak lagi langsung ke Beranda.
+- HP: tidak lagi crash saat TV dimatikan sewaktu ONCE punya akses notifikasi. Lagu yang diputar di HP dan pemberitahuan dari TV juga sampai lagi; sebelumnya TV menolak sambungannya.
+- TV: App library di tema Clean dirapikan. Ikon tidak lagi bertumpuk, dan setelah membuka aplikasi, Kembali membawamu ke App library lagi.
 
 ## 4.0.9
 

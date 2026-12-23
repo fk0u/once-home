@@ -17,10 +17,10 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti. Kurs hanya tampil untuk Indonesia |
 | Tema di semua halaman, tema buatan sendiri, bola dan pengingat, 16 bahasa | **Siap** | Terjemahan mesin, belum dicek penutur asli |
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
-| Mouse | **Beta** | Butuh ADB. Tanpa ADB berupa titik sentuh |
-| Gamepad dari HP | **Beta** | Hanya permainan yang menerima gamepad |
-| Transmisi layar HP Android ke TV | **Beta** | Jeda kecil tetap ada, targetnya paling lama 200 ms |
-| Remote lewat Bluetooth, tanpa Wi-Fi | **Beta** | HP Android 9 ke atas, dan tidak semua merek |
+| Mouse | **Beta**, kodenya selesai, belum diuji di TV asli | Butuh ADB. Titik sentuh tanpa ADB belum dibuat |
+| Gamepad dari HP | **Beta**, kodenya selesai, belum diuji di TV asli | Hanya permainan yang menerima gamepad |
+| Transmisi layar HP Android ke TV | **Beta**, belum dikerjakan | Jeda kecil tetap ada, targetnya paling lama 200 ms |
+| Remote lewat Bluetooth, tanpa Wi-Fi | **Beta**, kodenya selesai, belum diuji di TV asli | HP Android 9 ke atas, dan tidak semua merek |
 
 Beta berarti mati secara bawaan, diberi label, dan **ditarik dari rilis kalau tidak lulus uji di TV asli**. Isi yang sudah ada di `main` sejak 4.0.9 (tema Clean, pemasangan dari HP, saluran 000 tanpa layar kosong) ikut dirilis.
 

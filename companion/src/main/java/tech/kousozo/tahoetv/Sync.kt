@@ -16,6 +16,7 @@ import java.net.URI
 import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
 import org.json.JSONObject
+import tech.kousozo.tahoetv.core.Protocol
 
 /** Runs while notification access is granted: keeps a WebSocket to the TV, forwards notifications and the
  *  playing media session, and applies play/pause/next sent back from the TV's Control Center. */
@@ -93,22 +94,24 @@ class Sync : NotificationListenerService() {
         if (ws != null && connectedHost != host) { runCatching { ws?.close() }; ws = null }
         connectedHost = host
         ws = try {
-            object : WebSocketClient(URI("ws://$host:8765/ws?token=$token")) {
+            object : WebSocketClient(URI("ws://$host:8765/ws"), mapOf("Authorization" to "Bearer $token")) { // the TV takes the token only from a header
                 override fun onOpen(h: ServerHandshake) { retry = 0; setStatus(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.connected_to", host)); ui.post { sendMedia() } }
                 override fun onMessage(m: String) { ui.post { command(m) } }
                 override fun onClose(code: Int, reason: String, remote: Boolean) {
                     setStatus(if (reason == "pair first" || reason == "unpaired") tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.unpaired") else tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.reconnecting"))
-                    if (!stopped && "pair" !in reason) ui.postDelayed({ if (!stopped) connect() }, minOf(30_000L, 1000L shl minOf(retry++, 5)))
+                    if (!stopped && "pair" !in reason) ui.postDelayed({ if (!stopped) this@Sync.connect() }, minOf(30_000L, 1000L shl minOf(retry++, 5)))
                 }
                 override fun onError(e: Exception) {}
             }.also { it.connect() }
-        } catch (e: Exception) { setStatus("Alamat TV tidak valid"); null }
+        } catch (e: Exception) { setStatus(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.unreachable")); null }
     }
 
     /** The socket can close between isOpen and send (TV standby, Wi-Fi blip); send then throws, so drop it quietly. */
     private fun send(o: JSONObject) { runCatching { ws?.takeIf { it.isOpen }?.send(o.toString()) } }
 
     private fun command(m: String) = runCatching {
+        val ping = Protocol.decode(m)?.message as? Protocol.Ping // unanswered, the TV hangs up after 75 s
+        if (ping != null) { send(Protocol.encode(Protocol.Pong(ping.nonce))); return@runCatching }
         val o = JSONObject(m)
         if (o.optString("t") == "tv_notif") {
             postTvNotification(

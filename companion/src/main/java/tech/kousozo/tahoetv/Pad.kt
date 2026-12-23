@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -96,10 +97,42 @@ fun PadPage(gamepad: Boolean) {
     }
 }
 
+/** A laptop's touchpad: slide moves, two fingers scroll, a tap is button 0, a two-finger tap is 3 (Back), hold then slide drags. */
+internal fun Modifier.trackpad(key: Any, move: (Float, Float, Float) -> Unit, button: (Int, Boolean) -> Unit) = composed {
+    val haptic = LocalHapticFeedback.current
+    pointerInput(key) {
+        val slop = viewConfiguration.touchSlop
+        awaitEachGesture {
+            val first = awaitFirstDown(); first.consume()
+            var fingers = 1; var moved = 0f; var dragging = false
+            try {
+                while (true) {
+                    val e = if (moved > slop || dragging || fingers > 1) awaitPointerEvent()
+                        else withTimeoutOrNull(max(1L, viewConfiguration.longPressTimeoutMillis - (android.os.SystemClock.uptimeMillis() - first.uptimeMillis))) { awaitPointerEvent() }
+                    if (e == null) { dragging = true; button(0, true); haptic.performHapticFeedback(HapticFeedbackType.LongPress); continue }
+                    val down = e.changes.filter { it.pressed }
+                    e.changes.forEach { it.consume() }
+                    if (down.isEmpty()) break
+                    fingers = max(fingers, down.size)
+                    val d = down.fold(Offset.Zero) { a, ch -> a + ch.position - ch.previousPosition } / down.size.toFloat()
+                    moved += d.getDistance()
+                    if (moved <= slop) continue // a tap never nudges the cursor
+                    if (fingers > 1) move(0f, 0f, d.y / (22 * density))
+                    else {
+                        val speed = d.getDistance() / density / max(1L, down[0].uptimeMillis - down[0].previousUptimeMillis) // dp per ms
+                        val gain = (0.8f + speed * 1.3f).coerceAtMost(3.2f) * 2f / density // slow is exact, fast crosses the screen
+                        move(d.x * gain, d.y * gain, 0f)
+                    }
+                }
+                if (!dragging && moved <= slop) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); (if (fingers > 1) 3 else 0).let { button(it, true); button(it, false) } }
+            } finally { if (dragging) button(0, false) }
+        }
+    }
+}
+
 @Composable
 private fun Mouse(pad: TvPad, tv: String) {
     val lang = PhoneRegion.language
-    val haptic = LocalHapticFeedback.current
     BackHandler { Nav.back() }
     Column(Modifier.fillMaxSize().background(Tahoe.Bg).systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -109,34 +142,7 @@ private fun Mouse(pad: TvPad, tv: String) {
         val hint = I18n.get(lang, "pad.hint")
         Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(28.dp)).background(Tahoe.Surface).border(1.dp, Tahoe.Stroke, RoundedCornerShape(28.dp))
             .semantics { contentDescription = hint }
-            .pointerInput(pad) {
-                val slop = viewConfiguration.touchSlop
-                awaitEachGesture {
-                    val first = awaitFirstDown(); first.consume()
-                    var fingers = 1; var moved = 0f; var dragging = false
-                    try {
-                        while (true) {
-                            val e = if (moved > slop || dragging || fingers > 1) awaitPointerEvent()
-                                else withTimeoutOrNull(max(1L, viewConfiguration.longPressTimeoutMillis - (android.os.SystemClock.uptimeMillis() - first.uptimeMillis))) { awaitPointerEvent() }
-                            if (e == null) { dragging = true; pad.button(0, true); haptic.performHapticFeedback(HapticFeedbackType.LongPress); continue }
-                            val down = e.changes.filter { it.pressed }
-                            e.changes.forEach { it.consume() }
-                            if (down.isEmpty()) break
-                            fingers = max(fingers, down.size)
-                            val d = down.fold(Offset.Zero) { a, ch -> a + ch.position - ch.previousPosition } / down.size.toFloat()
-                            moved += d.getDistance()
-                            if (moved <= slop) continue // a tap never nudges the cursor
-                            if (fingers > 1) pad.move(0f, 0f, d.y / (22 * density))
-                            else {
-                                val speed = d.getDistance() / density / max(1L, down[0].uptimeMillis - down[0].previousUptimeMillis) // dp per ms
-                                val gain = (0.8f + speed * 1.3f).coerceAtMost(3.2f) * 2f / density // slow is exact, fast crosses the screen
-                                pad.move(d.x * gain, d.y * gain)
-                            }
-                        }
-                        if (!dragging && moved <= slop) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); pad.click(if (fingers > 1) 3 else 0) }
-                    } finally { if (dragging) pad.button(0, false) }
-                }
-            }, contentAlignment = Alignment.Center) {
+            .trackpad(pad, pad::move, pad::button), contentAlignment = Alignment.Center) {
             Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Icon(Icons.Rounded.Mouse, null, Modifier.size(32.dp), Tahoe.Faint)
                 Text(hint, fontSize = TypeScale.Body, lineHeight = TypeScale.Headline, color = Tahoe.Dim, textAlign = TextAlign.Center)

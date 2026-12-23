@@ -1481,6 +1481,7 @@ fun NavPage(page: String) {
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
         "findremote" -> FindRemotePage()
+        "btremote" -> BtRemotePage()
         "mouse" -> PadPage(gamepad = false)
         "gamepad" -> PadPage(gamepad = true)
         "recap" -> RecapPage()

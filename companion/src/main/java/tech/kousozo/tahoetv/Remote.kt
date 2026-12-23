@@ -225,6 +225,7 @@ fun RemoteScreen() {
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.mouse"), Icons.Rounded.Mouse) { Nav.page = "mouse" } }
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.gamepad"), Icons.Rounded.SportsEsports) { Nav.page = "gamepad" } }
             }
+            SecondaryButton(L("bt.title"), Icons.Rounded.Bluetooth) { Nav.page = "btremote" } // also with Wi-Fi: it has to be paired before it is needed
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
@@ -439,7 +440,7 @@ private fun SwipePad(press: (String) -> Unit, down: (String) -> Unit, up: (Strin
 
 /** Ring D-pad: arrows and OK are held keys (kept LTR in RTL locales). */
 @Composable
-private fun DPad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
+internal fun DPad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
     val lang = PhoneRegion.language
     val ring = 240.dp
     KeepLtr {
@@ -517,7 +518,7 @@ private fun TvCardTile(name: String, status: String, dot: Color, on: Boolean, on
 
 /** Round key with a caption under it (Kembali · Beranda · Menu · Ketik). */
 @Composable
-private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(
@@ -544,7 +545,7 @@ private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 /** Figma VOL / CH pill: − LABEL + side by side. */
 @Composable
-private fun PillRocker(label: String, downIcon: ImageVector, upIcon: ImageVector, down: () -> Unit, up: () -> Unit, modifier: Modifier) = Row(
+internal fun PillRocker(label: String, downIcon: ImageVector, upIcon: ImageVector, down: () -> Unit, up: () -> Unit, modifier: Modifier) = Row(
     modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(Tahoe.Glass).border(1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp)),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -598,7 +599,7 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, up
 }
 
 @Composable
-private fun RoundKey(icon: ImageVector, label: String, size: Dp = 62.dp, tint: Color = Tahoe.Text, onClick: () -> Unit) {
+internal fun RoundKey(icon: ImageVector, label: String, size: Dp = 62.dp, tint: Color = Tahoe.Text, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(

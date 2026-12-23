@@ -87,7 +87,7 @@ final class FindRemote extends Sheets.Grid {
         if (h.companion != null && h.companion.pairedCount() > 0) // the other way round: the phone is what is missing
             add(new Sheets.Item(R.drawable.ic_bell, I18n.get(lang, "findremote.ring_phone"), I18n.get(lang, "findremote.ring_sub"), () -> {
                 try { h.companion.broadcast(new org.json.JSONObject().put("t", "ring_phone")); } catch (org.json.JSONException ignored) { }
-                h.toast(I18n.get(lang, "findremote.ring_sent"));
+                h.toast(I18n.get(lang, h.companion.reaches() ? "findremote.ring_sent" : "findremote.ring_sub")); // no phone is listening: say what it takes
             }).wide());
         else add(new Sheets.Item(R.drawable.ic_smartphone, I18n.get(lang, "findremote.phone"), I18n.get(lang, "findremote.phone_sub"), () -> { h.closeSheet(); h.openPair(); }).wide());
     }

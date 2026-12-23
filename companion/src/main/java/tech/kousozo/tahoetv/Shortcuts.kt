@@ -135,13 +135,13 @@ object Ring {
                 setDataSource(app, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
                 isLooping = true; prepare(); start()
             }
-        }
+        }.onFailure { android.util.Log.w("ONCE", "ring", it) }
         buzz(app, longArrayOf(0, 600, 400), 0)
         runCatching {
             val nm = app.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel("ring", I18n.get(lang, "findremote.ring_phone"), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
             val stop = PendingIntent.getBroadcast(app, 72, Intent(app, RingStop::class.java), PendingIntent.FLAG_IMMUTABLE)
-            nm.notify(ID, Notification.Builder(app, "ring").setSmallIcon(R.drawable.ic_launcher_mono).setContentTitle(I18n.get(lang, "findremote.ringing")).setContentText(I18n.get(lang, "findremote.ring_stop"))
+            nm.notify(ID, Notification.Builder(app, "ring").setSmallIcon(R.drawable.ic_launcher_mono).setContentTitle(I18n.get(lang, "findremote.ringing"))
                 .setContentIntent(stop).setDeleteIntent(stop).setAutoCancel(true).setTimeoutAfter(30_000)
                 .addAction(Notification.Action.Builder(null as Icon?, I18n.get(lang, "findremote.ring_stop"), stop).build()).build())
         }
