@@ -483,7 +483,7 @@ export function createTahoeServer({
   let sportsInFlight = null; // the free source allows ~30 calls a minute: one refresh for every TV
   let sportsRetryAt = 0;
   const broadcasters = new Map(); // match id → who airs it, kept between refreshes
-  const askMatches = fetchMatches ?? (() => defaultFetchMatches(fetch, 2500, broadcasters));
+  const askMatches = fetchMatches ?? (() => defaultFetchMatches(fetch, 2500, broadcasters, Date.now(), () => sportsInFlight));
   let matchesCache = { at: 0, value: null }, matchesInFlight = null, matchesRetryAt = 0;
   /** Coming football matches and who airs them: refreshed every three hours, after the scores (both share the source's limit). */
   async function getCachedMatches() {
