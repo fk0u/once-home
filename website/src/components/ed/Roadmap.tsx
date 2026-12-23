@@ -1,7 +1,7 @@
 "use client";
 import "./editorial.css";
 import { LangProvider, useT } from "./lang";
-import { Page, SectionHead } from "./parts";
+import { Page, SectionHead, Hero } from "./parts";
 import { REPO } from "@/lib/site";
 
 type Item = { id: [string, string]; en: [string, string]; issue?: number };
@@ -38,11 +38,7 @@ function Body() {
   const t = useT();
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>{t({ id: "Rencana", en: "Roadmap" })}</span><span>{t({ id: "Rilis fitur tiap bulan", en: "Monthly feature releases" })}</span></div>
-        <h1>{t({ id: <>Yang <em>berikutnya</em>.</>, en: <>What’s <em>next</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: "ONCE merilis fitur baru kira-kira sebulan sekali, dan perbaikan cepat kapan pun dibutuhkan. Rencana bisa berubah; diskusinya terbuka di GitHub.", en: "ONCE ships features about once a month, and quick fixes whenever needed. Plans can change; the discussion is open on GitHub." })}</p></div>
-      </section>
+      <Hero issue={<><span>{t({ id: "Rencana", en: "Roadmap" })}</span><span>{t({ id: "Rilis fitur tiap bulan", en: "Monthly feature releases" })}</span></>} title={t({ id: <>Yang <em>berikutnya</em>.</>, en: <>What’s <em>next</em>.</> })}>{t({ id: "ONCE merilis fitur baru kira-kira sebulan sekali, dan perbaikan cepat kapan pun dibutuhkan. Rencana bisa berubah; diskusinya terbuka di GitHub.", en: "ONCE ships features about once a month, and quick fixes whenever needed. Plans can change; the discussion is open on GitHub." })}</Hero>
       <section className="ed-section ed-wrap">
         <SectionHead n="01" kicker={t({ id: "Peta jalan", en: "The map" })} title={t({ id: <>Dari <em>sekarang</em> ke nanti.</>, en: <>From <em>now</em> to later.</> })} />
         <div className="ed-road reveal">

@@ -1,7 +1,7 @@
 "use client";
 import "./editorial.css";
 import { LangProvider, useLang, useT } from "./lang";
-import { Page, SectionHead, Figure, CommitStrip, People } from "./parts";
+import { Page, SectionHead, Figure, CommitStrip, People, Hero } from "./parts";
 import { usePublicStats, useProject, fmt } from "./data";
 
 function Bars({ rows }: { rows: { label: string; value: number }[] }) {
@@ -22,12 +22,7 @@ function Body() {
   const { data: st, failed } = usePublicStats(); const { data: p } = useProject();
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>{t({ id: "Statistik publik", en: "Public stats" })}</span><span className="ed-live">{t({ id: "Langsung", en: "Live" })}</span></div>
-        <h1>{t({ id: <>Angka yang <em>jujur</em>.</>, en: <>Honest <em>numbers</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: "Semua yang kami tahu tentang ONCE, terbuka untuk siapa saja. Perangkat dihitung dengan ID acak tanpa data pribadi; angka GitHub diambil tiap jam.", en: "Everything we know about ONCE, open to anyone. Devices are counted by a random ID with no personal data; GitHub numbers refresh hourly." })}</p></div>
-        {failed && <p className="ed-note">{t({ id: "Server statistik sedang tidak bisa dihubungi. Coba muat ulang sebentar lagi.", en: "The stats server can’t be reached right now. Try reloading shortly." })}</p>}
-      </section>
+      <Hero issue={<><span>{t({ id: "Statistik publik", en: "Public stats" })}</span><span className="ed-live">{t({ id: "Langsung", en: "Live" })}</span></>} title={t({ id: <>Angka yang <em>jujur</em>.</>, en: <>Honest <em>numbers</em>.</> })} note={failed && <p className="ed-note">{t({ id: "Server statistik sedang tidak bisa dihubungi. Coba muat ulang sebentar lagi.", en: "The stats server can’t be reached right now. Try reloading shortly." })}</p>}>{t({ id: "Semua yang kami tahu tentang ONCE, terbuka untuk siapa saja. Perangkat dihitung dengan ID acak tanpa data pribadi; angka GitHub diambil tiap jam.", en: "Everything we know about ONCE, open to anyone. Devices are counted by a random ID with no personal data; GitHub numbers refresh hourly." })}</Hero>
       <section className="ed-section ed-wrap">
         <SectionHead n="01" kicker={t({ id: "Pengguna", en: "Users" })} title={t({ id: <>Siapa yang <em>menonton</em>.</>, en: <>Who is <em>watching</em>.</> })} />
         <div className="ed-grid-figs reveal">

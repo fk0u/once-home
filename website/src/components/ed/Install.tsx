@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import "./editorial.css";
 import { LangProvider, useLang, useT } from "./lang";
-import { Page, SectionHead } from "./parts";
+import { Page, SectionHead, Hero } from "./parts";
 import { usePublicStats } from "./data";
 import { ASSETS, latestDownload, RELEASES, REPO, type AssetKey } from "@/lib/site";
 
@@ -110,11 +110,7 @@ function Body() {
   }, []);
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>{t({ id: "Panduan", en: "Guide" })}</span><span>{t({ id: "± 5 menit", en: "± 5 minutes" })}</span></div>
-        <h1>{t({ id: <>Pasang dalam <em>lima menit</em>.</>, en: <>Installed in <em>five minutes</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: "Tanpa root, tanpa kabel. Pilih perangkatmu, ikuti langkahnya, atau tonton videonya dulu.", en: "No root, no cables. Pick your device and follow the steps, or watch the video first." })}</p></div>
-      </section>
+      <Hero issue={<><span>{t({ id: "Panduan", en: "Guide" })}</span><span>{t({ id: "± 5 menit", en: "± 5 minutes" })}</span></>} title={t({ id: <>Pasang dalam <em>lima menit</em>.</>, en: <>Installed in <em>five minutes</em>.</> })}>{t({ id: "Tanpa root, tanpa kabel. Pilih perangkatmu, ikuti langkahnya, atau tonton videonya dulu.", en: "No root, no cables. Pick your device and follow the steps, or watch the video first." })}</Hero>
       <section className="ed-section ed-wrap">
         <SectionHead n="01" kicker={t({ id: "Video", en: "Video" })} title={t({ id: <>Tonton <em>sekali</em>, langsung paham.</>, en: <>Watch <em>once</em>, and you’re set.</> })} />
         <div className="ed-tabs" role="tablist">{VIDS.map((x) => <button key={x.k} role="tab" aria-selected={vid === x.k} className={vid === x.k ? "on" : ""} onClick={() => setVid(x.k)}>{x[lang]}</button>)}</div>
