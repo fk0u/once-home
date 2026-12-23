@@ -32,6 +32,7 @@ final class Companion extends NanoWSD {
         void onKeyAction(String key, String action); // down | hold | up, from a phone that knows held keys
         void onLaunch(String pkg);
         void onUrl(String url);
+        boolean onOpen(JSONObject what); // a title in its own app, or a song on YouTube; false = that app is not here
         void onAsk(String text);
         void onVolume(int dir);
         void onPhoneNotification(String app, String title, String text);

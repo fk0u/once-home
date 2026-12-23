@@ -135,6 +135,11 @@ final class RemoteController implements Companion.Listener, Tools {
         home.start(i);
     }
 
+    @Override public boolean onOpen(JSONObject o) {
+        String q = o.optString("youtube").trim();
+        return q.isEmpty() ? Tonton.openInApp(home, o.optInt("id"), o.optString("name"), o.optString("url")) : Tonton.youtube(home, q);
+    }
+
     @Override public void onAsk(String text) {
         if (!(home.sheet instanceof Assistant)) home.openSheet(new Assistant(home, this, false));
         if (home.sheet instanceof Assistant) ((Assistant) home.sheet).ask(text);
@@ -308,10 +313,11 @@ final class RemoteController implements Companion.Listener, Tools {
 
     @Override public void onPhoneMedia(JSONObject media) {
         boolean had = home.phoneMedia != null;
-        home.phoneMedia = media;
+        home.phoneMedia = media; home.phoneMediaAt = android.os.SystemClock.elapsedRealtime();
         if (had != (media != null)) home.buildChips(); else home.updateChips();
         home.renderHero();
         if (home.sheetView instanceof Sheets.Grid && home.sheetView.isAttachedToWindow()) ((Sheets.Grid) home.sheetView).refresh(); // the phone answered: title, icon, play state
+        if (home.sheetView instanceof Lirik) ((Lirik) home.sheetView).refresh();
     }
 
     @Override public void onUploaded(String kind) {

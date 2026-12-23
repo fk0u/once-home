@@ -3,6 +3,7 @@ import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
 import { defaultFetchSports } from "./sports.mjs";
+import { createDiscover } from "./discover.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import { createDeviceAuth } from "./device-auth.mjs";
 import { fetchProject as defaultFetchProject } from "./project.mjs";
@@ -393,6 +394,7 @@ export function createTahoeServer({
   downloadsTtlMs = 60 * 60_000,
   fetchSports = () => defaultFetchSports(),
   sportsTtlMs = 30 * 60_000,
+  discover = createDiscover(),
   deviceAuthMode = "soft",
   deviceSecret = "",
 }) {
@@ -696,6 +698,12 @@ export function createTahoeServer({
         const s = await getCachedSports();
         if (!s) return sendJson(res, 503, { error: "Sports unavailable" }, cors);
         return sendJson(res, 200, s, { ...cors, "Cache-Control": "public, max-age=900" });
+      }
+
+      if (method === "GET" && path.startsWith("/api/public/discover/")) {
+        // Where to watch, songs, lyrics and rates: other people's sources, asked once for every TV (discover.mjs).
+        const r = await discover.handle(path.slice("/api/public/discover/".length), u.searchParams, clientIp(req));
+        if (r) return sendJson(res, r[0], r[1], { ...cors, "Cache-Control": r[0] === 200 ? `public, max-age=${r[2]}` : "no-store" });
       }
 
       if (method === "GET" && path === "/api/public/catalog") {
