@@ -17,7 +17,7 @@ function Hero() {
       <p>{t({ id: "Layar utama dan Live TV gratis. Tanpa iklan, tanpa akun.", en: "A free home screen and live TV. No ads, no account." })}</p>
       <div className="ed-cta">
         <Link className="ed-btn" href="/install">{t({ id: "Pasang ONCE", en: "Install ONCE" })}</Link>
-        <Link className="ed-btn glass" href="/watch">{t({ id: "Tonton di browser", en: "Watch in the browser" })}</Link>
+        <Link className="ed-btn glass" href="/try">{t({ id: "Coba di browser", en: "Try it in the browser" })}</Link>
       </div>
     </section>
   );
@@ -88,6 +88,22 @@ function Pocket() {
         {phone("phone-1.jpg", t({ id: "Beranda ONCE di HP", en: "ONCE home on a phone" }))}
         {phone("phone-2.jpg", t({ id: "Live TV di HP, per kategori", en: "Live TV on the phone, by category" }))}
         {phone("phone-3.jpg", t({ id: "Remote di HP", en: "Remote on the phone" }))}
+      </div>
+    </section>
+  );
+}
+
+/** Two ways to get your hands on it before installing. */
+function Hands() {
+  const t = useT();
+  return (
+    <section className="ed-section ed-wrap">
+      <SectionHead title={t({ id: "Pegang dulu, sebelum percaya.", en: "Get your hands on it first." })} />
+      <div className="ed-hands reveal">
+        <Link href="/try" className="a"><div><h3>{t({ id: "Coba TV-nya di sini", en: "Try the TV right here" })}</h3><p>{t({ id: "Remote di tanganmu, saluran sungguhan, empat tema.", en: "The remote in your hand, real channels, four looks." })}</p></div>
+          <span className="mini-tv" aria-hidden="true"><i /><i /><i /><i /><i /></span></Link>
+        <Link href="/engine" className="b"><div><h3>{t({ id: "Bongkar mesinnya", en: "Open up the engine" })}</h3><p>{t({ id: "Lihat ONCE memilih server, lalu rusak jaringannya.", en: "Watch ONCE choose a server, then break the network." })}</p></div>
+          <span className="mini-layers" aria-hidden="true"><i /><i /><i /><i /></span></Link>
       </div>
     </section>
   );
@@ -165,7 +181,7 @@ function Body() {
     <Page current="/" sky>
       <Meadow homes={st?.online_now ?? null} />
       <Hero /><Day />
-      <div className="ed-sheet" data-sheet=""><div className="ed-wrap"><Ticker /></div><Essay /><Pocket /><Platforms /><OpenSource /></div>
+      <div className="ed-sheet" data-sheet=""><div className="ed-wrap"><Ticker /></div><Hands /><Essay /><Pocket /><Platforms /><OpenSource /></div>
       <Night online={st?.online_now} />
     </Page>
   );

@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import "./editorial.css";
 import { LangProvider, useT } from "./lang";
-import { Page, SectionHead } from "./parts";
+import { Page, SectionHead, Hero } from "./parts";
 import { latestDownload, RELEASES, REPO } from "@/lib/site";
 
 type L = { id: ReactNode; en: ReactNode };
@@ -86,11 +86,7 @@ function Body() {
   const t = useT();
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>{t({ id: "Bantuan", en: "Help" })}</span><span>FAQ</span></div>
-        <h1>{t({ id: <>Pertanyaan yang <em>paling sering</em>.</>, en: <>The questions people <em>ask most</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: <>Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke <a href="#masalah">Kalau ada yang macet</a>.</>, en: <>Collected from hundreds of user comments. Black screen on Google TV? Jump to <a href="#masalah">When something gets stuck</a>.</> })}</p></div>
-      </section>
+      <Hero issue={<><span>{t({ id: "Bantuan", en: "Help" })}</span><span>FAQ</span></>} title={t({ id: <>Pertanyaan yang <em>paling sering</em>.</>, en: <>The questions people <em>ask most</em>.</> })}>{t({ id: <>Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke <a href="#masalah">Kalau ada yang macet</a>.</>, en: <>Collected from hundreds of user comments. Black screen on Google TV? Jump to <a href="#masalah">When something gets stuck</a>.</> })}</Hero>
       <section className="ed-section ed-wrap"><SectionHead n="01" kicker={t({ id: "Perangkat", en: "Devices" })} title={t({ id: <>Bisa di TV-ku <em>nggak</em>?</>, en: <>Will it run on <em>my TV</em>?</> })} /><List items={DEVICES} /></section>
       <section className="ed-section ed-wrap"><SectionHead n="02" kicker={t({ id: "Unduh", en: "Download" })} title={t({ id: <>Cara <em>dapetinnya</em>.</>, en: <>How to <em>get it</em>.</> })} /><List items={GET} /></section>
       <section className="ed-section ed-wrap" id="masalah"><SectionHead n="03" kicker={t({ id: "Masalah umum", en: "Troubleshooting" })} title={t({ id: <>Kalau ada yang <em>macet</em>.</>, en: <>When something <em>gets stuck</em>.</> })} /><List items={FIX} /></section>

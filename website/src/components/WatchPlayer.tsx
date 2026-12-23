@@ -49,6 +49,17 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   // ------------------------------------------------------------ directory
   let channels: Channel[] = [], groups: string[] = [], group = "", current: Channel | null = null, hls: HlsType | null = null;
   const playable = () => channels.filter((c) => c.stream);
+  /** Logos sit on many other hosts, some of them gone: the first letter shows at once, and the logo takes its place when it has loaded.
+   *  The list asks for them only once the visitor moves, touches or scrolls. */
+  const wanted = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wanted.unobserve(e.target); fetchLogo(e.target as HTMLElement); } }), { rootMargin: "200px" });
+  const waiting = new Set<HTMLElement>(); let here = false;
+  const fetchLogo = (box: HTMLElement) => { const src = box.dataset.src!, img = new Image(48, 48); img.alt = ""; img.referrerPolicy = "no-referrer"; img.onload = () => { if (box.dataset.src === src) box.replaceChildren(img); }; img.src = src; };
+  const showLogo = (box: HTMLElement, c: Channel, now = false) => {
+    box.textContent = (c.name || "?").charAt(0).toUpperCase(); delete box.dataset.src; if (!c.logo) return;
+    box.dataset.src = c.logo; if (now) fetchLogo(box); else if (here) wanted.observe(box); else waiting.add(box);
+  };
+  for (const e of ["pointermove", "touchstart", "scroll", "keydown", "focusin"]) addEventListener(e, () => { if (here) return; here = true; waiting.forEach((b) => wanted.observe(b)); waiting.clear(); }, { signal, passive: true, capture: true });
+  signal.addEventListener("abort", () => wanted.disconnect());
   const li = (text: string) => { const el = document.createElement("li"); el.className = "dl-sub"; el.textContent = text; return el; };
 
   // ------------------------------------------------------------ channel 000
@@ -170,8 +181,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       b.type = "button"; b.className = "w-row" + (c.name === current?.name ? " on" : "") + (c.stream ? "" : " off");
       if (c.name === current?.name) b.setAttribute("aria-current", "true");
       const logo = document.createElement("span"); logo.className = "ch-logo";
-      if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; img.loading = "lazy"; logo.appendChild(img); }
-      else logo.textContent = (c.name || "?").charAt(0).toUpperCase();
+      showLogo(logo, c);
       const meta = document.createElement("span"); meta.className = "ch-meta";
       const name = document.createElement("b"); name.textContent = c.name;
       const sub = document.createElement("small"); sub.textContent = c.group + (c.stream ? "" : " · " + (c.drm ? "DRM" : c.format) + " · app");
@@ -194,8 +204,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     const name = q(".w-name"); name.dataset.dynamic = "1"; name.textContent = c.name;
     const grp = q(".w-group"); grp.dataset.dynamic = "1"; grp.textContent = c.group + (c.source ? " · " + c.source : "");
     const logo = q(".w-logo"); logo.textContent = "";
-    if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; logo.appendChild(img); }
-    else logo.textContent = c.name.charAt(0).toUpperCase();
+    showLogo(logo, c, true);
     if (opts.syncUrl) {
       document.title = c.name + " · ONCE";
       const url = new URL(location.href); url.searchParams.set("ch", c.name); history.replaceState(null, "", url);

@@ -16,7 +16,7 @@
 
 .desk-sky { position: absolute; inset: 0 0 auto; height: 400px; z-index: -1; overflow: hidden; border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px); background: #dfe8e2; }
 .desk-sky i { position: absolute; inset: 0; background: url(/meadow/field.webp) center 78% / cover; transition: opacity .5s var(--ease); }
-.desk-sky .n { background-image: url(/meadow/field-night.webp); opacity: 0; } .desk.night .desk-sky .n { opacity: 1; }
+@media (max-width: 880px) { .desk-sky i { background-image: url(/meadow/field-s.webp); } } .desk-sky .n { opacity: 0; } .desk.night .desk-sky .n { background-image: url(/meadow/field-night.webp); } .desk.night .desk-sky .n { opacity: 1; }
 .desk:has(.admin-login) .desk-sky { height: 100%; border-radius: 0; } .desk:has(.admin-login) .desk-sky i { background-position: center bottom; }
 
 .desk .nav { position: relative; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; color: var(--sky-ink); flex-wrap: wrap; row-gap: 8px; max-width: 1356px; margin-inline: auto; }
@@ -129,3 +129,6 @@
 .desk .c0-metas small { display: block; opacity: .7; }
 @media (max-width: 640px) { .desk .c0-find { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .desk .c0-switch, .desk .c0-switch i { transition: none; } }
+
+/* room for the channel list before it arrives, so nothing below jumps */
+@media (max-width: 960px) { .desk .w-list { min-height: 60vh; } }

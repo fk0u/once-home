@@ -36,8 +36,8 @@ export default function Meadow({ homes }: { homes: number | null }) {
     read(); addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
     const stop = [() => removeEventListener("scroll", read), () => removeEventListener("resize", read)];
 
-    const start = async () => {
-      const probe = document.createElement("canvas").getContext("webgl2"); if (!probe || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let started = false; const start = async () => { if (started) return;
+      started = true; const probe = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!probe || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
       probe.getExtension("WEBGL_lose_context")?.loseContext();
       const { createWorld } = await import("./world"); if (gone) return;
       let w: World; try { w = createWorld(el, SCREENS, { still, small }); } catch { return; }
@@ -55,7 +55,10 @@ export default function Meadow({ homes }: { homes: number | null }) {
       };
       raf = requestAnimationFrame(tick); if (process.env.NODE_ENV === "development") (window as unknown as { __meadow: World }).__meadow = w;
     };
-    const idle = setTimeout(start, 60); // text and the still picture first
+    // The words and the still picture come first; the 3D scene waits for the first sign of the visitor, or a quiet moment.
+    // Where the browser would draw WebGL on the processor (failIfMajorPerformanceCaveat) the still picture stays.
+    const signs = ["pointermove", "touchstart", "scroll", "keydown"], sign = () => { signs.forEach((s) => removeEventListener(s, sign)); start(); };
+    signs.forEach((s) => addEventListener(s, sign, { passive: true })); const idle = setTimeout(sign, 3500); stop.push(() => signs.forEach((s) => removeEventListener(s, sign)));
     return () => { gone = true; mounted.current = false; clearTimeout(idle); cancelAnimationFrame(raf); stop.forEach((f) => f()); world.current?.dispose(); world.current = null; sound.current?.close(); sound.current = null; };
   }, []);
 
@@ -67,6 +70,7 @@ export default function Meadow({ homes }: { homes: number | null }) {
   };
   return (
     <>
+      <link rel="preload" as="image" href="/meadow/dawn-tall.webp" media="(max-aspect-ratio: 4/5)" fetchPriority="high" /><link rel="preload" as="image" href="/meadow/dawn.webp" media="not all and (max-aspect-ratio: 4/5)" fetchPriority="high" />
       <div className={`mw-back${live ? " live" : ""}`} aria-hidden="true">
         <i className="mw-still dawn" /><i className="mw-still night" /><canvas ref={canvas} />
       </div>
