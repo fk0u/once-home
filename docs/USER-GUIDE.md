@@ -90,6 +90,9 @@ Press **Menu**. Control Center holds:
 
 - **Power off**, **Sleep timer**, **Wi-Fi**, **Bluetooth** and **Volume**.
 - Round buttons for **Prayer**, **TV guide**, **Arcade**, **Weather**, **Ask** (assistant), **Phone**, **Find remote** and **Settings**.
+- **Where to watch**: find a film or series and see which official services in your country have it. Pick one to open its app. Also in **Library** and in the TV's **Search**.
+- **Lyrics**, under the song playing on your phone. The lines follow the song.
+- **Rates and markets**, shown when your country is Indonesia.
 
 Tips:
 
@@ -176,6 +179,10 @@ such as Google Cast or AirPlay, and how to reach each one.
 
 **Phone notifications on the TV:** in the phone app, allow notification access. The TV then shows notifications and
 the music that is playing, with play/pause/next in Control Center.
+
+**Films, songs and lyrics:** **Profile → Where to watch** opens a title in its app on the phone or on the TV.
+**Profile → Songs and lyrics** finds a song, shows its lyrics and plays it in the TV's YouTube app. The app of that service
+must already be on the TV.
 
 **No app?** Any phone can open the web address shown on the TV for a remote, gamepad, app list, sending a link or
 photo, and uploading an adhan sound.

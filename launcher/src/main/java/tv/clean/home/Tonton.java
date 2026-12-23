@@ -44,7 +44,7 @@ final class Tonton extends FrameLayout implements Sheet {
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage(); this.from = from;
         setBackground(sheetBg(h));
         setClickable(true);
-        page = new FrameLayout(h); page.setClipChildren(false);
+        page = new FrameLayout(h);
         addView(page, new LayoutParams(-1, -1));
         if (t != null) detail(t); else list();
     }
@@ -63,11 +63,10 @@ final class Tonton extends FrameLayout implements Sheet {
         addAt(tv(I18n.get(lang, "watch.sub"), 19, 500, 0x9EFFF6EC), 112, 128, 1200, -2);
         TextView find = pill(I18n.get(lang, "tv.cari_title"), R.drawable.ic_search_cari, () -> home.openSheet(new Cari(home)));
         LayoutParams fp = new LayoutParams(-2, px(76), Gravity.TOP | Gravity.END); fp.topMargin = px(64); fp.setMarginEnd(px(112)); page.addView(find, fp);
-        addAt(tv(I18n.get(lang, "watch.credit"), 17, 500, 0x80FFF6EC), 112, 1026, 1500, -2);
         LinearLayout body = new LinearLayout(home); body.setOrientation(LinearLayout.VERTICAL); body.setClipChildren(false);
         ScrollView sv = new ScrollView(home); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(28), px(8), px(28), px(8));
         sv.addView(body, new ScrollView.LayoutParams(-1, -2));
-        addAt(sv, 84, 176, 1752, 836);
+        addAt(sv, 84, 176, 1752, 904);
         post(() -> { if (first == null) find.requestFocus(); });
         load(body);
     }
@@ -107,6 +106,7 @@ final class Tonton extends FrameLayout implements Sheet {
         List<Discover.Title> free = new ArrayList<>();
         for (Discover.Title i : t.getItems()) if (i.getFree()) free.add(i);
         if (!free.isEmpty()) row(body, I18n.get(lang, "watch.free"), free);
+        body.addView(tv(I18n.get(lang, "watch.credit"), 17, 500, 0x80FFF6EC), top(4));
         View f = first;
         if (f != null) post(f::requestFocus);
     }
@@ -126,9 +126,9 @@ final class Tonton extends FrameLayout implements Sheet {
     }
 
     private View card(Discover.Title t) {
-        int w = px(200);
+        int w = px(188);
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(px(8), px(8), px(8), px(8));
-        col.addView(poster(home, t, S, Flow.on(home) ? 28 : 18, false), new LinearLayout.LayoutParams(w, px(300)));
+        col.addView(poster(home, t, S, Flow.on(home) ? 28 : 18, false), new LinearLayout.LayoutParams(w, px(282)));
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2); nl.topMargin = px(10);
         col.addView(tv(t.getTitle(), 20, 600, Ui.TEXT), nl);
         String on = t.getOffers().isEmpty() ? "" : t.getOffers().get(0).getName();
@@ -189,7 +189,7 @@ final class Tonton extends FrameLayout implements Sheet {
         List<String> m = new ArrayList<>();
         m.add(I18n.get(lang, t.getSeries() ? "watch.series" : "watch.movie"));
         if (t.getYear() > 0) m.add(String.valueOf(t.getYear()));
-        if (t.getSeries() && t.getSeasons() > 0) m.add(I18n.get(lang, "watch.seasons", String.valueOf(t.getSeasons())));
+        if (t.getSeries() && t.getSeasons() > 1) m.add(I18n.get(lang, "watch.seasons", String.valueOf(t.getSeasons())));
         if (t.getMinutes() > 0) m.add(I18n.get(lang, "watch.minutes", String.valueOf(t.getMinutes())));
         if (t.getImdb() > 0) m.add("IMDb " + String.format(Locale.forLanguageTag(lang), "%.1f", t.getImdb()));
         for (int i = 0; i < Math.min(2, t.getGenres().size()); i++) m.add(t.getGenres().get(i));

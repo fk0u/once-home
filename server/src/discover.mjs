@@ -55,7 +55,17 @@ async function fetchTitles(get, { q, country, lang }) {
   const edges = j?.data?.popularTitles?.edges;
   if (!Array.isArray(edges)) throw new Error("JustWatch: " + str(j?.errors?.[0]?.message || "unexpected answer", 160));
   // a search also finds what can't be watched anywhere: still an answer. In "trending" it would be an empty promise.
-  return edges.map((e) => title(e.node)).filter((t) => t && (q || t.offers.length));
+  const all = edges.map((e) => title(e.node)).filter(Boolean);
+  return q ? forQuery(all, q) : all.filter((t) => t.offers.length);
+}
+
+/** Under the name that was searched for ("Pengabdi Setan", not "Satan's Slaves"). Titles that really have it come before the
+ *  look-alikes JustWatch adds, and among them what can be watched first. */
+export function forQuery(titles, q) {
+  const has = (s) => plain(s).includes(plain(q));
+  const rank = (t) => (has(t.title) ? 2 : 0) + (t.offers.length ? 1 : 0);
+  return titles.map((t) => (t.original && has(t.original) && !has(t.title) ? { ...t, title: t.original, original: t.title } : t))
+    .sort((a, b) => rank(b) - rank(a));
 }
 
 // ------------------------------------------------------------------ songs and lyrics
@@ -81,7 +91,7 @@ export function pickLyrics(rows, { title: t, artist, seconds }) {
 }
 
 async function fetchLyrics(get, song) {
-  const rows = await get(`https://lrclib.net/api/search?${new URLSearchParams({ track_name: song.title, artist_name: song.artist })}`, { headers: { "User-Agent": "ONCE (https://github.com/fk0u/once-home)" } });
+  const rows = await get(`https://lrclib.net/api/search?${new URLSearchParams({ track_name: song.title, artist_name: song.artist })}`);
   const r = pickLyrics(rows, song);
   return { found: !!r, title: str(r?.trackName, 160), artist: str(r?.artistName, 160), synced: str(r?.syncedLyrics, 20_000), plain: str(r?.plainLyrics, 20_000) };
 }

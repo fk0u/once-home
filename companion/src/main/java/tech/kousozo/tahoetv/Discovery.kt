@@ -157,7 +157,7 @@ private fun TitlePage(t: Discover.Title, back: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Picture(t.poster, t.title, Modifier.width(120.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(16.dp)), 400)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(listOfNotNull(s(if (t.series) "watch.series" else "watch.movie"), t.year.takeIf { it > 0 }, t.seasons.takeIf { t.series && it > 0 }?.let { s("watch.seasons", it) },
+                Text(listOfNotNull(s(if (t.series) "watch.series" else "watch.movie"), t.year.takeIf { it > 0 }, t.seasons.takeIf { t.series && it > 1 }?.let { s("watch.seasons", it) },
                     t.minutes.takeIf { it > 0 }?.let { s("watch.minutes", it) }, t.imdb.takeIf { it > 0 }?.let { "IMDb %.1f".format(it) }).joinToString(" · "), color = Tahoe.Text, fontSize = TypeScale.Body, lineHeight = 20.sp)
                 if (t.genres.isNotEmpty()) Text(t.genres.joinToString(", "), color = Tahoe.Dim, fontSize = TypeScale.Label)
             }

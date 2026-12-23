@@ -61,6 +61,7 @@ export const PRIVACY: Doc = {
         { id: "Cuaca dan lokasi kota: Open-Meteo dan OpenStreetMap Nominatim (lokasi kira-kira dari kota yang Anda pilih, bukan GPS).", en: "Weather and city lookup: Open-Meteo and OpenStreetMap Nominatim (a rough location from the city you pick, not GPS)." },
         { id: "Jadwal salat: Aladhan.", en: "Prayer times: Aladhan." },
         { id: "Poster dan info film: TMDB dan IMDb.", en: "Posters and film details: TMDB and IMDb." },
+        { id: "Tonton di mana, lagu, lirik, dan kurs: pencarian Anda dikirim lewat server ONCE ke JustWatch, Apple, LRCLIB, atau Google Finance, tanpa alamat IP atau identitas Anda. Poster dan sampul lagu diambil perangkat Anda langsung dari JustWatch dan Apple.", en: "Where to watch, songs, lyrics and rates: your search goes through the ONCE server to JustWatch, Apple, LRCLIB or Google Finance, without your IP address or identity. Your device loads posters and song covers straight from JustWatch and Apple." },
         { id: "Asisten (jika Anda memakainya): pertanyaan Anda dikirim ke Google Gemini untuk dijawab.", en: "The assistant (if you use it): your question is sent to Google Gemini to be answered." },
         { id: "Aplikasi lain yang Anda buka dari ONCE (YouTube, Netflix, Spotify, dan lainnya) memakai kebijakannya sendiri.", en: "Apps you open from ONCE (YouTube, Netflix, Spotify and others) follow their own policies." },
       ],

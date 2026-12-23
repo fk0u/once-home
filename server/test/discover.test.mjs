@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDiscover, title, pickLyrics, parseQuotes } from "../src/discover.mjs";
+import { createDiscover, forQuery, title, pickLyrics, parseQuotes } from "../src/discover.mjs";
 import { openDb } from "../src/db.mjs";
 import { createTahoeServer } from "../src/app.mjs";
 
@@ -36,6 +36,15 @@ test("trending leaves out what can't be watched anywhere, a search doesn't", asy
   const d = createDiscover({ log: quiet, fetchImpl: async () => titles(node(), node({ id: "tm2", offers: [] })) });
   assert.equal((await ask(d, "watch"))[1].items.length, 1);
   assert.equal((await ask(d, "watch", { q: "x" }))[1].items.length, 2);
+});
+
+test("a search answers under the name typed, and what can be watched comes first", () => {
+  const t = title(node()), none = { ...t, id: "tm9", title: "Setan Alas!", original: "", offers: [] };
+  const other = { ...t, title: "Seven Years in Tibet", original: "" };
+  const r = forQuery([other, none, t], "setan");
+  assert.deepEqual(r.map((x) => [x.title, x.original]), [["Pengabdi Setan", "Satan's Slaves"], ["Setan Alas!", ""], ["Seven Years in Tibet", ""]]);
+  assert.equal(forQuery([t], "satan's slaves")[0].title, "Satan's Slaves");
+  assert.equal(forQuery([{ ...t, original: "ワンピース" }], "one piece")[0].title, "Satan's Slaves");
 });
 
 test("a country JustWatch doesn't cover is an empty answer and doesn't stop the others", async () => {

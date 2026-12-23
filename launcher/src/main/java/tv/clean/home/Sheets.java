@@ -378,10 +378,9 @@ final class Sheets {
                 round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
                 round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
-            Item watch = round(R.drawable.ic_film, I18n.get(lang, "watch.title"), () -> { h.closeSheet(); h.openSheet(new Tonton(h)); });
+            add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
-                add(watch, round(R.drawable.ic_trending, I18n.get(lang, "rate.title"), () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }));
-            else add(watch);
+                add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
             addInputs(h, lang);
         }
 
