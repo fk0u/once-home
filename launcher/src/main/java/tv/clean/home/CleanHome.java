@@ -74,7 +74,7 @@ final class CleanHome extends FrameLayout {
     // focus: TOP = the buttons at the top right, GRID = the dock
     static final int TOP = 0, GRID = 1;
     int area = GRID, index = 0, pillIndex = 0;
-    boolean longFired;
+    boolean longFired, okDown; // okDown: this OK was pressed here, not in a sheet that closed under it
     Library library;
 
     /** One place in the dock: an app, or (a == null) ONCE's settings or the App library. */
@@ -380,7 +380,7 @@ final class CleanHome extends FrameLayout {
             case KeyEvent.KEYCODE_DPAD_UP: if (area == GRID) { area = TOP; pillIndex = pillViews.size() - 1; render(true); } return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: if (area == TOP) { area = GRID; render(true); } return true;
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
-                if (e.getRepeatCount() == 0) { longFired = false; e.startTracking(); }
+                if (e.getRepeatCount() == 0) { longFired = false; okDown = true; e.startTracking(); }
                 return true;
             case KeyEvent.KEYCODE_BACK:
                 if (area != GRID) { area = GRID; render(true); } else if (h.runsAsApp()) h.finish();
@@ -393,7 +393,7 @@ final class CleanHome extends FrameLayout {
 
     boolean keyLong(int k) {
         if (k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER) return false;
-        longFired = true;
+        longFired = true; okDown = false;
         if (library != null) { library.hold(); return true; }
         if (area == GRID && index < apps.size()) appMenu(index);
         return true;
@@ -401,7 +401,9 @@ final class CleanHome extends FrameLayout {
 
     boolean keyUp(int k, KeyEvent e) {
         if (k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER) return false;
-        if (longFired || e.isCanceled()) { longFired = false; return true; }
+        boolean here = okDown;
+        okDown = false;
+        if (longFired || !here || e.isCanceled()) { longFired = false; return true; }
         if (library != null) { library.press(); return true; }
         if (area == TOP && pillIndex < pillActions.size()) pillActions.get(pillIndex).run();
         else if (area == GRID && index < apps.size()) launch(index);
@@ -654,7 +656,7 @@ final class CleanHome extends FrameLayout {
                 case KeyEvent.KEYCODE_DPAD_LEFT: if (sel > 0) { sel--; paint(true); } return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT: if (sel < items.size() - 1) { sel++; paint(true); } return true;
                 case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ALL_APPS: c.closeLibrary(); return true;
-                case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: if (e.getRepeatCount() == 0) { c.longFired = false; e.startTracking(); } return true;
+                case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: if (e.getRepeatCount() == 0) { c.longFired = false; c.okDown = true; e.startTracking(); } return true;
             }
             return true;
         }
