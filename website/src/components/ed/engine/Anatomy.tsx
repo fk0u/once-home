@@ -24,9 +24,13 @@ const ART = [
 ];
 
 export default function Anatomy() {
-  const t = useT(), root = useRef<HTMLElement>(null), [at, setAt] = useState(0), [flat, setFlat] = useState(false);
+  const t = useT(), root = useRef<HTMLElement>(null), [at, setAt] = useState(0), [flat, setFlat] = useState(false), [still, setStill] = useState(true);
+  useEffect(() => { // same query as engine.css; a phone that is turned upright gets the animation after all
+    const m = matchMedia("(prefers-reduced-motion: reduce), (max-height: 520px)"), on = () => setStill(m.matches);
+    on(); m.addEventListener("change", on); return () => m.removeEventListener("change", on);
+  }, []);
   useEffect(() => {
-    const el = root.current!; if (matchMedia("(prefers-reduced-motion: reduce), (max-height: 520px)").matches) return; let undo = () => {}, gone = false;
+    if (still) return; const el = root.current!; let undo = () => {}, gone = false;
     const io = new IntersectionObserver(([e]) => { // GSAP is fetched when the section comes near
       if (!e.isIntersecting) return; io.disconnect();
       Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
@@ -49,8 +53,8 @@ export default function Anatomy() {
         undo = () => ctx.revert();
       }).catch(() => setFlat(true)); // no animation: the steps become a list
     }, { rootMargin: "60% 0px" });
-    io.observe(el); return () => { gone = true; io.disconnect(); undo(); };
-  }, []);
+    io.observe(el); return () => { gone = true; io.disconnect(); undo(); setAt(0); };
+  }, [still]);
   return (
     <section className={`an${flat ? " flat" : ""}`} ref={root} aria-label={t({ id: "Lima langkah di dalam TV", en: "Five steps inside the TV" })}>
       <div className="an-pin">
