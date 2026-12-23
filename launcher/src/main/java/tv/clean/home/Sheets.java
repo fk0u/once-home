@@ -434,7 +434,7 @@ final class Sheets {
             Item prayer = round(R.drawable.ic_moon_star, Prayer.islam(h) ? I18n.get(lang, "tv.home_chip_prayer") : I18n.get(lang, "faith.schedule"), () -> { h.closeSheet(); h.openPrayer(); });
             Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
             Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
-            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });
+            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { if (h.weather != null) h.closeSheet(); h.openWeather(); });
             Item profiles = round(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"), () -> { h.closeSheet(); h.showProfiles(); });
             if (h.kids()) { circles(prayer, guide, arcade, weather); circles(profiles); return; }
             circles(prayer, guide, arcade, weather);
