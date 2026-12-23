@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-23T00:01:21Z",
+  "updated_at_utc": "2026-12-23T00:31:20Z",
   "playlist": "live.m3u",
-  "channels": 2791,
-  "left_out_not_live": 75,
+  "channels": 2790,
+  "left_out_not_live": 76,
   "sources": [
     {
       "id": "iptv-org-id",
