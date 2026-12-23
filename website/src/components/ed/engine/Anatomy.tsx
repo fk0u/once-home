@@ -51,7 +51,7 @@ export default function Anatomy() {
           tl.to(layers, { x: 0, y: 0, scale: 1, z: 0, rotationY: 0, rotationX: 0, opacity: 0, duration: 0.8 }, n + 1).to(q(".an-front, .an-shell"), { x: 0, z: 0, opacity: 1, duration: 0.8 }, n + 1).to(q(".an-tv"), { rotationY: -10, rotationX: 3, scale: 0.92, duration: 0.8 }, n + 1).to(q(".an-screen"), { backgroundColor: "#1b120d", duration: 0.4 }, n + 1.3).fromTo(q(".an-screen svg"), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5 }, n + 1.4);
         }, el);
         undo = () => ctx.revert();
-      }).catch(() => setFlat(true)); // no animation: the steps become a list
+      }).catch(() => { if (!gone) setFlat(true); }); // no animation: the steps become a list
     }, { rootMargin: "60% 0px" });
     io.observe(el); return () => { gone = true; io.disconnect(); undo(); setAt(0); };
   }, [still]);
