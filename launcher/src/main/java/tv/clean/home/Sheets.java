@@ -56,7 +56,7 @@ final class Sheets {
         Grid(Home h, int widthDp, int gravity) {
             super(h);
             home = h; d = Ui.dp(h, 1); S = h.W / 1920f; fromEnd = (gravity & Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.END;
-            setBackgroundColor(Cfg.plain(getContext()) ? 0xFF15181D : 0x9915100D); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
+            setBackgroundColor(Cfg.plain(getContext()) ? 0xFF15181D : Ui.a(0x99, Ui.SCRIM)); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
             panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding(Math.round(48 * S), Math.round(48 * S), Math.round(48 * S), Math.round(48 * S));
             setClickable(true);
@@ -64,7 +64,7 @@ final class Sheets {
             scroll = new ScrollView(h);
             scroll.setClickable(true);
             scroll.setVerticalScrollBarEnabled(false); scroll.setFillViewport(false);
-            scroll.setBackground(new GlassDrawable(44 * S, 0xF02A211C, Math.max(1f, S)));
+            scroll.setBackground(new GlassDrawable(44 * S, Ui.a(0xF0, Ui.PANEL), Math.max(1f, S)));
             Ui.clip(scroll, 44 * S);
             scroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
             float want = (gravity & Gravity.END) != 0 ? Math.max(widthDp * d, 860 * S) : widthDp * d; // the Control Center is the Figma 860-wide sheet
@@ -223,7 +223,7 @@ final class Sheets {
                 boolean f = i == r && j == c;
                 View v = views.get(i).get(j);
                 Item it = rows.get(i).get(j);
-                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), 0xF2FFF6EC) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : base));
+                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), Ui.a(0xF2, Ui.TEXT)) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : base));
                 int col = f ? Ui.INK : Ui.TEXT;
                 ImageView ic = v.findViewWithTag("g");
                 if (ic != null) ic.setImageTintList(Ui.tint(col));
@@ -340,7 +340,7 @@ final class Sheets {
             float S = g.S;
             g.base = 0x26FFFFFF;
             // one solid card on the right, kept clear of the dock: it scrolls instead of running into the app row
-            g.scroll.setBackground(new GlassDrawable(40 * S, 0xEB1C1714, Math.max(1f, S)));
+            g.scroll.setBackground(new GlassDrawable(40 * S, Ui.a(0xEB, Ui.PANEL), Math.max(1f, S)));
             g.panel.setPadding(Math.round(24 * S), Math.round(24 * S), Math.round(24 * S), Math.round(24 * S));
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) g.scroll.getLayoutParams();
             lp.gravity = Gravity.END | Gravity.TOP;
@@ -414,7 +414,7 @@ final class Sheets {
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.prayerLine();
             if (prayer.isEmpty()) return;
-            who.addView(ptv(h, prayer, 20, 400, 0xCCFFF6EC));
+            who.addView(ptv(h, prayer, 20, 400, Ui.a(0xCC, Ui.TEXT)));
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
             panel.addView(who, wl);
         }

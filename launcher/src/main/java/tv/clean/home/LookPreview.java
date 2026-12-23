@@ -14,12 +14,46 @@ final class LookPreview extends Drawable {
     final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     final RectF r = new RectF();
 
-    LookPreview(String id) { this.id = id; }
+    LookPreview(String id) { this.id = id; own = null; }
+
+    private final tech.kousozo.tahoetv.core.MyTheme own; // a theme somebody made: its layout in its own colours
+    private android.graphics.Bitmap ownBg;
+    LookPreview(tech.kousozo.tahoetv.core.MyTheme t) { id = t.getLayout(); own = t; }
+
+    private void drawOwn(Canvas c, float u) {
+        if (ownBg == null) ownBg = Skin.wall(own, 96, 54);
+        android.graphics.BitmapShader sh = new android.graphics.BitmapShader(ownBg, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+        android.graphics.Matrix m = new android.graphics.Matrix(); m.setScale(160 * u / 96, 90 * u / 54); sh.setLocalMatrix(m);
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG); bp.setShader(sh); r.set(0, 0, 160 * u, 90 * u); c.drawRoundRect(r, 6 * u, 6 * u, bp);
+        int text = own.getText(), dim = Ui.a(0x88, text), card = own.getSurface(), a = own.getAccent(), f = own.getFocus();
+        float q = Math.min(own.getRadius() / 8f, 6), bq = Math.min(own.getButtonRadius() / 6f, 4); java.util.Set<String> no = own.getHidden();
+        if (!no.contains("clock")) fill(c, "minimal".equals(id) ? 9 : 130, 7, 22, 6, 2, text, u);
+        switch (id) {
+            case "material":
+                fill(c, 8, 6, 44, 8, 4, Ui.a(0x33, text), u); fill(c, 9, 7, 14, 6, 3, own.getButtonFill(), u);
+                fill(c, 6, 19, 148, 30, Math.max(q, 4), card, u); fill(c, 13, 25, 48, 5, 2, text, u); fill(c, 13, 34, 26, 8, bq, own.getButtonFill(), u);
+                for (int i = 0; i < 7; i++) fill(c, 7 + i * 21, 54, 18, 14, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
+                for (int i = 0; i < 4; i++) fill(c, 6 + i * 38, 74, 34, 14, q, card, u);
+                break;
+            case "minimal":
+                if (!no.contains("greeting")) fill(c, 9, 17, 34, 3, 1.5f, dim, u);
+                for (int i = 0; i < 3; i++) fill(c, 104 + i * 17, 8, 14, 7, bq, i == 2 ? own.getButtonFill() : Ui.a(0x40, text), u);
+                fill(c, 6, 55, 148, 26, Math.max(q, 3), card, u);
+                for (int i = 0; i < 4; i++) fill(c, 10 + i * 36, 59, 32, 18, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
+                break;
+            default:
+                if (!no.contains("greeting")) fill(c, 10, 12, 30, 3, 1.5f, dim, u);
+                if (!no.contains("hero")) { fill(c, 10, 34, 62, 8, 2, text, u); fill(c, 10, 46, 24, 8, bq, own.getButtonFill(), u); }
+                fill(c, 6, 62, 148, 23, Math.max(q, 3), Ui.a(own.getGlass() ? 0xB0 : 0xFF, card), u);
+                for (int i = 0; i < 6; i++) fill(c, 11 + i * 23.6f, 67, 20, 13, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
+        }
+    }
 
     @Override public void draw(Canvas c) {
         float W = getBounds().width(), H = getBounds().height(), x0 = getBounds().left, y0 = getBounds().top;
         float u = W / 160f; // sketch grid: 160 x 90
         c.save(); c.translate(x0, y0);
+        if (own != null) { drawOwn(c, u); c.restore(); return; }
         fill(c, 0, 0, 160, 90, 6, bg(), u);
         switch (id) {
             case "material": // Material Flow: tab pill, a violet-to-pink hero blob, coloured app blobs, wave cards

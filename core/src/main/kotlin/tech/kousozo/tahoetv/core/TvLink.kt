@@ -306,6 +306,19 @@ class TvLink(
                 })
             } finally { c.disconnect() }
         }
+        /** The address of the TV's theme editor, good for an hour in this phone's browser. Blocking; IOException with words to show. */
+        fun themeEditor(host: String, token: String, lang: String = "id"): String {
+            val c = java.net.URL("${httpBase(host)}/theme/link").openConnection() as java.net.HttpURLConnection
+            try {
+                c.connectTimeout = 5000; c.readTimeout = 5000
+                c.setRequestProperty("Authorization", "Bearer $token")
+                val code = try { c.responseCode } catch (e: java.io.IOException) { throw java.io.IOException(I18n.get(lang, "photo.lan")) }
+                if (code == 401) throw java.io.IOException(I18n.get(lang, "pair.not_paired"))
+                val url = if (code == 200) runCatching { JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optString("url") }.getOrDefault("") else ""
+                if ("/theme#" !in url) throw java.io.IOException(I18n.get(lang, "photo.old_tv")) // a TV before 4.1
+                return httpBase(host) + url.substring(url.indexOf("/theme#")) // the address this phone already reaches the TV on
+            } finally { c.disconnect() }
+        }
         @Volatile private var sharedLink: TvLink? = null
 
         /** One app-scoped ordered link per target (host, token), reused instead of throwaway sockets (#96). */

@@ -26,11 +26,11 @@ final class Kurs extends FrameLayout implements Sheet {
         setBackground(Tonton.sheetBg(h));
         setClickable(true); setFocusable(true); setFocusableInTouchMode(true);
         TextView title = tv(I18n.get(lang, "rate.title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
-        addAt(title, 112, 64); addAt(tv(I18n.get(lang, "rate.sub"), 19, 500, 0x9EFFF6EC), 112, 128);
-        addAt(tv(I18n.get(lang, "rate.credit"), 17, 500, 0x80FFF6EC), 112, 1026);
+        addAt(title, 112, 64); addAt(tv(I18n.get(lang, "rate.sub"), 19, 500, Ui.a(0x9E, Ui.TEXT)), 112, 128);
+        addAt(tv(I18n.get(lang, "rate.credit"), 17, 500, Ui.a(0x80, Ui.TEXT)), 112, 1026);
         list = new LinearLayout(h); list.setOrientation(LinearLayout.VERTICAL);
         LayoutParams lp = new LayoutParams(px(1200), -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP); lp.topMargin = px(210); addView(list, lp);
-        if (last != null) fill(last); else list.addView(tv(I18n.get(lang, "common.loading"), 28, 500, 0xCCFFF6EC));
+        if (last != null) fill(last); else list.addView(tv(I18n.get(lang, "common.loading"), 28, 500, Ui.a(0xCC, Ui.TEXT)));
         post(this::requestFocus);
     }
 
@@ -44,7 +44,7 @@ final class Kurs extends FrameLayout implements Sheet {
             final List<Discover.Quote> q = got;
             home.ui.post(() -> {
                 if (q != null && !q.isEmpty()) { last = q; fill(q); }
-                else if (last == null) { list.removeAllViews(); list.addView(tv(I18n.get(lang, "watch.err"), 28, 600, 0xCCFFF6EC)); }
+                else if (last == null) { list.removeAllViews(); list.addView(tv(I18n.get(lang, "watch.err"), 28, 600, Ui.a(0xCC, Ui.TEXT))); }
             });
         });
     }

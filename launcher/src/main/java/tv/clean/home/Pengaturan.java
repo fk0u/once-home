@@ -53,7 +53,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         String[] keys = KEYS;
         for (int i = 0; i < keys.length; i++) {
             final int idx = i;
-            TextView t = tv(I18n.get(lang, keys[i]), 30, 600, 0xCCFFF6EC);
+            TextView t = tv(I18n.get(lang, keys[i]), 30, 600, Ui.a(0xCC, Ui.TEXT));
             t.setPadding(px(28), px(18), px(28), px(18));
             if (flow) { t.setCompoundDrawablesRelative(Flow.badge(h, GLYPHS[i], i, px(64)), null, null, null); t.setCompoundDrawablePadding(px(22)); t.setPadding(px(18), px(12), px(28), px(12)); t.setGravity(Gravity.CENTER_VERTICAL); }
             t.setFocusable(true); t.setFocusableInTouchMode(true); t.setClickable(true);
@@ -97,7 +97,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             g.setColor(sel ? (flow ? 0x40A070E0 : 0x24FFFFFF) : flow ? 0x14FFFFFF : Color.TRANSPARENT);
             if (navItems[i].isFocused()) g.setStroke(px(flow ? 4 : 3), Ui.ACCENT);
             navItems[i].setBackground(g);
-            navItems[i].setTextColor(sel ? Ui.TEXT : 0xCCFFF6EC);
+            navItems[i].setTextColor(sel ? Ui.TEXT : Ui.a(0xCC, Ui.TEXT));
         }
     }
 
@@ -170,8 +170,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
         { // home look: three cards like the text size ones
             LinearLayout looks = null;
+            boolean ownOn = Skin.on(home) != null;
             String curS = cfg.getString("home_style", "tvos");
-            String[] sids = {"tvos", "material", "classic", "compact", "mac", "minimal"}; // two rows of three
+            String[] sids = {"tvos", "material", "minimal", "classic", "compact", "mac"}; // two rows of three, the locked ones last
             for (int i = 0; i < sids.length; i++) {
                 if (i % 3 == 0) {
                     looks = new LinearLayout(home);
@@ -179,14 +180,14 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 }
                 final String id = sids[i];
                 final boolean open = Cfg.styleOpen(id);
-                boolean sel = id.equals(curS);
+                boolean sel = id.equals(curS) && !ownOn;
                 LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
                 c.setPadding(px(12), px(14), px(12), px(18));
                 android.view.View pv = new android.view.View(home); pv.setBackground(new LookPreview(id)); // a small sketch of the look
                 LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(176), px(99)); pl.bottomMargin = px(10); c.addView(pv, pl);
                 c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
                 LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
-                c.addView(ctv(I18n.get(lang, open ? "tv.style_" + id + "_sub" : "tv.style_locked"), 18, open ? 400 : 600, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(ctv(I18n.get(lang, open ? "tv.style_" + id + "_sub" : "tv.style_locked"), 18, open ? 400 : 600, sel ? 0xFF1C1613 : Ui.a(0xCC, Ui.TEXT)), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
@@ -194,14 +195,16 @@ final class Pengaturan extends FrameLayout implements Sheet {
                     pv.setAlpha(0.35f); c.setAlpha(0.6f);
                     c.setOnClickListener(v -> android.widget.Toast.makeText(home, I18n.get(lang, "tv.style_locked"), android.widget.Toast.LENGTH_SHORT).show());
                 } else
-                c.setOnClickListener(v -> { cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
+                c.setOnClickListener(v -> { Skin.off(home); cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(250), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
                 looks.addView(c, lp);
             }
+            themeRow(); // the viewer's own theme, over any of the looks
             // the chosen look's variations (Figma drafts): the look as it was, then its three variations
             String[] vids = tv.clean.home.theme.Variant.ids(curS);
             String curV = tv.clean.home.theme.Variant.of(home, curS);
-            if (vids.length > 1) panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, 0xCCFFF6EC), lpTop(px(24))); // Material Flow has one palette: no row
+            if (ownOn) vids = new String[0]; // a theme of one's own has no variations
+            if (vids.length > 1) panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, Ui.a(0xCC, Ui.TEXT)), lpTop(px(24))); // Material Flow has one palette: no row
             LinearLayout vars = new LinearLayout(home);
             for (int i = 0; i < vids.length; i++) {
                 final String vid = vids[i];
@@ -234,7 +237,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 if (faces[i] != null) name.setTypeface(android.graphics.Typeface.create(faces[i], android.graphics.Typeface.BOLD));
                 c.addView(name, new LinearLayout.LayoutParams(-1, -2));
                 LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
-                c.addView(ctv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : 0xCCFFF6EC), dl);
+                c.addView(ctv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : Ui.a(0xCC, Ui.TEXT)), dl);
                 c.setBackground(card(sel, false));
                 c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
                 c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
@@ -321,7 +324,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
         text.addView(tv(title, 30, 600, Ui.TEXT));
-        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCFFF6EC), sl); }
+        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, Ui.a(0xCC, Ui.TEXT)), sl); }
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(sw(on), new LinearLayout.LayoutParams(px(96), px(56)));
         row.setOnClickListener(v -> {
@@ -375,6 +378,12 @@ final class Pengaturan extends FrameLayout implements Sheet {
             home.renderHero(); // the layout may change with the background (Material's shapes)
             refill();
         });
+    }
+
+    private void themeRow() {
+        if (home.guest() || home.kids()) return;
+        tech.kousozo.tahoetv.core.MyTheme t = Skin.on(home);
+        linkRow(I18n.get(lang, "theme.title"), t == null ? I18n.get(lang, "theme.row_sub") : String.format(I18n.get(lang, "theme.on"), t.getName().isEmpty() ? "CSS" : t.getName()), () -> { home.closeSheet(); home.openSheet(new ThemeSheet(home)); });
     }
 
     /** The QR code that takes a profile photo or a wallpaper from any phone on this Wi-Fi. */
@@ -471,9 +480,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
         text.addView(tv(title, 30, 600, Ui.TEXT));
-        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, 0xCCFFF6EC), sl); }
+        if (!sub.isEmpty()) { LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(4); text.addView(tv(sub, 21, 500, Ui.a(0xCC, Ui.TEXT)), sl); }
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(tv("›", 40, 400, 0xCCFFF6EC));
+        row.addView(tv("›", 40, 400, Ui.a(0xCC, Ui.TEXT)));
         row.setOnClickListener(v -> go.run());
     }
 

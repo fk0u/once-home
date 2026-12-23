@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15100d">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src data:">
+<title>ONCE</title>
+<style>
+  @font-face { font-family:quicksand; src:url(/font/quicksand.ttf); font-weight:300 700; font-display:swap; }
+  @font-face { font-family:outfit; src:url(/font/outfit.ttf); font-weight:100 900; font-display:swap; }
+  :root { --bg:#15100d; --card:#211a16; --rim:rgba(255,246,236,.16); --text:#fff6ec; --dim:rgba(255,246,236,.72); --accent:#f3a34e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 quicksand,-apple-system,Roboto,system-ui,sans-serif; font-weight:500; }
+  body { min-height:100dvh; padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  main { max-width:1240px; margin:0 auto; padding:max(18px,env(safe-area-inset-top)) 18px 0; }
+  header { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .brand { font-weight:700; letter-spacing:.06em; font-size:14px; color:var(--accent); }
+  h1 { font-size:26px; line-height:1.15; margin:6px 0 2px; letter-spacing:-.01em; width:100%; } h2 { font-size:16px; margin:26px 0 10px; }
+  p { margin:0; color:var(--dim); font-size:15px; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid var(--rim); background:var(--card); border-radius:14px; min-height:44px; padding:0 16px; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .go { background:var(--accent); color:#1c1208; border:0; font-weight:700; }
+  #app { display:grid; gap:18px; margin-top:16px; }
+  .left { position:sticky; top:0; z-index:3; background:var(--bg); padding:8px 0; align-self:start; }
+  /* the TV */
+  #tv { position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden; container-type:inline-size; box-shadow:0 0 0 1px var(--rim), 0 24px 60px rgba(0,0,0,.5); user-select:none; }
+  #tv .in { position:absolute; inset:0; font-size:1cqw; line-height:1.2; transition:background-color .2s; }
+  #tv .in * { position:absolute; white-space:nowrap; }
+  #tv .in .row { display:flex; } #tv .in .row > * { position:relative; flex:none; }
+  .dot { position:absolute; width:34px; height:34px; margin:-17px; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 10px rgba(0,0,0,.6); touch-action:none; cursor:grab; z-index:2; padding:0; min-height:0; }
+  .tabs { display:flex; gap:6px; } .tabs button { flex:1; background:none; border-color:transparent; color:var(--dim); } .tabs [aria-selected=true] { background:var(--card); border-color:var(--rim); color:var(--text); }
+  .gal { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:12px; }
+  .gal div { position:relative; } .gal .t { width:100%; padding:7px 7px 10px; text-align:start; border-radius:18px; } .gal .t[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .gal canvas { width:100%; aspect-ratio:16/9; border-radius:12px; display:block; margin-bottom:8px; } .gal span { padding:0 6px; font-size:15px; }
+  .gal .x { position:absolute; inset-inline-end:12px; top:12px; min-height:34px; width:34px; padding:0; border-radius:50%; background:rgba(0,0,0,.6); }
+  .f { display:flex; align-items:center; gap:14px; min-height:52px; padding:6px 0; border-top:1px solid rgba(255,246,236,.08); flex-wrap:wrap; } .f > label, .f > span { flex:1; min-width:110px; } .f:first-child { border-top:0; }
+  .group { background:var(--card); border-radius:20px; padding:6px 16px; }
+  input[type=color] { width:52px; height:40px; padding:3px; border:1px solid var(--rim); border-radius:12px; background:none; cursor:pointer; } input[type=range] { flex:1.6; min-width:88px; accent-color:var(--accent); height:32px; }
+  input[type=text], select { flex:1.6; min-width:140px; min-height:44px; padding:0 14px; background:var(--bg); border:1px solid var(--rim); border-radius:12px; }
+  input[type=checkbox] { width:24px; height:24px; accent-color:var(--accent); } output { min-width:3.2em; text-align:end; color:var(--dim); font-variant-numeric:tabular-nums; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0; width:100%; } .chips label { display:flex; gap:8px; align-items:center; padding:6px 14px 6px 10px; border:1px solid var(--rim); border-radius:99px; }
+  .ed { display:flex; background:#0d0a08; border:1px solid var(--rim); border-radius:16px; overflow:hidden; font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:left; margin-top:12px; } .ed pre { margin:0; padding:14px 8px 14px 14px; color:rgba(255,246,236,.4); text-align:right; user-select:none; min-width:46px; }
+  textarea { flex:1; min-width:0; border:0; outline:0; background:none; padding:14px; resize:none; white-space:pre; overflow-x:auto; overflow-y:hidden; font:inherit; color:#ffe9d2; tab-size:2; }
+  #notes { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:6px; } #notes li { background:var(--card); border-inline-start:3px solid #ffb35c; border-radius:10px; padding:9px 13px; font-size:14px; } #notes li.ok { border-color:#7ddc9c; } #notes button { min-height:0; padding:0 8px; margin-inline-end:8px; border-radius:8px; font-size:13px; }
+  .more { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  footer { position:fixed; inset:auto 0 0; z-index:5; background:linear-gradient(transparent,var(--bg) 26%); padding:26px 18px calc(16px + env(safe-area-inset-bottom)); } footer > div { max-width:1204px; margin:0 auto; display:flex; gap:10px; } footer button { min-height:54px; border-radius:18px; } footer .go { flex:1; }
+  #note { position:fixed; z-index:6; inset:auto 18px calc(100px + env(safe-area-inset-bottom)); margin:auto; max-width:460px; text-align:center; background:#fff6ec; color:#1c1208; border-radius:14px; padding:12px 18px; font-weight:600; font-size:15px; transition:opacity .25s, transform .25s; } #note:empty { opacity:0; transform:translateY(12px); pointer-events:none; padding:0; }
+  @media (min-width:940px) { #app { grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr); gap:34px; } .left { top:16px; } h1 { font-size:34px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="brand">ONCE<span id="tvn"></span></div><h1 id="h"></h1><p id="s"></p></header>
+  <div id="app" hidden>
+    <div class="left">
+      <div id="tv" role="img"><div class="in"></div></div>
+    </div>
+    <div>
+      <div class="tabs" role="tablist"><button role="tab" id="t0"></button><button role="tab" id="t1"></button><button role="tab" id="t2"></button></div>
+      <section id="p0" role="tabpanel" aria-labelledby="t0"></section>
+      <section id="p1" role="tabpanel" aria-labelledby="t1" hidden></section>
+      <section id="p2" role="tabpanel" aria-labelledby="t2" hidden><p style="margin-top:16px" id="ch"></p><div class="ed"><pre id="ln" aria-hidden="true">1</pre><textarea id="css" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" maxlength="16000" aria-label="CSS"></textarea></div></section>
+      <ul id="notes" role="status"></ul>
+      <div class="more"><button id="undo" disabled></button><button id="rnd"></button><button id="dl"></button><button id="op"></button><button id="off"></button></div>
+    </div>
+  </div>
+</main>
+<footer id="foot" hidden><div><button id="save"></button><button id="use" class="go"></button></div></footer>
+<div id="note" role="status" aria-live="polite"></div>
+<input id="file" type="file" accept=".css,text/css" hidden>
+<script>
+const $ = id => document.getElementById(id), el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
+// The key sits after the #, which browsers never send anywhere; it goes to the TV in a header only.
+const ticket = new URLSearchParams(location.hash.slice(1)).get('t') || sessionStorage.getItem('once_theme');
+if (ticket) sessionStorage.setItem('once_theme', ticket);
+const token = localStorage.getItem('tahoe_token');
+const auth = { ...(ticket ? { 'X-Once-Theme': ticket } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+let W = {}, lang = 'en', css = '', m = null, saved = [], templates = [], worn = '', past = [], timer = 0, seq = 0, noteTimer = 0;
+const note = t => { $('note').textContent = t; clearTimeout(noteTimer); if (t) noteTimer = setTimeout(() => note(''), 4200); };
+const api = async (path, body, tries = 0) => {
+  let r;
+  try { r = await fetch('/theme/' + path + '?lang=' + lang, body === undefined ? { headers: auth } : { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { if (tries > 5) throw Error(W.offline || 'ONCE'); await new Promise(f => setTimeout(f, 900)); return api(path, body, tries + 1); } // the TV is redrawing itself in the new theme
+  const j = await r.json(); if (!r.ok) throw Error(j.error || r.status); return j;
+};
+const rgba = (h, a) => { const n = parseInt(h.slice(1, 7), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+const bg = t => [...t.glows.map(g => { // the same soft falloff the TV draws
+  const s = f => rgba(g.c, (g.a * f).toFixed(3)); return `radial-gradient(circle ${g.r * 100}cqw at ${g.x * 100}% ${g.y * 100}%, ${s(1)}, ${s(.84)} 25%, ${s(.5)} 50%, ${s(.16)} 75%, transparent)`; }).reverse(),
+  t.base.length > 1 ? `linear-gradient(${t.angle}deg, ${t.base.join(',')})` : `linear-gradient(${t.base[0]},${t.base[0]})`].join(',');
+
+/* ---------- the preview: a Home in the theme's own numbers (1em = 1% of the screen's width) ---------- */
+const APPS = [['ONCE Live', '#7E67C9'], ['YouTube', '#F2655C'], ['Netflix', '#B4141E'], ['Karkade', '#F6C45C'], ['Spotify', '#3C9E63'], ['Vidio', '#8C5BEF'], ['Browser', '#5490F0'], ['Radio', '#E47CB8']];
+function draw() {
+  const t = m, no = p => t.hidden.includes(p), r = t.radius / 19.2 + 'em', br = Math.min(t.btnRadius, 60) / 19.2 + 'em', box = $('tv').firstElementChild;
+  const at = (x, y, text, css) => { const d = el('div', { textContent: text || '' }); Object.assign(d.style, { left: x + 'em', top: y + 'em' }, css); box.append(d); return d; };
+  const font = t.font || (t.layout === 'dock' ? 'quicksand' : 'outfit');
+  box.replaceChildren(); Object.assign(box.style, { background: bg(t), color: t.text, fontFamily: font === 'system' ? 'system-ui' : font });
+  const dim = rgba(t.text, .8), pane = { background: t.glass ? rgba(t.surface, .77) : t.surface, boxShadow: `inset 0 0 0 .06em rgba(255,255,255,.12)`, borderRadius: r, backdropFilter: t.glass ? 'blur(1em)' : '' };
+  const now = new Date().toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: false });
+  const btn = (x, y, s) => at(x, y, s, { background: t.btn, color: t.btnText, borderRadius: br, padding: '.75em 1.7em', fontSize: '1.45em', fontWeight: 700, left: x / 1.45 + 'em', top: y / 1.45 + 'em' });
+  const big = (x, y, s, z, w = 700, c) => at(x / z, y / z, s, { fontSize: z + 'em', fontWeight: w, color: c || t.text, letterSpacing: '-.02em' });
+  const tile = (x, y, w, h, i, on, rad = r) => { const d = at(x, y, '', { width: w + 'em', height: h + 'em', borderRadius: rad, background: `linear-gradient(150deg, ${APPS[i][1]}, color-mix(in srgb, ${APPS[i][1]} 62%, #000))`, boxShadow: on ? `0 0 0 .28em ${t.focus}, 0 1em 2.4em rgba(0,0,0,.45)` : '', transform: on ? `scale(${t.scale})` : '', zIndex: on ? 1 : 0 });
+    d.append(Object.assign(el('b', { textContent: APPS[i][0] }), { style: `font-size:${Math.min(w / 8, 1.5)}em;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff` })); return d; };
+  if (t.layout === 'flow') {
+    const nav = at(4.5, 3.2, '', { background: 'rgba(255,255,255,.14)', borderRadius: '9em', width: '26em', height: '4.4em' });
+    nav.append(Object.assign(el('b', { textContent: 'Home' }), { style: `left:.4em;top:.4em;background:${t.btn};color:${t.btnText};border-radius:9em;padding:.62em 1.5em;font-size:1.4em` }), Object.assign(el('span', { textContent: 'Live      Film' }), { style: `left:8.4em;top:1.05em;font-size:1.4em;white-space:pre;color:${dim}` }));
+    if (!no('clock')) big(86.5, 3.4, now, 2.6);
+    const h = at(4.5, 10, '', { ...pane, width: '91em', height: '18.6em', background: `linear-gradient(100deg, ${t.surface}, color-mix(in srgb, ${t.surface} 60%, ${t.glows[0] ? t.glows[0].c : t.accent}))` }); h.style.overflow = 'hidden';
+    const lv = at(7.6, 12.6, 'LIVE', { background: t.live, color: '#fff', borderRadius: '9em', padding: '.3em .9em', fontWeight: 700 }); big(7.6, 15.2, 'ONCE TV', 3.4); btn(7.6, 21.6, '▶  ' + (W.play));
+    for (let i = 0; i < 7; i++) tile(4.5 + i * 13.2, 32.5, 11.6, 8.4, i, i === 1, '2.6em');
+    for (let i = 0; i < 4; i++) at(4.5 + i * 23.1, 45, '', { ...pane, width: '21.7em', height: '14em' });
+  } else if (t.layout === 'clean') {
+    big(5, 4, now, 4.6, 300); if (!no('greeting')) at(5, 10.4, W.p_greeting, { fontSize: '1.4em', left: '3.6em', top: '7.6em', color: dim });
+    const p = at(66, 4, '', { background: 'rgba(255,255,255,.14)', borderRadius: '9em', width: '29em', height: '4em' }); p.append(Object.assign(el('b', { textContent: W.layout_clean }), { style: `right:.3em;top:.3em;background:${t.btn};color:${t.btnText};border-radius:9em;padding:.6em 1.5em;font-size:1.3em` }));
+    at(3.6, 33.5, '', { ...pane, width: '92.8em', height: '18em' }); for (let i = 0; i < 4; i++) tile(6 + i * 22.4, 36, 20.6, 13, i, i === 0);
+  } else {
+    if (!no('greeting')) at(0, 0, W.p_greeting, { fontSize: '1.5em', left: '3.3em', top: '2.6em', color: dim }); if (!no('clock')) big(88, 3.4, now, 2.6);
+    if (!no('hero')) { big(5, 20, APPS[1][0], 5.2); btn(5, 28.6, '▶  ' + (W.play)); }
+    if (!no('channels')) for (let i = 0; i < 3; i++) at(57 + i * 13, 24, '', { ...pane, width: '12em', height: '7.4em' });
+    at(3.6, 38.6, '', { ...pane, width: '92.8em', height: '13.6em' }); for (let i = 0; i < 6; i++) tile(6 + i * 14.8, 41.2, 13.2, 8.4, i, i === 1);
+  }
+  document.querySelectorAll('.dot').forEach(d => d.remove());
+  if (!$('p1').hidden) t.glows.forEach((g, i) => dot(g, i));
+}
+function dot(g, i) {
+  const d = el('button', { className: 'dot', ariaLabel: W.light + ' ' + (i + 1) }), pos = () => Object.assign(d.style, { left: Math.max(3, Math.min(97, g.x * 100)) + '%', top: Math.max(5, Math.min(95, g.y * 100)) + '%', background: g.c });
+  pos(); $('tv').append(d);
+  const paint = () => { $('tv').firstElementChild.style.background = bg(m); };
+  d.onpointerdown = e => { d.setPointerCapture(e.pointerId); d.onpointermove = e => { const b = $('tv').getBoundingClientRect(); g.x = +Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)).toFixed(2); g.y = +Math.max(0, Math.min(1, (e.clientY - b.top) / b.height)).toFixed(2); pos(); paint(); }; };
+  d.onpointerup = d.onpointercancel = () => { if (d.onpointermove) { d.onpointermove = null; write(); } };
+  d.onkeydown = e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); g.x = +Math.max(0, Math.min(1, g.x + k[0] * .02)).toFixed(2); g.y = +Math.max(0, Math.min(1, g.y + k[1] * .02)).toFixed(2); pos(); paint(); write(); };
+}
+function thumb(cv, t) { // a small still of the background and the dock
+  cv.width = 240; cv.height = 135; const c = cv.getContext('2d'), a = (t.angle - 90) * Math.PI / 180, L = (Math.abs(Math.cos(a)) * 240 + Math.abs(Math.sin(a)) * 135) / 2;
+  const g = c.createLinearGradient(120 - Math.cos(a) * L, 67 - Math.sin(a) * L, 120 + Math.cos(a) * L, 67 + Math.sin(a) * L); t.base.forEach((b, i) => g.addColorStop(t.base.length > 1 ? i / (t.base.length - 1) : 0, b)); c.fillStyle = g; c.fillRect(0, 0, 240, 135);
+  t.glows.forEach(k => { const r = c.createRadialGradient(k.x * 240, k.y * 135, 0, k.x * 240, k.y * 135, k.r * 240); [1, .84, .5, .16, 0].forEach((f, i) => r.addColorStop(i / 4, rgba(k.c, k.a * f))); c.fillStyle = r; c.fillRect(0, 0, 240, 135); });
+  const box = (x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, h / 2)); c.fill(); }, q = t.radius / 4;
+  box(14, 44, 78, 10, 4, t.text); box(14, 62, 36, 12, t.btnRadius / 4, t.btn); box(9, 92, 222, 34, q, t.surface); for (let i = 0; i < 6; i++) box(16 + i * 36, 99, 30, 20, q, i ? rgba(i % 2 ? t.text : t.accent, .35) : t.focus);
+}
+
+/* ---------- CSS out of the controls: the same file the TV writes ---------- */
+const hex = (c, a) => c.slice(0, 7) + (a < 1 ? Math.round(a * 255).toString(16).padStart(2, '0') : '');
+const toCss = t => `@once { name: "${t.name.replace(/["\\{};\n]/g, '')}"; layout: ${t.layout}; }
+
+:root {
+  --accent: ${t.accent};
+  --accent-text: ${t.accentText};
+}
+
+body {
+  color: ${t.text};
+${t.font ? `  font-family: ${t.font};\n` : ''}  background:
+${t.glows.map(g => `    radial-gradient(circle at ${Math.round(g.x * 100)}% ${Math.round(g.y * 100)}%, ${hex(g.c, g.a)}, transparent ${Math.round(g.r * 100)}%),\n`).join('')}    ${t.base.length > 1 ? `linear-gradient(${t.angle}deg, ${t.base.join(', ')})` : t.base[0]};
+}
+
+.surface {
+  background: ${t.surface};
+  backdrop-filter: ${t.glass ? 'blur(24px)' : 'none'};
+}
+
+.card { border-radius: ${t.radius}px; }
+
+.button {
+  background: ${t.btn};
+  color: ${t.btnText};
+  border-radius: ${t.btnRadius}px;
+}
+
+.focus {
+  outline-color: ${t.focus};
+  transform: scale(${t.scale});
+}
+
+.live { background: ${t.live}; }
+
+${['greeting', 'hero', 'channels', 'clock', 'widgets'].map(p => `.${p} { display: ${t.hidden.includes(p) ? 'none' : 'block'}; }`).join('\n')}`;
+
+/* ---------- state: the CSS is the truth, the TV reads it ---------- */
+function set(next, keep) { if (next === css && m) return; if (css && !keep) { past.push(css); if (past.length > 60) past.shift(); } css = next; $('undo').disabled = !past.length; if ($('css').value !== css) $('css').value = css; lines(); return check(); }
+async function check() {
+  const n = ++seq; let r; try { r = await api('check', { css }); } catch (e) { if (n === seq) note(e.message); return; }
+  if (n !== seq) return;
+  m = r; draw(); if (!$('p1').contains(document.activeElement) || $('p1').dataset.shape !== shape()) design(); marks();
+  $('notes').replaceChildren(...m.notes.map(x => { const li = el('li'); if (x.line) li.append(el('button', { textContent: x.line, onclick: () => go(x.line) })); li.append(x.text); return li; }));
+  if (!m.notes.length && !$('p2').hidden) $('notes').append(el('li', { className: 'ok', textContent: W.css_ok }));
+}
+const later = (f, ms = 180) => { clearTimeout(timer); timer = setTimeout(f, ms); };
+const write = () => { draw(); later(() => set(toCss(m)), 120); };
+const lines = () => { const n = css.split('\n').length; $('ln').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); $('css').style.height = 'auto'; $('css').style.height = $('css').scrollHeight + 'px'; };
+const go = n => { tab(2); const t = $('css'), a = css.split('\n').slice(0, n - 1).join('\n').length + (n > 1 ? 1 : 0); t.focus(); t.setSelectionRange(a, a + css.split('\n')[n - 1].length); t.scrollIntoView({ block: 'center' }); };
+const tab = i => { [0, 1, 2].forEach(k => { $('t' + k).setAttribute('aria-selected', k === i); $('p' + k).hidden = k !== i; }); if (m) { draw(); if (i === 1) design(); } if (i === 2) lines(); };
+
+/* ---------- controls ---------- */
+const shape = () => m.glows.length + '/' + m.base.length;
+function design() {
+  const p = $('p1'), field = (label, ...k) => { const id = 'f' + Math.random().toString(36).slice(2), f = el('div', { className: 'f' }, el('label', { textContent: label, htmlFor: id }), ...k); if (k[0]) k[0].id = id; return f; };
+  const color = (get, put) => el('input', { type: 'color', value: get().slice(0, 7), oninput: e => { put(e.target.value); write(); } });
+  const range = (get, put, lo, hi, step = 1, unit = '') => { const o = el('output', { textContent: get() + unit }); return [el('input', { type: 'range', min: lo, max: hi, step, value: get(), oninput: e => { put(+e.target.value); o.textContent = get() + unit; write(); } }), o]; };
+  const pick = (get, put, all) => el('select', { onchange: e => { put(e.target.value); write(); } }, ...all.map(([v, l]) => el('option', { value: v, textContent: l, selected: v === get() })));
+  const check = (get, put) => el('input', { type: 'checkbox', checked: get(), onchange: e => { put(e.target.checked); write(); } });
+  const group = (...k) => el('div', { className: 'group' }, ...k), title = t => el('h2', { textContent: t });
+  p.dataset.shape = shape();
+  const parts = { dock: ['greeting', 'hero', 'channels', 'clock', 'widgets'], flow: ['hero', 'channels', 'clock'], clean: ['greeting'] }[m.layout]; // what each layout can leave out
+  p.replaceChildren(title(W.layout), group(field(W.name, el('input', { type: 'text', maxLength: 40, value: m.name, oninput: e => { m.name = e.target.value; write(); } })), field(W.layout, pick(() => m.layout, v => { m.layout = v; setTimeout(design); }, ['dock', 'flow', 'clean'].map(x => [x, W['layout_' + x]]))),
+      field(W.font, pick(() => m.font, v => m.font = v, [['', W.font_auto], ...['quicksand', 'outfit', 'system', 'serif'].map(x => [x, W['font_' + x]])]))),
+    title(W.background), group(field(W.background, ...m.base.slice(0, 2).map((_, i) => color(() => m.base[i], v => m.base[i] = v)), ...(m.base.length < 2 ? [el('button', { textContent: '+', ariaLabel: W.add_light, onclick: () => { m.base.push(m.base[0]); write(); design(); } })] : [])), ...(m.base.length > 1 ? [field(W.angle, ...range(() => m.angle, v => m.angle = v, 0, 360, 5, '°'))] : [])),
+    title(W.lights), el('p', { textContent: W.lights_hint }), el('div', { style: 'height:10px' }),
+    ...m.glows.map((g, i) => { const b = group(field(W.light + ' ' + (i + 1), color(() => g.c, v => g.c = v), el('button', { textContent: W.remove, onclick: () => { m.glows.splice(i, 1); write(); design(); } })), field(W.size, ...range(() => Math.round(g.r * 100), v => g.r = v / 100, 10, 120, 1, '%')), field(W.strength, ...range(() => Math.round(g.a * 100), v => g.a = v / 100, 5, 100, 1, '%'))); b.style.marginBottom = '10px'; return b; }),
+    ...(m.glows.length < 4 ? [el('button', { textContent: '+  ' + W.add_light, onclick: () => { m.glows.push({ x: .5, y: .3, r: .5, c: m.accent, a: .5 }); write(); design(); } })] : []),
+    title(W.accent), group(field(W.accent, color(() => m.accent, v => { if (m.btn === m.accent) { m.btn = v; } m.accent = v; m.accentText = m.btnText = ink(v); })), field(W.button, color(() => m.btn, v => { m.btn = v; m.btnText = ink(v); })), field(W.focus, color(() => m.focus, v => m.focus = v)), field(W.text, color(() => m.text, v => m.text = v)), field(W.live, color(() => m.live, v => m.live = v))),
+    title(W.surface), group(field(W.surface, color(() => m.surface, v => m.surface = v)), field(W.glass, check(() => m.glass, v => m.glass = v)), field(W.corners, ...range(() => m.radius, v => m.radius = v, 0, 60, 1, 'px')), field(W.corners_btn, ...range(() => Math.min(m.btnRadius, 60), v => m.btnRadius = v >= 60 ? 999 : v, 0, 60, 1, 'px')), field(W.zoom, ...range(() => m.scale, v => m.scale = v, 1, 1.3, .01, '×'))),
+    title(W.show), group(el('div', { className: 'chips' }, ...parts.map(k => el('label', {}, check(() => !m.hidden.includes(k), v => m.hidden = v ? m.hidden.filter(x => x !== k) : [...m.hidden, k]), W['p_' + k])))));
+}
+const lum = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+const ink = c => 1.05 / (lum(c) + .05) >= (lum(c) + .05) / (lum('#15100d') + .05) ? '#ffffff' : '#15100d';
+const hsl = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+function surprise() { // one hue, its neighbour and a contrasting accent: always goes together
+  const R = Math.random, h = R() * 360, k = R() < .5 ? 32 : -32, a = hsl(h + 150 + R() * 60, .75, .72), pickOf = x => x[Math.floor(R() * x.length)], radius = pickOf([10, 18, 26, 34, 44]);
+  m = { ...m, layout: pickOf(['dock', 'flow', 'clean']), accent: a, accentText: ink(a), btn: a, btnText: ink(a), focus: a, base: [hsl(h, .5, .15), hsl(h + k, .55, .06)], angle: pickOf([120, 150, 180, 210]), surface: hsl(h, .32, .16), radius, btnRadius: pickOf([radius, 999]), glass: R() < .5, scale: 1.2, text: '#ffffff', font: pickOf(['outfit', 'quicksand', '']), hidden: [],
+    glows: [{ x: +(.6 + R() * .4).toFixed(2), y: +(R() * .5).toFixed(2), r: .55, c: hsl(h + k, .65, .42), a: .7 }, { x: +(R() * .3).toFixed(2), y: +(.5 + R() * .5).toFixed(2), r: .6, c: hsl(h - k, .6, .38), a: .6 }] };
+  set(toCss(m)); if (!$('p1').hidden) design();
+}
+
+/* ---------- gallery ---------- */
+async function gallery() {
+  const p = $('p0'), shelf = async (label, list, own) => {
+    if (!list.length) return; const g = el('div', { className: 'gal' }); p.append(el('h2', { textContent: label }), g);
+    for (const c of list) { const b = el('button', { className: 't', onclick: () => set(c) }), cv = el('canvas'), n = el('span'); b.append(cv, n); b.dataset.css = c; const box = el('div', {}, b); g.append(box);
+      api('check', { css: c }).then(t => { thumb(cv, t); n.textContent = (c === worn ? '● ' : '') + t.name;
+        if (own) box.append(el('button', { className: 'x', textContent: '✕', ariaLabel: W.delete + ' ' + t.name, onclick: async e => { const x = e.currentTarget; if (!x.dataset.sure) { x.dataset.sure = 1; x.style.cssText = 'width:auto;padding:0 12px;background:#b3261e'; x.textContent = W.delete + '?'; setTimeout(() => { delete x.dataset.sure; x.style.cssText = ''; x.textContent = '✕'; }, 3000); return; } try { saved = (await api('delete', { name: t.name })).saved; gallery(); } catch (e) { note(e.message); } } })); }).catch(() => {}); }
+  };
+  p.replaceChildren(); await shelf(W.saved, saved, true); await shelf(W.templates, templates, false); marks();
+}
+const marks = () => document.querySelectorAll('.gal .t').forEach(b => b.setAttribute('aria-pressed', b.dataset.css === css));
+
+/* ---------- go ---------- */
+async function start() {
+  const l = (navigator.languages || [navigator.language]).map(x => x.slice(0, 2).toLowerCase())[0]; lang = l === 'in' ? 'id' : l;
+  let i; try { i = await api('info'); } catch (e) { $('s').textContent = 'ONCE: ' + e.message; return; }
+  W = i.words; lang = i.lang; document.documentElement.lang = lang; document.documentElement.dir = i.rtl ? 'rtl' : 'ltr'; document.title = 'ONCE · ' + W.title;
+  $('h').textContent = W.title; $('s').textContent = i.ok ? W.web_sub : W.expired; if (!i.ok) { sessionStorage.removeItem('once_theme'); return; }
+  if (i.tv && i.tv !== 'ONCE') $('tvn').textContent = ' · ' + i.tv;
+  ['tab_templates', 'tab_design', 'tab_css'].forEach((k, n) => { $('t' + n).textContent = W[k]; $('t' + n).onclick = () => tab(n); });
+  Object.entries({ undo: 'undo', rnd: 'surprise', dl: 'download', op: 'open', off: 'off', save: 'save', use: 'use' }).forEach(([k, w]) => $(k).textContent = W[w]); $('ch').textContent = W.css_hint; $('tv').ariaLabel = W.title;
+  templates = i.templates; saved = i.saved; worn = i.on; $('off').hidden = !worn; $('app').hidden = $('foot').hidden = false; tab(0);
+  await set(worn || saved[0] || templates[0]); gallery();
+}
+$('css').oninput = () => later(() => { const v = $('css').value; if (v !== css) set(v); });
+$('css').onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); } };
+$('undo').onclick = () => { const c = past.pop(); if (c) set(c, true).then(design); };
+$('rnd').onclick = surprise;
+$('dl').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([css], { type: 'text/css' })), download: (m.name || 'once').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-') + '.css' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('op').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { await set((await f.text()).slice(0, 16000)); tab(2); } };
+const busy = async (b, f) => { b.disabled = true; clearTimeout(timer); if (!$('p2').hidden && $('css').value !== css) await set($('css').value); else if (m && !$('p1').hidden && toCss(m) !== css) await set(toCss(m)); try { await f(); } catch (e) { note(e.message); } b.disabled = false; };
+$('save').onclick = () => busy($('save'), async () => { saved = (await api('save', { css })).saved; note(W.was_saved); gallery(); });
+$('use').onclick = () => busy($('use'), async () => { $('use').textContent = W.using; try { await api('use', { css }); worn = css.trim(); $('off').hidden = false; note(W.used); gallery(); } finally { $('use').textContent = W.use; } });
+$('off').onclick = () => busy($('off'), async () => { await api('off', {}); worn = ''; $('off').hidden = true; gallery(); });
+addEventListener('resize', () => { if (!$('p2').hidden) lines(); });
+start();
+</script>
+</body>
+</html>

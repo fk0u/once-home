@@ -98,6 +98,12 @@ final class Hero extends FrameLayout {
         maybeRefreshApiWallpaper(false);
     }
 
+    /** At rest over a look's own background there is nothing to shade: let its colours show. */
+    void calm(boolean on) {
+        float to = on && "theme".equals(wallPick(getContext())) ? Skin.on(getContext()) != null ? 0.15f : 0.45f : 1f;
+        for (View v : scrims) if (v.getAlpha() != to) v.animate().alpha(to).setDuration(Ui.dur(getContext(), Ui.MED)).start();
+    }
+
     /** The Figma Home draws its own scrim, so the built-in ones step aside. */
     void setScrims(boolean on) { boolean show = on && !Cfg.plain(getContext()); for (View v : scrims) v.setVisibility(show ? VISIBLE : GONE); } // Classic: the TV picture as it is, no vignette
 
@@ -166,6 +172,7 @@ final class Hero extends FrameLayout {
     /** The wallpaper of the chosen theme variation (Figma drafts), or 0 when the variation has none. */
     static int variantWall(Context c) {
         String t = Cfg.p(c).getString("home_style", "tvos");
+        if (Skin.on(c) != null) return -9; // drawn: the viewer's own theme
         switch (t + "/" + tv.clean.home.theme.Variant.of(c, t)) {
             case "tvos/day": return R.drawable.theme_tvos_day;
             case "tvos/night": return R.drawable.theme_tvos_night;
@@ -196,6 +203,7 @@ final class Hero extends FrameLayout {
         if (defaultWall != null && defaultWallDay == day && defaultWallRes == res) return defaultWall; // a new day picks the next photo
         defaultWallDay = day; defaultWallRes = res; defaultWall = null; // the old one stays alive in its views until they swap it
         w = Math.max(2, w / 2); h = Math.max(2, h / 2);
+        if (res == -9) return defaultWall = Skin.wall(Skin.on(ctx), w, h);
         if (res < 0) return defaultWall = drawn(res, w, h); // a look's own drawn background
         try {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565;
@@ -486,12 +494,12 @@ final class Hero extends FrameLayout {
             int ow = 1280, oh = 720;
             Bitmap out = Bitmap.createBitmap(ow, oh, Bitmap.Config.RGB_565);
             android.graphics.Canvas c = new android.graphics.Canvas(out);
-            c.drawColor(0xFF15100D);
+            c.drawColor(Ui.SCRIM);
             int aw = art.getWidth() * oh / art.getHeight();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
             c.drawBitmap(art, null, new android.graphics.Rect(ow - aw, 0, ow, oh), p);
             android.graphics.Paint fade = new android.graphics.Paint();
-            fade.setShader(new android.graphics.LinearGradient(ow - aw, 0, ow - aw + aw * 0.55f, 0, 0xFF15100D, 0x0015100D, android.graphics.Shader.TileMode.CLAMP));
+            fade.setShader(new android.graphics.LinearGradient(ow - aw, 0, ow - aw + aw * 0.55f, 0, Ui.SCRIM, Ui.a(0, Ui.SCRIM), android.graphics.Shader.TileMode.CLAMP));
             c.drawRect(ow - aw, 0, ow, oh, fade);
             c.drawColor(0x26000000);
             art.recycle();

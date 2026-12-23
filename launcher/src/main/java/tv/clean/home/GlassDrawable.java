@@ -30,7 +30,7 @@ final class GlassDrawable extends Drawable {
 
     /** Surface skins (#272 follow-up). Only the default look (tvOS) is liquid glass; every other look draws
      *  flat, opaque surfaces, which are also cheaper on 1 GB sticks. */
-    static final int GLASS = 0, LITE = 1, MATERIAL = 2, FLAT2013 = 3, ONEUI = 4, MAC = 5;
+    static final int GLASS = 0, LITE = 1, MATERIAL = 2, FLAT2013 = 3, ONEUI = 4, MAC = 5, CUSTOM = 6;
     static int skin = GLASS;
     /** True for every skin but glass: kept for callers that only ask "flat or not". */
     static boolean solid;
@@ -39,6 +39,10 @@ final class GlassDrawable extends Drawable {
 
     static void skin(int s) { skin = s; solid = s != GLASS; }
 
+    private static int own = 0xFF241C18; private static float ownCorner = 28; private static boolean frost;
+    /** The viewer's own theme: its surface colour and corner (px on a 1080p screen); [glass] lets the background through a little. */
+    static void custom(int surface, float corner, boolean glass) { own = surface; ownCorner = corner; frost = glass; skin(CUSTOM); }
+
     /** The panel colour each skin mixes translucent fills onto. */
     static int base() {
         switch (skin) {
@@ -46,6 +50,7 @@ final class GlassDrawable extends Drawable {
             case FLAT2013: return 0xFF2E3238; // 2013 Apple TV: flat slate
             case ONEUI: return 0xFF1F1F23;    // One UI: near-black cards
             case MAC: return 0xFF2C2C2E;      // macOS dark window
+            case CUSTOM: return own;
             default: return 0xFF241C18;       // Lite: ONCE's warm cocoa
         }
     }
@@ -68,6 +73,7 @@ final class GlassDrawable extends Drawable {
             case ONEUI: return Math.max(radius, Math.min(24 * dp, r.height() / 2));
             case FLAT2013: return Math.min(radius, 4 * dp);
             case MAC: return Math.min(radius, 12 * dp);
+            case CUSTOM: return Math.min(ownCorner * Resources.getSystem().getDisplayMetrics().widthPixels / 1920f, r.height() / 2);
             default: return Math.min(radius, 10 * dp);
         }
     }
@@ -77,6 +83,7 @@ final class GlassDrawable extends Drawable {
         switch (skin) {
             case MAC: return 0xFF48484A;
             case LITE: return 0xFF3D332D;
+            case CUSTOM: return 0x1FFFFFFF;
             case FLAT2013: return 0x00000000;
             default: return 0;
         }
@@ -85,10 +92,12 @@ final class GlassDrawable extends Drawable {
     @Override public void draw(Canvas c) {
         if (skin != GLASS) {
             float rr = corner();
-            int al = flat.getAlpha(); flat.setColor(opaque(fill)); flat.setAlpha(al); // setColor resets alpha
-            c.drawRoundRect(r, rr, rr, flat);
+            int al = flat.getAlpha(), see = skin == CUSTOM && frost ? 0xC4 + 0x3B * (fill >>> 24) / 255 : 255; // glass: the more solid the fill, the less shows through
+            flat.setColor(opaque(fill)); flat.setAlpha(al * see / 255); // setColor resets alpha
+            c.drawRoundRect(r, rr, rr, flat); flat.setAlpha(al);
+            if (see < 255) { sheen.setAlpha(al); c.drawRoundRect(r, rr, rr, sheen); }
             int ec = edgeColor();
-            if (ec != 0) { edge.setColor(ec); edge.setAlpha(al); edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge); }
+            if (ec != 0) { edge.setColor(ec); edge.setAlpha(al * (ec >>> 24) / 255); edge.setStrokeWidth(stroke); c.drawRoundRect(r, rr, rr, edge); }
             return;
         }
         c.drawRoundRect(r, radius, radius, body);
@@ -99,5 +108,5 @@ final class GlassDrawable extends Drawable {
     @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), skin != GLASS ? corner() : radius); }
     @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
-    @Override public int getOpacity() { return solid && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
+    @Override public int getOpacity() { return solid && !frost && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
 }

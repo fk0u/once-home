@@ -85,7 +85,7 @@ final class Cari extends FrameLayout implements Sheet {
 
         // results (x1000 y160)
         LinearLayout right = new LinearLayout(h); right.setOrientation(LinearLayout.VERTICAL);
-        header = tv("", 21, 600, 0x9EFFF6EC); header.setLetterSpacing(0.1f);
+        header = tv("", 21, 600, Ui.a(0x9E, Ui.TEXT)); header.setLetterSpacing(0.1f);
         right.addView(header);
         results = new LinearLayout(h); results.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2); rl.topMargin = px(18);
@@ -150,7 +150,7 @@ final class Cari extends FrameLayout implements Sheet {
         String q = norm();
         removeCallbacks(ask); postDelayed(ask, 700);
         field.setText(query.length() == 0 ? "|" : query + "|");
-        field.setTextColor(query.length() == 0 ? 0x66FFF6EC : Ui.TEXT);
+        field.setTextColor(query.length() == 0 ? Ui.a(0x66, Ui.TEXT) : Ui.TEXT);
         results.removeAllViews();
         if (q.isEmpty()) { header.setText(I18n.get(lang, "tv.cari_empty").toUpperCase(Locale.ROOT)); return; }
         header.setText(I18n.get(lang, "tv.cari_results", query.toString().trim().toUpperCase(Locale.ROOT)));
@@ -173,7 +173,7 @@ final class Cari extends FrameLayout implements Sheet {
             if (++shown >= 5 - films) break;
         }
         if (titles != null) for (int i = 0; i < titles.size() && shown < 5; i++, shown++) results.addView(titleRow(titles.get(i)));
-        if (shown == 0) { TextView none = tv(I18n.get(lang, "tv.cari_none"), 30, 600, 0xCCFFF6EC); results.addView(none); }
+        if (shown == 0) { TextView none = tv(I18n.get(lang, "tv.cari_none"), 30, 600, Ui.a(0xCC, Ui.TEXT)); results.addView(none); }
     }
 
     private View resultRow(LocalTv.Entry e, Epg.Programme prog, Instant now) {
@@ -196,7 +196,7 @@ final class Cari extends FrameLayout implements Sheet {
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
         col.addView(tv(prog != null ? prog.getTitle() : e.getName(), 30, 600, Ui.TEXT));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(6);
-        col.addView(tv(prog != null && prog.getStart().isAfter(now) ? e.getName() + " · " + when(prog.getStart(), now) : I18n.get(lang, "tv.cari_on_air", e.getName()), 19, 500, 0xCCFFF6EC), sl);
+        col.addView(tv(prog != null && prog.getStart().isAfter(now) ? e.getName() + " · " + when(prog.getStart(), now) : I18n.get(lang, "tv.cari_on_air", e.getName()), 19, 500, Ui.a(0xCC, Ui.TEXT)), sl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(24));
         row.addView(col, cl);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(px(800), -2); rl.bottomMargin = px(18);
@@ -220,7 +220,7 @@ final class Cari extends FrameLayout implements Sheet {
         for (Discover.Offer o : t.getOffers()) on.add(o.getName());
         String sub = (t.getYear() > 0 ? t.getYear() + " · " : "") + (on.isEmpty() ? I18n.get(lang, "watch.no_offers") : android.text.TextUtils.join(", ", on));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = px(6);
-        col.addView(tv(sub, 19, 500, 0xCCFFF6EC), sl);
+        col.addView(tv(sub, 19, 500, Ui.a(0xCC, Ui.TEXT)), sl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(24));
         row.addView(col, cl);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(px(800), -2); rl.bottomMargin = px(18);

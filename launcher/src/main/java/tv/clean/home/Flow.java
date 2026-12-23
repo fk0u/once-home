@@ -14,6 +14,7 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.widget.ImageView;
+import tech.kousozo.tahoetv.core.MyTheme;
 
 /** Material Flow, the look that replaced Material: a deep plum surface with soft pink, violet and peach blobs,
  *  organic blob shapes for apps and cards, a lilac pill for what is selected. One palette and the shapes every
@@ -21,10 +22,23 @@ import android.widget.ImageView;
 final class Flow {
     private Flow() {}
 
-    static final int BG = 0xFF221627, BG2 = 0xFF160D1A, SURFACE = 0xFF33253B, SURFACE2 = 0xFF3F2F48, LINE = 0x24FFFFFF;
-    static final int LILAC = 0xFFE4C6FF, ON_LILAC = 0xFF2A1445, PEACH = 0xFFF6B4A0, ON_PEACH = 0xFF4A2118;
-    static final int PINK = 0xFFE47CB8, VIOLET = 0xFF7C45D6, PLUM = 0xFF4A2470, ORANGE = 0xFFF39E6C, LIVE = 0xFFD32F44; // LIVE: white text at 4.9:1
-    static final int TEXT = 0xFFFFFFFF, TEXT2 = 0xCCF3E8F7;
+    static int BG, BG2, SURFACE, LILAC, ON_LILAC, PEACH, ON_PEACH, PINK, VIOLET, PLUM, ORANGE, LIVE, TEXT, TEXT2, R_CARD, R_HERO;
+    private static MyTheme mine; // the viewer's own theme on this layout: its background replaces the blobs
+    static { palette(null); }
+
+    /** Material Flow's own colours, or those of the viewer's theme (Ui.applyTheme calls this with the rest of the tokens). */
+    static void palette(MyTheme t) {
+        mine = t;
+        BG = 0xFF221627; BG2 = 0xFF160D1A; SURFACE = 0xFF33253B;
+        LILAC = 0xFFE4C6FF; ON_LILAC = 0xFF2A1445; PEACH = 0xFFF6B4A0; ON_PEACH = 0xFF4A2118;
+        PINK = 0xFFE47CB8; VIOLET = 0xFF7C45D6; PLUM = 0xFF4A2470; ORANGE = 0xFFF39E6C; LIVE = 0xFFD32F44; // LIVE: white text at 4.9:1
+        TEXT = 0xFFFFFFFF; TEXT2 = 0xCCF3E8F7; R_CARD = 30; R_HERO = 56;
+        if (t == null) return;
+        BG = t.colorAt(0.1f, 0.1f); BG2 = t.colorAt(0.9f, 0.95f); SURFACE = t.getSurface();
+        LILAC = t.getButtonFill(); ON_LILAC = t.getButtonInk(); PEACH = t.getAccent(); ON_PEACH = t.getOnAccent();
+        VIOLET = t.getGlows().isEmpty() ? t.getSurface() : t.getGlows().get(0).getColor() | 0xFF000000; PLUM = Skin.shade(VIOLET, 0.6f); PINK = t.getAccent(); ORANGE = t.getAccent();
+        R_CARD = t.getRadius(); R_HERO = Math.min(72, Math.round(t.getRadius() * 1.5f)); LIVE = t.getLive(); TEXT = t.getText(); TEXT2 = Ui.a(0xCC, t.getText());
+    }
 
     static boolean on(Context c) { return "material".equals(Cfg.p(c).getString("home_style", "tvos")) && !TvViewer.simpleMode(c); }
 
@@ -196,6 +210,7 @@ final class Flow {
 
     /** The Material Flow background: deep plum with soft gradient blobs at the edges. */
     static Bitmap wall(int w, int h) {
+        if (mine != null) return Skin.wall(mine, w, h);
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565); // opaque: half the memory, like the other drawn walls
         Canvas c = new Canvas(bm);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -253,6 +268,7 @@ final class Flow {
 
     /** A full-screen surface for sheets (Settings, search, all apps): the background, drawn at the view's size. */
     static Drawable sheet() {
+        if (mine != null) { android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(null, Skin.wall(mine, 480, 270)); d.setFilterBitmap(true); return d; }
         return new Layers() {
             @Override void build(Rect b) {
                 Path all = new Path(); all.addRect(new RectF(b), Path.Direction.CW);

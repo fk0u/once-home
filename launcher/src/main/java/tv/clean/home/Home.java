@@ -87,9 +87,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     // ---------------------------------------------------------------- lifecycle
 
+    private static boolean redrawing;
+    /** Our own redraw after a change of look: the same person is still watching, so nobody is asked who it is. */
+    @Override public void recreate() { redrawing = profiles == null; super.recreate(); }
+
     @Override protected void onCreate(Bundle b) {
         Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
-        GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
+        if (Skin.on(this) == null) GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
         Foreground.watch(this);
         Logos.init(getCacheDir());
@@ -382,7 +386,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         padTitle = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         padTitle.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_apps_title"));
         pad.addView(padTitle, at(112 * (W / 1920f), 64 * (W / 1920f), -1, -1));
-        padSub = Ui.text(this, 19, 500, 0x9EFFF6EC); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
+        padSub = Ui.text(this, 19, 500, Ui.a(0x9E, Ui.TEXT)); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
         padSub.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.apps_hint"));
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
         if (Flow.on(this)) { // Material Flow: a small "Apps" kicker, "All apps" big, the hint under it
@@ -403,8 +407,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         applyLayoutMetrics();
         applyTextScale();
 
-        if (Lock.Profiles.pickerOn(this)) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
-        else { String sp = Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
+        boolean again = redrawing; redrawing = false;
+        if (Lock.Profiles.pickerOn(this) && !again) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
+        else { String sp = again ? prefs.getString("profile", "main") : Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
         Splash.show(this, root, () -> {}); // animated start-up, once per launch of the launcher
         buildChips();
         tick();
@@ -1008,11 +1013,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             padRowsView.addView(t, at(padLeft + i * (padTileW + padGap), y, padTileW, padTileH + 60 * (W / 1920f)));
             boolean inDock = false;
             for (App dk : dock) if (dk.pkg.equals(appItem.pkg)) { inDock = true; break; }
-            TextView label = Ui.text(this, 21, 500, 0xCCFFF6EC);
+            TextView label = Ui.text(this, 21, 500, Ui.a(0xCC, Ui.TEXT));
             label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 21 * (W / 1920f) * 1.15f); label.setShadowLayer(0, 0, 0, 0);
             label.setSingleLine(); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             // the app's real name (banners are not always lettered); a pin icon marks the ones in the Dock
-            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, 0xCCFFF6EC, appItem.label) : appItem.label);
+            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, Ui.a(0xCC, Ui.TEXT), appItem.label) : appItem.label);
             label.setGravity(Gravity.CENTER); label.setTag("label");
             FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams((int) (padTileW + (appItem.icon ? padGap : 0)), -2); // Launchpad names may run under the gap
             if (appItem.icon) ll.leftMargin = (int) (-padGap / 2); ll.topMargin = (int) (padTileH + 16 * (W / 1920f));
@@ -1154,6 +1159,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         // Dock magnification: focused 1.25, neighbours 1.1, others 1 (Compact: focused 1.15 only; Classic: a small lift only).
         String dst = TvViewer.simpleMode(this) ? "tvos" : style(this);
         float fScale = "compact".equals(dst) ? 1.15f : "classic".equals(dst) ? 1.12f : 1.25f, nScale = "tvos".equals(dst) ? 1.1f : 1f;
+        tech.kousozo.tahoetv.core.MyTheme own = Skin.on(this); if (own != null && "tvos".equals(dst)) { fScale = own.getFocusScale(); nScale = 1 + (fScale - 1) * 0.4f; }
         for (int i = 0; i < dockTiles.size(); i++) {
             int dist = row == 0 && !idle ? Math.abs(i - col) : 99;
             float s = dist == 0 ? fScale : dist == 1 ? nScale : 1f;
@@ -1236,13 +1242,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
             if (minimal(this) && chipViews.contains(p)) { // Minimal: chips sit inside one pill, only the focused one lights up
-                p.setBackground(f ? new GlassDrawable(dp(22), 0xF2FFF6EC, dp(1)) : null);
+                p.setBackground(f ? new GlassDrawable(dp(22), Ui.a(0xF2, Ui.TEXT), dp(1)) : null);
             } else if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
                 android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(); gd.setCornerRadius(dp(8));
-                gd.setColor(f ? 0xF2FFF6EC : 0xCC1C1613); p.setBackground(gd);
+                gd.setColor(f ? Ui.a(0xF2, Ui.TEXT) : 0xCC1C1613); p.setBackground(gd);
             } else {
                 GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
-                g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
+                g.fill(f ? Ui.a(0xF2, Ui.TEXT) : Ui.GLASS);
                 p.setBackground(g);
             }
         }
@@ -1704,7 +1710,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             return;
         }
         if (mc() && row < 1) return; // the Figma Home drives the hero
-        if (minimal(this)) { // wallpaper only: no app artwork, previews, hero text or channel shelf
+        if (minimal(this)) { if (Skin.on(this) != null) hero.calm(true); // wallpaper only: no app artwork, previews, hero text or channel shelf
             ui.removeCallbacks(trendTick);
             liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE);
             hero.stopPreview(); hero.context(null);
@@ -1715,6 +1721,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         boolean cf = contentFirst(this) && !TvViewer.simpleMode(this);
+        boolean hello = a == null && !cf && Acct.greeting(this) && part(tv.clean.home.theme.Part.GREETING) && !tv.clean.home.theme.Variant.kids(this); // at rest the greeting is the headline
+        greeting.animate().alpha(hello ? 0f : 1f).setDuration(ms0()).start();
+        hero.calm(a == null && !cf);
         if (cf) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
         heroAction.setVisibility(a == null || !part(tv.clean.home.theme.Part.HERO) ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
@@ -1845,6 +1854,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), Prayer.countdown(this, (Long) n[1]));
         String meta = (phoneMedia != null ? phoneMedia.optString("title") + " — " + phoneMedia.optString("artist") + "  ·  " : "") + p;
         String city = Cfg.s(this, "city", R.string.city);
+        if (hello && greeting.getText().length() > 0) { // "Selamat sore, Ani" with the date over it; weather, place and prayer in one line below
+            StringBuilder line = new StringBuilder();
+            for (String s : new String[]{w, city, meta}) if (s != null && !s.isEmpty()) line.append(line.length() == 0 ? "" : "  ·  ").append(s);
+            hero.text(date, greeting.getText().toString(), line.toString());
+            return;
+        }
         // the weather sits right under the date; the city moves to the line below it
         hero.text(date, w.isEmpty() ? city : w, w.isEmpty() ? meta : city + (meta.isEmpty() ? "" : "  ·  " + meta));
     }
@@ -2085,6 +2100,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (root == null) return;
         boolean homeOwnsFocus = sheet == null && profiles == null && !(mc() && row < 1) && !firstOn();
         root.setDescendantFocusability(homeOwnsFocus ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        // Home moves its own highlight over these; Android must never put its focus there (in Clean, Down in Settings used to land on a pill behind it)
+        for (View v : new View[]{clean, dockLayer, topBar, hero, liveStrip, heroAction}) if (v instanceof ViewGroup) ((ViewGroup) v).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         // the Figma Home underneath must never take focus back (a sheet rebuilding a row used to hand it over)
         if (mediaHome != null) mediaHome.setDescendantFocusability(mc() && sheet == null && profiles == null && row < 1 ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         if (first != null) {

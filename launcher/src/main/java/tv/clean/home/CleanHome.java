@@ -98,7 +98,7 @@ final class CleanHome extends FrameLayout {
         lang = TvViewer.get(h).getLanguage();
         setClipChildren(false);
         variant = tv.clean.home.theme.Variant.of(h, "minimal");
-        light = "light".equals(variant);
+        light = "light".equals(variant); own = Skin.on(h);
         plain = Cfg.cleanWall(h) && !"kids".equals(variant);
         wall = plain && !light;
         if (!wall) setBackgroundColor(light ? 0xFFF3F2EF : "kids".equals(variant) ? 0xFF0D1A2E : Color.BLACK); // Light: paper white; Kids: night blue
@@ -122,12 +122,21 @@ final class CleanHome extends FrameLayout {
     /** The Figma variation: "default", "gameoff" (no Game Day), "light" (paper white) or "kids". */
     String variant = "default";
     boolean light;
+    tech.kousozo.tahoetv.core.MyTheme own; // the viewer's own theme, or null
     /** Nothing changes behind the dock when the focus moves: no glow in the app's colour and no big app name.
      *  wall: over the wallpaper; the paper-white variation keeps its own paper. */
     boolean plain, wall;
 
     /** White text and lines become near-black on the paper-white variation, keeping their alpha. */
-    int ink(int color) { return light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
+    /** The panel behind Clean's menus and its library: smoked grey, or the surface of the viewer's own theme. */
+    static GradientDrawable panelBack(CleanHome c) {
+        int s = c.own == null ? 0 : c.own.getSurface();
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c.own == null ? new int[]{0xFF2A2A2E, 0xFF161618} : new int[]{Tile.blend(s | 0xFF000000, 0xFFFFFFFF, 0.06f), s | 0xFF000000});
+        bg.setCornerRadius((c.own == null ? 20 : Math.min(20, c.own.getRadius() / 2f + 4)) * c.u); bg.setStroke(Math.max(1, (int) c.u), 0x33FFFFFF);
+        return bg;
+    }
+
+    int ink(int color) { return own != null && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | (own.getText() & 0xFFFFFF) : light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
 
     TextView text(float sp, int wght, int color, float spacing) { return rawText(sp, wght, ink(color), spacing); }
 
@@ -173,7 +182,7 @@ final class CleanHome extends FrameLayout {
 
         pills = new LinearLayout(h); pills.setOrientation(LinearLayout.HORIZONTAL); pills.setClipChildren(false); pills.setClipToPadding(false);
         pills.setPadding((int) px(3), (int) px(3), (int) px(3), (int) px(3)); // one round pill for all of them: network, Control Center, profile, settings
-        GradientDrawable one = new GradientDrawable(); one.setCornerRadius(px(24)); one.setColor(light ? 0xFFFFFFFF : 0x8C141416); one.setStroke(Math.max(1, (int) px(1)), light ? 0x1A000000 : 0x2EFFFFFF);
+        GradientDrawable one = new GradientDrawable(); one.setCornerRadius(own != null ? Math.min(px(24), px(own.getButtonRadius() / 2f) + px(3)) : px(24)); one.setColor(own != null ? Ui.a(own.getGlass() ? 0x99 : 0xE6, own.getSurface()) : light ? 0xFFFFFFFF : 0x8C141416); one.setStroke(Math.max(1, (int) px(1)), light ? 0x1A000000 : 0x2EFFFFFF);
         pills.setBackground(one);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2); pl.gravity = Gravity.BOTTOM; pl.bottomMargin = (int) px(6);
         top.addView(pills, pl);
@@ -255,11 +264,11 @@ final class CleanHome extends FrameLayout {
         GradientDrawable g;
         if (!focused && t != libPill && t != lastPill) g = new GradientDrawable(); // the shared pill shows through
         else if (light) { g = new GradientDrawable(); g.setColor(focused ? 0xFF15171C : 0xFFFFFFFF); if (!focused) g.setStroke(Math.max(1, (int) px(1)), 0x1A000000); } // paper white: white pills, the focused one inked
-        else if (focused) { g = new GradientDrawable(); g.setColor(0xF5FFFFFF); }
+        else if (focused) { g = new GradientDrawable(); g.setColor(own != null ? own.getButtonFill() : 0xF5FFFFFF); }
         else { g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x2EFFFFFF, 0x14FFFFFF}); g.setStroke(Math.max(1, (int) px(1)), 0x38FFFFFF); }
-        g.setCornerRadius(px(21));
+        g.setCornerRadius(own != null ? Math.min(px(21), px(own.getButtonRadius() / 2f)) : px(21));
         t.setBackground(g);
-        int c = light ? (focused ? 0xFFFFFFFF : 0xFF15171C) : focused ? 0xFF111111 : 0xFFFFFFFF;
+        int c = own != null ? (focused ? own.getButtonInk() : own.getText()) : light ? (focused ? 0xFFFFFFFF : 0xFF15171C) : focused ? 0xFF111111 : 0xFFFFFFFF;
         t.setTextColor(c);
         if (wall) t.setShadowLayer(focused ? 0 : px(4), 0, 0, 0x73000000);
         for (Drawable d : t.getCompoundDrawablesRelative()) if (d != null) d.setTint(c);
@@ -387,7 +396,7 @@ final class CleanHome extends FrameLayout {
         // the dock band: a dark rounded slab behind the first row (DockDecoration: 22 u at the sides, 14 u above and below)
         if (!apps.isEmpty()) {
             float side = Math.max(0f, Math.min(px(22), bandL - px(1)));
-            GradientDrawable b = new GradientDrawable(); b.setColor(light ? 0xE6FFFFFF : 0xD9141416); b.setCornerRadius(px(26)); b.setStroke(Math.max(1, (int) px(1)), light ? 0x14000000 : 0x1FFFFFFF);
+            GradientDrawable b = new GradientDrawable(); b.setColor(own != null ? Ui.a(own.getGlass() ? 0xB3 : 0xFF, own.getSurface()) : light ? 0xE6FFFFFF : 0xD9141416); b.setCornerRadius(own != null ? px(own.getRadius() / 2f + 8) : px(26)); b.setStroke(Math.max(1, (int) px(1)), light ? 0x14000000 : 0x1FFFFFFF);
             band.setBackground(b);
             FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) band.getLayoutParams();
             bl.width = (int) (bandR - bandL + 2 * side); bl.height = (int) (bandB - bandT + 2 * px(14));
@@ -763,8 +772,7 @@ final class CleanHome extends FrameLayout {
             float u = c.u;
             panel = new LinearLayout(c.h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding((int) (6 * u), (int) (6 * u), (int) (6 * u), (int) (6 * u));
-            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF2A2A2E, 0xFF161618});
-            bg.setCornerRadius(20 * u); bg.setStroke(Math.max(1, (int) u), 0x33FFFFFF);
+            GradientDrawable bg = panelBack(c);
             panel.setBackground(bg); panel.setElevation(12 * u);
             String lang = c.lang;
             if (kind == SETTINGS) {
@@ -873,8 +881,7 @@ final class CleanHome extends FrameLayout {
             all.addAll(c.h.all);
             panel = new LinearLayout(c.h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding((int) (12 * u), (int) (8 * u), (int) (12 * u), (int) (12 * u));
-            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF2A2A2E, 0xFF161618});
-            bg.setCornerRadius(20 * u); bg.setStroke(Math.max(1, (int) u), 0x33FFFFFF);
+            GradientDrawable bg = panelBack(c);
             panel.setBackground(bg); panel.setElevation(16 * u);
             LinearLayout head = new LinearLayout(c.h); head.setGravity(Gravity.CENTER_VERTICAL);
             head.setPadding((int) (12 * u), (int) (4 * u), (int) (8 * u), (int) (4 * u));
@@ -984,12 +991,12 @@ final class CleanHome extends FrameLayout {
     static final class Glass extends View {
         final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), spec = new Paint(Paint.ANTI_ALIAS_FLAG),
                 rim = new Paint(Paint.ANTI_ALIAS_FLAG), glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final RectF r = new RectF(); final float u; float radius;
+        final RectF r = new RectF(); final float u; float radius; final int tint; // white, or the focus colour of the viewer's own theme
 
         Glass(Context c, float u) {
             super(c);
-            this.u = u; radius = 20 * u;
-            rim.setStyle(Paint.Style.STROKE); rim.setStrokeWidth(1.5f * u); rim.setColor(0xCCFFFFFF);
+            this.u = u; radius = 20 * u; tint = Skin.on(c) == null ? 0xFFFFFF : Skin.on(c).getFocus() & 0xFFFFFF;
+            rim.setStyle(Paint.Style.STROKE); rim.setStrokeWidth(1.5f * u); rim.setColor(0xCC000000 | tint);
             glow.setStyle(Paint.Style.STROKE);
             setLayerType(LAYER_TYPE_HARDWARE, null);
             setFocusable(false); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -1009,7 +1016,7 @@ final class CleanHome extends FrameLayout {
             glow.setStrokeWidth(step + 0.5f);
             for (int i = 0; i < rings; i++) {
                 float o = step * (i + 0.5f), t = 1f - (float) i / rings;
-                glow.setColor(Math.round(0x30 * t) << 24 | 0xFFFFFF);
+                glow.setColor(Math.round(0x30 * t) << 24 | tint);
                 c.drawRoundRect(r.left - o, r.top - o, r.right + o, r.bottom + o, radius + o, radius + o, glow);
             }
             c.drawRoundRect(r, radius, radius, fill);

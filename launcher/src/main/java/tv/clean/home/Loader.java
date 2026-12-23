@@ -23,7 +23,7 @@ final class Loader extends LinearLayout {
     Loader(Context c) {
         super(c);
         setOrientation(VERTICAL); setGravity(Gravity.CENTER);
-        setBackgroundColor(0xCC15100D); // dim the picture behind (black on first tune, last frame on reconnect)
+        setBackgroundColor(Ui.a(0xCC, Ui.SCRIM)); // dim the picture behind (black on first tune, last frame on reconnect)
         float d = Ui.dp(c, 1);
 
         tile = new FrameLayout(c);

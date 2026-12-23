@@ -34,7 +34,7 @@ final class Rekaman extends FrameLayout implements Sheet {
         setClickable(true);
         TextView title = tv(I18n.get(lang, "tv.mh_tab_rec"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        TextView hint = tv(I18n.get(lang, "tv.rec_hint"), 19, 500, 0x9EFFF6EC);
+        TextView hint = tv(I18n.get(lang, "tv.rec_hint"), 19, 500, Ui.a(0x9E, Ui.TEXT));
         addAt(hint, 112, 128, -2, -2);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
         list = new LinearLayout(h); list.setOrientation(LinearLayout.VERTICAL);
@@ -53,7 +53,7 @@ final class Rekaman extends FrameLayout implements Sheet {
         list.removeAllViews();
         File[] files = dir().listFiles((d, n) -> n.endsWith(".ts"));
         if (files == null || files.length == 0) {
-            TextView empty = tv(I18n.get(lang, "tv.rec_empty"), 30, 600, 0xCCFFF6EC);
+            TextView empty = tv(I18n.get(lang, "tv.rec_empty"), 30, 600, Ui.a(0xCC, Ui.TEXT));
             empty.setSingleLine(false); empty.setPadding(px(8), px(24), px(8), 0);
             list.addView(empty);
             return;
@@ -75,7 +75,7 @@ final class Rekaman extends FrameLayout implements Sheet {
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
         col.addView(tv(name, 30, 600, Ui.TEXT));
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2); ml.topMargin = px(6);
-        col.addView(tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, 0xCCFFF6EC), ml);
+        col.addView(tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, Ui.a(0xCC, Ui.TEXT)), ml);
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
         TextView del = tv(I18n.get(lang, "tv.cari_delete"), 24, 600, Ui.TEXT);
         del.setPadding(px(28), px(14), px(28), px(14));

@@ -73,7 +73,7 @@ public class Lock extends DreamService {
                 String[] names = dir == null ? null : dir.list();
                 if (names != null) { Arrays.sort(names); for (String n : names) if (n.matches("(?i).*\\.(jpe?g|png|webp)")) walls.add(new File(dir, n).getPath()); }
             }
-            if (Hero.wallMode(c).equals("default")) walls.clear();
+            if (Hero.wallMode(c).equals("default") || Skin.on(c) != null && "theme".equals(Hero.wallPick(c))) walls.clear();
             index = c.getSharedPreferences("home", Context.MODE_PRIVATE).getInt("wp", 0);
         }
 

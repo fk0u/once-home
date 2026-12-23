@@ -68,6 +68,7 @@ public class Onboarding extends Activity {
 
     void finishSetup() {
         TvViewer.save(this, build());
+        if (!homeStyle.equals(Cfg.p(this).getString("home_style", "tvos"))) Skin.off(this); // another look was picked: the viewer's own theme goes
         Cfg.p(this).edit().putString("home_style", homeStyle).putBoolean("live_preview", livePreview).commit();
         getSharedPreferences("live", MODE_PRIVATE).edit().putString("live_layout", liveLayout).putBoolean("setup_done", true).apply();
         DeviceProfiler.refresh(this);

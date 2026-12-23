@@ -36,7 +36,7 @@ final class Film extends FrameLayout implements Sheet {
         setClickable(true);
         TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        addAt(tv(I18n.get(lang, Flow.on(h) ? "tv.flow_film_hint" : "tv.film_hint"), 19, 500, 0x9EFFF6EC), 112, 128, -2, -2);
+        addAt(tv(I18n.get(lang, Flow.on(h) ? "tv.flow_film_hint" : "tv.film_hint"), 19, 500, Ui.a(0x9E, Ui.TEXT)), 112, 128, -2, -2);
         if (!h.kids()) { // most of what people look for is on a streaming service, not in this library
             where = tv(I18n.get(lang, "watch.title"), 24, 600, Ui.TEXT); where.setGravity(Gravity.CENTER); where.setPadding(px(36), 0, px(36), 0);
             where.setText(Ui.iconText(where, R.drawable.ic_search_cari, Ui.TEXT, where.getText())); where.setBackground(pill(false));
@@ -57,7 +57,7 @@ final class Film extends FrameLayout implements Sheet {
         List<FilmLibrary.Title> movies = new ArrayList<>(), series = new ArrayList<>();
         for (FilmLibrary.Title t : Live.library) (t.getKind() == FilmLibrary.Kind.Series ? series : movies).add(t);
         if (movies.isEmpty() && series.isEmpty()) {
-            TextView empty = tv(I18n.get(lang, "tv.film_empty"), 30, 600, 0xCCFFF6EC);
+            TextView empty = tv(I18n.get(lang, "tv.film_empty"), 30, 600, Ui.a(0xCC, Ui.TEXT));
             empty.setSingleLine(false); empty.setMaxLines(4); empty.setPadding(px(8), px(24), px(8), 0);
             body.addView(empty, new LinearLayout.LayoutParams(px(1400), -2));
             return;
@@ -98,7 +98,7 @@ final class Film extends FrameLayout implements Sheet {
         TextView name = tv(t.getTitle(), 20, 600, Ui.TEXT);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2); nl.topMargin = px(10);
         col.addView(name, nl);
-        col.addView(tv(sub, 16, 500, 0x99FFF6EC), new LinearLayout.LayoutParams(w, -2));
+        col.addView(tv(sub, 16, 500, Ui.a(0x99, Ui.TEXT)), new LinearLayout.LayoutParams(w, -2));
         col.setPadding(px(8), px(8), px(8), px(8));
         col.setFocusable(true); col.setFocusableInTouchMode(true); col.setClickable(true);
         col.setOnFocusChangeListener((v, fo) -> { if (fo) warm(col); col.setBackground(frame(fo)); col.animate().scaleX(fo ? 1.06f : 1f).scaleY(fo ? 1.06f : 1f).setDuration(Ui.dur(home, Ui.FAST)).start(); });
