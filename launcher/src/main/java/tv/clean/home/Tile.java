@@ -190,6 +190,29 @@ final class Tile extends FrameLayout {
         return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
     }
 
+    /** Clean's dock: the app's icon filling a square to its edges; a round or small icon sits on its own colour. */
+    static Drawable square(Context c, Drawable icon) {
+        int S = 168;
+        Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        if (icon == null) { cv.drawColor(0xFF3A3A3C); return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm); }
+        if (android.os.Build.VERSION.SDK_INT >= 26 && icon instanceof android.graphics.drawable.AdaptiveIconDrawable) { // both layers, without the launcher's mask
+            android.graphics.drawable.AdaptiveIconDrawable a = (android.graphics.drawable.AdaptiveIconDrawable) icon;
+            for (Drawable l : new Drawable[]{a.getBackground(), a.getForeground()}) if (l != null) { int o = S / 5; l.setBounds(-o, -o, S + o, S + o); l.draw(cv); }
+            return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+        }
+        icon.setBounds(0, 0, S, S); icon.draw(cv);
+        boolean full = Color.alpha(bm.getPixel(S / 12, S / 12)) > 200 && Color.alpha(bm.getPixel(S - S / 12, S - S / 12)) > 200;
+        if (!full) {
+            bm.eraseColor(0); int avg = Ui.average(icon) | 0xFF000000;
+            cv.drawColor(blend(avg, Color.luminance(avg) > 0.6f ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
+            int w = icon.getIntrinsicWidth(), h = icon.getIntrinsicHeight(), box = Math.round(S * 0.72f), iw = box, ih = box;
+            if (w > 0 && h > 0 && w != h) { if (w > h) ih = box * h / w; else iw = box * w / h; }
+            icon.setBounds((S - iw) / 2, (S - ih) / 2, (S + iw) / 2, (S + ih) / 2); icon.draw(cv);
+        }
+        return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+    }
+
     /** Classic 2013 menu tile for apps without a banner: a vivid gradient in the icon's colour with the icon centred. */
     static Drawable classicBanner(Context c, Drawable icon) {
         Bitmap bm = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888);

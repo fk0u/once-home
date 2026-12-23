@@ -133,7 +133,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         });
         About.dailyCheck(this);
-        Live.fetch(this, l -> { if (cleanOn() && !isDestroyed()) clean.showLast(); if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
+        Live.fetch(this, l -> { if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
         dockSize = Math.max(4, Math.min(7, getResources().getInteger(R.integer.dock_size)));
         rawCols = Math.max(4, Math.min(7, getResources().getInteger(R.integer.columns)));
         cols = DockGrid.effectiveCols(rawCols, TvViewer.simpleMode(this));
@@ -782,7 +782,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
         dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
         if (minBox != null) minBox.setVisibility(View.GONE);
-        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE);
+        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
         clean.setVisibility(View.VISIBLE);
     }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;

@@ -32,7 +32,7 @@ final class Film extends FrameLayout implements Sheet {
         super(h);
         MediaScraper.setTmdbKey(Cfg.key("tmdb_key", BuildConfig.TMDB_API_KEY));
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
-        setBackground(Flow.on(h) ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
+        setBackground(Look.page(h));
         setClickable(true);
         TextView title = tv(I18n.get(lang, "tv.mh_tab_film"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);

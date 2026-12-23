@@ -49,7 +49,7 @@ final class Tonton extends FrameLayout implements Sheet {
         if (t != null) detail(t); else list();
     }
 
-    static Drawable sheetBg(Home h) { return Flow.on(h) ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}); }
+    static Drawable sheetBg(Home h) { return Look.page(h); }
 
     static String country(Home h) { String c = TvViewer.get(h).getCountry(); return c == null || c.isEmpty() ? tech.kousozo.tahoetv.core.Region.HOME : c; }
 

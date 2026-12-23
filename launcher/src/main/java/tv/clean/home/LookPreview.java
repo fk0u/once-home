@@ -27,7 +27,7 @@ final class LookPreview extends Drawable {
         Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG); bp.setShader(sh); r.set(0, 0, 160 * u, 90 * u); c.drawRoundRect(r, 6 * u, 6 * u, bp);
         int text = own.getText(), dim = Ui.a(0x88, text), card = own.getSurface(), a = own.getAccent(), f = own.getFocus();
         float q = Math.min(own.getRadius() / 8f, 6), bq = Math.min(own.getButtonRadius() / 6f, 4); java.util.Set<String> no = own.getHidden();
-        if (!no.contains("clock")) fill(c, "minimal".equals(id) ? 9 : 130, 7, 22, 6, 2, text, u);
+        if (!no.contains("clock") && !"minimal".equals(id)) fill(c, 130, 7, 22, 6, 2, text, u);
         switch (id) {
             case "material":
                 fill(c, 8, 6, 44, 8, 4, Ui.a(0x33, text), u); fill(c, 9, 7, 14, 6, 3, own.getButtonFill(), u);
@@ -36,10 +36,11 @@ final class LookPreview extends Drawable {
                 for (int i = 0; i < 4; i++) fill(c, 6 + i * 38, 74, 34, 14, q, card, u);
                 break;
             case "minimal":
-                if (!no.contains("greeting")) fill(c, 9, 17, 34, 3, 1.5f, dim, u);
-                for (int i = 0; i < 3; i++) fill(c, 104 + i * 17, 8, 14, 7, bq, i == 2 ? own.getButtonFill() : Ui.a(0x40, text), u);
-                fill(c, 6, 55, 148, 26, Math.max(q, 3), card, u);
-                for (int i = 0; i < 4; i++) fill(c, 10 + i * 36, 59, 32, 18, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
+                if (!no.contains("greeting")) fill(c, 64, 10, 32, 3, 1.5f, dim, u);
+                fill(c, 44, 18, 32, 24, 5, text, u); fill(c, 84, 18, 32, 24, 5, text, u); fill(c, 60, 47, 40, 3, 1.5f, dim, u);
+                fill(c, 144, 7, 9, 9, bq, card, u);
+                fill(c, 32, 66, 96, 19, Math.max(q, 3), card, u);
+                for (int i = 0; i < 6; i++) fill(c, 36.5f + i * 15, 69.5f, 12, 12, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
                 break;
             default:
                 if (!no.contains("greeting")) fill(c, 10, 12, 30, 3, 1.5f, dim, u);
@@ -78,14 +79,14 @@ final class LookPreview extends Drawable {
                 fill(c, 8, 8, 70, 6, 2, 0xCCFFF6EC, u);
                 for (int row = 0; row < 4; row++) for (int i = 0; i < 8; i++) fill(c, 8 + i * 18.5f, 22 + row * 16.5f, 15, 13, 3, row == 0 && i == 0 ? 0xFFFFB066 : 0x33FFFFFF, u);
                 break;
-            case "minimal": // Clean: clock and date top left, pills top right, the app's name over a dock band of four
-                fill(c, 0, 0, 160, 90, 0, 0x33B4141E, u);
-                fill(c, 9, 7, 26, 10, 2, 0xEEFFFFFF, u); fill(c, 38, 11, 28, 4, 2, 0x88FFFFFF, u);
-                for (int i = 0; i < 3; i++) fill(c, 104 + i * 17, 8, 14, 7, 3.5f, 0x40FFFFFF, u);
-                fill(c, 9, 44, 30, 7, 2, 0xEEFFFFFF, u);
-                fill(c, 6, 55, 148, 26, 6, 0xCC141416, u);
-                for (int i = 0; i < 4; i++) fill(c, 10 + i * 36, 59, 32, 18, 3, i == 0 ? 0xFFFFFFFF : 0x55FFFFFF, u);
-                fill(c, 10, 86, 32, 4, 2, 0x33FFFFFF, u);
+            case "minimal": // Clean: the wallpaper, a large clock in the middle, one button and a dock of icons
+                fill(c, 0, 0, 160, 90, 6, 0xFF3E5C76, u); fill(c, 0, 46, 160, 44, 6, 0xFF2B4030, u);
+                fill(c, 64, 10, 32, 3, 1.5f, 0x99FFFFFF, u);
+                fill(c, 44, 18, 32, 24, 5, 0xF2FFFFFF, u); fill(c, 84, 18, 32, 24, 5, 0xF2FFFFFF, u);
+                fill(c, 60, 47, 40, 3, 1.5f, 0x99FFFFFF, u);
+                fill(c, 144, 7, 9, 9, 4.5f, 0x66FFFFFF, u);
+                fill(c, 32, 66, 96, 19, 6, 0x59101014, u);
+                for (int i = 0; i < 6; i++) fill(c, 36.5f + i * 15, 69.5f, 12, 12, 3, i == 0 ? 0xFFFFFFFF : 0x73FFFFFF, u);
                 break;
             case "modern": // Live: list left, detail right
                 for (int i = 0; i < 6; i++) fill(c, 6, 8 + i * 13.5f, 62, 11, 3, i == 1 ? 0xFFFFB066 : 0x26FFFFFF, u);

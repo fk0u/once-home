@@ -38,7 +38,7 @@ final class Cari extends FrameLayout implements Sheet {
         super(h);
         query.append(start);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
-        setBackground(Flow.on(h) ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM})); // Material Flow: plum with blobs
+        setBackground(Look.page(h)); // Material Flow: plum with blobs
         setClickable(true);
 
         TextView title = tv(I18n.get(lang, "tv.cari_title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);

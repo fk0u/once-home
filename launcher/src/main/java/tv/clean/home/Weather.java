@@ -93,7 +93,7 @@ final class Weather {
             super(c);
             this.data = data;
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF00A0C14);
+            setBackground(Look.page(getContext(), 0xF00A0C14));
             JSONObject cur = data.optJSONObject("current");
             skyView = new Sky_View(c);
             addView(skyView, new LayoutParams(-1, -1));

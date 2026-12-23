@@ -58,6 +58,7 @@ final class Ui {
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
         switch (s) {
             case "material": ACCENT = Flow.LILAC; ON_ACCENT = Flow.ON_LILAC; RING = Flow.LILAC; R_SMALL = 28; BG_TOP = Flow.BG; BG_BOTTOM = Flow.BG2; break; // Material Flow
+            case "minimal": ACCENT = 0xFFFFFFFF; ON_ACCENT = 0xFF111113; RING = 0xFFFFFFFF; BG_TOP = 0xFF1E1E22; BG_BOTTOM = 0xFF0B0B0D; break; // Clean: white on the wallpaper, no colour of its own
             case "mac": ACCENT = 0xFF0A84FF; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF0A84FF; BG_TOP = 0xFF2C2C2E; BG_BOTTOM = 0xFF161618; break;
             case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
             case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;

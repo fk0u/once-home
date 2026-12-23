@@ -29,7 +29,7 @@ final class ConnectSheets {
             home = h;
             String lang = TvViewer.get(h).getLanguage();
             float d = Ui.dp(h, 1);
-            setBackgroundColor(0xF2080A10);
+            setBackground(Look.page(getContext(), 0xF2080A10));
             Ui.crumb(this, R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"));
             LinearLayout left = new LinearLayout(h); left.setOrientation(LinearLayout.VERTICAL);
             TextView eb = Ui.eyebrow(h, Ui.TEXT_3); eb.setText(I18n.get(lang, "tv.pair_eb"));

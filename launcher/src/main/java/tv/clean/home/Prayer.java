@@ -484,7 +484,7 @@ final class Prayer {
             String lang = TvViewer.get(c).getLanguage();
             Locale loc = Locale.forLanguageTag(lang);
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF517110E);
+            setBackground(Look.page(getContext(), 0xF517110E));
             Ui.crumb(this, R.drawable.ic_moon_star, title(c));
             boolean islam = islam(c);
 

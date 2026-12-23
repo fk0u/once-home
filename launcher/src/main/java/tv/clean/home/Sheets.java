@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
@@ -51,12 +52,16 @@ final class Sheets {
         int roundSize; // > 0: icon-only tiles are circles of this size
         final float d;
         final float S; // Figma 1920 grid
+        final int look; // which theme draws it (Look)
         final boolean fromEnd; // docked right (Control Center): slides in from the edge instead of fading in
 
         Grid(Home h, int widthDp, int gravity) {
             super(h);
             home = h; d = Ui.dp(h, 1); S = h.W / 1920f; fromEnd = (gravity & Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == Gravity.END;
-            setBackgroundColor(Cfg.plain(getContext()) ? 0xFF15181D : Ui.a(0x99, Ui.SCRIM)); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
+            look = Look.of(h);
+            if (look == Look.TVOS) setBackgroundColor(Ui.a(0x99, Ui.SCRIM)); // 60 % ember scrim: flat, no live blur on 1 GB sticks (motion.html#control-center)
+            else if (look == Look.FLOW) setBackgroundColor(Ui.a(0xB3, Flow.BG2));
+            else setBackground(Look.page(h));
             panel = new LinearLayout(h); panel.setOrientation(LinearLayout.VERTICAL);
             panel.setPadding(Math.round(48 * S), Math.round(48 * S), Math.round(48 * S), Math.round(48 * S));
             setClickable(true);
@@ -64,17 +69,23 @@ final class Sheets {
             scroll = new ScrollView(h);
             scroll.setClickable(true);
             scroll.setVerticalScrollBarEnabled(false); scroll.setFillViewport(false);
-            scroll.setBackground(new GlassDrawable(44 * S, Ui.a(0xF0, Ui.PANEL), Math.max(1f, S)));
-            Ui.clip(scroll, 44 * S);
+            if (look == Look.TVOS) scroll.setBackground(new GlassDrawable(44 * S, Ui.a(0xF0, Ui.PANEL), Math.max(1f, S)));
+            else if (look == Look.FLOW) { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(64 * S); g.setColor(Flow.BG); scroll.setBackground(g); }
+            Ui.clip(scroll, look == Look.FLOW ? 64 * S : look == Look.TVOS ? 44 * S : 0);
+            panel.setClipChildren(false); panel.setClipToPadding(false); // a focused control may grow past its row
             scroll.addView(panel, new ScrollView.LayoutParams(-1, -2));
             float want = (gravity & Gravity.END) != 0 ? Math.max(widthDp * d, 860 * S) : widthDp * d; // the Control Center is the Figma 860-wide sheet
             int responsiveW = (int) Math.min(want, Math.max(280 * d, h.W - 32 * d));
             LayoutParams lp = new LayoutParams(responsiveW, -2, gravity);
             lp.topMargin = lp.bottomMargin = lp.rightMargin = lp.leftMargin = Math.round(48 * S);
             addView(scroll, lp);
+            if (look == Look.CLASSIC) classicFrame();
         }
 
         abstract void fill();
+
+        /** The dim behind a small sheet. Clean and Classic have a page of their own there. */
+        final void dim(int argb) { if (look == Look.TVOS || look == Look.FLOW) setBackgroundColor(argb); }
 
         void header(String eyebrow, String title) {
             TextView e = Ui.eyebrow(getContext(), Ui.TEXT_3); e.setText(eyebrow);
@@ -85,14 +96,22 @@ final class Sheets {
 
         void add(Item... items) { rows.add(Arrays.asList(items)); }
 
+        /** Classic is a list menu: one control to a row. Number pads keep their keys side by side. */
+        private void menuRows() {
+            if (look != Look.CLASSIC || rows.isEmpty() || rows.get(0).get(0).icon == 0) return;
+            List<List<Item>> one = new ArrayList<>();
+            for (List<Item> row : rows) for (Item it : row) one.add(java.util.Collections.singletonList(it));
+            rows.clear(); rows.addAll(one);
+        }
+
         void rebuild() {
             int keepR = r, keepC = c;
             panel.removeAllViews(); rows.clear(); views.clear();
-            fill();
+            fill(); menuRows();
             for (int rIdx = 0; rIdx < rows.size(); rIdx++) {
                 List<Item> row = rows.get(rIdx);
-                LinearLayout line = new LinearLayout(getContext());
-                boolean rounds = roundSize > 0 && !row.isEmpty() && row.get(0).round;
+                LinearLayout line = new LinearLayout(getContext()); line.setClipChildren(false);
+                boolean rounds = roundSize > 0 && !row.isEmpty() && row.get(0).round && look != Look.CLASSIC;
                 List<View> vs = new ArrayList<>();
                 for (int i = 0; i < row.size(); i++) {
                     final Item it = row.get(i);
@@ -108,12 +127,12 @@ final class Sheets {
                         if (cur.enter != null) { cur.enter.run(); if (cur.adjust != null && isAttachedToWindow()) refresh(); } // steppers: OK changes the value too
                         else if (cur.adjust != null) { cur.adjust.by(1); refresh(); }
                     });
-                    LinearLayout.LayoutParams lp = it.round && roundSize > 0 ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -1, 1); // tiles beside each other are equally tall
-                    if (i > 0) lp.setMarginStart(it.round && roundSize > 0 ? 0 : (int) (10 * d));
+                    LinearLayout.LayoutParams lp = rounds ? new LinearLayout.LayoutParams(roundSize, roundSize) : new LinearLayout.LayoutParams(0, -1, 1); // tiles beside each other are equally tall
+                    if (i > 0) lp.setMarginStart(rounds ? 0 : (int) (10 * d));
                     if (rounds && i > 0) line.addView(new Space(getContext()), new LinearLayout.LayoutParams(0, 1, 1)); // circles spread across the row
                     line.addView(v, lp); vs.add(v);
                 }
-                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = (int) ((roundSize > 0 ? 12 : 8) * d);
+                LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = look == Look.CLASSIC ? 0 : (int) ((roundSize > 0 ? 12 : 8) * d);
                 panel.addView(line, ll);
                 views.add(vs);
             }
@@ -131,7 +150,7 @@ final class Sheets {
             List<List<Item>> old = new ArrayList<>(rows);
             int kids = panel.getChildCount();
             rows.clear();
-            fill();
+            fill(); menuRows();
             while (panel.getChildCount() > kids) panel.removeViewAt(kids); // fill() may add a header again: drop it
             boolean same = rows.size() == old.size();
             for (int i = 0; same && i < rows.size(); i++) same = rows.get(i).size() == old.get(i).size();
@@ -160,6 +179,7 @@ final class Sheets {
         /** Figma control tile: 28 radius, 24 padding; icon above title and caption, or (wide / slider) icon beside them. */
         View tile(Item it) {
             Context ctx = getContext();
+            if (look == Look.CLASSIC && it.icon != 0) return menuRow(ctx, it);
             if (it.round || it.big) {
                 LinearLayout t = new LinearLayout(ctx); t.setOrientation(LinearLayout.VERTICAL); t.setGravity(Gravity.CENTER);
                 t.setContentDescription(it.title);
@@ -208,10 +228,51 @@ final class Sheets {
             return styled(t, it);
         }
 
+        /** Classic: a line of a list menu, the value in grey at the right. */
+        private View menuRow(Context ctx, Item it) {
+            LinearLayout t = new LinearLayout(ctx); t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setPadding(Math.round(28 * S), 0, Math.round(28 * S), 0); t.setMinimumHeight(Math.round(82 * S));
+            t.setContentDescription(it.title + (it.sub != null && !it.sub.isEmpty() ? ", " + it.sub : ""));
+            TextView ti = ptv(ctx, it.title, 30, 600, Ui.TEXT);
+            if (it.level < 0) ti.setTag("t");
+            t.addView(ti, new LinearLayout.LayoutParams(it.level >= 0 ? -2 : 0, -2, it.level >= 0 ? 0 : 1));
+            if (it.level >= 0) {
+                Slider sl = new Slider(ctx, it.level); sl.setTag("sl");
+                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, Math.max(6, Math.round(12 * S)), 1); sp.setMarginStart(Math.round(28 * S)); sp.setMarginEnd(Math.round(24 * S)); t.addView(sl, sp);
+                TextView num = ptv(ctx, pct(it.sub), 26, 500, Ui.TEXT); num.setTag("t"); t.addView(num);
+            } else if (it.sub != null && !cleanSub(it.sub).isEmpty()) {
+                TextView sb = ptv(ctx, cleanSub(it.sub), 24, 500, Ui.TEXT_2); sb.setTag("s"); sb.setMaxWidth(Math.round(300 * S));
+                LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.setMarginStart(Math.round(20 * S)); t.addView(sb, sl);
+            }
+            if (it.on) { ImageView ok = Ui.icon(ctx, R.drawable.ic_check, 20, Ui.TEXT); LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(Math.round(30 * S), Math.round(30 * S)); ol.setMarginStart(Math.round(16 * S)); t.addView(ok, ol); }
+            return styled(t, it);
+        }
+
+        /** Classic: the picture and the name of the focused line at the left, as on the 2013 menus. */
+        private void side(Item it) {
+            if (look != Look.CLASSIC || it.icon == 0 || art == null) return;
+            art.setImageResource(it.icon); artName.setText(it.title);
+        }
+        ImageView art; TextView artName;
+        private void classicFrame() {
+            LinearLayout left = new LinearLayout(getContext()); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
+            art = Ui.icon(getContext(), R.drawable.ic_settings, 20, 0xE6FFFFFF);
+            left.addView(art, new LinearLayout.LayoutParams(Math.round(300 * S), Math.round(300 * S)));
+            artName = ptv(getContext(), "", 40, 600, Ui.TEXT); artName.setGravity(Gravity.CENTER); artName.setMaxWidth(Math.round(700 * S));
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); al.topMargin = Math.round(48 * S); left.addView(artName, al);
+            LayoutParams lp = new LayoutParams(Math.round(760 * S), -2, Gravity.CENTER_VERTICAL | Gravity.START); lp.setMarginStart(Math.round(112 * S)); addView(left, lp);
+            LayoutParams sp = (LayoutParams) scroll.getLayoutParams();
+            sp.width = Math.round(840 * S); sp.gravity = Gravity.CENTER_VERTICAL | Gravity.END; sp.setMarginEnd(Math.round(112 * S)); sp.topMargin = sp.bottomMargin = Math.round(72 * S);
+            panel.setPadding(0, Math.round(8 * S), 0, Math.round(8 * S));
+        }
+
         private View styled(LinearLayout t, Item it) {
             Context ctx = getContext();
             float rad = it.round ? roundSize / 2f : it.pill || it.level >= 0 ? 60 * S : it.big ? 44 * S : 28 * S;
-            t.setBackground(new GlassDrawable(rad, Ui.cardFill(ctx, it.on ? 0x2E5CD1FF : base), Ui.highContrast(ctx) ? 2 * d : 0));
+            if (look == Look.FLOW && !it.round) rad = 36 * S; // a rounded tile, a pill once it is on or focused
+            Look.Face f = Look.face(ctx, rad).base(base).set(false, it.on);
+            if (it.round) f.shape(new int[]{1, 4, 2, 3}[it.icon % 4]);
+            t.setBackground(f);
             return t;
         }
 
@@ -223,20 +284,25 @@ final class Sheets {
                 boolean f = i == r && j == c;
                 View v = views.get(i).get(j);
                 Item it = rows.get(i).get(j);
-                ((GlassDrawable) v.getBackground()).fill(f ? Ui.focusFill(v.getContext(), Ui.a(0xF2, Ui.TEXT)) : Ui.cardFill(v.getContext(), it.on ? 0x2E5CD1FF : base));
-                int col = f ? Ui.INK : Ui.TEXT;
+                ((Look.Face) v.getBackground()).set(f, it.on);
+                int col = Look.ink(v.getContext(), f, it.on);
                 ImageView ic = v.findViewWithTag("g");
                 if (ic != null) ic.setImageTintList(Ui.tint(col));
                 for (String tag : TEXT_TAGS) {
                     TextView tv = v.findViewWithTag(tag);
-                    if (tv != null) { tv.setTextColor(tag.equals("s") ? (f ? 0xB31A1411 : Ui.TEXT_2) : col); tv.setShadowLayer(0, 0, 0, 0); }
+                    if (tv != null) { tv.setTextColor(tag.equals("s") ? Look.ink2(v.getContext(), f, it.on) : col); tv.setShadowLayer(0, 0, 0, 0); }
                 }
                 Slider sl = v.findViewWithTag("sl");
-                if (sl != null) { sl.dark = f; sl.invalidate(); }
-                v.animate().scaleX(f ? (it.round ? 1.1f : 1.04f) : 1f).scaleY(f ? (it.round ? 1.1f : 1.04f) : 1f).setDuration(Ui.dur(v.getContext(), Ui.FAST)).start();
+                if (sl != null) { sl.ink = col; sl.invalidate(); }
+                if (f) side(it);
+                float big = look == Look.CLASSIC || !f ? 1f : it.round ? 1.1f : 1.03f;
+                v.animate().scaleX(big).scaleY(big).setDuration(Ui.dur(v.getContext(), Ui.FAST)).start();
             }
             View line = (View) views.get(r).get(c).getParent();
-            scroll.post(() -> scroll.smoothScrollTo(0, Math.max(0, line.getTop() - (int) (60 * d))));
+            scroll.post(() -> { // only as far as the line needs, with the next one showing
+                int room = (int) (72 * d), top = line.getTop() - room, bottom = line.getBottom() + room - scroll.getHeight(), y = scroll.getScrollY();
+                if (r == 0 || y > Math.max(0, top)) scroll.smoothScrollTo(0, r == 0 ? 0 : Math.max(0, top)); else if (y < bottom) scroll.smoothScrollTo(0, bottom);
+            });
         }
 
         @Override public boolean key(KeyEvent e) {
@@ -270,12 +336,12 @@ final class Sheets {
     }
 
     static final class Slider extends View {
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float level; boolean dark;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); float level; int ink = Ui.TEXT;
         Slider(Context c, float level) { super(c); this.level = level; }
         @Override protected void onDraw(Canvas c) {
             float h = getHeight(), w = getWidth();
-            p.setColor(dark ? 0x26000000 : 0x33FFFFFF); c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
-            p.setColor(dark ? Ui.INK : Ui.TEXT); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
+            p.setColor(Ui.a(0x38, ink)); c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
+            p.setColor(ink); c.drawRoundRect(0, 0, Math.max(h, w * level), h, h / 2, h / 2, p);
         }
     }
 
@@ -332,6 +398,7 @@ final class Sheets {
         Control(Home h) {
             super(h, 440, Gravity.END | Gravity.TOP);
             dock(this);
+            if (!h.kids()) r = look == Look.CLASSIC ? 2 : 1; // Wi-Fi: a second OK never turns the TV off
             rebuild();
         }
 
@@ -339,13 +406,20 @@ final class Sheets {
         static void dock(Grid g) {
             float S = g.S;
             g.base = 0x26FFFFFF;
+            g.roundSize = Math.round(84 * S);
+            if (g.look == Look.CLASSIC) return; // the list menu fills the page already
             // one solid card on the right, kept clear of the dock: it scrolls instead of running into the app row
-            g.scroll.setBackground(new GlassDrawable(40 * S, Ui.a(0xEB, Ui.PANEL), Math.max(1f, S)));
+            if (g.look == Look.TVOS) g.scroll.setBackground(new GlassDrawable(40 * S, Ui.a(0xEB, Ui.PANEL), Math.max(1f, S)));
             g.panel.setPadding(Math.round(24 * S), Math.round(24 * S), Math.round(24 * S), Math.round(24 * S));
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) g.scroll.getLayoutParams();
             lp.gravity = Gravity.END | Gravity.TOP;
-            lp.width = Math.round(620 * S); lp.topMargin = Math.round(120 * S); lp.bottomMargin = Math.round(56 * S); lp.rightMargin = Math.round(96 * S);
-            g.roundSize = Math.round(84 * S);
+            lp.width = Math.round(670 * S); lp.topMargin = Math.round(120 * S); lp.bottomMargin = Math.round(56 * S); lp.rightMargin = Math.round(96 * S);
+            if (g.look == Look.FLOW) { // a sheet along the whole right side
+                g.panel.setPadding(Math.round(36 * S), Math.round(40 * S), Math.round(36 * S), Math.round(40 * S));
+                lp.width = Math.round(720 * S); lp.height = -1; lp.topMargin = lp.bottomMargin = lp.rightMargin = Math.round(28 * S); g.roundSize = Math.round(112 * S);
+                return;
+            }
+            if (g.look == Look.CLEAN) { lp.width = Math.round(700 * S); lp.topMargin = lp.bottomMargin = 0; lp.rightMargin = Math.round(80 * S); lp.gravity = Gravity.END | Gravity.CENTER_VERTICAL; return; } // capsules on the softened wallpaper, no panel
             g.setBackgroundColor(0xD90E0A08); // the Home behind is dimmed enough that the dock does not compete with the panel
         }
 
@@ -368,20 +442,18 @@ final class Sheets {
             Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
             Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });
             Item profiles = round(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"), () -> { h.closeSheet(); h.showProfiles(); });
-            if (h.kids()) {
-                add(prayer, guide, arcade, weather);
-                add(profiles);
-                return;
-            }
-            add(prayer, guide, arcade, weather);
-            add(round(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), () -> { h.closeSheet(); h.openAssistant(); }),
+            if (h.kids()) { circles(prayer, guide, arcade, weather); circles(profiles); return; }
+            circles(prayer, guide, arcade, weather);
+            circles(round(R.drawable.ic_sparkles, I18n.get(lang, "tv.home_chip_ask"), () -> { h.closeSheet(); h.openAssistant(); }),
                 round(R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"), () -> { h.closeSheet(); h.openPair(); }),
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
-                round(R.drawable.ic_settings, I18n.get(lang, "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
-            add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
-            add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
+                round(R.drawable.ic_settings, I18n.get(lang, look == Look.CLEAN ? "tv.st_title" : "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
+            java.util.List<Item> more = new java.util.ArrayList<>(); // two to a row
+            more.add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
+            more.add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
-                add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
+                more.add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
+            pairs(more);
             addInputs(h, lang);
         }
 
@@ -396,9 +468,16 @@ final class Sheets {
                 ports.add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, on ? I18n.get(lang, "tv.clean_connected") : I18n.get(lang, "tv.clean_inputs"),
                         () -> { h.closeSheet(); CleanHome.Inputs.open(h, in.id); }).pill().on(on));
             }
-            for (int i = 0; i < ports.size(); i += 2) {
-                if (i + 1 < ports.size()) add(ports.get(i), ports.get(i + 1)); else add(ports.get(i));
-            }
+            pairs(ports);
+        }
+
+        private void pairs(java.util.List<Item> l) { for (int i = 0; i < l.size(); i += 2) if (i + 1 < l.size()) add(l.get(i), l.get(i + 1)); else add(l.get(i)); }
+
+        /** The icon-only buttons. Clean names them instead: two capsules to a row. */
+        private void circles(Item... l) {
+            if (look != Look.CLEAN) { add(l); return; }
+            for (Item it : l) { it.round = false; it.pill = true; it.sub = null; }
+            pairs(Arrays.asList(l));
         }
 
         private static Item round(int icon, String title, Runnable go) { return new Item(icon, title, "", go).round(); }
@@ -414,7 +493,15 @@ final class Sheets {
             who.setContentDescription(I18n.get(lang, "tv.control_center")); // tvOS 26: no title, the controls speak for themselves
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.prayerLine();
-            if (prayer.isEmpty()) return;
+            if (look == Look.FLOW) { // a large clock heads the sheet
+                String pat = Acct.clockPattern(h, false).replace("a", "").trim();
+                TextClock t = new TextClock(h); t.setFormat12Hour(pat); t.setFormat24Hour(pat); t.setTimeZone(Prayer.tz(h).getID());
+                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 84 * S); t.setTypeface(Ui.font(h, 600)); t.setTextColor(Flow.TEXT); t.setIncludeFontPadding(false); t.setLetterSpacing(-0.03f);
+                panel.addView(t);
+                java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.forLanguageTag(lang)); df.setTimeZone(Prayer.tz(h));
+                prayer = df.format(new java.util.Date()) + (prayer.isEmpty() ? "" : "  ·  " + prayer);
+            }
+            if (prayer.isEmpty() || look == Look.CLEAN) return;
             who.addView(ptv(h, prayer, 20, 400, Ui.a(0xCC, Ui.TEXT)));
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2); wl.bottomMargin = Math.round(8 * S);
             panel.addView(who, wl);
@@ -513,7 +600,7 @@ final class Sheets {
         AppMenu(Home h, Home.App app, Tile anchor) {
             super(h, 340, Gravity.CENTER);
             this.app = app; tile = anchor != null;
-            setBackgroundColor(0x66000000);
+            dim(0x66000000);
             rebuild();
         }
 
