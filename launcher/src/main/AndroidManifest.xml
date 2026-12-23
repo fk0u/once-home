@@ -55,6 +55,10 @@
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".RecordingPlayer" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <!-- Photos and videos a paired phone is showing; the phone starts it, so it may have to wake the screen. -->
+        <activity android:name=".ShowActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="${applicationId}.show" android:screenOrientation="sensorLandscape"
+            android:turnScreenOn="true" android:excludeFromRecents="true"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".Onboarding" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />

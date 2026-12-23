@@ -125,6 +125,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             case 4:
                 linkRow(I18n.get(lang, "tv.home_chip_connect_phone"), "", () -> { home.closeSheet(); home.openPair(); });
                 otherAppsRow();
+                linkRow(I18n.get(lang, "tv.cast_row"), I18n.get(lang, "tv.cast_row_sub"), () -> { home.closeSheet(); home.openSheet(new CastSheet(home)); });
                 linkRow(AccountText.get(lang, "phones"), home.companion == null ? "" : String.valueOf(home.companion.pairedCount()), () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Phones(home)); });
                 toggleRow(I18n.get(lang, "tv.st_tunnel"), I18n.get(lang, "tv.st_tunnel_sub"), "@tunnel", true);
                 linkRow(I18n.get(lang, "tv.cc_assistant"), Assistant.enabled() ? "Gemini" : I18n.get(lang, "tv.experimental_off"), () -> { home.closeSheet(); home.openAssistant(); });

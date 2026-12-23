@@ -444,6 +444,7 @@ fun ProfileScreen() {
                 MenuRow(Icons.Rounded.Movie, I18n.get(lang, "tv.mh_tab_film")) { Nav.page = "films" }
                 MenuRow(Icons.Rounded.History, I18n.get(lang, "profile.history")) { Nav.page = "history" }
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
+                MenuRow(Icons.Rounded.Slideshow, I18n.get(lang, "show.title")) { Nav.page = "showtv" }
                 MenuRow(Icons.Rounded.Wallpaper, I18n.get(lang, "photo.to_tv")) { Nav.page = "phototv" }
                 MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
             }
@@ -1454,6 +1455,7 @@ fun NavPage(page: String) {
         "contributors" -> ContributorsPage()
         "account" -> AccountPage()
         "phototv" -> PhotoToTvPage()
+        "showtv" -> ShowOnTvPage()
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
         "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }

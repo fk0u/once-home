@@ -324,7 +324,7 @@ class TvLink(
             return TvLink(h, token).also { it.open(); sharedLink = it }
         }
 
-        private fun httpBase(host: String): String {
+        internal fun httpBase(host: String): String {
             val h = host.trim()
             return if (h.contains(":")) "http://$h" else "http://$h:8765"
         }
