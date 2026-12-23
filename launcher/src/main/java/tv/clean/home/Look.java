@@ -50,6 +50,15 @@ final class Look {
     /** The same for the information pages (weather, prayer times, connect); on tvOS they are [dim] over the Home. */
     static Drawable page(Context c, int dim) { return of(c) == TVOS || !(c instanceof Home) ? new android.graphics.drawable.ColorDrawable(dim) : page((Home) c); }
 
+    /** A card or label that holds text on such a page; [glass] is its fill on tvOS. Classic has no cards: its lists lie on the page. */
+    static Drawable panel(Context c, float radius, int glass) {
+        int look = of(c); MyTheme own = Skin.on(c);
+        if (look == TVOS || Ui.highContrast(c)) return new GlassDrawable(radius, glass, Ui.dp(c, 1));
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(look == CLASSIC ? Math.min(radius, Ui.dp(c, 3)) : radius);
+        g.setColor(own != null ? own.getSurface() : look == FLOW ? Ui.a(0xD9, Flow.SURFACE) : look == CLASSIC ? 0 : 0x47101014);
+        return g;
+    }
+
     private static Bitmap softOf, softBm;
     /** The wallpaper out of focus under a dark veil. Blurred once from a tiny copy, so it costs a slow box nothing per frame. */
     private static Drawable soft(Home h) {

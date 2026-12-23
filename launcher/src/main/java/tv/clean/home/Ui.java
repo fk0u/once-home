@@ -161,7 +161,7 @@ final class Ui {
         Context c = parent.getContext();
         android.widget.LinearLayout pill = new android.widget.LinearLayout(c);
         pill.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        pill.setBackground(new GlassDrawable(dp(c, 18), GLASS, dp(c, 1)));
+        pill.setBackground(Look.panel(c, dp(c, 18), GLASS));
         pill.setPaddingRelative((int) dp(c, 8), (int) dp(c, 6), (int) dp(c, 14), (int) dp(c, 6));
         pill.addView(icon(c, R.drawable.ic_chevron_left, 16, TEXT_2));
         android.widget.ImageView i = icon(c, iconRes, 16, TEXT);
@@ -173,8 +173,9 @@ final class Ui {
         lp.setMarginStart((int) dp(c, SAFE_SIDE - 16)); lp.topMargin = (int) dp(c, SAFE_TOP);
         parent.addView(pill, lp);
         TextView clock = text(c, 18, 500, TEXT);
-        clock.setText(new java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()).format(new java.util.Date()));
-        clock.setBackground(new GlassDrawable(dp(c, 20), GLASS, dp(c, 1)));
+        java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()); hm.setTimeZone(Prayer.tz(c)); // the clock of the viewer's city, as on the Home
+        clock.setText(hm.format(new java.util.Date()));
+        clock.setBackground(Look.panel(c, dp(c, 20), GLASS));
         clock.setPadding((int) dp(c, 14), (int) dp(c, 7), (int) dp(c, 14), (int) dp(c, 7));
         android.widget.FrameLayout.LayoutParams cl = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.END);
         cl.setMarginEnd((int) dp(c, SAFE_SIDE - 16)); cl.topMargin = (int) dp(c, SAFE_TOP);

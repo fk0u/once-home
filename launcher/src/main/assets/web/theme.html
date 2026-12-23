@@ -116,9 +116,11 @@ function draw() {
     for (let i = 0; i < 7; i++) tile(4.5 + i * 13.2, 32.5, 11.6, 8.4, i, i === 1, '2.6em');
     for (let i = 0; i < 4; i++) at(4.5 + i * 23.1, 45, '', { ...pane, width: '21.7em', height: '14em' });
   } else if (t.layout === 'clean') {
-    big(5, 4, now, 4.6, 300); if (!no('greeting')) at(5, 10.4, W.p_greeting, { fontSize: '1.4em', left: '3.6em', top: '7.6em', color: dim });
-    const p = at(66, 4, '', { background: 'rgba(255,255,255,.14)', borderRadius: '9em', width: '29em', height: '4em' }); p.append(Object.assign(el('b', { textContent: W.layout_clean }), { style: `right:.3em;top:.3em;background:${t.btn};color:${t.btnText};border-radius:9em;padding:.6em 1.5em;font-size:1.3em` }));
-    at(3.6, 33.5, '', { ...pane, width: '92.8em', height: '18em' }); for (let i = 0; i < 4; i++) tile(6 + i * 22.4, 36, 20.6, 13, i, i === 0);
+    const mid = (y, z, x, css) => at(0, y / z, x, { width: 100 / z + 'em', textAlign: 'center', fontSize: z + 'em', ...css });
+    if (!no('greeting')) mid(3.6, 1.6, W.p_greeting, { fontWeight: 600 });
+    mid(7, 13, now, { fontWeight: 300, letterSpacing: '-.05em' }); mid(23.6, 1.6, new Date().toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), { color: dim });
+    at(91.6, 2.9, '', { ...pane, width: '4.2em', height: '4.2em', borderRadius: br });
+    at(26.6, 44.4, '', { ...pane, width: '46.8em', height: '9em' }); for (let i = 0; i < 6; i++) tile(28 + i * 7.6, 45.8, 6.2, 6.2, i, i === 0);
   } else {
     if (!no('greeting')) at(0, 0, W.p_greeting, { fontSize: '1.5em', left: '3.3em', top: '2.6em', color: dim }); if (!no('clock')) big(88, 3.4, now, 2.6);
     if (!no('hero')) { big(5, 20, APPS[1][0], 5.2); btn(5, 28.6, '▶  ' + (W.play)); }
@@ -141,6 +143,10 @@ function thumb(cv, t) { // a small still of the background and the dock
   const g = c.createLinearGradient(120 - Math.cos(a) * L, 67 - Math.sin(a) * L, 120 + Math.cos(a) * L, 67 + Math.sin(a) * L); t.base.forEach((b, i) => g.addColorStop(t.base.length > 1 ? i / (t.base.length - 1) : 0, b)); c.fillStyle = g; c.fillRect(0, 0, 240, 135);
   t.glows.forEach(k => { const r = c.createRadialGradient(k.x * 240, k.y * 135, 0, k.x * 240, k.y * 135, k.r * 240); [1, .84, .5, .16, 0].forEach((f, i) => r.addColorStop(i / 4, rgba(k.c, k.a * f))); c.fillStyle = r; c.fillRect(0, 0, 240, 135); });
   const box = (x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, h / 2)); c.fill(); }, q = t.radius / 4;
+  if (t.layout === 'clean') {
+    box(96, 14, 48, 4, 2, rgba(t.text, .6)); box(68, 27, 46, 34, 7, t.text); box(126, 27, 46, 34, 7, t.text); box(90, 70, 60, 4, 2, rgba(t.text, .6)); box(218, 9, 13, 13, t.btnRadius / 4, t.surface);
+    box(48, 98, 144, 29, q, t.surface); for (let i = 0; i < 6; i++) box(55 + i * 22.4, 103.5, 18, 18, q, i ? rgba(i % 2 ? t.text : t.accent, .35) : t.focus); return;
+  }
   box(14, 44, 78, 10, 4, t.text); box(14, 62, 36, 12, t.btnRadius / 4, t.btn); box(9, 92, 222, 34, q, t.surface); for (let i = 0; i < 6; i++) box(16 + i * 36, 99, 30, 20, q, i ? rgba(i % 2 ? t.text : t.accent, .35) : t.focus);
 }
 
