@@ -37,12 +37,12 @@
   <div class="brand">ONCE<span id="tv"></span></div>
   <section id="pick">
     <h1 id="t"></h1><p id="s"></p>
-    <button class="choice" id="bAvatar"><i class="round" aria-hidden="true"></i><span><b id="a1"></b><span id="a2"></span></span></button>
-    <button class="choice" id="bWall"><i aria-hidden="true"></i><span><b id="w1"></b><span id="w2"></span></span></button>
+    <button class="choice" id="bAvatar" disabled><i class="round" aria-hidden="true"></i><span><b id="a1"></b><span id="a2"></span></span></button>
+    <button class="choice" id="bWall" disabled><i aria-hidden="true"></i><span><b id="w1"></b><span id="w2"></span></span></button>
   </section>
   <section id="crop" hidden>
     <h1 id="ct"></h1><p id="ch"></p>
-    <div id="stage"><canvas id="cv"></canvas></div>
+    <div id="stage" tabindex="0" role="group" aria-labelledby="ch"><canvas id="cv"></canvas></div>
     <div class="zoom"><label for="z" id="zl"></label><input id="z" type="range" min="1" max="4" step="0.01" value="1"></div>
     <button class="go" id="send"></button>
     <button class="plain" id="other"></button>
@@ -70,7 +70,8 @@ async function start() {
   $('a1').textContent = W.avatar; $('a2').textContent = W.avatar_sub;
   $('w1').textContent = W.wall; $('w2').textContent = i.classic ? W.classic : W.wall_sub;
   $('zl').textContent = W.zoom; $('ch').textContent = W.crop_hint; $('other').textContent = W.pick; $('send').textContent = W.send;
-  if (!i.ok) { $('bAvatar').disabled = $('bWall').disabled = true; $('pick').style.opacity = .5; note(W.expired, true); return; }
+  if (!i.ok) { $('pick').style.opacity = .5; note(W.expired, true); return; }
+  $('bAvatar').disabled = $('bWall').disabled = false;
   const k = new URLSearchParams(location.search).get('k');
   if (OUT[k]) kind = k;
 }
@@ -114,6 +115,11 @@ stage.onpointermove = e => {
   pts.set(e.pointerId, [e.clientX, e.clientY]); redraw();
 };
 stage.onpointerup = stage.onpointercancel = e => pts.delete(e.pointerId);
+stage.onkeydown = e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d || !img || sending) return;
+  e.preventDefault(); x += d[0] * .03; y += d[1] * .03; redraw();
+};
 stage.addEventListener('wheel', e => { if (!img || sending) return; e.preventDefault(); scale = Math.max(1, Math.min(4, scale * (e.deltaY < 0 ? 1.06 : .94))); $('z').value = scale; redraw(); }, { passive: false });
 
 $('send').onclick = async () => {

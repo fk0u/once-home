@@ -125,7 +125,7 @@ final class Companion extends NanoWSD {
         si.setAttribute("proto", String.valueOf(Protocol.VERSION));
         si.setAttribute("ver", appVersion());
         si.setAttribute("roles", "receiver");
-        si.setAttribute("caps", "hls,dash,ac3,hevc");
+        si.setAttribute("caps", "hls,dash,ac3,hevc,input2,picture");
         nsdReg = new NsdManager.RegistrationListener() {
             public void onRegistrationFailed(NsdServiceInfo s, int e) {}
             public void onUnregistrationFailed(NsdServiceInfo s, int e) {}

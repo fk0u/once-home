@@ -17,6 +17,7 @@ final class HeldKey {
     private int repeats;
     private boolean longDone, doubt;
     private WeakReference<Activity> target = new WeakReference<>(null); // where the key went down; null = another app
+    private String app = "";                         // that other app: a held key must not land in the next one
     private final Runnable tick = this::repeat;
 
     HeldKey(Home h, RemoteController r) { home = h; remote = r; }
@@ -39,6 +40,7 @@ final class HeldKey {
         code = c; name = key; repeats = 0; longDone = doubt = false;
         downAt = heardAt = SystemClock.uptimeMillis();
         target = new WeakReference<>(a);
+        app = a == null ? Keys.inst.front() : "";
         if (a != null) send(a, KeyEvent.ACTION_DOWN, 0, 0);
         else if (c != KeyEvent.KEYCODE_DPAD_CENTER) Keys.inst.press(c); // OK elsewhere waits: a press and a hold are different actions there
         nextAt = downAt + KeyHold.FIRST_REPEAT_MS;
@@ -50,6 +52,7 @@ final class HeldKey {
         long now = SystemClock.uptimeMillis();
         Activity a = target.get();
         if (a != Foreground.get()) { end(true); return; } // the key opened something else
+        if (a == null && (Keys.inst == null || !Keys.inst.inFront(app))) { end(true); return; }
         if (now - heardAt > KeyHold.LOST_MS) {
             if (doubt) { end(true); return; } // phone gone
             doubt = true; home.ui.post(tick); return; // or this TV was busy drawing: first hear what arrived meanwhile
@@ -72,7 +75,7 @@ final class HeldKey {
         Activity a = target.get();
         int c = code; code = 0; name = "";
         if (a != null) { if (!a.isDestroyed()) { long t = SystemClock.uptimeMillis(); a.dispatchKeyEvent(new KeyEvent(downAt, t, KeyEvent.ACTION_UP, c, 0, 0, -1, 0, cancelled ? KeyEvent.FLAG_CANCELED : 0)); } }
-        else if (c == KeyEvent.KEYCODE_DPAD_CENTER && !longDone && !cancelled && Keys.inst != null) Keys.inst.press(c);
+        else if (c == KeyEvent.KEYCODE_DPAD_CENTER && !longDone && !cancelled && Keys.inst != null && Keys.inst.inFront(app)) Keys.inst.press(c);
         target = new WeakReference<>(null);
     }
 

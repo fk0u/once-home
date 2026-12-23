@@ -71,7 +71,7 @@ fun RemoteScreen() {
     var online by remember { mutableStateOf(false) }
     var tv by remember { mutableStateOf<org.json.JSONObject?>(null) } // volume / channel reported by the TV
     var blockedAt by remember { mutableLongStateOf(0L) } // the TV said another app is in front and it may not press keys there
-    LaunchedEffect(blockedAt) { if (blockedAt > 0) { kotlinx.coroutines.delay(12_000); blockedAt = 0 } }
+    LaunchedEffect(blockedAt) { if (blockedAt > 0) { kotlinx.coroutines.delay(21_000); blockedAt = 0 } }
     // TvLink calls back on its network thread; change screen state on the main thread only.
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     val link = remember(host, token) {

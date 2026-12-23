@@ -47,7 +47,6 @@ final class Pictures {
                     bm.recycle(); bm = flat;
                 }
                 try (FileOutputStream f = new FileOutputStream(part)) { if (!bm.compress(Bitmap.CompressFormat.JPEG, 90, f)) return false; }
-                out.delete();
                 return part.renameTo(out);
             } catch (OutOfMemoryError e) {
                 DiagLog.add("photo", "gambar " + o.outWidth + "x" + o.outHeight + " terlalu besar untuk memori TV");
@@ -119,8 +118,11 @@ final class Pictures {
     }
 
     static void move(File from, File to) throws IOException {
-        to.delete();
-        if (from.renameTo(to)) return;
-        try (InputStream i = new FileInputStream(from); OutputStream o = new FileOutputStream(to)) { byte[] b = new byte[16384]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n); }
+        if (from.renameTo(to)) return; // replaces the old one
+        File part = new File(to.getPath() + ".part"); // other volume: the old file stays until the copy is whole
+        try {
+            try (InputStream i = new FileInputStream(from); OutputStream o = new FileOutputStream(part)) { byte[] b = new byte[16384]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n); }
+            if (!part.renameTo(to)) throw new IOException("rename failed");
+        } finally { part.delete(); }
     }
 }

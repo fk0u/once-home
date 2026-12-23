@@ -149,6 +149,7 @@ fun PhotoToTvPage() {
                         runCatching {
                             val w = if (asAvatar) 512 else 1920; val h = if (asAvatar) 512 else 1080
                             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                            out.eraseColor(tech.kousozo.tahoetv.core.Brand.NIGHT) // behind a see-through picture
                             android.graphics.Canvas(out).drawBitmap(b, null, at.rect(b, w.toFloat(), h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
                             val jpeg = ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
                             out.recycle()

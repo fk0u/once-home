@@ -506,7 +506,7 @@ final class Hero extends FrameLayout {
             Bitmap bm = Pictures.forView(path, W, getResources().getDisplayMetrics().heightPixels);
             ui.post(() -> {
                 if (bm != null) done.accept(bm);
-                else if (wallBitmap == null && contextual == null && !walls.isEmpty()) { walls.clear(); showWall(false); } // unreadable: the theme's own background, not a black screen
+                else if (wallBitmap == null && contextual == null && walls.remove(path)) { wallIndex = walls.isEmpty() ? 0 : wallIndex % walls.size(); showWall(false); } // unreadable: the next one, or the theme's own background; never a black screen
             });
         });
     }

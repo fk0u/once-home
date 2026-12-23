@@ -29,7 +29,7 @@ final class Avatar {
                 if (!f.exists()) return; // no photo: keep the icon, skip two failed decodes
                 BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(f.getPath(), o);
-                o.inSampleSize = 1; while (Math.min(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 256) o.inSampleSize *= 2;
+                o.inSampleSize = tech.kousozo.tahoetv.core.PictureRules.sample(o.outWidth, o.outHeight, 256, 256);
                 o.inJustDecodeBounds = false;
                 Bitmap bm = BitmapFactory.decodeFile(f.getPath(), o);
                 if (bm == null) return;

@@ -33,7 +33,8 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, -2); gl.topMargin = (int) (26 * d); col.addView(go, gl);
         LayoutParams ll = new LayoutParams((int) (680 * d), -2, Gravity.CENTER_VERTICAL | Gravity.START); ll.setMarginStart((int) (64 * d));
         addView(col, ll);
-        announceForAccessibility(ti.getText() + ". " + body.getText());
+        go.setFocusable(true);
+        post(() -> { announceForAccessibility(ti.getText() + ". " + body.getText()); go.requestFocus(); }); // once attached
     }
 
     private void open() {
@@ -43,7 +44,7 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
 
     @Override public boolean key(KeyEvent e) {
         int k = e.getKeyCode();
-        if (k == KeyEvent.KEYCODE_BACK) return false;
+        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) return false;
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
             if (e.getAction() == KeyEvent.ACTION_DOWN) { if (e.getRepeatCount() == 0) down = true; }
             else if (down) { down = false; if (!e.isCanceled()) open(); }

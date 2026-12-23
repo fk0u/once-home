@@ -163,7 +163,8 @@ document.querySelectorAll('[data-k]').forEach(b => {
     e.preventDefault(); navigator.vibrate && navigator.vibrate(8);
     if (!held) return send({ t:'key', k });
     clearInterval(h); send({ t:'key2', k, a:'down' });
-    h = setInterval(() => ws && ws.readyState === 1 && send({ t:'key2', k, a:'hold' }), 150);
+    const sock = ws; // after a reconnect the TV has let go of the key: press again
+    h = setInterval(() => { if (ws === sock && ws && ws.readyState === 1) send({ t:'key2', k, a:'hold' }); else { clearInterval(h); h = 0; } }, 150);
   });
   if (held) ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (!h) return; clearInterval(h); h = 0; if (ws && ws.readyState === 1) send({ t:'key2', k, a:'up' }); }));
   b.addEventListener('click', e => { if (e.detail === 0) send({ t:'key', k }); }); // keyboard and screen readers
@@ -222,7 +223,7 @@ $('#pairBtn').onclick = async () => { try { await pair($('#code').value.trim());
 $('#unpair').onclick = logout;
 const qcode = new URLSearchParams(location.search).get('code');
 // A fresh QR also rescues a browser whose old access was removed on the TV.
-const works = async () => !!token && await fetch('/apps', { headers: { 'Authorization': 'Bearer ' + token } }).then(r => r.status !== 401, () => true);
+const works = async () => !!token && await fetch('/apps', { headers: { 'Authorization': 'Bearer ' + token } }).then(r => r.status !== 401, () => false);
 if (qcode && !(await works())) await pair(qcode).then(() => { history.replaceState(null, '', '/'); show(); }).catch(() => { $('#code').value = qcode; show(); });
 else show();
 </script>

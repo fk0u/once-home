@@ -59,6 +59,7 @@ final class PhotoSheet extends FrameLayout implements Sheet {
     /** A picture arrived: say so and show it (the Home behind this sheet has changed too). */
     void received(String kind) {
         boolean avatar = kind.equals("avatar");
+        if (!avatar && !kind.equals("wallpaper")) return;
         status.setText(I18n.get(lang, avatar ? "tv.photo_got_avatar" : "tv.wall_received"));
         java.io.File f = avatar ? Avatar.file(home) : Hero.chosen(home);
         if (f == null) return;

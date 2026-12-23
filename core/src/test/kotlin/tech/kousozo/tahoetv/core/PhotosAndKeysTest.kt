@@ -69,16 +69,20 @@ class PhotosAndKeysTest {
             }
             tv.start(); ready.await()
             val link = TvLink("127.0.0.1:${tv.port}", "tok").also { it.open() }
+            try {
             val until = System.currentTimeMillis() + 5000
             while ((!link.connected || (smart && !link.takesPictures)) && System.currentTimeMillis() < until) Thread.sleep(20)
             Thread.sleep(100)
-            link.keyDown("down"); Thread.sleep(700); link.keyUp("ok"); assertTrue(link.holding, "another finger lifting ends nothing"); link.keyUp("down"); assertFalse(link.holding); Thread.sleep(300)
+            link.keyDown("down"); Thread.sleep(700); link.keyUp("ok"); assertTrue(link.holding, "another finger lifting ends nothing"); link.keyUp("down"); assertFalse(link.holding)
+            val end = System.currentTimeMillis() + 3000
+            while (smart && got.lastOrNull() != "down:up" && System.currentTimeMillis() < end) Thread.sleep(20)
+            if (!smart) Thread.sleep(300)
             val n = got.size
             Thread.sleep(300)
             assertEquals(n, got.size, "nothing after the finger lifts")
             if (smart) { assertEquals("down:down", got.first()); assertEquals("down:up", got.last()); assertTrue(got.count { it == "down:hold" } >= 2) }
             else { assertTrue(got.size >= 2 && got.all { it == "down" }, got.toString()) }
-            link.close(); tv.stop(500)
+            } finally { link.close(); tv.stop(500) }
         }
     }
 

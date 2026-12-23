@@ -45,6 +45,13 @@ public class Keys extends AccessibilityService {
         if (n != null) n.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
     }
 
+    /** Package of the app in front; "" when Android does not say (a window is just changing). */
+    String front() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        return root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+    }
+    boolean inFront(String app) { String f = front(); return f.isEmpty() || app.isEmpty() || f.equals(app); }
+
     /** OK held on the phone: the focused item's own "hold" action (menus in most TV apps). */
     void longPress() {
         AccessibilityNodeInfo root = getRootInActiveWindow();
