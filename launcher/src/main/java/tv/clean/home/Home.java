@@ -90,6 +90,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
         GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
+        Foreground.watch(this);
         Logos.init(getCacheDir());
         bootStartMs = android.os.SystemClock.elapsedRealtime();
         if (TvGuard.blockIfNotTv(this)) return;
@@ -2127,6 +2128,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (sheetView == null) { updateFocusBlocking(); return; }
         View v = sheetView; Sheet s = sheet;
         sheetView = null; sheet = null;
+        KeyEvent.DispatcherState keys = root.getKeyDispatcherState();
+        if (keys != null) keys.reset(); // the sheet took the release of the OK that was held to open it: without this the next OK does nothing
         updateFocusBlocking();
         s.onClose();
         themeShow(true); themeUpdate(); // widgets switched on in Settings appear as soon as it closes
@@ -2143,6 +2146,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void openWeather() { if (weather != null) openSheet(new Weather.Panel(this, weather)); else { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_loading_weather")); refreshData(true); } }
     void openPrayer() { openSheet(new Prayer.Panel(this)); }
     void openControl() { openSheet(new Sheets.Control(this)); }
+    /** A new profile photo: every place that shows it draws again. */
+    void avatarChanged() {
+        buildChips();
+        renderHero(); // FirstHome notices the new photo
+    }
+
     void openPair() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new ConnectSheets.Pair(this)); }
     void openAssistant() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new Assistant(this, remote)); }
     void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, clean != null ? null : focusedTile())); }
@@ -2172,7 +2181,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     static void tap(android.app.Activity a, int key) {
         long t = android.os.SystemClock.uptimeMillis();
-        a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0));
+        Foreground.press(a, new KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0));
         a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0));
     }
 

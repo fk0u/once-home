@@ -180,11 +180,7 @@ object Account {
     fun uploadPicture(c: Context, uri: Uri, kind: String) {
         val a = api(c) ?: return
         val max = if (kind == "avatar") 512 else 1920
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        c.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        var sample = 1; while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= max) sample *= 2
-        val raw = c.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
-            ?: throw AccountException(0, "Can't read that picture")
+        val raw = try { Photos.load(c, uri, max) } catch (e: java.io.IOException) { throw AccountException(0, "Can't read that picture") }
         val bmp = if (kind == "avatar") { val s = minOf(raw.width, raw.height); Bitmap.createBitmap(raw, (raw.width - s) / 2, (raw.height - s) / 2, s, s) } else raw
         val scaled = if (maxOf(bmp.width, bmp.height) > max) { val f = max.toFloat() / maxOf(bmp.width, bmp.height); Bitmap.createScaledBitmap(bmp, (bmp.width * f).toInt(), (bmp.height * f).toInt(), true) } else bmp
         val out = ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 86, it) }.toByteArray()

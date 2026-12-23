@@ -124,6 +124,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 break;
             case 4:
                 linkRow(I18n.get(lang, "tv.home_chip_connect_phone"), "", () -> { home.closeSheet(); home.openPair(); });
+                otherAppsRow();
                 linkRow(AccountText.get(lang, "phones"), home.companion == null ? "" : String.valueOf(home.companion.pairedCount()), () -> { home.closeSheet(); home.openSheet(new ConnectSheets.Phones(home)); });
                 toggleRow(I18n.get(lang, "tv.st_tunnel"), I18n.get(lang, "tv.st_tunnel_sub"), "@tunnel", true);
                 linkRow(I18n.get(lang, "tv.cc_assistant"), Assistant.enabled() ? "Gemini" : I18n.get(lang, "tv.experimental_off"), () -> { home.closeSheet(); home.openAssistant(); });
@@ -244,6 +245,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         }
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
         if (!"material".equals(cfg.getString("home_style", "tvos"))) toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first (Material Flow has one Home)
+        photoRow();
         wallRow(); // the look's own background, the phone's photos, or the daily photo
         appArtRow(); // app icons drawn in the look's style, or the apps' own banners
         partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
@@ -276,6 +278,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         linkRow(I18n.get(lang, "tv.cc_switch_profile"), "", () -> { home.closeSheet(); home.showProfiles(); });
         String name = Cfg.s(home, "user_name", R.string.user_name);
         linkRow(I18n.get(lang, "tv.prof_name"), name, this::renameProfile);
+        photoRow();
         if (home.kids()) return; // a child can't add or remove profiles
         toggleRow(I18n.get(lang, "tv.prof_kids"), I18n.get(lang, "tv.prof_kids_sub"), "profile_kids", Lock.Profiles.kidsOn(home));
         toggleRow(I18n.get(lang, "tv.prof_guest"), I18n.get(lang, "tv.prof_guest_sub"), "profile_guest", false);
@@ -359,18 +362,31 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** Wallpaper: the theme's own background (default), photos sent from the phone, or the free daily photo. Steps on OK. */
     private void wallRow() {
-        if (home.guest()) return; // a guest Home always shows the theme's background
+        if (home.guest() || home.kids()) return; // guest and kids Homes always shows the theme's background
         SharedPreferences hp = home.getSharedPreferences("home", Context.MODE_PRIVATE);
         String cur = Hero.wallPick(home);
         String sub = I18n.get(lang, "tv.wall_pick_" + cur);
         if ("mine".equals(cur) && !Hero.hasMine(home)) sub += " · " + I18n.get(lang, "tv.wall_mine_empty");
         linkRow(I18n.get(lang, "tv.wall_pick"), sub, () -> {
-            String next = "theme".equals(cur) ? "mine" : "mine".equals(cur) ? "daily" : "theme";
+            String next = "theme".equals(cur) ? (Hero.chosen(home) != null ? "one" : "mine") : "one".equals(cur) ? "mine" : "mine".equals(cur) ? "daily" : "theme";
             hp.edit().putString("wall_pick", next).commit();
             home.hero.refreshWallpaperSettings();
             home.renderHero(); // the layout may change with the background (Material's shapes)
             refill();
         });
+    }
+
+    /** The QR code that takes a profile photo or a wallpaper from any phone on this Wi-Fi. */
+    private void photoRow() {
+        if (home.guest() || home.kids() || home.companion == null) return;
+        linkRow(I18n.get(lang, "tv.photo_row"), I18n.get(lang, "tv.photo_row_sub"), () -> { home.closeSheet(); home.openSheet(new PhotoSheet(home)); });
+    }
+
+    /** The phone remote inside other apps needs Android's accessibility permission: say what it does, then open the system's own screen. */
+    private void otherAppsRow() {
+        if (home.guest() || home.kids()) return;
+        boolean on = Keys.inst != null;
+        linkRow(I18n.get(lang, "tv.remote_apps"), I18n.get(lang, on ? "tv.remote_apps_on" : "tv.remote_apps_off"), () -> { home.closeSheet(); home.openSheet(new AppKeysSheet(home)); });
     }
 
     /** App icons in the look's own style (Figma drafts) or the apps' own banners. */

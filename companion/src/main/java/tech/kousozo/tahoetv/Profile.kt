@@ -444,6 +444,7 @@ fun ProfileScreen() {
                 MenuRow(Icons.Rounded.Movie, I18n.get(lang, "tv.mh_tab_film")) { Nav.page = "films" }
                 MenuRow(Icons.Rounded.History, I18n.get(lang, "profile.history")) { Nav.page = "history" }
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
+                MenuRow(Icons.Rounded.Wallpaper, I18n.get(lang, "photo.to_tv")) { Nav.page = "phototv" }
                 MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address
@@ -1452,6 +1453,7 @@ fun NavPage(page: String) {
         "help" -> HelpCenterPage()
         "contributors" -> ContributorsPage()
         "account" -> AccountPage()
+        "phototv" -> PhotoToTvPage()
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
         "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }

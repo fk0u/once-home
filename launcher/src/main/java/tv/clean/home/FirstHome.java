@@ -122,7 +122,7 @@ final class FirstHome extends FrameLayout {
         b.append('#'); for (Trending.Video v : h.posters()) b.append(v.id).append(',');
         JSONObject m = h.phoneMedia();
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
-        b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
+        b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(String.valueOf(Hero.chosen(h)).hashCode()).append(Avatar.file(h).lastModified()).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }
@@ -1267,7 +1267,16 @@ final class FirstHome extends FrameLayout {
     private void roundIcon(LinearLayout parent, int icon, String tag, int size, int fill, int tint, Runnable click) {
         FrameLayout b = new FrameLayout(h);
         if (fill != 0) b.setBackground(oval(fill));
-        b.addView(Ui.icon(h, icon, 0, tint), new LayoutParams(px(size * 0.42f), px(size * 0.42f), Gravity.CENTER));
+        ImageView glyph = Ui.icon(h, icon, 0, tint);
+        b.addView(glyph, new LayoutParams(px(size * 0.42f), px(size * 0.42f), Gravity.CENTER));
+        if (icon == R.drawable.ic_user && !h.guest() && !h.kids()) Avatar.load(h, bm -> { // the viewer's own photo, with a rim of the button's colour
+            ImageView ph = new ImageView(h);
+            ph.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            ph.setBackground(oval(0xFF000000)); ph.setClipToOutline(true); // outline from the oval
+            ph.setImageBitmap(bm);
+            b.addView(ph, new LayoutParams(px(size * 0.86f), px(size * 0.86f), Gravity.CENTER));
+            glyph.setVisibility(View.GONE);
+        });
         b.setTag(tag);
         String name = icon == R.drawable.ic_search_cari ? "tv.cari_title" : icon == R.drawable.ic_toggles ? "tv.control_center" : icon == R.drawable.ic_user ? "tv.cc_switch_profile" : "tv.v2_settings";
         b.setContentDescription(I18n.get(lang, name)); // icon-only: TalkBack reads this

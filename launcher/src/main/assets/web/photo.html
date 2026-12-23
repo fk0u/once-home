@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15100d">
+<meta name="referrer" content="no-referrer">
+<title>ONCE</title>
+<style>
+  :root { --bg:#15100d; --card:#211a16; --rim:rgba(255,246,236,.16); --text:#fff6ec; --dim:rgba(255,246,236,.72); --accent:#f3a34e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system,"SF Pro Text",Inter,Roboto,system-ui,sans-serif; }
+  body { min-height:100vh; min-height:100dvh; }
+  main { max-width:560px; margin:0 auto; padding:max(24px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom)); }
+  .brand { font-weight:700; letter-spacing:.06em; font-size:14px; color:var(--accent); }
+  h1 { font-size:28px; line-height:1.15; margin:10px 0 6px; letter-spacing:-.01em; }
+  p { margin:0; color:var(--dim); }
+  button { font:inherit; color:inherit; cursor:pointer; border:1px solid var(--rim); background:var(--card); border-radius:20px; min-height:52px; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .choice { display:flex; align-items:center; gap:16px; width:100%; text-align:start; padding:18px; margin-top:14px; }
+  .choice b { display:block; font-size:18px; } .choice span span { color:var(--dim); font-size:14px; }
+  .choice i { flex:none; width:64px; height:48px; border-radius:12px; background:linear-gradient(140deg,#f3a34e,#7a3b69 60%,#1f3b4d); }
+  .choice i.round { width:48px; margin-inline:8px; border-radius:50%; }
+  #stage { position:relative; margin:18px auto 0; overflow:hidden; background:#000; border-radius:18px; touch-action:none; cursor:grab; user-select:none; }
+  #stage.avatar { width:min(100%,360px); aspect-ratio:1; border-radius:50%; } #stage.wallpaper { width:100%; aspect-ratio:16/9; }
+  canvas { display:block; width:100%; height:100%; }
+  .zoom { display:flex; gap:14px; align-items:center; margin:18px 2px; } .zoom label { color:var(--dim); font-size:14px; }
+  input[type=range] { flex:1; accent-color:var(--accent); height:32px; }
+  .go { width:100%; background:var(--accent); color:#1c1208; font-weight:700; border:0; } .go:disabled { opacity:.6; }
+  .plain { width:100%; background:none; border:0; margin-top:8px; color:var(--dim); }
+  #note { margin-top:16px; min-height:24px; color:var(--text); } #note.bad { color:#ffb4a6; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">ONCE<span id="tv"></span></div>
+  <section id="pick">
+    <h1 id="t"></h1><p id="s"></p>
+    <button class="choice" id="bAvatar" disabled><i class="round" aria-hidden="true"></i><span><b id="a1"></b><span id="a2"></span></span></button>
+    <button class="choice" id="bWall" disabled><i aria-hidden="true"></i><span><b id="w1"></b><span id="w2"></span></span></button>
+  </section>
+  <section id="crop" hidden>
+    <h1 id="ct"></h1><p id="ch"></p>
+    <div id="stage" tabindex="0" role="group" aria-labelledby="ch"><canvas id="cv"></canvas></div>
+    <div class="zoom"><label for="z" id="zl"></label><input id="z" type="range" min="1" max="4" step="0.01" value="1"></div>
+    <button class="go" id="send"></button>
+    <button class="plain" id="other"></button>
+  </section>
+  <p id="note" role="status" aria-live="polite"></p>
+  <input id="file" type="file" accept="image/*" hidden>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// The ticket sits after the #, which browsers never send anywhere; it goes to the TV in a header only.
+const ticket = new URLSearchParams(location.hash.slice(1)).get('t');
+const token = localStorage.getItem('tahoe_token');
+const auth = () => ticket ? { 'X-Once-Photo': ticket } : token ? { Authorization: 'Bearer ' + token } : {};
+const OUT = { avatar: [512, 512], wallpaper: [1920, 1080] };
+let W = {}, kind = 'avatar', img = null, scale = 1, x = 0, y = 0, sending = false;
+const note = (m, bad) => { $('note').textContent = m || ''; $('note').className = bad ? 'bad' : ''; };
+
+async function start() {
+  const langs = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2).toLowerCase());
+  let i;
+  try { i = await (await fetch('/photo/info?lang=' + (langs[0] === 'in' ? 'id' : langs[0]), { headers: auth() })).json(); } catch (e) { note('ONCE: ' + e.message, true); return; }
+  W = i.words; document.documentElement.lang = i.lang; document.documentElement.dir = i.rtl ? 'rtl' : 'ltr'; document.title = 'ONCE · ' + W.title;
+  if (i.tv && i.tv !== 'ONCE') $('tv').textContent = ' · ' + i.tv;
+  $('t').textContent = W.title; $('s').textContent = W.sub;
+  $('a1').textContent = W.avatar; $('a2').textContent = W.avatar_sub;
+  $('w1').textContent = W.wall; $('w2').textContent = i.classic ? W.classic : W.wall_sub;
+  $('zl').textContent = W.zoom; $('ch').textContent = W.crop_hint; $('other').textContent = W.pick; $('send').textContent = W.send;
+  if (!i.ok) { $('pick').style.opacity = .5; note(W.expired, true); return; }
+  $('bAvatar').disabled = $('bWall').disabled = false;
+  const k = new URLSearchParams(location.search).get('k');
+  if (OUT[k]) kind = k;
+}
+
+const choose = k => { kind = k; note(''); $('file').click(); };
+$('bAvatar').onclick = () => choose('avatar'); $('bWall').onclick = () => choose('wallpaper'); $('other').onclick = () => { if (!sending) $('file').click(); };
+$('file').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    if (img) URL.revokeObjectURL(img.src);
+    img = im; scale = 1; x = y = 0; $('z').value = 1; note('');
+    $('pick').hidden = true; $('crop').hidden = false;
+    $('ct').textContent = kind === 'avatar' ? W.avatar : W.wall;
+    $('stage').className = kind; const [w, h] = OUT[kind]; $('cv').width = w / (kind === 'avatar' ? 1 : 2); $('cv').height = h / (kind === 'avatar' ? 1 : 2);
+    draw($('cv'));
+  };
+  im.onerror = () => { URL.revokeObjectURL(u); note(W.err_open, true); };
+  im.src = u;
+};
+
+// x, y: how far the picture's middle sits from the frame's, in frame widths; scale 1 just fills the frame.
+function draw(cv) {
+  const c = cv.getContext('2d'), fw = cv.width, fh = cv.height, s = Math.max(fw / img.naturalWidth, fh / img.naturalHeight) * scale;
+  const w = img.naturalWidth * s, h = img.naturalHeight * s, mx = (w - fw) / 2 / fw, my = (h - fh) / 2 / fw;
+  x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+  c.imageSmoothingQuality = 'high'; c.fillStyle = '#15100d'; c.fillRect(0, 0, fw, fh);
+  c.drawImage(img, (fw - w) / 2 + x * fw, (fh - h) / 2 + y * fw, w, h);
+}
+let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw($('cv')); }); };
+$('z').oninput = e => { scale = +e.target.value; redraw(); };
+const pts = new Map(), stage = $('stage');
+stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); };
+stage.onpointermove = e => {
+  const old = pts.get(e.pointerId); if (!old || !img || sending) return;
+  const w = stage.clientWidth, other = [...pts].find(([id]) => id !== e.pointerId);
+  if (other) {
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+    scale = Math.max(1, Math.min(4, scale * d([e.clientX, e.clientY], other[1]) / d(old, other[1]))); $('z').value = scale;
+  } else { x += (e.clientX - old[0]) / w; y += (e.clientY - old[1]) / w; }
+  pts.set(e.pointerId, [e.clientX, e.clientY]); redraw();
+};
+stage.onpointerup = stage.onpointercancel = e => pts.delete(e.pointerId);
+stage.onkeydown = e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d || !img || sending) return;
+  e.preventDefault(); x += d[0] * .03; y += d[1] * .03; redraw();
+};
+stage.addEventListener('wheel', e => { if (!img || sending) return; e.preventDefault(); scale = Math.max(1, Math.min(4, scale * (e.deltaY < 0 ? 1.06 : .94))); $('z').value = scale; redraw(); }, { passive: false });
+
+$('send').onclick = async () => {
+  if (sending || !img) return;
+  sending = true; $('send').disabled = true; $('send').textContent = W.sending; note('');
+  try {
+    const cv = document.createElement('canvas'); [cv.width, cv.height] = OUT[kind]; draw(cv);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+    const r = await fetch(`/upload?kind=${kind}&name=phone.jpg`, { method: 'POST', headers: auth(), body: blob });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 401 ? W.expired : W['err_' + j.code] || W.err_failed); }
+    $('crop').hidden = true; $('pick').hidden = false; $('t').textContent = W.done; $('s').textContent = W.again;
+  } catch (e) { note(e instanceof TypeError ? W.err_failed : e.message, true); }
+  sending = false; $('send').disabled = false; $('send').textContent = W.send;
+};
+start();
+</script>
+</body>
+</html>
