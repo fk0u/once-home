@@ -53,11 +53,22 @@ public final class Reminder extends BroadcastReceiver {
     }
 
     static boolean has(Context c, String key) { for (Item it : all(c)) if (it.key.equals(key)) return true; return false; }
-    static boolean isSet(Context c, String url, long start) { return has(c, url + "|" + start); }
+    static boolean isSet(Context c, String url, long start) { return has(c, url + "|" + start) || old(c).contains(url + "|" + start); }
+
+    /** Reminders set before 4.1: only their keys were kept, the alarm carries the rest. They stay visible in the guide and can be switched off there. */
+    private static java.util.Set<String> old(Context c) { return prefs(c).getStringSet("keys", new java.util.HashSet<>()); }
+
+    private static boolean dropOld(Context c, String key) {
+        java.util.Set<String> l = new java.util.HashSet<>(old(c)); // a copy: the stored set must not be changed
+        if (!l.remove(key)) return false;
+        prefs(c).edit().putStringSet("keys", l).apply();
+        return true;
+    }
 
     /** Sets or cancels; returns true when the reminder is now on. */
     static boolean toggle(Context c, String url, String channel, String title, long start) {
         Item it = new Item(); it.key = url + "|" + start; it.kind = "tv"; it.title = title; it.place = channel; it.url = url; it.at = start;
+        if (dropOld(c, it.key)) { alarm(c, it, false); return false; }
         return toggle(c, it);
     }
 
@@ -106,22 +117,22 @@ public final class Reminder extends BroadcastReceiver {
         for (Item x : all(c)) if (x.key.equals(i.getStringExtra("key"))) it = x;
         if (it == null) { // set by ONCE before 4.1: the alarm itself carries everything
             if (i.getStringExtra("title") == null) return;
-            it = new Item(); it.key = i.getStringExtra("key"); it.kind = "tv"; it.title = i.getStringExtra("title"); it.place = i.getStringExtra("channel"); it.url = i.getStringExtra("url");
+            it = new Item(); it.key = i.getStringExtra("key"); dropOld(c, it.key); it.kind = "tv"; it.title = i.getStringExtra("title"); it.place = i.getStringExtra("channel"); it.url = i.getStringExtra("url");
         } else remove(c, it.key);
         if (it.kind.equals("match")) { match(c, it, goAsync()); return; }
         String url = it.url, lang = TvViewer.get(c).getLanguage(), channel = it.place == null ? "ONCE Live" : it.place;
         LiveTv tv = LiveTv.live;
         if (tv != null) tv.ui.post(() -> { for (int k = 0; k < tv.list.size(); k++) if (tv.list.get(k).getChannel().getUrl().equals(url)) { tv.tune(k); return; } });
-        tell(c, I18n.get(lang, "tv.reminder_starts", it.title), I18n.get(lang, tv != null ? "tv.reminder_now_on" : "tv.reminder_open_tv", channel), channel, it.title);
+        tell(c, it.key, I18n.get(lang, "tv.reminder_starts", it.title), I18n.get(lang, tv != null ? "tv.reminder_now_on" : "tv.reminder_open_tv", channel), channel, it.title);
     }
 
-    private static void tell(Context c, String title, String sub, String channel, String what) {
+    private static void tell(Context c, String key, String title, String sub, String channel, String what) {
         String lang = TvViewer.get(c).getLanguage();
         Notif.banner(c, null, I18n.get(lang, "tv.reminder_title"), title, sub);
         if (!android.provider.Settings.canDrawOverlays(c)) { // inside ONCE when one of its screens is up, and always in the TV's own notifications
             android.app.Activity a = LiveTv.live != null ? LiveTv.live : Home.live;
             if (a != null && !a.isFinishing()) a.runOnUiThread(() -> PushHelper.inApp(a, a.findViewById(android.R.id.content), I18n.get(lang, "tv.reminder_title"), title, sub));
-            PushHelper.reminder(c, title, sub);
+            PushHelper.reminder(c, key == null ? title : key, title, sub);
         }
         if (Home.live != null && Home.live.companion != null) Home.live.companion.pushTvNotification("reminder", title, sub, channel == null ? "" : channel);
     }
@@ -134,7 +145,7 @@ public final class Reminder extends BroadcastReceiver {
             if (said[0]) return; said[0] = true;
             String lang = TvViewer.get(c).getLanguage(), at = Sports.when(lang, it.at, Prayer.tz(c));
             String where = it.place.isEmpty() ? I18n.get(lang, "ball.unknown") : I18n.get(lang, "ball.on", it.place);
-            tell(c, it.title, at + "  ·  " + where, it.place, it.title);
+            tell(c, it.key, it.title, at + "  ·  " + where, it.place, it.title);
             r.finish();
         };
         ui.postDelayed(say, 20_000);
@@ -163,7 +174,7 @@ public final class Reminder extends BroadcastReceiver {
                 for (Discover.Title t : Discover.titles(it.title, country, lang).getItems()) {
                     if (!t.getId().equals(it.extra) || t.getOffers().isEmpty()) continue;
                     String on = t.getOffers().get(0).getName();
-                    ui.post(() -> { remove(c, it.key); tell(c, it.title, I18n.get(lang, "remind.film_now", on), on, it.title); });
+                    ui.post(() -> { if (!has(c, it.key)) return; remove(c, it.key); tell(c, it.key, it.title, I18n.get(lang, "remind.film_now", on), on, it.title); });
                 }
             } catch (Exception ignored) {} // no answer today: tomorrow again
         });

@@ -173,7 +173,7 @@ final class Tonton extends FrameLayout implements Sheet {
         if (!t.getOverview().isEmpty()) col.addView(about, top(18));
         LinearLayout list = new LinearLayout(home); list.setOrientation(LinearLayout.VERTICAL);
         Map<String, String> installed = installed(home);
-        for (Discover.Offer o : t.getOffers()) list.addView(offer(o, installed), top(first == null ? 0 : 12));
+        for (Discover.Offer o : t.getOffers()) { int gap = first == null ? 0 : 12; list.addView(offer(o, installed), top(gap)); }
         ScrollView sv = new ScrollView(home); sv.setVerticalScrollBarEnabled(false);
         if (t.getOffers().isEmpty()) { TextView no = tv(I18n.get(lang, "watch.no_offers"), 26, 600, Ui.TEXT); no.setSingleLine(false); list.addView(no);
             LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, px(76)); rl.topMargin = px(24); first = remind(t); list.addView(first, rl); }
@@ -219,6 +219,8 @@ final class Tonton extends FrameLayout implements Sheet {
     static Map<String, String> installed(Home h) {
         Map<String, String> m = new HashMap<>();
         for (Home.App a : h.all) if (a.module == null && !a.builtin) m.put(a.pkg, a.label);
+        if (m.isEmpty()) for (String cat : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER}) // Home is still reading its apps
+            for (android.content.pm.ResolveInfo r : h.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) m.put(r.activityInfo.packageName, String.valueOf(r.loadLabel(h.getPackageManager())));
         return m;
     }
 
@@ -230,6 +232,9 @@ final class Tonton extends FrameLayout implements Sheet {
         if (l.getPkg().equals("com.netflix.ninja")) i.putExtra("source", "30"); // Netflix on TV ignores a link without it
         if (!l.getUrl().isEmpty() && h.getPackageManager().resolveActivity(i, 0) != null) { h.closeSheet(); h.start(i, l.getPkg()); return true; }
         for (Home.App a : h.all) if (a.pkg.equals(l.getPkg())) { h.closeSheet(); h.launch(a.launch, a, null); return true; }
+        Intent own = h.getPackageManager().getLeanbackLaunchIntentForPackage(l.getPkg());
+        if (own == null) own = h.getPackageManager().getLaunchIntentForPackage(l.getPkg());
+        if (own != null) { h.closeSheet(); h.start(own, l.getPkg()); return true; }
         return false;
     }
 

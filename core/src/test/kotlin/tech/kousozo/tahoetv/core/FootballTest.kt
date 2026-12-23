@@ -31,6 +31,8 @@ class FootballTest {
         assertTrue(Football.mentions("EPL: Man Utd v Sunderland", "Manchester United"))
         assertFalse(Football.mentions("Leeds United - Everton", "Manchester United"))
         assertTrue(Football.mentions("Bayern München – Köln", "Bayern Munich"))
+        assertFalse(Football.mentions("Manchester City vs Liverpool", "Manchester United")); assertFalse(Football.mentions("Real Madrid - Getafe", "Atletico Madrid"))
+        assertFalse(Football.mentions("Inter Milan vs Roma", "AC Milan")); assertTrue(Football.mentions("Milan vs Roma", "AC Milan")); assertTrue(Football.mentions("Inter vs Roma", "Inter Milan"))
     }
 
     @Test fun findsTheProgrammeAroundKickOff() {

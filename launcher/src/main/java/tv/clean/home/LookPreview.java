@@ -31,9 +31,10 @@ final class LookPreview extends Drawable {
         switch (id) {
             case "material":
                 fill(c, 8, 6, 44, 8, 4, Ui.a(0x33, text), u); fill(c, 9, 7, 14, 6, 3, own.getButtonFill(), u);
-                fill(c, 6, 19, 148, 30, Math.max(q, 4), card, u); fill(c, 13, 25, 48, 5, 2, text, u); fill(c, 13, 34, 26, 8, bq, own.getButtonFill(), u);
-                for (int i = 0; i < 7; i++) fill(c, 7 + i * 21, 54, 18, 14, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
-                for (int i = 0; i < 4; i++) fill(c, 6 + i * 38, 74, 34, 14, q, card, u);
+                float up = no.contains("hero") ? 34 : 0; // without the hero the rows move up, as on the Home
+                if (up == 0) { fill(c, 6, 19, 148, 30, Math.max(q, 4), card, u); fill(c, 13, 25, 48, 5, 2, text, u); fill(c, 13, 34, 26, 8, bq, own.getButtonFill(), u); }
+                for (int i = 0; i < 7; i++) fill(c, 7 + i * 21, 54 - up, 18, 14, q, i == 0 ? f : Ui.a(0x55, i % 2 == 0 ? a : text), u);
+                if (!no.contains("channels")) for (int i = 0; i < 4; i++) fill(c, 6 + i * 38, 74 - up, 34, 14, q, card, u);
                 break;
             case "minimal":
                 if (!no.contains("greeting")) fill(c, 64, 10, 32, 3, 1.5f, dim, u);

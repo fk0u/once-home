@@ -7,7 +7,7 @@ import { createTahoeServer } from "../src/app.mjs";
 const offer = (id, name, monetizationType, url, retailPrice = null) => ({ monetizationType, retailPrice, standardWebURL: url, package: { packageId: id, clearName: name } });
 const node = (over = {}) => ({
   id: "tm1", objectType: "MOVIE",
-  offers: [offer(2, "Apple TV Store", "RENT", "https://tv.apple.com/x", "IDR 25,000"), offer(8, "Netflix", "FLATRATE", "https://www.netflix.com/title/1"), offer(8, "Netflix", "FLATRATE", "https://www.netflix.com/title/1"), offer(9, "Bad", "FREE", "javascript:alert(1)")],
+  offers: [offer(2, "Apple TV Store", "RENT", "https://tv.apple.com/x", "IDR 25,000"), offer(2, "Apple TV Store", "RENT", "https://tv.apple.com/hd", "IDR 45,000"), offer(8, "Netflix", "FLATRATE", "https://www.netflix.com/title/1"), offer(8, "Netflix", "FLATRATE", "https://www.netflix.com/title/1"), offer(9, "Bad", "FREE", "javascript:alert(1)")],
   content: { title: "Satan's Slaves", originalTitle: "Pengabdi Setan", originalReleaseYear: 2017, runtime: 106, shortDescription: "A family.", posterUrl: "/poster/1/{profile}/x.{format}", backdrops: [], genres: [{ translation: "Horror" }], scoring: { imdbScore: 6.5 } },
   ...over,
 });

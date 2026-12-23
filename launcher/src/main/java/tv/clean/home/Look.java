@@ -55,7 +55,7 @@ final class Look {
         int look = of(c); MyTheme own = Skin.on(c);
         if (look == TVOS || Ui.highContrast(c)) return new GlassDrawable(radius, glass, Ui.dp(c, 1));
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(look == CLASSIC ? Math.min(radius, Ui.dp(c, 3)) : radius);
-        g.setColor(own != null ? own.getSurface() : look == FLOW ? Ui.a(0xD9, Flow.SURFACE) : look == CLASSIC ? 0 : 0x47101014);
+        g.setColor(own != null ? Ui.a(own.getGlass() ? 0xC4 : 0xFF, own.getSurface()) : look == FLOW ? Ui.a(0xD9, Flow.SURFACE) : look == CLASSIC ? 0 : 0x47101014);
         return g;
     }
 

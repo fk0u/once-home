@@ -664,7 +664,7 @@
  "profile.community": "Comunidad",
  "profile.connect_tv": "Conectar a la TV",
  "profile.contributors": "Colaboradores",
- "profile.devices": "%d TV conectada",
+ "profile.devices": "TV conectadas: %d",
  "profile.edit_name": "Editar nombre",
  "profile.explore": "Explorar categorías",
  "profile.hello": "Hola de nuevo",

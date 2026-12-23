@@ -147,7 +147,7 @@ data class Viewer @JvmOverloads constructor(
         }
 
         /** Merges an incoming phone patch envelope or legacy full Viewer JSON into [current], discarding stale revisions
-         *  and preserving TV-added favourites when applying region changes (#111). */
+         *  and preserving TV-added favourites when applying region changes (#111). Football first is only chosen on the TV: a phone never knows it. */
         @JvmStatic fun applyPatch(current: Viewer, rawJson: String?): Viewer {
             val j = runCatching { JSONObject(rawJson ?: return current) }.getOrNull() ?: return current
             val type = j.optString("t")
@@ -165,7 +165,7 @@ data class Viewer @JvmOverloads constructor(
                         val incoming = fromJson(vObj.toString())
                         if (!incoming.done) return current
                         val mergedFavs = (incoming.favorites + current.favorites).distinct()
-                        incoming.copy(favorites = mergedFavs, revision = maxOf(current.revision, maxOf(incRev, incoming.revision)))
+                        incoming.copy(favorites = mergedFavs, football = current.football, revision = maxOf(current.revision, maxOf(incRev, incoming.revision)))
                     }
                 }
             }
@@ -173,7 +173,7 @@ data class Viewer @JvmOverloads constructor(
             if (!incoming.done) return current
             if (incoming.revision > 0L && current.revision > incoming.revision) return current
             val mergedFavs = (incoming.favorites + current.favorites).distinct()
-            return incoming.copy(favorites = mergedFavs, revision = maxOf(current.revision, incoming.revision))
+            return incoming.copy(favorites = mergedFavs, football = current.football, revision = maxOf(current.revision, incoming.revision))
         }
 
         /** Defaults for a viewer in [country]: prayer on where most people pray, that country's method, its channels, and default city timezone. */

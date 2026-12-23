@@ -108,14 +108,14 @@ final class PushHelper {
     }
 
     /** A reminder in the TV's own notifications (Android TV lists them; the banner is what one sees). */
-    static void reminder(Context c, String title, String text) {
+    static void reminder(Context c, String key, String title, String text) {
         ensureChannel(c);
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        PendingIntent pi = PendingIntent.getActivity(c, title.hashCode(), new Intent(c, Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pi = PendingIntent.getActivity(c, key.hashCode(), new Intent(c, Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_ID) : new Notification.Builder(c);
-        nm.notify(title.hashCode(), b.setSmallIcon(R.drawable.ic_bell).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi).build());
+        nm.notify(key.hashCode(), b.setSmallIcon(R.drawable.ic_bell).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi).build());
     }
 
     /** The banner inside one of ONCE's own screens, for a TV where it may not draw over other apps. */

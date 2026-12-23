@@ -14,7 +14,8 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Foto profil dan wallpaper dari aplikasi HP | **Siap** | Sama |
 | D-pad: tahan untuk mengulang, tahan OK, geser, angka | **Siap** | Penuh di ONCE, seadanya di aplikasi lain tanpa ADB |
 | Kirim foto dan video dari HP ke TV | **Siap** | File milik sendiri, bukan video dari aplikasi ber-DRM |
-| Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti |
+| Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti. Kurs hanya tampil untuk Indonesia |
+| Tema di semua halaman, tema buatan sendiri, bola dan pengingat, 16 bahasa | **Siap** | Terjemahan mesin, belum dicek penutur asli |
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
 | Mouse | **Beta** | Butuh ADB. Tanpa ADB berupa titik sentuh |
 | Gamepad dari HP | **Beta** | Hanya permainan yang menerima gamepad |

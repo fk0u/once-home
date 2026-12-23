@@ -25,7 +25,7 @@ Out of the box, `:core` reads only public, community-maintained playlists and XM
 
 Users can also supply their own local `.m3u`/`.m3u8` files or playlist URLs on their own device; those custom playlists are never uploaded or shared. For streams carrying standard `#KODIPROP` / license URLs (such as DASH `.mpd`, `ClearKey`, `Widevine`, or `PlayReady`), ONCE supports direct in-app playback via `Drm`, `DashToHls`, and `CencDecrypt`.
 
-**Where to watch, songs, lyrics and rates (information only, no media):** availability from [JustWatch](https://www.justwatch.com), song details from Apple's iTunes Search, lyrics from [LRCLIB](https://lrclib.net), and rates from Google Finance, all through the ONCE server. JustWatch and Google Finance have no public API for this, so these pages can stop working without notice. ONCE only opens the official app or page of the service. Lyrics belong to their writers. The approach follows public scripts by ayashiiiyo (JustWatch, Google Finance) and XvnSynC (Apple Music).
+**Where to watch, songs, lyrics and rates (information only, no media):** availability from [JustWatch](https://www.justwatch.com), song details from Apple's iTunes Search, lyrics from [LRCLIB](https://lrclib.net), and rates from Google Finance, all through the ONCE server. JustWatch and Google Finance have no public API for this, so these pages can stop working without notice. ONCE opens the service's own app or page; a service it does not know is matched by name to an app already installed, which is opened without any address. Lyrics belong to their writers. The approach follows public scripts by ayashiiiyo (JustWatch, Google Finance) and XvnSynC (Apple Music).
 
 ### 3. Free-to-air only & no DRM circumvention
 

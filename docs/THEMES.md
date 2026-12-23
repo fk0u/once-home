@@ -1,5 +1,7 @@
 # Your own theme
 
+> **Last updated:** 2026-12-23 · **Owner:** [@fk0u](https://github.com/fk0u) · **Applies to:** the next release (4.1)
+
 Everything on the TV can wear colours, light and shapes of your own. There are three ways to make a theme, from easiest to most free:
 
 1. **Pick one.** On the TV: Settings → Display & text → My themes. Eight ready-made ones; the whole screen shows each as you move.
@@ -26,7 +28,7 @@ body {
     linear-gradient(160deg, #0a1030, #06121c);
 }
 
-.surface { background: #16233fcc; backdrop-filter: blur(24px); }
+.surface { background: #16233f; backdrop-filter: blur(24px); }
 .card { border-radius: 30px; }
 .button { background: #7ff0c8; color: #0b2019; border-radius: 45px; }
 .focus { outline-color: #7ff0c8; transform: scale(1.06); }
@@ -50,7 +52,7 @@ body {
 | `.live` | the live badge | a colour |
 | `.greeting`, `.hero`, `.channels`, `.clock`, `.widgets` | what Home shows | `display: block` or `none` |
 
-Colours can be `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `white`, `black` or `transparent`.
+Colours can be `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `white`, `black` or `transparent`. Transparency counts only in the soft lights; every other colour is drawn solid, so text stays readable. For a see-through surface use `backdrop-filter: blur(…)`.
 
 ## What is not possible, on purpose
 

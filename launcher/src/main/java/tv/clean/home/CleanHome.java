@@ -53,7 +53,7 @@ import tech.kousozo.tahoetv.core.I18n;
  */
 final class CleanHome extends FrameLayout {
     static final int MAX = 10; // apps in the dock; the App library has them all
-    static final float FOCUS_SCALE = 1.2f;
+    private float grow() { return own != null ? own.getFocusScale() : 1.2f; } // of the focused icon
 
     final Home h;
     final float u;
@@ -263,7 +263,7 @@ final class CleanHome extends FrameLayout {
         int n = apps.size();
         float pad = px(13), gap = px(13);
         tile = Math.min(px("kids".equals(variant) ? 78 : 60) * Math.min(1.15f, Ui.textScale(h)), (W - px(72) - 2 * pad - (n - 1) * gap) / n);
-        float w = n * tile + (n - 1) * gap + 2 * pad, x0 = (W - w) / 2f, radius = tile * 0.25f;
+        float w = n * tile + (n - 1) * gap + 2 * pad, x0 = (W - w) / 2f, radius = own != null ? Math.min(tile / 2f, px(own.getRadius() / 2f)) : tile * 0.25f;
         dockTop = H - px(26) - tile - 2 * pad;
         GradientDrawable b = new GradientDrawable(); b.setCornerRadius(own != null ? px(own.getRadius() / 2f + 8) : radius + pad);
         b.setColor(own != null ? Ui.a(own.getGlass() ? 0x99 : 0xFF, own.getSurface()) : light ? 0xB3FFFFFF : 0x661A1A1E); b.setStroke(Math.max(1, (int) px(0.75f)), light ? 0x14000000 : 0x26FFFFFF);
@@ -288,8 +288,8 @@ final class CleanHome extends FrameLayout {
             put(card, x0 + pad + i * (tile + gap), dockTop + pad, tile, tile);
             cards.add(card);
         }
-        put(glass, 0, 0, tile * FOCUS_SCALE + px(12), tile * FOCUS_SCALE + px(12));
-        glass.setRadius(radius * FOCUS_SCALE);
+        put(glass, 0, 0, tile * grow() + px(12), tile * grow() + px(12));
+        glass.setRadius(radius * grow());
         dock.addView(label, new FrameLayout.LayoutParams(-2, -2));
         ((LayoutParams) sportPanel.getLayoutParams()).topMargin = (int) (dockTop - px(76)); sportPanel.requestLayout();
         if (keep != null) for (int i = 0; i < n; i++) if (apps.get(i).a != null && apps.get(i).a.pkg.equals(keep)) { index = i; break; }
@@ -322,11 +322,11 @@ final class CleanHome extends FrameLayout {
         }
         for (int i = 0; i < cards.size(); i++) {
             boolean f = area == GRID && i == index; View c = cards.get(i);
-            if (turned(c, f)) c.animate().scaleX(f ? FOCUS_SCALE : 1f).scaleY(f ? FOCUS_SCALE : 1f).translationY(f ? -px(7) : 0).setDuration(d).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+            if (turned(c, f)) c.animate().scaleX(f ? grow() : 1f).scaleY(f ? grow() : 1f).translationY(f ? -px(7) : 0).setDuration(d).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
         if (area != GRID || index >= cards.size()) { glass.animate().alpha(0f).setDuration(d / 2).start(); label.animate().alpha(0f).setDuration(d / 2).start(); return; }
         View c = cards.get(index);
-        float cx = c.getLeft() + tile / 2f, cy = c.getTop() + tile / 2f - px(7), x = cx - (tile * FOCUS_SCALE + px(12)) / 2f, y = cy - (tile * FOCUS_SCALE + px(12)) / 2f;
+        float cx = c.getLeft() + tile / 2f, cy = c.getTop() + tile / 2f - px(7), x = cx - (tile * grow() + px(12)) / 2f, y = cy - (tile * grow() + px(12)) / 2f;
         if (glass.getAlpha() == 0f || d == 0) { glass.animate().cancel(); glass.setTranslationX(x); glass.setTranslationY(y); glass.setAlpha(1f); }
         else glass.animate().translationX(x).translationY(y).alpha(1f).setDuration(d).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         App a = apps.get(index);
@@ -465,12 +465,12 @@ final class CleanHome extends FrameLayout {
 
     /** Football first: the next matches lead, each with the channel it airs on; the other games follow. */
     private List<Sports.Game> gameList() {
-        List<Sports.Game> out = new ArrayList<>();
+        List<Sports.Game> out = new ArrayList<>(); java.util.Set<String> leads = new java.util.HashSet<>();
         for (tech.kousozo.tahoetv.core.Football.Match m : Bola.lead(h, 4)) {
             Sports.Game g = new Sports.Game(); g.league = m.getLeague(); g.home = m.getHome(); g.away = m.getAway(); g.homeScore = g.awayScore = ""; g.event = m.getName(); g.at = m.getAt();
-            g.place = Bola.place(h, Bola.where(h, m)); out.add(g);
+            g.place = Bola.place(h, Bola.where(h, m)); out.add(g); leads.add(g.league);
         }
-        for (Sports.Game g : Sports.cached(h)) if (g.done || out.isEmpty() || !out.get(0).league.equals(g.league)) out.add(g);
+        for (Sports.Game g : Sports.cached(h)) if (g.done || out.isEmpty() || !leads.contains(g.league)) out.add(g);
         return out;
     }
 
@@ -484,9 +484,10 @@ final class CleanHome extends FrameLayout {
             games = gameList(); showGame(); scheduleGame();
         }, h.ui);
         // refresh() runs on every clock tick (each second with seconds on): keep the rotation going, don't restart it
-        if (!gameShown || was.size() != games.size()) { showGame(); scheduleGame(); }
+        int going = 0; for (Sports.Game g : games) if (!g.done && g.at <= System.currentTimeMillis()) going++;
+        if (!gameShown || was.size() != games.size() || going != gamesGoing) { gamesGoing = going; showGame(); scheduleGame(); } // also when a match kicks off
     }
-    boolean gameShown;
+    boolean gameShown; private int gamesGoing;
 
     void scheduleGame() { removeCallbacks(gameTick); if (games.size() > 1) postDelayed(gameTick, 12_000); }
 

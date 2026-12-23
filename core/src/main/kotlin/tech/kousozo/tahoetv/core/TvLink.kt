@@ -314,7 +314,8 @@ class TvLink(
                 c.setRequestProperty("Authorization", "Bearer $token")
                 val code = try { c.responseCode } catch (e: java.io.IOException) { throw java.io.IOException(I18n.get(lang, "photo.lan")) }
                 if (code == 401) throw java.io.IOException(I18n.get(lang, "pair.not_paired"))
-                val url = if (code == 200) runCatching { JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).optString("url") }.getOrDefault("") else ""
+                val body = if (code != 200) "" else try { c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) } } catch (e: java.io.IOException) { throw java.io.IOException(I18n.get(lang, "photo.lan")) }
+                val url = runCatching { JSONObject(body).optString("url") }.getOrDefault("")
                 if ("/theme#" !in url) throw java.io.IOException(I18n.get(lang, "photo.old_tv")) // a TV before 4.1
                 return httpBase(host) + url.substring(url.indexOf("/theme#")) // the address this phone already reaches the TV on
             } finally { c.disconnect() }

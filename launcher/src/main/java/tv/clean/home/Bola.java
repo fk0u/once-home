@@ -46,7 +46,7 @@ final class Bola extends FrameLayout implements Sheet {
     /** What Home's match cards show, to know when to draw them again. */
     static String sign(Home h, List<Football.Match> l) {
         StringBuilder b = new StringBuilder();
-        for (Football.Match m : l) b.append(m.getId()).append(playing(m)).append(place(h, where(h, m))).append(Reminder.has(h, "match|" + m.getId()));
+        for (Football.Match m : l) b.append(m).append(playing(m)).append(place(h, where(h, m))).append(Reminder.has(h, "match|" + m.getId()));
         return b.toString();
     }
 
@@ -206,15 +206,18 @@ final class Bola extends FrameLayout implements Sheet {
         put(sv, 104, 208, 1712, 800);
         put(text(h, S, I18n.get(lang, "ball.credit"), 17, 500, Ui.a(0x80, Ui.TEXT)), 112, 1026, 1500, -1);
         draw();
-        look(h, false, () -> post(() -> { if (!isAttachedToWindow()) return; done = true; draw(); guide(); })); // the answer may be there before this page is
+        open = this;
+        look(h, false, () -> { Bola b = open; if (b != null) b.post(() -> { if (!b.isAttachedToWindow()) return; b.done = true; b.draw(); b.guide(); }); }); // the answer may be there before this page is
     }
+    private static Bola open; // answers go to the page that is up, so a closed one is not kept in memory by a slow source
+    private static void guideIn() { guideDone = true; if (open != null && open.isAttachedToWindow()) open.draw(); }
     private boolean done;
 
     /** The TV guide says which of this TV's channels has the match. Read once per run of the app; the page fills in when it arrives. */
     private void guide() {
         if (Live.epg != null || triedGuide) return;
         triedGuide = true;
-        Live.fetch(home, l -> {}, e -> { guideDone = true; if (isAttachedToWindow()) draw(); }, () -> { guideDone = true; if (isAttachedToWindow()) draw(); });
+        Live.fetch(home, l -> {}, e -> guideIn(), Bola::guideIn);
         draw();
     }
 
@@ -320,5 +323,5 @@ final class Bola extends FrameLayout implements Sheet {
         return true;
     }
 
-    @Override public void onClose() {}
+    @Override public void onClose() { if (open == this) open = null; }
 }

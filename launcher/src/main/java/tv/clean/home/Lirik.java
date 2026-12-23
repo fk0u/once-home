@@ -56,7 +56,7 @@ final class Lirik extends FrameLayout implements Sheet {
     void refresh() {
         JSONObject m = home.phoneMedia;
         if (m == null) { home.closeSheet(); return; }
-        String t = m.optString("title"), a = m.optString("artist"), key = t + "\n" + a;
+        String t = m.optString("title"), a = m.optString("artist"), key = t + "\n" + a + "\n" + m.optLong("dur") / 1000; // another cut of the song has other times
         if (key.equals(song)) return;
         song = key; words = null; at = -2;
         title.setText(t); artist.setText(a);
@@ -98,7 +98,7 @@ final class Lirik extends FrameLayout implements Sheet {
     private void follow() {
         if (!timed()) return;
         JSONObject m = home.phoneMedia;
-        long pos = m.optLong("pos") + (m.optBoolean("playing") ? SystemClock.elapsedRealtime() - home.phoneMediaAt : 0);
+        long pos = m.optLong("pos") + (m.optBoolean("playing") ? (long) ((SystemClock.elapsedRealtime() - home.phoneMediaAt) * m.optDouble("speed", 1)) : 0);
         int now = Discover.lineAt(words.getLines(), pos);
         if (now == at) return;
         if (at >= 0 && at < rows.size()) rows.get(at).setTextColor(Ui.a(0x59, Ui.TEXT));

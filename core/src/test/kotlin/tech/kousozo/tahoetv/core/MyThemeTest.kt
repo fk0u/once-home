@@ -3,7 +3,7 @@ package tech.kousozo.tahoetv.core
 import kotlin.test.*
 
 class MyThemeTest {
-    private fun parse(s: String) = MyTheme.parse(s)
+    private fun parse(s: String?) = MyTheme.parse(s)
 
     @Test fun readsAWholeThemeWrittenAsPlainCss() {
         val (t, notes) = parse("""
@@ -52,8 +52,10 @@ class MyThemeTest {
     }
 
     @Test fun junkNeverThrowsAndFallsBack() {
-        for (s in listOf(null, "", "}}}{{{", "body{background:}", "body{background:linear-gradient()}", "body{background:url(http://x/y.png)}", "a".repeat(50_000), ":root{--accent:rgb(1,2)}", "@once{name:}")) parse(s ?: "").theme.colorAt(.3f, .3f)
+        for (s in listOf(null, "", "}}}{{{", "body{background:}", "body{background:linear-gradient()}", "body{background:url(http://x/y.png)}", "a".repeat(50_000), ":root{--accent:rgb(1,2)}", "@once{name:}")) parse(s).theme.colorAt(.3f, .3f)
         assertEquals(MyTheme().base, parse("body{background:url(http://x/y.png)}").theme.base)
+        assertTrue(parse("body{background:radial-gradient(circle at NaN% Infinity%, #fff, transparent 40%), #000}").theme.glows.all { it.x.isFinite() && it.y.isFinite() })
+        for (v in 0..255) { val c = (0xFF shl 24) or (v shl 16) or (v shl 8) or v; assertTrue(Theme.contrast(MyTheme.ink(c), c) >= 4.5, "grey $v") }
         assertEquals(480 * 270, MyTheme.TEMPLATES[0].paint(480, 270).size)
     }
 

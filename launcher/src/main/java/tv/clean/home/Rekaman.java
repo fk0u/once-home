@@ -66,22 +66,26 @@ final class Rekaman extends FrameLayout implements Sheet {
     private View row(File f, SimpleDateFormat df) {
         LinearLayout row = new LinearLayout(home); row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(px(36), px(24), px(24), px(24));
-        row.setBackground(bg(false));
+        boolean themed = Look.of(home) != Look.TVOS; Look.Face face = Look.face(home, px(28));
+        row.setBackground(themed ? face.set(false, false) : bg(false));
         row.setFocusable(true); row.setFocusableInTouchMode(true); row.setClickable(true);
-        row.setOnFocusChangeListener((v, fo) -> { row.setBackground(bg(fo)); });
         String base = f.getName().replaceAll("\\.ts$", "");
         int dash = base.lastIndexOf('-');
         String name = (dash > 0 ? base.substring(0, dash) : base).replace('_', ' ');
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(tv(name, 30, 600, Ui.TEXT));
+        TextView nm = tv(name, 30, 600, Ui.TEXT); col.addView(nm);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2); ml.topMargin = px(6);
-        col.addView(tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, Ui.a(0xCC, Ui.TEXT)), ml);
+        TextView when = tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, Ui.a(0xCC, Ui.TEXT)); col.addView(when, ml);
+        row.setOnFocusChangeListener((v, fo) -> {
+            if (!themed) { row.setBackground(bg(fo)); return; }
+            face.set(fo, false); nm.setTextColor(Look.ink(home, fo, false)); when.setTextColor(Look.ink2(home, fo, false));
+        });
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
         TextView del = tv(I18n.get(lang, "tv.cari_delete"), 24, 600, Ui.TEXT);
         del.setPadding(px(28), px(14), px(28), px(14));
-        del.setBackground(pill(false));
+        Look.Face df2 = Look.face(home, px(999)); del.setBackground(themed ? df2.set(false, false) : pill(false));
         del.setFocusable(true); del.setFocusableInTouchMode(true); del.setClickable(true);
-        del.setOnFocusChangeListener((v, fo) -> del.setBackground(pill(fo)));
+        del.setOnFocusChangeListener((v, fo) -> { if (themed) { df2.set(fo, false); del.setTextColor(Look.ink(home, fo, false)); } else del.setBackground(pill(fo)); });
         del.setOnClickListener(v -> { f.delete(); Toast.makeText(home, I18n.get(lang, "tv.rec_gone"), Toast.LENGTH_SHORT).show(); fill(); if (list.getChildCount() > 0) list.getChildAt(0).requestFocus(); });
         row.addView(del);
         row.setOnClickListener(v -> { home.closeSheet(); home.start(new Intent(home, RecordingPlayer.class).putExtra("path", f.getPath()).putExtra("title", name)); });

@@ -17,7 +17,7 @@ internal object I18nMore {
         "theme.phone" to "Design a TV theme",
         "theme.row_sub" to "Pick a ready-made one or design your own",
         "theme.on" to "On now: %s",
-        "theme.sub" to "Move to look, press OK to put it on.",
+        "theme.sub" to "Move to preview a theme, press OK to use it.",
         "theme.saved" to "Yours",
         "theme.templates" to "Ready-made",
         "theme.off" to "Back to the built-in look",

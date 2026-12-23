@@ -593,17 +593,20 @@ final class Prayer {
                 View row = list.getChildAt(i + 1);
                 boolean f = i == sel;
                 if (Look.of(c) == Look.CLASSIC) row.setBackground(f ? Look.face(c, 0).set(true, false) : null); // the blue bar
-                else row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), 0x33FFFFFF, Ui.dp(c, 1)) : null);
-                TextView second = row.findViewWithTag("s");
-                if (second != null) second.setTextColor(f ? Ui.TEXT_2 : Ui.TEXT_3);
+                else if (Look.of(c) == Look.TVOS) row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), 0x33FFFFFF, Ui.dp(c, 1)) : null);
+                else row.setBackground(f ? Look.face(c, Ui.dp(c, Ui.R_MED)).set(true, false) : null);
+                boolean own = f && Look.of(c) != Look.TVOS; // a filled row carries the theme's ink
+                TextView name = row.findViewWithTag("n"), second = row.findViewWithTag("s");
+                if (name != null) name.setTextColor(own ? Look.ink(c, true, false) : i < at.size() && at.get(i) > 0 && at.get(i) < System.currentTimeMillis() ? Ui.TEXT_3 : Ui.TEXT);
+                if (second != null) second.setTextColor(own ? Look.ink2(c, true, false) : f ? Ui.TEXT_2 : Ui.TEXT_3);
                 String n = names.get(i);
                 ImageView ic = row.findViewWithTag("i");
                 if (ic != null && adzanCapable(n)) {
                     boolean on = adzanOn(c, n);
                     ic.setImageResource(on ? R.drawable.ic_bell : R.drawable.ic_bell_off);
-                    ic.setImageTintList(android.content.res.ColorStateList.valueOf(on ? Ui.TEXT : Ui.TEXT_3));
+                    ic.setImageTintList(android.content.res.ColorStateList.valueOf(own ? Look.ink(c, true, false) : on ? Ui.TEXT : Ui.TEXT_3));
                 }
-                if (ic != null && n.startsWith("Tes")) ic.setImageResource(player != null ? R.drawable.ic_pause : R.drawable.ic_play);
+                if (ic != null && n.startsWith("Tes")) { ic.setImageResource(player != null ? R.drawable.ic_pause : R.drawable.ic_play); ic.setImageTintList(android.content.res.ColorStateList.valueOf(own ? Look.ink(c, true, false) : Ui.TEXT)); }
             }
         }
 

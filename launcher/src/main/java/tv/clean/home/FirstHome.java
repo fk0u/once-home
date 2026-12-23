@@ -124,6 +124,7 @@ final class FirstHome extends FrameLayout {
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
         b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(String.valueOf(Hero.chosen(h)).hashCode()).append(Avatar.file(h).lastModified()).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
         b.append('#').append(Bola.sign(h, Bola.lead(h, 4)));
+        for (tv.clean.home.theme.Part p : tv.clean.home.theme.Part.values()) b.append(h.part(p) ? '1' : '0'); // switched in Settings or by the viewer's theme
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }

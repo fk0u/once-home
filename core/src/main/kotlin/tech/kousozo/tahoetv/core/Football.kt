@@ -48,16 +48,18 @@ object Football {
 
     /** Words that many clubs share: never enough to tell which one is meant. */
     private val COMMON = setOf("united", "city", "club", "town", "real", "sporting", "athletic", "atletico", "hotspur", "wanderers", "albion", "rovers", "county",
-        "palace", "forest", "villa", "football", "borussia", "inter", "union", "deportivo", "olympique", "racing", "persatuan", "presisi", "saint", "sankt", "west", "nova", "hove")
-    private val ALIAS = mapOf("manchester united" to listOf("man united", "man utd", "man u"), "manchester city" to listOf("man city"), "paris saint germain" to listOf("psg"),
+        "palace", "forest", "villa", "football", "borussia", "inter", "union", "deportivo", "olympique", "racing", "persatuan", "presisi", "saint", "sankt", "west", "nova", "hove",
+        "manchester", "madrid", "milan", "sheffield", "bristol", "paris") // a city with more than one club
+    private val ALIAS = mapOf("manchester united" to listOf("man united", "man utd", "man u", "manchester utd", "mu"), "manchester city" to listOf("man city"), "paris saint germain" to listOf("psg"),
         "internazionale" to listOf("inter milan"), "inter milan" to listOf("inter"), "bayern munich" to listOf("bayern", "munchen"), "tottenham hotspur" to listOf("spurs"),
-        "wolverhampton wanderers" to listOf("wolves"), "borussia monchengladbach" to listOf("gladbach"), "atletico madrid" to listOf("atletico"), "psm makassar" to listOf("psm"))
+        "wolverhampton wanderers" to listOf("wolves"), "borussia monchengladbach" to listOf("gladbach"), "atletico madrid" to listOf("atletico"), "psm makassar" to listOf("psm"),
+        "ac milan" to listOf("milan"))
 
     /** True when [title] (a guide's programme name) speaks of [team]. */
     internal fun mentions(title: String, team: String): Boolean {
         val t = " ${norm(title)} "; val n = norm(team)
         if (n.isEmpty()) return false
-        if (" $n " in t || ALIAS[n].orEmpty().any { " $it " in t }) return true
+        if (" $n " in t || ALIAS[n].orEmpty().any { " $it " in if (n == "ac milan") t.replace(" inter milan ", " inter ") else t }) return true
         val own = n.split(' ').filter { it.length >= 4 && it !in COMMON }
         return own.isNotEmpty() && own.any { " $it " in t }
     }
@@ -129,11 +131,15 @@ object Football {
         for ((id, names) in LEAGUES) {
             val next = ask("eventsnextleague.php?id=$id").firstOrNull() ?: continue
             val round = next.optString("intRound").toIntOrNull() ?: 0; val season = next.optString("strSeason")
-            val list = if (round > 0 && season.isNotEmpty()) ask("eventsround.php?id=$id&r=$round&s=${URLEncoder.encode(season, "UTF-8")}").ifEmpty { listOf(next) } else listOf(next)
             fun JSONObject.word(k: String) = if (isNull(k)) "" else optString(k)
+            fun at(e: JSONObject) = runCatching { Instant.parse(e.word("strTimestamp").take(19) + "Z").toEpochMilli() }.getOrDefault(0L)
+            fun round(n: Int) = ask("eventsround.php?id=$id&r=$n&s=${URLEncoder.encode(season, "UTF-8")}")
+            fun coming(l: List<JSONObject>) = l.filter { at(it) >= now - 9_000_000L && it.word("strPostponed") != "yes" }
+            var list = if (round > 0 && season.isNotEmpty()) coming(round(round)).ifEmpty { listOf(next) } else listOf(next)
+            if (round > 0 && season.isNotEmpty() && list.size < 4) list = (list + coming(round(round + 1))).distinctBy { it.word("idEvent") } // the end of a round: the next one too, as the server does
             for (e in list) {
-                val at = runCatching { Instant.parse(e.word("strTimestamp").take(19) + "Z").toEpochMilli() }.getOrDefault(0L)
-                if (at < now - 9_000_000L || e.word("strPostponed") == "yes" || e.word("strHomeTeam").isEmpty()) continue
+                val at = at(e)
+                if (at < now - 9_000_000L || e.word("strPostponed") == "yes" || e.word("strHomeTeam").isEmpty() || e.word("strAwayTeam").isEmpty()) continue
                 out += Match(e.word("idEvent"), id, names.first, e.word("strHomeTeam"), e.word("strAwayTeam"), e.word("strHomeTeamBadge"), e.word("strAwayTeamBadge"), at)
             }
             if (out.isNotEmpty()) some(out.sortedBy { it.at })

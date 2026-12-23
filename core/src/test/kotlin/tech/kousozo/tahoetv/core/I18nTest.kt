@@ -28,6 +28,10 @@ class I18nTest {
             assertEquals(emptySet(), raw.keys - own - expectedKeys, "Unknown keys in $lang.json")
             assertEquals(emptySet(), expectedKeys - raw.keys, "Texts not translated in $lang.json")
         }
+        // The other tables' texts (account, off-air, onboarding): the same ones in every file, so a typo in one shows
+        val aux = langs.filter { it !in I18n.BUILT_IN }.associateWith { l -> I18n.community(l).keys.filter { k -> k.startsWith("account.") || k.startsWith("slate.") }.toSet() }
+        aux.forEach { (l, keys) -> assertEquals(aux.values.first(), keys, "account/slate keys differ in $l.json")
+            assertEquals(emptySet(), I18n.community(l).keys.filter { it.startsWith("onboarding.") }.toSet() - expectedKeys - OnboardingText.T.getValue("en").keys.map { "onboarding.$it" }.toSet(), "Unknown onboarding keys in $l.json") }
         // Verify format placeholders align across every language
         val ph = Regex("%[sd]")
         expectedKeys.forEach { key ->

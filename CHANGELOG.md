@@ -23,8 +23,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Remote HP: tahan tombol arah untuk mengulang, tahan OK untuk opsi, dan mode geser.
 - **Tonton di mana.** Cari film atau serial dan lihat layanan resmi yang menayangkannya di negaramu: gratis, langganan, sewa, atau beli. Pilih layanannya, dan ONCE membuka aplikasinya. Ada di Pusat Kontrol, di Pustaka, dan di Pencarian TV. Di HP ada di Profil, dan judulnya bisa langsung dibuka di TV.
 - TV: **lirik lagu yang sedang diputar di HP**, berjalan mengikuti lagunya. Buka dari Pusat Kontrol saat HP memutar musik.
-- HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan memutarnya di YouTube TV.
-- TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, IHSG, dan Bitcoin dalam rupiah. Hanya tampil kalau negaramu Indonesia.
+- HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan mencarinya di YouTube TV.
+- TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, dan Bitcoin dalam rupiah, serta angka IHSG. Hanya tampil kalau negaramu Indonesia.
 
 ## 4.0.9
 

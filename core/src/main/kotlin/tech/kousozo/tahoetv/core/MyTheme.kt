@@ -146,7 +146,10 @@ data class MyTheme(
         }
 
         /** White or near-black on [fill], whichever reads better. */
-        @JvmStatic fun ink(fill: Int): Int = if (Theme.contrast(WHITE, fill) >= Theme.contrast(DARK, fill)) WHITE else DARK
+        @JvmStatic fun ink(fill: Int): Int {
+            val best = if (Theme.contrast(WHITE, fill) >= Theme.contrast(DARK, fill)) WHITE else DARK
+            return if (Theme.contrast(best, fill) >= 4.5) best else 0xFF shl 24 // a mid tone: only true black is clear enough
+        }
 
         @JvmStatic fun hex(c: Int): String = "#%06x".format(c and 0xFFFFFF).let { if (c ushr 24 == 0xFF) it else it + "%02x".format(c ushr 24) }
 
@@ -180,7 +183,7 @@ data class MyTheme(
                     val head = args[0].lowercase()
                     if (fn == "linear-gradient") {
                         if (head.endsWith("deg") || head.startsWith("to ")) {
-                            angle = if (head.endsWith("deg")) head.removeSuffix("deg").trim().toFloatOrNull() ?: return null
+                            angle = if (head.endsWith("deg")) head.removeSuffix("deg").trim().toFloatOrNull()?.takeIf { it.isFinite() } ?: return null
                                 else when (head) { "to top" -> 0f; "to right" -> 90f; "to left" -> 270f; "to bottom right", "to right bottom" -> 120f; "to bottom left", "to left bottom" -> 240f; "to top right", "to right top" -> 60f; "to top left", "to left top" -> 300f; else -> 180f }
                             args = args.drop(1)
                         }
@@ -200,7 +203,7 @@ data class MyTheme(
             return Triple(base ?: if (glows.isEmpty()) return null else listOf(0xFF0B0B10.toInt()), angle, glows)
         }
 
-        private fun place(s: String, lo: String, hi: String) = when (s) { lo -> 0f; hi -> 1f; "center", "" -> .5f; else -> s.removeSuffix("%").toFloatOrNull()?.div(100) ?: .5f }
+        private fun place(s: String, lo: String, hi: String) = when (s) { lo -> 0f; hi -> 1f; "center", "" -> .5f; else -> s.removeSuffix("%").toFloatOrNull()?.takeIf { it.isFinite() }?.div(100) ?: .5f }
 
         /** "#abc 40%" → the colour and its place. */
         private fun stop(s: String): Pair<Int, Float?>? {

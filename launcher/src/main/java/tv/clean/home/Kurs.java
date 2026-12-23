@@ -13,6 +13,7 @@ import tech.kousozo.tahoetv.core.I18n;
 /** Exchange rates to the rupiah, the Jakarta index and Bitcoin, from Google Finance through the ONCE server. */
 final class Kurs extends FrameLayout implements Sheet {
     private static List<Discover.Quote> last; // shown at once the next time, then refreshed
+    private static long lastAt;
 
     private final Home home;
     private final float S;
@@ -43,8 +44,9 @@ final class Kurs extends FrameLayout implements Sheet {
             try { got = Discover.quotes(); } catch (Exception ignored) {}
             final List<Discover.Quote> q = got;
             home.ui.post(() -> {
-                if (q != null && !q.isEmpty()) { last = q; fill(q); }
-                else if (last == null) { list.removeAllViews(); list.addView(tv(I18n.get(lang, "watch.err"), 28, 600, Ui.a(0xCC, Ui.TEXT))); }
+                if (q != null && !q.isEmpty()) { last = q; lastAt = System.currentTimeMillis(); fill(q); }
+                else if (last == null || System.currentTimeMillis() - lastAt > 24 * 3_600_000L) { // yesterday's rates are not rates
+                    last = null; list.removeAllViews(); list.addView(tv(I18n.get(lang, "watch.err"), 28, 600, Ui.a(0xCC, Ui.TEXT))); }
             });
         });
     }

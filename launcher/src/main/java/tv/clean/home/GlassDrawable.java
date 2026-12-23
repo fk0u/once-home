@@ -108,5 +108,5 @@ final class GlassDrawable extends Drawable {
     @Override public void getOutline(Outline o) { o.setRoundRect(getBounds(), skin != GLASS ? corner() : radius); }
     @Override public void setAlpha(int a) { body.setAlpha(a); flat.setAlpha(a); edge.setAlpha(a); invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter cf) {}
-    @Override public int getOpacity() { return solid && !frost && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
+    @Override public int getOpacity() { return solid && !(frost && skin == CUSTOM) && flat.getAlpha() == 255 ? PixelFormat.OPAQUE : PixelFormat.TRANSLUCENT; }
 }

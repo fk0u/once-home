@@ -154,7 +154,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             companion = new Companion(this, remote);
             companion.startAll();
         });
-        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); } };
+        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); } }; // looks once a day, however long the TV stays on Home
         registerReceiver(timeTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
         IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED); pf.addAction(Intent.ACTION_PACKAGE_CHANGED); pf.addDataScheme("package");
@@ -1054,7 +1054,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int rows() { return padRows.size(); }
     int rowLen(int r) {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
-        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : (!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) {
+            int n = Live.cached == null ? 0 : Live.cached.size();
+            if (Cfg.plain(this)) return Math.min(classicShelfCount(), n);
+            return Math.min((!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, n == 0 ? 0 : n + stripLead().size()); // the matches stand before the channels
+        }
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.HERO) ? 0 : 1; // no hero button in Minimal, or when the theme hides the hero
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;

@@ -322,8 +322,10 @@ final class RemoteController implements Companion.Listener, Tools {
 
     @Override public void onTheme(String css) {
         if (css.isEmpty()) Skin.off(home); else Skin.use(home, css);
-        home.closeSheet();
-        home.recreate();
+        Home now = Home.live != null ? Home.live : home; // an earlier request may have replaced this Home already
+        if (now.isDestroyed() || now.isFinishing()) return; // the next Home starts in the new theme
+        now.closeSheet();
+        now.recreate();
     }
 
     @Override public void onUploaded(String kind) {
