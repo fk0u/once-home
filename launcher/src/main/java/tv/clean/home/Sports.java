@@ -34,7 +34,7 @@ final class Sports {
     }
 
     static final class Game {
-        String league, home, away, homeScore, awayScore, event; long at; boolean done;
+        String league, home, away, homeScore, awayScore, event, place = ""; long at; boolean done;
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("sports", Context.MODE_PRIVATE); }

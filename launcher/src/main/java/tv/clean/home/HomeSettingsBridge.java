@@ -212,7 +212,7 @@ final class HomeSettingsBridge {
                 nextLang, cur.getCountry(), cur.getCity(), cur.getLat(), cur.getLon(),
                 cur.getRegion(), cur.getTimeZone(), cur.getPrayer(), cur.getPrayerMethod(),
                 cur.getChannelCountries(), cur.getCategories(), cur.getFavorites(),
-                cur.getSchema(), cur.getRevision(), nextSimple, nextSort
-        ).withChannelLanguages(cur.getChannelLanguages()));
+                cur.getSchema(), cur.getRevision() + 1, nextSimple, nextSort, cur.getChannelLanguages(), cur.getFootball()
+        ));
     }
 }

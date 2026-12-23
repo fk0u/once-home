@@ -68,6 +68,11 @@ class DiscoverTest {
             assertEquals("A", Discover.titles(" satan's & co ", "ID", "id", base).items[0].title)
             assertEquals("/api/public/discover/watch?q=satan%27s+%26+co&country=ID&lang=id ", seen.last())
             assertFailsWith<java.io.IOException> { Discover.quotes(base) }
+            val tvAt = "127.0.0.1:${s.address.port}"
+            assertEquals("watch.not_on_tv", TvOpen.title(tvAt, "t", Discover.Offer(8, "Netflix", "sub", "", "https://www.netflix.com/title/1")))
+            assertEquals("Netflix", org.json.JSONObject(seen.last().removePrefix("/open ")).getString("name"))
+            assertEquals("pair.not_paired", TvOpen.song(tvAt, "wrong", "Tulus Hati-Hati di Jalan"))
+            assertEquals("Tulus Hati-Hati di Jalan", org.json.JSONObject(seen.last().removePrefix("/open ")).getString("youtube"))
         } finally { s.stop(0) }
     }
 

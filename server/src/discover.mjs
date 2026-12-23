@@ -183,7 +183,7 @@ export function createDiscover({ fetchImpl = fetch, now = Date.now, maxEntries =
     if (what === "lyrics") {
       const song = { title: str(params.get("title") || "", 160), artist: str(params.get("artist") || "", 160), seconds: Math.min(3600, Math.max(0, Number(params.get("seconds")) || 0)) };
       if (!plain(song.title)) return [400, { error: "title is required" }, 0];
-      return [...await cached("lyrics", `${plain(song.title)}|${plain(song.artist)}|${Math.round(song.seconds / 5)}`, 7 * 24 * HOUR, ip,
+      return [...await cached("lyrics", `${plain(song.title)}|${plain(song.artist)}|${Math.round(song.seconds)}`, 7 * 24 * HOUR, ip,
         async () => ({ source: "LRCLIB", ...(await fetchLyrics(get, song)) })), 3600];
     }
     if (what === "markets")

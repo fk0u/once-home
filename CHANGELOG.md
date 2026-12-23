@@ -7,20 +7,24 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 - Saluran 000: film dan dokumenter yang tidak bisa diputar kini diganti iklan, jadwal, dan musik ONCE sampai acara berikutnya. Layarnya tidak lagi kosong.
 - Saluran 000: sebelum setiap acara ada pengantar "Sesaat lagi Anda akan menyaksikan" dengan nama acaranya, suara penyiar, musik, dan beberapa detik cuplikan acaranya.
-- TV: tema Clean sudah bisa dipakai. Di belakang dock hanya ada wallpaper, dan jaringan, Pusat Kontrol, profil, serta pengaturan menyatu dalam satu pil. Jadwal olahraga yang sudah lewat tidak lagi tampil sebagai "Berikutnya" (#272).
+- **TV: tema berlaku untuk seluruh ONCE.** Pengaturan, Pusat Kontrol, pilih profil, layar PIN, jadwal, cuaca, dan halaman lainnya kini punya tata letak dan warna sendiri di Material Flow, Clean, dan Classic.
+- **TV: Beranda Clean yang baru.** Isinya jam besar di tengah, satu tombol Pusat Kontrol di pojok, dan satu baris ikon aplikasi di atas wallpaper. Bilah atas yang lama sudah tidak ada: Wi-Fi ada di Pusat Kontrol, Pengaturan ada di dock.
+- **Tema saya.** Pilih tema siap pakai atau rancang sendiri di Setelan → Tampilan → Tema saya. Dari HP atau laptop, atur warna, sudut, huruf, dan bagian yang tampil, atau tulis CSS-nya dari template. Temanya bisa disimpan, diunduh, dan dibagikan sebagai berkas .css.
+- **Utamakan bola.** Kalau dinyalakan, pertandingan terdekat dan saluran yang menayangkannya tampil duluan di Beranda. Ada juga halaman Jadwal bola di Pusat Kontrol.
+- **Pengingat tayang.** TV mengingatkan 10 menit sebelum pertandingan mulai, lengkap dengan salurannya. Untuk film dan serial, TV memberi tahu saat judulnya sudah ada di layanan resmi, lengkap dengan nama layanannya.
+- **16 bahasa.** Tambahan: Melayu, Thai, Vietnam, Prancis, Portugis (Brasil), Jerman, dan Turki. Bahasa Arab, Hindi, Korea, Jepang, Rusia, dan Spanyol kini lengkap, tidak lagi bercampur bahasa Inggris. Terjemahannya dibuat mesin; kalau ada yang janggal, laporkan ya.
 - TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
 - TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.
 - TV: aplikasi yang tidak punya banner mendapat banner dengan warna dan ikonnya sendiri. ONCE Live, Music, dan Karkade punya gambar khas masing-masing. Banner asli aplikasi tetap dipakai.
 - TV: Material Flow lebih rapi. Banner utama, kartu saluran, dan halaman detail memakai warna logo salurannya, dan banner aplikasi tampil utuh.
-- TV: di tema Clean ada tombol "Lanjut tonton" untuk kembali ke saluran terakhir.
 - **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
 - TV: halaman **Transmisikan ke TV ini** di Setelan → Jaringan & HP. Isinya cara menampilkan foto dan video lewat ONCE, dan penerima yang ditemukan di TV itu, seperti Google Cast atau AirPlay, dengan langkah untuk iPhone, Android, dan laptop.
 - **Foto profil dan wallpaper dari HP**, lewat aplikasi atau kode QR di TV tanpa memasang aplikasi.
 - Remote HP: tahan tombol arah untuk mengulang, tahan OK untuk opsi, dan mode geser.
 - **Tonton di mana.** Cari film atau serial dan lihat layanan resmi yang menayangkannya di negaramu: gratis, langganan, sewa, atau beli. Pilih layanannya, dan ONCE membuka aplikasinya. Ada di Pusat Kontrol, di Pustaka, dan di Pencarian TV. Di HP ada di Profil, dan judulnya bisa langsung dibuka di TV.
 - TV: **lirik lagu yang sedang diputar di HP**, berjalan mengikuti lagunya. Buka dari Pusat Kontrol saat HP memutar musik.
-- HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan memutarnya di YouTube TV.
-- TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, IHSG, dan Bitcoin dalam rupiah. Hanya tampil kalau negaramu Indonesia.
+- HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan mencarinya di YouTube TV.
+- TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, dan Bitcoin dalam rupiah, serta angka IHSG. Hanya tampil kalau negaramu Indonesia.
 
 ## 4.0.9
 

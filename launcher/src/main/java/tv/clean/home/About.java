@@ -39,12 +39,12 @@ final class About extends FrameLayout implements Sheet {
         super(h);
         home = h;
         float d = Ui.dp(h, 1);
-        setBackgroundColor(0xFC080A10); // nearly opaque: the home screen behind it showed through the text
+        setBackground(Look.page(getContext(), 0xFC080A10)); // nearly opaque: the home screen behind it showed through the text
         String lang = TvViewer.get(h).getLanguage();
         Ui.crumb(this, R.drawable.ic_info, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_title"));
 
         LinearLayout col = new LinearLayout(h); col.setOrientation(LinearLayout.VERTICAL);
-        TextView eb = Ui.eyebrow(h, Ui.TEXT_3); eb.setText(tech.kousozo.tahoetv.core.Brand.TAGLINE);
+        TextView eb = Ui.eyebrow(h, Ui.TEXT_3); eb.setText(tech.kousozo.tahoetv.core.Brand.tagline(lang));
         TextView ti = Ui.text(h, Ui.TITLE, 700, Ui.TEXT); ti.setText(tech.kousozo.tahoetv.core.Brand.NAME + " " + version(h));
         status = Ui.text(h, Ui.BODY, 600, Ui.ACCENT); status.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "update.checking"));
         status.setClickable(true);

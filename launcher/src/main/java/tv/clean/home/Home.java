@@ -87,9 +87,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     // ---------------------------------------------------------------- lifecycle
 
+    private static boolean redrawing;
+    /** Our own redraw after a change of look: the same person is still watching, so nobody is asked who it is. */
+    @Override public void recreate() { redrawing = profiles == null; super.recreate(); }
+
     @Override protected void onCreate(Bundle b) {
         Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
-        GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
+        if (Skin.on(this) == null) GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
         Foreground.watch(this);
         Logos.init(getCacheDir());
@@ -129,7 +133,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         });
         About.dailyCheck(this);
-        Live.fetch(this, l -> { if (cleanOn() && !isDestroyed()) clean.showLast(); if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
+        Live.fetch(this, l -> { if ((contentFirst(this) || first != null) && hero != null && !isDestroyed()) renderHero(); }, e -> {}, () -> {}); // load channels + check every server now, so Live TV starts instantly (content first lays them out as they come)
         dockSize = Math.max(4, Math.min(7, getResources().getInteger(R.integer.dock_size)));
         rawCols = Math.max(4, Math.min(7, getResources().getInteger(R.integer.columns)));
         cols = DockGrid.effectiveCols(rawCols, TvViewer.simpleMode(this));
@@ -150,7 +154,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             companion = new Companion(this, remote);
             companion.startAll();
         });
-        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); } };
+        timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); } }; // looks once a day, however long the TV stays on Home
         registerReceiver(timeTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
         IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         pf.addAction(Intent.ACTION_PACKAGE_REMOVED); pf.addAction(Intent.ACTION_PACKAGE_CHANGED); pf.addDataScheme("package");
@@ -178,7 +182,14 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
             if (mediaHome != null) mediaHome.refresh();
             if ((contentFirst(this) || first != null) && !isFinishing() && !isDestroyed()) renderHero();
+            if (Bola.first(this) && !Cfg.lite(this) && Live.epg == null) ui.postDelayed(this::warmGuide, 5000);
         }, e -> { }, () -> warming = false);
+    }
+
+    /** Football first: the guide knows which channel has each match on Home. Read once, after Home has settled; not in Lite. */
+    private void warmGuide() {
+        if (isDestroyed() || Live.epg != null) return;
+        Live.fetch(this, false, l -> {}, e -> { if (!isDestroyed() && sheet == null && profiles == null) render(false); }, () -> {});
     }
 
     private boolean resumed;
@@ -382,7 +393,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         padTitle = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         padTitle.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_apps_title"));
         pad.addView(padTitle, at(112 * (W / 1920f), 64 * (W / 1920f), -1, -1));
-        padSub = Ui.text(this, 19, 500, 0x9EFFF6EC); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
+        padSub = Ui.text(this, 19, 500, Ui.a(0x9E, Ui.TEXT)); padSub.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * (W / 1920f) * 1.15f);
         padSub.setText(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.apps_hint"));
         pad.addView(padSub, at(112 * (W / 1920f), 128 * (W / 1920f), -1, -1));
         if (Flow.on(this)) { // Material Flow: a small "Apps" kicker, "All apps" big, the hint under it
@@ -403,8 +414,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         applyLayoutMetrics();
         applyTextScale();
 
-        if (Lock.Profiles.pickerOn(this)) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
-        else { String sp = Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
+        boolean again = redrawing; redrawing = false;
+        if (Lock.Profiles.pickerOn(this) && !again) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
+        else { String sp = again ? prefs.getString("profile", "main") : Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
         Splash.show(this, root, () -> {}); // animated start-up, once per launch of the launcher
         buildChips();
         tick();
@@ -770,7 +782,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
         dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
         if (minBox != null) minBox.setVisibility(View.GONE);
-        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE);
+        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
         clean.setVisibility(View.VISIBLE);
     }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
@@ -869,6 +881,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
         Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
+        Reminder.rearm(this); Reminder.checkFilms(this);
+        if (Bola.first(this)) Bola.look(this, false, () -> { if (!isDestroyed()) render(false); });
         AppInstaller.refreshCatalog(this); // download addresses of the built-in modules (Music, Karkade)
         served = Cfg.lite(this) ? new ArrayList<>() : Posters.cached(this);
         if (!Cfg.lite(this)) Posters.refresh(this, () -> { served = Posters.cached(this); renderHero(); }, ui);
@@ -1008,11 +1022,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             padRowsView.addView(t, at(padLeft + i * (padTileW + padGap), y, padTileW, padTileH + 60 * (W / 1920f)));
             boolean inDock = false;
             for (App dk : dock) if (dk.pkg.equals(appItem.pkg)) { inDock = true; break; }
-            TextView label = Ui.text(this, 21, 500, 0xCCFFF6EC);
+            TextView label = Ui.text(this, 21, 500, Ui.a(0xCC, Ui.TEXT));
             label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 21 * (W / 1920f) * 1.15f); label.setShadowLayer(0, 0, 0, 0);
             label.setSingleLine(); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
             // the app's real name (banners are not always lettered); a pin icon marks the ones in the Dock
-            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, 0xCCFFF6EC, appItem.label) : appItem.label);
+            label.setText(inDock ? Ui.iconText(label, R.drawable.ic_pin, Ui.a(0xCC, Ui.TEXT), appItem.label) : appItem.label);
             label.setGravity(Gravity.CENTER); label.setTag("label");
             FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams((int) (padTileW + (appItem.icon ? padGap : 0)), -2); // Launchpad names may run under the gap
             if (appItem.icon) ll.leftMargin = (int) (-padGap / 2); ll.topMargin = (int) (padTileH + 16 * (W / 1920f));
@@ -1040,7 +1054,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int rows() { return padRows.size(); }
     int rowLen(int r) {
         if (r == STRIP && compactLook() && !posters().isEmpty()) return posters().size();
-        if (r == STRIP) return Math.min(Cfg.plain(this) ? classicShelfCount() : (!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, Live.cached == null ? 0 : Live.cached.size());
+        if (r == STRIP) {
+            int n = Live.cached == null ? 0 : Live.cached.size();
+            if (Cfg.plain(this)) return Math.min(classicShelfCount(), n);
+            return Math.min((!"tvos".equals(style(this)) || contentFirst(this)) && !TvViewer.simpleMode(this) ? 4 : 5, n == 0 ? 0 : n + stripLead().size()); // the matches stand before the channels
+        }
         if (r == -2) return chipViews.size();
         if (r == -1) return dock.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.HERO) ? 0 : 1; // no hero button in Minimal, or when the theme hides the hero
         return r == 0 ? dock.size() : r >= 1 && r <= padRows.size() ? padRows.get(r - 1).size() : 0;
@@ -1154,6 +1172,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         // Dock magnification: focused 1.25, neighbours 1.1, others 1 (Compact: focused 1.15 only; Classic: a small lift only).
         String dst = TvViewer.simpleMode(this) ? "tvos" : style(this);
         float fScale = "compact".equals(dst) ? 1.15f : "classic".equals(dst) ? 1.12f : 1.25f, nScale = "tvos".equals(dst) ? 1.1f : 1f;
+        tech.kousozo.tahoetv.core.MyTheme own = Skin.on(this); if (own != null && "tvos".equals(dst)) { fScale = own.getFocusScale(); nScale = 1 + (fScale - 1) * 0.4f; }
         for (int i = 0; i < dockTiles.size(); i++) {
             int dist = row == 0 && !idle ? Math.abs(i - col) : 99;
             float s = dist == 0 ? fScale : dist == 1 ? nScale : 1f;
@@ -1236,13 +1255,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             p.setBackground(Ui.focusRing(this, dp(22)));
         } else {
             if (minimal(this) && chipViews.contains(p)) { // Minimal: chips sit inside one pill, only the focused one lights up
-                p.setBackground(f ? new GlassDrawable(dp(22), 0xF2FFF6EC, dp(1)) : null);
+                p.setBackground(f ? new GlassDrawable(dp(22), Ui.a(0xF2, Ui.TEXT), dp(1)) : null);
             } else if ("classic".equals(style(this)) && chipViews.contains(p)) { // Classic keeps solid chips, focused = light fill
                 android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable(); gd.setCornerRadius(dp(8));
-                gd.setColor(f ? 0xF2FFF6EC : 0xCC1C1613); p.setBackground(gd);
+                gd.setColor(f ? Ui.a(0xF2, Ui.TEXT) : 0xCC1C1613); p.setBackground(gd);
             } else {
                 GlassDrawable g = p.getBackground() instanceof GlassDrawable ? (GlassDrawable) p.getBackground() : new GlassDrawable(dp(22), Ui.GLASS, dp(1));
-                g.fill(f ? 0xF2FFF6EC : Ui.GLASS);
+                g.fill(f ? Ui.a(0xF2, Ui.TEXT) : Ui.GLASS);
                 p.setBackground(g);
             }
         }
@@ -1580,13 +1599,16 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             dockLayer.addView(classicLine, at(M, H * 0.065f, W - 2 * M, -2));
         }
         App a = row == 0 ? focusedApp() : null;
-        String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : "";
+        String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : ""; // Classic has no match cards
         String time = clock == null ? "" : clock.getText().toString(); // the same clock as the top corner (region time zone)
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
         String w = cur == null ? "" : "  ·  " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
         String date = new java.text.SimpleDateFormat("EEE, d MMM", new java.util.Locale(TvViewer.get(this).getLanguage())).format(new java.util.Date());
         classicLine.setText((name.isEmpty() ? "" : name + "      ") + date + "  ·  " + time + w);
     }
+
+    /** Football first: the next two matches lead the channel cards. */
+    java.util.List<tech.kousozo.tahoetv.core.Football.Match> stripLead() { return Bola.lead(this, 2); }
 
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.CHANNELS)) return false;
@@ -1704,7 +1726,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             return;
         }
         if (mc() && row < 1) return; // the Figma Home drives the hero
-        if (minimal(this)) { // wallpaper only: no app artwork, previews, hero text or channel shelf
+        if (minimal(this)) { if (Skin.on(this) != null) hero.calm(true); // wallpaper only: no app artwork, previews, hero text or channel shelf
             ui.removeCallbacks(trendTick);
             liveStrip.hide(); if (posterRow != null) posterRow.setVisibility(View.GONE);
             hero.stopPreview(); hero.context(null);
@@ -1715,6 +1737,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         ui.removeCallbacks(trendTick);
         App a = idle ? null : row == 0 ? focusedApp() : (row == -1 || row == STRIP) && !dock.isEmpty() ? dock.get(Math.min(lastDockCol, dock.size() - 1)) : null;
         boolean cf = contentFirst(this) && !TvViewer.simpleMode(this);
+        boolean hello = a == null && !cf && Acct.greeting(this) && part(tv.clean.home.theme.Part.GREETING) && !tv.clean.home.theme.Variant.kids(this); // at rest the greeting is the headline
+        greeting.animate().alpha(hello ? 0f : 1f).setDuration(ms0()).start();
+        hero.calm(a == null && !cf);
         if (cf) for (App d : dock) if (d.pkg.equals(LiveTv.PKG)) { a = d; break; } // content first: what's on leads
         heroAction.setVisibility(a == null || !part(tv.clean.home.theme.Part.HERO) ? View.GONE : View.VISIBLE);
         if (a != null && a.pkg.equals(Trending.YT) && !trending.isEmpty()) {
@@ -1772,6 +1797,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             if (stripTop >= 0 && compactLook() && !posters().isEmpty()) { liveStrip.hide(); showPosters(stripTop, ch); } // Compact: posters instead of channel cards
             else if (stripTop >= 0) {
                 if (posterRow != null) posterRow.setVisibility(View.GONE);
+                liveStrip.lead(this, Cfg.plain(this) ? new java.util.ArrayList<>() : stripLead());
                 liveStrip.show(Live.cached, Cfg.plain(this) ? (int) ((W - 2 * M + dp(22)) / (cw + dp(22))) : cards ? 4 : 5, cw, ch, Cfg.plain(this) ? dp(22) : dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
@@ -1793,8 +1819,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                     Live.cached != null ? Live.cached : Collections.emptyList(),
                     TvViewer.get(this).getCountry(), lang);
             java.util.List<tech.kousozo.tahoetv.core.LocalTv.Entry> chans = Live.cached; // a background reload can swap or clear it
-            if (row == STRIP && chans != null && col < chans.size()) { // a channel of the shelf is focused: the hero becomes that channel
-                tech.kousozo.tahoetv.core.LocalTv.Entry en = chans.get(col);
+            java.util.List<tech.kousozo.tahoetv.core.Football.Match> lead = row == STRIP && !Cfg.plain(this) ? stripLead() : new java.util.ArrayList<>();
+            if (row == STRIP && col < lead.size()) { // a match: who plays, when, and where it airs
+                tech.kousozo.tahoetv.core.Football.Match m = lead.get(col);
+                hero.text(m.getLeague(), m.getName(), Sports.when(lang, m.getAt(), Prayer.tz(this)) + "  ·  " + Bola.place(this, Bola.where(this, m)));
+                String act = tech.kousozo.tahoetv.core.I18n.get(lang, Bola.playing(m) ? "home.watch" : Reminder.has(this, "match|" + m.getId()) ? "remind.on" : "remind.me");
+                heroActionIcon.setImageResource(Bola.playing(m) ? R.drawable.ic_play : R.drawable.ic_bell); heroActionText.setText(act); heroAction.setContentDescription(act);
+                hero.stopPreview();
+                return;
+            }
+            final int ci = col - lead.size();
+            if (row == STRIP && chans != null && ci < chans.size()) { // a channel of the shelf is focused: the hero becomes that channel
+                tech.kousozo.tahoetv.core.LocalTv.Entry en = chans.get(ci);
                 hero.text(tech.kousozo.tahoetv.core.OnboardingText.INSTANCE.category(lang, en.getCategory()), en.getName(), sub);
                 java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw1 = new java.util.ArrayList<>();
                 raw1.add(en.getChannel()); raw1.addAll(en.getAlternates());
@@ -1845,6 +1881,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), Prayer.countdown(this, (Long) n[1]));
         String meta = (phoneMedia != null ? phoneMedia.optString("title") + " — " + phoneMedia.optString("artist") + "  ·  " : "") + p;
         String city = Cfg.s(this, "city", R.string.city);
+        if (hello && greeting.getText().length() > 0) { // "Selamat sore, Ani" with the date over it; weather, place and prayer in one line below
+            StringBuilder line = new StringBuilder();
+            for (String s : new String[]{w, city, meta}) if (s != null && !s.isEmpty()) line.append(line.length() == 0 ? "" : "  ·  ").append(s);
+            hero.text(date, greeting.getText().toString(), line.toString());
+            return;
+        }
         // the weather sits right under the date; the city moves to the line below it
         hero.text(date, w.isEmpty() ? city : w, w.isEmpty() ? meta : city + (meta.isEmpty() ? "" : "  ·  " + meta));
     }
@@ -2085,6 +2127,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (root == null) return;
         boolean homeOwnsFocus = sheet == null && profiles == null && !(mc() && row < 1) && !firstOn();
         root.setDescendantFocusability(homeOwnsFocus ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        // Home moves its own highlight over these; Android must never put its focus there (in Clean, Down in Settings used to land on a pill behind it)
+        for (View v : new View[]{clean, dockLayer, topBar, hero, liveStrip, heroAction}) if (v instanceof ViewGroup) ((ViewGroup) v).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         // the Figma Home underneath must never take focus back (a sheet rebuilding a row used to hand it over)
         if (mediaHome != null) mediaHome.setDescendantFocusability(mc() && sheet == null && profiles == null && row < 1 ? ViewGroup.FOCUS_AFTER_DESCENDANTS : ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         if (first != null) {
@@ -2340,7 +2384,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
                 else if (row == STRIP && compactLook() && !posters().isEmpty()) openPoster(col);
-                else if (row == STRIP) { if (Live.cached != null && col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
+                else if (row == STRIP && col < stripLead().size()) { Bola.press(this, stripLead().get(col)); render(false); }
+                else if (row == STRIP) { int ci = col - stripLead().size(); if (Live.cached != null && ci < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(ci).getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
                 else if (col < chipActions.size()) chipActions.get(col).run();
             }

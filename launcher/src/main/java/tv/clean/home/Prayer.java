@@ -391,6 +391,7 @@ final class Prayer {
     /** Re-arm after reboot (alarms do not survive one); fetch today's and tomorrow's times if needed. */
     public static class Boot extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
+            Reminder.rearm(c);
             PendingResult r = goAsync();
             fetchIfStale(c, () -> { schedule(c); r.finish(); }, new android.os.Handler(android.os.Looper.getMainLooper()));
         }
@@ -483,7 +484,7 @@ final class Prayer {
             String lang = TvViewer.get(c).getLanguage();
             Locale loc = Locale.forLanguageTag(lang);
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF517110E);
+            setBackground(Look.page(getContext(), 0xF517110E));
             Ui.crumb(this, R.drawable.ic_moon_star, title(c));
             boolean islam = islam(c);
 
@@ -511,7 +512,7 @@ final class Prayer {
             addView(left, ll);
 
             list = new LinearLayout(c); list.setOrientation(LinearLayout.VERTICAL);
-            list.setBackground(new GlassDrawable(Ui.dp(c, Ui.R_LARGE), 0x29FFFFFF, d));
+            list.setBackground(Look.panel(c, Ui.dp(c, Ui.R_LARGE), 0x29FFFFFF));
             list.setPadding((int) (14 * d), (int) (14 * d), (int) (14 * d), (int) (12 * d));
             TextView head = Ui.text(c, 13, 500, Ui.TEXT_2);
             head.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam ? "tv.prayer_times_hint" : "faith.times_hint", String.valueOf(times(c).size())));
@@ -541,7 +542,7 @@ final class Prayer {
                 test.addView(pi); test.addView(pt);
                 list.addView(test);
             }
-            LayoutParams rl = new LayoutParams((int) (440 * d), -2, Gravity.END | Gravity.TOP); rl.rightMargin = (int) (Ui.SAFE_SIDE * d); rl.topMargin = (int) (84 * d); // below the clock pill
+            LayoutParams rl = new LayoutParams((int) (440 * d), -2, Gravity.END | Gravity.TOP); rl.rightMargin = (int) (Ui.SAFE_SIDE * d); rl.topMargin = (int) (80 * d); // below the clock pill
             addView(list, rl);
             sel = focusFaith ? names.indexOf("@faith") : Math.max(0, names.indexOf(nextName));
             focusFaith = false;
@@ -555,7 +556,7 @@ final class Prayer {
             r.setPadding((int) (8 * d), (int) (2 * d), (int) (12 * d), (int) (2 * d));
             boolean past = time < System.currentTimeMillis();
             Dot dot = new Dot(c, next, past);
-            r.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (42 * d)));
+            r.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (37 * d)));
             LinearLayout txt = new LinearLayout(c); txt.setOrientation(LinearLayout.VERTICAL); txt.setPadding((int) (8 * d), 0, 0, 0);
             TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(name); nm.setTag("n");
             TextView sub = Ui.text(c, 12.5f, 400, Ui.TEXT_3); sub.setTag("s");
@@ -591,15 +592,21 @@ final class Prayer {
             for (int i = 0; i < names.size(); i++) {
                 View row = list.getChildAt(i + 1);
                 boolean f = i == sel;
-                row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), 0x33FFFFFF, Ui.dp(c, 1)) : null);
+                if (Look.of(c) == Look.CLASSIC) row.setBackground(f ? Look.face(c, 0).set(true, false) : null); // the blue bar
+                else if (Look.of(c) == Look.TVOS) row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), 0x33FFFFFF, Ui.dp(c, 1)) : null);
+                else row.setBackground(f ? Look.face(c, Ui.dp(c, Ui.R_MED)).set(true, false) : null);
+                boolean own = f && Look.of(c) != Look.TVOS; // a filled row carries the theme's ink
+                TextView name = row.findViewWithTag("n"), second = row.findViewWithTag("s");
+                if (name != null) name.setTextColor(own ? Look.ink(c, true, false) : i < at.size() && at.get(i) > 0 && at.get(i) < System.currentTimeMillis() ? Ui.TEXT_3 : Ui.TEXT);
+                if (second != null) second.setTextColor(own ? Look.ink2(c, true, false) : f ? Ui.TEXT_2 : Ui.TEXT_3);
                 String n = names.get(i);
                 ImageView ic = row.findViewWithTag("i");
                 if (ic != null && adzanCapable(n)) {
                     boolean on = adzanOn(c, n);
                     ic.setImageResource(on ? R.drawable.ic_bell : R.drawable.ic_bell_off);
-                    ic.setImageTintList(android.content.res.ColorStateList.valueOf(on ? Ui.TEXT : Ui.TEXT_3));
+                    ic.setImageTintList(android.content.res.ColorStateList.valueOf(own ? Look.ink(c, true, false) : on ? Ui.TEXT : Ui.TEXT_3));
                 }
-                if (ic != null && n.startsWith("Tes")) ic.setImageResource(player != null ? R.drawable.ic_pause : R.drawable.ic_play);
+                if (ic != null && n.startsWith("Tes")) { ic.setImageResource(player != null ? R.drawable.ic_pause : R.drawable.ic_play); ic.setImageTintList(android.content.res.ColorStateList.valueOf(own ? Look.ink(c, true, false) : Ui.TEXT)); }
             }
         }
 

@@ -35,7 +35,7 @@ final class CastSheet extends FrameLayout implements Sheet {
         home = h;
         String lang = TvViewer.get(h).getLanguage();
         float d = Ui.dp(h, 1);
-        setBackgroundColor(0xF2080A10);
+        setBackground(Look.page(getContext(), 0xF2080A10));
         Ui.crumb(this, R.drawable.ic_tv, I18n.get(lang, "tv.cast_row"));
         find(lang);
         LinearLayout list = new LinearLayout(h); list.setOrientation(LinearLayout.VERTICAL);

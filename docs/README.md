@@ -40,6 +40,7 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 | [adr/](adr/) | Architecture Decision Records (ADRs): why the project is built the way it is |
 | [ADMIN.md](ADMIN.md) | Website pages, admin dashboard, control plane HTTP API, privacy |
 | [SOURCES.md](SOURCES.md) | Channel sources, filtering rules, 7-day takedown policy |
+| [THEMES.md](THEMES.md) | Making your own TV theme: ready-made, in the browser or in CSS |
 | [TRANSLATING.md](TRANSLATING.md) | Adding or improving an app language |
 
 ### Operations

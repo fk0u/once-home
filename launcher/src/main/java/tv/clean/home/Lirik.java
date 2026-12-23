@@ -34,11 +34,11 @@ final class Lirik extends FrameLayout implements Sheet {
         setBackground(Tonton.sheetBg(h));
         setClickable(true); setFocusable(true); setFocusableInTouchMode(true);
         LinearLayout left = new LinearLayout(h); left.setOrientation(LinearLayout.VERTICAL);
-        left.addView(tv(I18n.get(lang, "song.now"), 21, 600, 0x9EFFF6EC));
+        left.addView(tv(I18n.get(lang, "song.now"), 21, 600, Ui.a(0x9E, Ui.TEXT)));
         title = tv("", 52, 700, Ui.TEXT); title.setSingleLine(false); title.setMaxLines(4); left.addView(title, top(18));
-        artist = tv("", 28, 500, 0xCCFFF6EC); artist.setSingleLine(false); artist.setMaxLines(2); left.addView(artist, top(14));
+        artist = tv("", 28, 500, Ui.a(0xCC, Ui.TEXT)); artist.setSingleLine(false); artist.setMaxLines(2); left.addView(artist, top(14));
         LayoutParams ll = new LayoutParams(px(560), -2, Gravity.CENTER_VERTICAL | Gravity.START); ll.setMarginStart(px(112)); addView(left, ll);
-        note = tv(I18n.get(lang, "song.credit"), 16, 500, 0x80FFF6EC); note.setSingleLine(false); note.setMaxLines(3);
+        note = tv(I18n.get(lang, "song.credit"), 16, 500, Ui.a(0x80, Ui.TEXT)); note.setSingleLine(false); note.setMaxLines(3);
         LayoutParams nl = new LayoutParams(px(560), -2, Gravity.BOTTOM | Gravity.START); nl.setMarginStart(px(112)); nl.bottomMargin = px(56); addView(note, nl);
         lines = new LinearLayout(h); lines.setOrientation(LinearLayout.VERTICAL);
         lines.setPadding(0, px(440), 0, px(540)); // the first and last line can stand in the middle too
@@ -56,7 +56,7 @@ final class Lirik extends FrameLayout implements Sheet {
     void refresh() {
         JSONObject m = home.phoneMedia;
         if (m == null) { home.closeSheet(); return; }
-        String t = m.optString("title"), a = m.optString("artist"), key = t + "\n" + a;
+        String t = m.optString("title"), a = m.optString("artist"), key = t + "\n" + a + "\n" + m.optLong("dur") / 1000; // another cut of the song has other times
         if (key.equals(song)) return;
         song = key; words = null; at = -2;
         title.setText(t); artist.setText(a);
@@ -77,7 +77,7 @@ final class Lirik extends FrameLayout implements Sheet {
 
     private void say(String s) {
         lines.removeAllViews(); rows.clear();
-        TextView t = tv(s, 34, 600, 0xCCFFF6EC); t.setSingleLine(false); lines.addView(t);
+        TextView t = tv(s, 34, 600, Ui.a(0xCC, Ui.TEXT)); t.setSingleLine(false); lines.addView(t);
         scroll.scrollTo(0, 0);
     }
 
@@ -85,7 +85,7 @@ final class Lirik extends FrameLayout implements Sheet {
         words = w; lines.removeAllViews(); rows.clear(); at = -2;
         boolean live = timed();
         for (Discover.Line l : w.getLines()) {
-            TextView t = tv(l.getText().isEmpty() ? (w.getTimed() ? "♪" : " ") : l.getText(), live ? 40 : 32, live ? 700 : 500, live ? 0x59FFF6EC : Ui.TEXT);
+            TextView t = tv(l.getText().isEmpty() ? (w.getTimed() ? "♪" : " ") : l.getText(), live ? 40 : 32, live ? 700 : 500, live ? Ui.a(0x59, Ui.TEXT) : Ui.TEXT);
             t.setSingleLine(false); t.setLineSpacing(0, 1.1f);
             lines.addView(t, top(live ? 26 : 12)); rows.add(t);
         }
@@ -98,10 +98,10 @@ final class Lirik extends FrameLayout implements Sheet {
     private void follow() {
         if (!timed()) return;
         JSONObject m = home.phoneMedia;
-        long pos = m.optLong("pos") + (m.optBoolean("playing") ? SystemClock.elapsedRealtime() - home.phoneMediaAt : 0);
+        long pos = m.optLong("pos") + (m.optBoolean("playing") ? (long) ((SystemClock.elapsedRealtime() - home.phoneMediaAt) * m.optDouble("speed", 1)) : 0);
         int now = Discover.lineAt(words.getLines(), pos);
         if (now == at) return;
-        if (at >= 0 && at < rows.size()) rows.get(at).setTextColor(0x59FFF6EC);
+        if (at >= 0 && at < rows.size()) rows.get(at).setTextColor(Ui.a(0x59, Ui.TEXT));
         at = now;
         if (now < 0 || now >= rows.size()) return;
         TextView t = rows.get(now); t.setTextColor(Ui.TEXT);

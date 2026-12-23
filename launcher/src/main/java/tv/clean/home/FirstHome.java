@@ -123,6 +123,8 @@ final class FirstHome extends FrameLayout {
         JSONObject m = h.phoneMedia();
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
         b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(String.valueOf(Hero.chosen(h)).hashCode()).append(Avatar.file(h).lastModified()).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
+        b.append('#').append(Bola.sign(h, Bola.lead(h, 4)));
+        for (tv.clean.home.theme.Part p : tv.clean.home.theme.Part.values()) b.append(h.part(p) ? '1' : '0'); // switched in Settings or by the viewer's theme
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }
@@ -410,7 +412,7 @@ final class FirstHome extends FrameLayout {
         clock.setMinWidth(Math.round(clock.getPaint().measureText("00:00")) + px(4)); // never narrower than the time, whatever the line under it
         time.addView(clock);
         TextView glance = tv("", 21, 500, Flow.TEXT2); glance.setGravity(Gravity.END); time.addView(glance);
-        right.addView(time);
+        if (h.part(tv.clean.home.theme.Part.CLOCK)) right.addView(time);
         ticks.add(() -> {
             clock.setText(h.clock.getText().toString().replace('.', ':'));
             String wx = weatherLine();
@@ -424,16 +426,16 @@ final class FirstHome extends FrameLayout {
      *  what's on now and more channels. Rows hide when they have nothing to show; everything fits the page margins. */
     private void material() {
         body = new FrameLayout(h); body.setClipChildren(false);
-        addView(body, new LayoutParams(-1, px(1500))); // taller than the screen: the lower rows slide up into view
+        addView(body, new LayoutParams(-1, px(1830))); // taller than the screen: the lower rows slide up into view
         flowTop(body);
-        matHero = new FrameLayout(h); matHero.setClipChildren(false);
-        body.addView(matHero, at(ML, 146, CW, 392));
-        heroAt = 0;
+        boolean lead = h.part(tv.clean.home.theme.Part.HERO), more = h.part(tv.clean.home.theme.Part.CHANNELS); // switched in Settings, or by the viewer's own theme
+        matHero = lead ? new FrameLayout(h) : null; heroAt = 0;
+        if (lead) { matHero.setClipChildren(false); body.addView(matHero, at(ML, 146, CW, 392)); }
         flowHero(false);
 
         List<Home.App> apps = h.dock;
         int n = Math.min(7, apps.size());
-        float y = 566;
+        float y = lead ? 566 : 176;
         body.addView(tv(I18n.get(lang, "tv.flow_fav_apps"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
         TextView hold = tv(I18n.get(lang, "tv.home_hold_ok_opts"), 24, 500, Flow.TEXT2); hold.setGravity(Gravity.END); hold.setAlpha(0f);
         LayoutParams hp = at(0, y + 6, -1, -1); hp.gravity = Gravity.TOP | Gravity.END; hp.rightMargin = px(1920 - MR); body.addView(hold, hp);
@@ -442,7 +444,7 @@ final class FirstHome extends FrameLayout {
             final Home.App a = i == n ? null : apps.get(i);
             FrameLayout pill = new FrameLayout(h);
             if (a == null) {
-                pill.setBackground(round(0x33FFFFFF, 30));
+                pill.setBackground(round(0x33FFFFFF, Flow.R_CARD));
                 pill.addView(Ui.icon(h, R.drawable.ic_layout_grid, 0, Flow.LILAC), new LayoutParams(px(50), px(50), Gravity.CENTER));
             } else {
                 Drawable art = a.card != null ? a.card : a.banner;
@@ -450,23 +452,39 @@ final class FirstHome extends FrameLayout {
                 ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.CENTER_CROP); iv.setImageDrawable(art);
                 pill.addView(iv, new LayoutParams(-1, -1));
                 if (a.module != null) { TextView get = Ui.installBadge(h, lang, px(20)); pill.addView(get, new LayoutParams(-2, -2, Gravity.TOP | Gravity.END)); }
-                Ui.clip(pill, px(30));
+                Ui.clip(pill, px(Flow.R_CARD));
             }
             pill.setTag(a == null ? "t:all" : "t:" + a.pkg); pill.setContentDescription(appLabel(a));
-            focusable(pill, 30, () -> launch(a), f -> { if (f) scrollBody(0); hold.animate().alpha(f && a != null ? 1f : 0f).setDuration(Ui.dur(h, Ui.FAST)).start(); }, true);
+            focusable(pill, Flow.R_CARD, () -> launch(a), f -> { if (f) scrollBody(0); hold.animate().alpha(f && a != null ? 1f : 0f).setDuration(Ui.dur(h, Ui.FAST)).start(); }, true);
             if (a != null) pill.setOnLongClickListener(v -> { h.openSheet(new Sheets.AppMenu(h, a, null)); return true; }); // take off, move, app info
             body.addView(pill, at(ML + i * (pw + gap), y + 50, a == null ? grid : pw, ph));
         }
         y += 50 + ph + 34;
 
-        if (chans.isEmpty()) return; // no channels yet: the hero already says how to get them
+        if (!more) return;
         float cw = (CW - 3 * 24) / 4f, ch = 236;
+        int down = 0; // how far the rows under the matches moved down
+        List<tech.kousozo.tahoetv.core.Football.Match> games = Bola.lead(h, 4);
+        if (!games.isEmpty()) { // football first: the coming matches and where they air
+            body.addView(tv(I18n.get(lang, "ball.row"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
+            for (int i = 0; i < games.size(); i++) {
+                tech.kousozo.tahoetv.core.Football.Match m = games.get(i);
+                FrameLayout c = Bola.card(h, m, S, cw, ch, Flow.R_CARD);
+                c.setTag("t:m" + i);
+                focusable(c, Flow.R_CARD, () -> { Bola.press(h, m); refresh(); }, f -> { if (f) scrollBody(lead ? -170 : 0); }, true);
+                c.setOnLongClickListener(v -> { h.openSheet(new Bola(h, false)); return true; }); // hold OK: every match
+                body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
+            }
+            down = Math.round(50 + ch + 40); y += down;
+        }
+        final int below = down;
+        if (chans.isEmpty()) return; // no channels yet: the hero already says how to get them
         body.addView(tv(I18n.get(lang, hasRecent ? "tv.flow_continue_row" : "tv.v2_on_now"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
         for (int i = 0; i < Math.min(4, chans.size()); i++) {
             LocalTv.Entry e = chans.get(i);
             FrameLayout c = flowCard(e, i, cw, ch);
             c.setTag("t:ch" + i);
-            focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-170); }, true);
+            focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody((lead ? -170 : 0) - below); }, true);
             c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; }); // hold OK: the detail page
             body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
         }
@@ -477,7 +495,7 @@ final class FirstHome extends FrameLayout {
                 LocalTv.Entry e = chans.get(i);
                 FrameLayout c = flowCard(e, i, cw, ch);
                 c.setTag("t:ch" + i);
-                focusable(c, 30, () -> open(e), f -> { if (f) scrollBody(-470); }, true);
+                focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody((lead ? -470 : -80) - below); }, true);
                 c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; });
                 body.addView(c, at(ML + (i - 4) * (cw + 24), y + 50, cw, ch));
             }
@@ -501,7 +519,7 @@ final class FirstHome extends FrameLayout {
         matHero.removeAllViews();
         float x = 64;
         if (n == 0) { // nothing to watch yet: say so, and where to fix it
-            matHero.setBackground(Flow.hero(Flow.VIOLET, px(56)));
+            matHero.setBackground(Flow.hero(Flow.VIOLET, px(Flow.R_HERO)));
             matHero.addView(tv(I18n.get(lang, "tv.flow_empty_title"), 72, 800, 0xFFFFFFFF), at(x - 4, 96, 1000, -1));
             matHero.addView(tv(I18n.get(lang, "tv.flow_empty_sub"), 30, 500, Flow.TEXT2), at(x, 196, 1000, -1));
             TextView go = button(I18n.get(lang, "tv.flow_open_live"), R.drawable.ic_tv, Flow.LILAC, Flow.ON_LILAC, "t:go", () -> h.start(new Intent(h, LiveTv.class)));
@@ -512,9 +530,9 @@ final class FirstHome extends FrameLayout {
         int idx = heroAt % n;
         LocalTv.Entry e = chans.get(idx);
         final int at = ++heroFill;
-        Identity.tint(e, c -> { if (at == heroFill) matHero.setBackground(Flow.hero(c, px(56))); }); // the banner wears the channel's own colour
+        Identity.tint(e, c -> { if (at == heroFill && matHero != null) matHero.setBackground(Flow.hero(Skin.on(h) != null ? Flow.VIOLET : c, px(Flow.R_HERO))); }); // the banner wears the channel's own colour
         Flow.ShapeFrame pic = new Flow.ShapeFrame(h, 1);
-        Identity.tint(e, c -> pic.setBackgroundColor(Tile.blend(Identity.tone(c, 0.95f), 0xFFFFFFFF, 0.72f)));
+        Identity.tint(e, c -> pic.setBackgroundColor(Tile.blend(Identity.tone(Skin.on(h) != null ? Flow.LILAC : c, 0.95f), 0xFFFFFFFF, 0.72f)));
         FrameLayout sh = new FrameLayout(h); picture(sh, e, 190, 130, 356, 0x99000000); pic.addView(sh, new LayoutParams(-1, -1));
         matHero.addView(pic, at(1236, 18, 356, 356));
         LinearLayout chip = new LinearLayout(h); chip.setGravity(Gravity.CENTER_VERTICAL); chip.setPadding(px(18), px(8), px(22), px(8));
@@ -557,8 +575,8 @@ final class FirstHome extends FrameLayout {
      *  guide knows it, the programme with how far along it is. */
     private FrameLayout flowCard(LocalTv.Entry e, int i, float w, float hgt) {
         FrameLayout c = new FrameLayout(h);
-        Identity.tint(e, col -> c.setBackground(Flow.card(col, i, px(30))));
-        Ui.clip(c, px(30));
+        Identity.tint(e, col -> c.setBackground(Flow.card(col, i, px(Flow.R_CARD))));
+        Ui.clip(c, px(Flow.R_CARD));
         picture(c, e, w * 0.40f, hgt * 0.40f, w, 0x8CFFFFFF);
         TextView nm = tv(e.getName(), 24, 700, 0xFFFFFFFF); nm.setPadding(px(16), px(6), px(16), px(6)); nm.setBackground(round(0xB31E1424, 999));
         c.addView(nm, at(20, 18, -1, -1));

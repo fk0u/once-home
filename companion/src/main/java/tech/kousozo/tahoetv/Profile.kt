@@ -450,6 +450,15 @@ fun ProfileScreen() {
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
                 MenuRow(Icons.Rounded.Slideshow, I18n.get(lang, "show.title")) { Nav.page = "showtv" }
                 MenuRow(Icons.Rounded.Wallpaper, I18n.get(lang, "photo.to_tv")) { Nav.page = "phototv" }
+                val scope = rememberCoroutineScope()
+                MenuRow(Icons.Rounded.Brush, I18n.get(lang, "theme.phone")) { // the TV's own editor, in this phone's browser
+                    val dev = Sync.devices(c).active()
+                    if (dev == null) Toast.makeText(c, I18n.get(lang, "photo.no_tv"), Toast.LENGTH_LONG).show()
+                    else scope.launch {
+                        kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { tech.kousozo.tahoetv.core.TvLink.themeEditor(dev.host, dev.token, lang) } }
+                            .onSuccess { open(c, it) }.onFailure { Toast.makeText(c, it.message, Toast.LENGTH_LONG).show() }
+                    }
+                }
                 MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address

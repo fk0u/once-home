@@ -30,11 +30,11 @@ final class Rekaman extends FrameLayout implements Sheet {
     Rekaman(Home h) {
         super(h);
         home = h; S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}));
+        setBackground(Look.page(h));
         setClickable(true);
         TextView title = tv(I18n.get(lang, "tv.mh_tab_rec"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        TextView hint = tv(I18n.get(lang, "tv.rec_hint"), 19, 500, 0x9EFFF6EC);
+        TextView hint = tv(I18n.get(lang, "tv.rec_hint"), 19, 500, Ui.a(0x9E, Ui.TEXT));
         addAt(hint, 112, 128, -2, -2);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(px(8), px(8), px(8), px(8));
         list = new LinearLayout(h); list.setOrientation(LinearLayout.VERTICAL);
@@ -53,7 +53,7 @@ final class Rekaman extends FrameLayout implements Sheet {
         list.removeAllViews();
         File[] files = dir().listFiles((d, n) -> n.endsWith(".ts"));
         if (files == null || files.length == 0) {
-            TextView empty = tv(I18n.get(lang, "tv.rec_empty"), 30, 600, 0xCCFFF6EC);
+            TextView empty = tv(I18n.get(lang, "tv.rec_empty"), 30, 600, Ui.a(0xCC, Ui.TEXT));
             empty.setSingleLine(false); empty.setPadding(px(8), px(24), px(8), 0);
             list.addView(empty);
             return;
@@ -66,22 +66,26 @@ final class Rekaman extends FrameLayout implements Sheet {
     private View row(File f, SimpleDateFormat df) {
         LinearLayout row = new LinearLayout(home); row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(px(36), px(24), px(24), px(24));
-        row.setBackground(bg(false));
+        boolean themed = Look.of(home) != Look.TVOS; Look.Face face = Look.face(home, px(28));
+        row.setBackground(themed ? face.set(false, false) : bg(false));
         row.setFocusable(true); row.setFocusableInTouchMode(true); row.setClickable(true);
-        row.setOnFocusChangeListener((v, fo) -> { row.setBackground(bg(fo)); });
         String base = f.getName().replaceAll("\\.ts$", "");
         int dash = base.lastIndexOf('-');
         String name = (dash > 0 ? base.substring(0, dash) : base).replace('_', ' ');
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(tv(name, 30, 600, Ui.TEXT));
+        TextView nm = tv(name, 30, 600, Ui.TEXT); col.addView(nm);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2); ml.topMargin = px(6);
-        col.addView(tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, 0xCCFFF6EC), ml);
+        TextView when = tv(df.format(new Date(f.lastModified())) + "  ·  " + mb(f.length()), 19, 500, Ui.a(0xCC, Ui.TEXT)); col.addView(when, ml);
+        row.setOnFocusChangeListener((v, fo) -> {
+            if (!themed) { row.setBackground(bg(fo)); return; }
+            face.set(fo, false); nm.setTextColor(Look.ink(home, fo, false)); when.setTextColor(Look.ink2(home, fo, false));
+        });
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
         TextView del = tv(I18n.get(lang, "tv.cari_delete"), 24, 600, Ui.TEXT);
         del.setPadding(px(28), px(14), px(28), px(14));
-        del.setBackground(pill(false));
+        Look.Face df2 = Look.face(home, px(999)); del.setBackground(themed ? df2.set(false, false) : pill(false));
         del.setFocusable(true); del.setFocusableInTouchMode(true); del.setClickable(true);
-        del.setOnFocusChangeListener((v, fo) -> del.setBackground(pill(fo)));
+        del.setOnFocusChangeListener((v, fo) -> { if (themed) { df2.set(fo, false); del.setTextColor(Look.ink(home, fo, false)); } else del.setBackground(pill(fo)); });
         del.setOnClickListener(v -> { f.delete(); Toast.makeText(home, I18n.get(lang, "tv.rec_gone"), Toast.LENGTH_SHORT).show(); fill(); if (list.getChildCount() > 0) list.getChildAt(0).requestFocus(); });
         row.addView(del);
         row.setOnClickListener(v -> { home.closeSheet(); home.start(new Intent(home, RecordingPlayer.class).putExtra("path", f.getPath()).putExtra("title", name)); });

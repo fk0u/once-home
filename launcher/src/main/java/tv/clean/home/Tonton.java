@@ -49,7 +49,7 @@ final class Tonton extends FrameLayout implements Sheet {
         if (t != null) detail(t); else list();
     }
 
-    static Drawable sheetBg(Home h) { return Flow.on(h) ? Flow.sheet() : new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.BG_TOP, Ui.BG_BOTTOM}); }
+    static Drawable sheetBg(Home h) { return Look.page(h); }
 
     static String country(Home h) { String c = TvViewer.get(h).getCountry(); return c == null || c.isEmpty() ? tech.kousozo.tahoetv.core.Region.HOME : c; }
 
@@ -60,7 +60,7 @@ final class Tonton extends FrameLayout implements Sheet {
         page.removeAllViews();
         TextView title = tv(I18n.get(lang, "watch.title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
         addAt(title, 112, 64, -2, -2);
-        addAt(tv(I18n.get(lang, "watch.sub"), 19, 500, 0x9EFFF6EC), 112, 128, 1200, -2);
+        addAt(tv(I18n.get(lang, "watch.sub"), 19, 500, Ui.a(0x9E, Ui.TEXT)), 112, 128, 1200, -2);
         TextView find = pill(I18n.get(lang, "tv.cari_title"), R.drawable.ic_search_cari, () -> home.openSheet(new Cari(home)));
         LayoutParams fp = new LayoutParams(-2, px(76), Gravity.TOP | Gravity.END); fp.topMargin = px(64); fp.setMarginEnd(px(112)); page.addView(find, fp);
         LinearLayout body = new LinearLayout(home); body.setOrientation(LinearLayout.VERTICAL); body.setClipChildren(false);
@@ -75,7 +75,7 @@ final class Tonton extends FrameLayout implements Sheet {
         String key = country(home) + lang;
         if (popular != null && popularFor.equals(key) && System.currentTimeMillis() - popularAt < 3_600_000L) { fill(body, popular); return; }
         body.removeAllViews();
-        body.addView(tv(I18n.get(lang, "common.loading"), 26, 500, 0xCCFFF6EC));
+        body.addView(tv(I18n.get(lang, "common.loading"), 26, 500, Ui.a(0xCC, Ui.TEXT)));
         String c = country(home);
         Net.bg.execute(() -> {
             Discover.Titles got = null;
@@ -91,7 +91,7 @@ final class Tonton extends FrameLayout implements Sheet {
 
     private void say(LinearLayout body, String key, Runnable retry) {
         body.removeAllViews();
-        TextView m = tv(I18n.get(lang, key), 30, 600, 0xCCFFF6EC); m.setSingleLine(false); m.setPadding(0, px(24), 0, px(24));
+        TextView m = tv(I18n.get(lang, key), 30, 600, Ui.a(0xCC, Ui.TEXT)); m.setSingleLine(false); m.setPadding(0, px(24), 0, px(24));
         body.addView(m, new LinearLayout.LayoutParams(px(1400), -2));
         if (retry == null) return;
         TextView again = pill(I18n.get(lang, "watch.retry"), 0, retry);
@@ -106,7 +106,7 @@ final class Tonton extends FrameLayout implements Sheet {
         List<Discover.Title> free = new ArrayList<>();
         for (Discover.Title i : t.getItems()) if (i.getFree()) free.add(i);
         if (!free.isEmpty()) row(body, I18n.get(lang, "watch.free"), free);
-        body.addView(tv(I18n.get(lang, "watch.credit"), 17, 500, 0x80FFF6EC), top(4));
+        body.addView(tv(I18n.get(lang, "watch.credit"), 17, 500, Ui.a(0x80, Ui.TEXT)), top(4));
         View f = first;
         if (f != null) post(f::requestFocus);
     }
@@ -132,7 +132,7 @@ final class Tonton extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(w, -2); nl.topMargin = px(10);
         col.addView(tv(t.getTitle(), 20, 600, Ui.TEXT), nl);
         String on = t.getOffers().isEmpty() ? "" : t.getOffers().get(0).getName();
-        col.addView(tv(on, 16, 500, 0x99FFF6EC), new LinearLayout.LayoutParams(w, -2));
+        col.addView(tv(on, 16, 500, Ui.a(0x99, Ui.TEXT)), new LinearLayout.LayoutParams(w, -2));
         col.setContentDescription(t.getTitle() + ". " + on);
         focusable(col, 24, 0);
         col.setOnClickListener(v -> detail(t));
@@ -167,19 +167,20 @@ final class Tonton extends FrameLayout implements Sheet {
         LinearLayout col = new LinearLayout(home); col.setOrientation(LinearLayout.VERTICAL); col.setClipChildren(false);
         TextView title = tv(t.getTitle(), 56, 700, Ui.TEXT); title.setSingleLine(false); title.setMaxLines(2); title.setLetterSpacing(-0.02f);
         col.addView(title, new LinearLayout.LayoutParams(-1, -2));
-        if (!t.getOriginal().isEmpty()) col.addView(tv(t.getOriginal(), 22, 500, 0x99FFF6EC), top(8));
-        col.addView(tv(meta(lang, t), 22, 600, 0xCCFFF6EC), top(14));
-        TextView about = tv(t.getOverview(), 22, 400, 0xCCFFF6EC); about.setSingleLine(false); about.setMaxLines(4); about.setLineSpacing(0, 1.2f);
+        if (!t.getOriginal().isEmpty()) col.addView(tv(t.getOriginal(), 22, 500, Ui.a(0x99, Ui.TEXT)), top(8));
+        col.addView(tv(meta(lang, t), 22, 600, Ui.a(0xCC, Ui.TEXT)), top(14));
+        TextView about = tv(t.getOverview(), 22, 400, Ui.a(0xCC, Ui.TEXT)); about.setSingleLine(false); about.setMaxLines(4); about.setLineSpacing(0, 1.2f);
         if (!t.getOverview().isEmpty()) col.addView(about, top(18));
         LinearLayout list = new LinearLayout(home); list.setOrientation(LinearLayout.VERTICAL);
         Map<String, String> installed = installed(home);
-        for (Discover.Offer o : t.getOffers()) list.addView(offer(o, installed), top(first == null ? 0 : 12));
+        for (Discover.Offer o : t.getOffers()) { int gap = first == null ? 0 : 12; list.addView(offer(o, installed), top(gap)); }
         ScrollView sv = new ScrollView(home); sv.setVerticalScrollBarEnabled(false);
-        if (t.getOffers().isEmpty()) { TextView no = tv(I18n.get(lang, "watch.no_offers"), 26, 600, Ui.TEXT); no.setSingleLine(false); list.addView(no); }
+        if (t.getOffers().isEmpty()) { TextView no = tv(I18n.get(lang, "watch.no_offers"), 26, 600, Ui.TEXT); no.setSingleLine(false); list.addView(no);
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, px(76)); rl.topMargin = px(24); first = remind(t); list.addView(first, rl); }
         sv.addView(list, new ScrollView.LayoutParams(-1, -2));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 0, 1); sl.topMargin = px(26); col.addView(sv, sl);
         addAt(col, 600, 146, 1208, 850);
-        addAt(tv(I18n.get(lang, "watch.credit"), 17, 500, 0x80FFF6EC), 112, 1026, 1500, -2);
+        addAt(tv(I18n.get(lang, "watch.credit"), 17, 500, Ui.a(0x80, Ui.TEXT)), 112, 1026, 1500, -2);
         if (first == null) { first = col; col.setFocusable(true); col.setFocusableInTouchMode(true); } // nothing to press, but Back must still reach us
         View f = first;
         f.requestFocus(); post(f::requestFocus);
@@ -202,7 +203,7 @@ final class Tonton extends FrameLayout implements Sheet {
         LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL);
         c.addView(tv(o.getName(), 28, 600, Ui.TEXT));
         String how = I18n.get(lang, l == null ? "watch.install" : l.getUrl().isEmpty() ? "watch.open_app" : "watch.open");
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(6); c.addView(tv(how, 18, 500, l == null ? 0x8CFFF6EC : 0xCCFFF6EC), hl);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(6); c.addView(tv(how, 18, 500, l == null ? Ui.a(0x8C, Ui.TEXT) : Ui.a(0xCC, Ui.TEXT)), hl);
         r.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
         String pay = I18n.get(lang, "watch.k_" + o.getKind()) + (o.getPrice().isEmpty() ? "" : "  " + o.getPrice());
         r.addView(tv(pay, 22, 600, o.getKind().equals("free") ? 0xFF8BE0A4 : Ui.TEXT));
@@ -218,6 +219,8 @@ final class Tonton extends FrameLayout implements Sheet {
     static Map<String, String> installed(Home h) {
         Map<String, String> m = new HashMap<>();
         for (Home.App a : h.all) if (a.module == null && !a.builtin) m.put(a.pkg, a.label);
+        if (m.isEmpty()) for (String cat : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER}) // Home is still reading its apps
+            for (android.content.pm.ResolveInfo r : h.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) m.put(r.activityInfo.packageName, String.valueOf(r.loadLabel(h.getPackageManager())));
         return m;
     }
 
@@ -229,6 +232,9 @@ final class Tonton extends FrameLayout implements Sheet {
         if (l.getPkg().equals("com.netflix.ninja")) i.putExtra("source", "30"); // Netflix on TV ignores a link without it
         if (!l.getUrl().isEmpty() && h.getPackageManager().resolveActivity(i, 0) != null) { h.closeSheet(); h.start(i, l.getPkg()); return true; }
         for (Home.App a : h.all) if (a.pkg.equals(l.getPkg())) { h.closeSheet(); h.launch(a.launch, a, null); return true; }
+        Intent own = h.getPackageManager().getLeanbackLaunchIntentForPackage(l.getPkg());
+        if (own == null) own = h.getPackageManager().getLaunchIntentForPackage(l.getPkg());
+        if (own != null) { h.closeSheet(); h.start(own, l.getPkg()); return true; }
         return false;
     }
 
@@ -290,6 +296,18 @@ final class Tonton extends FrameLayout implements Sheet {
         focusable(t, 38, 0x1AFFFFFF);
         t.setOnClickListener(v -> go.run());
         return t;
+    }
+
+    /** Nobody streams it yet: look again every day and say so when a service has it. */
+    private TextView remind(Discover.Title t) {
+        boolean set = Reminder.has(home, "film|" + t.getId());
+        TextView p = pill(I18n.get(lang, set ? "remind.on" : "remind.film"), R.drawable.ic_bell, () -> {});
+        p.setOnClickListener(v -> {
+            boolean on = Reminder.toggle(home, t);
+            p.setText(Ui.iconText(p, R.drawable.ic_bell, Ui.TEXT, I18n.get(lang, on ? "remind.on" : "remind.film")));
+            home.toast(I18n.get(lang, on ? "remind.film_set" : "tv.live_remind_removed", t.getTitle()));
+        });
+        return p;
     }
 
     private LinearLayout.LayoutParams top(int m) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = px(m); return lp; }

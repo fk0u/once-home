@@ -15,7 +15,7 @@ import android.widget.TextView;
 /** Design tokens and small helpers for the tvOS-26-style UI. Every view takes its numbers from here. */
 final class Ui {
     // Colour: text at three emphasis levels on dark glass / photos.
-    static final int TEXT = Brand.SNOW, TEXT_2 = Brand.TEXT_2, TEXT_3 = Brand.TEXT_3;
+    static int TEXT = Brand.SNOW, TEXT_2 = Brand.TEXT_2, TEXT_3 = Brand.TEXT_3; // the viewer's own theme may tint them
     static final int GLASS = 0x5C17171A, GLASS_STRONG = 0xE6141417, GLASS_FOCUS = 0x47FFFFFF;
     // Brand colours live in core Brand (shared with the phone and desktop apps; docs/brand/BRAND.md).
     static final int INK = Brand.INK;
@@ -33,6 +33,7 @@ final class Ui {
     // Theme tokens: set once per launch by applyTheme(), so every screen (Home, sheets, Settings, Live) follows the look.
     static int ACCENT = Brand.CYAN, ON_ACCENT = Brand.ON_CYAN, RING = Brand.FOCUS_RING;
     static float R_SMALL = 12;
+    static int PANEL = 0xFF2A211C, SCRIM = 0xFF15100D; // sheets over Home (Control Center) and the dim behind them: ONCE cocoa, or the viewer's own theme
     static int BG_TOP = 0xFF2A211C, BG_BOTTOM = 0xFF15100D; // full-screen pages (Settings): ONCE cocoa unless the look has its own
 
     /** The look's accent, focus ring and small radius: tvOS (ONCE ember, white ring), Material 3 Expressive (lilac primary,
@@ -50,9 +51,14 @@ final class Ui {
     /** Onboarding previews a look before it is saved: the same tokens for a style that is not in the prefs yet. */
     static void applyTheme(Context c, String s) {
         LOOK = s;
+        tech.kousozo.tahoetv.core.MyTheme own = Skin.on(c);
+        if (own != null && !own.getLayout().equals(s)) own = null; // onboarding is previewing another look
+        Flow.palette("material".equals(s) ? own : null);
+        TEXT = own == null ? Brand.SNOW : own.getText(); TEXT_2 = own == null ? Brand.TEXT_2 : a(0xCC, TEXT); TEXT_3 = own == null ? Brand.TEXT_3 : a(0xA8, TEXT);
         ACCENT = Brand.CYAN; ON_ACCENT = Brand.ON_CYAN; RING = Brand.FOCUS_RING; R_SMALL = 12; BG_TOP = 0xFF2A211C; BG_BOTTOM = 0xFF15100D;
         switch (s) {
             case "material": ACCENT = Flow.LILAC; ON_ACCENT = Flow.ON_LILAC; RING = Flow.LILAC; R_SMALL = 28; BG_TOP = Flow.BG; BG_BOTTOM = Flow.BG2; break; // Material Flow
+            case "minimal": ACCENT = 0xFFFFFFFF; ON_ACCENT = 0xFF111113; RING = 0xFFFFFFFF; BG_TOP = 0xFF1E1E22; BG_BOTTOM = 0xFF0B0B0D; break; // Clean: white on the wallpaper, no colour of its own
             case "mac": ACCENT = 0xFF0A84FF; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF0A84FF; BG_TOP = 0xFF2C2C2E; BG_BOTTOM = 0xFF161618; break;
             case "classic": ACCENT = 0xFF3D8EF0; ON_ACCENT = 0xFFFFFFFF; RING = 0xFF8CC4FF; R_SMALL = 6; BG_TOP = 0xFF30343A; BG_BOTTOM = 0xFF050506; break;
             case "compact": ACCENT = 0xFF3E91FF; ON_ACCENT = 0xFFFFFFFF; R_SMALL = 18; BG_TOP = 0xFF1F1F23; BG_BOTTOM = 0xFF000000; break;
@@ -69,6 +75,16 @@ final class Ui {
         R_CARD = "mac".equals(s) ? 14 : "classic".equals(s) ? 6 : "compact".equals(s) ? 26 : 28;
         WARM = tv; DEEP = tv ? 0xFF07080D : BG_BOTTOM; SOFT = tv ? 0xFFF6EC : 0xFFFFFF;
         HEAVY = "material".equals(s) || "compact".equals(s); // Material Flow and One UI set headings in heavier type
+        PANEL = 0xFF2A211C; SCRIM = 0xFF15100D;
+        if (own != null) {
+            ACCENT = own.getAccent(); ON_ACCENT = own.getOnAccent(); RING = own.getFocus();
+            BG_TOP = own.colorAt(0.35f, 0.05f); BG_BOTTOM = own.colorAt(0.65f, 0.95f); DEEP = BG_BOTTOM; SOFT = TEXT & 0xFFFFFF; WARM = false;
+            SCRIM = Tile.blend(BG_BOTTOM | 0xFF000000, 0xFF000000, 0.45f); PANEL = Tile.blend(SCRIM, own.getSurface() | 0xFF000000, 0.4f);
+            PRIMARY = own.getButtonFill(); ON_PRIMARY = own.getButtonInk(); R_BTN = own.getButtonRadius(); R_CARD = own.getRadius(); R_SMALL = own.getRadius() * 0.6f;
+            LIVE_BADGE = own.getLive();
+            GlassDrawable.custom(own.getSurface(), own.getRadius(), own.getGlass() && !Cfg.lite(c, s));
+            return;
+        }
         GlassDrawable.skin(Home.skinFor(s, Cfg.lite(c, s))); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
@@ -145,7 +161,7 @@ final class Ui {
         Context c = parent.getContext();
         android.widget.LinearLayout pill = new android.widget.LinearLayout(c);
         pill.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        pill.setBackground(new GlassDrawable(dp(c, 18), GLASS, dp(c, 1)));
+        pill.setBackground(Look.panel(c, dp(c, 18), GLASS));
         pill.setPaddingRelative((int) dp(c, 8), (int) dp(c, 6), (int) dp(c, 14), (int) dp(c, 6));
         pill.addView(icon(c, R.drawable.ic_chevron_left, 16, TEXT_2));
         android.widget.ImageView i = icon(c, iconRes, 16, TEXT);
@@ -157,8 +173,9 @@ final class Ui {
         lp.setMarginStart((int) dp(c, SAFE_SIDE - 16)); lp.topMargin = (int) dp(c, SAFE_TOP);
         parent.addView(pill, lp);
         TextView clock = text(c, 18, 500, TEXT);
-        clock.setText(new java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()).format(new java.util.Date()));
-        clock.setBackground(new GlassDrawable(dp(c, 20), GLASS, dp(c, 1)));
+        java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()); hm.setTimeZone(Prayer.tz(c)); // the clock of the viewer's city, as on the Home
+        clock.setText(hm.format(new java.util.Date()));
+        clock.setBackground(Look.panel(c, dp(c, 20), GLASS));
         clock.setPadding((int) dp(c, 14), (int) dp(c, 7), (int) dp(c, 14), (int) dp(c, 7));
         android.widget.FrameLayout.LayoutParams cl = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.END);
         cl.setMarginEnd((int) dp(c, SAFE_SIDE - 16)); cl.topMargin = (int) dp(c, SAFE_TOP);

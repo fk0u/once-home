@@ -68,6 +68,7 @@ public class Onboarding extends Activity {
 
     void finishSetup() {
         TvViewer.save(this, build());
+        if (!homeStyle.equals(Cfg.p(this).getString("home_style", "tvos"))) Skin.off(this); // another look was picked: the viewer's own theme goes
         Cfg.p(this).edit().putString("home_style", homeStyle).putBoolean("live_preview", livePreview).commit();
         getSharedPreferences("live", MODE_PRIVATE).edit().putString("live_layout", liveLayout).putBoolean("setup_done", true).apply();
         DeviceProfiler.refresh(this);
@@ -167,7 +168,7 @@ public class Onboarding extends Activity {
         Viewer prev = TvViewer.get(this);
         return new Viewer(language, country, city, lat, lon, region, timeZone, prayer, method,
                 new ArrayList<>(countries), new LinkedHashSet<>(categories), new ArrayList<>(favorites),
-                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode()).withChannelLanguages(prev.getChannelLanguages());
+                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode()).withChannelLanguages(prev.getChannelLanguages()).withFootball(prev.getFootball());
     }
 
     /** A phone sent its onboarding or incremental patch (Companion "viewer"/"viewer_patch"): merge and finish. */
@@ -387,31 +388,10 @@ public class Onboarding extends Activity {
         if (!Cfg.lite(this)) { w.setAlpha(0f); w.animate().alpha(1f).setDuration(500).start(); logo.setScaleX(0.8f); logo.setScaleY(0.8f); logo.animate().scaleX(1f).scaleY(1f).setDuration(700).start(); }
     }
 
-    /** Welcome and help texts (id / zh / en, like phoneHint). */
-    String hint(String k) {
-        boolean id = "id".equals(language), zh = "zh".equals(language);
-        switch (k) {
-            case "welcome": return id ? "Selamat datang di ONCE" : zh ? "欢迎使用 ONCE" : "Welcome to ONCE";
-            case "welcome_sub": return id ? "Kita siapkan TV-mu dalam ± 2 menit: bahasa, lokasi, lalu saluran favorit. Semua bisa diubah lagi nanti di Pengaturan."
-                    : zh ? "大约 2 分钟即可设置好：语言、位置和喜爱的频道。之后都可以在设置中更改。"
-                    : "Let's set up your TV in about 2 minutes: language, location, then your favourite channels. You can change everything later in Settings.";
-            case "key_move": return id ? "Pindah pilihan" : zh ? "移动" : "Move";
-            case "key_ok": return id ? "Pilih / centang" : zh ? "选择" : "Select";
-            case "key_back": return id ? "Kembali" : zh ? "返回" : "Back";
-            case "start": return id ? "Mulai" : zh ? "开始" : "Get started";
-            case "legend": return id ? "▲▼ pindah  ·  OK pilih  ·  ↩ kembali  ·  ▶ ke tombol Lanjut" : zh ? "▲▼ 移动  ·  OK 选择  ·  ↩ 返回  ·  ▶ 跳到“下一步”"
-                    : "▲▼ move  ·  OK select  ·  ↩ back  ·  ▶ jump to Next";
-            default: return "";
-        }
-    }
+    /** Welcome and help texts. */
+    String hint(String k) { return tech.kousozo.tahoetv.core.I18n.get(language, "ob." + ("welcome".equals(k) ? "hello" : "welcome_sub".equals(k) ? "hello_sub" : k)); }
 
-    String phoneHint() {
-        switch (language) {
-            case "id": return "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.";
-            case "zh": return "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。";
-            default: return "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.";
-        }
-    }
+    String phoneHint() { return tech.kousozo.tahoetv.core.I18n.get(language, "tv.onboarding_phone_hint"); }
 
     // ------------------------------------------------------------------ steps
 

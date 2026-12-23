@@ -23,7 +23,7 @@ final class PhotoSheet extends FrameLayout implements Sheet {
         home = h;
         lang = TvViewer.get(h).getLanguage();
         float d = Ui.dp(h, 1);
-        setBackgroundColor(0xF2080A10);
+        setBackground(Look.page(getContext(), 0xF2080A10));
         Ui.crumb(this, R.drawable.ic_smartphone, I18n.get(lang, "tv.photo_row"));
         LinearLayout left = new LinearLayout(h); left.setOrientation(LinearLayout.VERTICAL);
         TextView ti = Ui.text(h, Ui.TITLE, 600, Ui.TEXT); ti.setText(I18n.get(lang, "tv.photo_title")); ti.setSingleLine(false);

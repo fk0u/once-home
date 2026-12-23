@@ -194,7 +194,7 @@ class Sync : NotificationListenerService() {
             send(JSONObject().put("t", "media").put("title", "$title")
                 .put("artist", m.getText(MediaMetadata.METADATA_KEY_ARTIST)?.toString() ?: app).put("app", app)
                 .put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0))
-                .apply { if (pos != null) put("pos", pos) }
+                .apply { if (pos != null) put("pos", pos).put("speed", st.playbackSpeed.toDouble()) }
                 .put("playing", st?.state == PlaybackState.STATE_PLAYING))
         }
     }

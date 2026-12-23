@@ -21,7 +21,8 @@ class RegionTest {
         assertEquals("id", Region.language("in"))        // Android's old code for Indonesian
         assertEquals("id", Region.language("id_ID"))
         assertEquals("en", Region.language("en-GB"))
-        assertEquals("en", Region.language("fr"))        // no French yet
+        assertEquals("fr", Region.language("fr-CA"))
+        assertEquals("en", Region.language("sv"))        // no Swedish yet
         assertEquals("en", Region.language(null))
     }
 
@@ -36,7 +37,7 @@ class RegionTest {
 
     @Test fun suggestionComesFromTheDevice() {
         assertEquals("JP" to "ja", Region.suggest(Locale("ja", "JP")))
-        assertEquals("FR" to "en", Region.suggest(Locale("fr", "FR")))
+        assertEquals("FR" to "fr", Region.suggest(Locale("fr", "FR")))
         assertEquals("ID" to "id", Region.suggest(Locale("in", "ID")))
         assertEquals(Region.HOME to "en", Region.suggest(Locale("en")))
     }

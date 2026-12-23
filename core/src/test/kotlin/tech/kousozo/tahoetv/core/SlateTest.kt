@@ -63,7 +63,7 @@ class SlateTest {
             assertEquals(all[0], Slate.headline(l, 4)) // wraps around
         }
         assertTrue(Slate.headline("id", 0).contains("Siaran"))
-        assertEquals(Slate.headline("en", 1), Slate.headline("fr", 1)) // unknown language: English
+        assertEquals(Slate.headline("en", 1), Slate.headline("xx", 1)) // unknown language: English
         assertTrue(Slate.follow("id").contains("ONCE OFFICIAL"))
         assertEquals("حاول مجددًا", Slate.label("ar", "retry"))
         assertTrue(Slate.reason("ar", Slate.Reason.Offline).isNotBlank())

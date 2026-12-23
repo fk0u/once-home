@@ -18,7 +18,7 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
         home = h;
         String lang = TvViewer.get(h).getLanguage();
         float d = Ui.dp(h, 1);
-        setBackgroundColor(0xF2080A10);
+        setBackground(Look.page(getContext(), 0xF2080A10));
         Ui.crumb(this, R.drawable.ic_smartphone, I18n.get(lang, "tv.remote_apps"));
         LinearLayout col = new LinearLayout(h); col.setOrientation(LinearLayout.VERTICAL);
         TextView ti = Ui.text(h, Ui.TITLE, 600, Ui.TEXT); ti.setText(I18n.get(lang, "tv.remote_apps")); ti.setSingleLine(false);

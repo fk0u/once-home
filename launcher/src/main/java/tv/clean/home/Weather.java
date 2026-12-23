@@ -93,7 +93,7 @@ final class Weather {
             super(c);
             this.data = data;
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF00A0C14);
+            setBackground(Look.page(getContext(), 0xF00A0C14));
             JSONObject cur = data.optJSONObject("current");
             skyView = new Sky_View(c);
             addView(skyView, new LayoutParams(-1, -1));
@@ -113,7 +113,7 @@ final class Weather {
             // 7 days, right column
             String lang = TvViewer.get(c).getLanguage();
             LinearLayout days = new LinearLayout(c); days.setOrientation(LinearLayout.VERTICAL);
-            days.setBackground(new GlassDrawable(Ui.dp(c, Ui.R_LARGE), Ui.GLASS, d));
+            days.setBackground(Look.panel(c, Ui.dp(c, Ui.R_LARGE), Ui.GLASS));
             days.setPadding((int) (20 * d), (int) (16 * d), (int) (20 * d), (int) (16 * d));
             TextView dh = Ui.eyebrow(c, Ui.TEXT_3); dh.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.weather_7day")); days.addView(dh);
             JSONObject daily = data.optJSONObject("daily");

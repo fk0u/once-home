@@ -38,6 +38,7 @@ final class Companion extends NanoWSD {
         void onPhoneNotification(String app, String title, String text);
         void onPhoneMedia(JSONObject media); // null = stopped
         void onUploaded(String kind);
+        void onTheme(String css);     // the theme editor: wear this one, or "" for the look from before
         void onText(String text);     // typed on the phone → the focused text field on the TV
         void onVolumeSet(int percent);
         void onPower();               // standby ↔ wake
@@ -365,6 +366,9 @@ final class Companion extends NanoWSD {
 
     /** What the photo QR code on the TV opens: uploads only, for ten minutes (see PhotoTicket). */
     final tech.kousozo.tahoetv.core.PhotoTicket photoTicket = new tech.kousozo.tahoetv.core.PhotoTicket();
+    /** The theme editor's key, an hour long: the sheet may close, so the viewer sees the Home change while they edit. */
+    static final tech.kousozo.tahoetv.core.PhotoTicket themeTicket = tech.kousozo.tahoetv.core.PhotoTicket.forThemes();
+    String themeUrl() { return "http://" + ip() + ":" + PORT + "/theme#t=" + themeTicket.current(); }
     String photoUrl() { return "http://" + ip() + ":" + PORT + "/photo#t=" + photoTicket.issue(); }
 
     /** Reads and drops what the sender is still sending (a few MB, a few seconds): closing earlier resets the connection,

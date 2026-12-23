@@ -38,7 +38,14 @@ data class Viewer @JvmOverloads constructor(
     val sortMode: String = "popularity",
     /** Extra channel languages (ISO 639-1) loaded on top of [countries]; empty = countries only (#71). */
     val channelLanguages: List<String> = emptyList(),
+    /** Football first: its channels lead the list (after the favourites) and Home shows the coming matches. Off until asked for. */
+    val football: Boolean = false,
 ) {
+    fun withFavorites(order: List<String>): Viewer = copy(favorites = order)
+    fun withSimpleMode(on: Boolean): Viewer = copy(simpleMode = on)
+    fun withSort(mode: LocalTv.SortMode): Viewer = copy(sortMode = mode.key)
+    fun withFootball(on: Boolean): Viewer = copy(football = on, revision = revision + 1)
+
     /** A copy with other extra channel languages (unknown codes dropped), revision bumped for phone↔TV sync. */
     fun withChannelLanguages(langs: List<String>): Viewer =
         copy(channelLanguages = langs.filter { Region.languagePlaylist(it) != null }.distinct(), revision = revision + 1)
@@ -79,7 +86,7 @@ data class Viewer @JvmOverloads constructor(
         val shown = if (cats.isEmpty()) entries else entries.filter { favRank(it, rank) != null || it.category.name in cats || (near && it.near) }
         val favs = shown.mapNotNull { e -> favRank(e, rank)?.let { r -> r to e } }.sortedBy { it.first }.map { it.second }
         val rest = shown.filter { favRank(it, rank) == null }
-        val sortedRest = LocalTv.sort(rest, sort, countries)
+        val sortedRest = LocalTv.sort(rest, sort, countries).let { l -> if (football) l.sortedBy { Football.rank(it) } else l } // a stable sort: the usual order inside each part
         return favs + sortedRest
     }
 
@@ -105,7 +112,7 @@ data class Viewer @JvmOverloads constructor(
         .put("language", language).put("country", country).put("city", city).put("lat", lat ?: JSONObject.NULL).put("lon", lon ?: JSONObject.NULL)
         .put("region", region).put("timeZone", timeZone).put("prayer", prayer).put("prayerMethod", prayerMethod)
         .put("channelCountries", JSONArray(channelCountries)).put("categories", JSONArray(categories.toList())).put("favorites", JSONArray(favorites))
-        .put("channelLanguages", JSONArray(channelLanguages))
+        .put("channelLanguages", JSONArray(channelLanguages)).put("football", football)
         .toString()
 
     companion object {
@@ -125,6 +132,7 @@ data class Viewer @JvmOverloads constructor(
                 simpleMode = j.optBoolean("simpleMode", false),
                 sortMode = LocalTv.SortMode.fromKey(j.optString("sortMode", "popularity")).key,
                 channelLanguages = list("channelLanguages").filter { Region.languagePlaylist(it) != null }.distinct(),
+                football = j.optBoolean("football", false),
             )
         }
 
@@ -139,7 +147,7 @@ data class Viewer @JvmOverloads constructor(
         }
 
         /** Merges an incoming phone patch envelope or legacy full Viewer JSON into [current], discarding stale revisions
-         *  and preserving TV-added favourites when applying region changes (#111). */
+         *  and preserving TV-added favourites when applying region changes (#111). Football first is only chosen on the TV: a phone never knows it. */
         @JvmStatic fun applyPatch(current: Viewer, rawJson: String?): Viewer {
             val j = runCatching { JSONObject(rawJson ?: return current) }.getOrNull() ?: return current
             val type = j.optString("t")
@@ -157,7 +165,7 @@ data class Viewer @JvmOverloads constructor(
                         val incoming = fromJson(vObj.toString())
                         if (!incoming.done) return current
                         val mergedFavs = (incoming.favorites + current.favorites).distinct()
-                        incoming.copy(favorites = mergedFavs, revision = maxOf(current.revision, maxOf(incRev, incoming.revision)))
+                        incoming.copy(favorites = mergedFavs, football = current.football, revision = maxOf(current.revision, maxOf(incRev, incoming.revision)))
                     }
                 }
             }
@@ -165,7 +173,7 @@ data class Viewer @JvmOverloads constructor(
             if (!incoming.done) return current
             if (incoming.revision > 0L && current.revision > incoming.revision) return current
             val mergedFavs = (incoming.favorites + current.favorites).distinct()
-            return incoming.copy(favorites = mergedFavs, revision = maxOf(current.revision, incoming.revision))
+            return incoming.copy(favorites = mergedFavs, football = current.football, revision = maxOf(current.revision, incoming.revision))
         }
 
         /** Defaults for a viewer in [country]: prayer on where most people pray, that country's method, its channels, and default city timezone. */

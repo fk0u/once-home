@@ -45,13 +45,15 @@ internal object Discovery {
 
     /** What the last "open on the TV" came to: an [I18n] key, blank for nothing to say. */
     var note by mutableStateOf(""); private set
-    fun clear() { note = "" }
+    private var turn = 0
+    fun clear() { note = ""; turn++ }
 
     fun onTv(c: Context, scope: CoroutineScope, send: (host: String, token: String) -> String?) {
         val dev = Sync.devices(c).active()
         if (dev == null) { Nav.page = "connect"; return }
         note = ""
-        scope.launch { note = withContext(Dispatchers.IO) { send(dev.host, dev.token) } ?: "watch.opened" }
+        val mine = ++turn
+        scope.launch { val said = withContext(Dispatchers.IO) { send(dev.host, dev.token) } ?: "watch.opened"; if (mine == turn) note = said } // only the last one tapped speaks
     }
 
     fun open(c: Context, url: String) { runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }

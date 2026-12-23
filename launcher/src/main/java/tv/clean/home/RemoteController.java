@@ -320,6 +320,14 @@ final class RemoteController implements Companion.Listener, Tools {
         if (home.sheetView instanceof Lirik) ((Lirik) home.sheetView).refresh();
     }
 
+    @Override public void onTheme(String css) {
+        if (css.isEmpty()) Skin.off(home); else Skin.use(home, css);
+        Home now = Home.live != null ? Home.live : home; // an earlier request may have replaced this Home already
+        if (now.isDestroyed() || now.isFinishing()) return; // the next Home starts in the new theme
+        now.closeSheet();
+        now.recreate();
+    }
+
     @Override public void onUploaded(String kind) {
         if (kind.equals("wallpaper")) { // "Wallpaper TV" on the phone: the photo becomes Home's background right away
             home.hero.showNewest();

@@ -2,7 +2,7 @@ import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
-import { defaultFetchSports } from "./sports.mjs";
+import { defaultFetchMatches, defaultFetchSports } from "./sports.mjs";
 import { createDiscover } from "./discover.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import { createDeviceAuth } from "./device-auth.mjs";
@@ -393,6 +393,7 @@ export function createTahoeServer({
   fetchProject = (prev) => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", prev),
   downloadsTtlMs = 60 * 60_000,
   fetchSports = () => defaultFetchSports(),
+  fetchMatches = null, // tests pass their own
   sportsTtlMs = 30 * 60_000,
   discover = createDiscover(),
   deviceAuthMode = "soft",
@@ -481,6 +482,19 @@ export function createTahoeServer({
   let sportsCache = { at: 0, value: null };
   let sportsInFlight = null; // the free source allows ~30 calls a minute: one refresh for every TV
   let sportsRetryAt = 0;
+  const broadcasters = new Map(); // match id → who airs it, kept between refreshes
+  const askMatches = fetchMatches ?? (() => defaultFetchMatches(fetch, 2500, broadcasters));
+  let matchesCache = { at: 0, value: null }, matchesInFlight = null, matchesRetryAt = 0;
+  /** Coming football matches and who airs them: refreshed every three hours, after the scores (both share the source's limit). */
+  async function getCachedMatches() {
+    const now = Date.now();
+    if ((!matchesCache.value || now - matchesCache.at > 3 * 3_600_000) && now >= matchesRetryAt && !matchesInFlight) matchesInFlight = (async () => {
+      try { await sportsInFlight; matchesCache = { at: Date.now(), value: { matches: await askMatches(), updated_at: new Date().toISOString() } }; }
+      catch { matchesRetryAt = Date.now() + 10 * 60_000; /* keep what we had */ } finally { matchesInFlight = null; }
+    })();
+    if (!matchesCache.value && matchesInFlight) await Promise.race([matchesInFlight, new Promise((ok) => setTimeout(ok, 1500))]);
+    return matchesCache.value;
+  }
   async function getCachedSports() {
     const now = Date.now();
     if (sportsCache.value && now - sportsCache.at < sportsTtlMs) return sportsCache.value;
@@ -691,6 +705,12 @@ export function createTahoeServer({
         const p = await getCachedPosters();
         if (!p) return sendJson(res, 503, { error: "Posters unavailable" }, cors);
         return sendJson(res, 200, p, { ...cors, "Cache-Control": "public, max-age=1800" });
+      }
+
+      if (method === "GET" && path === "/api/public/matches") {
+        const m = await getCachedMatches();
+        if (!m) return sendJson(res, 503, { error: "Matches unavailable" }, cors); // the first refresh takes a minute or two
+        return sendJson(res, 200, m, { ...cors, "Cache-Control": "public, max-age=900" });
       }
 
       if (method === "GET" && path === "/api/public/sports") {

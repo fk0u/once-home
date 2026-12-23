@@ -47,7 +47,7 @@ canal, la pantalla muestra lo que se emite ahora y no hay nada que aprender. Se 
 | 🖥️ **Apps de escritorio** | TV en directo, grabación (DVR), servidor IPTV doméstico para VLC/Kodi/TiviMate y mando con duplicación de pantalla. |
 | 🌐 **En el navegador** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) reproduce canales HLS abiertos sin instalar nada. |
 | 🪶 **Modo ligero** | Menos animaciones y efectos para TV y boxes lentos. |
-| 🌍 **9 idiomas** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🌍 **16 idiomas** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español, Bahasa Melayu, ไทย, Tiếng Việt, Français, Português, Deutsch, Türkçe. |
 | 🛡️ **Actualizaciones seguras** | Los APK publicados incluyen sumas SHA-256. El administrador puede bloquear versiones antiguas. |
 
 ## Capturas

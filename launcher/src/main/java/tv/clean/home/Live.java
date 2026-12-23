@@ -673,12 +673,12 @@ public class Live extends Activity {
         liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(Ui.LIVE_BADGE, Ui.R_BTN, 0, 0));
         meta.addView(liveB);
         int sources = 1 + e.getAlternates().size();
-        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCFFF6EC);
+        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, Ui.a(0xCC, Ui.TEXT));
         LinearLayout.LayoutParams mtl = new LinearLayout.LayoutParams(-2, -2); mtl.setMarginStart(px(16)); meta.addView(mt, mtl);
         p.addView(meta, lp(24));
         TextView now = t(dNow.getText().toString().replace("   ", " · ").replace("–", "–"), 30, 600, Ui.ACCENT);
         p.addView(now, lp(24));
-        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, 0xCCFFF6EC); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
+        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, Ui.a(0xCC, Ui.TEXT)); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
         // up next: label, then time + title per line
         Instant nowT = Instant.now();
         List<Epg.Programme> sch = Epg.of(epg).schedule(e.getName(), nowT, e.getChannel().getTvgId());
@@ -689,11 +689,11 @@ public class Live extends Activity {
             if (q == onAirNow) continue;
             if (nextP == null) {
                 nextP = q;
-                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, 0x9EFFF6EC); lbl.setLetterSpacing(0.1f);
+                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, Ui.a(0x9E, Ui.TEXT)); lbl.setLetterSpacing(0.1f);
                 p.addView(lbl, lp(24));
             }
             LinearLayout line = new LinearLayout(this);
-            line.addView(t(hm.format(q.getStart()), 24, 400, 0xCCFFF6EC));
+            line.addView(t(hm.format(q.getStart()), 24, 400, Ui.a(0xCC, Ui.TEXT)));
             TextView ti = t(q.getTitle(), 24, 400, Ui.TEXT);
             LinearLayout.LayoutParams til = new LinearLayout.LayoutParams(-2, -2); til.setMarginStart(px(24)); line.addView(ti, til);
             p.addView(line, lp(12));

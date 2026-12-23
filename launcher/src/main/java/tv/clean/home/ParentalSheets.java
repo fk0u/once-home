@@ -100,7 +100,7 @@ final class ParentalSheets {
         PinPad(Home h, String title, String hint, Done done, Runnable cancel) {
             super(h, 400, Gravity.CENTER);
             this.title = title; this.hint = hint; this.done = done; this.cancel = cancel;
-            setBackgroundColor(0xB3000000);
+            dim(0xB3000000);
             rebuild();
         }
 
@@ -164,7 +164,7 @@ final class ParentalSheets {
             t.setText(it.title); t.setTag("t"); t.setGravity(Gravity.CENTER);
             t.setMinHeight((int) (52 * d));
             t.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
-            t.setBackground(new GlassDrawable(Ui.dp(getContext(), 20), 0x1FFFFFFF, d));
+            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(0x1FFFFFFF));
             return t;
         }
 
@@ -196,7 +196,7 @@ final class ParentalSheets {
             this.onSuccess = onSuccess;
             this.cancel = cancel;
             this.problem = MathGate.generate(diff, null);
-            setBackgroundColor(0xB3000000);
+            dim(0xB3000000);
             rebuild();
             if (Kids.pinLockLeftMs(h) > 0) tickLock();
         }
@@ -286,7 +286,7 @@ final class ParentalSheets {
             t.setText(it.title); t.setTag("t"); t.setGravity(Gravity.CENTER);
             t.setMinHeight((int) (48 * d));
             t.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
-            t.setBackground(new GlassDrawable(Ui.dp(getContext(), 20), 0x1FFFFFFF, d));
+            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(0x1FFFFFFF));
             return t;
         }
 
@@ -308,7 +308,7 @@ final class ParentalSheets {
         KidsBlocked(Home h, KidsPolicy.EvalResult eval) {
             super(h, 460, Gravity.CENTER);
             this.eval = eval;
-            setBackgroundColor(0xD905060B);
+            dim(0xD905060B);
             setOnClickListener(null); // a tap beside the panel must not dismiss the block
             rebuild();
         }

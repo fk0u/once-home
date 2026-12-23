@@ -2119,16 +2119,14 @@ public class LiveTv extends Activity {
         TextView primary = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         primary.setSingleLine(false); primary.setGravity(Gravity.CENTER);
         primary.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? ("id".equals(lang) ? "Koneksi internet terputus. Periksa Wi-Fi atau jaringan TV Anda."
-                        : "Internet connection lost. Check your TV's Wi-Fi or network.")
+                ? I18n.get(lang, "offline.lost")
                 : tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries));
         slMessages.addView(primary);
         TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_3);
         sub.setSingleLine(false); sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, (int) dp(14), 0, 0);
         sub.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? ("id".equals(lang) ? "Siaran akan otomatis tersambung kembali begitu internet aktif, atau tekan OK untuk coba lagi."
-                        : "Broadcast will resume automatically once internet returns, or press OK to retry.")
+                ? I18n.get(lang, "offline.resume")
                 : (tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", "")));
         slMessages.addView(sub);
 

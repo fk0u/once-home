@@ -21,6 +21,10 @@ final class CompanionHttp {
             if (uri.equals("/setup") || uri.equals("/setup.html")) return c.asset("web/setup.html", "text/html; charset=utf-8");
             if (uri.equals("/photo")) return c.asset("web/photo.html", "text/html; charset=utf-8");
             if (uri.equals("/photo/info")) return photoInfo(c, s);
+            if (uri.equals("/theme")) return c.asset("web/theme.html", "text/html; charset=utf-8");
+            if (uri.equals("/font/quicksand.ttf")) return c.asset("Quicksand.ttf", "font/ttf");
+            if (uri.equals("/font/outfit.ttf")) return c.asset("Outfit.ttf", "font/ttf");
+            if (uri.startsWith("/theme/")) return ThemeHttp.serve(c, s);
             if (uri.equals("/upload") && s.getMethod() == NanoHTTPD.Method.POST && s.getHeaders().containsKey(TICKET)) return photoUpload(c, s);
             if (uri.equals("/manifest.webmanifest")) return c.asset("web/manifest.webmanifest", "application/manifest+json");
             if (uri.equals("/pair") && s.getMethod() == NanoHTTPD.Method.POST) return c.pair(s);
@@ -100,7 +104,7 @@ final class CompanionHttp {
         finally { if (r == null || r.getStatus() != NanoHTTPD.Response.Status.OK) c.photoTicket.giveBack(t); }
     }
 
-    private static NanoHTTPD.Response tooLargeResponse() throws Exception {
+    static NanoHTTPD.Response tooLargeResponse() throws Exception {
         NanoHTTPD.Response r = Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan terlalu besar"));
         r.closeConnection(true);
         return r;
@@ -134,11 +138,11 @@ final class CompanionHttp {
     }
 
     /** The body as JSON, null when it is not. */
-    private static JSONObject small(NanoHTTPD.IHTTPSession s, int max) throws IOException {
+    static JSONObject small(NanoHTTPD.IHTTPSession s, int max) throws IOException {
         try { return new JSONObject(Companion.body(s, max)); } catch (org.json.JSONException e) { return null; }
     }
 
-    private static NanoHTTPD.Response badRequest() throws Exception {
+    static NanoHTTPD.Response badRequest() throws Exception {
         return Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan tidak valid"));
     }
 
@@ -167,17 +171,23 @@ final class CompanionHttp {
         return onUi(c, () -> c.ctx.startActivity(ShowActivity.intent(c.ctx, base, key, videos, o.optInt("index"))));
     }
 
+    private static boolean kids(Companion c) { return Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")); }
+
     /** POST /open {id, name, url} or {youtube}: see TvOpen in core. 409 when the app for it isn't on this TV. */
     private static NanoHTTPD.Response handleOpen(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
         JSONObject o;
         try { o = small(s, 4096); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
         if (o == null || o.optString("youtube").trim().isEmpty() && o.optString("name").trim().isEmpty()) return badRequest();
-        if (Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
-            return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
-        Boolean[] ok = new Boolean[1];
+        Boolean[] ok = new Boolean[1]; boolean[] kids = new boolean[1];
         CountDownLatch done = new CountDownLatch(1);
-        c.ui.post(() -> { try { ok[0] = c.l.onOpen(o); } finally { done.countDown(); } });
-        if (!done.await(3, TimeUnit.SECONDS) || ok[0] == null) return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
+        java.util.concurrent.atomic.AtomicBoolean taken = new java.util.concurrent.atomic.AtomicBoolean(); // by the main thread, or by the time-out: a request answered "busy" must not open anything later
+        c.ui.post(() -> {
+            if (!taken.compareAndSet(false, true)) return;
+            try { kids[0] = kids(c); if (!kids[0]) ok[0] = c.l.onOpen(o); } finally { done.countDown(); } // the profile as it is now, not when the request came
+        });
+        if (!done.await(3, TimeUnit.SECONDS) && (taken.compareAndSet(false, true) || !done.await(3, TimeUnit.SECONDS)) || ok[0] == null && !kids[0])
+            return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
+        if (kids[0]) return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
         return Companion.json(ok[0] ? NanoHTTPD.Response.Status.OK : NanoHTTPD.Response.Status.CONFLICT, new JSONObject().put("ok", ok[0]));
     }
 

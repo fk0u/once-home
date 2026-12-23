@@ -42,7 +42,7 @@
 | 🖥️ **تطبيقات سطح المكتب** | بث مباشر، تسجيل (DVR)، خادم IPTV منزلي لـVLC/Kodi/TiviMate، وتحكم بالتلفاز مع عكس الشاشة. |
 | 🌐 **في المتصفح** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) يشغّل قنوات HLS المفتوحة دون تثبيت شيء. |
 | 🪶 **الوضع الخفيف** | حركات ومؤثرات أقل للأجهزة البطيئة. |
-| 🌍 **9 لغات** | Bahasa Indonesia، English، 中文، العربية، हिन्दी، 한국어، 日本語، Русский، Español. |
+| 🌍 **16 لغة** | Bahasa Indonesia، English، 中文، العربية، हिन्दी، 한국어، 日本語، Русский، Español، Bahasa Melayu، ไทย، Tiếng Việt، Français، Português، Deutsch، Türkçe. |
 | 🛡️ **تحديثات آمنة** | ملفات APK مع بصمات SHA-256. يمكن للمشرف حظر الإصدارات القديمة. |
 
 ## لقطات الشاشة
