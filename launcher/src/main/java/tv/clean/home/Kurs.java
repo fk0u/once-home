@@ -38,6 +38,18 @@ final class Kurs extends FrameLayout implements Sheet {
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); removeCallbacks(again); post(again); }
     @Override protected void onDetachedFromWindow() { removeCallbacks(again); super.onDetachedFromWindow(); }
 
+    static List<Discover.Quote> last() { return last != null && System.currentTimeMillis() - lastAt < 24 * 3_600_000L ? last : null; }
+    private static long asked;
+    /** Asks for the rates when they are older than ten minutes; [done] runs only when new ones came. */
+    static void look(Home h, Runnable done) {
+        long now = System.currentTimeMillis();
+        if (now - lastAt < 10 * 60_000L || now - asked < 60_000L) return;
+        asked = now;
+        Net.bg.execute(() -> {
+            try { List<Discover.Quote> q = Discover.quotes(); if (!q.isEmpty()) h.ui.post(() -> { last = q; lastAt = System.currentTimeMillis(); done.run(); }); } catch (Exception ignored) { }
+        });
+    }
+
     private void load() {
         Net.bg.execute(() -> {
             List<Discover.Quote> got = null;

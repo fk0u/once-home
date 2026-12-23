@@ -443,6 +443,7 @@ final class Sheets {
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
                 round(R.drawable.ic_settings, I18n.get(lang, look == Look.CLEAN ? "tv.st_title" : "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
             java.util.List<Item> more = new java.util.ArrayList<>(); // two to a row
+            more.add(new Item(R.drawable.ic_layout_grid, I18n.get(lang, "mod.title"), null, () -> { h.closeSheet(); h.openSheet(new ModuleBoard(h)); }).pill());
             more.add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
             more.add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah

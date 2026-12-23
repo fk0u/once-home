@@ -9,16 +9,12 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
-/** Desktop widgets beside the Home screen: weather (with today's high/low), a calendar day, the next
- *  prayer, and phone now-playing. Every theme that offers Part.WIDGETS gets them in its own skin
+/** Desktop widgets beside the Home screen: the viewer's modules (weather, calendar, prayer, news, a countdown…) in their
+ *  order, as many as fit. Every theme that offers Part.WIDGETS gets them in its own skin
  *  (Mac: solid macOS colours, tvOS: liquid glass, Material: tonal M3, Compact: One UI cards).
- *  Which widgets show, the side and the size are shared options (prefs "w_*"), set in Settings. */
+ *  The side and the size are shared options (prefs "w_*"), set in Settings. */
 public final class Widgets implements Component {
     /** The look of one theme's widget cards. */
     static final class Skin {
@@ -43,6 +39,7 @@ public final class Widgets implements Component {
 
     static Skin skin(String theme) {
         switch (theme) {
+            case "minimal": return new Skin(0x59101014, 0x59101014, 0xD9FFFFFF, 0xFFFFFFFF, 0xCCFFFFFF, 0x59101014, 0xD9FFFFFF, 0x59101014, 22, 0); // Clean: the same quiet shade as its match line
             case "tvos": return new Skin(0x8C17171A, 0x8C17171A, 0xFFFF8A80, 0xFFFFFFFF, 0xCCFFFFFF, 0x8C17171A, 0xFF8EE3A8, 0x8C17171A, 26, 0x33FFFFFF);
             // Material 3 Expressive: vivid containers, a light "fixed" calendar card, mixed shapes (see radii)
             case "material": return new Skin(0xFF6B3FB8, 0xFFE4C6FF, 0xFF5B2DA0, 0xFF2A1445, 0xFF4A2470, 0xFF3F2F48, 0xFFF6B4A0, 0xFF8E3A6E, 32, 0); // Material Flow: violet, lilac, plum, peach
@@ -59,8 +56,6 @@ public final class Widgets implements Component {
     public Widgets(String theme) { this.theme = theme; }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("cfg", Context.MODE_PRIVATE); }
-    /** Which widgets show: weather, calendar, prayer, media. All on by default. */
-    public static boolean on(Context c, String w) { return prefs(c).getBoolean("w_" + w, true); }
     public static String side(Context c) { return prefs(c).getString("w_side", "right"); }
     public static String size(Context c) { return prefs(c).getString("w_size", "m"); }
 
@@ -72,7 +67,7 @@ public final class Widgets implements Component {
         scale = "s".equals(sz) ? 0.85f : "l".equals(sz) ? 1.15f : 1f;
         col = new LinearLayout(h.ctx()); col.setOrientation(LinearLayout.VERTICAL);
         boolean left = "left".equals(side(h.ctx()));
-        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams((int) h.px(230 * scale), -2, (left ? Gravity.START : Gravity.END) | Gravity.TOP);
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams((int) h.px(("minimal".equals(theme) ? 190 : 230) * scale), -2, /* Clean: clear of the clock in the middle */ (left ? Gravity.START : Gravity.END) | Gravity.TOP);
         l.topMargin = (int) h.px("mac".equals(theme) ? 110 : 96); // the other looks have a taller dock
         if (left) l.leftMargin = h.margin(); else l.rightMargin = h.margin();
         h.layer().addView(col, l);
@@ -81,36 +76,31 @@ public final class Widgets implements Component {
     @Override public void update(Host h) {
         if (col == null) return;
         col.removeAllViews();
-        Context c = h.ctx();
-        JSONObject cur = h.weatherNow();
-        if (cur != null && on(c, "weather")) {
-            LinearLayout w = card(h, s.weather, 0);
-            add(w, lab(h, 12, 700, 0xD9FFFFFF), h.weatherText(cur.optInt("weather_code")));
-            add(w, lab(h, 40, "material".equals(theme) ? 800 : 300, 0xFFFFFFFF), Math.round(cur.optDouble("temperature_2m")) + "°");
-            JSONObject d = h.weatherDaily();
-            JSONArray hi = d == null ? null : d.optJSONArray("temperature_2m_max"), lo = d == null ? null : d.optJSONArray("temperature_2m_min");
-            if (hi != null && lo != null) add(w, lab(h, 12, 500, 0xD9FFFFFF), "H:" + Math.round(hi.optDouble(0)) + "°  L:" + Math.round(lo.optDouble(0)) + "°");
+        int thin = "material".equals(theme) ? 800 : 300, n = 0;
+        for (String[] m : h.modules()) {
+            String type = m[0], big = m[2];
+            if ("calendar".equals(type) && "minimal".equals(theme)) continue; // the date is already under Clean's clock
+            boolean day = "calendar".equals(type), sky = "weather".equals(type), song = "media".equals(type);
+            LinearLayout k = card(h, sky ? s.weather : day ? s.calendar : song ? s.media : s.prayer, n++);
+            int head = day ? s.calHead : sky || song ? 0xD9FFFFFF : s.prayerHead, text = day ? s.calText : 0xFFFFFFFF, sub = day ? s.calSub : 0xD9FFFFFF;
+            one(add(k, lab(h, 12, 700, head), song ? "♪  " + m[1] : day ? m[1].toUpperCase(Locale.forLanguageTag(h.lang())) : m[1]));
+            if (!big.isEmpty()) { TextView t = add(k, lab(h, big.length() <= 5 ? 40 : 15, big.length() <= 5 ? day && "mac".equals(theme) ? 400 : thin : 700, text), big); t.setMaxLines(2); t.setEllipsize(TextUtils.TruncateAt.END); }
+            if (!m[3].isEmpty()) one(add(k, lab(h, 12, 500, sub), m[3]));
+            boolean words = big.isEmpty();
+            for (int i = 4; i < Math.min(m.length, words ? 6 : 5); i++) { TextView t = add(k, lab(h, 12, 500, words ? text : sub), m[i]); t.setMaxLines(words ? 2 : 1); t.setEllipsize(TextUtils.TruncateAt.END); }
         }
-        if (on(c, "calendar")) { // weekday in the accent, big day number, month
-            LinearLayout k = card(h, s.calendar, 1);
-            Date now = new Date(); Locale loc = Locale.forLanguageTag(h.lang());
-            add(k, lab(h, 12, 700, s.calHead), fmt("EEEE", loc, h).format(now).toUpperCase(loc));
-            add(k, lab(h, 40, "material".equals(theme) ? 800 : "mac".equals(theme) ? 400 : 300, s.calText), fmt("d", loc, h).format(now));
-            add(k, lab(h, 12, 500, s.calSub), fmt("MMMM yyyy", loc, h).format(now));
-        }
-        String pl = h.nextPrayerLine();
-        if (!pl.isEmpty() && on(c, "prayer")) {
-            LinearLayout p = card(h, s.prayer, 2);
-            add(p, lab(h, 12, 700, s.prayerHead), pl);
-            add(p, lab(h, 14, 500, 0xFFFFFFFF), h.nextPrayerCountdown());
-        }
-        JSONObject m = h.phoneMedia();
-        if (m != null && !m.optString("title").isEmpty() && on(c, "media")) {
-            LinearLayout n = card(h, s.media, 3);
-            add(n, lab(h, 11, 700, 0xD9FFFFFF), "♪  NOW PLAYING");
-            TextView t = add(n, lab(h, 15, 700, 0xFFFFFFFF), m.optString("title"));
-            t.setSingleLine(); t.setEllipsize(TextUtils.TruncateAt.END);
-            if (!m.optString("artist").isEmpty()) add(n, lab(h, 12, 500, 0xD9FFFFFF), m.optString("artist")).setSingleLine();
+        fit(h);
+    }
+
+    private static void one(TextView t) { t.setSingleLine(); t.setEllipsize(TextUtils.TruncateAt.END); }
+
+    /** The first ones that fit above the dock; the board has them all. */
+    private void fit(Host h) {
+        FrameLayout.LayoutParams l = (FrameLayout.LayoutParams) col.getLayoutParams(); int room = h.floor() - l.topMargin;
+        while (col.getChildCount() > 1) {
+            col.measure(View.MeasureSpec.makeMeasureSpec(l.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            if (col.getMeasuredHeight() <= room) return;
+            col.removeViewAt(col.getChildCount() - 1);
         }
     }
 
@@ -119,8 +109,6 @@ public final class Widgets implements Component {
     @Override public void detach(Host h) { if (col != null) h.layer().removeView(col); col = null; }
 
     TextView lab(Host h, float sp, int weight, int color) { return h.label(sp * scale, weight, color); }
-
-    static SimpleDateFormat fmt(String p, Locale l, Host h) { SimpleDateFormat f = new SimpleDateFormat(p, l); f.setTimeZone(h.zone()); return f; }
 
     static TextView add(LinearLayout parent, TextView t, String s) { t.setText(s); parent.addView(t); return t; }
 

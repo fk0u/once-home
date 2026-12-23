@@ -77,7 +77,8 @@ final class HomeSettingsBridge {
                 !cfgP.getString("tmdb_key", "").isEmpty(),
                 !cfgP.getString("ha_url", "").isEmpty(),
                 !cfgP.getString("unsplash_key", "").isEmpty(),
-                !cfgP.getString("pexels_key", "").isEmpty()
+                !cfgP.getString("pexels_key", "").isEmpty(),
+                Modul.all(h)
         );
         JSONObject o = snap.toJson();
         try { o.put("jioStreamUrl", cfgP.getString("jiostream_url", "")); } catch (Exception ignored) {}
@@ -93,6 +94,8 @@ final class HomeSettingsBridge {
         boolean reloadHero = p.has("wallMode") || p.has("wallSource") || p.has("wallTheme") || p.has("wallRotateMinutes");
         if (applyKids(h, p, he)) reloadApps = true;
         applyKeys(p, ce);
+        boolean board = p.optJSONArray("modules") != null && !h.kids() && !h.guest();
+        if (board) ce.putString("modules", Modules.json(Modules.clean(p.optJSONArray("modules"))).toString());
         he.apply(); ce.apply(); le.apply();
 
         applyViewerChanges(h, p);
@@ -112,6 +115,7 @@ final class HomeSettingsBridge {
         if (reloadHero && h.hero != null) h.hero.refreshWallpaperSettings();
         if (p.has("simpleMode")) h.applySimpleMode();
         else if (reloadApps) HomeDock.loadApps(h);
+        if (board) { h.themeReset(); h.modulesChanged(); }
         h.buildChips();
         h.tick();
         h.pushState();

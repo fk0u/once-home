@@ -1691,11 +1691,30 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             c.show(free && !mc() && part(c.part())); // the ONCE Live home has its own hero and cards: every part gives way to it
     }
 
+    private final Runnable modulesDraw = () -> { themeUpdate(); if (sheetView instanceof ModuleBoard) ((ModuleBoard) sheetView).fill(); };
+    /** News, scores or rates came in: draw the modules again, once for all that came together. */
+    void modulesChanged() { ui.removeCallbacks(modulesDraw); ui.postDelayed(modulesDraw, 150); }
+
+    /** The modules beside Home, in the viewer's order: {type, heading, large line, second line, more lines…}. */
+    @Override public List<String[]> modules() {
+        List<String[]> out = new ArrayList<>();
+        Modul.ask(this);
+        for (tech.kousozo.tahoetv.core.Modules.Item i : Modul.shown(this)) {
+            Modul.Card c = Modul.card(this, i); if (c.none()) continue; List<String> l = new ArrayList<>(Arrays.asList(i.getType(), c.head, c.big, c.sub)); l.addAll(c.lines);
+            out.add(l.toArray(new String[0]));
+        }
+        return out;
+    }
+
     void themeUpdate() { for (tv.clean.home.theme.Component c : themeParts) c.update(this); }
 
     // Host: what theme components may use
     @Override public android.content.Context ctx() { return this; }
     @Override public FrameLayout layer() { return root; }
+    @Override public int floor() {
+        if (clean != null) return (int) (clean.dockTop - clean.px(30));
+        return dockTiles.isEmpty() ? (int) (H * 0.8f) : (int) (((FrameLayout.LayoutParams) dockTiles.get(0).getLayoutParams()).topMargin - tileH * 0.25f - dp(12));
+    }
     @Override public float px(float v) { return dp(v); }
     @Override public int screenW() { return (int) W; }
     @Override public int screenH() { return (int) H; }
@@ -2446,6 +2465,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         closeSheet();
         closeMediaCenter();
         if (Cfg.plain(this)) { classicSkipAuto = true; if (classicTv) exitClassicTv(); } // Home button on the TV picture: the panel slides up over it
+        if (i.getBooleanExtra("hunt", false)) { huntRemote(); return; } // the phone is looking for the remote
         if (Intent.ACTION_ALL_APPS.equals(i.getAction())) openPad();
         else { toDock(); if (clean != null) clean.home(); if (first != null) first.focusFirst(); } // Home: always back to the dock
     }

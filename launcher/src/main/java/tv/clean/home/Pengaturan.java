@@ -200,7 +200,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
         photoRow();
         appArtRow(); // app icons drawn in the look's style, or the apps' own banners
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
-        widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
+        if (!home.kids()) linkRow(I18n.get(lang, "mod.title"), I18n.get(lang, "mod.row_sub"), () -> { home.closeSheet(); home.openSheet(new ModuleBoard(home)); });
+        widgetRows(); // which side, what size: only while the theme shows widgets
         // simple mode lives in the viewer settings, the rest in the shared prefs
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
@@ -365,8 +366,6 @@ final class Pengaturan extends FrameLayout implements Sheet {
         String side = tv.clean.home.theme.Widgets.side(home), size = tv.clean.home.theme.Widgets.size(home);
         linkRow(I18n.get(lang, "tv.w_side"), I18n.get(lang, "tv.w_side_" + side), () -> wstep("w_side", new String[]{"right", "left"}, side));
         linkRow(I18n.get(lang, "tv.w_size"), I18n.get(lang, "tv.min_size_" + size), () -> wstep("w_size", new String[]{"s", "m", "l"}, size));
-        String sub = I18n.get(lang, "tv.part_widgets");
-        for (String w : new String[]{"weather", "calendar", "prayer", "media"}) toggleRow(I18n.get(lang, "tv.w_" + w), sub, "w_" + w, true);
     }
 
     private void wstep(String key, String[] values, String cur) {
