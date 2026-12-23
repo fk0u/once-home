@@ -1403,7 +1403,7 @@
  "show.err_kids": "TV가 어린이 프로필을 사용 중입니다. 먼저 TV에서 프로필을 바꾸세요.",
  "show.err_open": "파일을 열 수 없습니다. 클라우드에만 있다면 먼저 다운로드하세요.",
  "tv.show_keys_video": "OK: 일시정지 · 왼쪽/오른쪽: 10초 · 뒤로: 중지",
- "tv.show_keys_photo": "왼쪽/오른쪽: 다른 사진 · 뒤로: 중지",
+ "tv.show_keys_photo": "왼쪽/오른쪽: 이전/다음 · 뒤로: 중지",
  "tv.cast_row": "이 TV로 전송",
  "tv.cast_row_sub": "iPhone, Android, 노트북 또는 ONCE 앱의 사진",
  "tv.cast_once": "사진과 동영상",

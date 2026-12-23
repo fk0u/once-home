@@ -77,7 +77,7 @@ Yang harus diperbaiki lebih dulu, karena sudah ada di versi sekarang:
 
 ### 3. Mouse dan gamepad
 
-- **Jalur utama:** lewat ADB, HP membuat mouse dan gamepad virtual di TV memakai perintah `hid` bawaan Android. Kursornya kursor asli sistem. Debugging di TV harus menyala dan mengizinkan HP itu, padahal pemasangan ONCE mematikannya di akhir, jadi pengguna perlu menyalakannya lagi.
+- **Jalur utama:** lewat ADB, HP membuat mouse dan gamepad virtual di TV memakai perintah `hid` bawaan Android. Kursornya kursor asli sistem. Debugging di TV harus menyala dan mengizinkan HP itu, jadi pengguna yang memilih mematikannya di akhir pemasangan perlu menyalakannya lagi.
 - **Cadangan tanpa ADB:** titik di layar yang mengetuk lewat aksesibilitas.
 - **Gamepad fisik** yang tersambung ke TV: X, Y, L1, R1, dan Start dirapikan di Beranda dan ONCE Live.
 - Mati di profil anak, dan hanya lewat Wi-Fi rumah, bukan lewat server.

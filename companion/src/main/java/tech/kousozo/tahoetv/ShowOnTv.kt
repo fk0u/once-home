@@ -126,7 +126,7 @@ class ShowService : Service() {
             val st = withContext(Dispatchers.IO) { runCatching { t.state() }.getOrNull() }
             val now = System.currentTimeMillis()
             if (st == null) { if (now - heard > 60_000) { ShowOnTv.note = "photo.lan"; break }; continue }
-            heard = now
+            heard = now; cpu?.acquire(10 * 60_000L)
             if (st.active && st.key == key) { seen = true; ShowOnTv.tv = st }
             else if (seen || now - started > 12_000) { ShowOnTv.note = if (seen) "show.ended" else "photo.err_failed"; break }
         }
@@ -148,10 +148,10 @@ class ShowService : Service() {
         return ShareServer.Body(size, contentResolver.getType(u) ?: "video/mp4") { from ->
             val fd = contentResolver.openAssetFileDescriptor(u, "r") ?: throw IOException("gone")
             try {
-                val f: FileInputStream = fd.createInputStream()
-                // AssetFileDescriptor's own stream only counts down when skipped; the channel really jumps
+                // not fd.createInputStream(): that one keeps its own position, and closes the file when it is garbage collected
+                val f = FileInputStream(fd.fileDescriptor)
                 f.channel.position(fd.startOffset + from)
-                object : java.io.FilterInputStream(FileInputStream(f.fd)) { override fun close() { fd.close() } }
+                object : java.io.FilterInputStream(f) { override fun close() { fd.close() } }
             } catch (e: IOException) { fd.close(); throw e }
         }
     }
@@ -179,7 +179,7 @@ class ShowService : Service() {
         @Suppress("DEPRECATION")
         if (wifi == null) wifi = (app.getSystemService(Context.WIFI_SERVICE) as WifiManager).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "once:show").apply { setReferenceCounted(false) }
         if (cpu == null) cpu = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "once:show").apply { setReferenceCounted(false) }
-        wifi?.acquire(); cpu?.acquire(6 * 3600_000L)
+        wifi?.acquire(); cpu?.acquire(10 * 60_000L) // follow() renews it
     }
 
     private fun foreground() {

@@ -14,7 +14,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: Material Flow lebih rapi. Banner utama, kartu saluran, dan halaman detail memakai warna logo salurannya, dan banner aplikasi tampil utuh.
 - TV: di tema Clean ada tombol "Lanjut tonton" untuk kembali ke saluran terakhir.
 - **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
-- TV: halaman **Transmisikan ke TV ini** di Setelan → Jaringan & HP. Isinya penerima yang memang ada di TV itu, seperti Google Cast atau AirPlay, dengan langkah untuk iPhone, Android, dan laptop.
+- TV: halaman **Transmisikan ke TV ini** di Setelan → Jaringan & HP. Isinya cara menampilkan foto dan video lewat ONCE, dan penerima yang ditemukan di TV itu, seperti Google Cast atau AirPlay, dengan langkah untuk iPhone, Android, dan laptop.
 - **Foto profil dan wallpaper dari HP**, lewat aplikasi atau kode QR di TV tanpa memasang aplikasi.
 - Remote HP: tahan tombol arah untuk mengulang, tahan OK untuk opsi, dan mode geser.
 

@@ -326,7 +326,8 @@ class TvLink(
 
         internal fun httpBase(host: String): String {
             val h = host.trim()
-            return if (h.contains(":")) "http://$h" else "http://$h:8765"
+            if (h.count { it == ':' } > 1 && !h.startsWith("[")) return "http://[$h]:8765" // a bare IPv6 address
+            return if (h.startsWith("[") && h.endsWith("]") || ':' !in h) "http://$h:8765" else "http://$h"
         }
 
         /** POST /pair with the 6-digit code shown on the TV. Returns [PairResult] (token + metadata), or throws. */

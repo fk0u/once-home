@@ -168,8 +168,8 @@ Install [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases
 
 **Photos and videos on the TV:** in the phone app open **Profile → Show on TV** and choose them, or press **Share** in
 your gallery and pick ONCE. They play straight from the phone and are not saved on the TV, so stay on the same Wi-Fi until
-you are done. You can lock the phone. On the TV: OK pauses, ◀ ▶ jumps 10 seconds, ▲ ▼ goes to the previous or next one,
-Back stops. It does not work on the Kids profile.
+you are done. You can lock the phone. On the TV: ▲ ▼ goes to the previous or next one and Back stops. In a video,
+OK pauses and ◀ ▶ jumps 10 seconds; on a photo ◀ ▶ also goes to the previous or next one. It does not work on the Kids profile.
 
 **Casting from other apps:** on the TV, **Settings → Network & phone → Cast to this TV** lists the receivers your TV has,
 such as Google Cast or AirPlay, and how to reach each one.

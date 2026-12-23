@@ -31,6 +31,7 @@ class ShareServer(private val items: List<Item>) {
             while (!socket.isClosed) {
                 val s = try { socket.accept() } catch (e: IOException) { break }
                 open += s
+                if (socket.isClosed) { drop(s); break } // accepted while close() was running
                 try { pool.execute { serve(s) } } catch (e: java.util.concurrent.RejectedExecutionException) { drop(s) }
             }
         }, "once-share-accept").apply { isDaemon = true }.start()

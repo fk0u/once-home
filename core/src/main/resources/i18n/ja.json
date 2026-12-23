@@ -1403,7 +1403,7 @@
  "show.err_kids": "テレビがキッズプロフィールになっています。先にテレビで切り替えてください。",
  "show.err_open": "そのファイルを開けません。クラウドにだけある場合は、先にダウンロードしてください。",
  "tv.show_keys_video": "OK：一時停止 · 左/右：10秒 · 戻る：終了",
- "tv.show_keys_photo": "左/右：ほかの写真 · 戻る：終了",
+ "tv.show_keys_photo": "左/右：前へ・次へ · 戻る：終了",
  "tv.cast_row": "このテレビにキャスト",
  "tv.cast_row_sub": "iPhone、Android、パソコン、ONCE アプリの写真",
  "tv.cast_once": "写真と動画",

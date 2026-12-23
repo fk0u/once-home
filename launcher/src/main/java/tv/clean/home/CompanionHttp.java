@@ -45,7 +45,9 @@ final class CompanionHttp {
             if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
             if (uri.equals("/show")) return onUi(c, () -> { });
             if (uri.equals("/show/control") && s.getMethod() == NanoHTTPD.Method.POST) {
-                JSONObject o = small(s, 1024);
+                JSONObject o;
+                try { o = small(s, 1024); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+                if (o == null || !java.util.Arrays.asList("toggle", "next", "prev", "seek", "stop").contains(o.optString("a"))) return badRequest();
                 return onUi(c, () -> ShowActivity.control(o.optString("a"), o.optLong("pos")));
             }
             if (uri.equals("/log")) {
@@ -130,8 +132,13 @@ final class CompanionHttp {
         return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ok", true).put("settings", out[0]));
     }
 
-    private static JSONObject small(NanoHTTPD.IHTTPSession s, int max) {
-        try { return new JSONObject(Companion.body(s, max)); } catch (IOException | org.json.JSONException e) { return new JSONObject(); }
+    /** The body as JSON, null when it is not. */
+    private static JSONObject small(NanoHTTPD.IHTTPSession s, int max) throws IOException {
+        try { return new JSONObject(Companion.body(s, max)); } catch (org.json.JSONException e) { return null; }
+    }
+
+    private static NanoHTTPD.Response badRequest() throws Exception {
+        return Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan tidak valid"));
     }
 
     /** Runs [what] on the main thread and answers with what the TV is showing after it. */
@@ -145,10 +152,12 @@ final class CompanionHttp {
 
     /** POST /show {port, key, index, videos:[bool]}: show the files this phone offers (see TvShow and ShareServer in core). */
     private static NanoHTTPD.Response handleShow(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
-        JSONObject o = small(s, 8192);
+        JSONObject o;
+        try { o = small(s, 8192); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+        if (o == null) return badRequest();
         JSONArray v = o.optJSONArray("videos");
         String key = o.optString("key"), base = tech.kousozo.tahoetv.core.TvShow.base(String.valueOf(s.getRemoteIpAddress()), o.optInt("port"), key);
-        if (base == null || v == null || v.length() == 0 || v.length() > tech.kousozo.tahoetv.core.TvShow.MAX) return Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan tidak valid"));
+        if (base == null || v == null || v.length() == 0 || v.length() > tech.kousozo.tahoetv.core.TvShow.MAX) return badRequest();
         if (Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
             return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
         boolean[] videos = new boolean[v.length()];

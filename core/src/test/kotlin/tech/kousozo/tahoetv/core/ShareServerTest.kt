@@ -83,4 +83,10 @@ class ShareServerTest {
             assertEquals("show.err_kids", (runCatching { t.control("stop") }.exceptionOrNull() as TvShow.Refused).code)
         } finally { s.close(); tv.stop(0) }
     }
+
+    @Test fun aTvAddressBecomesAUrl() {
+        for ((host, url) in listOf("192.168.1.5" to "http://192.168.1.5:8765", "192.168.1.5:9000" to "http://192.168.1.5:9000",
+            "fe80::1" to "http://[fe80::1]:8765", "[fe80::1]" to "http://[fe80::1]:8765", "[fe80::1]:9000" to "http://[fe80::1]:9000"))
+            assertEquals(url, TvLink.httpBase(host))
+    }
 }
