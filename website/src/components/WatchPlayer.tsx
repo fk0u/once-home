@@ -155,7 +155,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
           if (hit) select(hit, false);
         }
       })
-      .catch(() => { if (signal.aborted) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
+      .catch(() => { if (signal.aborted || mine !== loadReq) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
   }
 
   function renderGroups() {
