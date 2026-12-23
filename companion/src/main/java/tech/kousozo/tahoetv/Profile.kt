@@ -498,7 +498,7 @@ fun ProfileScreen() {
 // ============================================================================ pages over the tabs
 
 @Composable
-internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.page = null }, content: @Composable ColumnScope.() -> Unit) {
+internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.back() }, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(onBack = onBack)
     val lang = PhoneRegion.language
     Column(
@@ -1045,7 +1045,7 @@ fun ConnectTvPage() {
         val nodes = buildList {
             devState.devices.forEach { d ->
                 add(RadarNode("d" + d.id, d.name.ifBlank { "ONCE" }, true, I18n.get(lang, "connect.active")) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 })
             }
             discovered.forEach { f ->
@@ -1059,7 +1059,7 @@ fun ConnectTvPage() {
         MenuGroup(I18n.get(lang, "connect.found_eyebrow")) {
             devState.devices.forEach { d ->
                 MenuRow(Icons.Rounded.Tv, d.name.ifBlank { "ONCE" }, I18n.get(lang, "connect.active"), Tahoe.Good) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 }
             }
             discovered.forEach { f ->
@@ -1423,7 +1423,7 @@ object NoCodePair {
                         Sync.saveDevices(c, Sync.devices(c).select(outcome.id.ifBlank { host }))
                         Pairing.tick++
                         Toast.makeText(c, I18n.get(lang, "pair.connected"), Toast.LENGTH_SHORT).show()
-                        Nav.tab = 2
+                        Nav.remote()
                     }
                     "denied" -> Toast.makeText(c, I18n.get(lang, "pair.denied"), Toast.LENGTH_LONG).show()
                     else -> { Toast.makeText(c, I18n.get(lang, "pair.timeout"), Toast.LENGTH_LONG).show(); fallback(host) }
@@ -1473,8 +1473,8 @@ fun NavPage(page: String) {
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
         "recap" -> RecapPage()
-        "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
-        "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }
-        "arcade" -> { BackHandler { Nav.page = null }; ArcadeScreen(onClose = { Nav.page = null }) }
+        "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
+        "setup" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }
+        "arcade" -> { BackHandler { Nav.back() }; ArcadeScreen(onClose = { Nav.back() }) }
     }
 }

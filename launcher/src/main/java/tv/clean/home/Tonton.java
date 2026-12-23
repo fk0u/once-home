@@ -260,7 +260,7 @@ final class Tonton extends FrameLayout implements Sheet {
         if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) {
             if (shown == null) return false;
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                if (from != null) home.openSheet(new Cari(home, from)); else { lastId = shown.getId(); list(); }
+                if (from != null) home.backSheet(); else { lastId = shown.getId(); list(); }
             }
             return true;
         }

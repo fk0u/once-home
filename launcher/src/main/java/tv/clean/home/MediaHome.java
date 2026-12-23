@@ -189,6 +189,13 @@ final class MediaHome extends FrameLayout {
 
     void focusFirst() { if (!cardViews.isEmpty()) cardViews.get(0).requestFocus(); }
 
+    /** Back: from further along to the first card; false there, and Home leaves this screen. */
+    boolean back() {
+        View f = findFocus();
+        if (f == null || cardViews.isEmpty() || f == cardViews.get(0)) return false;
+        focusFirst(); return true;
+    }
+
     void refreshChips() {
     }
 

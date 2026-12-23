@@ -333,6 +333,8 @@ final class Sheets {
         }
 
         @Override public void onClose() {}
+
+        @Override public void onBack() { rebuild(); }
     }
 
     static final class Slider extends View {
@@ -379,14 +381,6 @@ final class Sheets {
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.bottomMargin = Math.round(8 * S);
             panel.addView(t, tl);
             if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else dev.audioOutputs();
-        }
-
-        @Override public boolean key(KeyEvent e) {
-            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { home.closeSheet(); home.openControl(); }
-                return true;
-            }
-            return super.key(e);
         }
 
         @Override public void onClose() { dev.stop(); }
@@ -591,6 +585,7 @@ final class Sheets {
         }
 
         @Override public void onClose() { if (!decided) companion.requests.deny(id); super.onClose(); }
+        @Override public boolean stays() { return false; }
     }
 
     static final class AppMenu extends Grid {
@@ -635,6 +630,8 @@ final class Sheets {
             else if (app.system) add(info.wide());
             else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
         }
+
+        @Override public boolean stays() { return false; }
 
         @Override public boolean key(KeyEvent e) {
             if ((e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || e.getKeyCode() == KeyEvent.KEYCODE_ENTER) && e.getRepeatCount() > 0) return true;

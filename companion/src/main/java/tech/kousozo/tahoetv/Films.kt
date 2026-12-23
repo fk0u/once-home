@@ -35,7 +35,7 @@ import tech.kousozo.tahoetv.core.MediaScraper
 fun FilmsPage() {
     val c = LocalContext.current
     val lang = PhoneRegion.language
-    BackHandler { Nav.page = null }
+    BackHandler { Nav.back() }
     LaunchedEffect(Unit) { Channels.load(c) }
     val lib = Channels.library
     var picked by remember { mutableStateOf<FilmLibrary.Title?>(null) }
@@ -49,7 +49,7 @@ fun FilmsPage() {
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { BackCircle(I18n.get(lang, "common.back")) { Nav.page = null } }
+        item { BackCircle(I18n.get(lang, "common.back")) { Nav.back() } }
         item { Text(I18n.get(lang, "tv.mh_tab_film"), fontSize = TypeScale.Title, color = Tahoe.Text, modifier = Modifier.padding(start = 4.dp)) }
         if (lib.isEmpty()) item { Note(I18n.get(lang, "tv.film_empty"), Icons.Rounded.Movie) }
         for ((label, kind) in listOf(I18n.get(lang, "tv.film_movies") to FilmLibrary.Kind.Movie, I18n.get(lang, "tv.film_series") to FilmLibrary.Kind.Series)) {

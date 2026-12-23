@@ -105,6 +105,13 @@ internal object I18nMore {
         "remind.film_set" to "We look every day and tell you when %s is on a service",
         "remind.film_wait" to "Waiting for a service to have it",
         "remind.film_now" to "Now on %s",
+        "tv.look_home" to "Home look",
+        "tv.look_live" to "ONCE Live look",
+        "tv.look_exit" to "Exit",
+        "tv.look_apply" to "Apply",
+        "tv.look_tune" to "Customise",
+        "tv.look_shown" to "Shown",
+        "tv.look_hidden" to "Hidden",
     )
     val ID = mapOf(
         "ob.hello" to "Selamat datang di ONCE",
@@ -209,6 +216,13 @@ internal object I18nMore {
         "remind.film_set" to "Kami cek tiap hari dan memberi tahu saat %s sudah tayang",
         "remind.film_wait" to "Menunggu ada layanan yang menayangkan",
         "remind.film_now" to "Kini tayang di %s",
+        "tv.look_home" to "Tampilan Beranda",
+        "tv.look_live" to "Tampilan ONCE Live",
+        "tv.look_exit" to "Keluar",
+        "tv.look_apply" to "Terapkan",
+        "tv.look_tune" to "Kustomisasi",
+        "tv.look_shown" to "Tampil",
+        "tv.look_hidden" to "Disembunyikan",
     )
     val ZH = mapOf(
         "ob.hello" to "欢迎使用 ONCE",
@@ -313,5 +327,12 @@ internal object I18nMore {
         "remind.film_set" to "我们每天查看，%s 上线时会告诉您",
         "remind.film_wait" to "等待平台上线",
         "remind.film_now" to "现已在 %s 上线",
+        "tv.look_home" to "主屏幕外观",
+        "tv.look_live" to "ONCE Live 外观",
+        "tv.look_exit" to "退出",
+        "tv.look_apply" to "应用",
+        "tv.look_tune" to "自定义",
+        "tv.look_shown" to "显示",
+        "tv.look_hidden" to "隐藏",
     )
 }

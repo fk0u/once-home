@@ -40,16 +40,15 @@ final class FlowDetail extends FrameLayout implements Sheet {
     private final String lang;
     private final LocalTv.Entry ch;
     private final FilmLibrary.Title film;
-    private final boolean fromLibrary;
     private TextView watch, fav;
     private LinearLayout col; // title, meta, description, actions: one column under the chip
 
-    static FlowDetail channel(Home h, LocalTv.Entry e) { return new FlowDetail(h, e, null, false); }
-    static FlowDetail title(Home h, FilmLibrary.Title t) { return new FlowDetail(h, null, t, true); }
+    static FlowDetail channel(Home h, LocalTv.Entry e) { return new FlowDetail(h, e, null); }
+    static FlowDetail title(Home h, FilmLibrary.Title t) { return new FlowDetail(h, null, t); }
 
-    private FlowDetail(Home h, LocalTv.Entry e, FilmLibrary.Title t, boolean fromLibrary) {
+    private FlowDetail(Home h, LocalTv.Entry e, FilmLibrary.Title t) {
         super(h);
-        this.h = h; this.ch = e; this.film = t; this.fromLibrary = fromLibrary;
+        this.h = h; this.ch = e; this.film = t;
         S = h.W / 1920f; lang = TvViewer.get(h).getLanguage();
         setBackground(Flow.sheet());
         setClickable(true); setClipChildren(false);
@@ -103,7 +102,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
     }
 
     private void leave() {
-        if (fromLibrary) h.openSheet(new Film(h)); else h.closeSheet();
+        h.backSheet();
     }
 
     // ------------------------------------------------------------------ a channel
@@ -450,9 +449,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
     @Override public boolean key(KeyEvent e) {
         int code = e.getKeyCode();
         if (code == KeyEvent.KEYCODE_BACK) {
-            if (!fromLibrary) return false; // Home closes the sheet
-            if (e.getAction() == KeyEvent.ACTION_UP) leave();
-            return true;
+            return false; // Home goes back to the screen that opened it
         }
         if (code == KeyEvent.KEYCODE_MENU) return false;
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;

@@ -117,24 +117,13 @@ final class CleanHome extends FrameLayout {
      *  wall: over the wallpaper; the paper-white variation keeps its own paper. */
     boolean plain, wall;
 
-    /** The panel behind Clean's library: smoked grey, or the surface of the viewer's own theme. */
-    static GradientDrawable panelBack(CleanHome c) {
-        int s = c.own == null ? 0 : c.own.getSurface();
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c.own == null ? new int[]{0xFF2A2A2E, 0xFF161618} : new int[]{Tile.blend(s | 0xFF000000, 0xFFFFFFFF, 0.06f), s | 0xFF000000});
-        bg.setCornerRadius((c.own == null ? 20 : Math.min(20, c.own.getRadius() / 2f + 4)) * c.u); bg.setStroke(Math.max(1, (int) c.u), 0x33FFFFFF);
-        return bg;
-    }
-
     int ink(int color) { return own != null && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | (own.getText() & 0xFFFFFF) : light && (color & 0xFFFFFF) == 0xFFFFFF ? (color & 0xFF000000) | 0x15171C : color; }
 
-    TextView text(float sp, int wght, int color, float spacing) { return rawText(sp, wght, ink(color), spacing); }
-
-    /** Text as given, without ink(): for panels that stay dark in the light variation (the App library). */
-    TextView rawText(float sp, int wght, int color, float spacing) {
+    TextView text(float sp, int wght, int color, float spacing) {
         TextView t = new TextView(h);
         t.setTypeface(Ui.font(h, wght));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u * Ui.textScale(h));
-        t.setTextColor(color);
+        t.setTextColor(ink(color));
         t.setLetterSpacing(spacing);
         if (wall) t.setShadowLayer(px(4), 0, 0, 0x73000000); // readable on a bright wallpaper
         return t;
@@ -294,6 +283,7 @@ final class CleanHome extends FrameLayout {
         ((LayoutParams) sportPanel.getLayoutParams()).topMargin = (int) (dockTop - px(76)); sportPanel.requestLayout();
         if (keep != null) for (int i = 0; i < n; i++) if (apps.get(i).a != null && apps.get(i).a.pkg.equals(keep)) { index = i; break; }
         index = Math.max(0, Math.min(index, n - 1));
+        if (library != null) library.load();
         post(() -> render(false));
     }
 
@@ -562,123 +552,116 @@ final class CleanHome extends FrameLayout {
         render(true);
     }
 
-    /** Every app on the TV in one horizontal shelf: OK adds an app to Home or takes it off, holding OK opens it. */
+    /** Every app on the TV as a page of icons, six to a row: OK opens the app, holding OK opens its menu (put on Home, move, info).
+     *  It stays open under that menu and under the app itself: Back returns here, and from here to the dock. */
     static final class Library {
-        final CleanHome c; final LinearLayout panel; final FrameLayout shelf; final LinearLayout list;
-        final List<Home.App> all = new ArrayList<>(); final List<LinearLayout> items = new ArrayList<>();
-        final Glass hl; final TextView count;
-        int sel; float shift;
-        final float cw, ch;
+        static final int COLS = 6;
+        final CleanHome c; final FrameLayout panel, view, grid; final TextView count, empty;
+        final List<Home.App> all = new ArrayList<>(); final List<FrameLayout> icons = new ArrayList<>(); final List<TextView> names = new ArrayList<>();
+        final Glass hl;
+        int sel; float scroll;
+        final float cw, ch, icon, top, left;
 
         Library(CleanHome c) {
             this.c = c;
-            float u = c.u;
-            cw = 132 * u; ch = 170 * u;
-            all.addAll(c.h.all);
-            panel = new LinearLayout(c.h); panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setPadding((int) (12 * u), (int) (8 * u), (int) (12 * u), (int) (12 * u));
-            GradientDrawable bg = panelBack(c);
-            panel.setBackground(bg); panel.setElevation(16 * u);
-            LinearLayout head = new LinearLayout(c.h); head.setGravity(Gravity.CENTER_VERTICAL);
-            head.setPadding((int) (12 * u), (int) (4 * u), (int) (8 * u), (int) (4 * u));
-            TextView title = c.rawText(22, 500, 0xFFFFFFFF, 0f); title.setText(I18n.get(c.lang, "tv.clean_library"));
-            head.addView(title, new LinearLayout.LayoutParams(0, (int) (36 * u), 1));
-            count = c.rawText(13, 400, 0xA6FFFFFF, 0f); count.setPadding(0, 0, (int) (12 * u), 0);
-            head.addView(count);
-            panel.addView(head, new LinearLayout.LayoutParams(-1, (int) (44 * u)));
-            TextView hint = c.rawText(13, 400, 0xBBFFFFFF, 0f); hint.setText(I18n.get(c.lang, "tv.clean_lib_hint"));
-            hint.setPadding((int) (12 * u), 0, (int) (12 * u), (int) (6 * u));
-            panel.addView(hint, new LinearLayout.LayoutParams(-1, (int) (26 * u)));
-            shelf = new FrameLayout(c.h); shelf.setClipChildren(true);
-            list = new LinearLayout(c.h); list.setPadding((int) (10 * u), (int) (8 * u), (int) (10 * u), (int) (8 * u)); list.setClipChildren(false);
-            shelf.addView(list, new FrameLayout.LayoutParams(-2, -1));
-            hl = new Glass(c.h, u); hl.setRadius(20 * u);
-            for (Home.App a : all) item(a);
-            shelf.addView(hl, new FrameLayout.LayoutParams((int) (144 * u), (int) (180 * u)));
-            panel.addView(shelf, new LinearLayout.LayoutParams(-1, 0, 1));
-            int w = (int) Math.min(800 * u, c.W - 64 * u);
-            LayoutParams lp = new LayoutParams(w, (int) (280 * u), Gravity.CENTER);
-            c.addView(panel, lp);
-            panel.setAlpha(0f); panel.setScaleX(0.96f); panel.setScaleY(0.96f);
-            panel.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Ui.motion(c.h) > 0 ? 180 : 0).start();
-            count.setText(I18n.get(c.lang, "tv.clean_lib_count", String.valueOf(all.size())));
-            for (int i = 0; i < all.size(); i++) if (onHome(all.get(i))) continue; else { sel = i; break; }
+            float u = c.u, big = Math.min(1.25f, Ui.textScale(c.h));
+            left = 56 * u; top = 88 * u; cw = (c.W - 2 * left) / COLS; icon = 68 * u; ch = icon + (26 + 34 * big) * u;
+            panel = new FrameLayout(c.h);
+            panel.setBackgroundColor(c.light ? 0xF7F3F2EF : c.own != null ? Ui.a(0xF2, c.own.getSurface()) : 0xE00B0B0E);
+            panel.setClickable(true); // a click between the icons never reaches the dock underneath
+            TextView title = c.text(26, 600, 0xFFFFFFFF, -0.01f); title.setText(I18n.get(c.lang, "tv.clean_library"));
+            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2); tl.leftMargin = (int) (left + 12 * u); tl.topMargin = (int) (28 * u); panel.addView(title, tl);
+            TextView hint = c.text(13, 400, 0x99FFFFFF, 0f); hint.setText(I18n.get(c.lang, "tv.clean_lib_hint"));
+            FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2); nl.leftMargin = tl.leftMargin; nl.topMargin = (int) (60 * u); panel.addView(hint, nl);
+            count = c.text(14, 500, 0xB3FFFFFF, 0f);
+            FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT); ol.rightMargin = (int) (left + 12 * u); ol.topMargin = (int) (38 * u); panel.addView(count, ol);
+            view = new FrameLayout(c.h); // what is off the page is cut under the title
+            FrameLayout.LayoutParams vl = new FrameLayout.LayoutParams(-1, -1); vl.topMargin = (int) top; panel.addView(view, vl);
+            grid = new FrameLayout(c.h); grid.setClipChildren(false);
+            hl = new Glass(c.h, u); hl.setRadius(icon * 0.25f * 1.12f);
+            empty = c.text(16, 500, 0xB3FFFFFF, 0f); empty.setText(I18n.get(c.lang, "tv.clean_lib_empty")); empty.setVisibility(GONE);
+            panel.addView(empty, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+            c.addView(panel, new LayoutParams(-1, -1));
+            load();
+            panel.setAlpha(0f); panel.animate().alpha(1f).setDuration(Ui.motion(c.h) > 0 ? 180 : 0).start();
+        }
+
+        /** Home read its apps again (one was installed, removed or moved): the same icon stays chosen. */
+        void load() {
+            List<Home.App> now = c.h.all;
+            boolean same = now.size() == all.size() && !icons.isEmpty();
+            for (int i = 0; same && i < now.size(); i++) same = now.get(i).pkg.equals(all.get(i).pkg) && String.valueOf(now.get(i).label).equals(all.get(i).label);
+            String keep = sel < all.size() ? all.get(sel).pkg : null;
+            all.clear(); all.addAll(now);
+            if (!same) {
+                grid.removeAllViews(); view.removeAllViews(); icons.clear(); names.clear();
+                for (int i = 0; i < all.size(); i++) { item(i); if (all.get(i).pkg.equals(keep)) sel = i; }
+                grid.addView(hl, new FrameLayout.LayoutParams((int) (icon * 1.12f + 12 * c.u), (int) (icon * 1.12f + 12 * c.u), Gravity.TOP | Gravity.LEFT));
+                view.addView(grid, new FrameLayout.LayoutParams(-1, (int) (((all.size() + COLS - 1) / COLS) * ch + 40 * c.u)));
+            }
+            sel = Math.max(0, Math.min(sel, all.size() - 1));
+            empty.setVisibility(all.isEmpty() ? VISIBLE : GONE); hl.setVisibility(all.isEmpty() ? GONE : VISIBLE);
             paint(false);
         }
 
-        void item(Home.App a) {
-            float u = c.u;
-            LinearLayout it = new LinearLayout(c.h); it.setOrientation(LinearLayout.VERTICAL); it.setGravity(Gravity.CENTER_HORIZONTAL);
-            it.setPadding((int) (10 * u), (int) (12 * u), (int) (10 * u), (int) (10 * u));
-            ImageView icon = new ImageView(c.h);
-            Drawable raw = HomeDock.rawIcon(c.h, c.h.getPackageManager(), a); icon.setImageDrawable(raw != null ? raw : a.banner);
-            it.addView(icon, new LinearLayout.LayoutParams((int) (60 * u), (int) (60 * u)));
-            TextView name = c.rawText(15, 500, 0xFFFFFFFF, 0f); name.setText(a.label); name.setGravity(Gravity.CENTER); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, (int) (44 * u)); nl.topMargin = (int) (10 * u);
-            it.addView(name, nl);
-            TextView st = c.rawText(11, 400, 0xBBFFFFFF, 0f); st.setGravity(Gravity.CENTER); st.setTag("st");
-            it.addView(st, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) cw, (int) ch);
-            lp.leftMargin = lp.rightMargin = (int) (6 * u); lp.topMargin = lp.bottomMargin = (int) (2 * u);
-            list.addView(it, lp);
-            items.add(it);
-            final int idx = items.size() - 1;
-            it.setClickable(true);
-            it.setOnClickListener(v -> { sel = idx; press(); });
+        private void item(int i) {
+            Home.App a = all.get(i); float u = c.u, x = left + (i % COLS) * cw, y = (i / COLS) * ch + 14 * u;
+            FrameLayout card = new FrameLayout(c.h); ImageView img = new ImageView(c.h); img.setScaleType(ImageView.ScaleType.FIT_XY);
+            card.addView(img, new FrameLayout.LayoutParams(-1, -1)); card.setBackgroundColor(0x1FFFFFFF); Ui.clip(card, icon * 0.25f);
+            if (a.module != null) card.setAlpha(0.6f); // not on the TV yet
+            c.square(a, img); // drawn off the main thread, kept for the dock too
+            card.setContentDescription(a.label);
+            card.setOnClickListener(v -> { sel = i; paint(false); press(); });
+            card.setOnLongClickListener(v -> { sel = i; paint(false); hold(); return true; });
+            at(card, x + (cw - icon) / 2f, y, icon, icon); icons.add(card);
+            TextView name = c.text(13, 500, 0xD9FFFFFF, 0f); name.setText(a.label); name.setGravity(Gravity.CENTER_HORIZONTAL); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
+            at(name, x + 6 * u, y + icon + 9 * u, cw - 12 * u, ch - icon - 14 * u); names.add(name);
+        }
+
+        private void at(View v, float x, float y, float w, float hgt) {
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(w), Math.round(hgt), Gravity.TOP | Gravity.LEFT); lp.leftMargin = Math.round(x); lp.topMargin = Math.round(y); grid.addView(v, lp);
         }
 
         /** By package: populate() makes new App objects after every dock change. */
         boolean onHome(Home.App a) { for (Home.App d : c.h.dock) if (d.pkg.equals(a.pkg)) return true; return false; }
 
         void paint(boolean animate) {
-            float u = c.u;
-            for (int i = 0; i < items.size(); i++) {
-                boolean home = onHome(all.get(i));
-                LinearLayout it = items.get(i);
-                GradientDrawable g = new GradientDrawable(); g.setColor(home ? 0x1475BBA4 : 0x0CFFFFFF); g.setCornerRadius(18 * u); g.setStroke(Math.max(1, (int) u), 0x18FFFFFF);
-                it.setBackground(g);
-                ((TextView) it.findViewWithTag("st")).setText(I18n.get(c.lang, home ? "tv.clean_on_home" : "tv.clean_add"));
-                ((TextView) it.findViewWithTag("st")).setTextColor(home ? 0xFF70D9A0 : 0xBBFFFFFF);
+            String n = I18n.get(c.lang, "tv.clean_lib_count", String.valueOf(all.size()));
+            if (all.isEmpty()) { count.setText(n); return; }
+            count.setText(onHome(all.get(sel)) ? I18n.get(c.lang, "tv.clean_on_home") + "  ·  " + n : n);
+            float u = c.u, y = (sel / COLS) * ch, room = c.H - top;
+            if (y < scroll) scroll = y; else if (y + ch + 28 * u > scroll + room) scroll = y + ch + 28 * u - room;
+            long d = animate && Ui.motion(c.h) > 0 ? 180 : 0; DecelerateInterpolator ease = new DecelerateInterpolator(1.6f);
+            grid.animate().translationY(-scroll).setDuration(d).setInterpolator(ease).start();
+            for (int i = 0; i < icons.size(); i++) {
+                boolean f = i == sel; View v = icons.get(i);
+                if (c.turned(v, f)) { v.animate().scaleX(f ? 1.12f : 1f).scaleY(f ? 1.12f : 1f).setDuration(d).setInterpolator(ease).start(); names.get(i).setTextColor(c.ink(f ? 0xFFFFFFFF : 0xD9FFFFFF)); }
             }
-            if (items.isEmpty()) return;
-            float step = cw + 12 * u;
-            float viewW = shelf.getWidth() > 0 ? shelf.getWidth() : Math.min(800 * u, c.W - 64 * u) - 24 * u;
-            float x = 10 * u + 6 * u + sel * step;
-            if (x - shift + cw + 16 * u > viewW) shift = x + cw + 16 * u - viewW;
-            if (x - shift < 16 * u) shift = Math.max(0, x - 16 * u);
-            long d = animate && Ui.motion(c.h) > 0 ? 200 : 0;
-            list.animate().translationX(-shift).setDuration(d).setInterpolator(new DecelerateInterpolator()).start();
-            hl.animate().translationX(x - shift - 6 * u).translationY(8 * u + 2 * u - 5 * u).setDuration(d).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+            float size = icon * 1.12f + 12 * u;
+            hl.animate().translationX(left + (sel % COLS) * cw + cw / 2f - size / 2f).translationY(y + 14 * u + icon / 2f - size / 2f).setDuration(d).setInterpolator(ease).start();
         }
 
         boolean key(int k, KeyEvent e) {
+            int n = all.size(), was = sel;
             switch (k) {
-                case KeyEvent.KEYCODE_DPAD_LEFT: if (sel > 0) { sel--; paint(true); } return true;
-                case KeyEvent.KEYCODE_DPAD_RIGHT: if (sel < items.size() - 1) { sel++; paint(true); } return true;
-                case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ALL_APPS: c.closeLibrary(); return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT: if (sel % COLS > 0) sel--; break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT: if (sel % COLS < COLS - 1 && sel < n - 1) sel++; break;
+                case KeyEvent.KEYCODE_DPAD_UP: if (sel >= COLS) sel -= COLS; break;
+                case KeyEvent.KEYCODE_DPAD_DOWN: if (sel + COLS < n) sel += COLS; else if (n > 0 && sel / COLS < (n - 1) / COLS) sel = n - 1; break; // a short last row
+                case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ALL_APPS: if (e.getRepeatCount() == 0) c.closeLibrary(); return true;
+                case KeyEvent.KEYCODE_MENU: c.h.openControl(); return true;
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: if (e.getRepeatCount() == 0) { c.longFired = false; c.okDown = true; e.startTracking(); } return true;
+                default: return false;
             }
+            if (sel != was) paint(true);
             return true;
         }
 
-        /** OK: on Home or off it. The home list is Home's dock, saved the same way its own menu saves it. */
-        void press() {
-            if (sel >= all.size()) return;
-            Home.App a = all.get(sel);
-            List<String> pk = new ArrayList<>();
-            for (Home.App d : c.h.dock) pk.add(d.pkg);
-            if (pk.contains(a.pkg)) { if (pk.size() > 1) pk.remove(a.pkg); }
-            else pk.add(a.pkg);
-            HomeDock.saveDock(c.h, pk);
-            c.h.ui.postDelayed(() -> paint(false), 400);
-        }
+        /** OK: the app opens (one not on the TV yet is installed), over the library. */
+        void press() { if (sel < all.size()) { Home.App a = all.get(sel); c.h.launch(a.launch, a, null); } }
 
-        void hold() {
-            if (sel >= all.size()) return;
-            Home.App a = all.get(sel);
-            c.closeLibrary();
-            c.h.launch(a.launch, a, null);
-        }
+        /** Held OK: the same menu as on the dock. A child's profile only has "Open" there. */
+        void hold() { if (sel < all.size()) c.h.openSheet(new Sheets.AppMenu(c.h, all.get(sel), null)); }
     }
 
     // ------------------------------------------------------------------ glass highlight

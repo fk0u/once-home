@@ -136,8 +136,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
                 toggleRow(I18n.get(lang, "ball.first"), I18n.get(lang, "ball.first_sub"), "@football", false);
                 linkRow(I18n.get(lang, "ball.title"), I18n.get(lang, "ball.row_sub"), () -> { home.closeSheet(); home.openSheet(new Bola(home, false)); });
                 linkRow(I18n.get(lang, "ui.channel_languages"), "", () -> { home.closeSheet(); home.openSheet(new Sheets.ChannelLanguages(home)); });
-                liveLayoutRow();
-                toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", LivePreview.defaultOn(home));
+                lookCard(I18n.get(lang, "tv.look_live"), Live.layout(home), true, 1);
                 playbackRows();
                 linkRow(I18n.get(lang, "tv.region_language"), "", () -> { home.closeSheet(); home.startActivity(new Intent(home, Onboarding.class)); });
                 break;
@@ -194,91 +193,12 @@ final class Pengaturan extends FrameLayout implements Sheet {
             cards.addView(c, lp);
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2); cl.topMargin = px(20); panel.addView(cards, cl);
-        { // home look: three cards like the text size ones
-            LinearLayout looks = null;
-            boolean ownOn = Skin.on(home) != null;
-            String curS = cfg.getString("home_style", "tvos");
-            String[] sids = {"tvos", "material", "minimal", "classic", "compact", "mac"}; // two rows of three, the locked ones last
-            for (int i = 0; i < sids.length; i++) {
-                if (i % 3 == 0) {
-                    looks = new LinearLayout(home);
-                    LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2); ll.topMargin = px(i == 0 ? 20 : 16); panel.addView(looks, ll);
-                }
-                final String id = sids[i];
-                final boolean open = Cfg.styleOpen(id);
-                boolean sel = id.equals(curS) && !ownOn;
-                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
-                c.setPadding(px(12), px(14), px(12), px(18));
-                android.view.View pv = new android.view.View(home); pv.setBackground(new LookPreview(id)); // a small sketch of the look
-                LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(px(176), px(99)); pl.bottomMargin = px(10); c.addView(pv, pl);
-                c.addView(ctv(I18n.get(lang, "tv.style_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
-                c.addView(ctv(I18n.get(lang, open ? "tv.style_" + id + "_sub" : "tv.style_locked"), 18, open ? 400 : 600, sel ? 0xFF1C1613 : Ui.a(0xCC, Ui.TEXT)), dl);
-                c.setBackground(card(sel, false));
-                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
-                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
-                if (!open) { // locked for now: shown dimmed with "not available yet", OK does nothing but say so
-                    pv.setAlpha(0.35f); c.setAlpha(0.6f);
-                    c.setOnClickListener(v -> android.widget.Toast.makeText(home, I18n.get(lang, "tv.style_locked"), android.widget.Toast.LENGTH_SHORT).show());
-                } else
-                c.setOnClickListener(v -> { Skin.off(home); cfg.edit().putString("home_style", id).commit(); DeviceProfiler.refresh(home); home.closeSheet(); home.recreate(); });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(250), 1); if (i % 3 > 0) lp.setMarginStart(px(16));
-                looks.addView(c, lp);
-            }
-            themeRow(); // the viewer's own theme, over any of the looks
-            // the chosen look's variations (Figma drafts): the look as it was, then its three variations
-            String[] vids = tv.clean.home.theme.Variant.ids(curS);
-            String curV = tv.clean.home.theme.Variant.of(home, curS);
-            if (ownOn) vids = new String[0]; // a theme of one's own has no variations
-            if (vids.length > 1) panel.addView(ctv(I18n.get(lang, "tv.variant_label"), 22, 600, Ui.a(0xCC, Ui.TEXT)), lpTop(px(24))); // Material Flow has one palette: no row
-            LinearLayout vars = new LinearLayout(home);
-            for (int i = 0; i < vids.length; i++) {
-                final String vid = vids[i];
-                boolean sel = vid.equals(curV);
-                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
-                c.setPadding(px(8), px(18), px(8), px(18));
-                c.addView(ctv(I18n.get(lang, "tv.variant_" + curS + "_" + vid), 24, 600, sel ? 0xFF1C1613 : Ui.TEXT), new LinearLayout.LayoutParams(-1, -2));
-                c.setBackground(card(sel, false));
-                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
-                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
-                c.setOnClickListener(v -> { tv.clean.home.theme.Variant.set(home, curS, vid); Hero.defaultWall = null; home.closeSheet(); home.recreate(); });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(96), 1); if (i > 0) lp.setMarginStart(px(16));
-                vars.addView(c, lp);
-            }
-            if (vids.length > 1) panel.addView(vars, lpTop(px(12)));
-        }
-        { // font: four cards, each name drawn in its own font
-            LinearLayout fonts = new LinearLayout(home);
-            String curF = Ui.fontName(home);
-            String[] fids = {"quicksand", "outfit", "system", "serif"};
-            android.graphics.Typeface quick; try { quick = android.graphics.Typeface.createFromAsset(home.getAssets(), "Quicksand.ttf"); } catch (RuntimeException e) { quick = null; }
-            android.graphics.Typeface outfit; try { outfit = android.graphics.Typeface.createFromAsset(home.getAssets(), "Outfit.ttf"); } catch (RuntimeException e) { outfit = null; }
-            android.graphics.Typeface[] faces = {quick, outfit, android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.SERIF};
-            for (int i = 0; i < fids.length; i++) {
-                final String id = fids[i];
-                boolean sel = id.equals(curF);
-                LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
-                c.setPadding(px(8), px(20), px(8), px(20));
-                android.widget.TextView name = ctv(I18n.get(lang, "tv.font_" + id), 28, 600, sel ? 0xFF1C1613 : Ui.TEXT);
-                if (faces[i] != null) name.setTypeface(android.graphics.Typeface.create(faces[i], android.graphics.Typeface.BOLD));
-                c.addView(name, new LinearLayout.LayoutParams(-1, -2));
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2); dl.topMargin = px(8);
-                c.addView(ctv(I18n.get(lang, "tv.font_label"), 20, 400, sel ? 0xFF1C1613 : Ui.a(0xCC, Ui.TEXT)), dl);
-                c.setBackground(card(sel, false));
-                c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
-                c.setOnFocusChangeListener((v, f) -> c.setBackground(card(sel, f)));
-                c.setOnClickListener(v -> { cfg.edit().putString("ui_font", id).commit(); home.closeSheet(); home.recreate(); });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(130), 1); if (i > 0) lp.setMarginStart(px(16));
-                fonts.addView(c, lp);
-            }
-            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2); fl.topMargin = px(20); panel.addView(fonts, fl);
-        }
+        lookCards();
+        themeRow(); // the viewer's own theme, over any of the looks
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
         if (!"material".equals(cfg.getString("home_style", "tvos"))) toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first (Material Flow has one Home)
         photoRow();
-        wallRow(); // the look's own background, the phone's photos, or the daily photo
         appArtRow(); // app icons drawn in the look's style, or the apps' own banners
-        partRows(); // the parts of the current theme (theme/<id>/): greeting, hero, channel cards, clock, widgets
         if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
         widgetRows(); // which widgets, which side, what size: only while the theme shows widgets
         // simple mode lives in the viewer settings, the rest in the shared prefs
@@ -381,31 +301,31 @@ final class Pengaturan extends FrameLayout implements Sheet {
         });
     }
 
-    /** ONCE Live look: Modern (list + detail), Grid (programme guide) or Classic TV (big, CH+/CH−). Steps on OK. */
-    private void liveLayoutRow() {
-        String cur = Live.layout(home);
-        linkRow(I18n.get(lang, "tv.live_layout"), I18n.get(lang, "tv.live_layout_" + cur) + " · " + I18n.get(lang, "tv.live_layout_" + cur + "_sub"), () -> {
-            int i = java.util.Arrays.asList(Live.LAYOUTS).indexOf(cur);
-            home.getSharedPreferences("live", android.content.Context.MODE_PRIVATE).edit()
-                    .putString("live_layout", Live.LAYOUTS[(i + 1) % Live.LAYOUTS.length]).apply();
-            refill();
-        });
+    /** The look of Home and of ONCE Live, as they are now: OK opens the picker with large previews. */
+    private void lookCards() {
+        LinearLayout both = new LinearLayout(home);
+        both.addView(lookCard(I18n.get(lang, "tv.look_home"), Skin.on(home) != null ? "own" : cfg.getString("home_style", "tvos"), false), new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(0, -2, 1); r.setMarginStart(px(16)); both.addView(lookCard(I18n.get(lang, "tv.look_live"), Live.layout(home), true), r);
+        panel.addView(both, lpTop(px(20)));
     }
 
-    /** Wallpaper: the theme's own background (default), photos sent from the phone, or the free daily photo. Steps on OK. */
-    private void wallRow() {
-        if (home.guest() || home.kids()) return; // guest and kids Homes always shows the theme's background
-        SharedPreferences hp = home.getSharedPreferences("home", Context.MODE_PRIVATE);
-        String cur = Hero.wallPick(home);
-        String sub = I18n.get(lang, "tv.wall_pick_" + cur);
-        if ("mine".equals(cur) && !Hero.hasMine(home)) sub += " · " + I18n.get(lang, "tv.wall_mine_empty");
-        linkRow(I18n.get(lang, "tv.wall_pick"), sub, () -> {
-            String next = "theme".equals(cur) ? (Hero.chosen(home) != null ? "one" : "mine") : "one".equals(cur) ? "mine" : "mine".equals(cur) ? "daily" : "theme";
-            hp.edit().putString("wall_pick", next).commit();
-            home.hero.refreshWallpaperSettings();
-            home.renderHero(); // the layout may change with the background (Material's shapes)
-            refill();
+    private void lookCard(String title, String id, boolean live, int alone) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(492), -2); l.topMargin = px(20); panel.addView(lookCard(title, id, live), l); }
+
+    private View lookCard(String title, String id, boolean live) {
+        LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setPadding(px(16), px(16), px(16), px(22));
+        LookStage pv = new LookStage(home, id, live, new LookStage.Look() {
+            private SharedPreferences of(String k) { return k.startsWith("home:") ? home.prefs : k.startsWith("live:") ? home.getSharedPreferences("live", Context.MODE_PRIVATE) : cfg; }
+            @Override public String s(String k, String d) { return of(k).getString(k.substring(k.indexOf(':') + 1), d); }
+            @Override public boolean b(String k, boolean d) { return of(k).getBoolean(k.substring(k.indexOf(':') + 1), d); }
         });
+        Ui.clip(pv, px(18)); c.addView(pv, new LinearLayout.LayoutParams(-1, px(259)));
+        c.addView(tv(title, 28, 600, Ui.TEXT), lpTop(px(16)));
+        c.addView(tv(I18n.get(lang, "own".equals(id) ? "theme.title" : (live ? "tv.live_layout_" : "tv.style_") + id), 21, 500, Ui.a(0xCC, Ui.TEXT)), lpTop(px(4)));
+        c.setBackground(card(false, false));
+        c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
+        c.setOnFocusChangeListener((v, f) -> c.setBackground(card(false, f)));
+        c.setOnClickListener(v -> home.openSheet(new LookPicker(home, live)));
+        return c;
     }
 
     private void themeRow() {
@@ -438,14 +358,6 @@ final class Pengaturan extends FrameLayout implements Sheet {
         });
     }
 
-    /** One switch per part the current theme offers; defaults come from the theme's folder. */
-    private void partRows() {
-        tv.clean.home.theme.Theme t = tv.clean.home.theme.Theme.of(home);
-        String sub = I18n.get(lang, "tv.style_" + t.id());
-        for (tv.clean.home.theme.Part p : t.offered())
-            toggleRow(I18n.get(lang, "tv.part_" + p.key), sub, "part_" + t.id() + "_" + p.key, t.defaults().contains(p));
-    }
-
     /** Widget options, shared by every theme with widgets. Side and size step on OK; each widget has a switch. */
     private void widgetRows() {
         tv.clean.home.theme.Theme t = tv.clean.home.theme.Theme.of(home);
@@ -468,13 +380,6 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     /** Clean (#272): the background, which header lines show, and the Game Day panel with its leagues. */
     private void minimalRows() {
-        String bg = Cfg.cleanWall(getContext()) ? "wall" : "glow";
-        linkRow(I18n.get(lang, "tv.clean_bg"), I18n.get(lang, "tv.clean_bg_" + bg), () -> { cfg.edit().putString("clean_bg", "glow".equals(bg) ? "wall" : "glow").commit(); home.closeSheet(); home.recreate(); });
-        String sub = I18n.get(lang, "tv.style_minimal");
-        toggleRow(I18n.get(lang, "tv.min_greet"), sub, "min_greet", true);
-        toggleRow(I18n.get(lang, "tv.min_hijri"), sub, "min_hijri", true);
-        toggleRow(I18n.get(lang, "tv.min_weather"), sub, "min_weather", true);
-        toggleRow(I18n.get(lang, "tv.min_prayer"), sub, "min_prayer", true);
         toggleRow(I18n.get(lang, "tv.clean_sports"), I18n.get(lang, "tv.clean_sports_sub"), "clean_sports", true);
         if (cfg.getBoolean("clean_sports", true))
             for (String[] l : Sports.LEAGUES) toggleRow(l[1], I18n.get(lang, "tv.sport_" + l[2]), "sport_" + l[0], Sports.on(home, l[0]));
@@ -541,7 +446,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private int indexOfFocus() {
         View f = panel.findFocus();
-        for (int i = 0; i < panel.getChildCount(); i++) if (panel.getChildAt(i) == f) return i;
+        for (int i = 0; i < panel.getChildCount(); i++) { View c = panel.getChildAt(i); if (c == f || f != null && f.getParent() == c) return i; }
         return -1;
     }
 
@@ -549,18 +454,41 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     @Override public boolean key(KeyEvent e) {
         int code = e.getKeyCode();
-        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_MENU) return false; // Home closes the sheet
+        if (code == KeyEvent.KEYCODE_BACK && panel.findFocus() != null) { // from a section's rows to the list of sections, then out
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) navItems[section].requestFocus();
+            return true;
+        }
+        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_MENU) return false; // Home goes back
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         View f = findFocus();
         if (f == null) { navItems[section].requestFocus(); return true; } // focus was lost (a row rebuilt): take it back
         int dir = code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : code == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
                 : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : code == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
         if (dir != 0 && f != null) { View n = f.focusSearch(dir); if (n != null) n.requestFocus(); return true; }
-        if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && f != null) { if (e.getRepeatCount() == 0) f.performClick(); return true; }
+        if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && f != null) { if (e.getRepeatCount() == 0) { mark(); f.performClick(); } return true; }
         return true;
     }
 
+    private int rowAt = -1, colAt; // the row (and the card in it) that opened the next screen: Back returns to it
+    private void mark() { rowAt = indexOfFocus(); View f = findFocus(); colAt = f != null && rowAt >= 0 && panel.getChildAt(rowAt) != f ? ((LinearLayout) panel.getChildAt(rowAt)).indexOfChild(f) : 0; }
+
     @Override public void onClose() { dev.stop(); }
+
+    /** Home is redrawn after a change of look or text size: Settings comes back where it was. */
+    private static int againSection = -1, againRow, againCol; private static long againAt;
+    void again() { againSection = section; againRow = rowAt; againCol = colAt; againAt = android.os.SystemClock.elapsedRealtime(); }
+    static void comeBack(Home h) {
+        if (againSection < 0 || android.os.SystemClock.elapsedRealtime() - againAt > 15_000) { againSection = -1; return; }
+        Pengaturan p = new Pengaturan(h, againSection); againSection = -1; p.rowAt = againRow; p.colAt = againCol; h.openSheet(p); p.post(p::toRow);
+    }
+
+    @Override public void onBack() { fill(); toRow(); }
+
+    private void toRow() {
+        View r = rowAt >= 0 ? panel.getChildAt(Math.min(rowAt, panel.getChildCount() - 1)) : null;
+        if (r instanceof LinearLayout && !r.isFocusable()) r = ((LinearLayout) r).getChildAt(colAt); // one of the cards side by side
+        if (r == null || !r.requestFocus()) navItems[section].requestFocus();
+    }
 
     // ------------------------------------------------------------------ helpers
 

@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.profile") to Icons.Rounded.Person,
                 )
                 val rail = wide && !Nav.full && !Nav.inPip
+                androidx.activity.compose.BackHandler(Nav.canBack && !Nav.full && !Nav.inPip) { Nav.back() } // one step; only the first tab leaves the app
                 Row(Modifier.fillMaxSize()) {
                 if (rail) {
                     androidx.compose.material3.NavigationRail(
@@ -214,6 +215,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     // pages pushed over the tabs (settings, history, categories, install on TV): slide in like a sheet
+                    val kept = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     var lastPage by remember { mutableStateOf<String?>(null) }
                     if (Nav.page != null) lastPage = Nav.page
                     OverlayVisibility(
@@ -222,7 +224,7 @@ class MainActivity : ComponentActivity() {
                         else slideInHorizontally(tween(tech.kousozo.tahoetv.core.Brand.MOTION_SHEET, easing = EaseDrawerTahoe)) { rtlDir * it },
                         exit = if (ThemePrefs.reduceMotion) fadeOut(tween(200))
                         else slideOutHorizontally(tween(280, easing = EaseDrawerTahoe)) { rtlDir * it },
-                    ) { lastPage?.let { NavPage(it) } }
+                    ) { lastPage?.let { p -> kept.SaveableStateProvider(p) { NavPage(p) } } } // Back finds a page where it was left
                     // ≥ 840 dp: the details open as a side pane next to the list instead of covering it (#41)
                     if (!twoPane) {
                         OverlayVisibility(
@@ -392,7 +394,7 @@ class MainActivity : ComponentActivity() {
                 Sync.recordPaired(this, host, res); null
             }, { it.message ?: "gagal" })
             runOnUiThread {
-                if (err == null) { Nav.tab = 2 } // straight to the remote
+                if (err == null) { Nav.remote() } // straight to the remote
                 val msg = if (err == null) tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.connected")
                     else tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.connect_failed", err)
                 Toast.makeText(this, msg, Toast.LENGTH_LONG).show()

@@ -89,7 +89,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     private static boolean redrawing;
     /** Our own redraw after a change of look: the same person is still watching, so nobody is asked who it is. */
-    @Override public void recreate() { redrawing = profiles == null; super.recreate(); }
+    @Override public void recreate() {
+        redrawing = profiles == null;
+        View open = sheetView != null ? sheetView : left;
+        if (!(open instanceof Pengaturan)) for (View v : under) if (v instanceof Pengaturan) { open = v; break; }
+        if (open instanceof Pengaturan) ((Pengaturan) open).again(); // changed from Settings: Settings opens again
+        super.recreate();
+    }
 
     @Override protected void onCreate(Bundle b) {
         Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
@@ -416,7 +422,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
         boolean again = redrawing; redrawing = false;
         if (Lock.Profiles.pickerOn(this) && !again) showProfiles(); // boot: "Siapa yang menonton?" only when there is more than one profile
-        else { String sp = again ? prefs.getString("profile", "main") : Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> enterProfile(sp)); }
+        else { String sp = again ? prefs.getString("profile", "main") : Lock.Profiles.startProfile(this, prefs.getString("profile", "main")); ui.post(() -> { enterProfile(sp); Pengaturan.comeBack(this); }); }
         Splash.show(this, root, () -> {}); // animated start-up, once per launch of the launcher
         buildChips();
         tick();
@@ -572,7 +578,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     /** Adult math challenge sheet with difficulty selection and lockout protection (#47). */
     void verifyMath(String title, Runnable ok) {
-        openSheet(new ParentalSheets.MathPad(this, title, Kids.mathDifficulty(this), ok, this::closeSheet));
+        openSheet(new ParentalSheets.MathPad(this, title, Kids.mathDifficulty(this), ok, this::backSheet));
     }
 
     /** Asks for the kids PIN; [ok] runs only when it's right. Progressive delays slow brute-force guessing. */
@@ -589,7 +595,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             pad.fail(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_pin_wait", String.valueOf(sec)));
             refreshMsg[0] = false;
             lock[0].run();
-        }, this::closeSheet);
+        }, this::backSheet); // cancelled: the screen that asked
         if (allowMathBackup) {
             sheet.withBackup(tech.kousozo.tahoetv.core.I18n.get(lang, "kids.math_backup"), () -> verifyMath(title, ok));
         }
@@ -2140,11 +2146,49 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (homeOwnsFocus) root.clearFocus();
     }
 
+    /** The screens under the open one, nearest first: Back returns to them one at a time, as they were left. */
+    private final java.util.ArrayDeque<View> under = new java.util.ArrayDeque<>();
+    private final java.util.Map<View, View> focusWas = new java.util.WeakHashMap<>();
+    private View left; // closed by the action that is still running: if that action opens another screen, this one is under it
+    private final Runnable settled = () -> { left = null; if (sheet == null) under.clear(); };
+
     void openSheet(View v) {
         if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return; // the update screen stays on top
+        View from = sheetView != null ? sheetView : left;
+        dropSheet(); left = null;
+        if (from != null && from != v && ((Sheet) from).stays()) under.push(from);
+        for (View x : under) if (x != from && x.getClass() == v.getClass()) { // a screen that is already on the way back: return to its place, never go round in circles
+            while (under.pop() != x) { /* the ones above it */ }
+            break;
+        }
+        while (under.size() > 6) under.removeLast();
+        showSheet(v);
+    }
+
+    /** Back: one screen back; from the first one, Home. */
+    void backSheet() {
+        if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return;
+        dropSheet(); left = null;
+        View v = under.poll();
+        if (v == null) return;
+        v.animate().cancel(); root.removeView(v); // it may still be fading out
+        if (v instanceof Sheets.Grid) { ((Sheets.Grid) v).scroll.animate().cancel(); ((Sheets.Grid) v).scroll.setTranslationX(0); }
+        showSheet(v);
+        ((Sheet) v).onBack();
+        View f = focusWas.remove(v);
+        if (f != null && f.isAttachedToWindow() && v.findFocus() == null) f.requestFocus();
+    }
+
+    /** Closes the open screen, and with it the ones under it, unless what runs now opens another. */
+    void closeSheet() {
+        View was = sheetView;
+        dropSheet();
+        if (was != null && sheetView == null) { left = was; ui.removeCallbacks(settled); ui.post(settled); }
+    }
+
+    private void showSheet(View v) {
         if (hero != null) hero.stopPreview();
         themeShow(false);
-        closeSheet();
         pendingCenterKey = false;
         sheetView = v; sheet = (Sheet) v;
         updateFocusBlocking();
@@ -2166,12 +2210,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         v.animate().alpha(1).scaleX(1).scaleY(1).setDuration(d).setInterpolator(Ui.drawer()).start();
     }
 
-    void closeSheet() {
+    private void dropSheet() {
         // a version the admin switched off: nothing but updating (or a newer locked modal) may close this screen
         if (sheet instanceof About.UpdateModal && ((About.UpdateModal) sheet).locked) return;
         pendingCenterKey = false;
         if (sheetView == null) { updateFocusBlocking(); return; }
         View v = sheetView; Sheet s = sheet;
+        View f = v.findFocus(); if (f != null) focusWas.put(v, f); else focusWas.remove(v);
         sheetView = null; sheet = null;
         KeyEvent.DispatcherState keys = root.getKeyDispatcherState();
         if (keys != null) keys.reset(); // the sheet took the release of the OK that was held to open it: without this the next OK does nothing
@@ -2268,7 +2313,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (sheet != null && k != KeyEvent.KEYCODE_HOME) { // first: the PIN pad opens over the profile picker
             if (sheetView instanceof ParentalSheets.PinPad && !sheetView.isEnabled()) return true; // pause after a wrong PIN
             if (sheet.key(e)) return true;
-            if (e.getAction() == KeyEvent.ACTION_DOWN && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU)) closeSheet();
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { if (k == KeyEvent.KEYCODE_BACK) backSheet(); else if (k == KeyEvent.KEYCODE_MENU) closeSheet(); } // held Back: still one step
             return true;
         }
         if (profiles != null && k != KeyEvent.KEYCODE_HOME) return profiles.key(e);
@@ -2322,7 +2367,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (mediaOn()) { // native focus drives the Figma Home; only the hardware shortcuts are ours
             if (k == KeyEvent.KEYCODE_MENU) { openControl(); return true; }
             if (k == KeyEvent.KEYCODE_ALL_APPS) { openPad(); return true; }
-            if (k == KeyEvent.KEYCODE_BACK) { closeMediaCenter(); return true; } // back to the ONCE launcher
+            if (k == KeyEvent.KEYCODE_BACK) { if (e.getRepeatCount() == 0 && !mediaHome.back()) closeMediaCenter(); return true; } // up to the first card, then back to the ONCE launcher
             return super.onKeyDown(k, e);
         }
         if (classicTv) switch (k) { // Classic full-screen TV: up/down change channel, Back brings the panel back
