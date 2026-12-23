@@ -175,7 +175,8 @@ final class Tonton extends FrameLayout implements Sheet {
         Map<String, String> installed = installed(home);
         for (Discover.Offer o : t.getOffers()) list.addView(offer(o, installed), top(first == null ? 0 : 12));
         ScrollView sv = new ScrollView(home); sv.setVerticalScrollBarEnabled(false);
-        if (t.getOffers().isEmpty()) { TextView no = tv(I18n.get(lang, "watch.no_offers"), 26, 600, Ui.TEXT); no.setSingleLine(false); list.addView(no); }
+        if (t.getOffers().isEmpty()) { TextView no = tv(I18n.get(lang, "watch.no_offers"), 26, 600, Ui.TEXT); no.setSingleLine(false); list.addView(no);
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, px(76)); rl.topMargin = px(24); first = remind(t); list.addView(first, rl); }
         sv.addView(list, new ScrollView.LayoutParams(-1, -2));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 0, 1); sl.topMargin = px(26); col.addView(sv, sl);
         addAt(col, 600, 146, 1208, 850);
@@ -290,6 +291,18 @@ final class Tonton extends FrameLayout implements Sheet {
         focusable(t, 38, 0x1AFFFFFF);
         t.setOnClickListener(v -> go.run());
         return t;
+    }
+
+    /** Nobody streams it yet: look again every day and say so when a service has it. */
+    private TextView remind(Discover.Title t) {
+        boolean set = Reminder.has(home, "film|" + t.getId());
+        TextView p = pill(I18n.get(lang, set ? "remind.on" : "remind.film"), R.drawable.ic_bell, () -> {});
+        p.setOnClickListener(v -> {
+            boolean on = Reminder.toggle(home, t);
+            p.setText(Ui.iconText(p, R.drawable.ic_bell, Ui.TEXT, I18n.get(lang, on ? "remind.on" : "remind.film")));
+            home.toast(I18n.get(lang, on ? "remind.film_set" : "tv.live_remind_removed", t.getTitle()));
+        });
+        return p;
     }
 
     private LinearLayout.LayoutParams top(int m) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = px(m); return lp; }

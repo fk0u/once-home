@@ -110,6 +110,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
             case 0: display(); break;
             case 1: dev.sound(); toggleRow(I18n.get(lang, "tv.click_sound"), I18n.get(lang, "tv.st_click_sub"), "click_sound", false); break;
             case 2:
+                toggleRow(I18n.get(lang, "ball.first"), I18n.get(lang, "ball.first_sub"), "@football", false);
+                linkRow(I18n.get(lang, "ball.title"), I18n.get(lang, "ball.row_sub"), () -> { home.closeSheet(); home.openSheet(new Bola(home, false)); });
                 linkRow(I18n.get(lang, "ui.channel_languages"), "", () -> { home.closeSheet(); home.openSheet(new Sheets.ChannelLanguages(home)); });
                 liveLayoutRow();
                 toggleRow(I18n.get(lang, "tv.live_preview"), I18n.get(lang, "tv.live_preview_sub"), "live_preview", LivePreview.defaultOn(home));
@@ -320,7 +322,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
     /** One row: title + caption on the left, a pill switch on the right. [key] null = simple mode. */
     private void toggleRow(String title, String sub, String key, boolean dflt) {
         final boolean tunnel = "@tunnel".equals(key); // lives in the companion's own prefs, not the launcher's
-        boolean on = key == null ? TvViewer.simpleMode(home) : tunnel ? (home.companion == null || home.companion.tunnelOn()) : "clock24".equals(key) ? Acct.clock24(home) : "lite_mode".equals(key) ? Cfg.lite(home) : cfg.getBoolean(key, dflt);
+        final boolean ball = "@football".equals(key); // part of the viewer, like simple mode
+        boolean on = ball ? TvViewer.get(home).getFootball() : key == null ? TvViewer.simpleMode(home) : tunnel ? (home.companion == null || home.companion.tunnelOn()) : "clock24".equals(key) ? Acct.clock24(home) : "lite_mode".equals(key) ? Cfg.lite(home) : cfg.getBoolean(key, dflt);
         LinearLayout row = rowBase();
         LinearLayout text = new LinearLayout(home); text.setOrientation(LinearLayout.VERTICAL);
         text.addView(tv(title, 30, 600, Ui.TEXT));
@@ -329,6 +332,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         row.addView(sw(on), new LinearLayout.LayoutParams(px(96), px(56)));
         row.setOnClickListener(v -> {
             if (key == null) { TvViewer.setSimpleMode(home, !on); home.applySimpleMode(); }
+            else if (ball) { TvViewer.setFootball(home, !on); home.render(false); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
             else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler

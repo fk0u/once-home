@@ -391,6 +391,7 @@ final class Prayer {
     /** Re-arm after reboot (alarms do not survive one); fetch today's and tomorrow's times if needed. */
     public static class Boot extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
+            Reminder.rearm(c);
             PendingResult r = goAsync();
             fetchIfStale(c, () -> { schedule(c); r.finish(); }, new android.os.Handler(android.os.Looper.getMainLooper()));
         }

@@ -123,6 +123,7 @@ final class FirstHome extends FrameLayout {
         JSONObject m = h.phoneMedia();
         b.append('#').append(m == null ? "" : m.optString("title") + "/" + m.optString("artist")); // a new song redraws the music widget
         b.append('#').append(Hero.wallPick(h)).append(Hero.hasMine(h)).append(String.valueOf(Hero.chosen(h)).hashCode()).append(Avatar.file(h).lastModified()).append(Cfg.p(h).getString("app_art", "theme")); // a new background or icon style redraws the layout
+        b.append('#').append(Bola.sign(h, Bola.lead(h, 4)));
         b.append('#').append(System.currentTimeMillis() / 300_000);
         return b.toString();
     }
@@ -424,7 +425,7 @@ final class FirstHome extends FrameLayout {
      *  what's on now and more channels. Rows hide when they have nothing to show; everything fits the page margins. */
     private void material() {
         body = new FrameLayout(h); body.setClipChildren(false);
-        addView(body, new LayoutParams(-1, px(1500))); // taller than the screen: the lower rows slide up into view
+        addView(body, new LayoutParams(-1, px(1830))); // taller than the screen: the lower rows slide up into view
         flowTop(body);
         boolean lead = h.part(tv.clean.home.theme.Part.HERO), more = h.part(tv.clean.home.theme.Part.CHANNELS); // switched in Settings, or by the viewer's own theme
         matHero = lead ? new FrameLayout(h) : null; heroAt = 0;
@@ -459,14 +460,30 @@ final class FirstHome extends FrameLayout {
         }
         y += 50 + ph + 34;
 
-        if (chans.isEmpty() || !more) return; // no channels yet: the hero already says how to get them
+        if (!more) return;
         float cw = (CW - 3 * 24) / 4f, ch = 236;
+        int down = 0; // how far the rows under the matches moved down
+        List<tech.kousozo.tahoetv.core.Football.Match> games = Bola.lead(h, 4);
+        if (!games.isEmpty()) { // football first: the coming matches and where they air
+            body.addView(tv(I18n.get(lang, "ball.row"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
+            for (int i = 0; i < games.size(); i++) {
+                tech.kousozo.tahoetv.core.Football.Match m = games.get(i);
+                FrameLayout c = Bola.card(h, m, S, cw, ch, Flow.R_CARD);
+                c.setTag("t:m" + i);
+                focusable(c, Flow.R_CARD, () -> { Bola.press(h, m); refresh(); }, f -> { if (f) scrollBody(lead ? -170 : 0); }, true);
+                c.setOnLongClickListener(v -> { h.openSheet(new Bola(h, false)); return true; }); // hold OK: every match
+                body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
+            }
+            down = Math.round(50 + ch + 40); y += down;
+        }
+        final int below = down;
+        if (chans.isEmpty()) return; // no channels yet: the hero already says how to get them
         body.addView(tv(I18n.get(lang, hasRecent ? "tv.flow_continue_row" : "tv.v2_on_now"), 32, 700, Flow.TEXT), at(ML, y, -1, -1));
         for (int i = 0; i < Math.min(4, chans.size()); i++) {
             LocalTv.Entry e = chans.get(i);
             FrameLayout c = flowCard(e, i, cw, ch);
             c.setTag("t:ch" + i);
-            focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody(lead ? -170 : 0); }, true);
+            focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody((lead ? -170 : 0) - below); }, true);
             c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; }); // hold OK: the detail page
             body.addView(c, at(ML + i * (cw + 24), y + 50, cw, ch));
         }
@@ -477,7 +494,7 @@ final class FirstHome extends FrameLayout {
                 LocalTv.Entry e = chans.get(i);
                 FrameLayout c = flowCard(e, i, cw, ch);
                 c.setTag("t:ch" + i);
-                focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody(lead ? -470 : -80); }, true);
+                focusable(c, Flow.R_CARD, () -> open(e), f -> { if (f) scrollBody((lead ? -470 : -80) - below); }, true);
                 c.setOnLongClickListener(v -> { h.openSheet(FlowDetail.channel(h, e)); return true; });
                 body.addView(c, at(ML + (i - 4) * (cw + 24), y + 50, cw, ch));
             }

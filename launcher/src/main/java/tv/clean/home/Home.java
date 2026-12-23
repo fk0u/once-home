@@ -182,7 +182,14 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
             if (mediaHome != null) mediaHome.refresh();
             if ((contentFirst(this) || first != null) && !isFinishing() && !isDestroyed()) renderHero();
+            if (Bola.first(this) && !Cfg.lite(this) && Live.epg == null) ui.postDelayed(this::warmGuide, 5000);
         }, e -> { }, () -> warming = false);
+    }
+
+    /** Football first: the guide knows which channel has each match on Home. Read once, after Home has settled; not in Lite. */
+    private void warmGuide() {
+        if (isDestroyed() || Live.epg != null) return;
+        Live.fetch(this, false, l -> {}, e -> { if (!isDestroyed() && sheet == null && profiles == null) render(false); }, () -> {});
     }
 
     private boolean resumed;
@@ -874,6 +881,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (TvViewer.hasCity(this)) Weather.refresh(this, prefs, force, o -> { weather = o; updateChips(); renderHero(); }, ui);
         else weather = null; // onboarding without a city: no weather
         Prayer.fetchIfStale(this, () -> { Prayer.schedule(this); prayerLoaded(); }, ui);
+        Reminder.rearm(this); Reminder.checkFilms(this);
+        if (Bola.first(this)) Bola.look(this, false, () -> { if (!isDestroyed()) render(false); });
         AppInstaller.refreshCatalog(this); // download addresses of the built-in modules (Music, Karkade)
         served = Cfg.lite(this) ? new ArrayList<>() : Posters.cached(this);
         if (!Cfg.lite(this)) Posters.refresh(this, () -> { served = Posters.cached(this); renderHero(); }, ui);
@@ -1586,13 +1595,16 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             dockLayer.addView(classicLine, at(M, H * 0.065f, W - 2 * M, -2));
         }
         App a = row == 0 ? focusedApp() : null;
-        String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : "";
+        String name = a != null ? a.label : row == STRIP && Live.cached != null && col < Live.cached.size() ? Live.cached.get(col).getName() : ""; // Classic has no match cards
         String time = clock == null ? "" : clock.getText().toString(); // the same clock as the top corner (region time zone)
         org.json.JSONObject cur = weather == null ? null : weather.optJSONObject("current");
         String w = cur == null ? "" : "  ·  " + Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
         String date = new java.text.SimpleDateFormat("EEE, d MMM", new java.util.Locale(TvViewer.get(this).getLanguage())).format(new java.util.Date());
         classicLine.setText((name.isEmpty() ? "" : name + "      ") + date + "  ·  " + time + w);
     }
+
+    /** Football first: the next two matches lead the channel cards. */
+    java.util.List<tech.kousozo.tahoetv.core.Football.Match> stripLead() { return Bola.lead(this, 2); }
 
     boolean stripAvailable() {
         if (dock.isEmpty() || Live.cached == null || Live.cached.isEmpty() || minimal(this) || !part(tv.clean.home.theme.Part.CHANNELS)) return false;
@@ -1781,6 +1793,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             if (stripTop >= 0 && compactLook() && !posters().isEmpty()) { liveStrip.hide(); showPosters(stripTop, ch); } // Compact: posters instead of channel cards
             else if (stripTop >= 0) {
                 if (posterRow != null) posterRow.setVisibility(View.GONE);
+                liveStrip.lead(this, Cfg.plain(this) ? new java.util.ArrayList<>() : stripLead());
                 liveStrip.show(Live.cached, Cfg.plain(this) ? (int) ((W - 2 * M + dp(22)) / (cw + dp(22))) : cards ? 4 : 5, cw, ch, Cfg.plain(this) ? dp(22) : dp(14));
                 liveStrip.setFocusIndex(row == STRIP ? col : -1, ms0());
             }
@@ -1802,8 +1815,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                     Live.cached != null ? Live.cached : Collections.emptyList(),
                     TvViewer.get(this).getCountry(), lang);
             java.util.List<tech.kousozo.tahoetv.core.LocalTv.Entry> chans = Live.cached; // a background reload can swap or clear it
-            if (row == STRIP && chans != null && col < chans.size()) { // a channel of the shelf is focused: the hero becomes that channel
-                tech.kousozo.tahoetv.core.LocalTv.Entry en = chans.get(col);
+            java.util.List<tech.kousozo.tahoetv.core.Football.Match> lead = row == STRIP && !Cfg.plain(this) ? stripLead() : new java.util.ArrayList<>();
+            if (row == STRIP && col < lead.size()) { // a match: who plays, when, and where it airs
+                tech.kousozo.tahoetv.core.Football.Match m = lead.get(col);
+                hero.text(m.getLeague(), m.getName(), Sports.when(lang, m.getAt(), Prayer.tz(this)) + "  ·  " + Bola.place(this, Bola.where(this, m)));
+                String act = tech.kousozo.tahoetv.core.I18n.get(lang, Bola.playing(m) ? "home.watch" : Reminder.has(this, "match|" + m.getId()) ? "remind.on" : "remind.me");
+                heroActionIcon.setImageResource(Bola.playing(m) ? R.drawable.ic_play : R.drawable.ic_bell); heroActionText.setText(act); heroAction.setContentDescription(act);
+                hero.stopPreview();
+                return;
+            }
+            final int ci = col - lead.size();
+            if (row == STRIP && chans != null && ci < chans.size()) { // a channel of the shelf is focused: the hero becomes that channel
+                tech.kousozo.tahoetv.core.LocalTv.Entry en = chans.get(ci);
                 hero.text(tech.kousozo.tahoetv.core.OnboardingText.INSTANCE.category(lang, en.getCategory()), en.getName(), sub);
                 java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw1 = new java.util.ArrayList<>();
                 raw1.add(en.getChannel()); raw1.addAll(en.getAlternates());
@@ -2357,7 +2380,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 if (Cfg.plain(this) && (row == STRIP || (row == 0 && focusedApp() != null && LiveTv.PKG.equals(focusedApp().pkg)))) { enterClassicTv(); return true; }
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
                 else if (row == STRIP && compactLook() && !posters().isEmpty()) openPoster(col);
-                else if (row == STRIP) { if (Live.cached != null && col < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(col).getChannel().getUrl())); } }
+                else if (row == STRIP && col < stripLead().size()) { Bola.press(this, stripLead().get(col)); render(false); }
+                else if (row == STRIP) { int ci = col - stripLead().size(); if (Live.cached != null && ci < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(ci).getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
                 else if (col < chipActions.size()) chipActions.get(col).run();
             }

@@ -62,6 +62,6 @@ class MyThemeTest {
         val doc = listOf("../docs/THEMES.md", "docs/THEMES.md").map { java.io.File(it) }.first { it.exists() }.readText()
         val r = parse(doc.substringAfter("```css\n").substringBefore("```"))
         assertEquals(emptyList(), r.notes)
-        assertEquals("Aurora", r.theme.name); assertEquals("material", r.theme.style); assertEquals(1, r.theme.glows.size); assertEquals(true, r.theme.glass)
+        assertEquals("Aurora", r.theme.name); assertEquals("material", r.theme.layout); assertEquals(1, r.theme.glows.size); assertEquals(true, r.theme.glass)
     }
 }

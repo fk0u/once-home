@@ -41,3 +41,65 @@ export async function defaultFetchSports(fetchImpl = fetch, pauseMs = 2200) {
   if (games.length === 0 && failures > 0) throw new Error("sports source unavailable");
   return games;
 }
+
+/** The football leagues of the list above: their coming matches with who airs them. */
+export const FOOTBALL_LEAGUES = ["4790", "4328", "4335", "4332", "4331", "4480"];
+
+/**
+ * The coming matches: for each league the round of its next match, and the round after when little of that one is left.
+ * For the matches of the next days the source also knows, for some, the broadcaster per country. About 60 slow calls
+ * for everyone together, a few times a day; `known` keeps broadcasters from one refresh to the next.
+ */
+export async function defaultFetchMatches(fetchImpl = fetch, pauseMs = 2500, known = new Map(), now = Date.now()) {
+  const names = new Map(SPORTS_LEAGUES);
+  const ask = async (path) => {
+    try {
+      const r = await fetchImpl(API + path, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return Object.values(await r.json())[0] ?? [];
+    } finally { if (pauseMs) await new Promise((ok) => setTimeout(ok, pauseMs)); }
+  };
+  const live = (e) => clean(e.strPostponed) !== "yes" && utc(e.strTimestamp) > now - 2.5 * 3_600_000;
+  const matches = [];
+  let failures = 0;
+  for (const id of FOOTBALL_LEAGUES) {
+    try {
+      const next = (await ask(`eventsnextleague.php?id=${id}`))[0];
+      if (!next) continue;
+      let list = [next];
+      const season = encodeURIComponent(clean(next.strSeason)), round = Number(next.intRound);
+      if (season && round > 0) {
+        try {
+          const all = await ask(`eventsround.php?id=${id}&r=${round}&s=${season}`);
+          if (all.length) list = all;
+          if (list.filter(live).length < 4) list = list.concat(await ask(`eventsround.php?id=${id}&r=${round + 1}&s=${season}`));
+        } catch { failures++; }
+      }
+      const seen = new Set();
+      for (const e of [...list, next]) {
+        if (!live(e) || !e.strHomeTeam || !e.strAwayTeam || seen.has(e.idEvent)) continue;
+        seen.add(e.idEvent);
+        matches.push({
+          id: String(e.idEvent), league_id: id, league: names.get(id), home: clean(e.strHomeTeam), away: clean(e.strAwayTeam),
+          home_badge: clean(e.strHomeTeamBadge), away_badge: clean(e.strAwayTeamBadge), at: utc(e.strTimestamp), tv: [],
+        });
+      }
+    } catch { failures++; }
+  }
+  if (matches.length === 0 && failures > 0) throw new Error("sports source unavailable");
+  matches.sort((a, b) => a.at - b.at);
+  let asked = 0;
+  for (const m of matches) {
+    const had = known.get(m.id);
+    if (had && now - had.at < 12 * 3_600_000) { m.tv = had.tv; continue; }
+    if (m.at > now + 5 * 86_400_000 || asked >= 40) { m.tv = had?.tv ?? []; continue; }
+    asked++;
+    try {
+      const list = await ask(`lookuptv.php?id=${m.id}`);
+      m.tv = list.map((x) => ({ country: clean(x.strCountry), channel: clean(x.strChannel) })).filter((x) => x.country && x.channel).slice(0, 60);
+      known.set(m.id, { at: now, tv: m.tv });
+    } catch { m.tv = had?.tv ?? []; }
+  }
+  for (const k of known.keys()) if (!matches.some((m) => m.id === k)) known.delete(k);
+  return matches;
+}

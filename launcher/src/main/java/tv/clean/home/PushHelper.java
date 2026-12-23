@@ -104,18 +104,34 @@ final class PushHelper {
         if (h.isFinishing() || h.root == null) return;
         // System overlay if permitted, plus guaranteed in-app glass banner inside root (works on phones & restricted TVs)
         Notif.banner(h, null, app, title, text);
+        inApp(h, h.root, app, title, text);
+    }
+
+    /** A reminder in the TV's own notifications (Android TV lists them; the banner is what one sees). */
+    static void reminder(Context c, String title, String text) {
+        ensureChannel(c);
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        PendingIntent pi = PendingIntent.getActivity(c, title.hashCode(), new Intent(c, Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_ID) : new Notification.Builder(c);
+        nm.notify(title.hashCode(), b.setSmallIcon(R.drawable.ic_bell).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi).build());
+    }
+
+    /** The banner inside one of ONCE's own screens, for a TV where it may not draw over other apps. */
+    static void inApp(android.app.Activity h, FrameLayout root, String app, String title, String text) {
         if (android.provider.Settings.canDrawOverlays(h)) return;
         View card = Notif.card(h, null, app, title, text);
         float d = Ui.dp(h, 1);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) Math.min(360 * d, Math.max(260 * d, h.W * 0.88f)), -2, Gravity.TOP | Gravity.END);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) Math.min(360 * d, Math.max(260 * d, root.getWidth() == 0 ? 360 * d : root.getWidth() * 0.88f)), -2, Gravity.TOP | Gravity.END);
         lp.topMargin = (int) (24 * d);
         lp.rightMargin = (int) (20 * d);
-        h.root.addView(card, lp);
+        root.addView(card, lp);
         card.setTranslationX(400 * d);
         card.setAlpha(0f);
         card.animate().translationX(0).alpha(1f).setDuration(350).start();
-        card.setOnClickListener(v -> h.root.removeView(card));
+        card.setOnClickListener(v -> root.removeView(card));
         card.postDelayed(() -> card.animate().translationX(400 * d).alpha(0f).setDuration(280)
-                .withEndAction(() -> h.root.removeView(card)).start(), 6000);
+                .withEndAction(() -> root.removeView(card)).start(), 6000);
     }
 }

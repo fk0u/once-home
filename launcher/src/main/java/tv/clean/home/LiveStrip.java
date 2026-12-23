@@ -26,18 +26,27 @@ final class LiveStrip extends LinearLayout {
     /** Card size and look the current cards were built for. */
     private String builtSize = "";
 
-    /** Shows up to [max] channels; rebuilds when the list, the card size or the look changed. */
+    private List<tech.kousozo.tahoetv.core.Football.Match> matches = new java.util.ArrayList<>(); private String matchSign = ""; private Home home;
+    /** Football first: these matches come before the channels at the next show(). */
+    void lead(Home h, List<tech.kousozo.tahoetv.core.Football.Match> l) { home = h; matches = l; matchSign = Bola.sign(h, l); }
+
+    /** Shows up to [max] cards; rebuilds when the list, the card size or the look changed. */
     void show(List<LocalTv.Entry> entries, int max, float cardW, float cardH, float gap) {
         if (entries == null || entries.isEmpty()) { hide(); return; }
-        String size = max + "x" + (int) cardW + "x" + (int) cardH + "x" + (int) gap + (Cfg.plain(getContext()) ? "c" : "");
+        String size = max + "x" + (int) cardW + "x" + (int) cardH + "x" + (int) gap + (Cfg.plain(getContext()) ? "c" : "") + matchSign;
         // rebuilt for new channels and for new card sizes: after a look change the first pass may come from another layout
         if (getChildCount() == 0 || getTag() != entries || !size.equals(builtSize)) {
             removeAllViews();
             setTag(entries); builtSize = size;
             focusFor = null; focusIdx = Integer.MIN_VALUE; // new cards: setFocusIndex paints them all once
             Context c = getContext();
-            for (int i = 0; i < Math.min(max, entries.size()); i++) {
-                LocalTv.Entry e = entries.get(i);
+            int lead = Math.min(matches.size(), max);
+            for (int i = 0; i < lead; i++) {
+                LayoutParams ml = new LayoutParams((int) cardW, (int) cardH); if (i > 0) ml.setMarginStart((int) gap);
+                addView(Bola.card(home, matches.get(i), 1f, cardW, cardH, Ui.dp(c, 16)), ml);
+            }
+            for (int i = lead; i < Math.min(max, entries.size() + lead); i++) {
+                LocalTv.Entry e = entries.get(i - lead);
                 FrameLayout card = new FrameLayout(c);
                 card.setBackground(new GlassDrawable(Ui.dp(c, 16), Ui.GLASS, Ui.dp(c, 1)));
                 TextView fb = Ui.text(c, 18, 700, Ui.TEXT_2); fb.setShadowLayer(0, 0, 0, 0); fb.setGravity(Gravity.CENTER);

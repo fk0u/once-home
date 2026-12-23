@@ -666,14 +666,25 @@ final class CleanHome extends FrameLayout {
     int gameTurn;
     final Runnable gameTick = () -> { gameTurn++; showGame(); scheduleGame(); };
 
+    /** Football first: the next matches lead, each with the channel it airs on; the other games follow. */
+    private List<Sports.Game> gameList() {
+        List<Sports.Game> out = new ArrayList<>();
+        for (tech.kousozo.tahoetv.core.Football.Match m : Bola.lead(h, 4)) {
+            Sports.Game g = new Sports.Game(); g.league = m.getLeague(); g.home = m.getHome(); g.away = m.getAway(); g.homeScore = g.awayScore = ""; g.event = m.getName(); g.at = m.getAt();
+            g.place = Bola.place(h, Bola.where(h, m)); out.add(g);
+        }
+        for (Sports.Game g : Sports.cached(h)) if (g.done || out.isEmpty() || !out.get(0).league.equals(g.league)) out.add(g);
+        return out;
+    }
+
     void sports() {
         boolean on = Cfg.p(h).getBoolean("clean_sports", true) && !h.kids() && !"gameoff".equals(variant) && !"kids".equals(variant); // the Game Day off and Kids variations hide it
         if (!on) { sportPanel.setVisibility(GONE); removeCallbacks(gameTick); gameShown = false; return; }
         List<Sports.Game> was = games;
-        games = Sports.cached(h);
+        games = gameList();
         Sports.refresh(h, false, () -> { // the answer may land after Game Day was switched off or Home went away
             if (h.isDestroyed() || h.clean != this || !Cfg.p(h).getBoolean("clean_sports", true) || h.kids()) return;
-            games = Sports.cached(h); showGame(); scheduleGame();
+            games = gameList(); showGame(); scheduleGame();
         }, h.ui);
         // refresh() runs on every clock tick (each second with seconds on): keep the rotation going, don't restart it
         if (!gameShown || was.size() != games.size()) { showGame(); scheduleGame(); }
@@ -692,7 +703,7 @@ final class CleanHome extends FrameLayout {
         boolean teams = !g.home.isEmpty() && !g.away.isEmpty();
         String head = !teams ? g.event : g.done && !g.homeScore.isEmpty() ? g.home + "  " + g.homeScore + " – " + g.awayScore + "  " + g.away : g.home + "  vs  " + g.away;
         sportHead.setText(head);
-        sportSub.setVisibility(GONE);
+        sportSub.setText(g.place); sportSub.setVisibility(g.place.isEmpty() ? GONE : VISIBLE);
         sportBar.getLayoutParams().height = (int) px(when.isEmpty() ? 13 : 30); sportBar.requestLayout();
         sportDots.removeAllViews();
         int count = Math.min(games.size(), 8);
