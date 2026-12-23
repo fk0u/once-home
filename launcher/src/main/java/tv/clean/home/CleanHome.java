@@ -539,6 +539,7 @@ final class CleanHome extends FrameLayout {
         if (library != null) return;
         rest(0f);
         library = new Library(this);
+        h.themeShow(false);
     }
 
     /** The Home steps aside while the library is open. */
@@ -549,6 +550,7 @@ final class CleanHome extends FrameLayout {
         removeView(library.panel);
         library = null;
         rest(1f);
+        h.themeShow(true);
         render(true);
     }
 

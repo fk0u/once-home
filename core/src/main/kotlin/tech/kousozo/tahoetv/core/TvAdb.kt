@@ -17,6 +17,9 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
     fun sh(cmd: String): String =
         if (adb.supportsFeature("shell_v2")) adb.shell(cmd).allOutput else adb.open("exec:$cmd").use { it.source.readUtf8() }
 
+    /** A command that keeps reading what we send ([TvPad]). */
+    internal fun pipe(cmd: String) = adb.open("exec:$cmd")
+
     val sdk get() = props["ro.build.version.sdk"]?.toIntOrNull() ?: 0
     val model get() = listOf("ro.product.manufacturer", "ro.product.model").mapNotNull { props[it]?.takeIf { v -> v.isNotBlank() && v != "unknown" } }.joinToString(" ").ifEmpty { host }
     val release get() = props["ro.build.version.release"].orEmpty()

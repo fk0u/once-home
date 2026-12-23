@@ -63,6 +63,7 @@ final class FindRemote extends Sheets.Grid {
         if (!hunting) return false;
         hunting = false; found = true;
         tell(true); rebuild();
+        postDelayed(() -> { if (isAttachedToWindow() && home.sheetView == this) home.backSheet(); }, 8000); // back to what was on
         return true;
     }
 

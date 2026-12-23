@@ -221,6 +221,10 @@ fun RemoteScreen() {
                 }, modifier = Modifier.weight(1f)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
                 if (link != null) RoundGlass(Icons.Rounded.Slideshow, L("show.title")) { Nav.page = "showtv" } else Spacer(Modifier.size(48.dp))
             }
+            if (link != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1f)) { SecondaryButton(L("pad.mouse"), Icons.Rounded.Mouse) { Nav.page = "mouse" } }
+                Box(Modifier.weight(1f)) { SecondaryButton(L("pad.gamepad"), Icons.Rounded.SportsEsports) { Nav.page = "gamepad" } }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))

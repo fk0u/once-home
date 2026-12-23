@@ -1481,6 +1481,8 @@ fun NavPage(page: String) {
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
         "findremote" -> FindRemotePage()
+        "mouse" -> PadPage(gamepad = false)
+        "gamepad" -> PadPage(gamepad = true)
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
         "setup" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }

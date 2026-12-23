@@ -422,6 +422,14 @@ class TvLink(
         fun fetchLog(host: String, token: String): String =
             Web.get("${httpBase(host)}/log", 8000, mapOf("Authorization" to "Bearer $token"))
 
+        /** May this phone be the TV's mouse or gamepad now ([TvPad])? null = yes, else the I18n key of the reason. Blocks. */
+        fun padRefused(host: String, token: String): String? = try {
+            Web.get("${httpBase(host)}/pad", 4000, mapOf("Authorization" to "Bearer $token")); null
+        } catch (e: java.io.IOException) {
+            val m = "${e.message}"
+            when { "HTTP 403" in m -> "show.err_kids"; "HTTP 404" in m -> "pad.old"; "HTTP 401" in m -> "remote.not_paired_short"; else -> "pair.unreachable" }
+        }
+
         /** Fetches the complete TV settings snapshot (`GET /settings`, secrets omitted). Blocks. */
         @JvmStatic
         @JvmOverloads

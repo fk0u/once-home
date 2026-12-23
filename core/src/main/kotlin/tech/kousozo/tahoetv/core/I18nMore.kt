@@ -190,6 +190,15 @@ internal object I18nMore {
         "mod.offline" to "Can't read this source right now",
         "mod.nothing" to "Nothing right now",
         "mod.row_sub" to "Choose, order and add cards",
+        "pad.mouse" to "Mouse",
+        "pad.gamepad" to "Gamepad",
+        "pad.hint" to "Slide to move. Tap to select. Slide two fingers to scroll. Tap with two fingers to go back. Hold, then slide to drag.",
+        "pad.opening" to "Connecting to the TV. If it asks “Allow USB debugging?”, choose Always allow.",
+        "pad.note" to "Beta. Works in apps that accept it; many TV apps don't.",
+        "pad.no_hid" to "This TV's Android can't take a mouse or gamepad from the phone.",
+        "pad.old" to "Update ONCE on the TV first.",
+        "pad.left_stick" to "Left stick",
+        "pad.right_stick" to "Right stick",
     )
     val ID = mapOf(
         "ob.hello" to "Selamat datang di ONCE",
@@ -379,6 +388,15 @@ internal object I18nMore {
         "mod.offline" to "Sumber ini belum bisa dibaca",
         "mod.nothing" to "Belum ada",
         "mod.row_sub" to "Pilih, urutkan, dan tambah kartu",
+        "pad.mouse" to "Mouse",
+        "pad.gamepad" to "Gamepad",
+        "pad.hint" to "Geser untuk menggerakkan kursor. Ketuk untuk memilih. Geser dua jari untuk menggulir. Ketuk dua jari untuk kembali. Tahan lalu geser untuk menyeret.",
+        "pad.opening" to "Menyambungkan ke TV. Kalau TV bertanya “Izinkan debugging USB?”, pilih Selalu izinkan.",
+        "pad.note" to "Beta. Bekerja di aplikasi yang mendukung, dan banyak aplikasi TV tidak mendukungnya.",
+        "pad.no_hid" to "Android di TV ini tidak bisa menerima mouse atau gamepad dari HP.",
+        "pad.old" to "Perbarui ONCE di TV dulu.",
+        "pad.left_stick" to "Stik kiri",
+        "pad.right_stick" to "Stik kanan",
     )
     val ZH = mapOf(
         "ob.hello" to "欢迎使用 ONCE",
@@ -568,5 +586,14 @@ internal object I18nMore {
         "mod.offline" to "暂时无法读取此来源",
         "mod.nothing" to "暂无内容",
         "mod.row_sub" to "选择、排序和添加卡片",
+        "pad.mouse" to "鼠标",
+        "pad.gamepad" to "游戏手柄",
+        "pad.hint" to "滑动移动光标，轻点选择，双指滑动滚动，双指轻点返回，按住再滑动可拖动。",
+        "pad.opening" to "正在连接电视。如果电视询问“允许 USB 调试吗？”，请选择始终允许。",
+        "pad.note" to "测试版。仅在支持的应用中有效，许多电视应用并不支持。",
+        "pad.no_hid" to "这台电视的 Android 无法接收手机的鼠标或手柄。",
+        "pad.old" to "请先更新电视上的 ONCE。",
+        "pad.left_stick" to "左摇杆",
+        "pad.right_stick" to "右摇杆",
     )
 }

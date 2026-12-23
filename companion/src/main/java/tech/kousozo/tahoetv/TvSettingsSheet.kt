@@ -183,7 +183,7 @@ fun TvSettingsSheet(
         })
     }
 
-    ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface) {
+    ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) { // Save is at the bottom
         Column(
             Modifier.fillMaxWidth().fillMaxHeight(0.90f).padding(horizontal = 20.dp).padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

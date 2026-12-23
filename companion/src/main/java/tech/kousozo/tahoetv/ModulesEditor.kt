@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,6 +24,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import tech.kousozo.tahoetv.core.I18n
 import tech.kousozo.tahoetv.core.Modules
+import tech.kousozo.tahoetv.core.Region
 
 /** The TV's module board while it is being edited here; it is sent with the other settings on Save. */
 class ModulesState {
@@ -61,7 +63,7 @@ fun ModulesEditor(state: ModulesState, lang: String) {
             IconButton({ state.set(Modules.without(state.items, it.id)) }) { Icon(Icons.Rounded.Close, I18n.get(lang, "mod.remove"), tint = Tahoe.Dim, modifier = Modifier.size(20.dp)) }
         }
     }
-    val more = Modules.addable(state.items)
+    val more = Modules.addable(state.items).filter { it != "rates" || PhoneRegion.country == Region.HOME } // the rates are to the rupiah
     Text(I18n.get(lang, if (more.isEmpty()) "mod.full" else "mod.add"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
     more.forEach { t ->
         Surface({ if (t in Modules.MANY) form = Modules.Item(t, id = "") else state.set(Modules.with(state.items, Modules.Item(t))) }, shape = RoundedCornerShape(16.dp), color = Tahoe.Glass, contentColor = Tahoe.Text) {
@@ -78,7 +80,7 @@ fun ModulesEditor(state: ModulesState, lang: String) {
     form?.let { f -> ModuleForm(f, lang, { form = null }) { state.set(Modules.with(state.items, it)); form = null } }
 }
 
-private fun show(d: LocalDate, lang: String) = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.forLanguageTag(lang)))
+private fun show(d: LocalDate, lang: String) = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(Locale.forLanguageTag(lang)))
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -101,7 +103,9 @@ private fun ModuleForm(start: Modules.Item, lang: String, onClose: () -> Unit, o
                     OutlinedTextField(url, { url = it.take(500) }, Modifier.fillMaxWidth(), label = { Text(I18n.get(lang, "mod.address")) }, singleLine = true,
                         isError = url.isNotBlank() && Modules.address(url) == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
                 }
-                OutlinedTextField(text, { text = it.take(if (start.type == "note") 280 else 60) }, Modifier.fillMaxWidth(), singleLine = start.type != "note",
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                if (start.type == "note") LaunchedEffect(Unit) { focus.requestFocus() } // nothing else to do here but type
+                OutlinedTextField(text, { text = it.take(if (start.type == "note") 280 else 60) }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = start.type != "note",
                     label = { Text(I18n.get(lang, if (start.type == "note") "mod.words" else "mod.name")) })
                 if (start.type == "countdown") DatePicker(day, title = null, headline = null, showModeToggle = true, colors = DatePickerDefaults.colors(containerColor = Tahoe.Surface))
             }

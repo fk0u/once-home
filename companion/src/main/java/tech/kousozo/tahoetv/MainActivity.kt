@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.watchlist") to Icons.Rounded.Bookmark,
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.profile") to Icons.Rounded.Person,
                 )
-                val rail = wide && !Nav.full && !Nav.inPip
+                val rail = wide && !Nav.full && !Nav.inPip && Nav.page != "gamepad"
                 androidx.activity.compose.BackHandler(Nav.canBack && !Nav.full && !Nav.inPip) { Nav.back() } // one step; only the first tab leaves the app
                 Row(Modifier.fillMaxSize()) {
                 if (rail) {

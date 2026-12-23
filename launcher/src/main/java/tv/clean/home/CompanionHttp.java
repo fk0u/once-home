@@ -49,6 +49,7 @@ final class CompanionHttp {
             if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
             if (uri.equals("/open") && s.getMethod() == NanoHTTPD.Method.POST) return handleOpen(c, s);
             if (uri.equals("/show")) return onUi(c, () -> { });
+            if (uri.equals("/pad")) return kids(c) ? kidsOn() : Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ok", true)); // may the phone be a mouse or gamepad now?
             if (uri.equals("/show/control") && s.getMethod() == NanoHTTPD.Method.POST) {
                 JSONObject o;
                 try { o = small(s, 1024); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
@@ -163,8 +164,7 @@ final class CompanionHttp {
         JSONArray v = o.optJSONArray("videos");
         String key = o.optString("key"), base = tech.kousozo.tahoetv.core.TvShow.base(String.valueOf(s.getRemoteIpAddress()), o.optInt("port"), key);
         if (base == null || v == null || v.length() == 0 || v.length() > tech.kousozo.tahoetv.core.TvShow.MAX) return badRequest();
-        if (Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
-            return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
+        if (kids(c)) return kidsOn();
         boolean[] videos = new boolean[v.length()];
         for (int i = 0; i < videos.length; i++) videos[i] = v.optBoolean(i);
         DiagLog.add("show", videos.length + " berkas dari HP");
@@ -172,6 +172,10 @@ final class CompanionHttp {
     }
 
     private static boolean kids(Companion c) { return Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")); }
+
+    private static NanoHTTPD.Response kidsOn() throws org.json.JSONException {
+        return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
+    }
 
     /** POST /open {id, name, url} or {youtube}: see TvOpen in core. 409 when the app for it isn't on this TV. */
     private static NanoHTTPD.Response handleOpen(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
@@ -187,7 +191,7 @@ final class CompanionHttp {
         });
         if (!done.await(3, TimeUnit.SECONDS) && (taken.compareAndSet(false, true) || !done.await(3, TimeUnit.SECONDS)) || ok[0] == null && !kids[0])
             return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
-        if (kids[0]) return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
+        if (kids[0]) return kidsOn();
         return Companion.json(ok[0] ? NanoHTTPD.Response.Status.OK : NanoHTTPD.Response.Status.CONFLICT, new JSONObject().put("ok", ok[0]));
     }
 

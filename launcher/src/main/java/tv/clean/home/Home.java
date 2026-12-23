@@ -1686,7 +1686,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void themeShow(boolean want) {
-        boolean free = want && sheet == null && profiles == null && row < 1 && !TvViewer.simpleMode(this);
+        boolean free = want && sheet == null && profiles == null && row < 1 && !TvViewer.simpleMode(this) && (clean == null || clean.library == null);
         for (tv.clean.home.theme.Component c : themeParts)
             c.show(free && !mc() && part(c.part())); // the ONCE Live home has its own hero and cards: every part gives way to it
     }
