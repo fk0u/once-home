@@ -70,7 +70,7 @@ final class Prayer {
         // Promote yesterday's pre-fetched tomorrow timings immediately on rollover so Subuh still fires offline.
         if (!td.equals(p.getString("prayer2_date", "")) && td.equals(p.getString("prayer2_tomorrow_date", ""))) {
             String cached = p.getString("prayer2_tomorrow", "");
-            if (!cached.isEmpty()) p.edit().putString("prayer2", cached).putString("prayer2_date", td).apply();
+            if (!cached.isEmpty()) p.edit().putString("prayer2", cached).putString("prayer2_date", td).putString("hijri", p.getString("hijri_tomorrow", "")).apply();
         }
         if (td.equals(p.getString("prayer2_date", "")) && tm.equals(p.getString("prayer2_tomorrow_date", ""))) {
             ui.post(done);
@@ -83,14 +83,14 @@ final class Prayer {
             try {
                 SharedPreferences.Editor ed = p.edit();
                 if (!td.equals(p.getString("prayer2_date", ""))) {
-                    String[] todayData = fetchDay(c, zone, now, true);
+                    String[] todayData = fetchDay(c, zone, now);
                     if (!TvViewer.prayer(c)) { ui.post(done); return; }
                     ed.putString("prayer2", todayData[0]).putString("prayer2_date", td).putString("hijri", todayData[1]);
                 }
                 if (!tm.equals(p.getString("prayer2_tomorrow_date", ""))) {
-                    String[] tomorrowData = fetchDay(c, zone, nextDay, false);
+                    String[] tomorrowData = fetchDay(c, zone, nextDay);
                     if (!TvViewer.prayer(c)) { ui.post(done); return; }
-                    ed.putString("prayer2_tomorrow", tomorrowData[0]).putString("prayer2_tomorrow_date", tm);
+                    ed.putString("prayer2_tomorrow", tomorrowData[0]).putString("prayer2_tomorrow_date", tm).putString("hijri_tomorrow", tomorrowData[1]);
                 }
                 ed.remove("prayer2_retry").remove("prayer2_next_try").apply();
                 cancelRetry(c);
@@ -106,7 +106,7 @@ final class Prayer {
         });
     }
 
-    private static String[] fetchDay(Context c, java.util.TimeZone zone, Date day, boolean withHijri) throws Exception {
+    private static String[] fetchDay(Context c, java.util.TimeZone zone, Date day) throws Exception {
         SimpleDateFormat df = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
         df.setTimeZone(zone);
         double[] at = coords(c);
@@ -118,12 +118,8 @@ final class Prayer {
         JSONObject t = data.getJSONObject("timings");
         StringBuilder sb = new StringBuilder();
         for (String[] x : TIMES) sb.append(x[0]).append('=').append(t.getString(x[1]).substring(0, 5)).append(';');
-        String hijri = "";
-        if (withHijri) {
-            JSONObject h = data.getJSONObject("date").getJSONObject("hijri");
-            hijri = h.getString("day") + " " + h.getJSONObject("month").getString("en") + " " + h.getString("year") + " H";
-        }
-        return new String[]{sb.toString(), hijri};
+        JSONObject h = data.getJSONObject("date").getJSONObject("hijri");
+        return new String[]{sb.toString(), h.getString("day") + " " + h.getJSONObject("month").getString("en") + " " + h.getString("year") + " H"};
     }
 
     private static LinkedHashMap<String, Long> parseTimes(String raw, java.util.TimeZone zone, int dayOffset) {
@@ -493,7 +489,9 @@ final class Prayer {
             TextView eb = Ui.eyebrow(c, Ui.TEXT_3);
             SimpleDateFormat ebFmt = new SimpleDateFormat("EEE d", loc);
             ebFmt.setTimeZone(tz(c));
-            eb.setText(ebFmt.format(new Date()) + (islam ? "  ·  " + prefs(c).getString("hijri", "") : ""));
+            String hijri = islam ? Hijri.today(lang, tz(c)) : ""; // the same date Home shows; before Android 7 the one that came with the times
+            if (islam && hijri.isEmpty()) hijri = prefs(c).getString("hijri", "");
+            eb.setText(ebFmt.format(new Date()) + (hijri.isEmpty() ? "" : "  ·  " + hijri));
             TextView title = Ui.text(c, Ui.TITLE, 600, Ui.TEXT);
             boolean noFaith = tech.kousozo.tahoetv.core.Faith.NONE.equals(faith(c));
             title.setText(noFaith ? tech.kousozo.tahoetv.core.I18n.get(lang, "faith.none_state")
@@ -599,6 +597,8 @@ final class Prayer {
                 TextView name = row.findViewWithTag("n"), second = row.findViewWithTag("s");
                 if (name != null) name.setTextColor(own ? Look.ink(c, true, false) : i < at.size() && at.get(i) > 0 && at.get(i) < System.currentTimeMillis() ? Ui.TEXT_3 : Ui.TEXT);
                 if (second != null) second.setTextColor(own ? Look.ink2(c, true, false) : f ? Ui.TEXT_2 : Ui.TEXT_3);
+                for (TextView t : new TextView[]{name, second}) // no shadow behind dark ink on a light row
+                    if (t != null) t.setShadowLayer(own ? 0 : Ui.dp(c, 10), 0, own ? 0 : Ui.dp(c, 1), 0x66000000);
                 String n = names.get(i);
                 ImageView ic = row.findViewWithTag("i");
                 if (ic != null && adzanCapable(n)) {
