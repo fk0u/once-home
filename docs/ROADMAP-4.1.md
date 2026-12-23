@@ -77,7 +77,7 @@ Yang harus diperbaiki lebih dulu, karena sudah ada di versi sekarang:
 
 ### 3. Mouse dan gamepad
 
-- **Jalur utama:** lewat ADB yang sudah diizinkan, HP membuat mouse dan gamepad virtual di TV memakai perintah `hid` bawaan Android. Kursornya kursor asli sistem.
+- **Jalur utama:** lewat ADB, HP membuat mouse dan gamepad virtual di TV memakai perintah `hid` bawaan Android. Kursornya kursor asli sistem. Debugging di TV harus menyala dan mengizinkan HP itu, jadi pengguna yang memilih mematikannya di akhir pemasangan perlu menyalakannya lagi.
 - **Cadangan tanpa ADB:** titik di layar yang mengetuk lewat aksesibilitas.
 - **Gamepad fisik** yang tersambung ke TV: X, Y, L1, R1, dan Start dirapikan di Beranda dan ONCE Live.
 - Mati di profil anak, dan hanya lewat Wi-Fi rumah, bukan lewat server.
@@ -89,7 +89,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 - **Halaman "Transmisikan" di TV** menampilkan penerima yang benar-benar ada: Google Cast, AirPlay, atau Miracast, dengan langkah singkat untuk iPhone, Android, dan laptop.
 - **Kirim foto dan video** dari menu Bagikan di HP. Diputar oleh pemutar ONCE, jadi jeda jaringan tidak terasa.
 - **Transmisi layar (beta)** dari HP Android: 720p, 30 gambar per detik. Suara butuh Android 10 ke atas dan izin aplikasi asalnya. TV meminta persetujuan pertama kali, dan tombol Kembali selalu menghentikannya.
-- Tidak pernah lewat server ONCE, dan isinya dienkripsi.
+- Tidak pernah lewat server ONCE. Transmisi layar dienkripsi. Foto dan video dibaca TV lewat HTTP biasa di Wi-Fi rumah, dengan alamat acak yang hanya berlaku selama ditampilkan.
 
 ### 5. Remote tanpa Wi-Fi
 
@@ -111,7 +111,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 | 26-27 Des | Beta: mouse, gamepad, remote Bluetooth | Lulus di TV asli dan minimal satu HP |
 | 27-28 Des | Beta: transmisi layar | Jeda tengah paling lama 200 ms, 30 menit tanpa crash |
 | **28 Des malam** | **Fitur dikunci.** Yang belum lulus ditarik | |
-| 29 Des | Uji semua di emulator Android 6, 9, 14 dan TV asli, terjemahan, catatan rilis | Semua pemeriksaan hijau |
+| 29 Des | Uji semua di emulator (aplikasi TV: Android 6, 9, 14; aplikasi HP: Android 8 ke atas) dan TV asli, terjemahan, catatan rilis | Semua pemeriksaan hijau |
 | 30 Des | Rilis 4.1.0 | Persetujuan pemilik |
 
 **Kalau waktu kurang, yang digeser lebih dulu:** gamepad dari HP, lalu transmisi layar, lalu remote Bluetooth. Perbaikan bug foto dan D-pad tidak boleh digeser.
@@ -123,7 +123,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 | Orang lain di Wi-Fi mengambil alih layar | Hanya HP yang sudah dipasangkan, dan TV bertanya saat pertama kali |
 | QR foto dipotret orang lain | Hanya bisa mengunggah, 10 menit, paling banyak 5 kali |
 | Layar HP menampilkan pesan pribadi | Peringatan sebelum mulai |
-| HP Bluetooth menjadi keyboard penuh | Dipasangkan hanya atas permintaan, dan bisa dilupakan dari ONCE |
+| HP Bluetooth menjadi keyboard penuh | Dipasangkan hanya atas permintaan. Untuk memutusnya, hapus HP itu di setelan Bluetooth TV; ONCE menunjukkan caranya |
 | Transmisi atau kursor lewat internet | Ditolak kalau datang lewat server |
 
 ## Yang dibutuhkan dari pemilik

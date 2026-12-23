@@ -83,11 +83,7 @@ class TvLink(
 
     private fun retry() { if (wanted) Thread { Thread.sleep(if (viaTunnel) 15_000 else 2000); connect() }.apply { isDaemon = true }.start() }
 
-    private fun wsUri(): URI {
-        val h = host.trim()
-        val url = if (h.contains(":")) "ws://$h/ws" else "ws://$h:8765/ws"
-        return URI(url)
-    }
+    private fun wsUri() = URI(wsBase(host))
 
     private fun client() = object : WebSocketClient(
         wsUri(),
@@ -324,10 +320,13 @@ class TvLink(
             return TvLink(h, token).also { it.open(); sharedLink = it }
         }
 
-        private fun httpBase(host: String): String {
+        internal fun httpBase(host: String): String {
             val h = host.trim()
-            return if (h.contains(":")) "http://$h" else "http://$h:8765"
+            if (h.count { it == ':' } > 1 && !h.startsWith("[")) return "http://[$h]:8765" // a bare IPv6 address
+            return if (h.startsWith("[") && h.endsWith("]") || ':' !in h) "http://$h:8765" else "http://$h"
         }
+
+        internal fun wsBase(host: String): String = "ws" + httpBase(host).removePrefix("http") + "/ws"
 
         /** POST /pair with the 6-digit code shown on the TV. Returns [PairResult] (token + metadata), or throws. */
         @JvmOverloads

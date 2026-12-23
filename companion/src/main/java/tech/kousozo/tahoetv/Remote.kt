@@ -219,7 +219,7 @@ fun RemoteScreen() {
                     link?.key("find_remote")
                     android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
                 }, modifier = Modifier.weight(1f)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
-                if (link != null) RoundGlass(Icons.Rounded.Wallpaper, L("photo.to_tv")) { Nav.page = "phototv" } else Spacer(Modifier.size(48.dp))
+                if (link != null) RoundGlass(Icons.Rounded.Slideshow, L("show.title")) { Nav.page = "showtv" } else Spacer(Modifier.size(48.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },

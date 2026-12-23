@@ -27,6 +27,8 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <package android:name="tech.kousozo.once.arcade" />
+        <package android:name="com.google.android.apps.mediashell" /> <!-- Google Cast receiver, for "Cast to this TV" -->
+        <intent><action android:name="android.settings.WIFI_DISPLAY_SETTINGS" /></intent>
     </queries>
     <application android:supportsRtl="true" android:label="@string/app_name" android:theme="@style/HomeTheme" android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner" android:allowBackup="false" android:networkSecurityConfig="@xml/network_security_config">
         <provider android:name=".LegacyTls" android:authorities="${applicationId}.legacytls" android:exported="false" android:initOrder="1000" />
@@ -54,6 +56,10 @@
         <activity android:name=".LiveTv" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".RecordingPlayer" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <!-- Photos and videos a paired phone is showing; the phone starts it, so it may have to wake the screen. -->
+        <activity android:name=".ShowActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="${applicationId}.show" android:screenOrientation="sensorLandscape"
+            android:turnScreenOn="true" android:excludeFromRecents="true"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".Onboarding" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:windowSoftInputMode="adjustResize"

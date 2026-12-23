@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (b == null) pairFrom(intent)
+        if (b == null) { pairFrom(intent); shareFrom(intent) }
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
             != android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -321,6 +321,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         pairFrom(intent)
+        shareFrom(intent)
         applyDebugExtras(intent)
         if (intent.getBooleanExtra("open_update_modal", false)) PushHelper.openUpdateModal(this)
     }
@@ -362,6 +363,19 @@ class MainActivity : ComponentActivity() {
                 else -> Nav.page = pg
             }
         }
+    }
+
+    /** Photos or videos shared from another app: show them on the TV. Also the "Showing on TV" notification. */
+    private fun shareFrom(i: Intent?) {
+        if (i == null) return
+        val uris: List<Uri> = when (i.action) {
+            Intent.ACTION_SEND -> listOfNotNull(androidx.core.content.IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            else -> emptyList()
+        }.filter { it.scheme == "content" && it.authority != "$packageName.fileprovider" } // never ONCE's own private files on another app's word
+        if (uris.isEmpty() && !i.getBooleanExtra("open_show", false)) return
+        Nav.detail = null; Nav.full = false; Nav.page = "showtv"
+        if (uris.isNotEmpty()) ShowOnTv.start(this, uris)
     }
 
     /** Opened from the TV's pairing QR (http://<tv-ip>:8765/?code=123456): pair with that TV right away. */

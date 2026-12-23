@@ -42,6 +42,14 @@ final class CompanionHttp {
             if (uri.equals("/kids/report") && s.getMethod() == NanoHTTPD.Method.GET) return Companion.json(NanoHTTPD.Response.Status.OK, Kids.reportJson(c.ctx));
             if (uri.equals("/apps")) return handleApps(c);
             if (uri.equals("/upload") && s.getMethod() == NanoHTTPD.Method.POST) return c.upload(s);
+            if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
+            if (uri.equals("/show")) return onUi(c, () -> { });
+            if (uri.equals("/show/control") && s.getMethod() == NanoHTTPD.Method.POST) {
+                JSONObject o;
+                try { o = small(s, 1024); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+                if (o == null || !java.util.Arrays.asList("toggle", "next", "prev", "seek", "stop").contains(o.optString("a"))) return badRequest();
+                return onUi(c, () -> ShowActivity.control(o.optString("a"), o.optLong("pos")));
+            }
             if (uri.equals("/log")) {
                 NanoHTTPD.Response r = NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/plain; charset=utf-8", Diag.report(c.ctx));
                 r.addHeader("Cache-Control", "no-store");
@@ -122,6 +130,40 @@ final class CompanionHttp {
             return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
         }
         return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ok", true).put("settings", out[0]));
+    }
+
+    /** The body as JSON, null when it is not. */
+    private static JSONObject small(NanoHTTPD.IHTTPSession s, int max) throws IOException {
+        try { return new JSONObject(Companion.body(s, max)); } catch (org.json.JSONException e) { return null; }
+    }
+
+    private static NanoHTTPD.Response badRequest() throws Exception {
+        return Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan tidak valid"));
+    }
+
+    /** Runs [what] on the main thread and answers with what the TV is showing after it. */
+    private static NanoHTTPD.Response onUi(Companion c, Runnable what) throws Exception {
+        JSONObject[] out = new JSONObject[1];
+        CountDownLatch done = new CountDownLatch(1);
+        c.ui.post(() -> { try { what.run(); out[0] = ShowActivity.state(); } finally { done.countDown(); } });
+        if (!done.await(3, TimeUnit.SECONDS) || out[0] == null) return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy"));
+        return Companion.json(NanoHTTPD.Response.Status.OK, out[0]);
+    }
+
+    /** POST /show {port, key, index, videos:[bool]}: show the files this phone offers (see TvShow and ShareServer in core). */
+    private static NanoHTTPD.Response handleShow(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        JSONObject o;
+        try { o = small(s, 8192); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+        if (o == null) return badRequest();
+        JSONArray v = o.optJSONArray("videos");
+        String key = o.optString("key"), base = tech.kousozo.tahoetv.core.TvShow.base(String.valueOf(s.getRemoteIpAddress()), o.optInt("port"), key);
+        if (base == null || v == null || v.length() == 0 || v.length() > tech.kousozo.tahoetv.core.TvShow.MAX) return badRequest();
+        if (Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
+            return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));
+        boolean[] videos = new boolean[v.length()];
+        for (int i = 0; i < videos.length; i++) videos[i] = v.optBoolean(i);
+        DiagLog.add("show", videos.length + " berkas dari HP");
+        return onUi(c, () -> c.ctx.startActivity(ShowActivity.intent(c.ctx, base, key, videos, o.optInt("index"))));
     }
 
     private static NanoHTTPD.Response handleViewer(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
