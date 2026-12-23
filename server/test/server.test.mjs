@@ -727,7 +727,12 @@ test("matches: the whole round, the next one when little is left, and who airs e
   asked.length = 0;
   await defaultFetchMatches(fake, 0, known, now + 3_600_000);
   assert.equal(asked.filter((p) => p.startsWith("lookuptv")).length, 0); // remembered
-  await assert.rejects(defaultFetchMatches(async () => ({ ok: false, status: 429 }), 0), /unavailable/);
+  await assert.rejects(defaultFetchMatches(async () => ({ ok: false, status: 429 }), 0, new Map(), now, undefined, 0), /unavailable/);
+  let refused = 0, turns = 0, calls = 0; // "too many requests" for the broadcaster: asked again, not left empty until the next refresh
+  const busy = async (url) => { calls++; return url.includes("lookuptv.php?id=1") && !refused++ ? { ok: false, status: 429 } : fake(url); };
+  const again = await defaultFetchMatches(busy, 0, new Map(), now, async () => { turns++; }, 0);
+  assert.deepEqual(again[0].tv, [{ country: "Indonesia", channel: "Vidio" }]);
+  assert.equal(refused, 2); assert.equal(turns, calls); // every call waits its turn
 });
 
 test("public matches: one refresh for everyone; 503 while there is nothing yet", async () => {

@@ -49,12 +49,16 @@ export const FOOTBALL_LEAGUES = ["4790", "4328", "4335", "4332", "4331", "4480"]
  * The coming matches: for each league the round of its next match, and the round after when little of that one is left.
  * For the matches of the next days the source also knows, for some, the broadcaster per country. About 60 slow calls
  * for everyone together, a few times a day; `known` keeps broadcasters from one refresh to the next.
+ * The scores share the source's limit: `turn` waits for them, and a refusal (429) is asked again a minute later.
  */
-export async function defaultFetchMatches(fetchImpl = fetch, pauseMs = 2500, known = new Map(), now = Date.now()) {
+export async function defaultFetchMatches(fetchImpl = fetch, pauseMs = 2500, known = new Map(), now = Date.now(), turn = async () => {}, coolMs = 65_000) {
   const names = new Map(SPORTS_LEAGUES);
+  let cools = 4; // in all, so a source that keeps refusing can't hold this up for an hour
   const ask = async (path) => {
     try {
-      const r = await fetchImpl(API + path, { signal: AbortSignal.timeout(8000) });
+      const go = async () => { await turn(); return fetchImpl(API + path, { signal: AbortSignal.timeout(8000) }); };
+      let r = await go();
+      while (r.status === 429 && cools-- > 0) { await new Promise((ok) => setTimeout(ok, coolMs)); r = await go(); }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return Object.values(await r.json())[0] ?? [];
     } finally { if (pauseMs) await new Promise((ok) => setTimeout(ok, pauseMs)); }
