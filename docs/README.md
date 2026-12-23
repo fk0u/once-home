@@ -54,6 +54,7 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 | Document | What it covers |
 |---|---|
 | [ROADMAP.md](ROADMAP.md) · [id/ROADMAP.md](id/ROADMAP.md) | Long-term direction |
+| [ROADMAP-4.1.md](ROADMAP-4.1.md) | The proposed 4.1 release for 30 December 2026 (Indonesian) |
 | [ROADMAP-2027.md](ROADMAP-2027.md) | The proposed big update for 2027, ONCE 5.0 (Indonesian) |
 | [ROADMAP-4.0.2.md](ROADMAP-4.0.2.md) | The next fix release |
 | [ROADMAP-BACKEND-4.0.7.md](ROADMAP-BACKEND-4.0.7.md) | Backend hardening and optimisation for 4.0.7 (device tokens, backups, caching, channel reliability) |

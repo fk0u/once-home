@@ -36,6 +36,10 @@ Per-release details: [CHANGELOG.md](../CHANGELOG.md).
 - [#34](https://github.com/fk0u/once-home/issues/34) Auto-hiding player controls & [#37](https://github.com/fk0u/once-home/issues/37) Multi-TV / multi-controller physical verification
 - [#55](https://github.com/fk0u/once-home/issues/55) Signed & notarized macOS/Windows installers
 
+## Next: ONCE 4.1 (target 30 December 2026)
+
+- [ROADMAP-4.1.md](ROADMAP-4.1.md): the proposed release (Indonesian): photos and wallpaper by QR, a better D-pad, mouse and gamepad, screen mirroring, a Bluetooth remote.
+
 ## 2027: ONCE 5.0
 
 - [ROADMAP-2027.md](ROADMAP-2027.md): the proposed big update (Indonesian): light on 1 GB TVs, Tizen and full webOS, a live home screen.
