@@ -4,7 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
@@ -27,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,6 +36,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -67,6 +70,8 @@ fun RemoteScreen() {
     var showTvSettings by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(false) }
     var tv by remember { mutableStateOf<org.json.JSONObject?>(null) } // volume / channel reported by the TV
+    var blockedAt by remember { mutableLongStateOf(0L) } // the TV said another app is in front and it may not press keys there
+    LaunchedEffect(blockedAt) { if (blockedAt > 0) { kotlinx.coroutines.delay(12_000); blockedAt = 0 } }
     // TvLink calls back on its network thread; change screen state on the main thread only.
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     val link = remember(host, token) {
@@ -74,7 +79,8 @@ fun RemoteScreen() {
         else TvLink(host, token, { o -> main.post { online = o } }, tech.kousozo.tahoetv.core.ControlPlane.baseUrl).apply {
             onTvState = { s -> main.post { tv = s } }
             // "Kirim log" pressed on the TV: offer the share sheet here (the TV can't share files itself)
-            onCommand = { o -> if (o.optString("t") == "send_log") main.post { Report.send(c) { n -> n?.let { android.widget.Toast.makeText(c, it, android.widget.Toast.LENGTH_LONG).show() } } } }
+            onCommand = { o -> if (o.optString("t") == "input_blocked") main.post { blockedAt = System.currentTimeMillis() }
+                if (o.optString("t") == "send_log") main.post { Report.send(c) { n -> n?.let { android.widget.Toast.makeText(c, it, android.widget.Toast.LENGTH_LONG).show() } } } }
         }
     }
     DisposableEffect(link) { online = false; link?.open(); onDispose { link?.close() } }
@@ -85,7 +91,8 @@ fun RemoteScreen() {
     LaunchedEffect(link, online) { away = false; if (link != null && !online) { kotlinx.coroutines.delay(6000); away = true } }
     val haptic = LocalHapticFeedback.current
     fun key(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.key(k) }
-
+    fun down(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.keyDown(k) }
+    var swipe by remember { mutableStateOf(p.getBoolean("remote_swipe", false)) }
 
     if (showDevices) TvDevicesSheet({ showDevices = false }) { Nav.tab = 0 }
     if (showTvSettings && host.isNotBlank() && token.isNotEmpty()) TvSettingsSheet(host, token) { showTvSettings = false }
@@ -192,7 +199,9 @@ fun RemoteScreen() {
                         .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)) }
                 }
             }
-            DPad(onKey = ::key)
+            if (swipe) SwipePad(::key, ::down) { link?.keyUp(it) } else DPad(::key, ::down) { link?.keyUp(it) }
+            if (blockedAt > 0) Text(L("remote.blocked"), fontSize = TypeScale.Label, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 LabeledKey(Icons.AutoMirrored.Rounded.ArrowBack, L("common.back")) { key("back") }
                 LabeledKey(Icons.Rounded.Home, L("nav.home")) { key("home") }
@@ -200,12 +209,18 @@ fun RemoteScreen() {
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
             // D4b: the remote has no buzzer, so the phone takes over: the TV opens its search screen, this stays a full remote
-            androidx.compose.material3.TextButton(onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                runCatching { val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80); tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); main.postDelayed({ tg.release() }, 600) }
-                link?.key("find_remote")
-                android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
-            }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                RoundGlass(if (swipe) Icons.Rounded.Gamepad else Icons.Rounded.Swipe, L(if (swipe) "remote.swipe_off" else "remote.swipe_on")) {
+                    swipe = !swipe; p.edit().putBoolean("remote_swipe", swipe).apply()
+                }
+                androidx.compose.material3.TextButton(onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    runCatching { val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80); tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); main.postDelayed({ tg.release() }, 600) }
+                    link?.key("find_remote")
+                    android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
+                }, modifier = Modifier.weight(1f)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
+                if (link != null) RoundGlass(Icons.Rounded.Wallpaper, L("photo.to_tv")) { Nav.page = "phototv" } else Spacer(Modifier.size(48.dp))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
@@ -352,55 +367,98 @@ private fun KidsPinDialog(host: String, token: String, close: () -> Unit) {
         dismissButton = { TextButton(close) { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "common.cancel")) } })
 }
 
-/** Ring D-pad: accessible buttons on the ring (kept LTR in RTL locales), OK in the middle; swipe anywhere moves too. */
+/** A key with a real down and up: pressed at once, held while the finger stays. A screen reader's double tap is one press. */
 @Composable
-private fun DPad(onKey: (String) -> Unit) {
-    val c = LocalContext.current
+private fun Modifier.holdKey(k: String, label: String, src: MutableInteractionSource, press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit): Modifier {
+    val onDown by rememberUpdatedState(down)
+    val onUp by rememberUpdatedState(up)
+    return semantics { contentDescription = label; role = Role.Button; onClick { press(k); true } }
+        .pointerInput(k) {
+            awaitEachGesture {
+                val d = awaitFirstDown(); d.consume()
+                val p = androidx.compose.foundation.interaction.PressInteraction.Press(d.position)
+                src.tryEmit(p); onDown(k)
+                try {
+                    do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed })
+                } finally { onUp(k); src.tryEmit(androidx.compose.foundation.interaction.PressInteraction.Release(p)) }
+            }
+        }
+}
+
+/** One big field instead of buttons: every bit of travel is a step, a tap is OK, a still finger holds OK. */
+@Composable
+private fun SwipePad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
     val lang = PhoneRegion.language
-    val am = remember { c.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager }
-    var touchExploration by remember { mutableStateOf(am?.isTouchExplorationEnabled == true) }
-    DisposableEffect(am) {
-        if (am == null) return@DisposableEffect onDispose {}
-        val l = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
-        am.addTouchExplorationStateChangeListener(l)
-        onDispose { am.removeTouchExplorationStateChangeListener(l) }
+    val onPress by rememberUpdatedState(press)
+    val onDown by rememberUpdatedState(down)
+    val onUp by rememberUpdatedState(up)
+    val hint = tech.kousozo.tahoetv.core.I18n.get(lang, "remote.swipe_hint")
+    KeepLtr {
+        Box(
+            Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(28.dp))
+                .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f))))
+                .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, RoundedCornerShape(28.dp))
+                .semantics(mergeDescendants = true) {
+                    contentDescription = hint; role = Role.Button; onClick { onPress("ok"); true }
+                    customActions = listOf("up", "down", "left", "right").map { k ->
+                        androidx.compose.ui.semantics.CustomAccessibilityAction(tech.kousozo.tahoetv.core.I18n.get(lang, "remote.dir_$k")) { onPress(k); true }
+                    }
+                }
+                .pointerInput(Unit) {
+                    val step = 34.dp.toPx()
+                    awaitEachGesture {
+                        val d = awaitFirstDown(); d.consume()
+                        var from = d.position; var sliding = false; var holding = false
+                        try {
+                            while (true) {
+                                val e = if (sliding || holding) awaitPointerEvent()
+                                else withTimeoutOrNull((tech.kousozo.tahoetv.core.KeyHold.FIRST_REPEAT_MS - (android.os.SystemClock.uptimeMillis() - d.uptimeMillis)).coerceAtLeast(1)) { awaitPointerEvent() }
+                                if (e == null) { holding = true; onDown("ok"); continue }
+                                val ch = e.changes.firstOrNull { it.id == d.id } ?: break
+                                ch.consume()
+                                if (!ch.pressed) { if (!sliding && !holding) onPress("ok"); break }
+                                if (holding) continue
+                                val v = ch.position - from
+                                if (v.getDistance() > viewConfiguration.touchSlop) sliding = true // a slow swipe is not a held OK
+                                if (maxOf(abs(v.x), abs(v.y)) >= step) {
+                                    from = ch.position
+                                    onPress(if (abs(v.x) > abs(v.y)) (if (v.x > 0) "right" else "left") else (if (v.y > 0) "down" else "up"))
+                                }
+                            }
+                        } finally { if (holding) onUp("ok") }
+                    }
+                },
+            contentAlignment = Alignment.BottomCenter,
+        ) { Text(hint, Modifier.padding(16.dp), fontSize = TypeScale.Label, color = Tahoe.Dim, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
     }
-    var acc by remember { mutableStateOf(Offset.Zero) }
+}
+
+/** Ring D-pad: arrows and OK are held keys (kept LTR in RTL locales). */
+@Composable
+private fun DPad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
+    val lang = PhoneRegion.language
     val ring = 240.dp
     KeepLtr {
         Box(
             Modifier.size(ring).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f))))
-                .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, CircleShape)
-                .then(
-                    if (touchExploration) Modifier
-                    else Modifier.pointerInput(Unit) {
-                        detectDragGestures(onDragEnd = { acc = Offset.Zero }) { ch, d ->
-                            ch.consume(); acc += d
-                            if (abs(acc.x) > 160f || abs(acc.y) > 160f) {
-                                onKey(if (abs(acc.x) > abs(acc.y)) (if (acc.x > 0) "right" else "left") else (if (acc.y > 0) "down" else "up"))
-                                acc = Offset.Zero
-                            }
-                        }
-                    },
-                ),
+                .border(if (ThemePrefs.highContrast) 2.dp else 1.dp, Tahoe.Stroke, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             @Composable fun Arrow(icon: ImageVector, label: String, k: String, a: Alignment) {
                 val src = remember { MutableInteractionSource() }
-                val down by src.collectIsPressedAsState()
+                val pressed by src.collectIsPressedAsState()
                 val s by animateFloatAsState(
-                    if (down && !ThemePrefs.reduceMotion) 1.25f else 1f,
+                    if (pressed && !ThemePrefs.reduceMotion) 1.25f else 1f,
                     tween(if (ThemePrefs.reduceMotion) 0 else tech.kousozo.tahoetv.core.Brand.MOTION_PRESS, easing = EaseOutTahoe),
                     label = "arrow",
                 )
                 Box(
                     Modifier.align(a).size(66.dp).clip(CircleShape)
-                        .clickable(src, null, role = Role.Button) { onKey(k) }
-                        .semantics { contentDescription = label },
+                        .holdKey(k, label, src, press, down, up),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(icon, null, tint = if (down) Tahoe.Accent else Tahoe.Dim, modifier = Modifier.size(30.dp).scale(s))
+                    Icon(icon, null, tint = if (pressed) Tahoe.Accent else Tahoe.Dim, modifier = Modifier.size(30.dp).scale(s))
                 }
             }
             Arrow(Icons.Rounded.KeyboardArrowUp, tech.kousozo.tahoetv.core.I18n.get(lang, "remote.dir_up"), "up", Alignment.TopCenter)
@@ -418,8 +476,7 @@ private fun DPad(onKey: (String) -> Unit) {
             Box(
                 Modifier.size(96.dp).scale(s).clip(CircleShape).background(Tahoe.Accent)
                     .then(if (ThemePrefs.highContrast) Modifier.border(2.dp, Tahoe.Text, CircleShape) else Modifier)
-                    .clickable(okSrc, null, role = Role.Button) { onKey("ok") }
-                    .semantics { contentDescription = tech.kousozo.tahoetv.core.I18n.get(lang, "a11y.dpad_ok") },
+                    .holdKey("ok", tech.kousozo.tahoetv.core.I18n.get(lang, "a11y.dpad_ok"), okSrc, press, down, up),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("OK", fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, color = Tahoe.OnAccent)

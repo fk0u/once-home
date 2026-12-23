@@ -14,6 +14,9 @@ final class Avatar {
     /** New avatar_url from the phone: drop the cached photo so the next view downloads it. */
     static void reset(Context c) { cached = null; file(c).delete(); }
 
+    /** A photo sent straight from a phone replaced the file: show it, and don't let an account without a photo remove it. */
+    static void received(Context c) { cached = null; Cfg.p(c).edit().putBoolean("avatar_local", true).apply(); }
+
     /** Calls `done` on the main thread with the photo (cached immediately if present, fetched otherwise). */
     static void load(Context c, Cb<Bitmap> done) {
         if (cached != null) { done.accept(cached); return; }
@@ -26,15 +29,14 @@ final class Avatar {
                 if (!f.exists()) return; // no photo: keep the icon, skip two failed decodes
                 BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(f.getPath(), o);
-                o.inSampleSize = 1; while (Math.max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 256) o.inSampleSize *= 2;
+                o.inSampleSize = 1; while (Math.min(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= 256) o.inSampleSize *= 2;
                 o.inJustDecodeBounds = false;
                 Bitmap bm = BitmapFactory.decodeFile(f.getPath(), o);
                 if (bm == null) return;
-                Bitmap scaled = Bitmap.createScaledBitmap(bm, 256, 256, true);
-                if (scaled != bm) bm.recycle();
+                Bitmap scaled = Pictures.square(bm, 256);
                 cached = scaled;
                 ui.post(() -> done.accept(cached));
-            } catch (Exception ignored) {}
+            } catch (Exception | OutOfMemoryError ignored) {} // keep the icon
         });
     }
 

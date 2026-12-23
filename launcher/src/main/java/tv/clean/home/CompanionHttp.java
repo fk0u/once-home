@@ -19,6 +19,9 @@ final class CompanionHttp {
         try {
             if (uri.equals("/") || uri.equals("/index.html")) return c.asset("web/index.html", "text/html; charset=utf-8");
             if (uri.equals("/setup") || uri.equals("/setup.html")) return c.asset("web/setup.html", "text/html; charset=utf-8");
+            if (uri.equals("/photo")) return c.asset("web/photo.html", "text/html; charset=utf-8");
+            if (uri.equals("/photo/info")) return photoInfo(c, s);
+            if (uri.equals("/upload") && s.getMethod() == NanoHTTPD.Method.POST && s.getHeaders().containsKey(TICKET)) return photoUpload(c, s);
             if (uri.equals("/manifest.webmanifest")) return c.asset("web/manifest.webmanifest", "application/manifest+json");
             if (uri.equals("/pair") && s.getMethod() == NanoHTTPD.Method.POST) return c.pair(s);
             if (uri.equals("/pair/request") && s.getMethod() == NanoHTTPD.Method.POST) return c.pairRequest(s);
@@ -32,6 +35,7 @@ final class CompanionHttp {
                         .put("proto", Protocol.VERSION)
                         .put("roles", "receiver"));
             }
+            if (!c.authed(s) && uri.equals("/upload")) Companion.drain(s);
             if (!c.authed(s)) return Companion.json(NanoHTTPD.Response.Status.UNAUTHORIZED, new JSONObject().put("error", "pair first"));
             if (uri.equals("/settings")) return handleSettings(c, s);
             if (uri.equals("/viewer") && s.getMethod() == NanoHTTPD.Method.POST) return handleViewer(c, s);
@@ -50,6 +54,41 @@ final class CompanionHttp {
             return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.INTERNAL_ERROR, "text/plain", String.valueOf(e.getMessage()));
         }
         return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, "text/plain", "not found");
+    }
+
+    /** Header with the photo QR's ticket; a header, so no other web page can send it for the visitor. */
+    private static final String TICKET = "x-once-photo";
+
+    /** The photo page's words in the visitor's language, and whether its ticket (or the paired session) still works. */
+    private static NanoHTTPD.Response photoInfo(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        java.util.List<String> q = s.getParameters().get("lang");
+        String lang = q == null || q.isEmpty() ? "" : q.get(0);
+        if (!tech.kousozo.tahoetv.core.Region.INSTANCE.getLANGUAGES().contains(lang)) lang = "en";
+        JSONObject words = new JSONObject();
+        for (String k : PHOTO_WORDS) words.put(k, tech.kousozo.tahoetv.core.I18n.get(lang, "photo." + k));
+        return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject()
+                .put("ok", c.authed(s) || c.photoTicket.valid(s.getHeaders().get(TICKET)))
+                .put("tv", c.tvName())
+                .put("classic", Cfg.plain(c.ctx))
+                .put("rtl", tech.kousozo.tahoetv.core.I18n.isRtl(lang)).put("lang", lang)
+                .put("words", words));
+    }
+
+    private static final String[] PHOTO_WORDS = {"title", "sub", "avatar", "avatar_sub", "wall", "wall_sub", "pick", "send", "sending", "done", "again",
+            "zoom", "crop_hint", "expired", "err_failed", "err_profile", "err_space", "err_open", "classic"};
+
+    private static NanoHTTPD.Response photoUpload(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        String t = s.getHeaders().get(TICKET);
+        String kind = s.getParms().getOrDefault("kind", "");
+        if (!kind.equals("avatar") && !kind.equals("wallpaper") || !c.photoTicket.use(t)) {
+            Companion.drain(s);
+            NanoHTTPD.Response r = Companion.json(NanoHTTPD.Response.Status.UNAUTHORIZED, new JSONObject().put("code", "expired").put("error", "kode foto sudah tidak berlaku"));
+            r.closeConnection(true);
+            return r;
+        }
+        NanoHTTPD.Response r = null;
+        try { r = c.upload(s); return r; }
+        finally { if (r == null || r.getStatus() != NanoHTTPD.Response.Status.OK) c.photoTicket.giveBack(t); }
     }
 
     private static NanoHTTPD.Response tooLargeResponse() throws Exception {

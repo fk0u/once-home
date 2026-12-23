@@ -29,6 +29,7 @@ final class Companion extends NanoWSD {
 
     interface Listener {
         void onKey(String key);
+        void onKeyAction(String key, String action); // down | hold | up, from a phone that knows held keys
         void onLaunch(String pkg);
         void onUrl(String url);
         void onAsk(String text);
@@ -361,24 +362,60 @@ final class Companion extends NanoWSD {
         return new String(b, 0, got, "UTF-8");
     }
 
-    /** Raw body upload: /upload?token=…&kind=photo|wallpaper|adzan&name=file.jpg */
+    /** What the photo QR code on the TV opens: uploads only, for ten minutes (see PhotoTicket). */
+    final tech.kousozo.tahoetv.core.PhotoTicket photoTicket = new tech.kousozo.tahoetv.core.PhotoTicket();
+    String photoUrl() { return "http://" + ip() + ":" + PORT + "/photo#t=" + photoTicket.issue(); }
+
+    /** Reads and drops what the sender is still sending (a few MB, a few seconds): closing earlier resets the connection,
+     *  and the phone would read "can't reach the TV" instead of the reason. */
+    static void drain(IHTTPSession s) {
+        try {
+            long left = Math.min(DRAIN_MAX, Long.parseLong(s.getHeaders().getOrDefault("content-length", "0").trim())), until = android.os.SystemClock.elapsedRealtime() + 8000;
+            InputStream in = s.getInputStream();
+            byte[] b = new byte[16384]; int n;
+            while (left > 0 && android.os.SystemClock.elapsedRealtime() < until && (n = in.read(b, 0, (int) Math.min(b.length, left))) > 0) left -= n;
+        } catch (IOException | NumberFormatException ignored) {}
+    }
+    private static final long DRAIN_MAX = 16L * 1024 * 1024;
+
+    private static Response refuse(Response.Status st, String code, String error) throws Exception {
+        Response r = json(st, new JSONObject().put("code", code).put("error", error));
+        r.closeConnection(true); // the body was not read to its end: this connection can't carry another request
+        return r;
+    }
+
+    /** Raw body upload: /upload?kind=photo|wallpaper|avatar|adzan&name=file.jpg. Pictures are checked and re-encoded
+     *  ([Pictures]) before anything on screen changes; a body that stops early is thrown away. */
     Response upload(IHTTPSession s) throws Exception {
         String kind = s.getParms().getOrDefault("kind", "photo");
         String dirName = kind.equals("wallpaper") ? "wallpapers" : kind.equals("adzan") ? "adzan" : "photos";
+        boolean avatar = kind.equals("avatar"), picture = !kind.equals("adzan");
         String name = new File(s.getParms().getOrDefault("name", "upload")).getName().replaceAll("[^A-Za-z0-9._-]", "_");
         if (kind.equals("adzan")) name = name.toLowerCase(Locale.ROOT).contains("subuh") ? "adzan_subuh.mp3" : "adzan.mp3";
-        else if (!name.matches("(?i).*\\.(jpe?g|png|webp)")) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "bukan gambar"));
-        if (kind.equals("wallpaper") && "guest".equals(ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
-            return json(Response.Status.FORBIDDEN, new JSONObject().put("error", "profil tamu memakai latar tema")); // a guest Home always shows the theme's background
+        if (avatar || kind.equals("wallpaper")) { // guest and kids Homes keep the theme's background and their own icon
+            String prof = ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main");
+            if ("guest".equals(prof) || Kids.PROFILE.equals(prof)) { drain(s); return refuse(Response.Status.FORBIDDEN, "profile", "profil anak dan tamu memakai latar tema"); }
+        }
         long len = Long.parseLong(s.getHeaders().getOrDefault("content-length", "0"));
-        if (len <= 0 || len > MAX_UPLOAD) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "ukuran tidak valid"));
+        if (len <= 0 || len > MAX_UPLOAD) return refuse(Response.Status.BAD_REQUEST, "size", "ukuran tidak valid");
         File dir = ctx.getExternalFilesDir(dirName);
         if (dir == null) throw new IOException("storage unavailable");
-        File out = new File(dir, (kind.equals("adzan") ? "" : System.currentTimeMillis() + "_") + name);
-        try (InputStream in = s.getInputStream(); OutputStream o = new FileOutputStream(out)) {
-            byte[] buf = new byte[16384]; long left = len; int n;
-            while (left > 0 && (n = in.read(buf, 0, (int) Math.min(buf.length, left))) > 0) { o.write(buf, 0, n); left -= n; }
-        }
+        if (dir.getUsableSpace() < len + 50L * 1024 * 1024) { drain(s); return refuse(Response.Status.BAD_REQUEST, "space", "ruang TV hampir penuh"); }
+        File tmp = File.createTempFile("up_", ".part", ctx.getCacheDir());
+        File out = avatar ? Avatar.file(ctx) : new File(dir, picture ? System.currentTimeMillis() + "_" + name.replaceAll("\\.[^.]*$", "") + ".jpg" : name);
+        try {
+            long left = len;
+            try (OutputStream o = new FileOutputStream(tmp)) {
+                InputStream in = s.getInputStream();
+                byte[] buf = new byte[16384]; int n;
+                while (left > 0 && (n = in.read(buf, 0, (int) Math.min(buf.length, left))) > 0) { o.write(buf, 0, n); left -= n; }
+            } catch (java.net.SocketTimeoutException e) { left = Math.max(1, left); }
+            if (left != 0) return refuse(Response.Status.BAD_REQUEST, "cut", "kiriman terputus");
+            if (picture) { if (!Pictures.store(tmp, out, avatar)) return json(Response.Status.BAD_REQUEST, new JSONObject().put("code", "image").put("error", "gambar tidak bisa dibuka")); }
+            else Pictures.move(tmp, out);
+        } finally { tmp.delete(); }
+        if (kind.equals("wallpaper")) Hero.choose(ctx, out);
+        if (avatar) Avatar.received(ctx);
         ui.post(() -> l.onUploaded(kind));
         return json(Response.Status.OK, new JSONObject().put("saved", out.getName()));
     }
@@ -428,7 +465,7 @@ final class Companion extends NanoWSD {
     private String welcomePayload() {
         Protocol.Welcome w = new Protocol.Welcome(
                 Protocol.VERSION, deviceId(), "ONCE", appVersion(),
-                Arrays.asList("hls", "dash", "ac3", "hevc"));
+                Arrays.asList("hls", "dash", "ac3", "hevc", "input2", "picture"));
         return Protocol.encode(w, "s-" + serverSeq.incrementAndGet(), System.currentTimeMillis(), deviceId(), false).toString();
     }
 
@@ -469,7 +506,8 @@ final class Companion extends NanoWSD {
                 return true;
             }
             ui.post(() -> {
-                if (msg instanceof Protocol.Key) l.onKey(((Protocol.Key) msg).getKey());
+                if (msg instanceof Protocol.KeyAction) l.onKeyAction(((Protocol.KeyAction) msg).getKey(), ((Protocol.KeyAction) msg).getAction());
+                else if (msg instanceof Protocol.Key) l.onKey(((Protocol.Key) msg).getKey());
                 else if (msg instanceof Protocol.ViewerSync) Onboarding.fromPhone(ctx, ((Protocol.ViewerSync) msg).getJson());
                 else if (msg instanceof Protocol.ViewerPatch) Onboarding.fromPhone(ctx, ((Protocol.ViewerPatch) msg).getPatch().toString());
                 else if (msg instanceof Protocol.AccountLink) { Protocol.AccountLink al = (Protocol.AccountLink) msg; Acct.link(ctx, al.getUrl(), al.getToken(), al.getEmail()); }

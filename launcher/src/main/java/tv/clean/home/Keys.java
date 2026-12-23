@@ -45,6 +45,13 @@ public class Keys extends AccessibilityService {
         if (n != null) n.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
     }
 
+    /** OK held on the phone: the focused item's own "hold" action (menus in most TV apps). */
+    void longPress() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        AccessibilityNodeInfo f = root == null ? null : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (f != null) f.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
+    }
+
     /** Phone keyboard → the focused text field of the app in front (e.g. YouTube search). */
     void type(String text) {
         AccessibilityNodeInfo root = getRootInActiveWindow();

@@ -96,11 +96,10 @@
 
     <div class="eyebrow">Kirim ke TV</div>
     <div class="field"><input id="url" type="url" placeholder="Link YouTube atau web" enterkeyhint="go"><button id="sendUrl">Buka</button></div>
-    <div class="row" style="grid-template-columns:1fr 1fr 1fr">
-      <button id="photoBtn">Kirim foto</button><button id="wallBtn">Wallpaper TV</button><button id="adzanBtn">Suara adzan</button>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <button id="avatarBtn">Foto profil</button><button id="photoBtn">Kirim foto</button><button id="wallBtn">Wallpaper TV</button><button id="adzanBtn">Suara adzan</button>
     </div>
     <input id="photos" type="file" accept="image/*" multiple class="hidden">
-    <input id="wall" type="file" accept="image/*" class="hidden">
     <input id="adzan" type="file" accept="audio/mpeg,audio/*" class="hidden">
     <p class="muted">Foto dari Google Photos: pilih lewat “Kirim foto” → Google Photos di HP. Foto masuk ke slideshow & screensaver. “Wallpaper TV” langsung jadi latar Home.</p>
 
@@ -109,7 +108,7 @@
   </main>
   <div id="toast"></div>
 
-<script>
+<script type="module">
 const $ = s => document.querySelector(s);
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
 let token = localStorage.getItem('tahoe_token'), ws, retry = 0;
@@ -124,12 +123,14 @@ async function pair(code) {
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onopen = () => { retry = 0; $('#dot').classList.add('on'); };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'input_blocked') toast('Di aplikasi lain, izinkan dulu: TV → Pengaturan → Remote HP di aplikasi lain'); } catch (x) {} };
   ws.onclose = e => {
     $('#dot').classList.remove('on');
     if (e.reason === 'pair first' || e.reason === 'unpaired') return logout();
     setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
   };
 }
+setInterval(() => { if (ws && ws.readyState === 1 && !document.hidden) ws.send('{"t":"ping"}'); }, 3000); // the TV drops a link that is silent for 5 s
 const send = o => ws && ws.readyState === 1 ? ws.send(JSON.stringify(o)) : toast('Belum tersambung');
 
 async function loadApps() {
@@ -153,12 +154,19 @@ function show() {
   if (token) { connect(); loadApps(); }
 }
 
-// Remote buttons (with hold-to-repeat for arrows)
+// Remote buttons. Arrows and OK are held keys: the TV repeats them itself while it keeps hearing from us.
+const HELD = ['up','down','left','right','ok'];
 document.querySelectorAll('[data-k]').forEach(b => {
   let h;
-  const fire = () => { send({ t:'key', k:b.dataset.k }); navigator.vibrate && navigator.vibrate(8); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); fire(); if (['up','down','left','right'].includes(b.dataset.k)) h = setTimeout(function rep() { fire(); h = setTimeout(rep, 110); }, 420); });
-  ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(h)));
+  const k = b.dataset.k, held = HELD.includes(k);
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); navigator.vibrate && navigator.vibrate(8);
+    if (!held) return send({ t:'key', k });
+    clearInterval(h); send({ t:'key2', k, a:'down' });
+    h = setInterval(() => ws && ws.readyState === 1 && send({ t:'key2', k, a:'hold' }), 150);
+  });
+  if (held) ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (!h) return; clearInterval(h); h = 0; if (ws && ws.readyState === 1) send({ t:'key2', k, a:'up' }); }));
+  b.addEventListener('click', e => { if (e.detail === 0) send({ t:'key', k }); }); // keyboard and screen readers
 });
 document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => send({ t:'volume', d:+b.dataset.vol }));
 
@@ -198,13 +206,7 @@ $('#photos').onchange = async e => {
   }
   toast(`${ok} foto terkirim`); e.target.value = '';
 };
-$('#wallBtn').onclick = () => $('#wall').click();
-$('#wall').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  toast('Mengirim wallpaper…');
-  try { await upload(await shrink(f), 'wallpaper', 'wall_' + Date.now() + '.jpg'); toast('Wallpaper terpasang di TV'); } catch (err) { toast('Gagal: ' + err.message); }
-  e.target.value = '';
-};
+$('#wallBtn').onclick = $('#avatarBtn').onclick = () => { location.href = '/photo'; }; // crop, then send
 $('#adzanBtn').onclick = () => $('#adzan').click();
 $('#adzan').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -219,7 +221,9 @@ $('#tabRemote').onclick = () => tab(false); $('#tabPad').onclick = () => tab(tru
 $('#pairBtn').onclick = async () => { try { await pair($('#code').value.trim()); show(); } catch (e) { toast(e.message); } };
 $('#unpair').onclick = logout;
 const qcode = new URLSearchParams(location.search).get('code');
-if (!token && qcode) pair(qcode).then(() => { history.replaceState(null, '', '/'); show(); }).catch(() => { $('#code').value = qcode; show(); });
+// A fresh QR also rescues a browser whose old access was removed on the TV.
+const works = async () => !!token && await fetch('/apps', { headers: { 'Authorization': 'Bearer ' + token } }).then(r => r.status !== 401, () => true);
+if (qcode && !(await works())) await pair(qcode).then(() => { history.replaceState(null, '', '/'); show(); }).catch(() => { $('#code').value = qcode; show(); });
 else show();
 </script>
 </body>

@@ -108,9 +108,32 @@ final class Hero extends FrameLayout {
      *  the phone, else the theme's) or "daily" (the free daily photo plus the phone's photos, the old behaviour). */
     static String wallPick(Context c) {
         SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
-        if ("guest".equals(p.getString("profile", "main"))) return "theme";
-        String v = p.getString("wall_pick", "theme");
-        return "mine".equals(v) || "daily".equals(v) ? v : "theme";
+        String prof = p.getString("profile", "main"), v = p.getString("wall_pick", "theme");
+        if ("guest".equals(prof)) return "theme";
+        if (Kids.PROFILE.equals(prof) && !"daily".equals(v)) return "theme"; // family photos stay out of the kids Home
+        if ("one".equals(v) && chosen(c) == null) return "theme";
+        return "one".equals(v) || "mine".equals(v) || "daily".equals(v) ? v : "theme";
+    }
+
+    /** The one picture chosen on a phone; it stays until another is chosen ("mine" and "daily" take turns). */
+    static File chosen(Context c) {
+        String f = c.getSharedPreferences("home", Context.MODE_PRIVATE).getString("wall_file", "");
+        if (f.isEmpty()) return null;
+        File x = new File(f);
+        return x.exists() ? x : null;
+    }
+
+    static void choose(Context c, File f) {
+        c.getSharedPreferences("home", Context.MODE_PRIVATE).edit().putString("wall_file", f.getPath()).putString("wall_pick", "one").commit();
+    }
+
+    /** [f] is gone: when it was the background, the theme's own comes back. */
+    static void unchoose(Context c, File f) {
+        SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
+        if (!f.getPath().equals(p.getString("wall_file", ""))) return;
+        SharedPreferences.Editor e = p.edit().remove("wall_file");
+        if ("one".equals(p.getString("wall_pick", "theme"))) e.putString("wall_pick", "theme");
+        e.commit();
     }
 
     /** Photos sent from the phone (Settings → Wallpaper → My photos). */
@@ -230,7 +253,11 @@ final class Hero extends FrameLayout {
         SharedPreferences p = ctx.getSharedPreferences("home", Context.MODE_PRIVATE);
         WallpaperProvider.Source src = WallpaperProvider.Source.fromKey(p.getString("wall_source", "auto"));
         String pick = wallPick(ctx);
+        // Material Flow writes straight on the background: a viewer's photo can be any brightness, the theme's own ones are made for it
+        android.graphics.ColorFilter veil = Flow.on(ctx) && ("one".equals(pick) || "mine".equals(pick)) ? new android.graphics.PorterDuffColorFilter(0x8C15101C, android.graphics.PorterDuff.Mode.SRC_ATOP) : null;
+        ui.post(() -> { back.setColorFilter(veil); front.setColorFilter(veil); });
         if ("theme".equals(pick)) return; // the look's own background
+        if ("one".equals(pick)) { File f = chosen(ctx); if (f != null) walls.add(f.getPath()); wallIndex = 0; return; }
         String mode = wallMode(ctx);
         if ("daily".equals(pick) && "default".equals(mode) && src == WallpaperProvider.Source.GRADIENT) return;
         if ("mine".equals(pick) || "daily".equals(pick)) { // the phone's photos join the daily one
@@ -309,13 +336,10 @@ final class Hero extends FrameLayout {
         maybeRefreshApiWallpaper(true);
     }
 
-    /** A photo just sent from the phone: show it now (the newest file), then rotate from there. */
+    /** A wallpaper just chosen on a phone (see [choose]): show it now. */
     void showNewest() {
         if (Cfg.plain(getContext())) return;
         loadWalls();
-        long best = -1;
-        for (int i = 0; i < walls.size(); i++) { long t = new File(walls.get(i)).lastModified(); if (t > best) { best = t; wallIndex = i; } }
-        getContext().getSharedPreferences("home", Context.MODE_PRIVATE).edit().putInt("wp", wallIndex).apply();
         showWall(true);
     }
 
@@ -324,7 +348,7 @@ final class Hero extends FrameLayout {
     /** Shows the next photo; false when there is none to switch to (no photos, or a variation keeps its own picture). */
     boolean nextWall() {
         ui.removeCallbacks(rotate);
-        if (walls.isEmpty()) return false;
+        if (walls.size() < 2) return false;
         wallIndex = (wallIndex + 1) % walls.size();
         getContext().getSharedPreferences("home", Context.MODE_PRIVATE).edit().putInt("wp", wallIndex).apply();
         showWall(true);
@@ -353,7 +377,7 @@ final class Hero extends FrameLayout {
             }
             return;
         }
-        if (!Cfg.lite(getContext())) ui.postDelayed(rotate, rotateMinutes * 60_000L); // Lite: one wallpaper, no crossfades
+        if (!Cfg.lite(getContext()) && walls.size() > 1) ui.postDelayed(rotate, rotateMinutes * 60_000L); // Lite: one wallpaper, no crossfades
         String path = walls.get(wallIndex % walls.size());
         String attr = attributions.getOrDefault(path, "");
         decode(path, bm -> {
@@ -479,12 +503,11 @@ final class Hero extends FrameLayout {
 
     void decode(String path, Cb<Bitmap> done) {
         decoder.execute(() -> {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true; BitmapFactory.decodeFile(path, o);
-            o.inSampleSize = 1; while (o.outWidth / (o.inSampleSize * 2) >= W) o.inSampleSize *= 2;
-            o.inJustDecodeBounds = false; o.inPreferredConfig = Bitmap.Config.RGB_565;
-            Bitmap bm = BitmapFactory.decodeFile(path, o);
-            if (bm != null) ui.post(() -> done.accept(bm));
+            Bitmap bm = Pictures.forView(path, W, getResources().getDisplayMetrics().heightPixels);
+            ui.post(() -> {
+                if (bm != null) done.accept(bm);
+                else if (wallBitmap == null && contextual == null && !walls.isEmpty()) { walls.clear(); showWall(false); } // unreadable: the theme's own background, not a black screen
+            });
         });
     }
 

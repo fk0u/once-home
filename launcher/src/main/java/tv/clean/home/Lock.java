@@ -99,15 +99,7 @@ public class Lock extends DreamService {
 
         void displayPhoto(String path, boolean fade) {
             Hero.decoder.execute(() -> {
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inJustDecodeBounds = true;
-                BitmapFactory.decodeFile(path, o);
-                int s = 1;
-                while (o.outWidth / s > 1920 || o.outHeight / s > 1080) s *= 2;
-                o.inJustDecodeBounds = false;
-                o.inSampleSize = s;
-                o.inPreferredConfig = Bitmap.Config.RGB_565;
-                Bitmap bm = BitmapFactory.decodeFile(path, o);
+                Bitmap bm = Pictures.forView(path, 1920, 1080);
                 if (bm == null) return;
                 ui.post(() -> {
                     if (stopped || !isAttachedToWindow()) return;
@@ -245,7 +237,7 @@ public class Lock extends DreamService {
             KEYS = keys.toArray(new String[0]);
             cards = new LinearLayout[KEYS.length];
             for (int i = 0; i < KEYS.length; i++) {
-                if ("main".equals(KEYS[i])) cards[i] = card(c, initials(me), Ui.ACCENT, me, null);
+                if ("main".equals(KEYS[i])) { cards[i] = card(c, initials(me), Ui.ACCENT, me, null); photo(c, (FrameLayout) cards[i].getChildAt(0)); }
                 else if (Kids.PROFILE.equals(KEYS[i])) {
                     String kidsLbl = tech.kousozo.tahoetv.core.I18n.get(lang2, "tv.lock_kids");
                     cards[i] = card(c, kidsLbl.isEmpty() ? "A" : kidsLbl.substring(0, 1).toUpperCase(), tech.kousozo.tahoetv.core.Brand.PINE, kidsLbl,
@@ -308,6 +300,17 @@ public class Lock extends DreamService {
             cap.setVisibility(caption == null ? View.INVISIBLE : View.VISIBLE); // keeps the three columns level
             card.addView(cap, cl);
             return card;
+        }
+
+        /** The viewer's own photo in place of the initials, once it is read. */
+        private void photo(Context c, FrameLayout tile) {
+            Avatar.load(c, bm -> {
+                android.widget.ImageView ph = new android.widget.ImageView(c);
+                ph.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                ph.setImageBitmap(bm);
+                tile.setClipToOutline(true); // the tile's rounded square
+                tile.addView(ph, new FrameLayout.LayoutParams(-1, -1));
+            });
         }
 
         void render() {

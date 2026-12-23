@@ -1600,7 +1600,7 @@ object I18n {
         "tv.lock_who_title" to "Who's watching?",
         "tv.lock_who_sub" to "Each profile has its own dock and history.",
         "tv.onboarding_phone_hint" to "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.",
-    )
+    ) + I18nPhone.EN
 
     private val ID = mapOf(
         "nav.home" to "Beranda",
@@ -3196,7 +3196,7 @@ object I18n {
         "tv.lock_who_title" to "Siapa yang menonton?",
         "tv.lock_who_sub" to "Setiap profil punya dock dan riwayatnya sendiri.",
         "tv.onboarding_phone_hint" to "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.",
-    )
+    ) + I18nPhone.ID
 
     private val ZH = mapOf(
         "nav.home" to "首页",
@@ -4792,7 +4792,7 @@ object I18n {
         "tv.lock_who_title" to "谁在看电视？",
         "tv.lock_who_sub" to "每个档案都有各自的程序坞和观看历史。",
         "tv.onboarding_phone_hint" to "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。",
-    )
+    ) + I18nPhone.ZH
 
     /** Built-in, always-complete tables. */
     internal val BUILT_IN = mapOf("en" to EN, "id" to ID, "zh" to ZH)

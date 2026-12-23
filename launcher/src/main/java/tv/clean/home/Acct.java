@@ -124,10 +124,10 @@ final class Acct {
         boolean avatar = kind.equals("avatar");
         File out = avatar ? Avatar.file(c) : new File(wallDir(c), "account_wallpaper.jpg");
         String stamp = id + ":" + dim;
-        if (id.isEmpty()) { if (p(c).contains("have_" + kind)) { out.delete(); p(c).edit().remove("have_" + kind).apply(); if (avatar) Avatar.cached = null; } return; }
+        if (id.isEmpty()) { if (p(c).contains("have_" + kind)) { if (!avatar || !Cfg.p(c).getBoolean("avatar_local", false)) out.delete(); if (!avatar) Hero.unchoose(c, out); p(c).edit().remove("have_" + kind).apply(); if (avatar) Avatar.cached = null; } return; }
         if (stamp.equals(p(c).getString("have_" + kind, "")) && out.exists()) return;
         byte[] raw = a.downloadFile(id);
-        if (avatar) { try (FileOutputStream f = new FileOutputStream(out)) { f.write(raw); } Avatar.cached = null; }
+        if (avatar) { try (FileOutputStream f = new FileOutputStream(out)) { f.write(raw); } Avatar.cached = null; Cfg.p(c).edit().remove("avatar_local").apply(); }
         else { // the darkness chosen on the phone is baked into the picture once, so showing it costs nothing at runtime
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
@@ -150,6 +150,7 @@ final class Acct {
                 m.recycle();
             }
         }
+        if (!avatar && !p(c).getString("have_" + kind, "").startsWith(id + ":")) Hero.choose(c, out); // a new picture chosen on the phone becomes the background; a new darkness alone does not
         p(c).edit().putString("have_" + kind, stamp).apply();
     }
 
