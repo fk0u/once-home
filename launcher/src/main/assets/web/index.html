@@ -109,7 +109,7 @@
     <div class="eyebrow">Kirim ke TV</div>
     <div class="field"><input id="url" type="url" placeholder="Link YouTube atau web" enterkeyhint="go"><button id="sendUrl">Buka</button></div>
     <div class="row" style="grid-template-columns:1fr 1fr">
-      <button id="avatarBtn">Foto profil</button><button id="photoBtn">Kirim foto</button><button id="wallBtn">Wallpaper TV</button><button id="adzanBtn">Suara adzan</button>
+      <button id="avatarBtn">Foto profil</button><button id="photoBtn">Kirim foto</button><button id="wallBtn">Wallpaper TV</button><button id="adzanBtn">Suara adzan</button><button id="showBtn" style="grid-column:1/-1">Putar foto &amp; video di TV</button>
     </div>
     <input id="photos" type="file" accept="image/*" multiple class="hidden">
     <input id="adzan" type="file" accept="audio/mpeg,audio/*" class="hidden">
@@ -220,6 +220,7 @@ $('#photos').onchange = async e => {
   toast(`${ok} foto terkirim`); e.target.value = '';
 };
 $('#wallBtn').onclick = $('#avatarBtn').onclick = () => { location.href = '/photo'; }; // crop, then send
+$('#showBtn').onclick = () => { location.href = '/send'; }; // plays them there, nothing is saved
 $('#adzanBtn').onclick = () => $('#adzan').click();
 $('#adzan').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;

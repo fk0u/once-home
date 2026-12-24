@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15100d">
+<meta name="referrer" content="no-referrer">
+<title>ONCE</title>
+<style>
+  :root { color-scheme:dark; --bg:#15100d; --card:#211a16; --rim:rgba(255,246,236,.16); --text:#fff6ec; --dim:rgba(255,246,236,.72); --accent:#f3a34e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system,"SF Pro Text",Inter,Roboto,system-ui,sans-serif; }
+  body { min-height:100vh; min-height:100dvh; }
+  main { max-width:600px; margin:0 auto; padding:max(24px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom)); }
+  .brand { font-weight:700; letter-spacing:.06em; font-size:14px; color:var(--accent); }
+  h1 { font-size:28px; line-height:1.15; margin:10px 0 6px; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  p { margin:0; color:var(--dim); }
+  button { font:inherit; color:inherit; cursor:pointer; border:1px solid var(--rim); background:var(--card); border-radius:20px; min-height:52px; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  button:disabled { opacity:.4; cursor:default; }
+  .go { width:100%; background:var(--accent); color:#1c1208; font-weight:700; border:0; }
+  #drop { margin-top:22px; padding:34px 20px 20px; border:1.5px dashed var(--rim); border-radius:26px; text-align:center; transition:border-color .15s, background .15s; }
+  body.over #drop { border-color:var(--accent); background:rgba(243,163,78,.1); }
+  #drop svg { width:56px; height:56px; stroke:var(--accent); } #drop p { margin:10px 0 20px; font-size:14px; }
+  @media (hover:none) { #dt { display:none; } #drop { border:0; padding:8px 0 0; } #drop svg { display:none; } }
+  #num { width:100%; margin:20px 0 14px; padding:14px; border-radius:20px; border:1px solid var(--rim); background:var(--card); color:var(--text); font:inherit; font-size:32px; font-weight:300; letter-spacing:.3em; text-align:center; }
+  #view { position:relative; margin-top:18px; aspect-ratio:16/9; background:#000; border-radius:22px; overflow:hidden; display:grid; place-items:center; }
+  #view > * { grid-area:1/1; } #view video, #view img { width:100%; height:100%; object-fit:contain; position:absolute; inset:0; }
+  #busy { width:38px; height:38px; border-radius:50%; border:3px solid rgba(255,255,255,.25); border-top-color:#fff; animation:r 1s linear infinite; z-index:1; }
+  @keyframes r { to { transform:rotate(1turn); } }
+  @media (prefers-reduced-motion:reduce) { #busy { animation-duration:4s; } }
+  .time { display:flex; gap:12px; align-items:center; margin-top:14px; font-size:14px; color:var(--dim); font-variant-numeric:tabular-nums; direction:ltr; }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--accent); height:32px; }
+  .keys { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:10px; margin:14px 0; }
+  .keys svg { width:26px; height:26px; fill:currentColor; display:block; margin:auto; } [dir=rtl] .keys .flip svg { transform:scaleX(-1); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; } .two button { padding:8px 12px; line-height:1.25; }
+  #play { background:var(--accent); color:#1c1208; border:0; }
+  #note { margin-top:16px; min-height:24px; color:var(--text); } #note.bad { color:#ffb4a6; }
+  #name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">ONCE<span id="tv"></span></div>
+  <form id="code" hidden>
+    <h1 class="wt"></h1><p id="cs"></p>
+    <input id="num" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" aria-labelledby="cs">
+    <button class="go" id="enter"></button>
+  </form>
+  <section id="pick" hidden>
+    <h1 class="wt"></h1><p id="s"></p>
+    <div id="drop">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 20.5h8M12 13.5v-6M9.2 10 12 7.2 14.8 10"/></svg>
+      <p id="dt"></p>
+      <button class="go" id="choose"></button>
+    </div>
+  </section>
+  <section id="now" hidden>
+    <h1 id="nt"></h1><p id="name"></p>
+    <div id="view"><video id="film" muted playsinline preload="auto" hidden></video><img id="still" alt="" hidden><div id="busy" role="presentation"></div></div>
+    <div class="time" id="time"><span id="pos">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
+    <div class="keys">
+      <button id="prev" class="flip"><svg viewBox="0 0 24 24"><path d="M6 5h2.2v14H6zM19 5.6v12.8L9.4 12z"/></svg></button>
+      <button id="play"><svg viewBox="0 0 24 24"><path id="pi" d=""/></svg></button>
+      <button id="next" class="flip"><svg viewBox="0 0 24 24"><path d="M15.8 5H18v14h-2.200zM5 5.600v12.800l9.600-6.400z"/></svg></button>
+    </div>
+    <p id="keep"></p>
+    <div class="two"><button id="more"></button><button id="stop"></button></div>
+  </section>
+  <p id="note" role="status" aria-live="polite"></p>
+  <input id="file" type="file" accept="image/*,video/*" multiple hidden>
+</main>
+<script>
+// The files never leave this page as a whole: the TV asks for the pieces it is about to show (SendSession on the TV).
+const $ = id => document.getElementById(id);
+const PLAY = 'M7 4.500v15l12.500-7.500z', PAUSE = 'M6.500 5h4v14h-4zM13.500 5h4v14h-4z';
+let ticket = new URLSearchParams(location.hash.slice(1)).get('t') || ''; // after the #, which browsers never send anywhere
+// This tab's way back in. Safari drops a page it needs the memory of and loads it anew: then the code isn't needed again.
+const keep = k => { try { k ? sessionStorage.setItem('send', k) : sessionStorage.removeItem('send'); } catch (e) {} };
+let W = {}, key = (() => { try { return sessionStorage.getItem('send') || ''; } catch (e) { return ''; } })(), fresh = true, ws = null, tries = 0, heard = 0, files = [], n = 0, on = false, waiting = 0, sent = false, at = 0, st = {}, url = '', dragging = false;
+const note = (m, bad) => { $('note').textContent = m || ''; $('note').className = bad ? 'bad' : ''; };
+const view = v => { for (const s of ['code', 'pick', 'now']) $(s).hidden = s !== v; };
+const isVideo = f => f.type ? f.type.startsWith('video/') : /\.(mp4|m4v|mov|mkv|webm|avi|ts|3gp)$/i.test(f.name);
+const fill = (s, ...a) => s.replace(/%(\d)\$s/g, (_, i) => a[i - 1]);
+
+async function start() {
+  const l = (navigator.languages || [navigator.language])[0].slice(0, 2).toLowerCase();
+  let i;
+  try { i = await (await fetch('/send/info?lang=' + (l === 'in' ? 'id' : l), { headers: { 'X-Once-Send': ticket, 'X-Once-Key': key } })).json(); } catch (e) { note('ONCE: ' + e.message, true); return; }
+  W = i.words; document.documentElement.lang = i.lang; document.documentElement.dir = i.rtl ? 'rtl' : 'ltr'; document.title = 'ONCE · ' + W['send.title'];
+  if (i.tv && i.tv !== 'ONCE') $('tv').textContent = ' · ' + i.tv;
+  document.querySelectorAll('.wt').forEach(e => e.textContent = W['send.title']);
+  const text = { s: 'send.sub', dt: 'send.drop', choose: 'show.pick', cs: 'send.code', enter: 'send.code_go', nt: 'show.now', keep: 'send.keep', stop: 'show.stop', more: 'show.more' };
+  for (const id in text) $(id).textContent = W[text[id]];
+  for (const [id, k] of [['prev', 'show.prev'], ['next', 'show.next'], ['seek', 'show.seek']]) $(id).setAttribute('aria-label', W[k]);
+  if (i.ok) { view('pick'); connect(); }
+  else { view('code'); if (ticket) note(W['send.expired'], true); if (matchMedia('(hover:hover)').matches) $('num').focus(); }
+}
+
+$('code').onsubmit = async e => {
+  e.preventDefault(); note('');
+  try {
+    const r = await fetch('/send/code', { method: 'POST', body: JSON.stringify({ code: $('num').value.trim() }) });
+    if (!r.ok) { $('num').value = ''; note(W[r.status === 429 ? 'send.code_many' : r.status === 401 ? 'send.expired' : 'send.code_bad'], true); return; }
+    ticket = (await r.json()).ticket; view('pick'); connect();
+  } catch (x) { note(W['show.err_reach'], true); }
+};
+$('num').oninput = () => { $('num').value = $('num').value.replace(/\D/g, ''); if ($('num').value.length === 6) $('code').requestSubmit ? $('code').requestSubmit() : $('enter').click(); };
+
+// ---- the line to the TV
+
+const say = o => { if (ws && ws.readyState === 1 && key) { ws.send(JSON.stringify(o)); return true; } return false; };
+function connect() {
+  clearTimeout(waiting); if (ws) { ws.onclose = ws.onmessage = null; ws.close(); }
+  const w = ws = new WebSocket(`ws://${location.host}/send`); let hi = false;
+  w.binaryType = 'arraybuffer';
+  w.onopen = () => { heard = Date.now(); w.send(JSON.stringify({ t: 'hi', ticket, key, fresh })); };
+  w.onmessage = e => {
+    heard = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === 'hi') { if (on && key !== m.key) { over(); note(W['show.ended']); } else if (on) note(''); hi = true; tries = 0; fresh = false; keep(key = m.key); if (files.length && !sent) show(); }
+    else if (m.t === 'read') read(w, m);
+    else if (m.t === 'state') state(m);
+    else if (m.t === 'no') no(m.why);
+  };
+  w.onclose = () => {
+    if (ws !== w) return;
+    if (on) note(W['send.lost'], true);
+    if (hi || key || tries < 4) waiting = setTimeout(connect, Math.min(5000, 400 * 2 ** tries++));
+    else if (files.length) { files = []; view('pick'); note(W['show.err_reach'], true); }
+  };
+}
+setInterval(() => say({ t: 'hb' }), 15000); // the TV hangs up on a page that is silent for long
+// A phone that was locked often keeps a dead line for minutes. A show that is on says something every second.
+const wake = () => { if (document.hidden || !Object.keys(W).length || !$('code').hidden) return; if (!ws || ws.readyState > 1 || on && Date.now() - heard > 3000) { tries = 0; connect(); } };
+document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('online', wake); setInterval(wake, 4000);
+
+function no(why) {
+  if (why === 'expired') { keep(key = ''); tries = 9; const w = ws; ws = null; if (w) w.close(); over(); view('code'); note(W['send.expired'], true); return; }
+  over(); note(why === 'kids' ? W['show.err_kids'] : why === 'hidden' ? W['mirror.hidden'] : W['photo.err_failed'], true);
+}
+
+// ---- giving the TV what it asks for
+
+const pics = new Map(); // pictures made for the TV, by file; the last few
+async function read(w, m) {
+  const f = m.n === n ? files[m.i] : null; let body = null;
+  try { if (f) body = m.len ? await f.slice(m.from, m.from + m.len).arrayBuffer() : await picture(f); } catch (e) { console.warn('read', e); }
+  if (w.readyState !== 1) return;
+  const out = new Uint8Array(4 + (body ? body.byteLength : 0));
+  new DataView(out.buffer).setUint32(0, m.id); if (body) out.set(new Uint8Array(body), 4);
+  w.send(out);
+}
+/** The picture the size of the TV, as JPEG. That also turns it upright, opens an iPhone's HEIC and leaves out where it was taken. */
+function picture(f) {
+  if (!pics.has(f)) {
+    pics.set(f, (async () => {
+      const u = URL.createObjectURL(f);
+      try {
+        const im = new Image(); im.src = u; await im.decode();
+        const s = Math.min(1, 1920 / im.naturalWidth, 1080 / im.naturalHeight), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+        const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+        const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); c.width = c.height = 0;
+        return await b.arrayBuffer();
+      } catch (e) { return f.size < 12e6 ? await f.arrayBuffer() : null; } // this browser can't open it: perhaps the TV can
+      finally { URL.revokeObjectURL(u); }
+    })());
+    if (pics.size > 4) pics.delete(pics.keys().next().value);
+  }
+  return pics.get(f);
+}
+
+// ---- choosing and steering
+
+function take(list) {
+  const got = [...list].filter(f => f.size > 0 && (isVideo(f) || f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i.test(f.name))).slice(0, 100);
+  if (!got.length) { if (list.length) note(W['show.err_open'], true); return; }
+  files = got; pics.clear(); at = -1; sent = false; on = false; st = { loading: true }; note(W['show.starting']);
+  view('now'); paint({ index: 0, loading: true, playing: true, pos: 0, dur: 0 });
+  if (!show()) { tries = 0; connect(); }
+}
+function show() { sent = say({ t: 'show', n: n + 1, videos: files.map(isVideo), sizes: files.map(f => f.size), index: 0 }); if (sent) n++; return sent; }
+
+function state(m) {
+  if (m.n !== n || !files.length) return;
+  if (!m.active) { over(); note(W['show.ended']); return; }
+  const first = !on; on = true; if (first || !m.error && $('note').className) note('');
+  paint(m);
+  if (m.error) note(W['show.err_' + m.error] || W['photo.err_failed'], true);
+}
+function over() {
+  on = false; files = []; pics.clear(); preview(null); view('pick');
+}
+
+const time = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = x => String(x).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
+function paint(m) {
+  st = m; const f = files[m.index]; if (!f) return;
+  const v = isVideo(f);
+  if (m.index !== at) { at = m.index; preview(f); }
+  $('name').textContent = (files.length > 1 ? fill(W['show.count'], m.index + 1, files.length) + ' · ' : '') + f.name;
+  $('busy').hidden = !m.loading; $('time').hidden = !v; $('play').disabled = !v;
+  $('pi').setAttribute('d', v && m.playing ? PAUSE : PLAY); $('play').setAttribute('aria-label', W[v && m.playing ? 'show.pause' : 'show.play']);
+  $('prev').disabled = m.index === 0; $('next').disabled = m.index >= files.length - 1;
+  if (v && !dragging) { $('seek').max = m.dur || 1; $('seek').value = m.pos; $('pos').textContent = time(m.pos); $('dur').textContent = time(m.dur); $('seek').disabled = !m.dur; }
+  if (v) follow(m);
+}
+/** The same picture here, silent. While a film plays in it, the phone also doesn't lock itself. */
+function preview(f) {
+  const p = $('film'), i = $('still'); p.pause(); p.removeAttribute('src'); p.load(); p.hidden = i.hidden = true; i.removeAttribute('src');
+  if (url) URL.revokeObjectURL(url); url = '';
+  if (!f) return;
+  url = URL.createObjectURL(f); const e = isVideo(f) ? p : i;
+  e.onloadeddata = e.onload = () => { e.hidden = false; }; e.src = url; if (e === p) p.play().catch(() => {});
+}
+function follow(m) {
+  const p = $('film'); if (!p.src || p.error) return;
+  const go = m.playing && !m.loading;
+  if (Math.abs(p.currentTime * 1000 - m.pos) > 1500 && p.readyState > 0) p.currentTime = m.pos / 1000;
+  if (go && p.paused && !p.ended) p.play().catch(() => {}); else if (!go && !p.paused && on) p.pause();
+}
+
+const ctl = (a, pos) => { if (!say({ t: 'ctl', a, pos: Math.round(pos || 0) })) wake(); }; // a dead line: open a new one
+$('choose').onclick = $('more').onclick = () => $('file').click();
+$('file').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) take(l); };
+$('play').onclick = () => ctl('toggle'); $('prev').onclick = () => ctl('prev'); $('next').onclick = () => ctl('next');
+$('stop').onclick = () => { ctl('stop'); over(); note(''); };
+$('seek').oninput = () => { dragging = true; $('pos').textContent = time(+$('seek').value); };
+$('seek').onchange = () => { dragging = false; ctl('seek', +$('seek').value); };
+// A computer: drop files anywhere, and the usual keys.
+addEventListener('dragover', e => { if (!$('code').hidden) return; e.preventDefault(); document.body.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); if ($('code').hidden && e.dataTransfer) take(e.dataTransfer.files); });
+addEventListener('keydown', e => {
+  if ($('now').hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('button,input') && e.key !== 'Escape') return;
+  const v = isVideo(files[st.index] || { name: '' });
+  if (e.key === ' ' && v) ctl('toggle'); else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowRight' ? 1 : -1; v ? ctl('seek', Math.max(0, st.pos + d * 10000)) : ctl(d > 0 ? 'next' : 'prev'); }
+  else if (e.key === 'ArrowUp') ctl('prev'); else if (e.key === 'ArrowDown') ctl('next'); else return;
+  e.preventDefault();
+});
+start();
+</script>
+</body>
+</html>

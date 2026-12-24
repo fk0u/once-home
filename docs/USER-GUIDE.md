@@ -176,6 +176,12 @@ your gallery and pick ONCE. They play straight from the phone and are not saved 
 you are done. You can lock the phone. On the TV: ▲ ▼ goes to the previous or next one and Back stops. In a video,
 OK pauses and ◀ ▶ jumps 10 seconds; on a photo ◀ ▶ also goes to the previous or next one. It does not work on the Kids profile.
 
+**From an iPhone, iPad or Mac, without an app (from 4.1):** on the TV open **Settings → Network & phone → Cast to this TV →
+iPhone, iPad or Mac**. Scan the QR code with the camera, or open the address shown on a Mac or laptop and type the code. Then choose
+photos and videos in the browser; on a computer you can also drop them on the page. They play on the TV and are not saved
+there. Keep the page open while they play: if the phone locks or the page closes, the TV waits, and goes on when the page is back.
+Formats are those your TV can play. It does not work on the Kids profile.
+
 **Your phone's screen on the TV (beta, from 4.1, Android phones):** in the phone app open **Profile → Screen mirroring** and
 start it. The TV asks the first time. From Android 10 the sound comes along, except from apps that forbid it, such as Chrome:
 theirs stays on the phone. Netflix and similar apps show black. On the TV: OK enlarges the picture of an upright phone, ▲ ▼

@@ -16,7 +16,8 @@ import java.util.Locale;
 import tech.kousozo.tahoetv.core.I18n;
 
 /** "Cast to this TV": the receivers this TV really has, and how to reach each from a phone or laptop. ONCE is not a Cast,
- *  AirPlay or Miracast receiver itself (docs/ROADMAP-4.1.md says why); it opens the one that is. */
+ *  AirPlay or Miracast receiver itself (docs/ROADMAP-4.1.md says why); it opens the one that is. Photos and
+ *  videos need none: ONCE's own page in a browser shows them here ({@link SendSheet}). */
 final class CastSheet extends FrameLayout implements Sheet {
     private static final class Way {
         final int icon; final String title, sub, how; final Runnable go;
@@ -62,6 +63,7 @@ final class CastSheet extends FrameLayout implements Sheet {
 
     private void find(String lang) {
         PackageManager pm = home.getPackageManager();
+        ways.add(new Way(R.drawable.ic_smartphone, I18n.get(lang, "tv.cast_web"), I18n.get(lang, "tv.cast_web_sub"), I18n.get(lang, "tv.cast_web_how"), () -> { home.closeSheet(); home.openSheet(new SendSheet(home)); }));
         ways.add(new Way(R.drawable.ic_image, I18n.get(lang, "tv.cast_once"), I18n.get(lang, "tv.cast_once_sub"), I18n.get(lang, "tv.cast_once_how"), () -> { home.closeSheet(); home.openPair(); }));
         ways.add(new Way(R.drawable.ic_screen_share, I18n.get(lang, "mirror.title"), I18n.get(lang, "tv.cast_mirror_sub"), I18n.get(lang, "tv.cast_mirror_how"), () -> { home.closeSheet(); home.openPair(); }));
         String title = I18n.get(lang, "tv.cast_airplay");
@@ -70,9 +72,9 @@ final class CastSheet extends FrameLayout implements Sheet {
             String name = String.valueOf(pm.getApplicationLabel(air)).trim();
             Intent open = pm.getLeanbackLaunchIntentForPackage(air.packageName);
             Intent i = open != null ? open : pm.getLaunchIntentForPackage(air.packageName);
-            ways.add(new Way(R.drawable.ic_smartphone, title, I18n.get(lang, "tv.cast_airplay_sub", name), I18n.get(lang, "tv.cast_airplay_how", name, name),
+            ways.add(new Way(R.drawable.ic_tv, title, I18n.get(lang, "tv.cast_airplay_sub", name), I18n.get(lang, "tv.cast_airplay_how", name, name),
                     i == null ? null : () -> { home.closeSheet(); home.start(i, air.packageName); }));
-        } else ways.add(new Way(R.drawable.ic_smartphone, title, I18n.get(lang, "tv.cast_airplay_none"), I18n.get(lang, "tv.cast_airplay_none_how"), null));
+        } else ways.add(new Way(R.drawable.ic_tv, title, I18n.get(lang, "tv.cast_airplay_none"), I18n.get(lang, "tv.cast_airplay_none_how"), null));
         if (has(pm, "com.google.android.apps.mediashell"))
             ways.add(new Way(R.drawable.ic_wifi, I18n.get(lang, "tv.cast_google"), I18n.get(lang, "tv.cast_google_sub"), I18n.get(lang, "tv.cast_google_how"), null));
         Intent wfd = new Intent("android.settings.WIFI_DISPLAY_SETTINGS");
