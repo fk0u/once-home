@@ -176,6 +176,11 @@ your gallery and pick ONCE. They play straight from the phone and are not saved 
 you are done. You can lock the phone. On the TV: ▲ ▼ goes to the previous or next one and Back stops. In a video,
 OK pauses and ◀ ▶ jumps 10 seconds; on a photo ◀ ▶ also goes to the previous or next one. It does not work on the Kids profile.
 
+**Your phone's screen on the TV (beta, from 4.1, Android phones):** in the phone app open **Profile → Screen mirroring** and
+start it. The TV asks the first time. From Android 10 the sound comes along, except from apps that forbid it, such as Chrome:
+theirs stays on the phone. Netflix and similar apps show black. On the TV: OK enlarges the picture of an upright phone, ▲ ▼
+then moves it, and Back stops. It is encrypted, stays on your Wi-Fi and does not work on the Kids profile.
+
 **Casting from other apps:** on the TV, **Settings → Network & phone → Cast to this TV** lists the receivers your TV has,
 such as Google Cast or AirPlay, and how to reach each one.
 

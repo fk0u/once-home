@@ -63,6 +63,7 @@ final class CastSheet extends FrameLayout implements Sheet {
     private void find(String lang) {
         PackageManager pm = home.getPackageManager();
         ways.add(new Way(R.drawable.ic_image, I18n.get(lang, "tv.cast_once"), I18n.get(lang, "tv.cast_once_sub"), I18n.get(lang, "tv.cast_once_how"), () -> { home.closeSheet(); home.openPair(); }));
+        ways.add(new Way(R.drawable.ic_screen_share, I18n.get(lang, "mirror.title"), I18n.get(lang, "tv.cast_mirror_sub"), I18n.get(lang, "tv.cast_mirror_how"), () -> { home.closeSheet(); home.openPair(); }));
         String title = I18n.get(lang, "tv.cast_airplay");
         ApplicationInfo air = airplay(pm);
         if (air != null) {

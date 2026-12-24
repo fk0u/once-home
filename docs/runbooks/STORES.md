@@ -60,7 +60,8 @@ Teks izin (tempel di issue):
 > Sensitive permissions: `REQUEST_INSTALL_PACKAGES` installs ONCE updates and, in the phone app, installs ONCE on the
 > user's TV over the local network (ADB). `PACKAGE_USAGE_STATS`, `KILL_BACKGROUND_PROCESSES`, `REQUEST_DELETE_PACKAGES`
 > (TV app) power the built-in cleaner and app manager, because ONCE is a home-screen launcher. `RECORD_AUDIO` is voice
-> search, `CAMERA` (phone) scans the TV pairing QR code, `ACCESS_FINE_LOCATION` (TV) is required by Android to list
+> search on the TV; in the phone app it lets screen mirroring send the sound of apps to the user's own TV, never the
+> microphone. `CAMERA` (phone) scans the TV pairing QR code, `ACCESS_FINE_LOCATION` (TV) is required by Android to list
 > nearby Wi-Fi networks and Bluetooth devices in ONCE's TV settings; ONCE never reads the location. ONCE sends an
 > anonymous device ID, model, Android/app version, country and language to its own server (once.kousozo.tech) for
 > update notices and announcements; no third-party trackers.
@@ -130,7 +131,8 @@ Jalankan workflow yang sama dengan "upload" menyala. APK masuk ke Seller Portal 
 **Submit** sendiri. `versionCode` harus naik dari versi di toko. Workflow ini tidak pernah jalan sendiri.
 
 **Risiko penolakan:** peninjau bisa menanyakan hak siar saluran TV. Siapkan penjelasan bahwa salurannya siaran publik dari
-penyedianya, dan bahwa pengguna bisa memakai playlist sendiri.
+penyedianya, dan bahwa pengguna bisa memakai playlist sendiri. Kalau ditanya soal izin `RECORD_AUDIO`: dipakai hanya untuk
+suara aplikasi saat transmisi layar ke TV milik pengguna, tidak pernah untuk mikrofon.
 
 ## Setiap rilis baru
 

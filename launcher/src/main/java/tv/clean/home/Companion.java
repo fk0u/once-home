@@ -180,14 +180,25 @@ final class Companion extends NanoWSD {
         try { return new JSONObject(prefs.getString("token_meta", "{}")); }
         catch (Exception ignored) { return new JSONObject(); }
     }
-    boolean authed(IHTTPSession s) {
+    /** May this phone show its screen here without the TV asking? Kept with its pairing, so unpairing forgets it. */
+    boolean mirrorAllowed(String token) { JSONObject m = tokenMeta().optJSONObject(token); return m != null && m.optBoolean("mirror"); }
+    void allowMirror(String token) {
+        JSONObject all = tokenMeta(), m = all.optJSONObject(token);
+        try { all.put(token, (m == null ? new JSONObject() : m).put("mirror", true)); } catch (org.json.JSONException e) { return; }
+        prefs.edit().putString("token_meta", all.toString()).apply();
+    }
+
+    boolean authed(IHTTPSession s) { return token(s) != null; }
+
+    /** The phone this request comes from, null when it is not paired. */
+    String token(IHTTPSession s) {
         String auth = s.getHeaders().get("authorization");
         String t = null;
         if (auth != null && auth.toLowerCase(Locale.ROOT).startsWith("bearer ")) {
             t = auth.substring(7).trim();
         }
         if (t == null) t = cookieToken(s.getHeaders().get("cookie"));
-        return t != null && tokens().contains(t);
+        return t != null && tokens().contains(t) ? t : null;
     }
 
     private static String cookieToken(String cookieHeader) {
@@ -208,8 +219,9 @@ final class Companion extends NanoWSD {
         meta.remove(token);
         prefs.edit().putStringSet("tokens", t).putString("token_meta", meta.toString()).apply();
         syncTunnels();
+        MirrorSession.forget(token);
     }
-    void forgetAll() { prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
+    void forgetAll() { MirrorSession.forget(null); prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
 
     /** Send to every connected phone (e.g. media controls back to the phone app). */
     /** Socket writes off the main thread (Android throws NetworkOnMainThreadException there). */
@@ -430,8 +442,8 @@ final class Companion extends NanoWSD {
     }
 
     @Override protected WebSocket openWebSocket(IHTTPSession s) {
-        boolean ok = authed(s);
-        return new Socket(s, ok);
+        if (s.getUri().equals("/mirror")) { WebSocket m = MirrorSession.line(s, token(s)); return m != null ? m : new Socket(s, false); }
+        return new Socket(s, authed(s));
     }
 
     final class Socket extends WebSocket {

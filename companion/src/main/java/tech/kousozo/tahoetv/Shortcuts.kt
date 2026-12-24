@@ -39,7 +39,7 @@ object Shortcuts {
         when (i?.getStringExtra(GO)) {
             "remote" -> Nav.remote()
             "live" -> Nav.category(null)
-            "findremote", "showtv" -> { Nav.remote(); Nav.page = i.getStringExtra(GO) }
+            "findremote", "showtv", "mirror" -> { Nav.remote(); Nav.page = i.getStringExtra(GO) }
         }
         i?.removeExtra(GO)
     }

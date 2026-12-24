@@ -19,7 +19,7 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
 | Mouse | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Butuh ADB. Titik sentuh tanpa ADB belum dibuat |
 | Gamepad dari HP | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Hanya permainan yang menerima gamepad |
-| Transmisi layar HP Android ke TV | **Beta**, belum dikerjakan | Jeda kecil tetap ada, targetnya paling lama 200 ms |
+| Transmisi layar HP Android ke TV | **Beta**, kodenya selesai, belum diuji di TV asli | Jeda kecil tetap ada, targetnya paling lama 200 ms |
 | Remote lewat Bluetooth, tanpa Wi-Fi | **Beta**, kodenya selesai, belum diuji di TV asli | HP Android 9 ke atas, dan tidak semua merek |
 
 Beta berarti mati secara bawaan, diberi label, dan **ditarik dari rilis kalau tidak lulus uji di TV asli**. Isi yang sudah ada di `main` sejak 4.0.9 (tema Clean, pemasangan dari HP, saluran 000 tanpa layar kosong) ikut dirilis.
@@ -90,7 +90,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 
 - **Halaman "Transmisikan" di TV** menampilkan penerima yang benar-benar ada: Google Cast, AirPlay, atau Miracast, dengan langkah singkat untuk iPhone, Android, dan laptop.
 - **Kirim foto dan video** dari menu Bagikan di HP. Diputar oleh pemutar ONCE, jadi jeda jaringan tidak terasa.
-- **Transmisi layar (beta)** dari HP Android: 720p, 30 gambar per detik. Suara butuh Android 10 ke atas dan izin aplikasi asalnya. TV meminta persetujuan pertama kali, dan tombol Kembali selalu menghentikannya.
+- **Transmisi layar (beta)** dari HP Android: 720p, 30 gambar per detik, atau 60 kalau dekoder TV sanggup. Kalau HP tidak sanggup, gambarnya diperkecil supaya tetap tepat waktu. Suara butuh Android 10 ke atas dan izin aplikasi asalnya; suara Chrome, misalnya, tetap keluar dari HP. TV meminta persetujuan pertama kali, dan tombol Kembali selalu menghentikannya.
 - Tidak pernah lewat server ONCE. Transmisi layar dienkripsi. Foto dan video dibaca TV lewat HTTP biasa di Wi-Fi rumah, dengan alamat acak yang hanya berlaku selama ditampilkan.
 
 ### 5. Remote tanpa Wi-Fi
@@ -113,7 +113,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 | 26-27 Des | Beta: mouse, gamepad, remote Bluetooth | Lulus di TV asli dan minimal satu HP |
 | 27-28 Des | Beta: transmisi layar | Jeda tengah paling lama 200 ms, 30 menit tanpa crash |
 | **28 Des malam** | **Fitur dikunci.** Yang belum lulus ditarik | |
-| 29 Des | Uji semua di emulator (aplikasi TV: Android 6, 9, 14; aplikasi HP: Android 8 ke atas) dan TV asli, terjemahan, catatan rilis | Semua pemeriksaan hijau |
+| 29 Des | Uji semua di emulator (aplikasi TV: Android 6, 9, 14; aplikasi HP: Android 8 ke atas) dan TV asli, terjemahan, catatan rilis, tanggal di kebijakan privasi (`legal.ts` dan `legal.updated`) | Semua pemeriksaan hijau |
 | 30 Des | Rilis 4.1.0 | Persetujuan pemilik |
 
 **Kalau waktu kurang, yang digeser lebih dulu:** gamepad dari HP, lalu transmisi layar, lalu remote Bluetooth. Perbaikan bug foto dan D-pad tidak boleh digeser.

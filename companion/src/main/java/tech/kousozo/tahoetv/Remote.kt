@@ -225,6 +225,7 @@ fun RemoteScreen() {
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.mouse"), Icons.Rounded.Mouse) { Nav.page = "mouse" } }
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.gamepad"), Icons.Rounded.SportsEsports) { Nav.page = "gamepad" } }
             }
+            if (link != null || MirrorTv.on) SecondaryButton(L(if (MirrorTv.at == MirrorTv.At.LIVE) "mirror.live" else "mirror.title"), Icons.Rounded.ScreenShare, if (MirrorTv.on) Tahoe.Accent else Tahoe.Text) { Nav.page = "mirror" }
             SecondaryButton(L("bt.title"), Icons.Rounded.Bluetooth) { Nav.page = "btremote" } // also with Wi-Fi: it has to be paired before it is needed
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },

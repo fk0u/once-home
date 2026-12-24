@@ -237,6 +237,7 @@ fun ShowOnTvPage() {
         if (items.isEmpty()) {
             Text(t("show.sub"), color = Tahoe.Dim, fontSize = TypeScale.Body)
             PrimaryButton(t("show.pick"), icon = Icons.Rounded.PhotoLibrary) { choose() }
+            SecondaryButton(t("mirror.title"), Icons.Rounded.ScreenShare) { Nav.page = "mirror" }
             return@PageScaffold
         }
         val at = (st?.index ?: 0).coerceIn(items.indices); val now = items[at]

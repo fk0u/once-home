@@ -61,6 +61,10 @@
         <activity android:name=".ShowActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="${applicationId}.show" android:screenOrientation="sensorLandscape"
             android:turnScreenOn="true" android:excludeFromRecents="true"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <!-- The screen of a paired phone (beta); the phone starts it, like the one above. -->
+        <activity android:name=".MirrorActivity" android:exported="false" android:launchMode="singleTask" android:taskAffinity="${applicationId}.show" android:screenOrientation="sensorLandscape"
+            android:turnScreenOn="true" android:excludeFromRecents="true"
+            android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <activity android:name=".Onboarding" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />

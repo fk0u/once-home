@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Show on TV: the TV reads the chosen photos and videos from this phone, also while it is locked -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Screen mirroring: only after Android's own question, and the sound of apps only when the viewer wants it. Never the microphone. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -55,6 +59,7 @@
             <intent-filter><action android:name="androidx.media3.session.MediaSessionService" /></intent-filter>
         </service>
         <service android:name=".ShowService" android:exported="false" android:foregroundServiceType="connectedDevice" />
+        <service android:name=".MirrorService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <!-- Forwards phone notifications and now-playing to the TV; receives play/pause/next back. -->
         <service android:name=".Sync" android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">

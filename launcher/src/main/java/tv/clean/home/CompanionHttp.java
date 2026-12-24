@@ -47,6 +47,7 @@ final class CompanionHttp {
             if (uri.equals("/apps")) return handleApps(c);
             if (uri.equals("/upload") && s.getMethod() == NanoHTTPD.Method.POST) return c.upload(s);
             if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
+            if (uri.equals("/mirror") && s.getMethod() == NanoHTTPD.Method.POST) return kids(c) ? kidsOn() : MirrorSession.ask(c, s, c.token(s));
             if (uri.equals("/open") && s.getMethod() == NanoHTTPD.Method.POST) return handleOpen(c, s);
             if (uri.equals("/show")) return onUi(c, () -> { });
             if (uri.equals("/pad")) return kids(c) ? kidsOn() : Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ok", true)); // may the phone be a mouse or gamepad now?

@@ -10,7 +10,7 @@ VERSION = "0.460.0"
 ICONS = """sun moon cloud cloud-sun cloud-moon cloud-fog cloud-rain cloud-drizzle cloud-lightning snowflake
 sparkles smartphone settings house wifi bluetooth image volume-2 play pause skip-forward skip-back gamepad-2
 bell bell-off chevron-left calendar moon-star lightbulb power fan thermometer info trash-2 pin pin-off
-arrow-left-right music mic clock user users layout-grid tv""".split()
+arrow-left-right music mic clock user users layout-grid tv screen-share""".split()
 OUT = pathlib.Path(__file__).resolve().parent.parent / "launcher/src/main/res/drawable"
 
 
