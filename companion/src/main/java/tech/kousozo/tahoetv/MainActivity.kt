@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
         }
         Channels.loadFavs(this)
         Playback.loadPrefs(this)
+        MirrorService.unhush(this)
         tech.kousozo.tahoetv.core.Sources.initCache(cacheDir)
         PhoneRegion.load(this)
         applyDebugExtras(intent)

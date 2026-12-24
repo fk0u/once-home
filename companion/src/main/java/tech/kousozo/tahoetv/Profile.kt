@@ -449,6 +449,7 @@ fun ProfileScreen() {
                 MenuRow(Icons.Rounded.History, I18n.get(lang, "profile.history")) { Nav.page = "history" }
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
                 MenuRow(Icons.Rounded.Slideshow, I18n.get(lang, "show.title")) { Nav.page = "showtv" }
+                MenuRow(Icons.Rounded.ScreenShare, I18n.get(lang, "mirror.title"), "Beta") { Nav.page = "mirror" }
                 MenuRow(Icons.Rounded.Wallpaper, I18n.get(lang, "photo.to_tv")) { Nav.page = "phototv" }
                 val scope = rememberCoroutineScope()
                 MenuRow(Icons.Rounded.Brush, I18n.get(lang, "theme.phone")) { // the TV's own editor, in this phone's browser
@@ -1480,6 +1481,7 @@ fun NavPage(page: String) {
         "account" -> AccountPage()
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
+        "mirror" -> MirrorPage()
         "findremote" -> FindRemotePage()
         "btremote" -> BtRemotePage()
         "mouse" -> PadPage(gamepad = false)

@@ -19,7 +19,7 @@ Why the app requests sensitive permissions (each is used only for the stated fea
 - Accessibility service: (1) catches the TV remote's Apps button so it opens our app list, and (2) lets the user's own paired phone act as a remote (D-pad, OK) inside other apps. It is off until the user turns it on in system settings, filters key events only, and does not log, store or send screen content or keystrokes anywhere.
 - PACKAGE_USAGE_STATS / KILL_BACKGROUND_PROCESSES: optional "free up memory" feature for low-RAM TV boxes (512 MB–1 GB). It closes background apps the viewer has left. It never touches the app on screen, audio playback or foreground services, and it can be turned off.
 - ACCESS_FINE_LOCATION, Wi-Fi and Bluetooth: Android requires location permission to scan for Wi-Fi networks and Bluetooth remotes and speakers in the app's TV settings screens. Location is also optionally used for local weather and prayer times. It is never collected by us.
-- RECORD_AUDIO: voice search, only while the user holds the mic button.
+- RECORD_AUDIO: on the TV, voice search, only while the user holds the mic button. In the phone app, screen mirroring to the user's own TV: it takes the sound of apps, never the microphone, and only after Android's own permission and screen-sharing questions.
 - CAMERA (phone app only): scanning the pairing QR code shown on the TV.
 
 Data and safety:
@@ -41,7 +41,7 @@ ONCE is a free, open-source Android TV launcher and live-TV app (source: https:/
 - accessibility: remote Apps button and phone remote, opt-in, no data collected
 - usage stats/kill background: optional memory saver for 512 MB TV boxes
 - location: Wi-Fi/Bluetooth scanning required by Android
-- mic: voice search
+- mic: voice search on the TV; in the phone app only the sound of apps during screen mirroring, never the microphone
 - camera: pairing QR, phone app only
 
 No ads, no third-party trackers (only an anonymous device ID and version info go to our own server for update notices), no downloaded code. Please review and mark the apps as safe.

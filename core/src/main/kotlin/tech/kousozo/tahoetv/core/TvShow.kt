@@ -24,22 +24,27 @@ class TvShow(private val host: String, private val token: String) {
     /** [action]: toggle | next | prev | seek (to [posMs]) | stop. */
     fun control(action: String, posMs: Long = 0) { call("POST", "/show/control", JSONObject().put("a", action).put("pos", posMs)) }
 
-    private fun call(method: String, path: String, body: JSONObject?): JSONObject {
-        val c = java.net.URL(TvLink.httpBase(host) + path).openConnection() as java.net.HttpURLConnection
-        try {
-            c.requestMethod = method; c.connectTimeout = 4000; c.readTimeout = 6000
-            c.setRequestProperty("Authorization", "Bearer $token")
-            val code = try {
-                if (body != null) { val b = body.toString().toByteArray(); c.doOutput = true; c.setFixedLengthStreamingMode(b.size); c.outputStream.use { it.write(b) } }
-                c.responseCode
-            } catch (e: IOException) { throw Refused("photo.lan") }
-            if (code == 200) return runCatching { JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrElse { throw Refused("photo.lan") }
-            throw Refused(when (code) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; else -> "photo.err_failed" })
-        } finally { c.disconnect() }
+    private fun call(method: String, path: String, body: JSONObject?) = call(host, token, method, path, body) {
+        when (it) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; else -> "photo.err_failed" }
     }
 
     companion object {
         const val MAX = 100
+
+        /** One question to the TV; [why] turns an answer other than 200 into the [I18n] key to refuse with. */
+        internal fun call(host: String, token: String, method: String, path: String, body: JSONObject?, why: (Int) -> String): JSONObject {
+            val c = java.net.URL(TvLink.httpBase(host) + path).openConnection() as java.net.HttpURLConnection
+            try {
+                c.requestMethod = method; c.connectTimeout = 4000; c.readTimeout = 6000
+                c.setRequestProperty("Authorization", "Bearer $token")
+                val code = try {
+                    if (body != null) { val b = body.toString().toByteArray(); c.doOutput = true; c.setFixedLengthStreamingMode(b.size); c.outputStream.use { it.write(b) } }
+                    c.responseCode
+                } catch (e: IOException) { throw Refused("photo.lan") }
+                if (code != 200) throw Refused(why(code))
+                return runCatching { JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrElse { throw Refused("photo.lan") }
+            } finally { c.disconnect() }
+        }
 
         internal fun parse(o: JSONObject) = State(o.optString("key"), o.optBoolean("active"), o.optInt("index"), o.optBoolean("playing"),
             o.optBoolean("loading"), o.optLong("pos"), o.optLong("dur"), o.optString("error"))

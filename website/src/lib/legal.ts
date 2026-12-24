@@ -46,8 +46,8 @@ export const PRIVACY: Doc = {
     {
       h: { id: "Data yang tetap di perangkat Anda", en: "What stays on your device" },
       p: [{
-        id: "Riwayat tontonan, saluran favorit, profil Anak dan PIN-nya, rekaman, pengingat acara, dan sebagian besar pengaturan disimpan hanya di perangkat Anda. Semuanya tidak dikirim ke kami. Pemasangan dan remote lewat HP berjalan langsung di jaringan rumah Anda, antara HP dan TV.",
-        en: "Watch history, favourite channels, the Kids profile and its PIN, recordings, programme reminders and most settings stay on your device only. None of it is sent to us. Installing and remote control from the phone work directly between your phone and TV on your home network.",
+        id: "Riwayat tontonan, saluran favorit, profil Anak dan PIN-nya, rekaman, pengingat acara, dan sebagian besar pengaturan disimpan hanya di perangkat Anda. Semuanya tidak dikirim ke kami. Pemasangan dan remote lewat HP berjalan langsung di jaringan rumah Anda, antara HP dan TV. Begitu juga transmisi layar: layar HP, dan suara aplikasinya kalau Anda mengizinkan, dikirim terenkripsi hanya ke TV Anda, dan tidak disimpan di mana pun.",
+        en: "Watch history, favourite channels, the Kids profile and its PIN, recordings, programme reminders and most settings stay on your device only. None of it is sent to us. Installing and remote control from the phone work directly between your phone and TV on your home network. So does screen mirroring: the phone's screen, and the sound of its apps if you allow it, goes encrypted to your TV only and is not kept anywhere.",
       }],
     },
     {
@@ -71,7 +71,7 @@ export const PRIVACY: Doc = {
       list: [
         { id: "Tidak ada iklan dan tidak ada pelacak iklan.", en: "No ads and no ad trackers." },
         { id: "Tidak menjual, menyewakan, atau membagikan data Anda untuk pemasaran.", en: "We don't sell, rent or share your data for marketing." },
-        { id: "Tidak merekam suara, kamera, atau layar Anda.", en: "We don't record your voice, camera or screen." },
+        { id: "Tidak merekam suara, kamera, atau layar Anda. Transmisi layar hanya berjalan saat Anda memulainya.", en: "We don't record your voice, camera or screen. Screen mirroring only runs when you start it." },
         { id: "Tidak mengumpulkan kontak, SMS, atau lokasi GPS.", en: "We don't collect contacts, SMS or GPS location." },
       ],
       p: [],

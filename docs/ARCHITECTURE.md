@@ -129,6 +129,7 @@ The TV runs a server on **port 8765** (`Companion.java`, NanoHTTPD + WebSocket) 
 | `GET /log` | token | TV diagnostic report |
 | `POST /kids_pin` | token | Reset the Kids PIN (`{"pin":"1234"}`) |
 | `WS /ws` | token | Keys, text, volume, launch, notifications, music, TV status |
+| `POST /mirror`, then `WS /mirror?id=…` | token | Screen mirroring (beta): agree on a key, then H.264, sound and control messages, all encrypted (`Mirror.kt` in core). Refused through the relay and on the Kids profile |
 
 The link is LAN-only. Install and first setup use ADB over Wi-Fi (`TvAdb`, dadb) instead.
 
