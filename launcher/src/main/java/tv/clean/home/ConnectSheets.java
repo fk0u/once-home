@@ -168,6 +168,8 @@ final class ConnectSheets {
             DeviceProfile.Profile prof = DeviceProfiler.current(h);
             DeviceProfile.Specs sp = prof.getSpecs();
             header(I18n.get(lang, "device.title"), I18n.get(lang, "device.sub"));
+            add(new Sheets.Item(R.drawable.ic_tv, tech.kousozo.tahoetv.core.DeviceBook.name(android.os.Build.MANUFACTURER, android.os.Build.MODEL),
+                    android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " · Android " + android.os.Build.VERSION.RELEASE, null).wide());
             String tierVal = (prof.getManualOverride() == null
                     ? I18n.get(lang, "device.tier_auto", prof.getDetectedTier().label(lang))
                     : prof.getActiveTier().label(lang)) + "  ·  ◀ ▶";

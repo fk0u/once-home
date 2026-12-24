@@ -77,14 +77,20 @@ final class Pack {
     private static synchronized Path path(AppPack.Art art) {
         Path p = PATHS.get(art.id);
         if (p != null) return p;
+        Path out = shape(art.path);
+        PATHS.put(art.id, out);
+        return out;
+    }
+
+    /** An SVG path in a 24 x 24 box, as Android draws it. */
+    static Path shape(String d) {
         final Path out = new Path(); out.setFillType(Path.FillType.EVEN_ODD);
-        SvgPath.walk(art.path, new SvgPath.Sink() {
+        SvgPath.walk(d, new SvgPath.Sink() {
             @Override public void move(float x, float y) { out.moveTo(x, y); }
             @Override public void line(float x, float y) { out.lineTo(x, y); }
             @Override public void cubic(float x1, float y1, float x2, float y2, float x, float y) { out.cubicTo(x1, y1, x2, y2, x, y); }
             @Override public void close() { out.close(); }
         });
-        PATHS.put(art.id, out);
         return out;
     }
 

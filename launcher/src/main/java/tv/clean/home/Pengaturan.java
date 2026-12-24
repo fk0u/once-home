@@ -459,10 +459,18 @@ final class Pengaturan extends FrameLayout implements Sheet {
         if (f == null) { navItems[section].requestFocus(); return true; } // focus was lost (a row rebuilt): take it back
         int dir = code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : code == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
                 : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : code == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
-        if (dir != 0 && f != null) { View n = f.focusSearch(dir); if (n != null) n.requestFocus(); return true; }
+        if (dir != 0) { // up and down never leave the list they are in; sideways goes to the section's first row, or back to its name
+            boolean rows = panel.findFocus() != null; View n = f.focusSearch(dir);
+            if (!rows && dir == View.FOCUS_RIGHT) { for (int i = 1; i < panel.getChildCount(); i++) if (panel.getChildAt(i).requestFocus()) break; }
+            else if (n != null && inside(panel, n) == rows) n.requestFocus();
+            else if (rows && dir == View.FOCUS_LEFT) navItems[section].requestFocus();
+            return true;
+        }
         if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && f != null) { if (e.getRepeatCount() == 0) { mark(); f.performClick(); } return true; }
         return true;
     }
+
+    private static boolean inside(View group, View v) { for (Object p = v; p instanceof View; p = ((View) p).getParent()) if (p == group) return true; return false; }
 
     private int rowAt = -1, colAt; // the row (and the card in it) that opened the next screen: Back returns to it
     private void mark() { rowAt = indexOfFocus(); View f = findFocus(); colAt = f != null && rowAt >= 0 && panel.getChildAt(rowAt) != f ? ((LinearLayout) panel.getChildAt(rowAt)).indexOfChild(f) : 0; }

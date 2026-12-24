@@ -16,6 +16,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
 - TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.
 - **TV: paket ikon dan banner ONCE.** 98 aplikasi populer, dari YouTube, Netflix, dan Vidio sampai VLC dan Plex, digambar ulang dengan satu gaya. Pilih ONCE Warna, Gelap, atau Terang di Setelan → Tampilan → Ikon dan banner, dan lihat contohnya langsung dengan aplikasi di TV-mu. Satu aplikasi juga bisa diatur sendiri: tahan OK di aplikasinya. Bawaannya tetap banner asli; paket ini mengisi aplikasi yang tidak punya.
+- **TV: Kenali remote.** ONCE mengenali perangkatmu dan menggambar remote aslinya, dari Xiaomi, Chromecast, TCL, Sony, dan Polytron sampai STB IndiHome dan TV box. Tekan tombolnya, dan tombol itu menyala di gambar beserta fungsinya di ONCE. Ada di Setelan → Perangkat, dan remote yang sama menyambut saat ONCE baru dipasang. Tombol yang belum dikenal tercatat di log TV.
+- TV: di Setelan, tombol atas dan bawah tidak lagi melompat ke daftar sebelah. Kanan selalu ke baris pertama.
+- HP: TV yang ditemukan tampil dengan nama yang dikenal, misalnya Mi TV Stick, bukan MiTV-AESP0.
 - TV: aplikasi yang sedang dipilih tampil dengan latar berwarna dan lambangnya yang besar, dan warna ubinnya tidak lagi memudar.
 - TV: aplikasi yang tidak punya banner mendapat banner dengan warna dan ikonnya sendiri. ONCE Live, Music, dan Karkade punya gambar khas masing-masing. Banner asli aplikasi tetap dipakai.
 - TV: Material Flow lebih rapi. Banner utama, kartu saluran, dan halaman detail memakai warna logo salurannya, dan banner aplikasi tampil utuh.

@@ -2351,7 +2351,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (RemoteWatch.pressed(this, e) && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
+        boolean real = RemoteWatch.pressed(this, e);
+        if (real && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
+        if (sheet instanceof RemoteSheet) ((RemoteSheet) sheet).seen(e, real);
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (systemKey(k)) { // volume, mute, media and power belong to the system even while a sheet or the profile picker is open
