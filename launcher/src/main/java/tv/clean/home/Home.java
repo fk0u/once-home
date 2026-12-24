@@ -2277,17 +2277,22 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE)
             return super.dispatchGenericMotionEvent(e);
-        float x = e.getAxisValue(MotionEvent.AXIS_X), y = e.getAxisValue(MotionEvent.AXIS_Y);
-        float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        // Android hands over everything since the last frame at once: a quick press can already be over in the newest reading
+        for (int i = 0; i <= e.getHistorySize(); i++) stick(axis(e, MotionEvent.AXIS_X, i), axis(e, MotionEvent.AXIS_Y, i), axis(e, MotionEvent.AXIS_HAT_X, i), axis(e, MotionEvent.AXIS_HAT_Y, i));
+        return true;
+    }
+
+    private static float axis(MotionEvent e, int axis, int i) { return i < e.getHistorySize() ? e.getHistoricalAxisValue(axis, i) : e.getAxisValue(axis); }
+
+    private void stick(float x, float y, float hx, float hy) {
         if (Math.abs(hx) > 0.5f) x = hx; if (Math.abs(hy) > 0.5f) y = hy;
         int key = x < -0.55f ? KeyEvent.KEYCODE_DPAD_LEFT : x > 0.55f ? KeyEvent.KEYCODE_DPAD_RIGHT
                 : y < -0.55f ? KeyEvent.KEYCODE_DPAD_UP : y > 0.55f ? KeyEvent.KEYCODE_DPAD_DOWN : 0;
         long now = System.currentTimeMillis();
-        if (key == 0) { lastStick = 0; return true; }
-        if (now - lastStick < (lastStick == 0 ? 0 : 160)) return true; // deadzone + repeat rate
+        if (key == 0) { lastStick = 0; return; }
+        if (now - lastStick < (lastStick == 0 ? 0 : 160)) return; // deadzone + repeat rate
         lastStick = now;
         tap(key);
-        return true;
     }
 
     /** Synthesise a full press for keys coming from the stick or the phone. */

@@ -283,7 +283,7 @@ final class RemoteController implements Companion.Listener, Tools {
         Toast.makeText(home, "Di HP: buka ONCE → Remote → Kirim log (jika Remote sudah terbuka, HP langsung menawarkannya). Log TV ikut terkirim.", Toast.LENGTH_LONG).show();
     }
 
-    @Override public void onKidsPin() { home.toast("PIN profil Anak diubah dari HP"); }
+    @Override public void onKidsPin() { home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "remote.pin_saved")); }
 
     @Override public void onSleep(int minutes) {
         cancelSleep();
@@ -336,8 +336,8 @@ final class RemoteController implements Companion.Listener, Tools {
         } else if (kind.equals("avatar")) {
             home.avatarChanged();
             home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.photo_got_avatar"));
-        } else if (kind.equals("photo")) { home.hero.loadWalls(); home.toast("Foto diterima dari HP"); }
-        else home.toast("Suara adzan disimpan");
+        } else if (kind.equals("photo")) { home.hero.loadWalls(); home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.wall_received")); }
+        else home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "settings.prayer_adhan") + ": " + tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "wifi.saved"));
         if (home.sheetView instanceof PhotoSheet) ((PhotoSheet) home.sheetView).received(kind);
     }
 
