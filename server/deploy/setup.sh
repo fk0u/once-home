@@ -83,7 +83,7 @@ write_site() {
     if [ $tls = 1 ]; then echo "  location / { return 301 https://$domain\$request_uri; } }"; else echo "  include snippets/nginx-once-site.conf; }"; fi
     if [ $tls = 1 ]; then
       echo "server { listen 443 ssl default_server; listen [::]:443 ssl default_server; server_name _; ssl_reject_handshake on; }"
-      echo "server { listen 443 ssl; listen [::]:443 ssl; http2 on; server_name $domain; ssl_certificate $live/fullchain.pem; ssl_certificate_key $live/privkey.pem; include snippets/nginx-once-site.conf; }"
+      echo "server { listen 443 ssl; listen [::]:443 ssl; http2 on; server_name $domain; server_tokens off; ssl_certificate $live/fullchain.pem; ssl_certificate_key $live/privkey.pem; include snippets/nginx-once-site.conf; }"
       [ ${#also[@]} = 0 ] || echo "server { listen 443 ssl; listen [::]:443 ssl; http2 on; server_name ${also[*]}; server_tokens off; ssl_certificate $live/fullchain.pem; ssl_certificate_key $live/privkey.pem; return 301 https://$domain\$request_uri; }"
     fi
   } > /etc/nginx/sites-available/once
