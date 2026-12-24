@@ -168,6 +168,8 @@ final class ParentalSheets {
             return t;
         }
 
+        @Override public boolean stays() { return false; }
+
         @Override public boolean key(KeyEvent e) {
             int k = e.getKeyCode();
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -290,6 +292,8 @@ final class ParentalSheets {
             return t;
         }
 
+        @Override public boolean stays() { return false; }
+
         @Override public boolean key(KeyEvent e) {
             int k = e.getKeyCode();
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -334,6 +338,8 @@ final class ParentalSheets {
                 h.showProfiles();
             }).wide());
         }
+
+        @Override public boolean stays() { return false; }
 
         @Override public boolean key(KeyEvent e) {
             int k = e.getKeyCode();

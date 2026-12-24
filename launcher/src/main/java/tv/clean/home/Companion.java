@@ -104,7 +104,8 @@ final class Companion extends NanoWSD {
     }
 
     void startAll() {
-        try { start(NanoHTTPD.SOCKET_READ_TIMEOUT, true); } catch (IOException e) { return; }
+        try { start((int) PING_INTERVAL_MS + 20_000, true); } // a quiet phone speaks only when pinged: NanoHTTPD's own 5 s would hang up on it before that
+        catch (IOException e) { return; }
         registerNsd();
         pingExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
         syncTunnels();
@@ -215,6 +216,9 @@ final class Companion extends NanoWSD {
     final java.util.concurrent.ExecutorService out = Pools.single("companion-out");
 
     private final List<String> recentAlerts = Collections.synchronizedList(new ArrayList<>());
+
+    /** Whether a phone is listening on this Wi-Fi right now. */
+    boolean reaches() { return !sockets.isEmpty(); }
 
     void broadcast(JSONObject msg) {
         String m = msg.toString();

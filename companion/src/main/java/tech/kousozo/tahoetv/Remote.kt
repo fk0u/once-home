@@ -89,6 +89,8 @@ fun RemoteScreen() {
     // "Connected" only when the TV answers; a few seconds of patience before saying it does not
     var away by remember(link) { mutableStateOf(false) }
     LaunchedEffect(link, online) { away = false; if (link != null && !online) { kotlinx.coroutines.delay(6000); away = true } }
+    // no answer: the TV may have a new address after the router restarted, so look for it again until it is back
+    LaunchedEffect(away) { while (away) { TvDiscovery.again(c); kotlinx.coroutines.delay(20_000) } }
     val haptic = LocalHapticFeedback.current
     fun key(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.key(k) }
     fun down(k: String) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); link?.keyDown(k) }
@@ -208,19 +210,22 @@ fun RemoteScreen() {
                 LabeledKey(Icons.Rounded.Menu, L("remote.menu")) { key("menu") }
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
-            // D4b: the remote has no buzzer, so the phone takes over: the TV opens its search screen, this stays a full remote
+            // the remote has no buzzer: FindRemotePage listens for it instead
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundGlass(if (swipe) Icons.Rounded.Gamepad else Icons.Rounded.Swipe, L(if (swipe) "remote.swipe_off" else "remote.swipe_on")) {
                     swipe = !swipe; p.edit().putBoolean("remote_swipe", swipe).apply()
                 }
                 androidx.compose.material3.TextButton(onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    runCatching { val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80); tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); main.postDelayed({ tg.release() }, 600) }
-                    link?.key("find_remote")
-                    android.widget.Toast.makeText(c, L("findremote.lost_sent"), android.widget.Toast.LENGTH_SHORT).show()
+                    Nav.page = "findremote"
                 }, modifier = Modifier.weight(1f)) { Text(L("findremote.lost"), color = Tahoe.Dim) }
                 if (link != null) RoundGlass(Icons.Rounded.Slideshow, L("show.title")) { Nav.page = "showtv" } else Spacer(Modifier.size(48.dp))
             }
+            if (link != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1f)) { SecondaryButton(L("pad.mouse"), Icons.Rounded.Mouse) { Nav.page = "mouse" } }
+                Box(Modifier.weight(1f)) { SecondaryButton(L("pad.gamepad"), Icons.Rounded.SportsEsports) { Nav.page = "gamepad" } }
+            }
+            SecondaryButton(L("bt.title"), Icons.Rounded.Bluetooth) { Nav.page = "btremote" } // also with Wi-Fi: it has to be paired before it is needed
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 PillRocker("VOL", Icons.Rounded.Remove, Icons.Rounded.Add, { link?.volume(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
@@ -248,7 +253,7 @@ fun RemoteScreen() {
                 RoundGlass(Icons.Rounded.QrCodeScanner, L("remote.qr_short"), size = 56.dp, filled = true) { qr = true }
                 RoundGlass(Icons.Rounded.Dialpad, L("remote.enter_pin"), size = 56.dp) { pinFor = host }
             }
-            Row(
+            if (BuildConfig.TV_INSTALL) Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button) { Nav.page = "setup" }
                     .semantics(mergeDescendants = true) {}
@@ -435,7 +440,7 @@ private fun SwipePad(press: (String) -> Unit, down: (String) -> Unit, up: (Strin
 
 /** Ring D-pad: arrows and OK are held keys (kept LTR in RTL locales). */
 @Composable
-private fun DPad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
+internal fun DPad(press: (String) -> Unit, down: (String) -> Unit, up: (String) -> Unit) {
     val lang = PhoneRegion.language
     val ring = 240.dp
     KeepLtr {
@@ -513,7 +518,7 @@ private fun TvCardTile(name: String, status: String, dot: Color, on: Boolean, on
 
 /** Round key with a caption under it (Kembali · Beranda · Menu · Ketik). */
 @Composable
-private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(
@@ -540,7 +545,7 @@ private fun LabeledKey(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 /** Figma VOL / CH pill: − LABEL + side by side. */
 @Composable
-private fun PillRocker(label: String, downIcon: ImageVector, upIcon: ImageVector, down: () -> Unit, up: () -> Unit, modifier: Modifier) = Row(
+internal fun PillRocker(label: String, downIcon: ImageVector, upIcon: ImageVector, down: () -> Unit, up: () -> Unit, modifier: Modifier) = Row(
     modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(Tahoe.Glass).border(1.dp, Tahoe.Stroke, RoundedCornerShape(24.dp)),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -594,7 +599,7 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, up
 }
 
 @Composable
-private fun RoundKey(icon: ImageVector, label: String, size: Dp = 62.dp, tint: Color = Tahoe.Text, onClick: () -> Unit) {
+internal fun RoundKey(icon: ImageVector, label: String, size: Dp = 62.dp, tint: Color = Tahoe.Text, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val s by animateFloatAsState(

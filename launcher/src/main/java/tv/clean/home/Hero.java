@@ -173,7 +173,11 @@ final class Hero extends FrameLayout {
     static int variantWall(Context c) {
         String t = Cfg.p(c).getString("home_style", "tvos");
         if (Skin.on(c) != null) return -9; // drawn: the viewer's own theme
-        switch (t + "/" + tv.clean.home.theme.Variant.of(c, t)) {
+        return variantWall(t, tv.clean.home.theme.Variant.of(c, t), Cfg.cleanWall(c));
+    }
+
+    private static int variantWall(String t, String variant, boolean cleanWall) {
+        switch (t + "/" + variant) {
             case "tvos/day": return R.drawable.theme_tvos_day;
             case "tvos/night": return R.drawable.theme_tvos_night;
             case "tvos/kids": return R.drawable.theme_tvos_kids;
@@ -188,12 +192,43 @@ final class Hero extends FrameLayout {
             case "tvos/default": return -2; // drawn: the navy and amber aurora
             case "material/default": return -3; // drawn: Material Flow's plum with blobs
             case "minimal/light": return -8; // paper white
-            default: return t.equals("minimal") && !Cfg.cleanWall(c) ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
+            default: return t.equals("minimal") && !cleanWall ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
         }
     }
 
     /** The ONCE default wallpapers (coast, lake, Bromo), one per day. */
     private static final int[] WALLS = {R.drawable.once_wall_1, R.drawable.once_wall_2, R.drawable.once_wall_3};
+
+    /** The background a look would have, small, for the picker's preview; nothing here touches Home's own copy. Off the main thread. */
+    static Bitmap preview(Context ctx, String style, String variant, boolean cleanWall, String pick, int w, int h) {
+        try {
+            List<File> mine = "one".equals(pick) && chosen(ctx) != null ? java.util.Collections.singletonList(chosen(ctx)) : "mine".equals(pick) ? photos(ctx.getExternalFilesDir("wallpapers"), ctx.getExternalFilesDir("photos"))
+                    : "daily".equals(pick) ? photos(new File(ctx.getFilesDir(), "api_wallpapers")) : java.util.Collections.emptyList();
+            if (!"minimal".equals(style) || cleanWall) for (File f : mine) { // the first one that can be read
+                BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true; BitmapFactory.decodeFile(f.getPath(), o);
+                if (o.outWidth <= 0) continue;
+                o.inSampleSize = Integer.highestOneBit(Math.max(1, o.outWidth / w)); o.inJustDecodeBounds = false; o.inPreferredConfig = Bitmap.Config.RGB_565; o.inMutable = "material".equals(style);
+                Bitmap b = BitmapFactory.decodeFile(f.getPath(), o);
+                if (b == null) continue;
+                if (b.isMutable()) new Canvas(b).drawColor(0x8C15101C); // as on Home: Material Flow writes straight on it
+                return b;
+            }
+            int vw = variantWall(style, variant, cleanWall), res = vw != 0 ? vw : WALLS[(int) (System.currentTimeMillis() / 86_400_000L) % WALLS.length];
+            if (res < 0) return drawn(res, w, h);
+            BitmapFactory.Options o = new BitmapFactory.Options(); o.inPreferredConfig = Bitmap.Config.RGB_565; o.inSampleSize = 2;
+            return BitmapFactory.decodeResource(ctx.getResources(), res, o);
+        } catch (OutOfMemoryError | RuntimeException e) { return null; }
+    }
+
+    /** The pictures in these folders, in the order Home shows them. */
+    private static List<File> photos(File... dirs) {
+        List<File> out = new java.util.ArrayList<>();
+        for (File d : dirs) {
+            File[] l = d == null ? null : d.listFiles((x, n) -> n.matches("(?i).*\\.(jpe?g|png|webp)"));
+            if (l != null) { Arrays.sort(l); out.addAll(Arrays.asList(l)); }
+        }
+        return out;
+    }
 
     /** Built-in wallpaper at half resolution (960×540 RGB_565, about 1 MB on a 1080p TV): today's ONCE photo, or the warm
      *  glow gradient if it cannot be decoded. Decoded once and shared by Home and the profile screen. */

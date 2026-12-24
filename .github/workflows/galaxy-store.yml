@@ -1,0 +1,87 @@
+# The phone and tablet app for Samsung's Galaxy Store. Started by hand only; nothing here runs on a push, a tag or a schedule.
+# It builds the store version (no in-app updater, installs nothing on a phone or TV), signs it with the release key and
+# keeps it as an artifact. With "upload" it also goes to Seller Portal as a DRAFT: pressing Submit there stays a person's job.
+# First time and secrets: docs/runbooks/STORES.md, "Galaxy Store".
+name: Galaxy Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Also put the APK in Seller Portal as a draft (never submitted from here)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-store
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.ref == 'refs/heads/main' && 'release' || '' }}
+    steps:
+      - name: Signed builds come from main
+        if: github.ref != 'refs/heads/main'
+        run: echo "::error::Run this workflow on main, the release key is only there."; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::ANDROID_KEYSTORE_B64 secret missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=tahoetv\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_PASSWORD" > keystore.properties
+      - name: Build the store APK
+        run: |
+          ./gradlew --no-daemon -PpublicBuild -PstoreBuild :companion:assembleRelease
+          mkdir -p dist
+          cp companion/build/outputs/apk/release/companion-release.apk dist/ONCE-Galaxy-Store.apk
+      - name: Remove the key
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
+      - name: Check that it follows the store's rules
+        run: sh tools/store-check.sh dist/ONCE-Galaxy-Store.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-Galaxy-Store
+          path: dist/ONCE-Galaxy-Store.apk
+          if-no-files-found: error
+
+  upload:
+    needs: build
+    if: inputs.upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ONCE-Galaxy-Store
+          path: dist
+      - name: The three values from Seller Portal
+        env:
+          TOKEN: ${{ secrets.GALAXY_ACCESS_TOKEN }}
+          ACCOUNT: ${{ secrets.GALAXY_SERVICE_ACCOUNT_ID }}
+          CONTENT: ${{ secrets.GALAXY_CONTENT_ID }}
+        run: |
+          for v in TOKEN ACCOUNT CONTENT; do
+            test -n "$(printenv $v)" || { echo "::error::Secret for $v is missing, see docs/runbooks/STORES.md"; exit 1; }
+          done
+      - uses: galaxy-store-developer/upload-galaxystore-action@2d6b3391f15d18606b9d30a8339fd682f689f391 # v1.2.0
+        with:
+          access-token: ${{ secrets.GALAXY_ACCESS_TOKEN }}
+          service-account-id: ${{ secrets.GALAXY_SERVICE_ACCOUNT_ID }}
+          content-id: ${{ secrets.GALAXY_CONTENT_ID }}
+          package-path: dist/ONCE-Galaxy-Store.apk
+          submit: false

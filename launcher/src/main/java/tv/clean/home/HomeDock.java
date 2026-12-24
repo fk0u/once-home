@@ -22,7 +22,7 @@ final class HomeDock {
     static String dockKey(Home h) { return h.guest() ? "dock_guest" : "dock"; }
 
     static int dockSlotCap(Home h) {
-        if (Home.minimal(h)) return 48; // Clean: the home is the whole grid of apps, rows of four under the dock
+        if (Home.minimal(h)) return CleanHome.MAX; // Clean's dock; the App library has every app
         int max = screenMax(h);
         return Math.max(3, Math.min(max, h.prefs.getInt("dock_slots", Math.min(h.dockSize, max))));
     }

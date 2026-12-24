@@ -95,8 +95,9 @@ final class Ui {
     static String LOOK; // the look the tokens were last applied for (onboarding previews one before it is saved)
     static String fontName(Context c) { String s = LOOK != null ? LOOK : Cfg.p(c).getString("home_style", "tvos"); return Cfg.p(c).getString("ui_font", "minimal".equals(s) || "material".equals(s) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
 
-    static Typeface font(Context c, int wght) {
-        String name = fontName(c);
+    static Typeface font(Context c, int wght) { return font(c, fontName(c), wght); }
+
+    static Typeface font(Context c, String name, int wght) {
         int key = wght + ("system".equals(name) ? 10000 : "serif".equals(name) ? 20000 : "outfit".equals(name) ? 30000 : 0);
         Typeface t = fonts.get(key);
         if (t == null) {

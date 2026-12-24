@@ -1274,7 +1274,12 @@ object Channels {
 
 /** Cross-tab requests (Beranda / Kategori → TV Live). */
 object Nav {
-    var tab by mutableIntStateOf(0)
+    private var tabNow by mutableIntStateOf(0)
+    var tab: Int
+        get() = tabNow
+        set(v) { if (v != tabNow) { leave(); tabNow = v } }
+    /** A TV was just connected: on to its remote, and Back does not return to the connecting. */
+    fun remote() { pages = emptyList(); detail = null; tab = 2 }
     var liveCategory by mutableStateOf<LocalTv.Category?>(null)
     var playUrl by mutableStateOf<String?>(null)
     /** Live TV player is full screen: the tab bar hides. */
@@ -1287,10 +1292,28 @@ object Nav {
     var hero by mutableStateOf<LocalTv.Entry?>(null)
     /** TV Live list shows favourites only. */
     var favOnly by mutableStateOf(false)
-    /** A page pushed over the tabs (#179): "settings", "history", "explore", "setup", or null. */
-    var page by mutableStateOf<String?>(null)
-    fun play(e: LocalTv.Entry) { playUrl = e.channel.url; tab = 1; detail = null; page = null }
-    fun category(k: LocalTv.Category?, favourites: Boolean = false) { liveCategory = k; favOnly = favourites; tab = 1; detail = null; page = null }
+    /** The page on top of the tabs (#179): "settings", "history", "explore", "setup", or null. Opening one from another
+     *  stacks them: [back] returns to the page before; null closes them all. */
+    var page: String?
+        get() = pages.lastOrNull()
+        set(v) { pages = if (v == null) emptyList() else if (v in pages) pages.take(pages.indexOf(v) + 1) else pages + v }
+    private var pages by mutableStateOf(emptyList<String>())
+
+    /** Where the viewer was before: Back goes through these one at a time, and leaves the app only from the first tab. */
+    private data class Spot(val tab: Int, val pages: List<String>, val detail: LocalTv.Entry?)
+    private var trail by mutableStateOf(emptyList<Spot>())
+    private fun leave() { trail = (trail.filter { it.tab != tab || it.pages.isNotEmpty() } + Spot(tab, pages, detail)).takeLast(8) }
+    val canBack get() = pages.isNotEmpty() || trail.isNotEmpty() || tab != 0
+    fun back() {
+        if (pages.isNotEmpty()) { pages = pages.dropLast(1); return }
+        val s = trail.lastOrNull() ?: Spot(0, emptyList(), null)
+        trail = trail.dropLast(1); tabNow = s.tab; pages = s.pages; detail = s.detail
+    }
+
+    fun play(e: LocalTv.Entry) { playUrl = e.channel.url; open(1) }
+    fun category(k: LocalTv.Category?, favourites: Boolean = false) { liveCategory = k; favOnly = favourites; open(1) }
+    /** Another tab from inside a page or a channel's details: Back returns to exactly there. */
+    private fun open(t: Int) { if (tabNow != t || pages.isNotEmpty() || detail != null) leave(); tabNow = t; detail = null; pages = emptyList() }
 }
 
 /** The TV launcher's built-in Live TV (its pseudo package in the app list). */

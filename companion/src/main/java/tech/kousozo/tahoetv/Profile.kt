@@ -459,7 +459,7 @@ fun ProfileScreen() {
                             .onSuccess { open(c, it) }.onFailure { Toast.makeText(c, it.message, Toast.LENGTH_LONG).show() }
                     }
                 }
-                MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address
             MenuGroup(tech.kousozo.tahoetv.core.AccountText.get(lang, "title")) {
@@ -498,7 +498,7 @@ fun ProfileScreen() {
 // ============================================================================ pages over the tabs
 
 @Composable
-internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.page = null }, content: @Composable ColumnScope.() -> Unit) {
+internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.back() }, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(onBack = onBack)
     val lang = PhoneRegion.language
     Column(
@@ -1045,7 +1045,7 @@ fun ConnectTvPage() {
         val nodes = buildList {
             devState.devices.forEach { d ->
                 add(RadarNode("d" + d.id, d.name.ifBlank { "ONCE" }, true, I18n.get(lang, "connect.active")) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 })
             }
             discovered.forEach { f ->
@@ -1059,7 +1059,7 @@ fun ConnectTvPage() {
         MenuGroup(I18n.get(lang, "connect.found_eyebrow")) {
             devState.devices.forEach { d ->
                 MenuRow(Icons.Rounded.Tv, d.name.ifBlank { "ONCE" }, I18n.get(lang, "connect.active"), Tahoe.Good) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 }
             }
             discovered.forEach { f ->
@@ -1067,9 +1067,17 @@ fun ConnectTvPage() {
                     NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 }
             }
-            MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
+            if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
                 Nav.page = "setup"
             }
+        }
+
+        // the remote without opening the app first
+        val tile = android.os.Build.VERSION.SDK_INT >= 33
+        val widget = remember { Shortcuts.canPinWidget(c) }
+        if (tile || widget) MenuGroup(I18n.get(lang, "link.quick")) {
+            if (widget) MenuRow(Icons.Rounded.Widgets, I18n.get(lang, "link.widget")) { Shortcuts.pinWidget(c) }
+            if (tile) MenuRow(Icons.Rounded.SettingsRemote, I18n.get(lang, "link.add_tile")) { Shortcuts.requestTile(c) }
         }
 
         IconRow {
@@ -1212,18 +1220,18 @@ fun HelpCenterPage() {
         Triple(Icons.Rounded.Tv, I18n.get(lang, "help.topic_install"), 0),
         Triple(Icons.Rounded.Wifi, I18n.get(lang, "help.topic_remote"), 1),
         Triple(Icons.Rounded.LiveTv, I18n.get(lang, "help.topic_channels"), 2),
-    )
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1)
     val faqs = listOf(
         I18n.get(lang, "help.q1") to I18n.get(lang, "help.a1"),
         I18n.get(lang, "help.q2") to I18n.get(lang, "help.a2"),
         I18n.get(lang, "help.q3") to I18n.get(lang, "help.a3"),
         I18n.get(lang, "help.q4") to I18n.get(lang, "help.a4"),
-    ).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
 
     PageScaffold(I18n.get(lang, "profile.help_center")) {
         SearchPill(query, { query = it }, I18n.get(lang, "help.search_hint"), active = query.isNotBlank())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            topics.forEach { (icon, title, idx) ->
+            topics.forEachIndexed { idx, (icon, title) ->
                 Column(
                     Modifier.weight(1f).heightIn(min = 94.dp).clip(RoundedCornerShape(20.dp)).background(Tahoe.Surface)
                         .border(1.dp, Tahoe.Stroke.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
@@ -1423,7 +1431,7 @@ object NoCodePair {
                         Sync.saveDevices(c, Sync.devices(c).select(outcome.id.ifBlank { host }))
                         Pairing.tick++
                         Toast.makeText(c, I18n.get(lang, "pair.connected"), Toast.LENGTH_SHORT).show()
-                        Nav.tab = 2
+                        Nav.remote()
                     }
                     "denied" -> Toast.makeText(c, I18n.get(lang, "pair.denied"), Toast.LENGTH_LONG).show()
                     else -> { Toast.makeText(c, I18n.get(lang, "pair.timeout"), Toast.LENGTH_LONG).show(); fallback(host) }
@@ -1472,9 +1480,13 @@ fun NavPage(page: String) {
         "account" -> AccountPage()
         "phototv" -> PhotoToTvPage()
         "showtv" -> ShowOnTvPage()
+        "findremote" -> FindRemotePage()
+        "btremote" -> BtRemotePage()
+        "mouse" -> PadPage(gamepad = false)
+        "gamepad" -> PadPage(gamepad = true)
         "recap" -> RecapPage()
-        "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
-        "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }
-        "arcade" -> { BackHandler { Nav.page = null }; ArcadeScreen(onClose = { Nav.page = null }) }
+        "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
+        "setup" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }
+        "arcade" -> { BackHandler { Nav.back() }; ArcadeScreen(onClose = { Nav.back() }) }
     }
 }

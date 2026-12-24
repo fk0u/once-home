@@ -324,4 +324,6 @@ final class Bola extends FrameLayout implements Sheet {
     }
 
     @Override public void onClose() { if (open == this) open = null; }
+
+    @Override public void onBack() { open = this; }
 }

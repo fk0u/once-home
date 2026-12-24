@@ -333,6 +333,8 @@ final class Sheets {
         }
 
         @Override public void onClose() {}
+
+        @Override public void onBack() { rebuild(); }
     }
 
     static final class Slider extends View {
@@ -379,14 +381,6 @@ final class Sheets {
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.bottomMargin = Math.round(8 * S);
             panel.addView(t, tl);
             if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else dev.audioOutputs();
-        }
-
-        @Override public boolean key(KeyEvent e) {
-            if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { home.closeSheet(); home.openControl(); }
-                return true;
-            }
-            return super.key(e);
         }
 
         @Override public void onClose() { dev.stop(); }
@@ -440,7 +434,7 @@ final class Sheets {
             Item prayer = round(R.drawable.ic_moon_star, Prayer.islam(h) ? I18n.get(lang, "tv.home_chip_prayer") : I18n.get(lang, "faith.schedule"), () -> { h.closeSheet(); h.openPrayer(); });
             Item guide = round(R.drawable.ic_tv, I18n.get(lang, "tv.home_chip_guide"), () -> { h.closeSheet(); h.start(new Intent(h, Live.class)); });
             Item arcade = round(R.drawable.ic_gamepad_2, "Arcade", () -> { h.closeSheet(); h.start(new Intent(h, ArcadeActivity.class)); });
-            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { h.closeSheet(); h.openWeather(); });
+            Item weather = round(R.drawable.ic_cloud_sun, I18n.get(lang, "tv.home_chip_weather"), () -> { if (h.weather != null) h.closeSheet(); h.openWeather(); });
             Item profiles = round(R.drawable.ic_users, I18n.get(lang, "tv.cc_switch_profile"), () -> { h.closeSheet(); h.showProfiles(); });
             if (h.kids()) { circles(prayer, guide, arcade, weather); circles(profiles); return; }
             circles(prayer, guide, arcade, weather);
@@ -449,6 +443,7 @@ final class Sheets {
                 round(R.drawable.ic_search_cari, I18n.get(lang, "findremote.title"), h::openFindRemote),
                 round(R.drawable.ic_settings, I18n.get(lang, look == Look.CLEAN ? "tv.st_title" : "tv.cc_all_settings"), () -> { h.closeSheet(); h.openSheet(new Pengaturan(h)); }));
             java.util.List<Item> more = new java.util.ArrayList<>(); // two to a row
+            more.add(new Item(R.drawable.ic_layout_grid, I18n.get(lang, "mod.title"), null, () -> { h.closeSheet(); h.openSheet(new ModuleBoard(h)); }).pill());
             more.add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
             more.add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
@@ -591,6 +586,7 @@ final class Sheets {
         }
 
         @Override public void onClose() { if (!decided) companion.requests.deny(id); super.onClose(); }
+        @Override public boolean stays() { return false; }
     }
 
     static final class AppMenu extends Grid {
@@ -635,6 +631,8 @@ final class Sheets {
             else if (app.system) add(info.wide());
             else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
         }
+
+        @Override public boolean stays() { return false; }
 
         @Override public boolean key(KeyEvent e) {
             if ((e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || e.getKeyCode() == KeyEvent.KEYCODE_ENTER) && e.getRepeatCount() > 0) return true;

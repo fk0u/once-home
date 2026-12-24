@@ -14,6 +14,10 @@ def secrets = new Properties()
 def sf = rootProject.file("secrets.properties")
 if (sf.exists() && !project.hasProperty("publicBuild")) sf.withInputStream { secrets.load(it) }
 
+// -PstoreBuild (Galaxy Store and the like): the store updates the app, and it installs nothing itself, on the phone or on
+// a TV, so the launcher APK is not inside and the permission to install packages is gone. See docs/runbooks/STORES.md.
+def store = project.hasProperty("storeBuild")
+
 android {
     namespace "tech.kousozo.tahoetv"
     compileSdk 36
@@ -25,7 +29,8 @@ android {
         versionCode project.property("tahoe.versionCode").toString().toInteger()
         versionName project.property("tahoe.version").toString()
         // F-Droid builds (-PfdroidBuild): no in-app updater, the store updates the app.
-        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") ? "false" : "true"
+        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") || store ? "false" : "true"
+        buildConfigField "boolean", "TV_INSTALL", store ? "false" : "true"
         buildConfigField "String", "ACCOUNT_URL", "\"" + (secrets.getProperty("account.url") ?: "") + "\""
     }
     // No Google-encrypted dependency block in the APK: F-Droid / IzzyOnDroid can't read it and flag it.
@@ -56,6 +61,7 @@ android {
             signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
+    if (store) ["debug", "release"].each { sourceSets.getByName(it).manifest.srcFile "src/store/AndroidManifest.xml" }
     lint { abortOnError false }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
@@ -88,5 +94,7 @@ tasks.register("bundleLauncher", Sync) {
     into(bundled)
     rename { "ONCE-Android-TV.apk" }
 }
-android.sourceSets.main.assets.srcDir(bundled)
-preBuild.dependsOn("bundleLauncher")
+if (!store) {
+    android.sourceSets.main.assets.srcDir(bundled)
+    preBuild.dependsOn("bundleLauncher")
+}
