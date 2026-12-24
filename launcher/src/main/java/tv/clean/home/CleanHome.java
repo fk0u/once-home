@@ -294,11 +294,11 @@ final class CleanHome extends FrameLayout {
     private static final Map<String, Drawable> SQUARES = new HashMap<>();
     /** The app's own icon filling a square, drawn off the main thread and kept. */
     private void square(Home.App a, ImageView into) {
-        Drawable d = SQUARES.get(a.pkg);
+        String key = a.pkg + ' ' + Pack.style(h, a.pkg); Drawable d = SQUARES.get(key);
         if (d != null) { into.setImageDrawable(d); return; }
         Net.local.execute(() -> {
             Drawable raw = HomeDock.rawIcon(h, h.getPackageManager(), a), s = Tile.square(h, raw == null ? a.banner : raw);
-            h.ui.post(() -> { SQUARES.put(a.pkg, s); into.setImageDrawable(s); });
+            h.ui.post(() -> { SQUARES.put(key, s); into.setImageDrawable(s); });
         });
     }
 

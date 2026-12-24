@@ -40,7 +40,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
         boolean icon; // banner is a square app icon (Mac look), drawn on its own transparent corners
         Drawable card; // Material Flow's app row: the real TV banner, or one drawn in the app's own colours
-        Drawable real; // the app's own TV banner, kept when a look redraws [banner] (Material Flow's brand pills)
+        Drawable own; // the app's own TV banner, null without one
+        Drawable real; // the same, or the pack's while the app wears it: kept when a look redraws [banner] (Material Flow's brand pills)
         boolean builtin; // Music / Karkade, installed or not
         boolean port; // one of the TV's own HDMI or AV ports, not an app: [pkg] is HomeDock.PORT and the input's id
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
@@ -1730,6 +1731,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override public JSONObject phoneMedia() { return phoneMedia; }
     @Override public java.util.TimeZone zone() { return Prayer.tz(this); }
 
+    /** What fills the screen behind the focused app: its colours and mark when ONCE draws it, else its own banner. */
+    private Drawable backdrop(App a) { Drawable d = Pack.stage(this, a); return d != null ? d : a.icon ? null : a.banner; }
+
     void renderHero() {
         if (hero != null) themeSync();
         if (compactLook()) { ui.removeCallbacks(compactPass); ui.post(compactPass); } // after this pass has placed the cards; one pending pass at most
@@ -1835,10 +1839,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             hero.stopPreview(); // 2013: a still stage, the picture starts when a channel is chosen
             return;
         }
-        if (a != null) hero.context(a.icon ? null : a.banner, a.pkg); // the focused app's own artwork fills the background
+        if (a != null) hero.context(backdrop(a), a.pkg); // the focused app's own artwork fills the background
         else hero.context(null);
         App next = travel == 0 ? null : appAt(row, col + travel);
-        if (next != null && !next.icon) hero.prefetch(next.banner, next.pkg); // predictive: ready before focus gets there
+        if (next != null) hero.prefetch(backdrop(next), next.pkg); // predictive: ready before focus gets there
         if (a != null && a.pkg.equals(LiveTv.PKG)) {
             String lang = TvViewer.get(this).getLanguage();
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(

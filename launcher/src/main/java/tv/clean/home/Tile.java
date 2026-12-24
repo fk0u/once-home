@@ -74,7 +74,7 @@ final class Tile extends FrameLayout {
         if (Cfg.lite(getContext())) { // no animators, no elevation shadow, no glow or shine: just the ring
             animate().cancel(); setScaleX(s); setScaleY(s); setTranslationZ(0);
             glow.setAlpha(0f);
-            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusRing(getContext(), radius));
+            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusFrame(getContext(), radius));
             ring.setAlpha(focused ? 1f : 0f);
             return;
         }
@@ -84,7 +84,7 @@ final class Tile extends FrameLayout {
         glow.animate().alpha(focused ? 1f : 0f).setDuration(d).setInterpolator(Ui.out()).start();
         if (focused) {
             boolean hc = Ui.highContrast(getContext()); // rebuilt only when the high-contrast setting flips
-            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusRing(getContext(), radius)); ring.setTag(hc); }
+            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusFrame(getContext(), radius)); ring.setTag(hc); }
             ring.animate().alpha(1f).setDuration(d).setInterpolator(Ui.out()).start();
         } else {
             ring.animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).start();

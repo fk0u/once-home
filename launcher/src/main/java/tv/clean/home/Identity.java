@@ -109,7 +109,7 @@ final class Identity {
             int v = icon == null ? 0 : vivid(icon);
             int base = v != 0 ? v : b != null ? b.color : 0xFF5B6478;
             ground(cv, tone(base, 0.72f), tone(turn(base, -18), 0.30f));
-            if (icon != null) mark(cv, icon);
+            if (icon != null) mark(cv, icon, 46);
         }
         Rect keep = icon == null ? null : icon.copyBounds();
         float x = 34;
@@ -123,13 +123,13 @@ final class Identity {
             }
             icon.setBounds(keep);
         }
-        name(c, cv, a.label == null ? "" : a.label, x, W - 24 - x);
+        name(c, cv, a.label == null ? "" : a.label, x, W - 24 - x, 0xFFFFFFFF, true);
         return new BitmapDrawable(c.getResources(), bm);
     }
 
     private static final int[] KARKADE = {0xFF23B7E5, 0xFF4338CA}, MUSIC = {0xFFFF5470, 0xFF6D28D9}, PORT = {0xFF64748B, 0xFF1E293B};
 
-    private static boolean karkade(Home.App a) { return a.builtin && (a.module == AppInstaller.KARKADE || java.util.Arrays.asList(AppInstaller.KARKADE.pkgs).contains(a.pkg)); }
+    static boolean karkade(Home.App a) { return a.builtin && (a.module == AppInstaller.KARKADE || java.util.Arrays.asList(AppInstaller.KARKADE.pkgs).contains(a.pkg)); }
 
     /** The icon of Karkade or Music while it is not installed: its banner's colours with the glyph. */
     static Drawable icon(Context c, boolean karkade) { return karkade ? icon(c, KARKADE, R.drawable.ic_gamepad_2) : icon(c, MUSIC, R.drawable.ic_music); }
@@ -149,8 +149,8 @@ final class Identity {
     }
 
     /** The name in one line, or two when it is long, as large as fits. */
-    private static void name(Context c, Canvas cv, String label, float x, float max) {
-        TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTypeface(Ui.font(c, 800)); t.setShadowLayer(6, 0, 2, 0x59000000);
+    static void name(Context c, Canvas cv, String label, float x, float max, int ink, boolean shadow) {
+        TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG); t.setColor(ink); t.setTypeface(Ui.font(c, 800)); if (shadow && ink == 0xFFFFFFFF) t.setShadowLayer(6, 0, 2, 0x59000000);
         String one = label.trim(), two = "";
         t.setTextSize(48);
         int cut = one.lastIndexOf(' ', Math.max(1, one.length() / 2 + 2)); if (cut <= 0) cut = one.indexOf(' ');
@@ -171,10 +171,10 @@ final class Identity {
     }
 
     /** The app's own icon, very large and faint, running off the right edge. */
-    private static void mark(Canvas cv, Drawable icon) {
+    static void mark(Canvas cv, Drawable icon, int alpha) {
         Rect keep = icon.copyBounds();
         int s = 300; float cx = W * 0.90f, cy = H * 0.56f;
-        cv.saveLayerAlpha(0, 0, W, H, 46);
+        cv.saveLayerAlpha(0, 0, W, H, alpha);
         cv.rotate(-12, cx, cy);
         Path clip = new Path(); clip.addRoundRect(new RectF(cx - s / 2f, cy - s / 2f, cx + s / 2f, cy + s / 2f), 70, 70, Path.Direction.CW); cv.clipPath(clip);
         icon.setBounds((int) (cx - s / 2f), (int) (cy - s / 2f), (int) (cx + s / 2f), (int) (cy + s / 2f)); icon.draw(cv);

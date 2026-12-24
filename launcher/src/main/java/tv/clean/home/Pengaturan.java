@@ -348,15 +348,11 @@ final class Pengaturan extends FrameLayout implements Sheet {
         linkRow(I18n.get(lang, "tv.remote_apps"), I18n.get(lang, on ? "tv.remote_apps_on" : "tv.remote_apps_off"), () -> { home.closeSheet(); home.openSheet(new AppKeysSheet(home)); });
     }
 
-    /** App icons in the look's own style (Figma drafts) or the apps' own banners. */
+    /** Icons and banners: the theme's own, one of the pack's styles, or the apps' own banners. */
     private void appArtRow() {
-        if ("material".equals(cfg.getString("home_style", "tvos"))) return; // Material Flow (also in Simple mode) always shows the apps' real icons and banners
-        boolean own = "own".equals(cfg.getString("app_art", "theme"));
-        linkRow(I18n.get(lang, "tv.app_art"), I18n.get(lang, own ? "tv.app_art_own" : "tv.app_art_theme"), () -> {
-            cfg.edit().putString("app_art", own ? "theme" : "own").commit();
-            home.loadApps();
-            refill();
-        });
+        if (home.guest() || home.kids()) return;
+        String v = Pack.choice(home, null);
+        linkRow(I18n.get(lang, "tv.pack_title"), I18n.get(lang, "own".equals(v) ? "tv.app_art_own" : "tv.pack_" + v), () -> { mark(); home.openSheet(new PackSheet(home, null)); });
     }
 
     /** Widget options, shared by every theme with widgets. Side and size step on OK; each widget has a switch. */
