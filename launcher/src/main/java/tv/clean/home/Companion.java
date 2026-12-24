@@ -220,8 +220,9 @@ final class Companion extends NanoWSD {
         prefs.edit().putStringSet("tokens", t).putString("token_meta", meta.toString()).apply();
         syncTunnels();
         MirrorSession.forget(token);
+        SendSession.forget(token);
     }
-    void forgetAll() { MirrorSession.forget(null); prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
+    void forgetAll() { MirrorSession.forget(null); SendSession.forget(null); prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
 
     /** Send to every connected phone (e.g. media controls back to the phone app). */
     /** Socket writes off the main thread (Android throws NetworkOnMainThreadException there). */
@@ -385,6 +386,10 @@ final class Companion extends NanoWSD {
     /** The theme editor's key, an hour long: the sheet may close, so the viewer sees the Home change while they edit. */
     static final tech.kousozo.tahoetv.core.PhotoTicket themeTicket = tech.kousozo.tahoetv.core.PhotoTicket.forThemes();
     String themeUrl() { return "http://" + ip() + ":" + PORT + "/theme#t=" + themeTicket.current(); }
+    /** What the "from an iPhone, iPad or Mac" screen gives out: the QR code's ticket, and a code that is exchanged for it (see SendSession). */
+    final tech.kousozo.tahoetv.core.PhotoTicket sendTicket = new tech.kousozo.tahoetv.core.PhotoTicket();
+    final tech.kousozo.tahoetv.core.PairGuard sendGuard = new tech.kousozo.tahoetv.core.PairGuard();
+    String sendUrl() { return "http://" + ip() + ":" + PORT + "/send#t=" + sendTicket.issue(); }
     String photoUrl() { return "http://" + ip() + ":" + PORT + "/photo#t=" + photoTicket.issue(); }
 
     /** Reads and drops what the sender is still sending (a few MB, a few seconds): closing earlier resets the connection,
@@ -443,6 +448,7 @@ final class Companion extends NanoWSD {
 
     @Override protected WebSocket openWebSocket(IHTTPSession s) {
         if (s.getUri().equals("/mirror")) { WebSocket m = MirrorSession.line(s, token(s)); return m != null ? m : new Socket(s, false); }
+        if (s.getUri().equals("/send")) return SendSession.line(this, s);
         return new Socket(s, authed(s));
     }
 

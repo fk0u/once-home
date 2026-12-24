@@ -33,10 +33,11 @@ import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.DiagLog;
+import tech.kousozo.tahoetv.core.FilePull;
 import tech.kousozo.tahoetv.core.I18n;
 
-/** Photos and videos from a paired phone, full screen. They stay on the phone: this reads them from its {@code ShareServer}
- *  while they are shown. Leaving the screen ends the show, and the phone stops offering the files. */
+/** Photos and videos from a phone or laptop, full screen. They stay there: this reads them from the ONCE app's {@code ShareServer},
+ *  or out of a web page through {@link SendSession}, while they are shown. Leaving the screen ends the show, and the phone stops offering the files. */
 public class ShowActivity extends Activity {
     private static final long STILL_MS = 10 * 60_000L; // a photo or a paused film keeps the screen on this long
     private static final int MAX_PHOTO = 12 * 1024 * 1024;
@@ -57,10 +58,11 @@ public class ShowActivity extends Activity {
     private View bar, done;
     private ExoPlayer player;
     private boolean loading;
+    private int cutAt = -1; private long cutPos; // the film that broke off, and where: it goes on from there
     private VideoSize size = VideoSize.UNKNOWN;
     private final Runnable hide = () -> { hint.setVisibility(View.GONE); count.setVisibility(View.GONE); bars(false); };
     private final Runnable sleepy = () -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    private final Runnable tick = new Runnable() { @Override public void run() { progress(); ui.postDelayed(this, 500); } };
+    private final Runnable tick = new Runnable() { @Override public void run() { progress(); waiting(); ui.postDelayed(this, 500); } };
 
     static Intent intent(android.content.Context c, String base, String key, boolean[] videos, int index) {
         return new Intent(c, ShowActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -82,6 +84,11 @@ public class ShowActivity extends Activity {
         } catch (org.json.JSONException ignored) {}
         return o;
     }
+
+    static boolean showing(String key) { return now != null && now.key.equals(key); }
+
+    /** The page behind this show is back: what failed without it is tried again. */
+    static void retry() { ShowActivity a = now; if (a != null && a.error.equals("reach")) a.show(a.index); }
 
     static void control(String action, long pos) {
         ShowActivity a = now;
@@ -134,17 +141,18 @@ public class ShowActivity extends Activity {
         base = String.valueOf(i.getStringExtra("base")); key = String.valueOf(i.getStringExtra("key"));
         boolean[] v = i.getBooleanArrayExtra("videos");
         videos = v == null ? new boolean[0] : v;
-        if (videos.length == 0 || !base.startsWith("http://")) { finish(); return; }
+        if (videos.length == 0 || !base.startsWith("http://") && !web()) { finish(); return; }
         now = this;
         io.execute(this::sweep);
         show(Math.max(0, Math.min(videos.length - 1, i.getIntExtra("index", 0))));
     }
 
+    private boolean web() { return base.startsWith(SendSession.SCHEME + "://"); }
     private boolean video() { return index < videos.length && videos[index]; }
 
     private void show(int i) {
         index = i; turn++; error = ""; loading = true;
-        note.setText(""); busy.setVisibility(View.VISIBLE);
+        tell("", 0); busy.setVisibility(View.VISIBLE);
         count.setText(I18n.get(lang, "show.count", i + 1, videos.length));
         hint.setText(I18n.get(lang, video() ? "tv.show_keys_video" : "tv.show_keys_photo"));
         if (video()) { photo.setVisibility(View.GONE); photo.setImageDrawable(null); film(); } else { free(); photo(); }
@@ -172,14 +180,20 @@ public class ShowActivity extends Activity {
                 }
                 @Override public void onPlayWhenReadyChanged(boolean on, int why) { if (video()) { awake(on); peek(); } }
                 @Override public void onPlayerError(PlaybackException e) {
-                    boolean net = false; // a film cut short is an IOException too: only the connection's own errors mean "can't reach"
-                    for (Throwable t = e; t != null; t = t.getCause()) net |= t instanceof androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
-                    fail(net ? "reach" : "format", e.getErrorCodeName());
+                    String why = "format"; // a film cut short is an IOException too: only the connection's own errors mean "can't reach"
+                    for (Throwable t = e; t != null; t = t.getCause())
+                        if (t instanceof androidx.media3.datasource.HttpDataSource.HttpDataSourceException || t instanceof FilePull.Gone) why = "reach";
+                        else if (t instanceof FilePull.Unreadable) why = "open";
+                    cutAt = index; cutPos = player.getCurrentPosition();
+                    fail(why, e.getErrorCodeName());
                 }
             });
             ui.post(tick);
         }
-        player.setMediaItem(MediaItem.fromUri(base + index));
+        long from = cutAt == index ? cutPos : 0; cutAt = -1;
+        MediaItem film = MediaItem.fromUri(base + index);
+        if (web()) player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(SendSession.Source::new).createMediaSource(film), from);
+        else player.setMediaItem(film, from);
         player.prepare();
         player.play();
     }
@@ -224,7 +238,7 @@ public class ShowActivity extends Activity {
             Bitmap b = null; String why = "";
             File f = file(i);
             try { if (!f.exists()) fetch(url, f); b = Pictures.forView(f.getPath(), 1920, 1080); if (b == null) why = "format"; }
-            catch (IOException e) { why = "reach"; DiagLog.add("show", "foto: " + e.getClass().getSimpleName()); }
+            catch (IOException e) { why = e instanceof FilePull.Unreadable ? "open" : "reach"; DiagLog.add("show", "foto: " + e.getClass().getSimpleName()); }
             finally { f.delete(); }
             Bitmap got = b; String err = why;
             ui.post(() -> {
@@ -246,6 +260,11 @@ public class ShowActivity extends Activity {
     }
 
     private static void fetch(String url, File to) throws IOException {
+        if (url.startsWith(SendSession.SCHEME)) {
+            byte[] b = SendSession.picture(url, MAX_PHOTO);
+            try (OutputStream o = new FileOutputStream(to)) { o.write(b); }
+            return;
+        }
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(5000); c.setReadTimeout(20_000); c.setInstanceFollowRedirects(false);
         try {
@@ -268,7 +287,7 @@ public class ShowActivity extends Activity {
     private void fail(String code, String detail) {
         DiagLog.add("show", code + " " + detail);
         error = code; loading = false; busy.setVisibility(View.GONE); photo.setImageDrawable(null); surface.setVisibility(View.GONE); bars(false);
-        note.setText(I18n.get(lang, "show.err_" + code));
+        tell(I18n.get(lang, code.equals("reach") && web() ? "send.closed" : "show.err_" + code), 0);
         awake(false);
     }
 
@@ -288,6 +307,19 @@ public class ShowActivity extends Activity {
         long d = player.getDuration();
         done.getLayoutParams().width = d <= 0 ? 0 : (int) (bar.getWidth() * Math.min(d, player.getCurrentPosition()) / d);
         done.requestLayout();
+    }
+
+    /** A film from a web page that was closed or put to sleep: say what is missing while the player still waits for it. */
+    private void waiting() {
+        if (!web() || !error.isEmpty()) return;
+        String s = loading && SendSession.away(base) ? I18n.get(lang, "send.closed") : "";
+        if (!s.contentEquals(note.getText())) tell(s, 80); // below the spinner
+    }
+
+    /** Laid out anew each time: over a film only what the last layout knew of is drawn. */
+    private void tell(String s, int below) {
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) note.getLayoutParams();
+        lp.topMargin = px(below); note.setText(s); note.setLayoutParams(lp);
     }
 
     private void awake(boolean moving) {

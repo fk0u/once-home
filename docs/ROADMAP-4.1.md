@@ -14,6 +14,7 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Foto profil dan wallpaper dari aplikasi HP | **Siap** | Sama |
 | D-pad: tahan untuk mengulang, tahan OK, geser, angka | **Siap** | Penuh di ONCE, seadanya di aplikasi lain tanpa ADB |
 | Kirim foto dan video dari HP ke TV | **Siap** | File milik sendiri, bukan video dari aplikasi ber-DRM |
+| Foto dan video dari Safari di iPhone, iPad, atau Mac ke TV, tanpa aplikasi | **Siap**, belum diuji dengan iPhone asli | Halamannya harus tetap terbuka. Hanya berkas milik sendiri, bukan layar atau aplikasi lain |
 | Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti. Kurs hanya tampil untuk Indonesia |
 | Tema di semua halaman, tema buatan sendiri, bola dan pengingat, 16 bahasa | **Siap** | Terjemahan mesin, belum dicek penutur asli |
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
@@ -29,7 +30,7 @@ Beta berarti mati secara bawaan, diberi label, dan **ditarik dari rilis kalau ti
 - **"Tanpa delay" tidak mungkin.** Layar harus direkam, dikirim, dan dibuka lagi. Perkiraan untuk ONCE 100-200 ms di Wi-Fi 5 GHz, dan bisa 200-500 ms di 2,4 GHz yang ramai. Angka ini belum diukur. Sebut "jeda rendah".
 - **ONCE tidak bisa menjadi penerima Google Cast.** Pengirimnya memeriksa sertifikat perangkat dari Google. Yang bisa: membuka penerima resmi yang sudah ada di TV.
 - **ONCE tidak bisa menjadi penerima Miracast.** Android hanya memberi izinnya kepada aplikasi sistem.
-- **AirPlay tidak ditanam di ONCE.** Kode terbukanya memakai bagian yang status hukumnya tidak jelas, dan ada laporan gagal di iOS 27. TV uji sudah punya penerima AirPlay terpisah, jadi ONCE cukup membukanya.
+- **ONCE tidak bisa menjadi penerima AirPlay.** Sudah dicoba dengan macOS 15.8 (24 Des): penerima percobaan tampil di daftar AirPlay dan berhasil dipasangkan, lalu Mac menolaknya sebelum mengirim gambar karena tidak ada autentikasi Apple (FairPlay, RSA, atau chip MFi). Kode terbuka yang meniru FairPlay status hukumnya tidak jelas, jadi tidak dipakai. Sebagai gantinya, foto dan video dari iPhone, iPad, dan Mac dikirim lewat Safari, dan aplikasi penerima AirPlay yang sudah ada di TV tetap bisa dibuka dari ONCE.
 - **iPhone tidak bisa menjadi remote Bluetooth.** Apple tidak mengizinkannya. iPhone tetap memakai remote lewat Wi-Fi.
 - **Netflix dan aplikasi sejenis tampil hitam** saat layar HP dikirim.
 
@@ -91,6 +92,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 
 - **Halaman "Transmisikan" di TV** menampilkan penerima yang benar-benar ada: Google Cast, AirPlay, atau Miracast, dengan langkah singkat untuk iPhone, Android, dan laptop.
 - **Kirim foto dan video** dari menu Bagikan di HP. Diputar oleh pemutar ONCE, jadi jeda jaringan tidak terasa.
+- **Dari Safari, tanpa aplikasi:** TV menampilkan kode QR (atau alamat dan kode untuk Mac), dan halaman itu menyerahkan potongan berkas yang diminta TV. Foto diubah dulu di HP menjadi JPEG seukuran TV, jadi HEIC terbuka dan data lokasinya tidak ikut.
 - **Transmisi layar (beta)** dari HP Android: 720p, 30 gambar per detik, atau 60 kalau dekoder TV sanggup. Kalau HP tidak sanggup, gambarnya diperkecil supaya tetap tepat waktu. Suara butuh Android 10 ke atas dan izin aplikasi asalnya; suara Chrome, misalnya, tetap keluar dari HP. TV meminta persetujuan pertama kali, dan tombol Kembali selalu menghentikannya.
 - Tidak pernah lewat server ONCE. Transmisi layar dienkripsi. Foto dan video dibaca TV lewat HTTP biasa di Wi-Fi rumah, dengan alamat acak yang hanya berlaku selama ditampilkan.
 
@@ -125,6 +127,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 |---|---|
 | Orang lain di Wi-Fi mengambil alih layar | Hanya HP yang sudah dipasangkan, dan TV bertanya saat pertama kali |
 | QR foto dipotret orang lain | Hanya bisa mengunggah, 10 menit, paling banyak 5 kali |
+| QR kirim foto dan video dipotret orang lain | Hanya bisa menampilkan berkas, tidak bisa mengendalikan TV. Berhenti berlaku saat layarnya ditutup, dan hanya dari Wi-Fi yang sama |
 | Layar HP menampilkan pesan pribadi | Peringatan sebelum mulai |
 | HP Bluetooth menjadi keyboard penuh | Dipasangkan hanya atas permintaan. Untuk memutusnya, hapus HP itu di setelan Bluetooth TV; ONCE menunjukkan caranya |
 | Transmisi atau kursor lewat internet | Ditolak kalau datang lewat server |

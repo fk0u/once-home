@@ -25,6 +25,9 @@ class PhotoTicket(private val ttl: Long = TTL_MS, private val uses: Int = MAX_US
         value.isNotEmpty() && left > 0 && now() < until && given != null &&
             MessageDigest.isEqual(given.toByteArray(), value.toByteArray())
 
+    /** The key in use, null when the TV shows none. */
+    @Synchronized fun shown(): String? = value.takeIf { valid(it) }
+
     /** Takes one of the uploads; false when the ticket is wrong, old or used up. */
     @Synchronized fun use(given: String?): Boolean { if (!valid(given)) return false; left--; return true }
 

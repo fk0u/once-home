@@ -21,6 +21,9 @@ final class CompanionHttp {
             if (uri.equals("/setup") || uri.equals("/setup.html")) return c.asset("web/setup.html", "text/html; charset=utf-8");
             if (uri.equals("/photo")) return c.asset("web/photo.html", "text/html; charset=utf-8");
             if (uri.equals("/photo/info")) return photoInfo(c, s);
+            if (uri.equals("/send")) return c.asset("web/send.html", "text/html; charset=utf-8");
+            if (uri.equals("/send/info")) return sendInfo(c, s);
+            if (uri.equals("/send/code") && s.getMethod() == NanoHTTPD.Method.POST) return sendCode(c, s);
             if (uri.equals("/theme")) return c.asset("web/theme.html", "text/html; charset=utf-8");
             if (uri.equals("/font/quicksand.ttf")) return c.asset("Quicksand.ttf", "font/ttf");
             if (uri.equals("/font/outfit.ttf")) return c.asset("Outfit.ttf", "font/ttf");
@@ -81,9 +84,7 @@ final class CompanionHttp {
 
     /** The photo page's words in the visitor's language, and whether its ticket (or the paired session) still works. */
     private static NanoHTTPD.Response photoInfo(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
-        java.util.List<String> q = s.getParameters().get("lang");
-        String lang = q == null || q.isEmpty() ? "" : q.get(0);
-        if (!tech.kousozo.tahoetv.core.Region.INSTANCE.getLANGUAGES().contains(lang)) lang = "en";
+        String lang = lang(s);
         JSONObject words = new JSONObject();
         for (String k : PHOTO_WORDS) words.put(k, tech.kousozo.tahoetv.core.I18n.get(lang, "photo." + k));
         return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject()
@@ -92,6 +93,40 @@ final class CompanionHttp {
                 .put("classic", Cfg.plain(c.ctx))
                 .put("rtl", tech.kousozo.tahoetv.core.I18n.isRtl(lang)).put("lang", lang)
                 .put("words", words));
+    }
+
+    /** The language a page asks for, if ONCE speaks it. */
+    private static String lang(NanoHTTPD.IHTTPSession s) {
+        java.util.List<String> q = s.getParameters().get("lang");
+        String l = q == null || q.isEmpty() ? "" : q.get(0);
+        return tech.kousozo.tahoetv.core.Region.INSTANCE.getLANGUAGES().contains(l) ? l : "en";
+    }
+
+    /** The /send page's words, and whether it may come in without the code on the TV. */
+    private static NanoHTTPD.Response sendInfo(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        String lang = lang(s);
+        JSONObject words = new JSONObject();
+        for (String k : SEND_WORDS) words.put(k, tech.kousozo.tahoetv.core.I18n.get(lang, k));
+        return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject()
+                .put("ok", c.authed(s) || c.sendTicket.valid(s.getHeaders().get("x-once-send")) || SendSession.known(s.getHeaders().get("x-once-key")))
+                .put("tv", c.tvName()).put("rtl", tech.kousozo.tahoetv.core.I18n.isRtl(lang)).put("lang", lang).put("words", words));
+    }
+
+    private static final String[] SEND_WORDS = {"send.title", "send.sub", "send.drop", "send.code", "send.code_go", "send.code_bad", "send.code_many", "send.expired", "send.keep", "send.closed",
+            "send.lost", "show.pick", "show.more", "show.now", "show.starting", "show.prev", "show.next", "show.play", "show.pause", "show.stop", "show.count", "show.seek",
+            "show.ended", "show.err_format", "show.err_reach", "show.err_kids", "show.err_open", "mirror.hidden", "photo.err_failed"};
+
+    /** POST /send/code {code}: the short code on the TV for the ticket in its QR code. */
+    private static NanoHTTPD.Response sendCode(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
+        JSONObject o;
+        try { o = small(s, 256); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+        if (o == null || !tech.kousozo.tahoetv.core.PairRequests.isLocal(String.valueOf(s.getRemoteIpAddress()))) return badRequest();
+        String t = c.sendTicket.shown();
+        if (t == null) return Companion.json(NanoHTTPD.Response.Status.UNAUTHORIZED, new JSONObject().put("error", "expired")); // the TV shows no code now
+        tech.kousozo.tahoetv.core.PairGuard.Result r = c.sendGuard.check(o.optString("code"));
+        if (r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Locked) return Companion.json(NanoHTTPD.Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "locked"));
+        if (!(r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Ok)) return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("error", "wrong"));
+        return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ticket", t));
     }
 
     private static final String[] PHOTO_WORDS = {"title", "sub", "avatar", "avatar_sub", "wall", "wall_sub", "pick", "send", "sending", "done", "again",
