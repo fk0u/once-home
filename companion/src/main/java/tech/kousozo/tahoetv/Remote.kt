@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -120,7 +122,7 @@ fun RemoteScreen() {
     val known = devState.devices.mapTo(HashSet()) { it.host }
     val found = TvDiscovery.discovered.filter { it.ip !in known }
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = TabInset + 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -202,14 +204,18 @@ fun RemoteScreen() {
                 }
             }
             if (swipe) SwipePad(::key, ::down) { link?.keyUp(it) } else DPad(::key, ::down) { link?.keyUp(it) }
-            if (blockedAt > 0) Text(L("remote.blocked"), fontSize = TypeScale.Label, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            if (blockedAt > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(L("remote.blocked"), fontSize = TypeScale.Label, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                androidx.compose.material3.TextButton({ link?.key("app_keys"); blockedAt = 0 }) { Text(L("pad.cursor_open"), color = Tahoe.Accent) }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 LabeledKey(Icons.AutoMirrored.Rounded.ArrowBack, L("common.back")) { key("back") }
                 LabeledKey(Icons.Rounded.Home, L("nav.home")) { key("home") }
                 LabeledKey(Icons.Rounded.Menu, L("remote.menu")) { key("menu") }
                 LabeledKey(Icons.Rounded.Keyboard, L("remote.type")) { typing = !typing }
             }
+            if (typing) TypeToTv(link)
             // the remote has no buzzer: FindRemotePage listens for it instead
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundGlass(if (swipe) Icons.Rounded.Gamepad else Icons.Rounded.Swipe, L(if (swipe) "remote.swipe_off" else "remote.swipe_on")) {
@@ -232,12 +238,6 @@ fun RemoteScreen() {
                     { link?.volume(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }, Modifier.weight(1f))
                 PillRocker("CH", Icons.Rounded.KeyboardArrowDown, Icons.Rounded.KeyboardArrowUp, { key("ch_down") }, { key("ch_up") }, Modifier.weight(1f))
                 RoundKey(Icons.AutoMirrored.Rounded.VolumeOff, L("remote.mute_label"), 48.dp) { key("mute") }
-            }
-            if (typing) {
-                var typed by remember { mutableStateOf("") }
-                Field(typed, { typed = it; link?.text(it) }, L("remote.type_hint"), trailing = {
-                    IconButton({ typed = ""; link?.text("") }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Backspace, L("remote.clear"), tint = Tahoe.Dim) }
-                })
             }
         }
 
@@ -514,6 +514,21 @@ private fun TvCardTile(name: String, status: String, dot: Color, on: Boolean, on
             Box(Modifier.size(7.dp).clip(CircleShape).background(dot)); Spacer(Modifier.width(6.dp))
             Text(status, fontSize = TypeScale.Label, color = fg.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+/** Opens the phone's keyboard: what is typed appears on the TV, and Send presses search, next or done there. [into] = the TV's field, 0 when the TV
+ *  does not say which one it is. */
+@Composable
+internal fun TypeToTv(link: TvLink?, into: Int = 0) {
+    val lang = PhoneRegion.language
+    var typed by remember(into) { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Box(Modifier.focusRequester(focus)) {
+        Field(typed, { typed = it; link?.text(it) }, tech.kousozo.tahoetv.core.I18n.get(lang, "remote.type_hint"),
+            send = { link?.key("enter"); if (into == 0) typed = "" }, // the next letters may be for another field
+            trailing = { IconButton({ typed = ""; link?.text("") }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Backspace, tech.kousozo.tahoetv.core.I18n.get(lang, "remote.clear"), tint = Tahoe.Dim) } })
     }
 }
 

@@ -43,42 +43,59 @@ import tech.kousozo.tahoetv.core.Brand
 import tech.kousozo.tahoetv.core.I18n
 import tech.kousozo.tahoetv.core.InstallProblem
 import tech.kousozo.tahoetv.core.TvLink
+import tech.kousozo.tahoetv.core.TvMouse
 import tech.kousozo.tahoetv.core.TvPad
 import java.io.File
 import kotlin.math.*
 
-/** The phone as a mouse or a gamepad for the TV on the same Wi-Fi (see [TvPad]). Never while the kids profile is on, and never through the server. */
+/** The phone as a mouse or a gamepad for the TV on the same Wi-Fi: ONCE's own cursor where the TV allows it ([TvPointer]), else Android's real mouse,
+ *  which like the gamepad needs network debugging ([TvPad]). Never while the kids profile is on, and never through the server. */
 @Composable
 fun PadPage(gamepad: Boolean) {
     val c = LocalContext.current; val lang = PhoneRegion.language
     val dev = remember(Pairing.tick) { Sync.devices(c).active() }
-    var pad by remember { mutableStateOf<TvPad?>(null) }
+    var pad by remember { mutableStateOf<TvMouse?>(null) }
+    var link by remember { mutableStateOf<TvLink?>(null) } // with ONCE's own cursor
+    var online by remember { mutableStateOf(true) }
+    var offer by remember { mutableStateOf(false) } // that cursor would work here, once allowed on the TV
+    var field by remember { mutableStateOf<TvField?>(null) }
     var why by remember { mutableStateOf<Pair<String, String?>?>(null) }
     var round by remember { mutableIntStateOf(0) }
     LaunchedEffect(dev?.host, dev?.token, round) {
-        why = null
+        why = null; offer = false
         if (dev == null || dev.token.isEmpty()) { why = I18n.get(lang, "remote.not_paired_short") to null; return@LaunchedEffect }
-        var mine: TvPad? = null
+        suspend fun ask() = withContext(Dispatchers.IO) { TvLink.padState(dev.host, dev.token) }
+        fun kids(s: TvLink.PadState) = (s.why == "show.err_kids").also { if (it) why = I18n.get(lang, s.why!!) to null } // the profile can change on the TV at any moment
+        var tv = ask()
+        tv.why?.let { why = I18n.get(lang, it) to null; return@LaunchedEffect }
+        if (gamepad || tv.touch != true) {
+            var mine: TvPad? = null
+            try {
+                withContext(Dispatchers.IO) {
+                    try { mine = TvPad.open(dev.host, File(c.filesDir, "adb")) { why = InstallProblem.Lost.let { it.title(lang) to it.todo(lang) } } }
+                    catch (_: TvPad.NoHid) { why = I18n.get(lang, "pad.no_hid") to null }
+                    catch (e: Exception) { why = InstallProblem.of(e).let { it.title(lang) to it.todo(lang) } }
+                }
+                if (mine != null) { pad = mine; while (isActive && why == null) { delay(10_000); kids(ask()) } }
+            } finally { pad = null; mine?.let { Thread { it.close() }.start() } }
+            if (gamepad || mine != null || tv.touch == null) return@LaunchedEffect
+            offer = true
+            while (tv.touch != true) { delay(1500); tv = ask(); if (kids(tv)) { offer = false; return@LaunchedEffect } } // goes on by itself once it is allowed there
+            offer = false; why = null
+        }
+        val l = TvLink(dev.host, dev.token, { online = it }); val m = l.pointer()
+        l.onCommand = { o -> if (o.optString("t") == "typing") field = o.optInt("field").let { if (it == 0) null else TvField(it) } }
         try {
-            withContext(Dispatchers.IO) {
-                TvLink.padRefused(dev.host, dev.token)?.let { why = I18n.get(lang, it) to null; return@withContext }
-                try { mine = TvPad.open(dev.host, File(c.filesDir, "adb")) { why = InstallProblem.Lost.let { it.title(lang) to it.todo(lang) } } }
-                catch (_: TvPad.NoHid) { why = I18n.get(lang, "pad.no_hid") to null }
-                catch (e: Exception) { why = InstallProblem.of(e).let { it.title(lang) to it.todo(lang) } }
-            }
-            if (mine == null) return@LaunchedEffect
-            pad = mine
-            while (isActive && why == null) { // the profile can change on the TV at any moment
-                delay(10_000)
-                withContext(Dispatchers.IO) { TvLink.padRefused(dev.host, dev.token) }?.let { if (it == "show.err_kids") why = I18n.get(lang, it) to null }
-            }
-        } finally { pad = null; mine?.let { Thread { it.close() }.start() } }
+            l.open(); link = l; pad = m
+            while (isActive) { delay(4000); val s = ask(); if (kids(s)) break; if (s.why == null && s.touch != true) { round++; break } }
+        } finally { pad = null; link = null; field = null; Thread { m.close(); l.close() }.start() }
     }
     val view = LocalView.current
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
 
     val p = pad
-    if (p != null && why == null) { if (gamepad) Gamepad(p) else Mouse(p, dev?.name.orEmpty()) }
+    if (p != null && why == null) { if (p is TvPad && gamepad) Gamepad(p) else Mouse(p, link, if (online || link == null) dev?.name.orEmpty() else I18n.get(lang, "mirror.connecting"), field) }
+    else if (offer) CursorOffer(dev?.name, why, { dev?.let { TvLink.shared(it.host, it.token).key("app_keys") } }) { round++ }
     else PageScaffold(I18n.get(lang, if (gamepad) "pad.gamepad" else "pad.mouse"), dev?.name) {
         GlassCard {
             Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -97,14 +114,49 @@ fun PadPage(gamepad: Boolean) {
     }
 }
 
-/** A laptop's touchpad: slide moves, two fingers scroll, a tap is button 0, a two-finger tap is 3 (Back), hold then slide drags. */
-internal fun Modifier.trackpad(key: Any, move: (Float, Float, Float) -> Unit, button: (Int, Boolean) -> Unit) = composed {
+/** A text field on the TV that has the focus. Not a data class: hearing of the same one again means it was tapped again. */
+private class TvField(val id: Int)
+
+/** This TV has no network debugging: ONCE's own cursor needs one permission there instead. [usb] is what stopped the other way. */
+@Composable
+private fun CursorOffer(tv: String?, usb: Pair<String, String?>?, open: () -> Unit, retry: () -> Unit) {
+    val lang = PhoneRegion.language
+    var asked by remember { mutableStateOf(false) }
+    PageScaffold(I18n.get(lang, "pad.mouse"), tv) {
+        GlassCard {
+            Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(I18n.get(lang, "pad.cursor_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold, modifier = Modifier.a11yHeading())
+                Text(I18n.get(lang, "pad.cursor_why"), fontSize = TypeScale.Body, color = Tahoe.Dim, lineHeight = TypeScale.Headline)
+                if (asked) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = Tahoe.Accent, strokeWidth = 2.dp)
+                    Text(I18n.get(lang, "pad.cursor_steps"), fontSize = TypeScale.Body, lineHeight = TypeScale.Headline)
+                }
+            }
+        }
+        PrimaryButton(I18n.get(lang, "pad.cursor_open"), icon = Icons.Rounded.Tv) { asked = true; open() }
+        if (usb != null) {
+            GlassCard {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(I18n.get(lang, "pad.cursor_usb"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+                    Text(usb.first, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold)
+                    usb.second?.let { Text(it, fontSize = TypeScale.Body, color = Tahoe.Dim, lineHeight = TypeScale.Headline) }
+                }
+            }
+            SecondaryButton(I18n.get(lang, "common.retry"), Icons.Rounded.Refresh, onClick = retry)
+        }
+        Text(I18n.get(lang, "pad.note"), fontSize = TypeScale.Label, color = Tahoe.Dim)
+    }
+}
+
+/** A laptop's touchpad: slide moves, two fingers scroll up and down or sideways ([pan]; [lift] once they let go), a tap is a [click] of button 0, a two-finger tap of 3 (Back), hold then slide drags. */
+internal fun Modifier.trackpad(key: Any, move: (Float, Float, Float) -> Unit, button: (Int, Boolean) -> Unit,
+                               click: (Int) -> Unit = { button(it, true); button(it, false) }, pan: (Float) -> Unit = {}, lift: () -> Unit = {}) = composed {
     val haptic = LocalHapticFeedback.current
     pointerInput(key) {
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
             val first = awaitFirstDown(); first.consume()
-            var fingers = 1; var moved = 0f; var dragging = false
+            var fingers = 1; var moved = 0f; var dragging = false; var way = Offset.Zero; var sideways: Boolean? = null; var scrolls = false
             try {
                 while (true) {
                     val e = if (moved > slop || dragging || fingers > 1) awaitPointerEvent()
@@ -115,27 +167,40 @@ internal fun Modifier.trackpad(key: Any, move: (Float, Float, Float) -> Unit, bu
                     if (down.isEmpty()) break
                     fingers = max(fingers, down.size)
                     val d = down.fold(Offset.Zero) { a, ch -> a + ch.position - ch.previousPosition } / down.size.toFloat()
-                    moved += d.getDistance()
+                    moved += d.getDistance(); way += d
                     if (moved <= slop) continue // a tap never nudges the cursor
-                    if (fingers > 1) move(0f, 0f, d.y / (22 * density))
+                    if (down.size < fingers) { if (scrolls) { scrolls = false; lift() }; continue } // the first of two fingers to go ends it, or a flick would lose its swing
+                    if (fingers > 1) { // one way at a time, as it began: a row on a TV shouldn't slip while its page moves
+                        scrolls = true
+                        val side = sideways ?: (abs(way.x) > abs(way.y)).also { sideways = it }
+                        if (side) pan(d.x / (22 * density)) else move(0f, 0f, d.y / (22 * density))
+                    }
                     else {
                         val speed = d.getDistance() / density / max(1L, down[0].uptimeMillis - down[0].previousUptimeMillis) // dp per ms
                         val gain = (0.8f + speed * 1.3f).coerceAtMost(3.2f) * 2f / density // slow is exact, fast crosses the screen
                         move(d.x * gain, d.y * gain, 0f)
                     }
                 }
-                if (!dragging && moved <= slop) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); (if (fingers > 1) 3 else 0).let { button(it, true); button(it, false) } }
-            } finally { if (dragging) button(0, false) }
+                if (!dragging && moved <= slop) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); click(if (fingers > 1) 3 else 0) }
+            } finally { if (dragging) button(0, false) else if (scrolls) lift() }
         }
     }
 }
 
 @Composable
-private fun Mouse(pad: TvPad, tv: String) {
+private fun Mouse(pad: TvMouse, link: TvLink?, tv: String, field: TvField?) {
     val lang = PhoneRegion.language
-    LaunchedEffect(pad) { pad.ready(false) }
+    LaunchedEffect(pad) { (pad as? TvPad)?.ready(false) }
     BackHandler { Nav.back() }
-    Column(Modifier.fillMaxSize().background(Tahoe.Bg).systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    var typing by remember { mutableStateOf(false) }
+    var byTv by remember { mutableStateOf(false) } // the TV opened the keyboard here, so it closes it as well
+    var into by remember { mutableIntStateOf(0) } // the field on the TV that it types into
+    LaunchedEffect(field) {
+        delay(300) // a tap can take a field's focus away for a moment, and a page that opens often moves it on at once
+        if (field != null) { into = field.id; if (!typing) { typing = true; byTv = true } }
+        else if (byTv) { typing = false; byTv = false }
+    }
+    Column(Modifier.fillMaxSize().background(Tahoe.Bg).systemBarsPadding().imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BackCircle(I18n.get(lang, "common.back")) { Nav.back() }
             Column { Text(I18n.get(lang, "pad.mouse"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold); Text(tv, fontSize = TypeScale.Label, color = Tahoe.Dim) }
@@ -143,14 +208,19 @@ private fun Mouse(pad: TvPad, tv: String) {
         val hint = I18n.get(lang, "pad.hint")
         Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(28.dp)).background(Tahoe.Surface).border(1.dp, Tahoe.Stroke, RoundedCornerShape(28.dp))
             .semantics { contentDescription = hint }
-            .trackpad(pad, pad::move, pad::button), contentAlignment = Alignment.Center) {
+            .trackpad(pad, pad::move, pad::button, pad::click, pad::pan, pad::lift), contentAlignment = Alignment.Center) {
             Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Icon(Icons.Rounded.Mouse, null, Modifier.size(32.dp), Tahoe.Faint)
                 Text(hint, fontSize = TypeScale.Body, lineHeight = TypeScale.Headline, color = Tahoe.Dim, textAlign = TextAlign.Center)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.weight(1f)) { SecondaryButton(I18n.get(lang, "common.back"), Icons.AutoMirrored.Rounded.ArrowBack) { pad.click(3) } }
+        if (typing && link != null) TypeToTv(link, into)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundGlass(Icons.AutoMirrored.Rounded.ArrowBack, I18n.get(lang, "common.back"), 50.dp) { pad.click(3) }
+            if (link != null) {
+                RoundGlass(Icons.Rounded.Home, I18n.get(lang, "nav.home"), 50.dp) { link.key("home") }
+                RoundGlass(Icons.Rounded.Keyboard, I18n.get(lang, "remote.type"), 50.dp, tint = if (typing) Tahoe.Accent else Tahoe.Text) { typing = !typing; byTv = false }
+            }
             Box(Modifier.weight(1f)) { PrimaryButton("OK") { pad.click(0) } }
         }
         Text(I18n.get(lang, "pad.note"), fontSize = TypeScale.Label, color = Tahoe.Dim)

@@ -17,8 +17,8 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti. Kurs hanya tampil untuk Indonesia |
 | Tema di semua halaman, tema buatan sendiri, bola dan pengingat, 16 bahasa | **Siap** | Terjemahan mesin, belum dicek penutur asli |
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
-| Mouse | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Butuh ADB. Titik sentuh tanpa ADB belum dibuat |
-| Gamepad dari HP | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Hanya permainan yang menerima gamepad |
+| Mouse | **Beta**. Kursor ONCE tanpa ADB lulus di emulator (Android 9 dan 16), belum diuji di TV asli. Mouse lewat ADB bekerja di Mi TV Stick (24 Des) | Butuh satu izin di TV Android 7 ke atas, atau ADB. Aplikasi yang hanya dibuat untuk remote bisa mengabaikannya |
+| Gamepad dari HP | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Butuh ADB. Hanya permainan yang menerima gamepad |
 | Transmisi layar HP Android ke TV | **Beta**, kodenya selesai, belum diuji di TV asli | Jeda kecil tetap ada, targetnya paling lama 200 ms |
 | Remote lewat Bluetooth, tanpa Wi-Fi | **Beta**, kodenya selesai, belum diuji di TV asli | HP Android 9 ke atas, dan tidak semua merek |
 
@@ -79,8 +79,9 @@ Yang harus diperbaiki lebih dulu, karena sudah ada di versi sekarang:
 
 ### 3. Mouse dan gamepad
 
-- **Jalur utama:** lewat ADB, HP membuat mouse dan gamepad virtual di TV memakai perintah `hid` bawaan Android. Kursornya kursor asli sistem. Debugging di TV harus menyala dan mengizinkan HP itu, jadi pengguna yang memilih mematikannya di akhir pemasangan perlu menyalakannya lagi.
-- **Cadangan tanpa ADB:** titik di layar yang mengetuk lewat aksesibilitas.
+- **Kursor ONCE, tanpa ADB:** titik di layar yang mengetuk, menahan, menyeret, dan menggulir lewat aksesibilitas. Dipakai lebih dulu kalau TV sudah mengizinkannya. Kalau belum, HP membuka halaman izinnya di TV dan lanjut sendiri. Di halaman yang tidak punya daftar, dua jari memindahkan pilihan seperti tombol panah. Kolom teks yang diketuk membuka papan ketik HP, kecuali untuk kata sandi.
+- **Mouse asli sistem, lewat ADB:** HP membuat mouse virtual di TV memakai perintah `hid` bawaan Android. Dipakai kalau kursor ONCE belum diizinkan dan debugging menyala.
+- **Gamepad dari HP** hanya lewat ADB, dengan perintah yang sama. Debugging di TV harus menyala dan mengizinkan HP itu, jadi pengguna yang mematikannya di akhir pemasangan perlu menyalakannya lagi.
 - **Gamepad fisik** yang tersambung ke TV: X, Y, L1, R1, dan Start dirapikan di Beranda dan ONCE Live.
 - Mati di profil anak, dan hanya lewat Wi-Fi rumah, bukan lewat server.
 

@@ -128,10 +128,22 @@ The TV runs a server on **port 8765** (`Companion.java`, NanoHTTPD + WebSocket) 
 | `POST /upload?kind=photo\|wallpaper\|adzan` | token | Upload a file |
 | `GET /log` | token | TV diagnostic report |
 | `POST /kids_pin` | token | Reset the Kids PIN (`{"pin":"1234"}`) |
-| `WS /ws` | token | Keys, text, volume, launch, notifications, music, TV status |
+| `WS /ws` | token | Keys, text, volume, launch, notifications, music, TV status, and the cursor (`remote.pointer`, see below) |
+| `GET /pad` | token | May this phone be a mouse or gamepad now? 403 on the Kids profile. `touch` says whether ONCE's own cursor works (`true`) or would once allowed on the TV (`false`); it is absent before Android 7 |
 | `POST /mirror`, then `WS /mirror?id=…` | token | Screen mirroring (beta): agree on a key, then H.264, sound and control messages, all encrypted (`Mirror.kt` in core). Refused through the relay and on the Kids profile |
 
-The link is LAN-only. Install and first setup use ADB over Wi-Fi (`TvAdb`, dadb) instead.
+**The cursor** (beta). `remote.pointer` carries `x`, `y` (960ths of the screen's width), `w` (scroll up is positive), `h` (sideways,
+content to the right is positive) and `a`: `tap`, `down`, `up`, `lift` (the fingers that scrolled are gone) or `bye`. The phone sends at most
+one a frame and joins what piles up (`TvPointer` in core; the web remote does the same). On the TV, `Pointer.java` draws the dot
+in an accessibility overlay and turns the messages into real touches with `dispatchGesture`. Where a page has no list to
+scroll, it presses the D-pad instead. It takes messages only from a local socket, never from the tunnel.
+
+To the phones that point, the TV sends `{"t":"typing","field":N}` when a text field gets the focus (`N` differs per field), and 0 once
+none has it. The phone then opens its own keyboard. A password never does this, because the socket is not encrypted. The text comes
+as `remote.text`, and the key `enter` presses search, next or done.
+
+The link is LAN-only. Install and first setup use ADB over Wi-Fi (`TvAdb`, dadb) instead. So do the phone's gamepad and Android's real
+mouse (`TvPad`), which the phone uses while ONCE's own cursor is not allowed.
 
 ## Control plane
 

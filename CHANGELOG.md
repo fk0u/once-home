@@ -30,7 +30,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **Modul Beranda.** Tambah kartu ke Beranda TV: jam negara lain, hitung mundur, catatan, berita dari situs pilihanmu (RSS atau JSON), jadwal bola, acara yang sedang tayang, dan kurs. Urutkan, ubah, atau lepas dari TV atau dari HP. Berlaku di semua tema.
 - **Pilih tampilan dengan pratinjau besar.** Tema Beranda dan tampilan ONCE Live kini dipilih dari pratinjau sebesar layar, jadi hasilnya terlihat sebelum dipakai.
 - **Cari remote yang hilang.** Dari HP, TV memancing remote dan memberi tahu begitu remotenya bergerak atau ditekan, dan HP mencatat di mana terakhir ditemukan. Remote inframerah tidak bisa dilacak; HP bisa dipakai sebagai gantinya. Sebaliknya, TV bisa membunyikan HP yang hilang.
-- **HP jadi mouse dan gamepad untuk TV (beta).** Kursornya kursor asli TV, jadi berlaku juga di aplikasi lain yang mendukungnya. Banyak aplikasi TV mengabaikan mouse dan gamepad. Butuh debugging di TV, dan tidak bisa dipakai di profil Anak.
+- **HP jadi touchpad untuk TV (beta).** Geser untuk menggerakkan kursor, ketuk untuk membuka, dan pakai dua jari untuk menggulir, ke samping juga bisa. Ketuk kolom teks di TV, dan papan ketik HP langsung terbuka. Cukup izinkan ONCE sekali di TV, tanpa opsi pengembang; HP membuka halaman izinnya dan lanjut sendiri. Bisa juga dari browser HP, tanpa memasang aplikasi. Butuh TV Android 7 ke atas. Aplikasi yang hanya dibuat untuk remote bisa mengabaikannya, dan kursor tidak bisa dipakai di profil Anak.
+- **HP jadi gamepad untuk TV (beta).** Berlaku di permainan yang menerima gamepad. Butuh debugging di TV.
+- HP: tombol Ketik di tab Remote langsung membuka papan ketik, dan tombol kirimnya menekan cari atau lanjut di TV.
 - **Remote Bluetooth (beta).** HP bisa mengendalikan TV tanpa Wi-Fi, di aplikasi apa pun. Pasangkan sekali lewat setelan Bluetooth TV. Butuh Android 9 ke atas, dan tidak semua merek HP mendukungnya.
 - HP: remote ONCE lebih cepat dibuka lewat widget, tombol di panel cepat, dan menu tahan di ikon aplikasi.
 - TV: **tombol Kembali mundur satu langkah.** Dari halaman di dalam halaman, Kembali membuka halaman sebelumnya, tidak lagi langsung ke Beranda.
@@ -38,6 +40,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: App library di tema Clean dirapikan. Ikon tidak lagi bertumpuk, dan setelah membuka aplikasi, Kembali membawamu ke App library lagi.
 - TV: halaman cuaca saat hujan tidak lagi tembus ke Beranda di belakangnya, dan warna langitnya kembali terang.
 - TV: roda mouse, dan geser dua jari di mouse HP, menggulir halaman semua aplikasi.
+- TV: setelah mencari di Jadwal TV, papan ketik TV menutup sendiri, jadi hasilnya langsung terlihat.
 - HP sebagai gamepad: tekanan arah yang cepat tidak lagi hilang di Wi-Fi yang tersendat, termasuk tekanan pertama setelah halamannya dibuka.
 - TV: pesan saat memasang Musik dan Karkade, perangkat rumah, dan kiriman dari HP ikut bahasa TV, tidak lagi selalu bahasa Indonesia.
 - TV: tekanan arah gamepad yang cepat tetap terhitung di Beranda walau layarnya sedang sibuk, misalnya saat pratinjau saluran mulai tampil. Menahan arah atau stik sekarang terus bergerak, seperti di remote.

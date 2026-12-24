@@ -10,6 +10,7 @@ import tech.kousozo.tahoetv.core.I18n;
 
 /** "Phone remote in other apps": what Android's accessibility permission is for, before the system's own screen opens. */
 final class AppKeysSheet extends FrameLayout implements Sheet {
+    private static final Intent PAGE = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     private final Home home;
     private boolean down; // the OK that opened this sheet is released here: only a press that began here counts
 
@@ -24,6 +25,7 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
         TextView ti = Ui.text(h, Ui.TITLE, 600, Ui.TEXT); ti.setText(I18n.get(lang, "tv.remote_apps")); ti.setSingleLine(false);
         TextView body = Ui.text(h, Ui.BODY, 400, Ui.TEXT_2); body.setSingleLine(false); body.setLineSpacing(0, 1.3f);
         body.setText(I18n.get(lang, "tv.remote_apps_why"));
+        if (!h.opens(PAGE)) body.append("\n\n" + I18n.get(lang, "tv.remote_apps_path")); // the general settings open instead
         TextView go = Ui.text(h, Ui.BODY, 600, 0xFF1C1613); go.setText(I18n.get(lang, "tv.remote_apps_open"));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setCornerRadius(24 * d); bg.setColor(Ui.TEXT);
         go.setBackground(bg); go.setPadding((int) (24 * d), (int) (12 * d), (int) (24 * d), (int) (12 * d));
@@ -39,7 +41,7 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
 
     private void open() {
         home.closeSheet();
-        home.start(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        home.start(new Intent(PAGE));
     }
 
     @Override public boolean key(KeyEvent e) {

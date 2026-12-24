@@ -54,7 +54,9 @@
   .gp [data-k=a] { background:rgba(48,209,88,.35); } .gp [data-k=b] { background:rgba(255,69,58,.35); }
   .gp [data-k=x] { background:rgba(10,132,255,.35); } .gp [data-k=y] { background:rgba(255,214,10,.3); }
   .gp .mid { display:flex; flex-direction:column; gap:10px; } .gp .mid button { font-size:12px; padding:10px 14px; }
-  @media (orientation:landscape) { .gp .dpad, .gp .face { width:min(32vh,200px); } }
+  .touch { height:min(58vh,520px); display:flex; align-items:center; justify-content:center; text-align:center; padding:32px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .touch.on { border-color:var(--accent); }
+  @media (orientation:landscape) { .touch { height:62vh; } .gp .dpad, .gp .face { width:min(32vh,200px); } }
 </style>
 </head>
 <body>
@@ -68,7 +70,17 @@
   <main id="app" class="hidden">
     <header><h1><span id="dot" class="dot"></span>ONCE</h1><button id="unpair" style="padding:8px 12px;font-size:13px">Putuskan</button></header>
 
-    <div class="seg glass"><button id="tabRemote" class="on">Remote</button><button id="tabPad">Gamepad</button></div>
+    <div class="seg glass"><button id="tabRemote" class="on">Remote</button><button id="tabMouse">Mouse</button><button id="tabPad">Gamepad</button></div>
+    <section id="mouse" class="hidden">
+      <div id="cursorAsk" class="glass card hidden">
+        <b>Nyalakan kursor di TV</b>
+        <p class="muted" id="cursorHow">Cukup sekali: izinkan ONCE di TV, dan HP ini jadi touchpad-nya.</p>
+        <button id="cursorOpen" style="width:100%">Buka di TV</button>
+      </div>
+      <div id="touch" class="glass touch hidden"><span class="muted">Geser untuk menggerakkan kursor. Ketuk untuk memilih. Geser dua jari untuk menggulir. Ketuk dua jari untuk kembali. Tahan lalu geser untuk menyeret.</span></div>
+      <div class="field hidden" id="typeRow" style="margin-top:12px"><input id="type" type="text" placeholder="Ketik ke TV" autocomplete="off" enterkeyhint="send"></div>
+      <div class="row" id="touchKeys" style="grid-template-columns:repeat(3,1fr)"><button data-k="back">Back</button><button data-k="home">Home</button><button id="tapBtn">OK</button></div>
+    </section>
     <section id="gamepad" class="gp hidden">
       <div class="shoulders"><button data-k="l1">L1</button><button data-k="r1">R1</button></div>
       <div class="dpad"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div>
@@ -123,7 +135,7 @@ async function pair(code) {
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onopen = () => { retry = 0; $('#dot').classList.add('on'); };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'input_blocked') toast('Di aplikasi lain, izinkan dulu: TV → Pengaturan → Remote HP di aplikasi lain'); } catch (x) {} };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'input_blocked') toast('Di aplikasi lain, izinkan dulu: TV → Pengaturan → Remote HP di aplikasi lain'); if (m.t === 'typing') typing(m.field); } catch (x) {} };
   ws.onclose = e => {
     $('#dot').classList.remove('on');
     if (e.reason === 'pair first' || e.reason === 'unpaired') return logout();
@@ -216,9 +228,73 @@ $('#adzan').onchange = async e => {
   e.target.value = '';
 };
 
-const tab = pad => { $('#gamepad').classList.toggle('hidden', !pad); $('#remote').classList.toggle('hidden', pad);
-  $('#tabPad').classList.toggle('on', pad); $('#tabRemote').classList.toggle('on', !pad); };
-$('#tabRemote').onclick = () => tab(false); $('#tabPad').onclick = () => tab(true);
+// Mouse: ONCE's own cursor on the TV, moved like on a laptop's touchpad. Works in any browser, so also on an iPhone.
+const point = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t:'pointer', ...o })); };
+let step = { x:0, y:0, w:0, h:0 }, due = 0;
+const flush = () => { // about once a frame, and what piles up on slow Wi-Fi is joined
+  if (ws && ws.bufferedAmount > 0) { due = requestAnimationFrame(flush); return; }
+  moves();
+};
+const moves = () => { cancelAnimationFrame(due); due = 0; const s = step; step = { x:0, y:0, w:0, h:0 }; for (const k in s) if (!(s[k] = +s[k].toFixed(2))) delete s[k]; if (Object.keys(s).length) point(s); };
+const act = a => { moves(); point({ a }); };
+const T = $('#touch'), fingers = new Map(); let most = 0, moved = 0, wayX = 0, wayY = 0, sideways = null, scrolls = false, drag = false, hold = 0;
+const over = () => { clearTimeout(hold); T.classList.remove('on'); fingers.clear(); if (drag) act('up'); else if (scrolls) act('lift'); drag = scrolls = false; most = 0; };
+T.addEventListener('pointerdown', e => {
+  e.preventDefault(); T.setPointerCapture(e.pointerId);
+  if (!fingers.size) { moved = wayX = wayY = 0; sideways = null; drag = false; hold = setTimeout(() => { if (moved <= 8 && most === 1) { drag = true; navigator.vibrate && navigator.vibrate(20); act('down'); } }, 420); }
+  fingers.set(e.pointerId, { x:e.clientX, y:e.clientY, t:e.timeStamp }); most = Math.max(most, fingers.size); T.classList.add('on');
+});
+T.addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId); if (!f) return;
+  if (fingers.size < most) return;
+  const dx = (e.clientX - f.x) / fingers.size, dy = (e.clientY - f.y) / fingers.size, ms = Math.max(1, e.timeStamp - f.t);
+  f.x = e.clientX; f.y = e.clientY; f.t = e.timeStamp; const d = Math.hypot(dx, dy); moved += d; wayX += dx; wayY += dy;
+  if (moved <= 8) return; // a tap never nudges the cursor
+  if (most > 1) { scrolls = true; if (sideways == null) sideways = Math.abs(wayX) > Math.abs(wayY); sideways ? step.h += dx / 22 : step.w += dy / 22; } // one way at a time, as it began
+  else { const g = Math.min(3.2, .8 + d / ms * 1.3) * 2; step.x += dx * g; step.y += dy * g; } // slow is exact, fast crosses the screen
+  if (!due) due = requestAnimationFrame(flush);
+});
+T.addEventListener('pointerup', e => {
+  if (!fingers.delete(e.pointerId)) return;
+  if (fingers.size) { if (scrolls) { scrolls = false; act('lift'); } return; } // the first of two fingers to go ends it, or a flick would lose its swing
+  if (!drag && moved <= 8) { navigator.vibrate && navigator.vibrate(8); most > 1 ? send({ t:'key', k:'back' }) : act('tap'); }
+  over();
+});
+T.addEventListener('pointercancel', over);
+$('#tapBtn').onclick = () => act('tap');
+let field = 0, settling = 0;
+function typing(f) { // a text field on the TV got the focus, or (0) none has it any more
+  clearTimeout(settling);
+  settling = setTimeout(() => { // a tap can take a field's focus away for a moment
+    if (f && f !== field) { field = f; $('#type').value = ''; }
+    $('#typeRow').classList.toggle('hidden', !f);
+    if (f) $('#type').focus({ preventScroll: true }); // some browsers wait for a finger before they open the keyboard
+  }, 300);
+}
+$('#type').oninput = e => send({ t:'text', s:e.target.value });
+$('#type').onkeydown = e => { if (e.key === 'Enter') send({ t:'key', k:'enter' }); };
+let watching = 0, how = $('#cursorHow').textContent;
+$('#cursorOpen').onclick = () => { send({ t:'key', k:'app_keys' }); $('#cursorHow').textContent = how = 'Di TV, pilih Buka pengaturan, lalu ONCE, dan nyalakan. Halaman ini lanjut sendiri.'; };
+async function cursor() { // may this phone move the cursor now? Asked again while the tab is open: it can be allowed, or switched off, on the TV
+  clearTimeout(watching);
+  if ($('#mouse').classList.contains('hidden')) return;
+  let on = null, why = 'TV ini belum bisa memakai kursor dari browser.';
+  try {
+    const r = await fetch('/pad', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (r.status === 403) why = 'Profil Anak sedang aktif di TV.'; else if (r.ok) on = (await r.json()).touch;
+  } catch (e) { why = 'TV tidak terjangkau.'; }
+  $('#touch').classList.toggle('hidden', on !== true); $('#touchKeys').classList.toggle('hidden', on !== true);
+  $('#cursorAsk').classList.toggle('hidden', on === true); $('#cursorOpen').classList.toggle('hidden', on !== false);
+  $('#cursorHow').textContent = on == null ? why : how;
+  watching = setTimeout(cursor, on === false ? 1500 : 5000);
+}
+
+const tab = to => {
+  if (to !== 'mouse' && !$('#mouse').classList.contains('hidden')) act('bye');
+  for (const [name, part, btn] of [['remote', '#remote', '#tabRemote'], ['mouse', '#mouse', '#tabMouse'], ['pad', '#gamepad', '#tabPad']]) { $(part).classList.toggle('hidden', name !== to); $(btn).classList.toggle('on', name === to); }
+  cursor();
+};
+$('#tabRemote').onclick = () => tab('remote'); $('#tabMouse').onclick = () => tab('mouse'); $('#tabPad').onclick = () => tab('pad');
 $('#pairBtn').onclick = async () => { try { await pair($('#code').value.trim()); show(); } catch (e) { toast(e.message); } };
 $('#unpair').onclick = logout;
 const qcode = new URLSearchParams(location.search).get('code');

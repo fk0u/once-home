@@ -10,23 +10,29 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 
 /** The system sends the Apps button to the *system* home (here tv.settings, which ignores it),
  *  so catch the key itself and open our Launchpad. All other keys are passed through.
  *  Also lets the phone remote press D-pad/OK inside other apps (Android can't inject keys into another app). */
 public class Keys extends AccessibilityService {
-    static Keys inst; // lets the phone remote send Back/Home while another app is in front
+    static volatile Keys inst; // lets the phone remote send Back/Home while another app is in front
+    Pointer pointer;           // the phone as a touchpad; null before Android 7, which can't touch the screen for us
 
-    @Override protected void onServiceConnected() { inst = this; }
-    @Override public boolean onUnbind(Intent i) { inst = null; return super.onUnbind(i); }
+    @Override protected void onServiceConnected() { if (Build.VERSION.SDK_INT >= 24 && pointer == null) pointer = new Pointer(this); inst = this; }
+    @Override public boolean onUnbind(Intent i) { inst = null; if (pointer != null) pointer.quit(); return super.onUnbind(i); }
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
         RemoteWatch.pressed(this, e); // also while another app is in front
+        used();
         if (e.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
         if (e.getAction() == KeyEvent.ACTION_UP)
             startActivity(new Intent(Intent.ACTION_ALL_APPS).setClass(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         return true;
     }
+    /** Someone pressed a key, on the remote or on the phone: a page that moves its focus now is not answering the cursor's last tap. */
+    static void used() { Keys k = inst; if (k != null && k.pointer != null) k.pointer.forget(); }
+
     /** D-pad/OK for whatever app is in front. Android 13+ has real D-pad actions; older TVs move focus / click the focused view. */
     void press(int code) {
         if (Build.VERSION.SDK_INT >= 33) {
@@ -38,12 +44,20 @@ public class Keys extends AccessibilityService {
         // Service-level findFocus() returns null on Android 9 (Mi TV); the active window's root works.
         AccessibilityNodeInfo root = getRootInActiveWindow();
         AccessibilityNodeInfo f = root == null ? null : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
-        if (f == null) return;
+        if (f == null) { reveal(root, 0); return; }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER) { f.performAction(AccessibilityNodeInfo.ACTION_CLICK); return; }
         int dir = code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : code == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
                 : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : code == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
         AccessibilityNodeInfo n = dir == 0 ? null : f.focusSearch(dir);
         if (n != null) n.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+    }
+
+    /** After a touch (the phone's cursor, too) Android shows no focus until the next key, and that key only brings it back. So does the phone's. */
+    private static boolean reveal(AccessibilityNodeInfo n, int depth) {
+        if (n == null || depth > 40) return false;
+        if (n.isFocusable() && n.isVisibleToUser() && n.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) return true;
+        for (int i = 0; i < n.getChildCount(); i++) if (reveal(n.getChild(i), depth + 1)) return true;
+        return false;
     }
 
     /** Package of the app in front; "" when Android does not say (a window is just changing). */
@@ -68,6 +82,27 @@ public class Keys extends AccessibilityService {
         android.os.Bundle b = new android.os.Bundle();
         b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
         f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+    }
+
+    /** The keyboard's search, next or done key. A field can be asked for it since Android 11; else Google's keyboard has it under this name. */
+    void enter() {
+        AccessibilityNodeInfo root = getRootInActiveWindow(), f = root == null ? null : root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (Build.VERSION.SDK_INT >= 30 && f != null && f.isEditable() && f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId())) return;
+        AccessibilityWindowInfo w = board();
+        AccessibilityNodeInfo keys = w == null ? null : w.getRoot();
+        if (keys != null) for (AccessibilityNodeInfo k : keys.findAccessibilityNodeInfosByViewId("com.google.android.inputmethod.latin:id/key_pos_ime_action")) if (hit(k)) return;
+    }
+
+    /** The TV's own keyboard; null while it is closed. */
+    AccessibilityWindowInfo board() {
+        for (AccessibilityWindowInfo w : getWindows()) if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) return w;
+        return null;
+    }
+
+    /** Presses a key of that keyboard. It is made for a remote: it ignores a touch, and whichever key is pressed, it types the one that has its focus. */
+    boolean hit(AccessibilityNodeInfo k) {
+        if (!k.isFocused() && !k.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) return false;
+        return Build.VERSION.SDK_INT >= 33 ? performGlobalAction(GLOBAL_ACTION_DPAD_CENTER) : k.performAction(AccessibilityNodeInfo.ACTION_CLICK);
     }
 
     /** Phone analog/swipe → touch gesture on screen (for touch-first games like Subway Surfers on Smartboard/TV). */
@@ -102,6 +137,6 @@ public class Keys extends AccessibilityService {
         dispatchGesture(gb.build(), null, null);
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) {}
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) { if (pointer != null) pointer.event(e); }
     @Override public void onInterrupt() {}
 }

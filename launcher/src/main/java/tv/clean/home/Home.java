@@ -2127,13 +2127,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     void start(Intent i) { start(i, null); }
 
+    /** Many TVs have no such page, or only an empty stub. */
+    boolean opens(Intent i) {
+        android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        return r != null && r.activityInfo != null && !r.activityInfo.name.contains("Stub");
+    }
+
     /** [pkg] non-null: tell the Lean Engine which app was opened, only after startActivity succeeded. */
     void start(Intent i, String pkg) {
         // System settings screens: many TVs map them to an empty stub (or nothing). Fall back to the main TV Settings.
         String act = i.getAction();
         if (i.getComponent() == null && i.getPackage() == null && act != null && act.startsWith("android.settings.")) {
-            android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-            if (r == null || r.activityInfo == null || r.activityInfo.name.contains("Stub")) {
+            if (!opens(i)) {
                 if (!android.provider.Settings.ACTION_SETTINGS.equals(act)) {
                     toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.settings_fallback"));
                     start(new Intent(android.provider.Settings.ACTION_SETTINGS), null);
@@ -2323,8 +2328,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void openFindRemote() { closeSheet(); openSheet(new FindRemote(this, false)); }
-    /** Asked for on the phone: the first key of the real remote means it was found. */
-    void huntRemote() { closeSheet(); openSheet(new FindRemote(this, true)); }
+    /** A page the phone asks for: the search for the real remote (its first key means it was found), or why the phone's keys and cursor need Android's permission. */
+    void openFor(String key) {
+        if (key.equals("find_remote")) { closeSheet(); openSheet(new FindRemote(this, true)); }
+        else if (key.equals("app_keys") && !guest() && !kids()) { closeSheet(); openSheet(new AppKeysSheet(this)); }
+    }
 
     static boolean systemKey(int k) {
         switch (k) {
@@ -2481,7 +2489,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         closeSheet();
         closeMediaCenter();
         if (Cfg.plain(this)) { classicSkipAuto = true; if (classicTv) exitClassicTv(); } // Home button on the TV picture: the panel slides up over it
-        if (i.getBooleanExtra("hunt", false)) { huntRemote(); return; } // the phone is looking for the remote
+        String page = i.getStringExtra("open_for"); // asked for on the phone
+        if (page != null) { openFor(page); return; }
         if (Intent.ACTION_ALL_APPS.equals(i.getAction())) openPad();
         else { toDock(); if (clean != null) clean.home(); if (first != null) first.focusFirst(); } // Home: always back to the dock
     }

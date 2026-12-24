@@ -50,7 +50,12 @@ final class CompanionHttp {
             if (uri.equals("/mirror") && s.getMethod() == NanoHTTPD.Method.POST) return kids(c) ? kidsOn() : MirrorSession.ask(c, s, c.token(s));
             if (uri.equals("/open") && s.getMethod() == NanoHTTPD.Method.POST) return handleOpen(c, s);
             if (uri.equals("/show")) return onUi(c, () -> { });
-            if (uri.equals("/pad")) return kids(c) ? kidsOn() : Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("ok", true)); // may the phone be a mouse or gamepad now?
+            if (uri.equals("/pad")) { // may the phone be a mouse or gamepad now? touch: ONCE's own cursor works, or would once allowed
+                if (kids(c)) return kidsOn();
+                JSONObject o = new JSONObject().put("ok", true);
+                if (android.os.Build.VERSION.SDK_INT >= 24) o.put("touch", Keys.inst != null);
+                return Companion.json(NanoHTTPD.Response.Status.OK, o);
+            }
             if (uri.equals("/show/control") && s.getMethod() == NanoHTTPD.Method.POST) {
                 JSONObject o;
                 try { o = small(s, 1024); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
@@ -172,7 +177,7 @@ final class CompanionHttp {
         return onUi(c, () -> c.ctx.startActivity(ShowActivity.intent(c.ctx, base, key, videos, o.optInt("index"))));
     }
 
-    private static boolean kids(Companion c) { return Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")); }
+    static boolean kids(Companion c) { return Kids.PROFILE.equals(c.ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")); }
 
     private static NanoHTTPD.Response kidsOn() throws org.json.JSONException {
         return Companion.json(NanoHTTPD.Response.Status.FORBIDDEN, new JSONObject().put("code", "kids").put("error", "profil Anak sedang aktif"));

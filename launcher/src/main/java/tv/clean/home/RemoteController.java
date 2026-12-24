@@ -60,14 +60,15 @@ final class RemoteController implements Companion.Listener, Tools {
     }
 
     @Override public void onKey(String key) {
-        if (key.equals("find_remote")) { // the phone's "Lost your remote?": bring Home forward and open the search screen
+        if (key.equals("find_remote") || key.equals("app_keys")) { // "Lost your remote?", or the permission for other apps: bring Home forward with that page
             home.ui.post(() -> {
-                if (home.isResumedNow()) home.huntRemote();
-                else home.startActivity(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra("hunt", true)); // opened once Home is in front: coming back closes what was open
+                if (home.isResumedNow()) home.openFor(key);
+                else home.startActivity(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra("open_for", key)); // opened once Home is in front: coming back closes what was open
             });
             return;
         }
         if (globalKey(key)) return;
+        if (key.equals("enter")) { enter(); return; }
         if (key.equals("home")) {
             home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
             return;
@@ -83,6 +84,14 @@ final class RemoteController implements Companion.Listener, Tools {
         if (a != null) Home.tap(a, code);
         else if (Keys.inst != null) Keys.inst.press(code);
         else blocked();
+    }
+
+    /** Enter on the phone's keyboard: search, next or done, whatever the field on the TV asks for. */
+    private void enter() {
+        android.app.Activity a = Foreground.get();
+        View f = a == null ? null : a.getCurrentFocus();
+        if (f instanceof EditText) ((EditText) f).onEditorAction(((EditText) f).getImeOptions() & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
+        else if (a == null && Keys.inst != null) Keys.inst.enter();
     }
 
     private final HeldKey held;

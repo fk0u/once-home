@@ -236,7 +236,10 @@ class TvLink(
 
     private fun sendNow(msg: Protocol.Message) { sendRaw(Protocol.encode(msg, id = "", withLegacy = false).toString()) }
 
-    /** up, down, left, right, ok, back, home, menu, apps, mute, settings, livetv, ch_up, ch_down, 0–9, play_pause, rewind, ffwd */
+    /** ONCE's own cursor on this TV. Moves only over the local network: through the server it would lag. */
+    fun pointer() = TvPointer({ ws?.hasBufferedData() == true }) { if (ws?.isOpen == true) sendNow(it) }
+
+    /** up, down, left, right, ok, back, home, menu, apps, mute, settings, livetv, ch_up, ch_down, 0–9, play_pause, rewind, ffwd, enter (the keyboard's) */
     fun key(k: String) = sendLive(Protocol.Key(k))
     /** The phone's onboarding choices ([Viewer] JSON): the TV takes them and skips its own onboarding (#77). */
     fun viewer(json: String) = sendProtocol(Protocol.ViewerSync(json))
@@ -263,6 +266,10 @@ class TvLink(
     fun sessionPlay() = sendLive(Protocol.SessionControl("play"), withLegacy = false)
     fun sessionPause() = sendLive(Protocol.SessionControl("pause"), withLegacy = false)
     fun sessionStop() = sendLive(Protocol.SessionControl("stop"), withLegacy = false)
+
+    /** Why this phone can't be a mouse or gamepad for that TV right now ([why] is a text's key, null = it can), and whether ONCE's own cursor
+     *  works there without network debugging: false = once allowed on the TV, null = never. */
+    class PadState(val why: String?, val touch: Boolean? = null)
 
     data class PairResult(val token: String, val id: String, val name: String, val role: String)
 
@@ -422,12 +429,14 @@ class TvLink(
         fun fetchLog(host: String, token: String): String =
             Web.get("${httpBase(host)}/log", 8000, mapOf("Authorization" to "Bearer $token"))
 
-        /** May this phone be the TV's mouse or gamepad now ([TvPad])? null = yes, else the I18n key of the reason. Blocks. */
-        fun padRefused(host: String, token: String): String? = try {
-            Web.get("${httpBase(host)}/pad", 4000, mapOf("Authorization" to "Bearer $token")); null
+        /** Asks the TV (`GET /pad`). Blocks. */
+        fun padState(host: String, token: String): PadState = try {
+            val o = JSONObject(Web.get("${httpBase(host)}/pad", 4000, mapOf("Authorization" to "Bearer $token")))
+            PadState(null, if (o.has("touch")) o.optBoolean("touch") else null)
+        } catch (e: org.json.JSONException) { PadState(null)
         } catch (e: java.io.IOException) {
             val m = "${e.message}"
-            when { "HTTP 403" in m -> "show.err_kids"; "HTTP 404" in m -> "pad.old"; "HTTP 401" in m -> "remote.not_paired_short"; else -> "pair.unreachable" }
+            PadState(when { "HTTP 403" in m -> "show.err_kids"; "HTTP 404" in m -> "pad.old"; "HTTP 401" in m -> "remote.not_paired_short"; else -> "pair.unreachable" })
         }
 
         /** Fetches the complete TV settings snapshot (`GET /settings`, secrets omitted). Blocks. */

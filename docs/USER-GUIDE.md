@@ -181,6 +181,25 @@ start it. The TV asks the first time. From Android 10 the sound comes along, exc
 theirs stays on the phone. Netflix and similar apps show black. On the TV: OK enlarges the picture of an upright phone, ▲ ▼
 then moves it, and Back stops. It is encrypted, stays on your Wi-Fi and does not work on the Kids profile.
 
+**Your phone as a touchpad (beta, from 4.1, TVs with Android 7 or later):** in the phone app open **Remote → Mouse**. The first
+time, press **Open it on the TV**: the TV explains the permission, you turn ONCE on there, and the phone goes on by itself. No
+developer options are needed. The cursor works on your own Wi-Fi only, and not on the Kids profile.
+
+| On the phone | On the TV |
+|---|---|
+| Slide one finger | Moves the cursor |
+| Tap, or **OK** | Opens what is under the cursor |
+| Tap a text field | Opens the phone's keyboard. The text appears on the TV, and Send searches or goes on |
+| Slide two fingers up, down or sideways | Scrolls. Where there is no list, it moves the selection, and a tap then opens it |
+| Tap with two fingers | Back |
+| Hold, then slide | Drags |
+
+The keys of the TV's own keyboard can be tapped too. The phone's keyboard does not open for a password: type that one on the
+TV. On Android 10 or earlier, Send needs Google's keyboard on the TV.
+
+Apps made only for a remote may ignore the cursor: use the TV's own remote there.
+**Remote → Gamepad** (beta) is for games that take a gamepad. It needs USB debugging on the TV.
+
 **Casting from other apps:** on the TV, **Settings → Network & phone → Cast to this TV** lists the receivers your TV has,
 such as Google Cast or AirPlay, and how to reach each one.
 
@@ -191,7 +210,7 @@ the music that is playing, with play/pause/next in Control Center.
 phone, or in that service's app on the TV when the app is there. **Profile → Songs and lyrics** finds a song, shows its
 lyrics and searches for it in the TV's YouTube app, where you pick the video.
 
-**No app?** Any phone can open the web address shown on the TV for a remote, gamepad, app list, sending a link or
+**No app?** Any phone can open the web address shown on the TV for a remote, touchpad, gamepad, app list, sending a link or
 photo, and uploading an adhan sound.
 
 ## Desktop app
