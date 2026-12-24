@@ -129,12 +129,12 @@ final class Film extends FrameLayout implements Sheet {
     }
 
     private GradientDrawable frame(boolean focused) {
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x26FFFFFF : 0);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? Ui.w(0x26FFFFFF) : 0);
         if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Flow.on(home) ? Flow.LILAC : Ui.ACCENT);
         return g;
     }
 
-    private GradientDrawable pill(boolean focused) { GradientDrawable g = frame(focused); g.setCornerRadius(px(38)); if (!focused) g.setColor(0x1AFFFFFF); return g; }
+    private GradientDrawable pill(boolean focused) { GradientDrawable g = frame(focused); g.setCornerRadius(px(38)); if (!focused) g.setColor(Ui.w(0x1AFFFFFF)); return g; }
 
     private View firstCard() { View c = find(body); return c != null ? c : where; }
     private View find(View v) {
@@ -167,7 +167,7 @@ final class Film extends FrameLayout implements Sheet {
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-        t.setTypeface(Ui.font(home, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }

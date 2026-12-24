@@ -2123,5 +2123,22 @@
  "rk.free": "ONCE henüz kullanmıyor. Başka uygulamalar kullanabilir.",
  "rk.digits": "Canlı TV'de: kanal numarası yaz.",
  "rk.tv": "Bu tuşu TV kendine ayırır, ONCE göremez.",
- "rk.app": "O uygulamayı her yerden açar."
+ "rk.app": "O uygulamayı her yerden açar.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Siyah beyaz, noktalar ve tek kırmızı",
+ "tv.variant_nothing_default": "Koyu",
+ "tv.variant_nothing_light": "Açık",
+ "tv.clean_mono": "Siyah beyaz simgeler",
+ "tv.clean_mono_sub": "ONCE’da işareti olmayan uygulamalar gri görünür",
+ "tv.dot_clock": "Saat",
+ "tv.dot_quick": "Hızlı ayarlar",
+ "media.title": "Medyam",
+ "media.sub": "Bu TV’deki veya USB’deki videolar, müzik ve fotoğraflar",
+ "media.video": "Videolar",
+ "media.music": "Müzik",
+ "media.photo": "Fotoğraflar",
+ "media.none": "Henüz bir şey yok. USB takın veya telefondan dosya gönderin.",
+ "media.ask": "ONCE’ın bu TV’deki videoları, müzikleri ve fotoğrafları okumak için izninize ihtiyacı var.",
+ "media.allow": "İzin ver",
+ "media.bad": "Bu dosya bu TV’de oynatılamıyor."
 }

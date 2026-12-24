@@ -54,6 +54,12 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: **port HDMI dan AV jadi ubin** di Semua aplikasi, jadi PS4 atau dekoder bisa disematkan ke Dock dan dibuka sekali tekan (#323). TV Box dan stick tidak punya port seperti ini.
 - TV: pindah otomatis ke HDMI saat konsol dinyalakan kini juga jalan setelah TV baru dicolok atau dimulai ulang. Sebelumnya fitur ini mati kalau ONCE lebih dulu siap daripada port HDMI-nya (#323).
 - **Jadwal dan hasil bola voli** di panel pertandingan: liga putri Korea, serta liga putra dan putri Italia (#272). Pertandingan selesai yang skornya belum ada tidak lagi ditampilkan sebagai hasil.
+- **TV: tema Nothing.** Hitam putih, huruf titik, dan satu warna merah. Beranda berisi jam analog, tanggal, jadwal sholat, status Wi-Fi, pintasan input, Timer tidur, dan satu deret aplikasi; tanpa rekomendasi film. Ada sisi gelap dan terang, dan ikon aplikasi bisa hitam putih atau asli. Pilih di Setelan → Tampilan → Tampilan Beranda, atau di awal pemasangan.
+- TV: tema Nothing punya jam layar penuh, yang juga jadi screensaver-nya. Jamnya bergeser tiap menit supaya layar OLED aman.
+- **TV: Media saya.** Putar video, musik, dan foto yang ada di TV atau di USB, lengkap dengan antrean dan slide show. Ada di Pusat Kontrol. TV bertanya dulu sebelum ONCE boleh membaca berkasnya, dan tidak ada yang dikirim ke mana pun.
+- **TV: jadwal sholat tetap ada tanpa internet.** ONCE menghitungnya sendiri di TV, dengan metode Kemenag RI atau metode lain pilihanmu. Pilihan kota Indonesia bertambah jadi 40.
+- TV: tema Clean kini juga bisa dipilih di awal pemasangan.
+- **Skrip debloat yang aman** (`tools/debloat.sh`). Menampilkan dulu apa yang bisa dimatikan di TV-mu, lalu mematikannya kalau kamu minta. Paket penting selalu ditolak, dan semuanya bisa dinyalakan lagi dengan satu perintah.
 
 ## 4.0.9
 

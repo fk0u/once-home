@@ -208,7 +208,7 @@ final class Tonton extends FrameLayout implements Sheet {
         String pay = I18n.get(lang, "watch.k_" + o.getKind()) + (o.getPrice().isEmpty() ? "" : "  " + o.getPrice());
         r.addView(tv(pay, 22, 600, o.getKind().equals("free") ? 0xFF8BE0A4 : Ui.TEXT));
         r.setContentDescription(o.getName() + ", " + pay + ". " + how);
-        focusable(r, 24, 0x0DFFFFFF);
+        focusable(r, 24, Ui.w(0x0DFFFFFF));
         r.setOnClickListener(v -> open(home, o));
         if (first == null) first = r;
         return r;
@@ -285,7 +285,7 @@ final class Tonton extends FrameLayout implements Sheet {
     }
 
     private GradientDrawable frame(boolean on, int radius, int idle) {
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(radius)); g.setColor(on ? 0x26FFFFFF : idle);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(radius)); g.setColor(on ? Ui.w(0x26FFFFFF) : idle);
         if (on) g.setStroke(px(4), Ui.highContrast(home) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Flow.on(home) ? Flow.LILAC : Ui.ACCENT);
         return g;
     }
@@ -293,7 +293,7 @@ final class Tonton extends FrameLayout implements Sheet {
     private TextView pill(String label, int icon, Runnable go) {
         TextView t = tv(label, 24, 600, Ui.TEXT); t.setGravity(Gravity.CENTER); t.setPadding(px(36), 0, px(36), 0);
         if (icon != 0) t.setText(Ui.iconText(t, icon, Ui.TEXT, label));
-        focusable(t, 38, 0x1AFFFFFF);
+        focusable(t, 38, Ui.w(0x1AFFFFFF));
         t.setOnClickListener(v -> go.run());
         return t;
     }
@@ -323,7 +323,7 @@ final class Tonton extends FrameLayout implements Sheet {
     static TextView text(Home h, float scale, String s, float sizePx, int wght, int color) {
         TextView t = new TextView(h);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * scale * (sizePx >= 40 ? 1.08f : 1.15f));
-        t.setTypeface(Ui.font(h, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(h, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }

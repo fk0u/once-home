@@ -49,16 +49,16 @@ final class Notif {
         LinearLayout row = new LinearLayout(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding((int) (14 * d), (int) (12 * d), (int) (16 * d), (int) (12 * d));
-        row.setBackground(new GlassDrawable(22 * d, Ui.GLASS_STRONG, d));
+        row.setBackground(new GlassDrawable(22 * d, Ui.glass(), d));
         ImageView iv = new ImageView(c);
         if (icon != null) iv.setImageDrawable(icon);
         else { iv.setImageResource(R.drawable.ic_bell); iv.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.TEXT)); iv.setPadding((int) (8 * d), (int) (8 * d), (int) (8 * d), (int) (8 * d)); }
         row.addView(iv, new LinearLayout.LayoutParams((int) (40 * d), (int) (40 * d)));
         LinearLayout col = new LinearLayout(c); col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding((int) (12 * d), 0, 0, 0);
-        col.addView(line(c, app.toUpperCase(Locale.getDefault()), 11, 0x99FFFFFF));
-        col.addView(line(c, title, 15, Color.WHITE));
-        if (!text.isEmpty()) col.addView(line(c, text, 13, 0xCCFFFFFF));
+        col.addView(line(c, app.toUpperCase(Locale.getDefault()), 11, Ui.w(0x99FFFFFF)));
+        col.addView(line(c, title, 15, Ui.w(0xFFFFFFFF)));
+        if (!text.isEmpty()) col.addView(line(c, text, 13, Ui.w(0xCCFFFFFF)));
         row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
         return row;
     }

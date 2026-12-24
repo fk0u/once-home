@@ -52,7 +52,7 @@ final class PackSheet extends FrameLayout implements Sheet {
             rows.add(row); texts.add(new TextView[]{a, b, tick});
         }
         LayoutParams ll = new LayoutParams(px(640), -2, Gravity.CENTER_VERTICAL | Gravity.LEFT); ll.leftMargin = px(96); addView(left, ll);
-        stage = new FrameLayout(h); GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0x24FFFFFF, 0x0FFFFFFF}); g.setCornerRadius(px(44)); stage.setBackground(g);
+        stage = new FrameLayout(h); GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.w(0x24FFFFFF), Ui.w(0x0FFFFFFF)}); g.setCornerRadius(px(44)); stage.setBackground(g);
         LayoutParams gl = new LayoutParams(px(1016), px(860), Gravity.CENTER_VERTICAL | Gravity.RIGHT); gl.rightMargin = px(84); addView(stage, gl);
         TextView note = tv(t("tv.pack_note"), 20, 400, Ui.TEXT_3); LayoutParams nl = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT); nl.leftMargin = px(96); nl.bottomMargin = px(34); addView(note, nl);
         if (one != null) { apps.add(one); banners.add(shot(148, 150, 720, 405, 34)); icons.add(shot(418, 600, 180, 180, 46)); }
@@ -100,9 +100,9 @@ final class PackSheet extends FrameLayout implements Sheet {
         String now = one == null ? Pack.choice(h, null) : Pack.mine(h, one.pkg);
         for (int i = 0; i < rows.size(); i++) {
             boolean f = i == sel, on = values[i] == null ? now == null : values[i].equals(now); TextView[] t = texts.get(i);
-            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(30)); g.setColor(f ? 0xFFFFFFFF : 0x14FFFFFF);
+            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(30)); g.setColor(f ? Ui.w(0xFFFFFFFF) : Ui.w(0x14FFFFFF));
             if (f && Ui.highContrast(h)) g.setStroke(px(5), tech.kousozo.tahoetv.core.Brand.HC_FOCUS);
-            rows.get(i).setBackground(g); t[0].setTextColor(f ? 0xFF141416 : 0xFFFFFFFF); t[1].setTextColor(f ? 0xCC141416 : 0xB3FFFFFF); t[2].setTextColor(f ? 0xFF141416 : 0xFFFFFFFF); t[2].setVisibility(on ? VISIBLE : INVISIBLE);
+            rows.get(i).setBackground(g); t[0].setTextColor(f ? Ui.w(0xFF141416) : Ui.w(0xFFFFFFFF)); t[1].setTextColor(f ? Ui.w(0xCC141416) : Ui.w(0xB3FFFFFF)); t[2].setTextColor(f ? Ui.w(0xFF141416) : Ui.w(0xFFFFFFFF)); t[2].setVisibility(on ? VISIBLE : INVISIBLE);
         }
         setContentDescription(texts.get(sel)[0].getText() + ", " + texts.get(sel)[1].getText());
     }

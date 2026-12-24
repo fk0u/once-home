@@ -44,14 +44,14 @@ final class RemoteSheet extends FrameLayout implements Sheet {
         title = tv(t("rk.title"), 60, 700, Ui.TEXT); LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = px(18); col.addView(title, tl);
 
         card = new LinearLayout(h); card.setGravity(Gravity.CENTER_VERTICAL); card.setPadding(px(44), px(36), px(48), px(36));
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0x24FFFFFF, 0x0FFFFFFF}); g.setCornerRadius(px(40)); card.setBackground(g);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Ui.w(0x24FFFFFF), Ui.w(0x0FFFFFFF)}); g.setCornerRadius(px(40)); card.setBackground(g);
         sign = new RemoteArt.Sign(h); card.addView(sign, new LinearLayout.LayoutParams(px(150), px(150)));
         sub = tv(t("rk.sub"), 36, 500, Ui.TEXT); sub.setSingleLine(false); sub.setMaxLines(5); sub.setLineSpacing(0, 1.2f); sub.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1); sl.leftMargin = px(44); card.addView(sub, sl); sign.setVisibility(GONE); sl.leftMargin = 0;
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, px(290)); cl.topMargin = px(44); col.addView(card, cl);
 
         count = tv("", 26, 500, Ui.TEXT_2); LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2); nl.topMargin = px(40); col.addView(count, nl);
-        bar = new FrameLayout(h); GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(6)); track.setColor(0x24FFFFFF); bar.setBackground(track);
+        bar = new FrameLayout(h); GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(6)); track.setColor(Ui.w(0x24FFFFFF)); bar.setBackground(track);
         done = new android.view.View(h); GradientDrawable fill = new GradientDrawable(); fill.setCornerRadius(px(6)); fill.setColor(Ui.ACCENT); done.setBackground(fill); bar.addView(done, new LayoutParams(0, -1));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(520), px(10)); bl.topMargin = px(16); col.addView(bar, bl);
 
@@ -127,9 +127,9 @@ final class RemoteSheet extends FrameLayout implements Sheet {
     private void choose() { Cfg.p(h).edit().putString("remote_look", all.get(sel).id).apply(); pick(false); }
     private void paint() {
         for (int i = 0; i < picks.size(); i++) {
-            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(26)); g.setColor(i == sel ? 0xFFFFFFFF : 0x14FFFFFF);
+            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(26)); g.setColor(i == sel ? Ui.w(0xFFFFFFFF) : Ui.w(0x14FFFFFF));
             if (i == sel && Ui.highContrast(h)) g.setStroke(px(5), tech.kousozo.tahoetv.core.Brand.HC_FOCUS);
-            picks.get(i).setBackground(g); picks.get(i).setTextColor(i == sel ? 0xFF141416 : 0xFFFFFFFF);
+            picks.get(i).setBackground(g); picks.get(i).setTextColor(i == sel ? Ui.w(0xFF141416) : Ui.w(0xFFFFFFFF));
         }
         art.show(all.get(sel)); setContentDescription(all.get(sel).name); announceForAccessibility(all.get(sel).name);
     }

@@ -47,7 +47,7 @@ final class Cari extends FrameLayout implements Sheet {
         // field: pill with a cyan 3px ring, magnifier, the typed text and a cursor
         LinearLayout fieldBox = new LinearLayout(h); fieldBox.setGravity(Gravity.CENTER_VERTICAL);
         fieldBox.setPadding(px(36), px(14), px(36), px(14));
-        GradientDrawable fb = new GradientDrawable(); fb.setCornerRadius(px(999)); fb.setColor(0x1AFFFFFF); fb.setStroke(Math.max(2, px(3)), Ui.ACCENT);
+        GradientDrawable fb = new GradientDrawable(); fb.setCornerRadius(px(999)); fb.setColor(Ui.w(0x1AFFFFFF)); fb.setStroke(Math.max(2, px(3)), Ui.ACCENT);
         fieldBox.setBackground(fb);
         ImageView mag = new ImageView(h); mag.setImageResource(R.drawable.ic_search_cari); mag.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.TEXT));
         fieldBox.addView(mag, new LinearLayout.LayoutParams(px(32), px(32)));
@@ -236,8 +236,8 @@ final class Cari extends FrameLayout implements Sheet {
     }
 
     private GradientDrawable rowBg(boolean focused) {
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? 0x2EFFFFFF : 0x0DFFFFFF);
-        if (focused) g.setStroke(px(4), 0xFFFFFFFF);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(24)); g.setColor(focused ? Ui.w(0x2EFFFFFF) : Ui.w(0x0DFFFFFF));
+        if (focused) g.setStroke(px(4), Ui.w(0xFFFFFFFF));
         return g;
     }
 
@@ -248,13 +248,13 @@ final class Cari extends FrameLayout implements Sheet {
         k.setGravity(Gravity.CENTER);
         k.setBackground(keyBg(false));
         k.setFocusable(true); k.setFocusableInTouchMode(true); k.setClickable(true);
-        k.setOnFocusChangeListener((v, f) -> { k.setBackground(keyBg(f)); k.setTextColor(f ? 0xFF1C1613 : Ui.TEXT); });
+        k.setOnFocusChangeListener((v, f) -> { k.setBackground(keyBg(f)); k.setTextColor(f ? Ui.w(0xFF1C1613) : Ui.TEXT); });
         return k;
     }
 
     private GradientDrawable keyBg(boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(20));
-        g.setColor(focused ? 0xFFFFFFFF : 0x14FFFFFF);
+        g.setColor(focused ? Ui.w(0xFFFFFFFF) : Ui.w(0x14FFFFFF));
         if (focused) g.setStroke(px(5), Ui.ACCENT);
         return g;
     }
@@ -291,7 +291,7 @@ final class Cari extends FrameLayout implements Sheet {
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-        t.setTypeface(Ui.font(home, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }

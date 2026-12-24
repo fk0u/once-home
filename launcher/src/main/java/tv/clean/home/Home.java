@@ -188,7 +188,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         Live.fetch(this, true, l -> {
             warming = false;
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
-            if (mediaHome != null) mediaHome.refresh();
+            if (mediaHome != null) onDark(mediaHome::refresh);
             if ((contentFirst(this) || first != null) && !isFinishing() && !isDestroyed()) renderHero();
             if (Bola.first(this) && !Cfg.lite(this) && Live.epg == null) ui.postDelayed(this::warmGuide, 5000);
         }, e -> { }, () -> warming = false);
@@ -330,7 +330,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         applyLayoutMetrics();
         hero = new Hero(this, W, Math.max(1, getResources().getInteger(R.integer.wallpaper_minutes)));
         root.addView(hero, new FrameLayout.LayoutParams(-1, -1));
-        mediaHome = new MediaHome(this, W);
+        onDark(() -> mediaHome = new MediaHome(this, W));
         mediaHome.setVisibility(View.INVISIBLE); // shown only while the ONCE Live app is open
         root.addView(mediaHome, new FrameLayout.LayoutParams(-1, -1));
 
@@ -381,7 +381,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
         if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this) || Flow.on(this) || Cfg.plain(this)) hero.setScrims(false); } // v1 drafts and Material Flow: the wallpaper as it is
-        else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
+        else if (minimal(this)) { clean = Look.dot(this) ? new NothingHome(this) : new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
         padScrim = new View(this);
@@ -674,15 +674,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             case "classic": return GlassDrawable.FLAT2013;
             case "compact": return GlassDrawable.ONEUI;
             case "mac": return GlassDrawable.MAC;
-            case "minimal": return GlassDrawable.LITE;
+            case "minimal": case "nothing": return GlassDrawable.LITE;
             default: return lite ? GlassDrawable.LITE : GlassDrawable.GLASS;
         }
     }
 
-    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "material".equals(s) || "mac".equals(s) ? "tvos" : s; } // Minimal, Material and Mac share the tvOS layout, with their own surfaces and chrome
+    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "nothing".equals(s) || "material".equals(s) || "mac".equals(s) ? "tvos" : s; } // Minimal, Material and Mac share the tvOS layout, with their own surfaces and chrome
 
     /** Minimal (#272): only the wallpaper, a clock/date/weather/prayer block above the dock, and a profile + Control Center pill. */
-    static boolean minimal(android.content.Context c) { return "minimal".equals(Cfg.p(c).getString("home_style", "tvos")); }
+    static boolean minimal(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "nothing".equals(s); }
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
@@ -790,7 +790,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
         dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
         if (minBox != null) minBox.setVisibility(View.GONE);
-        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
+        hero.setVisibility(Cfg.cleanWall(this) && !Look.dot(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
         clean.setVisibility(View.VISIBLE);
     }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
@@ -1304,11 +1304,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (show && minimal(this)) minimalChrome();
     }
 
+    /** Draws a piece of ONCE Live while Home may be on the light side of its look. */
+    private void onDark(Runnable r) {
+        if (mcOpen || !Skin.picture(true)) { r.run(); if (!mcOpen) Skin.picture(false); return; }
+        Ui.applyTheme(this); r.run(); Skin.picture(false); Ui.applyTheme(this);
+    }
+
     void openMediaCenter() {
         if (mediaHome == null || mcOpen) return;
         if (hero != null) { hero.stopPreview(); hero.setScrims(false); hero.context(null); }
         launcherChrome(false);
         mcOpen = true;
+        if (Skin.picture(true)) Ui.applyTheme(this);
         updateFocusBlocking();
         mediaHome.refresh();
         mediaHome.onOpened();
@@ -1319,6 +1326,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void closeMediaCenter() {
         if (!mcOpen) return;
         mcOpen = false;
+        if (Skin.picture(false)) Ui.applyTheme(this);
         if (hero != null) { hero.stopPreview(); hero.setScrims(!(first != null && (!contentFirst(this) || tv.clean.home.theme.Variant.light(this) || Flow.on(this)))); } // v1 drafts keep the wallpaper as it is
         launcherChrome(true);
         updateFocusBlocking();
@@ -1649,7 +1657,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     /** The "content first" preference: Home leads with what's on (the v2 screen drafts) instead of the look's calm v1 layout. */
-    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false); }
+    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false) && !Look.dot(c); }
 
     boolean part(tv.clean.home.theme.Part p) {
         if (p == tv.clean.home.theme.Part.HERO && tv.clean.home.theme.Variant.kids(this) && !TvViewer.simpleMode(this)) return false; // Kids variation: no hero text

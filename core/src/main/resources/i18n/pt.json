@@ -2123,5 +2123,22 @@
  "rk.free": "O ONCE ainda não o usa. Outros apps podem usar.",
  "rk.digits": "Na TV ao vivo: digite o número do canal.",
  "rk.tv": "A TV fica com este botão, então o ONCE não o vê.",
- "rk.app": "Abre esse app de qualquer lugar."
+ "rk.app": "Abre esse app de qualquer lugar.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Preto e branco, pontos e um só vermelho",
+ "tv.variant_nothing_default": "Escuro",
+ "tv.variant_nothing_light": "Claro",
+ "tv.clean_mono": "Ícones em preto e branco",
+ "tv.clean_mono_sub": "Apps sem símbolo no ONCE aparecem em cinza",
+ "tv.dot_clock": "Relógio",
+ "tv.dot_quick": "Ajustes rápidos",
+ "media.title": "Minhas mídias",
+ "media.sub": "Vídeos, músicas e fotos nesta TV ou em um USB",
+ "media.video": "Vídeos",
+ "media.music": "Música",
+ "media.photo": "Fotos",
+ "media.none": "Ainda não há nada aqui. Conecte um USB ou envie arquivos pelo celular.",
+ "media.ask": "O ONCE precisa da sua permissão para ler os vídeos, as músicas e as fotos desta TV.",
+ "media.allow": "Permitir",
+ "media.bad": "Este arquivo não pode ser reproduzido nesta TV."
 }

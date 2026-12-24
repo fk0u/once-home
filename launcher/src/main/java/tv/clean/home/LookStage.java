@@ -45,7 +45,7 @@ final class LookStage extends View {
         super(h);
         this.h = h; this.id = id; this.live = live; this.look = look; lang = TvViewer.get(h).getLanguage();
         open = live || "own".equals(id) || Cfg.styleOpen(id);
-        sketch = "own".equals(id) ? new LookPreview(Skin.on(h)) : open ? null : new LookPreview(id);
+        sketch = "own".equals(id) ? new LookPreview(Skin.mine(h)) : open ? null : new LookPreview(id);
         apps(); refresh();
     }
 
@@ -58,7 +58,7 @@ final class LookStage extends View {
         String want = variant + "/" + pick + "/" + wall, from = pick;
         if (want.equals(bgOf)) return;
         bgOf = want;
-        if ("classic".equals(id)) return; // Classic has no photo
+        if ("classic".equals(id) || "nothing".equals(id)) return; // no photo in these
         Net.local.execute(() -> {
             Bitmap b = Hero.preview(h, id, variant, wall, from, 480, 270);
             h.ui.post(() -> { if (want.equals(bgOf)) { bg = b; invalidate(); } });
@@ -103,12 +103,13 @@ final class LookStage extends View {
     @Override protected void onDraw(Canvas canvas) {
         c = canvas; u = getWidth() / 160f;
         String size = look.s("text_size", "normal"); big = "xlarge".equals(size) ? 1.3f : "large".equals(size) ? 1.15f : 1f;
-        font = look.s("ui_font", "minimal".equals(id) || "material".equals(id) ? "outfit" : "quicksand");
+        font = look.s("ui_font", "minimal".equals(id) || "nothing".equals(id) || "material".equals(id) ? "outfit" : "quicksand");
         if (sketch != null) { sketch.setBounds(0, 0, getWidth(), getHeight()); sketch.draw(canvas); if (!open) box(0, 0, 160, 90, 0, 0x99000000); return; }
         switch (id) {
             case "material": material(); break;
             case "classic": classic(); break;
             case "minimal": clean(); break;
+            case "nothing": nothing(); break;
             case "modern": modern(); break;
             case "grid": grid(); break;
             case "simple": simple(); break;
@@ -187,6 +188,35 @@ final class LookStage extends View {
         box(x - 3, 70, all + 6, s + 5.4f, 4, light ? 0x14000000 : 0x59101014);
         for (int i = 0; i < n; i++) picture(SQUARES, i, x + i * (s + gap), 72.7f, s, s, s * 0.25f, i == 0);
     }
+
+    /** Nothing: the round clock, the date and the next prayer, four short cuts and a row of round icons. */
+    private void nothing() {
+        boolean light = "light".equals(variant()), mono = look.b("clean_mono", true); tech.kousozo.tahoetv.core.MyTheme t = tech.kousozo.tahoetv.core.MyTheme.nothing(light);
+        int ink = t.getText(), card = t.getSurface(), red = t.getAccent(), page = t.getBase().get(0); Calendar now = now();
+        box(0, 0, 160, 90, 0, page);
+        dots(clock(now), 8, 11.5f, 6, ink, 40, 0); if (look.b("min_greet", true)) text(hello(now), 30, 11, 2.5f, 500, Ui.a(0xB3, ink), 70);
+        circle(149, 9, 3, card);
+        circle(26.3f, 35, 18.3f, card);
+        double hr = Math.toRadians((now.get(Calendar.HOUR) + now.get(Calendar.MINUTE) / 60f) * 30), mr = Math.toRadians(now.get(Calendar.MINUTE) * 6);
+        for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30); circle(26.3f + 15.6f * (float) Math.sin(a), 35 - 15.6f * (float) Math.cos(a), i % 3 == 0 ? 0.6f : 0.35f, Ui.a(0x99, ink)); }
+        hand(26.3f, 35, hr, 8, 1.3f, ink); hand(26.3f, 35, mr, 12.5f, 0.8f, ink); circle(26.3f, 35, 1, red);
+        box(47, 16.7f, 36.6f, 36.6f, 4.6f, card); dots(format(now, "EEEE"), 50, 22, 3, ink, 30, 0); circle(79.5f, 21, 0.8f, red);
+        dots(format(now, "d"), 50, 40, 16, ink, 32, 0); text(format(now, "MMMM yyyy"), 50, 46, 2.2f, 500, Ui.a(0xB3, ink), 31);
+        box(86, 16.7f, 36.6f, 36.6f, 4.6f, card); Object[] n = look.b("min_prayer", true) ? Prayer.next(h) : null;
+        dots(n == null ? "27°" : String.valueOf(n[0]), 89, 24, 3.4f, ink, 31, 0); if (n != null) dots(clock(at((Long) n[1])), 89, 37, 8, ink, 32, 0);
+        for (int i = 0; i < 5; i++) circle(90 + i * 4, 48, 0.8f, i == 3 ? red : Ui.a(i < 3 ? 0x55 : 0xCC, ink));
+        for (int i = 0; i < 4; i++) { box(125, 16.7f + i * 9.4f, 27, 8.4f, 4.2f, i == 3 ? ink : card); circle(129.4f, 20.9f + i * 9.4f, 1.1f, i == 3 ? page : ink); box(133, 20.2f + i * 9.4f, 13, 1.4f, 0.7f, Ui.a(0x99, i == 3 ? page : ink)); }
+        circle(8.8f, 61.3f, 0.8f, red); dots(NAMES.isEmpty() ? "ONCE" : NAMES.get(0), 11, 62.5f, 3.2f, ink, 60, 0);
+        for (int i = 0; i < 9; i++) {
+            float x = 8 + i * 16.2f + 5.6f;
+            if (i == 0) circle(x, 74.6f, 6.6f, ink); circle(x, 74.6f, 5.8f, card);
+            if (i < SQUARES.size()) { android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(); if (mono) { m.setSaturation(0); p.setColorFilter(new android.graphics.ColorMatrixColorFilter(m)); } image(SQUARES.get(i), x - 5.8f, 68.8f, 11.6f, 11.6f, 5.8f); p.setColorFilter(null); }
+        }
+    }
+
+    private Calendar at(long ms) { Calendar t = now(); t.setTimeInMillis(ms); return t; }
+    private void hand(float x, float y, double a, float len, float wide, int color) { p.setShader(null); p.setColor(color); p.setStrokeWidth(wide * u); p.setStrokeCap(Paint.Cap.ROUND); c.drawLine(x * u, y * u, (x + len * (float) Math.sin(a)) * u, (y - len * (float) Math.cos(a)) * u, p); }
+    private void dots(String s, float x, float y, float size, int color, float max, float align) { String keep = font; font = "dot"; put(s.toUpperCase(Locale.forLanguageTag(lang)), x, y, size, 400, color, max, align); font = keep; }
 
     // ONCE Live
 

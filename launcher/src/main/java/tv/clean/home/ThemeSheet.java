@@ -47,7 +47,7 @@ final class ThemeSheet extends FrameLayout implements Sheet {
         if (!on.isEmpty()) {
             TextView off = tv(I18n.get(lang, "theme.off"), 26, 600, Ui.TEXT); off.setGravity(Gravity.CENTER); off.setPadding(px(40), 0, px(40), 0);
             off.setFocusable(true); off.setFocusableInTouchMode(true); off.setClickable(true);
-            off.setBackground(pill(false)); off.setOnFocusChangeListener((v, f) -> { off.setBackground(pill(f)); off.setTextColor(f ? 0xFF15100D : Ui.TEXT); });
+            off.setBackground(pill(false)); off.setOnFocusChangeListener((v, f) -> { off.setBackground(pill(f)); off.setTextColor(f ? Ui.w(0xFF141416) : Ui.TEXT); });
             off.setOnClickListener(v -> { Skin.off(home); home.closeSheet(); home.recreate(); });
             LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, px(76)); ol.topMargin = px(26); ol.setMarginStart(px(32)); body.addView(off, ol);
         }
@@ -55,7 +55,7 @@ final class ThemeSheet extends FrameLayout implements Sheet {
         addAt(sv, 64, 212, 1296, 868);
 
         LinearLayout make = new LinearLayout(h); make.setOrientation(LinearLayout.VERTICAL); make.setGravity(Gravity.CENTER_HORIZONTAL); make.setPadding(px(40), px(44), px(40), px(40));
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(44)); g.setColor(0x33000000); g.setStroke(Math.max(1, px(1.5f)), 0x33FFFFFF); make.setBackground(g);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(44)); g.setColor(0x33000000); g.setStroke(Math.max(1, px(1.5f)), Ui.w(0x33FFFFFF)); make.setBackground(g);
         TextView mt = tv(I18n.get(lang, "theme.make"), 34, 700, Ui.TEXT); wrap(mt, 2); make.addView(mt, new LinearLayout.LayoutParams(-1, -2));
         ImageView qr = new ImageView(h); GradientDrawable q = new GradientDrawable(); q.setCornerRadius(px(32)); q.setColor(tech.kousozo.tahoetv.core.Brand.SNOW); qr.setBackground(q); int p = px(22); qr.setPadding(p, p, p, p);
         qr.setContentDescription(I18n.get(lang, "theme.make"));
@@ -89,7 +89,7 @@ final class ThemeSheet extends FrameLayout implements Sheet {
         c.setContentDescription(n.getText() + ", " + I18n.get(lang, "theme.layout_" + ("material".equals(t.getLayout()) ? "flow" : "minimal".equals(t.getLayout()) ? "clean" : "dock")));
         c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
         c.setOnFocusChangeListener((v, f) -> {
-            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(26)); g.setColor(0x33FFFFFF); g.setStroke(px(4), Ui.highContrast(home) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : t.getFocus());
+            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(26)); g.setColor(Ui.w(0x33FFFFFF)); g.setStroke(px(4), Ui.highContrast(home) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : t.getFocus());
             v.setBackground(f ? g : null);
             v.animate().scaleX(f ? 1.06f : 1f).scaleY(f ? 1.06f : 1f).setDuration(Ui.dur(home, Ui.MED)).setInterpolator(Ui.out()).start();
             if (f) show(t);
@@ -112,7 +112,7 @@ final class ThemeSheet extends FrameLayout implements Sheet {
     }
 
     private ImageView wall() { ImageView v = new ImageView(home); v.setScaleType(ImageView.ScaleType.FIT_XY); addView(v, new LayoutParams(-1, -1)); return v; }
-    private GradientDrawable pill(boolean f) { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(38)); g.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF); return g; }
+    private GradientDrawable pill(boolean f) { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(38)); g.setColor(f ? Ui.w(0xFFFFFFFF) : Ui.w(0x26FFFFFF)); return g; }
 
     @Override public boolean key(KeyEvent e) {
         int k = e.getKeyCode();

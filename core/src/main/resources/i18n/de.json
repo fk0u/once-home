@@ -2123,5 +2123,22 @@
  "rk.free": "ONCE nutzt sie noch nicht. Andere Apps vielleicht.",
  "rk.digits": "In Live-TV: Sendernummer eingeben.",
  "rk.tv": "Diese Taste behält der Fernseher für sich, ONCE sieht sie nicht.",
- "rk.app": "Öffnet diese App von überall."
+ "rk.app": "Öffnet diese App von überall.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Schwarz-weiß, Punkte und ein Rot",
+ "tv.variant_nothing_default": "Dunkel",
+ "tv.variant_nothing_light": "Hell",
+ "tv.clean_mono": "Schwarz-weiße Symbole",
+ "tv.clean_mono_sub": "Apps ohne eigenes ONCE-Zeichen erscheinen in Grau",
+ "tv.dot_clock": "Uhr",
+ "tv.dot_quick": "Schnelleinstellungen",
+ "media.title": "Meine Medien",
+ "media.sub": "Videos, Musik und Fotos auf diesem TV oder USB-Stick",
+ "media.video": "Videos",
+ "media.music": "Musik",
+ "media.photo": "Fotos",
+ "media.none": "Noch nichts da. Schließe einen USB-Stick an oder sende Dateien vom Handy.",
+ "media.ask": "ONCE braucht deine Erlaubnis, um Videos, Musik und Fotos auf diesem TV zu lesen.",
+ "media.allow": "Erlauben",
+ "media.bad": "Diese Datei kann auf diesem TV nicht abgespielt werden."
 }

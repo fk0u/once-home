@@ -2049,5 +2049,22 @@
  "rk.free": "ONCE는 아직 쓰지 않습니다. 다른 앱이 쓸 수 있습니다.",
  "rk.digits": "라이브 TV: 채널 번호를 입력합니다.",
  "rk.tv": "TV가 직접 쓰는 버튼이라 ONCE는 볼 수 없습니다.",
- "rk.app": "어디서든 그 앱을 엽니다."
+ "rk.app": "어디서든 그 앱을 엽니다.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "흑백과 점, 그리고 빨강 하나",
+ "tv.variant_nothing_default": "어둡게",
+ "tv.variant_nothing_light": "밝게",
+ "tv.clean_mono": "흑백 아이콘",
+ "tv.clean_mono_sub": "ONCE에 마크가 없는 앱은 회색으로 표시됩니다",
+ "tv.dot_clock": "시계",
+ "tv.dot_quick": "빠른 설정",
+ "media.title": "내 미디어",
+ "media.sub": "이 TV 또는 USB의 동영상, 음악, 사진",
+ "media.video": "동영상",
+ "media.music": "음악",
+ "media.photo": "사진",
+ "media.none": "아직 아무것도 없습니다. USB를 연결하거나 휴대폰에서 파일을 보내세요.",
+ "media.ask": "이 TV의 동영상, 음악, 사진을 읽으려면 권한이 필요합니다.",
+ "media.allow": "허용",
+ "media.bad": "이 파일은 이 TV에서 재생할 수 없습니다."
 }

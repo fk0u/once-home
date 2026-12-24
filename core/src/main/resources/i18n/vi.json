@@ -2123,5 +2123,22 @@
  "rk.free": "ONCE chưa dùng nút này. Ứng dụng khác có thể dùng.",
  "rk.digits": "Trong Live TV: gõ số kênh.",
  "rk.tv": "TV giữ nút này cho riêng mình nên ONCE không thấy.",
- "rk.app": "Mở ứng dụng đó từ bất cứ đâu."
+ "rk.app": "Mở ứng dụng đó từ bất cứ đâu.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Đen trắng, chữ chấm và một sắc đỏ",
+ "tv.variant_nothing_default": "Tối",
+ "tv.variant_nothing_light": "Sáng",
+ "tv.clean_mono": "Biểu tượng đen trắng",
+ "tv.clean_mono_sub": "Ứng dụng chưa có dấu hiệu trong ONCE hiện màu xám",
+ "tv.dot_clock": "Đồng hồ",
+ "tv.dot_quick": "Cài đặt nhanh",
+ "media.title": "Phương tiện của tôi",
+ "media.sub": "Video, nhạc và ảnh trên TV này hoặc USB",
+ "media.video": "Video",
+ "media.music": "Nhạc",
+ "media.photo": "Ảnh",
+ "media.none": "Chưa có gì. Cắm USB hoặc gửi tệp từ điện thoại.",
+ "media.ask": "ONCE cần bạn cho phép để đọc video, nhạc và ảnh trên TV này.",
+ "media.allow": "Cho phép",
+ "media.bad": "Không thể phát tệp này trên TV này."
 }

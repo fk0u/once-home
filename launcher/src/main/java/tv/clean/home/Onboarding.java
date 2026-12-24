@@ -588,7 +588,7 @@ public class Onboarding extends Activity {
 
     /** Home looks as cards with a sketch, two per row (the right column is 740 wide). */
     void lookStep() {
-        cardGrid(new String[]{"tvos", "material", "classic"}, "tv.style_", homeStyle, id -> { homeStyle = id; Ui.applyTheme(this, id); });
+        cardGrid(new String[]{"tvos", "material", "minimal", "nothing", "classic"}, "tv.style_", homeStyle, id -> { homeStyle = id; Ui.applyTheme(this, id); });
     }
 
     void liveStep() {

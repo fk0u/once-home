@@ -2123,5 +2123,22 @@
  "rk.free": "ONCE belum menggunakannya. Aplikasi lain mungkin.",
  "rk.digits": "Dalam Live TV: taip nombor saluran.",
  "rk.tv": "TV menyimpan butang ini untuk dirinya, jadi ONCE tidak nampak.",
- "rk.app": "Membuka aplikasi itu dari mana-mana."
+ "rk.app": "Membuka aplikasi itu dari mana-mana.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Hitam putih, huruf titik, satu merah",
+ "tv.variant_nothing_default": "Gelap",
+ "tv.variant_nothing_light": "Cerah",
+ "tv.clean_mono": "Ikon hitam putih",
+ "tv.clean_mono_sub": "Aplikasi tanpa lambang ONCE dipaparkan kelabu",
+ "tv.dot_clock": "Jam",
+ "tv.dot_quick": "Tetapan pantas",
+ "media.title": "Media saya",
+ "media.sub": "Video, muzik dan foto di TV ini atau pada USB",
+ "media.video": "Video",
+ "media.music": "Muzik",
+ "media.photo": "Foto",
+ "media.none": "Belum ada apa-apa. Pasang USB, atau hantar fail dari telefon.",
+ "media.ask": "ONCE memerlukan kebenaran untuk membaca video, muzik dan foto di TV ini.",
+ "media.allow": "Benarkan",
+ "media.bad": "Fail ini tidak dapat dimainkan di TV ini."
 }

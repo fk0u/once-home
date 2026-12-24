@@ -39,6 +39,16 @@ final class Ui {
     /** The look's accent, focus ring and small radius: tvOS (ONCE ember, white ring), Material 3 Expressive (lilac primary,
      *  extra-large shapes), Mac (system blue), Classic 2013 (Apple TV blue glow, tight corners), Compact (One UI blue). */
     static boolean HEAVY;
+    /** The Nothing look: headings and large numbers in dots, no shadows; DOTS is off in a language the dot letters do not cover. */
+    static boolean DOT, DOTS;
+    private static boolean PAPER;
+
+    /** A white the pages are drawn with on dark, or the near-black on top of it: the other way round on paper white. */
+    static int w(int c) { return !PAPER ? c : (c & 0xFFFFFF) == 0xFFFFFF ? c & 0xFF000000 | 0x111112 : (c & 0xFFFFFF) == 0x141416 || (c & 0xFFFFFF) == 0x1C1613 ? c | 0xFFFFFF : c; }
+    /** The strong glass of a bar or a card over the page. */
+    static int glass() { return DOT ? PANEL : GLASS_STRONG; }
+    /** What a QR code is drawn on. */
+    static int paper() { return DOT ? 0xFFFFFFFF : TEXT; }
     /** Filled (primary) button colours and button corner radius per look: tvOS keeps its warm white pill, the others use their accent. */
     static int PRIMARY = 0xFFFFF6EC, ON_PRIMARY = 0xFF1C1613, R_BTN = 999, LIVE_BADGE = 0xFFD92D20;
     /** Card corner radius, the deep page colour of full-screen Live screens, and the soft-text tint (tvOS warm, others neutral). */
@@ -52,6 +62,9 @@ final class Ui {
     static void applyTheme(Context c, String s) {
         LOOK = s;
         tech.kousozo.tahoetv.core.MyTheme own = Skin.on(c);
+        DOT = "nothing".equals(s); DOTS = DOT && "en id ms de es fr pt tr".contains(TvViewer.get(c).getLanguage());
+        if (own == null && DOT) own = tech.kousozo.tahoetv.core.MyTheme.nothing(false); // onboarding previews it before it is saved
+        PAPER = DOT && own != null && Color.red(own.getText()) < 0x80;
         if (own != null && !own.getLayout().equals(s)) own = null; // onboarding is previewing another look
         Flow.palette("material".equals(s) ? own : null);
         TEXT = own == null ? Brand.SNOW : own.getText(); TEXT_2 = own == null ? Brand.TEXT_2 : a(0xCC, TEXT); TEXT_3 = own == null ? Brand.TEXT_3 : a(0xA8, TEXT);
@@ -82,22 +95,39 @@ final class Ui {
             SCRIM = Tile.blend(BG_BOTTOM | 0xFF000000, 0xFF000000, 0.45f); PANEL = Tile.blend(SCRIM, own.getSurface() | 0xFF000000, 0.4f);
             PRIMARY = own.getButtonFill(); ON_PRIMARY = own.getButtonInk(); R_BTN = own.getButtonRadius(); R_CARD = own.getRadius(); R_SMALL = own.getRadius() * 0.6f;
             LIVE_BADGE = own.getLive();
+            if (DOT) { SCRIM = BG_BOTTOM; PANEL = own.getSurface(); }
             GlassDrawable.custom(own.getSurface(), own.getRadius(), own.getGlass() && !Cfg.lite(c, s));
             return;
         }
         GlassDrawable.skin(Home.skinFor(s, Cfg.lite(c, s))); // every screen (Live too, even opened cold) draws in the look's surfaces
     }
+    /** The light side of the Nothing look belongs to Home and its pages: a screen over a picture (ONCE Live, the players) takes the dark one. */
+    static final class Sides implements android.app.Application.ActivityLifecycleCallbacks {
+        private void take(android.app.Activity a) { if (DOT && tv.clean.home.theme.Variant.light(a) && !(a instanceof Onboarding)) applyTheme(a); }
+        @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { take(a); }
+        @Override public void onActivityResumed(android.app.Activity a) { take(a); }
+        @Override public void onActivityStarted(android.app.Activity a) {}
+        @Override public void onActivityPaused(android.app.Activity a) {}
+        @Override public void onActivityStopped(android.app.Activity a) {}
+        @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) {}
+        @Override public void onActivityDestroyed(android.app.Activity a) {}
+    }
+
     static final int FAST = Brand.MOTION_FAST, MED = Brand.MOTION_MED, SLOW = Brand.MOTION_SHEET;
 
     static final SparseArray<Typeface> fonts = new SparseArray<>();
 
     /** Settings → Display → font: "quicksand" (default in every look but Clean), "outfit" (Clean's default), "system" or "serif". */
     static String LOOK; // the look the tokens were last applied for (onboarding previews one before it is saved)
-    static String fontName(Context c) { String s = LOOK != null ? LOOK : Cfg.p(c).getString("home_style", "tvos"); return Cfg.p(c).getString("ui_font", "minimal".equals(s) || "material".equals(s) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
+    static String fontName(Context c) { String s = LOOK != null ? LOOK : Cfg.p(c).getString("home_style", "tvos"); return Cfg.p(c).getString("ui_font", "minimal".equals(s) || "nothing".equals(s) || "material".equals(s) ? "outfit" : "quicksand"); } // Clean: Outfit, like its reference; Material Flow: Outfit, close to Pixel's Google Sans
 
     static Typeface font(Context c, int wght) { return font(c, fontName(c), wght); }
 
+    /** The typeface for a text of [size] (on a 1920 px screen): dots for the headings and large numbers of the Nothing look. */
+    static Typeface face(Context c, float size, int wght) { return DOTS && (size >= 58 || size >= 38 && wght >= 600) ? font(c, "dot", 400) : font(c, wght); }
+
     static Typeface font(Context c, String name, int wght) {
+        if ("dot".equals(name)) { Typeface d = fonts.get(40000); if (d == null) { d = Typeface.createFromAsset(c.getAssets(), "OnceDot.ttf"); fonts.put(40000, d); } return d; }
         int key = wght + ("system".equals(name) ? 10000 : "serif".equals(name) ? 20000 : "outfit".equals(name) ? 30000 : 0);
         Typeface t = fonts.get(key);
         if (t == null) {
@@ -134,10 +164,10 @@ final class Ui {
 
     static TextView text(Context c, float sp, int wght, int color) {
         TextView t = new TextView(c);
-        t.setTextSize(sp * textScale(c)); t.setTypeface(font(c, HEAVY && wght >= 600 ? Math.min(900, wght + 150) : wght)); t.setTextColor(color);
+        t.setTextSize(sp * textScale(c)); t.setTypeface(face(c, sp * 2, HEAVY && wght >= 600 ? Math.min(900, wght + 150) : wght)); t.setTextColor(color);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setIncludeFontPadding(false);
-        t.setShadowLayer(dp(c, 10), 0, dp(c, 1), 0x66000000);
+        if (!DOT) t.setShadowLayer(dp(c, 10), 0, dp(c, 1), 0x66000000);
         return t;
     }
 

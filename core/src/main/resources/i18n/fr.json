@@ -2123,5 +2123,22 @@
  "rk.free": "ONCE ne l'utilise pas encore. D'autres applis peut-être.",
  "rk.digits": "En direct : tapez un numéro de chaîne.",
  "rk.tv": "La TV garde cette touche pour elle, ONCE ne la voit pas.",
- "rk.app": "Ouvre cette appli, où que vous soyez."
+ "rk.app": "Ouvre cette appli, où que vous soyez.",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "Noir et blanc, points et un seul rouge",
+ "tv.variant_nothing_default": "Sombre",
+ "tv.variant_nothing_light": "Clair",
+ "tv.clean_mono": "Icônes en noir et blanc",
+ "tv.clean_mono_sub": "Les applis sans symbole ONCE apparaissent en gris",
+ "tv.dot_clock": "Horloge",
+ "tv.dot_quick": "Réglages rapides",
+ "media.title": "Mes médias",
+ "media.sub": "Vidéos, musique et photos sur ce téléviseur ou une clé USB",
+ "media.video": "Vidéos",
+ "media.music": "Musique",
+ "media.photo": "Photos",
+ "media.none": "Rien ici pour l’instant. Branchez une clé USB ou envoyez des fichiers depuis le téléphone.",
+ "media.ask": "ONCE a besoin de votre autorisation pour lire les vidéos, la musique et les photos de ce téléviseur.",
+ "media.allow": "Autoriser",
+ "media.bad": "Ce fichier ne peut pas être lu sur ce téléviseur."
 }

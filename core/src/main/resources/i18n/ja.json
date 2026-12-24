@@ -2049,5 +2049,22 @@
  "rk.free": "ONCE ではまだ使いません。ほかのアプリが使うことがあります。",
  "rk.digits": "ライブTV：チャンネル番号を入力。",
  "rk.tv": "このボタンは TV が処理するため、ONCE からは見えません。",
- "rk.app": "どこからでもそのアプリを開きます。"
+ "rk.app": "どこからでもそのアプリを開きます。",
+ "tv.style_nothing": "Nothing",
+ "tv.style_nothing_sub": "白黒とドット、差し色の赤",
+ "tv.variant_nothing_default": "ダーク",
+ "tv.variant_nothing_light": "ライト",
+ "tv.clean_mono": "白黒アイコン",
+ "tv.clean_mono_sub": "ONCE にマークのないアプリはグレーで表示",
+ "tv.dot_clock": "時計",
+ "tv.dot_quick": "クイック設定",
+ "media.title": "マイメディア",
+ "media.sub": "このテレビや USB の動画・音楽・写真",
+ "media.video": "動画",
+ "media.music": "音楽",
+ "media.photo": "写真",
+ "media.none": "まだ何もありません。USB を挿すか、スマホからファイルを送ってください。",
+ "media.ask": "このテレビの動画・音楽・写真を読み取るには許可が必要です。",
+ "media.allow": "許可する",
+ "media.bad": "このファイルはこのテレビで再生できません。"
 }

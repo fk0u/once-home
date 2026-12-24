@@ -113,6 +113,7 @@ final class Hero extends FrameLayout {
     /** Where Home's wallpaper comes from: "theme" (the look's own background, the default), "mine" (photos sent from
      *  the phone, else the theme's) or "daily" (the free daily photo plus the phone's photos, the old behaviour). */
     static String wallPick(Context c) {
+        if (Look.dot(c)) return "theme"; // nothing behind that Home: no photo is read, or kept in memory
         SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
         String prof = p.getString("profile", "main"), v = p.getString("wall_pick", "theme");
         if ("guest".equals(prof)) return "theme";
@@ -192,7 +193,7 @@ final class Hero extends FrameLayout {
             case "tvos/default": return -2; // drawn: the navy and amber aurora
             case "material/default": return -3; // drawn: Material Flow's plum with blobs
             case "minimal/light": return -8; // paper white
-            default: return t.equals("minimal") && !cleanWall ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
+            default: return t.equals("minimal") && !cleanWall || t.equals("nothing") ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
         }
     }
 

@@ -115,6 +115,18 @@ final class Pack {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
+    /** Whether ONCE draws this app's mark itself, so it can stand in one colour. */
+    static boolean known(Context c, Home.App a) { return a.builtin || a.port || LiveTv.PKG.equals(a.pkg) || AppPack.find(a.pkg, a.label) != null; }
+
+    /** That mark alone, in [ink]. */
+    static Drawable mark(Context c, Home.App a, int ink) {
+        AppPack.Art art = a.builtin || a.port || LiveTv.PKG.equals(a.pkg) ? null : AppPack.find(a.pkg, a.label);
+        return art != null ? new Mark(c, art, ink) : tinted(c, glyph(a), ink);
+    }
+
+    /** The picture of ONCE's own pages and of a port, 0 for any other app. */
+    private static int glyph(Home.App a) { return LiveTv.PKG.equals(a.pkg) ? R.drawable.ic_launcher_mono : a.port ? R.drawable.clean_ic_input : !a.builtin ? 0 : Identity.karkade(a) ? R.drawable.ic_gamepad_2 : R.drawable.ic_music; }
+
     private static Typeface heavy(Context c) { return Ui.font(c, 800); }
 
     /** What one tile is made of. */
@@ -128,7 +140,7 @@ final class Pack {
             if (k.label.length() > 18) k.label = art.name; // a store title, not a name
             return k;
         }
-        int glyph = LiveTv.PKG.equals(a.pkg) ? R.drawable.ic_launcher_mono : a.port ? R.drawable.clean_ic_input : !a.builtin ? 0 : Identity.karkade(a) ? R.drawable.ic_gamepad_2 : R.drawable.ic_music;
+        int glyph = glyph(a);
         int hue = LiveTv.PKG.equals(a.pkg) ? 0xFFF28A3C : a.port ? 0xFF8FA3BF : a.builtin ? Identity.karkade(a) ? 0xFF35A8EE : 0xFFFF5470 : icon == null ? 0 : Identity.vivid(icon);
         k.paint = AppPack.paint(hue == 0 ? 0xFF7C8596 : hue | 0xFF000000, style);
         if (glyph != 0) { k.mark = tinted(c, glyph, k.paint.ink); k.big = tinted(c, glyph, k.paint.ink); if (glyph == R.drawable.ic_launcher_mono) { k.mark = new InsetDrawable(k.mark, 0, 0, 0, 0) { @Override public void setBounds(int l, int t, int r, int b) { int o = (r - l) / 3; super.setBounds(l - o, t - o, r + o, b + o); } }; k.big = null; } }

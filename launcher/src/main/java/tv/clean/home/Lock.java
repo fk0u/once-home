@@ -23,8 +23,8 @@ public class Lock extends DreamService {
         setInteractive(true); // OK unlocks; other keys just nudge the hint
         setFullscreen(true);
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
-        view = new LockView(this);
-        setContentView(view);
+        if (Look.dot(this)) setContentView(new NothingHome.Clock(this)); // the Nothing look: its clock, on black
+        else { view = new LockView(this); setContentView(view); }
         getSharedPreferences("home", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(offWatch);
     }
 
@@ -42,6 +42,7 @@ public class Lock extends DreamService {
     @Override public void onDreamingStopped() { if (view != null) view.stop(); super.onDreamingStopped(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (view == null) { if (e.getAction() == KeyEvent.ACTION_UP) finish(); return e.getKeyCode() != KeyEvent.KEYCODE_HOME || super.dispatchKeyEvent(e); }
         if (isOk(e.getKeyCode())) {
             if (e.getAction() == KeyEvent.ACTION_UP) view.unlock(this::finish);
             return true;
@@ -335,7 +336,7 @@ public class Lock extends DreamService {
         TextView txt(Context c, String s, float sizePx, int wght, int color) {
             TextView t = new TextView(c);
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-            t.setTypeface(Ui.font(c, wght)); t.setTextColor(color); t.setText(s);
+            t.setTypeface(Ui.face(c, sizePx, wght)); t.setTextColor(color); t.setText(s);
             t.setSingleLine(); t.setIncludeFontPadding(false);
             return t;
         }

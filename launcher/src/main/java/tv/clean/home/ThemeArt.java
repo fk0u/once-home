@@ -59,7 +59,7 @@ final class ThemeArt {
             a.color = Ui.average(a.banner);
             return;
         }
-        if (("tvos".equals(look) || "minimal".equals(look)) && !icons && !TvViewer.simpleMode(h)) { // tvOS Default and Clean: an app's own TV banner, else one in its own colours
+        if (("tvos".equals(look) || "minimal".equals(look) || "nothing".equals(look)) && !icons && !TvViewer.simpleMode(h)) { // tvOS Default and Clean: an app's own TV banner, else one in its own colours
             if (a.real != null && (style != null || !a.builtin)) a.banner = a.real;
             else if (!"own".equals(Pack.choice(h, a.pkg))) a.banner = drawn(h, a, HomeDock.ownIcon(h, pm, a), 1f);
             a.icon = false; a.color = Ui.average(a.banner);
