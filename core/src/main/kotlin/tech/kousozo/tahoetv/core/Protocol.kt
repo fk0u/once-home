@@ -44,6 +44,9 @@ object Protocol {
     data class Key(val key: String) : Message("remote.key")
     /** A key going down, still held, or let go. Only for TVs whose Welcome lists "input2"; never queued. */
     data class KeyAction(val key: String, val action: String) : Message("remote.key2")
+    /** ONCE's own cursor on the TV, where "touch" in GET /pad is true. [x], [y] move it by 960ths of the screen's width, [wheel] scrolls (up is positive) and [pan] does so sideways (the content to the right is positive).
+     *  [act]: "tap", "down" and "up" (hold, or drag in between), "lift" (the fingers that scrolled are gone), "bye". Local network only, never queued. */
+    data class Pointer(val x: Float = 0f, val y: Float = 0f, val wheel: Float = 0f, val act: String = "", val pan: Float = 0f) : Message("remote.pointer")
     data class ViewerSync(val json: String) : Message("remote.viewer")
     /** The phone hands the TV its account session (server address + sign-in token) over the paired, authenticated link; "" token = sign out. */
     data class AccountLink(val url: String, val token: String, val email: String = "") : Message("remote.account")
@@ -113,6 +116,10 @@ object Protocol {
         is Pong -> JSONObject().put("nonce", msg.nonce)
         is Key -> JSONObject().put("k", msg.key)
         is KeyAction -> JSONObject().put("k", msg.key).put("a", msg.action)
+        is Pointer -> JSONObject().apply {
+            listOf("x" to msg.x, "y" to msg.y, "w" to msg.wheel, "h" to msg.pan).forEach { (k, v) -> if (v != 0f) put(k, Math.round(v * 100) / 100.0) }
+            if (msg.act.isNotEmpty()) put("a", msg.act)
+        }
         is ViewerSync -> JSONObject().put("v", msg.json)
         is AccountLink -> JSONObject().put("url", msg.url).put("token", msg.token).put("email", msg.email)
         is ViewerPatch -> JSONObject(msg.patch.toString())
@@ -282,6 +289,7 @@ object Protocol {
         "pong" -> Pong(nonce = body.optLong("nonce", 0L))
         "remote.key", "key" -> Key(body.optString("k", body.optString("key", "")))
         "remote.key2", "key2" -> KeyAction(body.optString("k", ""), body.optString("a", ""))
+        "remote.pointer", "pointer" -> Pointer(step(body, "x"), step(body, "y"), step(body, "w"), body.optString("a", ""), step(body, "h"))
         "remote.viewer", "viewer" -> ViewerSync(body.optString("v", body.optString("json", "")))
         "remote.account" -> AccountLink(body.optString("url", ""), body.optString("token", ""), body.optString("email", ""))
         "remote.viewer_patch", "viewer_patch" -> ViewerPatch(body)
@@ -351,6 +359,8 @@ object Protocol {
         playing = o.optBoolean("playing", false),
         paused = o.optBoolean("paused", false),
     )
+
+    private fun step(o: JSONObject, k: String): Float = o.optDouble(k, 0.0).let { if (it.isNaN()) 0f else it.coerceIn(-4000.0, 4000.0).toFloat() }
 
     private fun stringList(arr: JSONArray?): List<String> {
         if (arr == null) return emptyList()

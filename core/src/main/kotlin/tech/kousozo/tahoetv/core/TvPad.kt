@@ -6,11 +6,24 @@ import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
+/** What a touchpad on the phone drives: Android's real mouse ([TvPad]) or ONCE's own cursor on the TV ([TvPointer]). */
+interface TvMouse : AutoCloseable {
+    /** Moves the cursor by [dx], [dy]; [wheel] in notches, up is positive. */
+    fun move(dx: Float, dy: Float, wheel: Float = 0f)
+    /** Scrolls sideways, in notches: a row's content to the right is positive. */
+    fun pan(by: Float) {}
+    /** 0 = select, 3 = Back. Down, then up, holds or drags. */
+    fun button(b: Int, down: Boolean)
+    fun click(b: Int = 0) { button(b, true); button(b, false) }
+    /** The fingers that scrolled have left the phone. */
+    fun lift() {}
+}
+
 /** The phone as the TV's mouse and gamepad. Android's own `hid` command makes a virtual device from what it reads on its input,
  *  so the cursor is the system's and the buttons reach every app that takes a mouse or a gamepad. Needs network debugging on the TV,
  *  which has already asked "Allow USB debugging?" for this phone. The devices are gone the moment the connection is.
  *  Calls return at once; one thread writes, joining movements that pile up on a slow network instead of playing them late. */
-class TvPad internal constructor(private val write: (String) -> Unit, private val end: () -> Unit, private val onLost: () -> Unit) : AutoCloseable {
+class TvPad internal constructor(private val write: (String) -> Unit, private val end: () -> Unit, private val onLost: () -> Unit) : TvMouse {
     private class Report(val id: Int, val data: IntArray)
     private val queue = LinkedBlockingDeque<Report>()
     private val made = mutableSetOf<Int>()
@@ -35,7 +48,7 @@ class TvPad internal constructor(private val write: (String) -> Unit, private va
     }, "tv-pad").apply { isDaemon = true; start() }
 
     /** Moves the cursor by [dx], [dy] TV pixels; [wheel] in notches, up is positive. Parts of a pixel are kept for the next call. */
-    @Synchronized fun move(dx: Float, dy: Float, wheel: Float = 0f) {
+    @Synchronized override fun move(dx: Float, dy: Float, wheel: Float) {
         fx += dx; fy += dy; fw += wheel
         val x = fx.toInt(); val y = fy.toInt(); val w = fw.toInt()
         if (x == 0 && y == 0 && w == 0) return
@@ -46,12 +59,10 @@ class TvPad internal constructor(private val write: (String) -> Unit, private va
     }
 
     /** 0 = left (select), 1 = right, 2 = middle, 3 = the side button, which Android takes as Back in every app. */
-    @Synchronized fun button(b: Int, down: Boolean) {
+    @Synchronized override fun button(b: Int, down: Boolean) {
         held = if (down) held or (1 shl b) else held and (1 shl b).inv()
         queue.add(Report(MOUSE, intArrayOf(held, 0, 0, 0)))
     }
-
-    fun click(b: Int = 0) { button(b, true); button(b, false) }
 
     /** The gamepad as it is now: [buttons] bits from [Key], [hat] 0 = up, clockwise to 7, 8 = nothing, sticks -1..1. */
     @Synchronized fun pad(buttons: Int, hat: Int, lx: Float, ly: Float, rx: Float, ry: Float) {

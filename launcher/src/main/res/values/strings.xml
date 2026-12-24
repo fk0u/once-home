@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ONCE Home</string>
-    <string name="keys_desc">Opens apps drawer using the remote Apps key.</string>
+    <string name="app_name" translatable="false">ONCE Home</string>
+    <!-- Android shows this where the permission is given -->
+    <string name="keys_desc">Opens your apps with the remote\'s Apps button, and lets a phone you paired press buttons, move a cursor and type in other apps. ONCE does not collect what is on screen.</string>
 </resources>

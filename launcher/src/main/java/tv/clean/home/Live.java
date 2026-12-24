@@ -132,6 +132,11 @@ public class Live extends Activity {
         search.setBackground(new GlassDrawable(dp(16), Ui.GLASS, dp(1)));
         search.setOnFocusChangeListener((v, f) -> v.setBackground(f ? Ui.focusRing(this, dp(16)) : new GlassDrawable(dp(16), Ui.GLASS, dp(1))));
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        search.setOnEditorActionListener((v, id, ev) -> { // the focus goes on to the first result, and the TV's keyboard would stay in front of it
+            android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (im != null) im.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            return false;
+        });
         search.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence a, int b, int c2, int d2) {}
             @Override public void onTextChanged(CharSequence a, int b, int c2, int d2) {}

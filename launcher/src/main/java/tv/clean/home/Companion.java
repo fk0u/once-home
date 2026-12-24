@@ -145,7 +145,7 @@ final class Companion extends NanoWSD {
         synchronized (sockets) { snap = new ArrayList<>(sockets); }
         for (Socket s : snap) {
             if (now - s.lastSeenMs > SOCKET_TIMEOUT_MS) {
-                sockets.remove(s);
+                s.gone();
                 try { s.close(WebSocketFrame.CloseCode.GoingAway, "timeout", false); } catch (Exception ignored) {}
                 continue;
             }
@@ -449,6 +449,7 @@ final class Companion extends NanoWSD {
     final class Socket extends WebSocket {
         final boolean ok;
         volatile long lastSeenMs = System.currentTimeMillis();
+        volatile boolean points; // moves the cursor
         Socket(IHTTPSession s, boolean ok) { super(s); this.ok = ok; }
 
         private void sendAsync(String payload) {
@@ -470,14 +471,15 @@ final class Companion extends NanoWSD {
                 }
             }
         }
-        @Override protected void onClose(WebSocketFrame.CloseCode c, String r, boolean byRemote) { sockets.remove(this); }
+        @Override protected void onClose(WebSocketFrame.CloseCode c, String r, boolean byRemote) { gone(); }
         @Override protected void onPong(WebSocketFrame f) { lastSeenMs = System.currentTimeMillis(); }
-        @Override protected void onException(IOException e) { sockets.remove(this); }
+        @Override protected void onException(IOException e) { gone(); }
+        private void gone() { sockets.remove(this); if (points) { points = false; point(new Protocol.Pointer(0, 0, 0, "bye", 0)); } } // lost in the middle of a drag: let go
 
         @Override protected void onMessage(WebSocketFrame f) {
             if (!ok) return;
             lastSeenMs = System.currentTimeMillis();
-            if (!process(f.getTextPayload(), this::sendAsync)) {
+            if (!process(f.getTextPayload(), this::sendAsync, this)) {
                 try { close(WebSocketFrame.CloseCode.PolicyViolation, "please update", false); } catch (Exception ignored) {}
             }
         }
@@ -490,9 +492,16 @@ final class Companion extends NanoWSD {
         return Protocol.encode(w, "s-" + serverSeq.incrementAndGet(), System.currentTimeMillis(), deviceId(), false).toString();
     }
 
-    /** One message from a paired controller, from the local socket or the tunnel. Answers go through [reply];
+    private void point(Protocol.Pointer p) { Keys k = Keys.inst; if (k == null || k.pointer == null) return; k.pointer.onText = typing; k.pointer.on(p); }
+    /** For the phone that points: a text field got the focus, or 0, none has it any more. */
+    private final Cb<Integer> typing = field -> {
+        String m = "{\"t\":\"typing\",\"field\":" + field + "}";
+        out.execute(() -> { synchronized (sockets) { for (Socket s : sockets) if (s.points) try { s.send(m); } catch (Exception ignored) {} } });
+    };
+
+    /** One message from a paired controller, from a [local] socket or (null) the tunnel. Answers go through [reply];
      *  false means the sender speaks a protocol we can't (a socket then closes). */
-    boolean process(String text, Cb<String> reply) {
+    boolean process(String text, Cb<String> reply, Socket local) {
             Protocol.Decoded dec = Protocol.decode(text);
             if (dec == null) {
                 reply.accept(Protocol.error("", "bad_json", "unrecognized message", "s-" + serverSeq.incrementAndGet()).toString());
@@ -521,6 +530,11 @@ final class Companion extends NanoWSD {
                 return true;
             }
             if (msg instanceof Protocol.Pong || msg instanceof Protocol.Ack) return true;
+            if (msg instanceof Protocol.Pointer) { // up to one a frame, so no answer
+                if (local != null && !CompanionHttp.kids(this)) { local.points = true; point((Protocol.Pointer) msg); }
+                return true;
+            }
+            Keys.used();
             if (msg instanceof Protocol.Unknown) {
                 reply.accept(Protocol.error(msgId, "unknown_type", "unsupported type: " + ((Protocol.Unknown) msg).getRawType(),
                         "s-" + serverSeq.incrementAndGet()).toString());
@@ -576,7 +590,7 @@ final class Companion extends NanoWSD {
             if (tunnels.containsKey(t) || tunnels.size() >= 8) continue;
             final tech.kousozo.tahoetv.core.TunnelClient[] self = new tech.kousozo.tahoetv.core.TunnelClient[1];
             self[0] = new tech.kousozo.tahoetv.core.TunnelClient(tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl(), t, "tv",
-                    frame -> { process(frame, plain -> self[0].send(plain)); return kotlin.Unit.INSTANCE; },
+                    frame -> { process(frame, plain -> self[0].send(plain), null); return kotlin.Unit.INSTANCE; },
                     () -> { // a controller arrived: introduce ourselves and report the current state
                         self[0].send(welcomePayload());
                         ui.post(() -> { String m = l.state().toString(); self[0].send(m); });

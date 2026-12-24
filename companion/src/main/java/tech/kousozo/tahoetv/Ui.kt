@@ -573,9 +573,11 @@ fun SecondaryButton(text: String, icon: ImageVector? = null, color: Color = Taho
 /** Text field. `secret` = API keys: no suggestions/IME learning, masked. */
 @Composable
 fun Field(value: String, onChange: (String) -> Unit, label: String, keyboard: KeyboardType = KeyboardType.Text, secret: Boolean = false,
-          trailing: @Composable (() -> Unit)? = null) = OutlinedTextField(
+          send: (() -> Unit)? = null, trailing: @Composable (() -> Unit)? = null) = OutlinedTextField(
     value, onChange, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
-    keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = !secret),
+    keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else keyboard, autoCorrectEnabled = !secret,
+        imeAction = if (send != null) androidx.compose.ui.text.input.ImeAction.Send else androidx.compose.ui.text.input.ImeAction.Unspecified),
+    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = send?.let { { it() } }),
     visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None, trailingIcon = trailing,
     colors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = Tahoe.Accent, unfocusedBorderColor = Tahoe.Stroke, focusedLabelColor = Tahoe.Accent,
