@@ -18,12 +18,16 @@ class TvPad internal constructor(private val write: (String) -> Unit, private va
     private var held = 0
     private var fx = 0f; private var fy = 0f; private var fw = 0f
 
+    private var hat = 8 // as last sent
+
     private val writer = Thread({
         try {
             while (!closed) {
                 val r = queue.poll(1, TimeUnit.SECONDS) ?: continue
                 if (made.add(r.id)) write(register(r.id))
                 pieces(r).forEach { write("""{"id":${r.id},"command":"report","report":[${it.joinToString(",")}]}""") }
+                // the network can hand over a press and its release together, and Android then sees neither: the TV itself keeps each direction long enough
+                if (r.id == GAMEPAD && r.data[2] != hat) { hat = r.data[2]; write("""{"id":$GAMEPAD,"command":"delay","duration":40}""") }
                 Thread.sleep(8) // about 120 a second: smoother than the screen, and no flood
             }
         } catch (_: InterruptedException) {
@@ -58,6 +62,10 @@ class TvPad internal constructor(private val write: (String) -> Unit, private va
         if (last != null && !(last.id == GAMEPAD && (0..2).all { last.data[it] == d[it] })) queue.add(last)
         queue.add(Report(GAMEPAD, d))
     }
+
+    /** Makes the device before it is needed. The TV takes over half a second to know a new one, and a press made meanwhile reaches it
+     *  together with its release, too short to count. */
+    fun ready(gamepad: Boolean) = if (gamepad) pad(0, 8, 0f, 0f, 0f, 0f) else synchronized(this) { queue.add(Report(MOUSE, intArrayOf(held, 0, 0, 0))); Unit }
 
     override fun close() { closed = true; writer.interrupt(); runCatching(end) }
 

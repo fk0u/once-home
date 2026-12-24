@@ -133,6 +133,7 @@ internal fun Modifier.trackpad(key: Any, move: (Float, Float, Float) -> Unit, bu
 @Composable
 private fun Mouse(pad: TvPad, tv: String) {
     val lang = PhoneRegion.language
+    LaunchedEffect(pad) { pad.ready(false) }
     BackHandler { Nav.back() }
     Column(Modifier.fillMaxSize().background(Tahoe.Bg).systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -170,6 +171,7 @@ private class PadState(private val pad: TvPad) {
 private fun Gamepad(pad: TvPad) {
     val c = LocalContext.current; val lang = PhoneRegion.language
     val s = remember(pad) { PadState(pad) }
+    LaunchedEffect(pad) { pad.ready(true) }
     DisposableEffect(Unit) {
         val a = c as? android.app.Activity
         a?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
