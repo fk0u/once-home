@@ -1891,7 +1891,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hero.stopPreview();
         if (a != null) {
             String lang = TvViewer.get(this).getLanguage();
-            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
+            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.port ? "tv.clean_inputs" : a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
             String openApp = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_open_app", a.label);
             heroActionIcon.setImageResource(R.drawable.ic_play); heroActionText.setText(openApp); heroAction.setContentDescription(openApp);
             return;
