@@ -185,7 +185,8 @@ object Web {
 
     /** Cities, sub-districts, and villages (kecamatan/kelurahan, #48) matching [q], names in [language]: for onboarding & adhan setup. */
     fun searchPlaces(q: String, language: String = "en", country: String? = null): List<City> =
-        findPlaces(q, language, country).distinctBy { it.label } // the same place twice looks like one, and crashed the phone's list (v4.0.7)
+        findPlaces(q, language, country).ifEmpty { CountryCatalog.find(q, country).map { City(it.city, it.label(), it.lat, it.lon, it.region, country.orEmpty(), it.zoneId) } } // no internet: the places ONCE knows itself
+            .distinctBy { it.label } // the same place twice looks like one, and crashed the phone's list (v4.0.7)
 
     private fun findPlaces(q: String, language: String, country: String?): List<City> {
         val ccParam = country?.takeIf { it.isNotBlank() }?.let { "&countryCode=" + enc(it) } ?: ""
