@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-24T12:31:29Z`
-- **Last Checked (WIB):** `2026-12-24 19:31:29 WIB`
-- **Batch Slot:** `25`
+- **Last Checked (UTC):** `2026-12-24T13:01:26Z`
+- **Last Checked (WIB):** `2026-12-24 20:01:26 WIB`
+- **Batch Slot:** `26`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
-- **Average Live Latency:** `457 ms`
+- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `16`)
+- **Average Live Latency:** `334 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 446 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 211 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 88 ms | 2554 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 470 ms | 2466 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 146 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 120 ms | 102 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 96 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 341 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 232 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 336 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 108 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 383 ms | 2554 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 168 ms | 2466 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 87 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 109 ms | 102 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 94 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 302 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 541 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Flipper | `dhanytv` | 🟢 live | 200 | 98 ms |
-| FIFA+ | `dhanytv` | 🟢 live | 200 | 99 ms |
-| Flipper: The New Adventures | `dhanytv` | 🟢 live | 200 | 100 ms |
-| From Dusk Till Dawn: The Series | `dhanytv` | 🟢 live | 200 | 100 ms |
-| Gambero Rosso | `dhanytv` | 🟢 live | 200 | 100 ms |
-| FBI Files | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Festive Fireplace | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Fristet | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Frusna Vägar | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Fury | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Family Ties | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Farmland TV | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Family Feud | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Fluss-Monster | `dhanytv` | 🟢 live | 200 | 109 ms |
-| For lækker til love | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Family Feud Classic | `dhanytv` | 🟢 live | 200 | 110 ms |
-| Forsidefruer | `dhanytv` | 🟢 live | 200 | 110 ms |
-| Fixers and Flippers | `dhanytv` | 🟢 live | 200 | 111 ms |
-| Farscape | `dhanytv` | 🟢 live | 200 | 112 ms |
-| Forensic Files | `dhanytv` | 🟢 live | 200 | 113 ms |
-| Frasier | `dhanytv` | 🟢 live | 200 | 113 ms |
-| Frasiers herlige højtider | `dhanytv` | 🟢 live | 200 | 113 ms |
-| Feel Good Drama | `dhanytv` | 🟢 live | 200 | 114 ms |
-| Flashpoint | `dhanytv` | 🟢 live | 200 | 116 ms |
-| Funny AF | `dhanytv` | 🟢 live | 200 | 116 ms |
-| Family Feud Canada | `dhanytv` | 🟢 live | 200 | 117 ms |
-| FBoy Island | `dhanytv` | 🟢 live | 200 | 119 ms |
-| Fireplace | `dhanytv` | 🟢 live | 200 | 119 ms |
-| Flicks of Fury | `dhanytv` | 🟢 live | 200 | 119 ms |
-| FOX Weather | `dhanytv` | 🟢 live | 200 | 120 ms |
-| FCK Løvinderne | `dhanytv` | 🟢 live | 200 | 121 ms |
-| Familjen Thunderman | `dhanytv` | 🟢 live | 200 | 124 ms |
-| Familien Thunderman | `dhanytv` | 🟢 live | 200 | 126 ms |
-| Familien fra Bryggen | `dhanytv` | 🟢 live | 200 | 130 ms |
-| FloHockey 24/7 | `dhanytv` | 🟢 live | 200 | 136 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 201 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 412 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 518 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 541 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 552 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 592 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 599 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 602 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 625 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 627 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 635 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 642 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 670 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 701 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 713 ms |
+| Germany Shore | `dhanytv` | 🟢 live | 200 | 101 ms |
+| Gordon Ramsay's Hell's Kitchen | `dhanytv` | 🟢 live | 200 | 101 ms |
+| Hardcore Pawn | `dhanytv` | 🟢 live | 200 | 101 ms |
+| Henry Danger | `dhanytv` | 🟢 live | 200 | 101 ms |
+| Gustav &amp; Linse på udebane | `dhanytv` | 🟢 live | 200 | 102 ms |
+| Ghost Hunters | `dhanytv` | 🟢 live | 200 | 103 ms |
+| Ghosts | `dhanytv` | 🟢 live | 200 | 103 ms |
+| Geordie Shore | `dhanytv` | 🟢 live | 200 | 104 ms |
+| Ghost Dimension | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Hearties Christmas 2026 | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Heartland | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Hechizada | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Heidi | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Garfield and Friends | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Gata salvaje | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Girlfriends | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Go Go Gadget! | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Génération Sitcoms | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Hells Kitchen | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Hercules: The Legendary Journeys | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Great by Choice | `dhanytv` | 🟢 live | 200 | 107 ms |
+| H2O &amp; Friends | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Hausmeister Krause | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Gigolos | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Gli Immortali – Seagal vs Lundgren | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Golazo Network | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Gormiti | `dhanytv` | 🟢 live | 200 | 108 ms |
+| HauntTV | `dhanytv` | 🟢 live | 200 | 108 ms |
+| GolfPass | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Happy Days | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Hawaii Five-O | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Ghost Whisperer | `dhanytv` | 🟢 live | 200 | 110 ms |
+| He-Man &amp; the Masters of the Universe | `dhanytv` | 🟢 live | 200 | 110 ms |
+| Hechiceras | `dhanytv` | 🟢 live | 200 | 112 ms |
+| Game Show Central | `dhanytv` | 🟢 live | 200 | 118 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 276 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 277 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 279 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 280 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 282 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 496 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 497 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 506 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 507 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 510 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 510 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 512 ms |
