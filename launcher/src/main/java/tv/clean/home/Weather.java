@@ -264,6 +264,7 @@ final class Weather {
             int top = day ? (sky == Sky.CLEAR ? 0xFF1E5BB8 : 0xFF3A4556) : 0xFF0B1024;
             int bottom = day ? (sky == Sky.CLEAR ? 0xFF6FA8E8 : 0xFF1B212C) : 0xFF1A1440;
             if (sky == Sky.STORM) { top = 0xFF1A1C24; bottom = 0xFF2B2440; }
+            p.setColor(0xFF000000); // a shader takes the paint's alpha, and the last frame's rain left it see-through
             p.setShader(new LinearGradient(0, 0, 0, h, top, bottom, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h, p);
             double a = t * Math.PI * 2;

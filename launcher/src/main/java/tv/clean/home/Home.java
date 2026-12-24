@@ -927,7 +927,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (tv.clean.home.theme.Variant.kids(this)) g = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.greet_kids"); // Kids variation: "Halo, Kakak!"
         greeting.setText(!Acct.greeting(this) ? "" : tv.clean.home.theme.Variant.kids(this) || name.isEmpty() ? g : g + ", " + name);
         updateChips();
-        if (row != 0 || focusedApp() == null) renderHero();
+        if (idle || row != 0 || focusedApp() == null) renderHero(); // at rest the hero is the greeting: its prayer countdown moves with the clock
         else if (minimal(this) && (minBox != null || clean != null)) minimalChrome(); // date and prayer countdown stay current while an app is focused
         if (!Prayer.today(this).equals(prefs.getString("prayer2_date", ""))) Prayer.fetchIfStale(this, this::prayerLoaded, ui);
     }
@@ -2270,6 +2270,11 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     long lastStick;
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (e.getAction() == MotionEvent.ACTION_SCROLL && sheet == null && profiles == null && (row >= 1 || cleanOn() && clean.library != null)) { // the Apps screens lay themselves out: the wheel walks their rows
+            float v = e.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            for (int i = Math.min(3, Math.round(Math.abs(v))); i > 0 && (v < 0 || row != 1); i--) tap(v < 0 ? KeyEvent.KEYCODE_DPAD_DOWN : KeyEvent.KEYCODE_DPAD_UP); // not past the first row: that would close Apps
+            return true;
+        }
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK || e.getAction() != MotionEvent.ACTION_MOVE)
             return super.dispatchGenericMotionEvent(e);
         float x = e.getAxisValue(MotionEvent.AXIS_X), y = e.getAxisValue(MotionEvent.AXIS_Y);

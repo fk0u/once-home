@@ -35,6 +35,10 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: **tombol Kembali mundur satu langkah.** Dari halaman di dalam halaman, Kembali membuka halaman sebelumnya, tidak lagi langsung ke Beranda.
 - HP: tidak lagi crash saat TV dimatikan sewaktu ONCE punya akses notifikasi. Lagu yang diputar di HP dan pemberitahuan dari TV juga sampai lagi; sebelumnya TV menolak sambungannya.
 - TV: App library di tema Clean dirapikan. Ikon tidak lagi bertumpuk, dan setelah membuka aplikasi, Kembali membawamu ke App library lagi.
+- TV: halaman cuaca saat hujan tidak lagi tembus ke Beranda di belakangnya, dan warna langitnya kembali terang.
+- TV: roda mouse, dan geser dua jari di mouse HP, menggulir halaman semua aplikasi.
+- HP sebagai gamepad: tekanan arah yang cepat tidak lagi hilang di Wi-Fi yang tersendat, termasuk tekanan pertama setelah halamannya dibuka.
+- TV: hitungan mundur sholat dan cuaca di sapaan Beranda ikut berjalan saat TV didiamkan. Sebelumnya angkanya berhenti sampai tombol remote ditekan.
 
 ## 4.0.9
 

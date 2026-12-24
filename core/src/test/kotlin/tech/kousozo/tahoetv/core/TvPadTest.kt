@@ -33,8 +33,17 @@ class TvPadTest {
     @Test fun `the gamepad sends buttons, hat and sticks`() {
         val got = run { it.pad(TvPad.Key.A.mask or TvPad.Key.START.mask, 2, -1f, 1f, 0f, 0.5f); it.pad(0, 8, 0f, 0f, 0f, 0f) }
         assertEquals(TvPad.GAMEPAD, got.first().getInt("id"))
-        val r = got.drop(2).map { it.data() }
+        assertEquals(listOf("report", "delay", "report", "delay"), got.drop(2).map { it.getString("command") }, "the TV holds each direction, however the network bunches them")
+        val r = got.drop(2).filter { it.has("report") }.map { it.data() }
         assertEquals(listOf(1, 8, 2, 129, 127, 0, 63), r.first()); assertEquals(listOf(0, 0, 8, 0, 0, 0, 0), r.last())
+    }
+
+    @Test fun `getting ready makes the device and presses nothing`() {
+        for (pad in listOf(false, true)) {
+            val got = run { it.ready(pad) }
+            assertEquals(listOf("register", "delay", "report"), got.map { it.getString("command") })
+            assertEquals(if (pad) listOf(0, 0, 8, 0, 0, 0, 0) else listOf(0, 0, 0, 0), got.last().data())
+        }
     }
 
     @Test fun `a lost connection is reported once`() {
