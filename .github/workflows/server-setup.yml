@@ -1,0 +1,28 @@
+# Sets up a whole ONCE server on a throw-away Ubuntu machine, then backs it up and restores it.
+name: Server setup
+
+on:
+  pull_request:
+    paths: ["server/**", ".github/workflows/server-setup.yml"]
+  push:
+    branches: [main]
+    paths: ["server/**", ".github/workflows/server-setup.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-setup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Shell scripts
+        run: shellcheck -S warning server/deploy/*.sh
+      - name: Set up, back up and restore
+        run: sudo CI=true bash server/deploy/selftest.sh
