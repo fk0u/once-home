@@ -153,8 +153,8 @@ final class ConnectSheets {
         Sheets.Item item(HomeControl.Device dv) {
             int g = dv.domain.equals("light") ? R.drawable.ic_lightbulb : dv.domain.equals("fan") ? R.drawable.ic_fan
                     : dv.domain.equals("climate") ? R.drawable.ic_thermometer : R.drawable.ic_power;
-            return new Sheets.Item(g, dv.name, dv.on ? "Nyala" : "Mati", () -> Net.bg.execute(() -> {
-                try { HomeControl.toggle(dv); post(this::rebuild); } catch (Exception e) { post(() -> home.toast("Gagal: " + e.getMessage())); }
+            return new Sheets.Item(g, dv.name, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), dv.on ? "common.on" : "common.off"), () -> Net.bg.execute(() -> {
+                try { HomeControl.toggle(dv); post(this::rebuild); } catch (Exception e) { post(() -> home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "update.failed", e.getMessage()))); }
             })).on(dv.on);
         }
     }
