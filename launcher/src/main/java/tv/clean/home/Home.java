@@ -169,7 +169,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hdmi = HdmiWatch.start(this);
         inputListener = new InputManager.InputDeviceListener() {
             public void onInputDeviceAdded(int id) { checkGamepad(); }
-            public void onInputDeviceRemoved(int id) { checkGamepad(); }
+            public void onInputDeviceRemoved(int id) { held = 0; checkGamepad(); } // a phone that drops out never says it let go
             public void onInputDeviceChanged(int id) {}
         };
         InputManager im = (InputManager) getSystemService(INPUT_SERVICE);
@@ -2267,7 +2267,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     // ---------------------------------------------------------------- keys (remote, gamepad, phone)
 
-    long lastStick;
+    private int held; // the direction a stick or a gamepad's D-pad is holding
+    private final Runnable again = new Runnable() { // Android repeats a held key, but not a held stick. On a frame, not a timer: a frame reads the input first, so a late release still stops it
+        @Override public void run() { if (!hasWindowFocus()) held = 0; if (held == 0) return; tap(held); getWindow().getDecorView().postOnAnimationDelayed(this, 120); }
+    };
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (e.getAction() == MotionEvent.ACTION_SCROLL && sheet == null && profiles == null && (row >= 1 || cleanOn() && clean.library != null)) { // the Apps screens lay themselves out: the wheel walks their rows
@@ -2286,12 +2289,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     private void stick(float x, float y, float hx, float hy) {
         if (Math.abs(hx) > 0.5f) x = hx; if (Math.abs(hy) > 0.5f) y = hy;
-        int key = x < -0.55f ? KeyEvent.KEYCODE_DPAD_LEFT : x > 0.55f ? KeyEvent.KEYCODE_DPAD_RIGHT
-                : y < -0.55f ? KeyEvent.KEYCODE_DPAD_UP : y > 0.55f ? KeyEvent.KEYCODE_DPAD_DOWN : 0;
-        long now = System.currentTimeMillis();
-        if (key == 0) { lastStick = 0; return; }
-        if (now - lastStick < (lastStick == 0 ? 0 : 160)) return; // deadzone + repeat rate
-        lastStick = now;
+        float t = held == 0 ? 0.55f : 0.4f; // a stick resting on the edge doesn't flicker
+        int key = x < -t ? KeyEvent.KEYCODE_DPAD_LEFT : x > t ? KeyEvent.KEYCODE_DPAD_RIGHT
+                : y < -t ? KeyEvent.KEYCODE_DPAD_UP : y > t ? KeyEvent.KEYCODE_DPAD_DOWN : 0;
+        if (key == held) return;
+        held = key;
+        View v = getWindow().getDecorView();
+        v.removeCallbacks(again);
+        if (key == 0) return;
+        v.postOnAnimationDelayed(again, 420);
         tap(key);
     }
 
