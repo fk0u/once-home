@@ -42,6 +42,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         Drawable card; // Material Flow's app row: the real TV banner, or one drawn in the app's own colours
         Drawable real; // the app's own TV banner, kept when a look redraws [banner] (Material Flow's brand pills)
         boolean builtin; // Music / Karkade, installed or not
+        boolean port; // one of the TV's own HDMI or AV ports, not an app: [pkg] is HomeDock.PORT and the input's id
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
 
@@ -2081,6 +2082,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
+        if (a.port) { CleanHome.Inputs.open(this, a.pkg.substring(HomeDock.PORT.length())); return; } // the TV app shows it: nothing to shrink back or to suspend
         String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started
         if (from == null || from.image == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
         from.image.getLocationInWindow(launchLoc);

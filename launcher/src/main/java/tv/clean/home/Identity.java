@@ -103,6 +103,7 @@ final class Identity {
         if (LiveTv.PKG.equals(a.pkg)) { ground(cv, 0xFFF28A3C, 0xFF7A1F3D); rings(cv); }
         else if (karkade(a)) { ground(cv, KARKADE[0], KARKADE[1]); pads(cv); icon = glyph(c, R.drawable.ic_gamepad_2); }
         else if (a.builtin) { ground(cv, MUSIC[0], MUSIC[1]); bars(cv); icon = glyph(c, R.drawable.ic_music); }
+        else if (a.port) { ground(cv, PORT[0], PORT[1]); icon = glyph(c, R.drawable.clean_ic_input); }
         else {
             ThemeArt.Brand b = ThemeArt.brand(a);
             int v = icon == null ? 0 : vivid(icon);
@@ -114,7 +115,7 @@ final class Identity {
         float x = 34;
         if (icon != null) {
             int s = 92, top = (H - s) / 2;
-            boolean flat = a.builtin; // our glyphs are plain white: no plate
+            boolean flat = a.builtin || a.port; // our glyphs are plain white: no plate
             if (flat) { int in = 12; icon.setBounds((int) x + in - 8, top + in, (int) x + s - in - 8, top + s - in); icon.draw(cv); x += s - 4; }
             else {
                 cv.save(); Path clip = new Path(); clip.addRoundRect(new RectF(x, top, x + s, top + s), 24, 24, Path.Direction.CW); cv.clipPath(clip);
@@ -126,20 +127,24 @@ final class Identity {
         return new BitmapDrawable(c.getResources(), bm);
     }
 
-    private static final int[] KARKADE = {0xFF23B7E5, 0xFF4338CA}, MUSIC = {0xFFFF5470, 0xFF6D28D9};
+    private static final int[] KARKADE = {0xFF23B7E5, 0xFF4338CA}, MUSIC = {0xFFFF5470, 0xFF6D28D9}, PORT = {0xFF64748B, 0xFF1E293B};
 
     private static boolean karkade(Home.App a) { return a.builtin && (a.module == AppInstaller.KARKADE || java.util.Arrays.asList(AppInstaller.KARKADE.pkgs).contains(a.pkg)); }
 
     /** The icon of Karkade or Music while it is not installed: its banner's colours with the glyph. */
-    static Drawable icon(Context c, boolean karkade) {
-        int[] k = karkade ? KARKADE : MUSIC;
+    static Drawable icon(Context c, boolean karkade) { return karkade ? icon(c, KARKADE, R.drawable.ic_gamepad_2) : icon(c, MUSIC, R.drawable.ic_music); }
+
+    /** The icon of one of the TV's own HDMI or AV ports. */
+    static Drawable portIcon(Context c) { return icon(c, PORT, R.drawable.clean_ic_input); }
+
+    private static Drawable icon(Context c, int[] k, int glyph) {
         if (android.os.Build.VERSION.SDK_INT >= 26) return new android.graphics.drawable.AdaptiveIconDrawable( // fills any shape a look cuts it to
                 new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, k),
-                new android.graphics.drawable.InsetDrawable(glyph(c, karkade ? R.drawable.ic_gamepad_2 : R.drawable.ic_music), 0.33f));
+                new android.graphics.drawable.InsetDrawable(glyph(c, glyph), 0.33f));
         int s = 192; Bitmap bm = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888); Canvas cv = new Canvas(bm);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setShader(new LinearGradient(0, 0, s, s, k[0], k[1], Shader.TileMode.CLAMP));
         cv.drawRoundRect(0, 0, s, s, 42, 42, p);
-        Drawable g = glyph(c, karkade ? R.drawable.ic_gamepad_2 : R.drawable.ic_music); g.setBounds(44, 44, s - 44, s - 44); g.draw(cv);
+        Drawable g = glyph(c, glyph); g.setBounds(44, 44, s - 44, s - 44); g.draw(cv);
         return new BitmapDrawable(c.getResources(), bm);
     }
 

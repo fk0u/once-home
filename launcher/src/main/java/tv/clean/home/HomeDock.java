@@ -19,6 +19,9 @@ final class HomeDock {
             "com.limelight", "com.valvesoftware.steamlink", "com.playstation.remoteplay", "com.nvidia.geforcenow",
             "io.github.streetpea.chiaking", "com.metallic.chiaki", "com.gamepass", "com.microsoft.xcloud"));
 
+    /** The TV's own ports among the apps (#323): "input:" and the input's id. */
+    static final String PORT = "input:";
+
     static String dockKey(Home h) { return h.guest() ? "dock_guest" : "dock"; }
 
     static int dockSlotCap(Home h) {
@@ -104,6 +107,7 @@ final class HomeDock {
         try {
             if (LiveTv.PKG.equals(a.pkg)) return h.getApplicationInfo().loadIcon(pm);
             if (a.module != null) return Identity.icon(h, a.module == AppInstaller.KARKADE);
+            if (a.port) return Identity.portIcon(h);
             return pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) { return null; }
     }
@@ -138,6 +142,15 @@ final class HomeDock {
             live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             live.banner = LiveTv.banner(h); live.color = Ui.average(live.banner);
             found.put(live.pkg, live);
+            for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) {
+                if (in.id.indexOf(',') >= 0) continue; // the dock is saved as a comma-separated list
+                Home.App a = new Home.App();
+                a.pkg = PORT + in.id; a.label = in.label; a.port = true; a.system = true;
+                Drawable pi = Identity.portIcon(h);
+                a.banner = cls ? Tile.classicBanner(h, pi) : Tile.iconBanner(h, pi, a.label);
+                a.color = Ui.average(a.banner);
+                found.put(a.pkg, a);
+            }
             // Built-in modules: installed ones carry ONCE's names; missing ones still show (dimmed) and install on OK
             for (AppInstaller.App m : new AppInstaller.App[]{AppInstaller.ONMUSIC, AppInstaller.KARKADE}) {
                 String ip = m.installedPkg(h);

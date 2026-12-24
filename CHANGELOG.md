@@ -46,6 +46,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: pesan saat memasang Musik dan Karkade, perangkat rumah, dan kiriman dari HP ikut bahasa TV, tidak lagi selalu bahasa Indonesia.
 - TV: tekanan arah gamepad yang cepat tetap terhitung di Beranda walau layarnya sedang sibuk, misalnya saat pratinjau saluran mulai tampil. Menahan arah atau stik sekarang terus bergerak, seperti di remote.
 - TV: hitungan mundur sholat dan cuaca di sapaan Beranda ikut berjalan saat TV didiamkan. Sebelumnya angkanya berhenti sampai tombol remote ditekan.
+- TV: **port HDMI dan AV jadi ubin** di Semua aplikasi, jadi PS4 atau dekoder bisa disematkan ke Dock dan dibuka sekali tekan (#323). TV Box dan stick tidak punya port seperti ini.
+- TV: pindah otomatis ke HDMI saat konsol dinyalakan kini juga jalan setelah TV baru dicolok atau dimulai ulang. Sebelumnya fitur ini mati kalau ONCE lebih dulu siap daripada port HDMI-nya (#323).
+- **Jadwal dan hasil bola voli** di panel pertandingan: liga putri Korea, serta liga putra dan putri Italia (#272). Pertandingan selesai yang skornya belum ada tidak lagi ditampilkan sebagai hasil.
 
 ## 4.0.9
 

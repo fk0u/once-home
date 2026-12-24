@@ -33,6 +33,7 @@ final class ThemeArt {
         if (a == null) return null;
         String p = a.pkg == null ? "" : a.pkg.toLowerCase(Locale.ROOT), l = a.label == null ? "" : a.label.toLowerCase(Locale.ROOT);
         if (LiveTv.PKG.equals(a.pkg)) return new Brand(0xFF8A5A3B, R.drawable.ic_tv, 0xFFFFFFFF);
+        if (a.port) return new Brand(0xFF475569, R.drawable.clean_ic_input, 0xFFFFFFFF); // before the names: a port can be called "PlayStation" or "Chromecast"
         if (p.contains("youtube") || l.contains("youtube")) return new Brand(0xFFE62117, R.drawable.ic_play, 0xFFFFFFFF);
         if (p.contains("netflix")) return new Brand(0xFF141414, R.drawable.ic_film, 0xFFE50914);
         if (p.contains("spotify")) return new Brand(0xFF1DB954, R.drawable.ic_music, 0xFFFFFFFF);
