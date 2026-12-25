@@ -67,6 +67,10 @@ SOFTWARE.
 `launcher/src/main/assets/Outfit.ttf` is the Outfit typeface by the Outfit Project Authors, used under the SIL Open Font
 License 1.1; the full licence is in `launcher/src/main/assets/OFL-Outfit.txt`.
 
+`OnceSans.ttf` and `OnceRound.ttf` in the same folder are one fixed weight of Outfit and of Quicksand, for Android 6 and 7. They
+are made by `tools/static_font.py`, carry a new name as the licence asks, and stay under the same licence (`OFL-Outfit.txt` and
+`OFL.txt`).
+
 ## TheSportsDB
 
 Fixtures and results in the Clean look's Game Day panel come from [TheSportsDB](https://www.thesportsdb.com)'s free API,

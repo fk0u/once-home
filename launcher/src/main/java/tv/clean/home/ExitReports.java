@@ -79,6 +79,7 @@ final class ExitReports {
         return n == 0 ? "" : "\n-- log before the exit --\n" + out;
     }
 
+    @android.annotation.TargetApi(30)
     private static String trace(ApplicationExitInfo e) {
         try (InputStream in = e.getTraceInputStream()) {
             if (in == null) return "";

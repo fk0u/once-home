@@ -736,15 +736,16 @@ class CleanHome extends FrameLayout {
             try {
                 TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
                 if (tim == null) return out;
+                boolean named = android.os.Build.VERSION.SDK_INT >= 24; // Android 6 has no names or hiding of the viewer's own
                 for (TvInputInfo info : tim.getTvInputList()) {
-                    if (!info.isPassthroughInput() || info.isHidden(c) || info.getParentId() != null) continue;
+                    if (!info.isPassthroughInput() || info.getParentId() != null || named && info.isHidden(c)) continue;
                     Input in = new Input();
                     in.id = info.getId();
                     in.hdmi = info.getType() == TvInputInfo.TYPE_HDMI;
                     CharSequence l = info.loadLabel(c);
                     String label = l == null ? info.getId() : l.toString();
                     if (in.hdmi && !label.toUpperCase(Locale.ROOT).contains("HDMI")) label = "HDMI " + label;
-                    CharSequence custom = info.loadCustomLabel(c);
+                    CharSequence custom = named ? info.loadCustomLabel(c) : null;
                     if (custom != null && custom.length() > 0 && !"null".equals(custom.toString()) && !custom.toString().equals(label)) label = custom + " · " + label;
                     in.label = label;
                     in.state = in.hdmi ? tim.getInputState(in.id) : -1;

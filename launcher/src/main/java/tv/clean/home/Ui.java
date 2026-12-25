@@ -139,7 +139,8 @@ final class Ui {
                             : Typeface.create(fam, wght >= 600 ? Typeface.BOLD : Typeface.NORMAL);
                 }
                 else if (android.os.Build.VERSION.SDK_INT >= 26) t = new Typeface.Builder(c.getAssets(), asset).setFontVariationSettings("'wght' " + wght).build();
-                else t = Typeface.create(Typeface.createFromAsset(c.getAssets(), asset), wght >= 600 ? Typeface.BOLD : Typeface.NORMAL); // Android 6–7: no variable weights
+                else if ("outfit".equals(name)) t = Typeface.createFromAsset(c.getAssets(), "OnceSans.ttf"); // Android 6–7 draw a variable font at its thinnest:
+                else t = Typeface.create(Typeface.createFromAsset(c.getAssets(), "OnceRound.ttf"), wght >= 600 ? Typeface.BOLD : Typeface.NORMAL); // these are one weight of the same two
             }
             catch (Exception e) { t = Typeface.DEFAULT; }
             fonts.put(key, t);

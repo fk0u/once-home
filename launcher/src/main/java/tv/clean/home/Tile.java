@@ -205,7 +205,7 @@ final class Tile extends FrameLayout {
         boolean full = Color.alpha(bm.getPixel(S / 12, S / 12)) > 200 && Color.alpha(bm.getPixel(S - S / 12, S - S / 12)) > 200;
         if (!full) {
             bm.eraseColor(0); int avg = Ui.average(icon) | 0xFF000000;
-            cv.drawColor(blend(avg, Color.luminance(avg) > 0.6f ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
+            cv.drawColor(blend(avg, Ui.luminance(avg) > 0.6 ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
             int w = icon.getIntrinsicWidth(), h = icon.getIntrinsicHeight(), box = Math.round(S * 0.72f), iw = box, ih = box;
             if (w > 0 && h > 0 && w != h) { if (w > h) ih = box * h / w; else iw = box * w / h; }
             icon.setBounds((S - iw) / 2, (S - ih) / 2, (S + iw) / 2, (S + ih) / 2); icon.draw(cv);
