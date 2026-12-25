@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-25T06:31:19Z",
+  "updated_at_utc": "2026-12-25T07:01:21Z",
   "playlist": "live.m3u",
-  "channels": 2565,
+  "channels": 2672,
   "left_out_not_live": 84,
   "sources": [
     {
@@ -27,7 +27,7 @@
       "id": "windozalmi",
       "name": "Windo Zalmi",
       "url": "https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI",
-      "status": "blocked"
+      "status": "online"
     },
     {
       "id": "yositapjani",
@@ -38,6 +38,7 @@
   ],
   "guides": [
     "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
+    "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
     "https://epg.pw/xmltv/epg_ID.xml"
   ]
 }
