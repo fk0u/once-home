@@ -100,8 +100,9 @@ Press **Menu**. Control Center holds:
 - **Where to watch**: find a film or series and see which official services in your country have it. Pick one to open its app, or the store when that app isn't on the TV. Also in **Library** and in the TV's **Search**.
 - **Lyrics**, under the song playing on your phone. The lines follow the song when its lyrics have times.
 - **Rates and markets**, shown when your country is Indonesia.
+- **Picture**: the resolution in use. Opens the TV's own display settings, or its main settings when it has no such page.
 
-Where to watch, lyrics and rates come with the next release (4.1).
+Where to watch, lyrics, rates and Picture come with the next release (4.1).
 
 Tips:
 
@@ -222,6 +223,10 @@ the music that is playing, with play/pause/next in Control Center.
 **Films, songs and lyrics:** **Profile → Where to watch** (from 4.1) opens a title at its service on the
 phone, or in that service's app on the TV when the app is there. **Profile → Songs and lyrics** finds a song, shows its
 lyrics and searches for it in the TV's YouTube app, where you pick the video.
+
+**Make room on the TV (from 4.1):** **Profile → Make room on the TV** switches off built-in apps nobody opens and empties the
+apps' caches. Nothing is removed, and every switch goes back on the same page. The TV needs USB debugging; see
+[Debloat](INSTALL.md#debloat).
 
 **No app?** Any phone can open the web address shown on the TV for a remote, touchpad, gamepad, app list, sending a link or
 photo, and uploading an adhan sound.

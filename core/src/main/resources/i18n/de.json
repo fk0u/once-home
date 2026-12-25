@@ -2140,5 +2140,21 @@
  "media.none": "Noch nichts da. Schließe einen USB-Stick an oder sende Dateien vom Handy.",
  "media.ask": "ONCE braucht deine Erlaubnis, um Videos, Musik und Fotos auf diesem TV zu lesen.",
  "media.allow": "Erlauben",
- "media.bad": "Diese Datei kann auf diesem TV nicht abgespielt werden."
+ "media.bad": "Diese Datei kann auf diesem TV nicht abgespielt werden.",
+ "tidy.title": "Platz auf dem TV schaffen",
+ "tidy.sub": "Schalte vorinstallierte Apps aus, die niemand öffnet. Nichts wird gelöscht, hier lassen sie sich wieder einschalten.",
+ "tidy.ram": "Arbeitsspeicher",
+ "tidy.disk": "Speicher",
+ "tidy.of": "%s von %s frei",
+ "tidy.safe": "Kann bedenkenlos aus",
+ "tidy.yours": "Nur, wenn du es nicht nutzt",
+ "tidy.all": "Alle bedenkenlosen ausschalten (%s)",
+ "tidy.trim": "App-Caches leeren",
+ "tidy.trim_sub": "Du bleibst überall angemeldet",
+ "tidy.trimmed": "Caches geleert",
+ "tidy.needed": "Dieser TV nutzt sie gerade, deshalb bleibt sie an.",
+ "tidy.refused": "Dieser TV erlaubt das nicht.",
+ "tidy.none": "Keine App von unserer Liste ist auf diesem TV.",
+ "tidy.clean": "Alle bedenkenlosen sind aus.",
+ "tv.picture": "Bild"
 }

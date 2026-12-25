@@ -2066,5 +2066,21 @@
  "media.none": "Aún no hay nada. Conecta un USB o envía archivos desde el teléfono.",
  "media.ask": "ONCE necesita tu permiso para leer los videos, la música y las fotos de este televisor.",
  "media.allow": "Permitir",
- "media.bad": "Este archivo no se puede reproducir en este televisor."
+ "media.bad": "Este archivo no se puede reproducir en este televisor.",
+ "tidy.title": "Liberar espacio en la TV",
+ "tidy.sub": "Apaga las apps de fábrica que nadie abre. No se borra nada y puedes volver a encenderlas aquí.",
+ "tidy.ram": "Memoria",
+ "tidy.disk": "Almacenamiento",
+ "tidy.of": "%s libres de %s",
+ "tidy.safe": "Se pueden apagar sin problema",
+ "tidy.yours": "Solo si no la usas",
+ "tidy.all": "Apagar todas las seguras (%s)",
+ "tidy.trim": "Vaciar la caché de las apps",
+ "tidy.trim_sub": "No se cierra ninguna sesión",
+ "tidy.trimmed": "Caché vaciada",
+ "tidy.needed": "Esta TV la está usando, así que sigue encendida.",
+ "tidy.refused": "Esta TV no lo permite.",
+ "tidy.none": "Ninguna app de nuestra lista está en esta TV.",
+ "tidy.clean": "Las seguras ya están apagadas.",
+ "tv.picture": "Imagen"
 }

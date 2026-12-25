@@ -2140,5 +2140,21 @@
  "media.none": "Ainda não há nada aqui. Conecte um USB ou envie arquivos pelo celular.",
  "media.ask": "O ONCE precisa da sua permissão para ler os vídeos, as músicas e as fotos desta TV.",
  "media.allow": "Permitir",
- "media.bad": "Este arquivo não pode ser reproduzido nesta TV."
+ "media.bad": "Este arquivo não pode ser reproduzido nesta TV.",
+ "tidy.title": "Liberar espaço na TV",
+ "tidy.sub": "Desligue os apps de fábrica que ninguém abre. Nada é apagado e você pode ligá-los de novo aqui.",
+ "tidy.ram": "Memória",
+ "tidy.disk": "Armazenamento",
+ "tidy.of": "%s livres de %s",
+ "tidy.safe": "Pode desligar sem medo",
+ "tidy.yours": "Só se você não usa",
+ "tidy.all": "Desligar todos os seguros (%s)",
+ "tidy.trim": "Limpar o cache dos apps",
+ "tidy.trim_sub": "Você continua conectado em tudo",
+ "tidy.trimmed": "Cache limpo",
+ "tidy.needed": "Esta TV está usando este app, então ele fica ligado.",
+ "tidy.refused": "Esta TV não permite.",
+ "tidy.none": "Nenhum app da nossa lista está nesta TV.",
+ "tidy.clean": "Os seguros já estão desligados.",
+ "tv.picture": "Imagem"
 }

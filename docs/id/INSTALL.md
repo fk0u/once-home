@@ -161,6 +161,12 @@ Simpan di `secrets.properties` (jangan pernah di-commit) atau isi dari aplikasi 
 
 ## Debloat
 
+**Dari HP:** di aplikasi HP buka **Profil → Legakan TV**. Isinya aplikasi bawaan yang dikenal ONCE: yang aman dimatikan
+dipisah dari yang mungkin masih kamu pakai. Cache semua aplikasi juga bisa dikosongkan dari sini. Tidak ada yang dihapus, dan
+semuanya bisa dinyalakan lagi di halaman yang sama. TV butuh USB debugging, sama seperti saat memasang.
+
+**Dari komputer:**
+
 `tools/debloat.sh` membuat TV lebih lega tanpa root dan tanpa menghapus apa pun. Skrip ini hanya mengenal paket di
 [`debloat-list.txt`](../../debloat-list.txt), dan cukup dengan `adb`:
 

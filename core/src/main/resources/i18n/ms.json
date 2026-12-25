@@ -2140,5 +2140,21 @@
  "media.none": "Belum ada apa-apa. Pasang USB, atau hantar fail dari telefon.",
  "media.ask": "ONCE memerlukan kebenaran untuk membaca video, muzik dan foto di TV ini.",
  "media.allow": "Benarkan",
- "media.bad": "Fail ini tidak dapat dimainkan di TV ini."
+ "media.bad": "Fail ini tidak dapat dimainkan di TV ini.",
+ "tidy.title": "Lapangkan TV",
+ "tidy.sub": "Matikan aplikasi terbina yang tidak pernah dibuka. Tiada apa-apa dipadam, dan boleh dihidupkan semula di sini.",
+ "tidy.ram": "Memori",
+ "tidy.disk": "Storan",
+ "tidy.of": "%s daripada %s kosong",
+ "tidy.safe": "Selamat dimatikan",
+ "tidy.yours": "Hanya jika tidak digunakan",
+ "tidy.all": "Matikan semua yang selamat (%s)",
+ "tidy.trim": "Kosongkan cache aplikasi",
+ "tidy.trim_sub": "Semua akaun kekal log masuk",
+ "tidy.trimmed": "Cache telah dikosongkan",
+ "tidy.needed": "Sedang digunakan oleh TV ini, jadi ia kekal hidup.",
+ "tidy.refused": "TV ini tidak membenarkannya.",
+ "tidy.none": "Aplikasi dalam senarai kami tiada di TV ini.",
+ "tidy.clean": "Semua yang selamat sudah dimatikan.",
+ "tv.picture": "Gambar"
 }

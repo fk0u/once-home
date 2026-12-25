@@ -60,6 +60,14 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **TV: jadwal sholat tetap ada tanpa internet.** ONCE menghitungnya sendiri di TV, dengan metode Kemenag RI atau metode lain pilihanmu. Pilihan kota Indonesia bertambah jadi 40.
 - TV: tema Clean kini juga bisa dipilih di awal pemasangan.
 - **Skrip debloat yang aman** (`tools/debloat.sh`). Menampilkan dulu apa yang bisa dimatikan di TV-mu, lalu mematikannya kalau kamu minta. Paket penting selalu ditolak, dan semuanya bisa dinyalakan lagi dengan satu perintah.
+- **HP: Legakan TV.** Matikan aplikasi bawaan TV yang tidak pernah dibuka, langsung dari HP (Profil → Legakan TV). Yang aman dimatikan dipisah dari yang mungkin masih kamu pakai, tidak ada yang dihapus, dan semuanya bisa dinyalakan lagi di halaman yang sama. Bisa juga mengosongkan cache semua aplikasi. Butuh USB debugging di TV.
+- TV: tombol **Gambar** di Pusat Kontrol membuka setelan layar TV, lengkap dengan resolusi yang sedang dipakai.
+- TV: kalau kota belum diatur, membuka Cuaca langsung mengajakmu memilih kota. Sebelumnya hanya muncul tulisan memuat yang tidak pernah selesai.
+- TV: sapaan di ONCE Live kini sama dengan yang di Beranda, termasuk lewat tengah malam.
+- HP: Profil terbuka jauh lebih cepat, dan daftar saluran yang panjang diurutkan lebih ringan di HP maupun TV.
+- HP: saat mengetik IP TV, tombol di papan ketik langsung menyambungkan.
+- **TV Android 6 dan 7: tulisan lebih tebal dan mudah dibaca.** Sebelumnya semua huruf tampil sangat tipis.
+- TV Android 6: ikon Bluetooth, centang, silang, panah kembali, dan sebelas ikon lain kini tampil utuh.
 
 ## 4.0.9
 

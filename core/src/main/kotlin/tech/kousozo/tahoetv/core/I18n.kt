@@ -4773,8 +4773,10 @@ object I18n {
     /** Built-in, always-complete tables. */
     internal val BUILT_IN = mapOf("en" to EN, "id" to ID, "zh" to ZH)
 
+    private val files = PerLanguage(::read)
     /** Raw community table for [lang] from `/i18n/<lang>.json` (empty when missing or malformed). */
-    internal fun community(lang: String): Map<String, String> = runCatching {
+    internal fun community(lang: String): Map<String, String> = files[lang]
+    private fun read(lang: String): Map<String, String> = runCatching {
         val stream = I18n::class.java.getResourceAsStream("/i18n/$lang.json") ?: return emptyMap()
         val j = org.json.JSONObject(stream.use { it.bufferedReader(Charsets.UTF_8).readText() })
         j.keys().asSequence().associateWith { j.getString(it) }.filterValues { it.isNotBlank() }
@@ -4785,9 +4787,8 @@ object I18n {
         community(lang).filterKeys { it.startsWith("$name.") }.mapKeys { it.key.substringAfter('.') }
 
     /** Every app language ([Region.LANGUAGES]) → its table; community languages fall back to English per key. */
-    internal val TABLES: Map<String, Map<String, String>> by lazy {
-        Region.LANGUAGES.associateWith { l -> BUILT_IN[l] ?: (EN + community(l).filterKeys { it in EN }) }
-    }
+    private val perLang = PerLanguage { l -> BUILT_IN[l] ?: (EN + community(l).filterKeys { it in EN }) }
+    internal val TABLES: Map<String, Map<String, String>> get() = perLang.all()
 
     @JvmStatic fun isRtl(lang: String?): Boolean = Region.isRtl(lang)
 
@@ -4796,7 +4797,7 @@ object I18n {
         "en" -> EN
         "zh" -> ZH
         "id" -> ID
-        else -> TABLES[l] ?: ID
+        else -> if (l in Region.LANGUAGES) perLang[l] else ID
     }
 
     @JvmStatic
@@ -4813,4 +4814,12 @@ object I18n {
         in 15..17 -> get(lang, "greet.evening")
         else -> get(lang, "greet.night")
     }
+}
+
+/** Texts made ready one language at a time, when first asked for. The files are about 130 KB each: reading all of them for
+ *  one screen in one language froze slow phones and TVs for seconds. */
+internal class PerLanguage(private val make: (String) -> Map<String, String>) {
+    private val ready = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+    operator fun get(lang: String): Map<String, String> = ready.getOrPut(lang) { make(lang) }
+    fun all(): Map<String, Map<String, String>> = Region.LANGUAGES.associateWith(::get)
 }

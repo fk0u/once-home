@@ -327,7 +327,9 @@ final class NothingHome extends CleanHome {
             nextHead.setText(Cfg.s(h, "city", R.string.city)); fit(nextName, (cur == null ? I18n.get(lang, "tv.home_chip_weather") : sum).toUpperCase(loc)); fit(nextAt, cur == null ? "–" : temp);
             JSONObject daily = h.weather == null ? null : h.weather.optJSONObject("daily"); org.json.JSONArray hiT = daily == null ? null : daily.optJSONArray("temperature_2m_max"), loT = daily == null ? null : daily.optJSONArray("temperature_2m_min");
             nextIn.setText(hiT == null || loT == null || hiT.length() == 0 || loT.length() == 0 ? "" : "↑ " + Math.round(hiT.optDouble(0)) + "°   ↓ " + Math.round(loT.optDouble(0)) + "°");
-            beads.set(null, 0); act(2, "tv.home_chip_weather", h::openWeather);
+            boolean lost = cur == null && Prayer.coords(h) == null && !h.kids(); // no city yet: the card asks for one instead of staying empty
+            if (lost) nextIn.setText(I18n.get(lang, "setup.city_search"));
+            beads.set(null, 0); act(2, lost ? "setup.city_search" : "tv.home_chip_weather", h::openWeather);
         }
         cuts();
     }

@@ -2271,7 +2271,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
     }
 
-    void openWeather() { if (weather != null) openSheet(new Weather.Panel(this, weather)); else { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_loading_weather")); refreshData(true); } }
+    void openWeather() { if (weather != null) openSheet(new Weather.Panel(this, weather));
+        else if (Prayer.coords(this) == null && !kids()) startActivity(new android.content.Intent(this, Onboarding.class)); // no city yet: choose one, there is nothing to wait for
+        else { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_loading_weather")); refreshData(true); } }
     void openPrayer() { openSheet(new Prayer.Panel(this)); }
     void openControl() { openSheet(new Sheets.Control(this)); }
     /** A new profile photo: every place that shows it draws again. */

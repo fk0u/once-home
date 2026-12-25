@@ -453,6 +453,9 @@ final class Sheets {
             more.add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
                 more.add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
+            android.view.Display d = h.getWindowManager().getDefaultDisplay(); android.graphics.Point px = new android.graphics.Point(); d.getRealSize(px);
+            more.add(new Item(R.drawable.ic_sun, I18n.get(lang, "tv.picture"), px.y + "p · " + Math.round(d.getRefreshRate()) + " Hz",
+                () -> { h.closeSheet(); h.start(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS)); }).pill());
             pairs(more);
             addInputs(h, lang);
         }

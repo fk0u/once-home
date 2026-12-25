@@ -2140,5 +2140,21 @@
  "media.none": "Henüz bir şey yok. USB takın veya telefondan dosya gönderin.",
  "media.ask": "ONCE’ın bu TV’deki videoları, müzikleri ve fotoğrafları okumak için izninize ihtiyacı var.",
  "media.allow": "İzin ver",
- "media.bad": "Bu dosya bu TV’de oynatılamıyor."
+ "media.bad": "Bu dosya bu TV’de oynatılamıyor.",
+ "tidy.title": "TV'de yer aç",
+ "tidy.sub": "Kimsenin açmadığı hazır uygulamaları kapat. Hiçbir şey silinmez, buradan yeniden açabilirsin.",
+ "tidy.ram": "Bellek",
+ "tidy.disk": "Depolama",
+ "tidy.of": "%s boş, toplam %s",
+ "tidy.safe": "Kapatmak güvenli",
+ "tidy.yours": "Yalnızca kullanmıyorsan",
+ "tidy.all": "Güvenli olanların hepsini kapat (%s)",
+ "tidy.trim": "Uygulama önbelleğini boşalt",
+ "tidy.trim_sub": "Tüm hesaplarda oturumun açık kalır",
+ "tidy.trimmed": "Önbellek boşaltıldı",
+ "tidy.needed": "Bu TV şu anda kullanıyor, bu yüzden açık kalıyor.",
+ "tidy.refused": "Bu TV izin vermiyor.",
+ "tidy.none": "Listemizdeki uygulamaların hiçbiri bu TV'de yok.",
+ "tidy.clean": "Güvenli olanların hepsi kapalı.",
+ "tv.picture": "Görüntü"
 }

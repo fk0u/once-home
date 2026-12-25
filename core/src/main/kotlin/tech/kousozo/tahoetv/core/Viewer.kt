@@ -73,7 +73,7 @@ data class Viewer @JvmOverloads constructor(
     val countries get() = channelCountries.ifEmpty { listOfNotNull(Region.country(country) ?: Region.HOME) }
     val zone: ZoneId get() = runCatching { ZoneId.of(timeZone) }.getOrDefault(ZoneId.systemDefault())
 
-    private fun favRank(e: LocalTv.Entry, rank: Map<String, Int>): Int? =
+    private fun favRank(e: LocalTv.Entry, rank: Map<String, Int>): Int? = if (rank.isEmpty()) null else
         rank[e.channel.channelId] ?: rank[e.channel.url]
             ?: e.alternates.firstNotNullOfOrNull { rank[it.channelId] ?: rank[it.url] }
 
@@ -83,9 +83,9 @@ data class Viewer @JvmOverloads constructor(
         val rank = favorites.withIndex().associate { (i, u) -> u to i }
         val cats = activeCategories
         val near = LocalTv.Category.Near.name in cats
-        val shown = if (cats.isEmpty()) entries else entries.filter { favRank(it, rank) != null || it.category.name in cats || (near && it.near) }
-        val favs = shown.mapNotNull { e -> favRank(e, rank)?.let { r -> r to e } }.sortedBy { it.first }.map { it.second }
-        val rest = shown.filter { favRank(it, rank) == null }
+        val (fav, other) = entries.map { favRank(it, rank) to it }.partition { it.first != null } // ranked once: a channel's id is work
+        val favs = fav.sortedBy { it.first }.map { it.second }
+        val rest = other.map { it.second }.filter { cats.isEmpty() || it.category.name in cats || (near && it.near) }
         val sortedRest = LocalTv.sort(rest, sort, countries).let { l -> if (football) l.sortedBy { Football.rank(it) } else l } // a stable sort: the usual order inside each part
         return favs + sortedRest
     }

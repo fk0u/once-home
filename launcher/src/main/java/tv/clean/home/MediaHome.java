@@ -401,11 +401,8 @@ final class MediaHome extends FrameLayout {
     private void startGreeting() {
         ui.removeCallbacks(greetHold); greeting.animate().cancel(); greeting.setAlpha(1f); // an old line's fade must not clear the new one
         if (!Acct.greeting(home)) { greeting.setText(""); return; }
-        java.util.Calendar cal = java.util.Calendar.getInstance(Prayer.tz(home));
-        int h = cal.get(java.util.Calendar.HOUR_OF_DAY);
-        String k = h < 11 ? "greet.morning" : h < 15 ? "greet.day" : h < 18 ? "greet.evening" : "greet.night";
-        if (h >= 18 && h < 19) k = "greet.evening";
-        greetLines = new String[]{I18n.get(lang, k), "ONCE"};
+        int h = java.util.Calendar.getInstance(Prayer.tz(home)).get(java.util.Calendar.HOUR_OF_DAY);
+        greetLines = new String[]{I18n.greeting(lang, h), "ONCE"}; // the same words as Home's
         greetLine = 0; greetChar = 0;
         if (Ui.dur(home, Ui.MED) == 0) { greeting.setText(greetLines[0]); return; } // reduced motion: static
         ui.removeCallbacks(greetTick); ui.post(greetTick);

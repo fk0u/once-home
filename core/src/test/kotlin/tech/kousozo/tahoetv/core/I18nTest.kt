@@ -111,4 +111,11 @@ class I18nTest {
         assertEquals("Home", I18n.get("EN", "nav.home"))
         assertEquals("12 channels", I18n.get("en", "home.channel_count", 12))
     }
+
+    /** A screen in one language must not read the other languages' files. */
+    @Test fun oneLanguageAtATime() {
+        val asked = mutableListOf<String>(); val t = PerLanguage { asked += it; mapOf("a" to it) }
+        assertEquals("ms", t["ms"]["a"]); t["ms"]; assertEquals(listOf("ms"), asked)
+        assertEquals(Region.LANGUAGES.toSet(), t.all().keys)
+    }
 }

@@ -29,6 +29,8 @@ class InstallerTest {
         var okPushes = 0; var bytes = 0L; var sdk = "28"
 
         var opened = 0; var stock = true
+        var have = listOf("com.google.android.tvlauncher", "com.miui.tv.analytics")
+        var mem = ""; val secure = mutableMapOf<String, String>(); val locked = mutableSetOf<String>()
         fun open(): TvAdb {
             opened++; var closed = false // a lost line stays lost: only a new connection works
             val adb = Proxy.newProxyInstance(Dadb::class.java.classLoader, arrayOf(Dadb::class.java)) { _, m, a ->
@@ -62,6 +64,7 @@ class InstallerTest {
             c.startsWith("sha256sum '/data/local/tmp") -> remote?.let { "$it  /x" }.orEmpty()
             c.startsWith("sha256sum") -> installed?.let { "$it  /x" }.orEmpty()
             c.startsWith("wc -c") -> sent?.size?.toString().orEmpty()
+            c.startsWith("cat /proc/meminfo") -> mem
             c.startsWith("cat ") -> { sent = (sent ?: okio.Buffer()).apply { c.removePrefix("cat ").substringBefore(" >>").split(" ").forEach { writeAll(parts.remove(it)!!) } }; "" }
             c.startsWith("rm -f") -> { sent = null; "" }
             c.startsWith("cmd ") && sdk == "23" -> "/system/bin/sh: cmd: not found"
@@ -74,10 +77,12 @@ class InstallerTest {
                 if (dropAfterInstall) { dropAfterInstall = false; throw AdbConnectionClosedException("gone", null) }
                 installOut
             }
+            c.startsWith("pm disable-user") && c.substringAfterLast(' ') in locked -> "SecurityException: Cannot disable a protected package"
             c.startsWith("pm disable-user") -> { val p = c.substringAfterLast(' '); off += p; "Package $p new state: disabled-user" }
             c.startsWith("pm enable") -> { off -= c.substringAfterLast(' '); "" }
+            c.startsWith("settings get secure") -> secure[c.substringAfterLast(' ')] ?: "null"
             c == "pm list packages -d" -> off.joinToString("\n") { "package:$it" }
-            c.startsWith("pm list packages") -> "package:com.google.android.tvlauncher\npackage:com.miui.tv.analytics"
+            c.startsWith("pm list packages") -> have.joinToString("\n") { "package:$it" }
             c.startsWith("cmd package set-home-activity") -> { home = c.substringAfterLast(' ').substringBefore('/'); "" }
             c.startsWith("cmd package resolve-activity --brief") -> if (stock) "com.google.android.tvlauncher/.MainActivity" else "No activity found"
             c.startsWith("cmd package resolve-activity") -> "packageName=$home"
@@ -230,5 +235,49 @@ class InstallerTest {
 
     @Test fun closedPortMeansDebuggingIsOff() {
         assertEquals(InstallProblem.DebugOff, Installer.probe("127.0.0.1", 1)) // a reserved port nothing listens on, unlike a just-freed one
+    }
+
+    // ---------------------------------------------------------------- make room on a TV that is already set up
+    private val feedback = "com.google.android.feedback"; private val katniss = "com.google.android.katniss"
+
+    @Test fun tidySwitchesOffAndOnAgain() {
+        val tv = FakeTv(apk).apply { have = have + listOf(feedback, katniss, "com.netflix.ninja") }
+        val d = Tidy(tv.open())
+        assertEquals(listOf("com.miui.tv.analytics", feedback, katniss), d.apps().map { it.bloat.pkg }) // only what the list names
+        assertEquals(Tidy.Off.Done, d.off(feedback)); assertEquals(setOf(feedback), tv.off.toSet())
+        assertFalse(d.apps().first { it.bloat.pkg == feedback }.on)
+        assertTrue(d.on(feedback)); assertTrue(tv.off.isEmpty())
+        d.trim(); assertTrue(tv.trimmed)
+    }
+
+    @Test fun tidyLeavesAloneWhatTheTvUses() {
+        val tv = FakeTv(apk).apply { have = have + listOf(feedback, katniss) }
+        val d = Tidy(tv.open())
+        tv.secure["enabled_accessibility_services"] = "a.b/.C:$katniss/.Reader"
+        assertEquals(Tidy.Off.Needed, d.off(katniss))
+        assertEquals(Tidy.Off.Needed, d.off("com.netflix.ninja")) // someone's own app: never on the list
+        assertEquals(Tidy.Off.Needed, d.off("com.google.android.gms"))
+        tv.locked += feedback
+        assertEquals(Tidy.Off.Refused, d.off(feedback)) // the TV said no: not reported as done
+        assertTrue(tv.off.isEmpty())
+    }
+
+    @Test fun tidyReadsTheRoomLeft() {
+        val tv = FakeTv(apk).apply { mem = "MemTotal:        1000000 kB\nMemFree:           50000 kB\nMemAvailable:     300000 kB\nCached:           200000 kB" }
+        val d = Tidy(tv.open())
+        assertEquals(300_000L * 1024, d.room().ram); assertEquals(1_000_000L * 1024, d.room().ramOf); assertEquals(900_000L * 1024, d.room().disk)
+        tv.mem = tv.mem.replace("MemAvailable:     300000 kB\n", "") // old kernels
+        assertEquals(250_000L * 1024, d.room().ram)
+        tv.mem = ""; assertEquals(-1L, d.room().ram)
+    }
+
+    /** The apps' list and tools/debloat.sh's are two files. "Safe" must mean the same in both; the script may know less. */
+    @Test fun listAgreesWithTheScript() {
+        val f = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "debloat-list.txt") }.first { it.exists() }
+        val script = f.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { l -> l.split('|').map { it.trim() } }.filter { it[1] != "home" }.associate { it[0] to it[1] }
+        val app = TvAdb.CATALOG.associateBy { it.pkg }
+        assertEquals(script.filterValues { it == "safe" }.keys, app.filterValues { it.safe }.keys)
+        assertEquals(emptySet(), script.keys - app.keys)
+        TvAdb.CATALOG.forEach { if (it.safe) assertTrue(it.default, it.pkg); assertFalse(TvAdb.protectedPkg(it.pkg), it.pkg) }
     }
 }

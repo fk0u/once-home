@@ -2140,5 +2140,21 @@
  "media.none": "Chưa có gì. Cắm USB hoặc gửi tệp từ điện thoại.",
  "media.ask": "ONCE cần bạn cho phép để đọc video, nhạc và ảnh trên TV này.",
  "media.allow": "Cho phép",
- "media.bad": "Không thể phát tệp này trên TV này."
+ "media.bad": "Không thể phát tệp này trên TV này.",
+ "tidy.title": "Dọn chỗ cho TV",
+ "tidy.sub": "Tắt các ứng dụng cài sẵn không ai mở. Không có gì bị xóa và bạn có thể bật lại tại đây.",
+ "tidy.ram": "Bộ nhớ",
+ "tidy.disk": "Dung lượng",
+ "tidy.of": "Trống %s trên %s",
+ "tidy.safe": "Có thể tắt an toàn",
+ "tidy.yours": "Chỉ khi bạn không dùng",
+ "tidy.all": "Tắt tất cả ứng dụng an toàn (%s)",
+ "tidy.trim": "Xóa bộ nhớ đệm ứng dụng",
+ "tidy.trim_sub": "Bạn vẫn đăng nhập ở mọi nơi",
+ "tidy.trimmed": "Đã xóa bộ nhớ đệm",
+ "tidy.needed": "TV này đang dùng nên ứng dụng vẫn bật.",
+ "tidy.refused": "TV này không cho phép.",
+ "tidy.none": "TV này không có ứng dụng nào trong danh sách của chúng tôi.",
+ "tidy.clean": "Các ứng dụng an toàn đều đã tắt.",
+ "tv.picture": "Hình ảnh"
 }

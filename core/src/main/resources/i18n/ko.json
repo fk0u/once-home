@@ -2066,5 +2066,21 @@
  "media.none": "아직 아무것도 없습니다. USB를 연결하거나 휴대폰에서 파일을 보내세요.",
  "media.ask": "이 TV의 동영상, 음악, 사진을 읽으려면 권한이 필요합니다.",
  "media.allow": "허용",
- "media.bad": "이 파일은 이 TV에서 재생할 수 없습니다."
+ "media.bad": "이 파일은 이 TV에서 재생할 수 없습니다.",
+ "tidy.title": "TV 여유 공간 만들기",
+ "tidy.sub": "아무도 열지 않는 기본 앱을 끄세요. 삭제되는 것은 없으며 여기서 다시 켤 수 있습니다.",
+ "tidy.ram": "메모리",
+ "tidy.disk": "저장공간",
+ "tidy.of": "여유 %s / 전체 %s",
+ "tidy.safe": "꺼도 안전함",
+ "tidy.yours": "사용하지 않을 때만",
+ "tidy.all": "안전한 앱 모두 끄기(%s)",
+ "tidy.trim": "앱 캐시 비우기",
+ "tidy.trim_sub": "로그인은 그대로 유지됩니다",
+ "tidy.trimmed": "캐시를 비웠습니다",
+ "tidy.needed": "이 TV에서 사용 중이라 켜 둡니다.",
+ "tidy.refused": "이 TV에서는 허용되지 않습니다.",
+ "tidy.none": "목록에 있는 앱이 이 TV에 없습니다.",
+ "tidy.clean": "안전한 앱은 모두 꺼져 있습니다.",
+ "tv.picture": "화면"
 }

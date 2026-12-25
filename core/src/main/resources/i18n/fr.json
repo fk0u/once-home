@@ -2140,5 +2140,21 @@
  "media.none": "Rien ici pour l’instant. Branchez une clé USB ou envoyez des fichiers depuis le téléphone.",
  "media.ask": "ONCE a besoin de votre autorisation pour lire les vidéos, la musique et les photos de ce téléviseur.",
  "media.allow": "Autoriser",
- "media.bad": "Ce fichier ne peut pas être lu sur ce téléviseur."
+ "media.bad": "Ce fichier ne peut pas être lu sur ce téléviseur.",
+ "tidy.title": "Alléger la TV",
+ "tidy.sub": "Désactivez les applis préinstallées que personne n'ouvre. Rien n'est supprimé, et vous pouvez les réactiver ici.",
+ "tidy.ram": "Mémoire",
+ "tidy.disk": "Stockage",
+ "tidy.of": "%s libres sur %s",
+ "tidy.safe": "Sans risque",
+ "tidy.yours": "Seulement si vous ne l'utilisez pas",
+ "tidy.all": "Désactiver toutes celles sans risque (%s)",
+ "tidy.trim": "Vider le cache des applis",
+ "tidy.trim_sub": "Vous restez connecté partout",
+ "tidy.trimmed": "Cache vidé",
+ "tidy.needed": "Cette TV l'utilise en ce moment, elle reste donc active.",
+ "tidy.refused": "Cette TV ne le permet pas.",
+ "tidy.none": "Aucune appli de notre liste n'est sur cette TV.",
+ "tidy.clean": "Celles sans risque sont toutes désactivées.",
+ "tv.picture": "Image"
 }

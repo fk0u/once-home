@@ -205,6 +205,12 @@ its feature.
 
 ## Debloat
 
+**From your phone:** in the phone app open **Profile → Make room on the TV**. It lists the built-in apps ONCE knows, with the
+ones that are safe to switch off apart from the ones you may still use, and it can empty the apps' caches. Nothing is
+removed, and every switch goes back on the same page. The TV needs USB debugging, as for the install.
+
+**From a computer:**
+
 `tools/debloat.sh` makes room on a TV without root and without removing anything. It only knows the packages in
 [`debloat-list.txt`](../debloat-list.txt), and it needs nothing but `adb`:
 
@@ -220,7 +226,7 @@ tools/debloat.sh --en trim             # empty the apps' caches; logins stay
 - **It refuses what a TV needs**, whatever the list says: Play services, Play Store, Settings, the keyboard, Bluetooth, HDMI
   inputs, updates, TalkBack, and the keyboard or accessibility service in use on that TV.
 - `apply home` switches off the stock Home. It needs ONCE on the TV, and if ONCE does not take over it switches it straight back on.
-- Assistant, Chromecast, Miracast, firmware updates and the setup wizard are not on the list, on purpose.
+- Assistant, Chromecast, Miracast, firmware updates and the setup wizard are not on the script's list, on purpose.
 
 A firmware update may switch packages back on; run it again. On Windows, use Git Bash.
 
