@@ -2156,5 +2156,12 @@
  "tidy.refused": "TV ini tidak membenarkannya.",
  "tidy.none": "Aplikasi dalam senarai kami tiada di TV ini.",
  "tidy.clean": "Semua yang selamat sudah dimatikan.",
- "tv.picture": "Gambar"
+ "tv.picture": "Gambar",
+ "prayer.imsak": "Imsak",
+ "prayer.fajr": "Subuh",
+ "prayer.sunrise": "Syuruk",
+ "prayer.dhuhr": "Zohor",
+ "prayer.asr": "Asar",
+ "prayer.maghrib": "Maghrib",
+ "prayer.isha": "Isyak"
 }

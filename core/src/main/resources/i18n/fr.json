@@ -387,10 +387,10 @@
  "fix.unreachable": "La TV ne répond pas",
  "fix.unreachable_do": "Allumez la TV et vérifiez que les deux appareils utilisent le même Wi-Fi, pas un réseau invité.",
  "greet.day": "Bonjour",
- "greet.evening": "Bonsoir",
+ "greet.evening": "Bonjour",
  "greet.hello": "Bonjour, %s !",
  "greet.morning": "Bonjour",
- "greet.night": "Bonne nuit",
+ "greet.night": "Bonsoir",
  "greet.subtitle": "%s · envie de regarder quoi aujourd'hui ?",
  "guard.close": "Fermer",
  "guard.open_downloads": "Ouvrir la page de téléchargement",
@@ -2156,5 +2156,12 @@
  "tidy.refused": "Cette TV ne le permet pas.",
  "tidy.none": "Aucune appli de notre liste n'est sur cette TV.",
  "tidy.clean": "Celles sans risque sont toutes désactivées.",
- "tv.picture": "Image"
+ "tv.picture": "Image",
+ "prayer.imsak": "Imsak",
+ "prayer.fajr": "Fajr",
+ "prayer.sunrise": "Lever du soleil",
+ "prayer.dhuhr": "Dhouhr",
+ "prayer.asr": "Asr",
+ "prayer.maghrib": "Maghrib",
+ "prayer.isha": "Icha"
 }

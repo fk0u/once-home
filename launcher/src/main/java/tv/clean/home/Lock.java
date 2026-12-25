@@ -362,7 +362,7 @@ public class Lock extends DreamService {
             int size = Math.round((look == Look.FLOW ? KEYS.length > 2 ? 300 : 380 : look == Look.CLEAN ? 168 : 228) * S);
             Portrait tile = new Portrait(c, look, i, size);
             tile.setBackgroundColor(look != Look.FLOW || Skin.on(c) != null ? color : new int[]{Flow.LILAC, Flow.PEACH, 0xFFB8E0C2}[i % 3]);
-            TextView l = txt(c, letters, look == Look.FLOW ? 110 : look == Look.CLEAN ? 52 : 72, 700, 0xFF1C1613); l.setLetterSpacing(-0.02f);
+            TextView l = txt(c, letters, look == Look.FLOW ? 110 : look == Look.CLEAN ? 52 : 72, 700, Ui.luminance(color) < 0.25 ? 0xFFFFFFFF : 0xFF1C1613); l.setLetterSpacing(-0.02f);
             tile.addView(l, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             card.addView(tile, new LinearLayout.LayoutParams(size, size));
             if (look == Look.FLOW) { n.setPadding(Math.round(34 * S), Math.round(16 * S), Math.round(34 * S), Math.round(16 * S)); n.setBackground(Look.face(c, 40 * S)); }

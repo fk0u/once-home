@@ -83,6 +83,7 @@ internal object I18nTv {
         "tidy.none" to "None of the apps on our list are on this TV.",
         "tidy.clean" to "The safe ones are all off.",
         "tv.picture" to "Picture",
+        "prayer.imsak" to "Imsak", "prayer.fajr" to "Fajr", "prayer.sunrise" to "Sunrise", "prayer.dhuhr" to "Dhuhr", "prayer.asr" to "Asr", "prayer.maghrib" to "Maghrib", "prayer.isha" to "Isha",
     )
 
     val ID = mapOf(
@@ -166,6 +167,7 @@ internal object I18nTv {
         "tidy.none" to "Aplikasi di daftar kami tidak ada di TV ini.",
         "tidy.clean" to "Yang aman sudah mati semua.",
         "tv.picture" to "Gambar",
+        "prayer.imsak" to "Imsak", "prayer.fajr" to "Subuh", "prayer.sunrise" to "Syuruq", "prayer.dhuhr" to "Dzuhur", "prayer.asr" to "Ashar", "prayer.maghrib" to "Maghrib", "prayer.isha" to "Isya",
     )
 
     val ZH = mapOf(
@@ -249,5 +251,6 @@ internal object I18nTv {
         "tidy.none" to "我们列表中的应用都不在这台电视上。",
         "tidy.clean" to "可放心关闭的都已关闭。",
         "tv.picture" to "画面",
+        "prayer.imsak" to "封斋", "prayer.fajr" to "晨礼", "prayer.sunrise" to "日出", "prayer.dhuhr" to "晌礼", "prayer.asr" to "晡礼", "prayer.maghrib" to "昏礼", "prayer.isha" to "宵礼",
     )
 }

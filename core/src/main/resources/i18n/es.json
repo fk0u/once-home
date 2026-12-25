@@ -2082,5 +2082,12 @@
  "tidy.refused": "Esta TV no lo permite.",
  "tidy.none": "Ninguna app de nuestra lista está en esta TV.",
  "tidy.clean": "Las seguras ya están apagadas.",
- "tv.picture": "Imagen"
+ "tv.picture": "Imagen",
+ "prayer.imsak": "Imsak",
+ "prayer.fajr": "Fajr",
+ "prayer.sunrise": "Amanecer",
+ "prayer.dhuhr": "Dhuhr",
+ "prayer.asr": "Asr",
+ "prayer.maghrib": "Magrib",
+ "prayer.isha": "Isha"
 }

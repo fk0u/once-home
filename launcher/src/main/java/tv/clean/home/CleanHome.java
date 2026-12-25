@@ -436,8 +436,8 @@ class CleanHome extends FrameLayout {
         Locale loc = Locale.forLanguageTag(lang);
         Calendar now = Calendar.getInstance(tz);
         String name = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name);
-        String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
-        greet.setText(name.isEmpty() || "kids".equals(variant) ? hello : hello + ", " + name);
+        String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY), name);
+        greet.setText(hello);
         greet.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
         String pat = Acct.clockPattern(h, false);
         boolean twelve = pat.contains("h") && !pat.contains("H");

@@ -41,7 +41,7 @@ final class Cari extends FrameLayout implements Sheet {
         setBackground(Look.page(h)); // Material Flow: plum with blobs
         setClickable(true);
 
-        TextView title = tv(I18n.get(lang, "tv.cari_title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f);
+        TextView title = tv(I18n.get(lang, "tv.cari_title"), 46, 600, Ui.TEXT); title.setLetterSpacing(-0.02f); title.setEllipsize(null);
         addAt(title, 112, 64, -2);
 
         // field: pill with a cyan 3px ring, magnifier, the typed text and a cursor

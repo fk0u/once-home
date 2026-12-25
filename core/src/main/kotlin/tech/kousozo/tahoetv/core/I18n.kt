@@ -19,8 +19,8 @@ object I18n {
 
         "greet.morning" to "Good morning",
         "greet.day" to "Good afternoon",
-        "greet.evening" to "Good evening",
-        "greet.night" to "Good night",
+        "greet.evening" to "Good afternoon",
+        "greet.night" to "Good evening",
         "greet.hello" to "Hello, %s!",
         "greet.subtitle" to "%s · what do you feel like watching today?",
 
@@ -4814,6 +4814,11 @@ object I18n {
         in 15..17 -> get(lang, "greet.evening")
         else -> get(lang, "greet.night")
     }
+
+    /** "Good morning, Ani" with the comma of the language; only the greeting when there is no name. */
+    @JvmStatic
+    fun greeting(lang: String, hour: Int, who: String): String =
+        greeting(lang, hour) + if (who.isEmpty()) "" else when (lang) { "ar" -> "، "; "ja" -> "、"; "zh" -> "，"; else -> ", " } + who
 }
 
 /** Texts made ready one language at a time, when first asked for. The files are about 130 KB each: reading all of them for

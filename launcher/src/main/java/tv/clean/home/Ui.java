@@ -262,10 +262,22 @@ final class Ui {
         if (am != null) am.playSoundEffect(android.media.AudioManager.FX_KEY_CLICK, 0.5f);
     }
 
-    /** Mirrors a TV activity's root for right-to-left languages (Arabic, …) (#71). */
+    static boolean rtl(Context c) { return tech.kousozo.tahoetv.core.Region.isRtl(TvViewer.get(c).getLanguage()); }
+
+    /** A screen's root. TV screens place their parts from the left and their D-pad follows that, so they are never mirrored
+     *  (mirrored, everything piled up on the right edge); in Arabic only the letters run from right to left. */
     static void direction(View root) {
-        String lang = TvViewer.get(root.getContext()).getLanguage();
-        root.setLayoutDirection(tech.kousozo.tahoetv.core.Region.isRtl(lang) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        if (rtl(root.getContext())) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> startLeft(root));
+    }
+
+    /** For the few parts laid out from start to end, with a D-pad that knows it: mirrored for right-to-left languages (#71). */
+    static void mirror(View v) { v.setLayoutDirection(rtl(v.getContext()) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR); }
+
+    /** Texts start at the left of their box in every language; Android would start Arabic at the right. */
+    static void startLeft(View v) {
+        if (v instanceof TextView) { TextView t = (TextView) v; int g = t.getGravity(); if ((g & android.view.Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) == android.view.Gravity.START) t.setGravity(g & ~android.view.Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK | android.view.Gravity.LEFT); }
+        else if (v instanceof android.view.ViewGroup && v.getLayoutDirection() == View.LAYOUT_DIRECTION_LTR) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) startLeft(((android.view.ViewGroup) v).getChildAt(i));
     }
 
     static android.view.animation.Interpolator spring() { return new OvershootInterpolator(1.05f); }

@@ -390,7 +390,7 @@
  "greet.evening": "สวัสดีตอนเย็น",
  "greet.hello": "สวัสดี %s!",
  "greet.morning": "สวัสดีตอนเช้า",
- "greet.night": "ราตรีสวัสดิ์",
+ "greet.night": "สวัสดีตอนค่ำ",
  "greet.subtitle": "%s · วันนี้อยากดูอะไรดี?",
  "guard.close": "ปิด",
  "guard.open_downloads": "เปิดหน้าดาวน์โหลด",
@@ -2156,5 +2156,12 @@
  "tidy.refused": "ทีวีเครื่องนี้ไม่อนุญาต",
  "tidy.none": "ไม่มีแอปในรายการของเราบนทีวีเครื่องนี้",
  "tidy.clean": "ปิดแอปที่ปลอดภัยครบแล้ว",
- "tv.picture": "ภาพ"
+ "tv.picture": "ภาพ",
+ "prayer.imsak": "อิมซาก",
+ "prayer.fajr": "ซุบฮิ",
+ "prayer.sunrise": "พระอาทิตย์ขึ้น",
+ "prayer.dhuhr": "ซุฮ์ริ",
+ "prayer.asr": "อัสริ",
+ "prayer.maghrib": "มัฆริบ",
+ "prayer.isha": "อิชาอ์"
 }

@@ -24,6 +24,12 @@ final class Prayer {
             {"Imsak", "Imsak", "0"}, {"Subuh", "Fajr", "1"}, {"Syuruq", "Sunrise", "0"},
             {"Dzuhur", "Dhuhr", "1"}, {"Ashar", "Asr", "1"}, {"Maghrib", "Maghrib", "1"}, {"Isya", "Isha", "1"}};
 
+    /** What the viewer reads: names are stored in Indonesian and shown in the TV's language. */
+    static String label(Context c, Object name) {
+        for (String[] x : TIMES) if (x[0].equals(name)) return tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(c).getLanguage(), "prayer." + x[1].toLowerCase(Locale.ROOT));
+        return String.valueOf(name); // other faiths: already in the TV's language
+    }
+
     static final String ACTION_ALARM = "tv.clean.home.PRAYER_ALARM";
     static final String ACTION_REFRESH = "tv.clean.home.PRAYER_REFRESH";
 
@@ -322,7 +328,7 @@ final class Prayer {
             wakeScreen(c, name, lang);
             boolean isl = islam(c);
             Notif.banner(c, null, tech.kousozo.tahoetv.core.I18n.get(lang, isl ? "tv.prayer_alarm_title" : "faith.alarm_title"),
-                    isl ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", name) : name,
+                    isl ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", label(c, name)) : name,
                     tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_area", Cfg.s(c, "city", R.string.city)));
             if (isl && adzanOn(c, name)) play(c, name);
             // Re-arm immediately via AlarmManager (without Handler.postDelayed) so standby cannot drop the chain.
@@ -384,7 +390,7 @@ final class Prayer {
             TextView eb = Ui.eyebrow(this, Ui.ACCENT);
             eb.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam(this) ? "tv.prayer_alarm_title" : "faith.alarm_title"));
             TextView ti = Ui.text(this, Ui.DISPLAY, 600, Ui.TEXT);
-            ti.setText(pName == null || pName.isEmpty() ? "Adzan" : pName);
+            ti.setText(pName == null || pName.isEmpty() ? "Adzan" : label(this, pName));
             TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_2);
             sub.setText(city == null ? "" : city);
             card.addView(eb);
@@ -516,13 +522,13 @@ final class Prayer {
             TextView title = Ui.text(c, Ui.TITLE, 600, Ui.TEXT);
             boolean noFaith = tech.kousozo.tahoetv.core.Faith.NONE.equals(faith(c));
             title.setText(noFaith ? tech.kousozo.tahoetv.core.I18n.get(lang, "faith.none_state")
-                    : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : (String) n[0]);
+                    : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : label(c, n[0]));
             TextView big = Ui.text(c, Ui.DISPLAY, 200, Ui.TEXT); big.setEllipsize(null);
             SimpleDateFormat hmFmt = new SimpleDateFormat("HH.mm", loc);
             hmFmt.setTimeZone(tz(c));
             big.setText(n == null ? "" : hmFmt.format(new Date((Long) n[1])));
             TextView meta = Ui.text(c, Ui.BODY, 400, Ui.TEXT_2);
-            meta.setText((n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), countdown(c, (Long) n[1])) + "  ·  ")
+            meta.setText((n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", label(c, n[0]), countdown(c, (Long) n[1])) + "  ·  ")
                     + Cfg.s(c, "city", R.string.city) + (islam ? "  ·  " + tech.kousozo.tahoetv.core.Prayer.name(TvViewer.prayerMethod(c)) : ""));
             left.addView(eb);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = (int) (10 * d);
@@ -577,7 +583,7 @@ final class Prayer {
             Dot dot = new Dot(c, next, past);
             r.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (37 * d)));
             LinearLayout txt = new LinearLayout(c); txt.setOrientation(LinearLayout.VERTICAL); txt.setPadding((int) (8 * d), 0, 0, 0);
-            TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(name); nm.setTag("n");
+            TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(label(c, name)); nm.setTag("n");
             TextView sub = Ui.text(c, 12.5f, 400, Ui.TEXT_3); sub.setTag("s");
             SimpleDateFormat rowFmt = new SimpleDateFormat("HH:mm", Locale.US);
             rowFmt.setTimeZone(tz(c));

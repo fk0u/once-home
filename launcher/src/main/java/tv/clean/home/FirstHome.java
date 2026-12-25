@@ -113,7 +113,7 @@ final class FirstHome extends FrameLayout {
     }
 
     private String signature() {
-        StringBuilder b = new StringBuilder(lang);
+        StringBuilder b = new StringBuilder(lang).append(h.kids() ? "/kids" : h.guest() ? "/guest" : ""); // a child's has no search or settings
         List<LocalTv.Entry> ch = Live.cached;
         if (ch != null) for (int i = 0; i < Math.min(10, ch.size()); i++) { LocalTv.Entry e = ch.get(i); b.append('|').append(e.getName()).append('@').append(e.getChannel().getUrl()).append('/').append(e.getCategory()); } // a refreshed source or category replaces the card
         b.append('#').append(recent());

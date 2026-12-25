@@ -62,7 +62,8 @@ android {
         }
     }
     if (store) ["debug", "release"].each { sourceSets.getByName(it).manifest.srcFile "src/store/AndroidManifest.xml" }
-    lint { abortOnError false }
+    // a call newer than minSdk, or one without its permission, crashes or silently does nothing: it stops the build, as in launcher/
+    lint { abortOnError true; warning 'UnsafeOptInUsageError' }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
 }

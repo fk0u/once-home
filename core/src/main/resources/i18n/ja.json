@@ -387,10 +387,10 @@
  "fix.unreachable": "テレビが応答しません",
  "fix.unreachable_do": "テレビをつけ、両方が同じWi-Fi（ゲスト用以外）にあるか確認してください。",
  "greet.day": "こんにちは",
- "greet.evening": "こんばんは",
+ "greet.evening": "こんにちは",
  "greet.hello": "こんにちは、%sさん",
  "greet.morning": "おはようございます",
- "greet.night": "おやすみなさい",
+ "greet.night": "こんばんは",
  "greet.subtitle": "%s · 今日は何を観ますか？",
  "guard.close": "閉じる",
  "guard.open_downloads": "ダウンロードページを開く",
@@ -2082,5 +2082,12 @@
  "tidy.refused": "このテレビでは許可されていません。",
  "tidy.none": "リストにあるアプリはこのテレビに入っていません。",
  "tidy.clean": "安心なものはすべてオフです。",
- "tv.picture": "画質"
+ "tv.picture": "画質",
+ "prayer.imsak": "イムサーク",
+ "prayer.fajr": "ファジュル",
+ "prayer.sunrise": "日の出",
+ "prayer.dhuhr": "ズフル",
+ "prayer.asr": "アスル",
+ "prayer.maghrib": "マグリブ",
+ "prayer.isha": "イシャー"
 }

@@ -387,10 +387,10 @@
  "fix.unreachable": "TV가 응답하지 않음",
  "fix.unreachable_do": "TV를 켜고 두 기기가 게스트 네트워크가 아닌 같은 Wi-Fi를 쓰는지 확인하세요.",
  "greet.day": "좋은 오후입니다",
- "greet.evening": "좋은 저녁입니다",
+ "greet.evening": "좋은 오후입니다",
  "greet.hello": "안녕하세요, %s님!",
  "greet.morning": "좋은 아침입니다",
- "greet.night": "편안한 밤 되세요",
+ "greet.night": "좋은 저녁입니다",
  "greet.subtitle": "%s · 오늘은 무엇을 볼까요?",
  "guard.close": "닫기",
  "guard.open_downloads": "다운로드 페이지 열기",
@@ -2082,5 +2082,12 @@
  "tidy.refused": "이 TV에서는 허용되지 않습니다.",
  "tidy.none": "목록에 있는 앱이 이 TV에 없습니다.",
  "tidy.clean": "안전한 앱은 모두 꺼져 있습니다.",
- "tv.picture": "화면"
+ "tv.picture": "화면",
+ "prayer.imsak": "임사크",
+ "prayer.fajr": "파즈르",
+ "prayer.sunrise": "일출",
+ "prayer.dhuhr": "주흐르",
+ "prayer.asr": "아스르",
+ "prayer.maghrib": "마그립",
+ "prayer.isha": "이샤"
 }

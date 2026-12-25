@@ -387,10 +387,10 @@
  "fix.unreachable": "टीवी जवाब नहीं दे रहा",
  "fix.unreachable_do": "टीवी चालू करें और देखें कि दोनों एक ही Wi-Fi पर हैं, गेस्ट नेटवर्क पर नहीं।",
  "greet.day": "शुभ दोपहर",
- "greet.evening": "शुभ संध्या",
+ "greet.evening": "शुभ दोपहर",
  "greet.hello": "नमस्ते, %s!",
  "greet.morning": "सुप्रभात",
- "greet.night": "शुभ रात्रि",
+ "greet.night": "शुभ संध्या",
  "greet.subtitle": "%s · आज क्या देखने का मन है?",
  "guard.close": "बंद करें",
  "guard.open_downloads": "डाउनलोड पेज खोलें",
@@ -2082,5 +2082,12 @@
  "tidy.refused": "यह टीवी इसकी अनुमति नहीं देता।",
  "tidy.none": "हमारी सूची का कोई ऐप इस टीवी पर नहीं है।",
  "tidy.clean": "सभी सुरक्षित ऐप बंद हैं।",
- "tv.picture": "चित्र"
+ "tv.picture": "चित्र",
+ "prayer.imsak": "इम्साक",
+ "prayer.fajr": "फ़ज्र",
+ "prayer.sunrise": "सूर्योदय",
+ "prayer.dhuhr": "ज़ुहर",
+ "prayer.asr": "अस्र",
+ "prayer.maghrib": "मग़रिब",
+ "prayer.isha": "इशा"
 }

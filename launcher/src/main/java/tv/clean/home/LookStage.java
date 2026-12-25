@@ -203,7 +203,7 @@ final class LookStage extends View {
         box(47, 16.7f, 36.6f, 36.6f, 4.6f, card); dots(format(now, "EEEE"), 50, 22, 3, ink, 30, 0); circle(79.5f, 21, 0.8f, red);
         dots(format(now, "d"), 50, 40, 16, ink, 32, 0); text(format(now, "MMMM yyyy"), 50, 46, 2.2f, 500, Ui.a(0xB3, ink), 31);
         box(86, 16.7f, 36.6f, 36.6f, 4.6f, card); Object[] n = look.b("min_prayer", true) ? Prayer.next(h) : null;
-        dots(n == null ? "27°" : String.valueOf(n[0]), 89, 24, 3.4f, ink, 31, 0); if (n != null) dots(clock(at((Long) n[1])), 89, 37, 8, ink, 32, 0);
+        dots(n == null ? "27°" : Prayer.label(h, n[0]), 89, 24, 3.4f, ink, 31, 0); if (n != null) dots(clock(at((Long) n[1])), 89, 37, 8, ink, 32, 0);
         for (int i = 0; i < 5; i++) circle(90 + i * 4, 48, 0.8f, i == 3 ? red : Ui.a(i < 3 ? 0x55 : 0xCC, ink));
         for (int i = 0; i < 4; i++) { box(125, 16.7f + i * 9.4f, 27, 8.4f, 4.2f, i == 3 ? ink : card); circle(129.4f, 20.9f + i * 9.4f, 1.1f, i == 3 ? page : ink); box(133, 20.2f + i * 9.4f, 13, 1.4f, 0.7f, Ui.a(0x99, i == 3 ? page : ink)); }
         circle(8.8f, 61.3f, 0.8f, red); dots(NAMES.isEmpty() ? "ONCE" : NAMES.get(0), 11, 62.5f, 3.2f, ink, 60, 0);
@@ -314,5 +314,5 @@ final class LookStage extends View {
     private String clock(Calendar t) { return format(t, Acct.clockPattern(h, false)); }
     private String date(Calendar t) { return format(t, "EEEE, d MMMM"); }
     private String format(Calendar t, String pattern) { SimpleDateFormat f = new SimpleDateFormat(pattern, Locale.forLanguageTag(lang)); f.setTimeZone(t.getTimeZone()); return f.format(new Date(t.getTimeInMillis())); }
-    private String hello(Calendar t) { String g = "kids".equals(variant()) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, t.get(Calendar.HOUR_OF_DAY)), n = Cfg.s(h, "user_name", R.string.user_name); return n.isEmpty() || "kids".equals(variant()) ? g : g + ", " + n; }
+    private String hello(Calendar t) { return "kids".equals(variant()) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, t.get(Calendar.HOUR_OF_DAY), Cfg.s(h, "user_name", R.string.user_name)); }
 }

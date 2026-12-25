@@ -387,10 +387,10 @@
  "fix.unreachable": "Der Fernseher antwortet nicht",
  "fix.unreachable_do": "Schalte den Fernseher ein und prüfe, ob beide Geräte dasselbe Wi-Fi nutzen und kein Gastnetzwerk.",
  "greet.day": "Guten Tag",
- "greet.evening": "Guten Abend",
+ "greet.evening": "Guten Tag",
  "greet.hello": "Hallo, %s!",
  "greet.morning": "Guten Morgen",
- "greet.night": "Gute Nacht",
+ "greet.night": "Guten Abend",
  "greet.subtitle": "%s · worauf hast du heute Lust?",
  "guard.close": "Schließen",
  "guard.open_downloads": "Download-Seite öffnen",
@@ -2156,5 +2156,12 @@
  "tidy.refused": "Dieser TV erlaubt das nicht.",
  "tidy.none": "Keine App von unserer Liste ist auf diesem TV.",
  "tidy.clean": "Alle bedenkenlosen sind aus.",
- "tv.picture": "Bild"
+ "tv.picture": "Bild",
+ "prayer.imsak": "Imsak",
+ "prayer.fajr": "Fadschr",
+ "prayer.sunrise": "Sonnenaufgang",
+ "prayer.dhuhr": "Dhuhr",
+ "prayer.asr": "Asr",
+ "prayer.maghrib": "Maghrib",
+ "prayer.isha": "Ischa"
 }

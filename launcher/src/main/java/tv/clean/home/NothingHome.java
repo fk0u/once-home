@@ -89,11 +89,20 @@ final class NothingHome extends CleanHome {
         col = new LinearLayout(h); col.setOrientation(LinearLayout.VERTICAL); col.setClipChildren(false);
         at(col, EDGE + 3 * (SIDE + GAP), TOPY, 162, SIDE);
         ports = Inputs.list(h);
+        shortCuts();
+    }
+
+    private boolean forKids;
+    /** The column on the right. A child's has no Wi-Fi or Bluetooth, so it is made again when the profile changes. */
+    private void shortCuts() {
+        while (boxes.size() > wide) { int l = boxes.size() - 1; boxes.remove(l); names.remove(l); acts.remove(l); }
+        col.removeAllViews(); cutText.clear(); cutIcon.clear(); cutKind.clear(); forKids = h.kids();
         if (!h.kids()) cut(0, R.drawable.ic_wifi, "tv.cc_wifi", () -> h.openSheet(new Sheets.Popup(h, Sheets.Popup.WIFI)));
         if (!ports.isEmpty()) cut(1, R.drawable.clean_ic_input, "tv.clean_inputs", () -> { if (ports.size() == 1) Inputs.open(h, ports.get(0).id); else h.openSheet(new Sheets.Popup(h, Sheets.Popup.INPUT)); });
         else if (!h.kids()) cut(2, R.drawable.ic_bluetooth, "tv.cc_bluetooth", () -> h.openSheet(new Sheets.Popup(h, Sheets.Popup.BT))); // a box or stick has no ports of its own
         cut(3, R.drawable.ic_clock, "tv.cc_sleep_timer", () -> { h.stepSleep(1); refresh(); });
         cut(4, R.drawable.ic_toggles, "tv.dot_quick", h::openControl);
+        lastCut = Math.min(lastCut, boxes.size() - wide - 1); mid = Math.min(mid, boxes.size() - 1);
     }
 
     /** A widget is shown at place [i] of the row. */
@@ -153,7 +162,7 @@ final class NothingHome extends CleanHome {
         if (Lock.Profiles.enabled(h).length > 1 || h.kids() || h.guest()) avatarPill();
         pillIndex = Math.max(0, Math.min(pillIndex, pillViews.size() - 1));
         for (TextView t : pillViews) stylePill(t, false);
-        if (cutText != null && dock != null) { cuts(); render(false); }
+        if (cutText != null && dock != null) { if (forKids != h.kids()) shortCuts(); cuts(); render(false); }
     }
 
     @Override void stylePill(TextView t, boolean focused) {
@@ -307,8 +316,8 @@ final class NothingHome extends CleanHome {
         android.content.SharedPreferences c = Cfg.p(h); TimeZone tz = Prayer.tz(h); Locale loc = Locale.forLanguageTag(lang); Calendar now = Calendar.getInstance(tz);
         String pat = Acct.clockPattern(h, false); time.setText(form(pat, loc, tz, now.getTimeInMillis()).toUpperCase(loc));
         time.measure(0, 0); ((LayoutParams) hello.getLayoutParams()).leftMargin = (int) px(EDGE + 14) + time.getMeasuredWidth(); hello.requestLayout();
-        String who = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name), hi = I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
-        hello.setText(who.isEmpty() ? hi : hi + ", " + who); hello.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
+        String who = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name), hi = I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY), who);
+        hello.setText(hi); hello.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
 
         fit(day, form("EEEE", loc, tz, now.getTimeInMillis()).toUpperCase(loc)); fit(number, String.valueOf(now.get(Calendar.DAY_OF_MONTH))); fit(month, form("MMMM yyyy", loc, tz, now.getTimeInMillis()));
         String hj = c.getBoolean("min_hijri", true) ? Hijri.today(lang, tz) : ""; hijri.setText(hj);
@@ -319,7 +328,7 @@ final class NothingHome extends CleanHome {
 
         if (n != null) {
             boolean islam = Prayer.islam(h);
-            nextHead.setText(I18n.get(lang, islam ? "tv.min_prayer" : "faith.schedule")); fit(nextName, String.valueOf(n[0]).toUpperCase(loc));
+            nextHead.setText(I18n.get(lang, islam ? "tv.min_prayer" : "faith.schedule")); fit(nextName, Prayer.label(h, n[0]).toUpperCase(loc));
             fit(nextAt, form(pat, loc, tz, (Long) n[1]).toUpperCase(loc)); nextIn.setText(Prayer.countdown(h, (Long) n[1]));
             List<Long> all = new ArrayList<>(); for (Map.Entry<String, Long> t : Prayer.times(h).entrySet()) if (!islam || Prayer.adzanCapable(t.getKey())) all.add(t.getValue());
             beads.set(all, (Long) n[1]); act(2, "tv.home_chip_prayer", h::openPrayer);
@@ -405,7 +414,7 @@ final class NothingHome extends CleanHome {
             Locale loc = Locale.forLanguageTag(lang); long now = System.currentTimeMillis(); android.content.Context c = getContext();
             day.setText(form("EEEE d", loc, tz, now).toUpperCase(loc));
             String hj = Hijri.today(lang, tz); date.setText(form("MMMM yyyy", loc, tz, now) + (hj.isEmpty() ? "" : "\n" + hj));
-            Object[] n = Prayer.next(c); next.setText(n == null ? "" : n[0] + "  " + form(Acct.clockPattern(c, false), loc, tz, (Long) n[1]) + "  ·  " + Prayer.countdown(c, (Long) n[1]));
+            Object[] n = Prayer.next(c); next.setText(n == null ? "" : Prayer.label(c, n[0]) + "  " + form(Acct.clockPattern(c, false), loc, tz, (Long) n[1]) + "  ·  " + Prayer.countdown(c, (Long) n[1]));
             float step = getResources().getDisplayMetrics().widthPixels / 960f * 4; int[] x = {0, 1, 2, 1, 0, -1, -2, -1}, y = {-1, 0, 1, 2, 1, 0, -1, -2};
             in.setTranslationX(x[turn % 8] * step); in.setTranslationY(y[turn % 8] * step); turn++;
         }

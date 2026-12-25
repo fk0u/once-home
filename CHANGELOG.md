@@ -68,6 +68,14 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - HP: saat mengetik IP TV, tombol di papan ketik langsung menyambungkan.
 - **TV Android 6 dan 7: tulisan lebih tebal dan mudah dibaca.** Sebelumnya semua huruf tampil sangat tipis.
 - TV Android 6: ikon Bluetooth, centang, silang, panah kembali, dan sebelas ikon lain kini tampil utuh.
+- **TV dalam bahasa Arab: Beranda dan semua halaman kini tertata rapi.** Sebelumnya ubin aplikasi, Pengaturan, dan Pencarian bertumpuk di tepi kanan layar.
+- TV dan desktop: nama waktu sholat mengikuti bahasa yang dipilih, di 16 bahasa. Sebelumnya selalu Subuh, Dzuhur, Ashar.
+- Sapaan malam di bahasa lain sekarang sapaan saat bertemu, misalnya "Good evening", bukan ucapan sebelum tidur.
+- TV: di tema Nothing, tombol Wi-Fi dan Bluetooth langsung hilang dari Beranda begitu pindah ke profil Anak.
+- TV: kota yang dikirim dari aplikasi pemasang kini juga dipakai untuk jadwal sholat besok.
+- TV: di awal pemasangan, tombol kanan dari kolom pencarian langsung ke Lanjut.
+- HP: pemberitahuan ONCE kini juga masuk saat aplikasinya tertutup. Sebelumnya pengecekannya di latar belakang tidak pernah berjalan.
+- HP Android 8: halaman Remote Bluetooth menampilkan keterangan bahwa HP-nya belum didukung, tidak lagi menutup aplikasi.
 
 ## 4.0.9
 

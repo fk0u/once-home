@@ -837,9 +837,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         minClock.setText(clock.getText());
         boolean greet = c.getBoolean("min_greet", false);
         if (greet) { // its own switch, independent of the classic greeting setting
-            String hello = tech.kousozo.tahoetv.core.I18n.greeting(lang, Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY));
-            String name = guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name);
-            minGreet.setText(name.isEmpty() ? hello : hello + ", " + name);
+            minGreet.setText(tech.kousozo.tahoetv.core.I18n.greeting(lang, Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY), guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name)));
         }
         minGreet.setVisibility(greet ? View.VISIBLE : View.GONE);
         SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.forLanguageTag(lang)); df.setTimeZone(tz);
@@ -875,7 +873,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (n == null) return "";
         SimpleDateFormat pf = new SimpleDateFormat("HH.mm", Locale.forLanguageTag(lang));
         pf.setTimeZone(Prayer.tz(this));
-        return n[0] + "  " + pf.format(new Date((Long) n[1]));
+        return Prayer.label(this, n[0]) + "  " + pf.format(new Date((Long) n[1]));
     }
 
     // ---------------------------------------------------------------- data
@@ -924,10 +922,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         ui.removeCallbacks(secondTick);
         if (Acct.clockSeconds(this) && !Cfg.lite(this)) ui.postDelayed(secondTick, 1000);
         int h = Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY);
-        String g = tech.kousozo.tahoetv.core.I18n.greeting(lang, h);
-        String name = guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name);
+        String g = tech.kousozo.tahoetv.core.I18n.greeting(lang, h, guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name));
         if (tv.clean.home.theme.Variant.kids(this)) g = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.greet_kids"); // Kids variation: "Halo, Kakak!"
-        greeting.setText(!Acct.greeting(this) ? "" : tv.clean.home.theme.Variant.kids(this) || name.isEmpty() ? g : g + ", " + name);
+        greeting.setText(Acct.greeting(this) ? g : "");
         updateChips();
         if (idle || row != 0 || focusedApp() == null) renderHero(); // at rest the hero is the greeting: its prayer countdown moves with the clock
         else if (minimal(this) && (minBox != null || clean != null)) minimalChrome(); // date and prayer countdown stay current while an app is focused
@@ -1916,7 +1913,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String date = df.format(new Date());
         String w = cur == null ? "" : Math.round(cur.optDouble("temperature_2m")) + "° " + Weather.text(this, cur.optInt("weather_code"));
         Object[] n = Prayer.next(this);
-        String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), Prayer.countdown(this, (Long) n[1]));
+        String p = n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", Prayer.label(this, n[0]), Prayer.countdown(this, (Long) n[1]));
         String meta = (phoneMedia != null ? phoneMedia.optString("title") + " — " + phoneMedia.optString("artist") + "  ·  " : "") + p;
         String city = Cfg.s(this, "city", R.string.city);
         if (hello && greeting.getText().length() > 0) { // "Selamat sore, Ani" with the date over it; weather, place and prayer in one line below
@@ -2230,6 +2227,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         pendingCenterKey = false;
         sheetView = v; sheet = (Sheet) v;
         updateFocusBlocking();
+        if (v instanceof Sheets.Grid) Ui.mirror(v); // laid out from start to end; the other sheets place from the left like Home
         root.addView(v, new FrameLayout.LayoutParams(-1, -1));
         long d = Ui.dur(this, Ui.SLOW);
         if (d <= 0) {
@@ -2238,7 +2236,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
         if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) { // Control Center: scrim fades, the panel slides in from the right
             View p = ((Sheets.Grid) v).scroll;
-            float edge = root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f; // END is the left edge in Arabic
+            float edge = v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f; // END is the left edge in Arabic
             v.setAlpha(0); p.setTranslationX(edge * W * 0.5f);
             v.animate().alpha(1).setDuration(Ui.dur(this, Ui.MED)).setInterpolator(Ui.out()).start();
             p.animate().translationX(0).setDuration(d).setInterpolator(Ui.drawer()).start();
@@ -2266,7 +2264,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (d <= 0) {
             root.removeView(v);
         } else {
-            if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) ((Sheets.Grid) v).scroll.animate().translationX((root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f) * W * 0.25f).setDuration(d).setInterpolator(Ui.out()).start();
+            if (v instanceof Sheets.Grid && ((Sheets.Grid) v).fromEnd) ((Sheets.Grid) v).scroll.animate().translationX((v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f) * W * 0.25f).setDuration(d).setInterpolator(Ui.out()).start();
             v.animate().alpha(0).setDuration(d).setInterpolator(Ui.out()).withEndAction(() -> root.removeView(v)).start();
         }
     }

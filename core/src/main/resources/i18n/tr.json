@@ -387,10 +387,10 @@
  "fix.unreachable": "TV yanıt vermiyor",
  "fix.unreachable_do": "TV'yi açın ve her iki cihazın da misafir ağı değil, aynı Wi-Fi ağında olduğunu kontrol edin.",
  "greet.day": "İyi günler",
- "greet.evening": "İyi akşamlar",
+ "greet.evening": "İyi günler",
  "greet.hello": "Merhaba, %s!",
  "greet.morning": "Günaydın",
- "greet.night": "İyi geceler",
+ "greet.night": "İyi akşamlar",
  "greet.subtitle": "%s · bugün ne izlemek istersiniz?",
  "guard.close": "Kapat",
  "guard.open_downloads": "İndirme sayfasını aç",
@@ -2156,5 +2156,12 @@
  "tidy.refused": "Bu TV izin vermiyor.",
  "tidy.none": "Listemizdeki uygulamaların hiçbiri bu TV'de yok.",
  "tidy.clean": "Güvenli olanların hepsi kapalı.",
- "tv.picture": "Görüntü"
+ "tv.picture": "Görüntü",
+ "prayer.imsak": "İmsak",
+ "prayer.fajr": "Sabah",
+ "prayer.sunrise": "Güneş",
+ "prayer.dhuhr": "Öğle",
+ "prayer.asr": "İkindi",
+ "prayer.maghrib": "Akşam",
+ "prayer.isha": "Yatsı"
 }

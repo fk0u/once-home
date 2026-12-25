@@ -387,10 +387,10 @@
  "fix.unreachable": "TV không phản hồi",
  "fix.unreachable_do": "Bật TV lên và kiểm tra xem cả hai thiết bị có dùng chung Wi-Fi (không phải mạng khách) hay không.",
  "greet.day": "Chào buổi chiều",
- "greet.evening": "Chào buổi tối",
+ "greet.evening": "Chào buổi chiều",
  "greet.hello": "Xin chào, %s!",
  "greet.morning": "Chào buổi sáng",
- "greet.night": "Chúc ngủ ngon",
+ "greet.night": "Chào buổi tối",
  "greet.subtitle": "%s · hôm nay bạn muốn xem gì?",
  "guard.close": "Đóng",
  "guard.open_downloads": "Mở trang tải xuống",
@@ -2156,5 +2156,12 @@
  "tidy.refused": "TV này không cho phép.",
  "tidy.none": "TV này không có ứng dụng nào trong danh sách của chúng tôi.",
  "tidy.clean": "Các ứng dụng an toàn đều đã tắt.",
- "tv.picture": "Hình ảnh"
+ "tv.picture": "Hình ảnh",
+ "prayer.imsak": "Imsak",
+ "prayer.fajr": "Fajr",
+ "prayer.sunrise": "Mặt trời mọc",
+ "prayer.dhuhr": "Dhuhr",
+ "prayer.asr": "Asr",
+ "prayer.maghrib": "Maghrib",
+ "prayer.isha": "Isha"
 }

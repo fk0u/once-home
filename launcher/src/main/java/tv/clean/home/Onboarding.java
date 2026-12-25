@@ -118,6 +118,7 @@ public class Onboarding extends Activity {
         FrameLayout.LayoutParams lgl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lgl.leftMargin = px(140); lgl.bottomMargin = px(64);
         root.addView(legend, lgl);
         Ui.direction(root);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> Ui.startLeft(root)); // the language is chosen on this very screen
         setContentView(root);
         open = this;
         render();
@@ -135,7 +136,7 @@ public class Onboarding extends Activity {
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_RIGHT && footer != null && footer.getChildCount() > 0) {
             View f = getCurrentFocus(); // ▶ on a row: straight to Next, without scrolling past 200 countries
-            if (f instanceof TextView && !(f instanceof EditText) && f.getParent() == list) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
+            if (f instanceof TextView && f.getParent() == list && (!(f instanceof EditText) || ((EditText) f).getSelectionEnd() >= ((EditText) f).length())) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
         }
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && getCurrentFocus() instanceof EditText) {
             View f = getCurrentFocus(); // ▼ from a search box: to the first result (or the buttons), with the keyboard put away

@@ -387,10 +387,10 @@
  "fix.unreachable": "Телевизор не отвечает",
  "fix.unreachable_do": "Включите телевизор и проверьте, что оба устройства в одной сети Wi-Fi, а не в гостевой.",
  "greet.day": "Добрый день",
- "greet.evening": "Добрый вечер",
+ "greet.evening": "Добрый день",
  "greet.hello": "Привет, %s!",
  "greet.morning": "Доброе утро",
- "greet.night": "Доброй ночи",
+ "greet.night": "Добрый вечер",
  "greet.subtitle": "%s · что посмотрим сегодня?",
  "guard.close": "Закрыть",
  "guard.open_downloads": "Открыть страницу загрузки",
@@ -2082,5 +2082,12 @@
  "tidy.refused": "Этот телевизор не разрешает.",
  "tidy.none": "Приложений из нашего списка на этом телевизоре нет.",
  "tidy.clean": "Все безопасные уже отключены.",
- "tv.picture": "Изображение"
+ "tv.picture": "Изображение",
+ "prayer.imsak": "Имсак",
+ "prayer.fajr": "Фаджр",
+ "prayer.sunrise": "Восход",
+ "prayer.dhuhr": "Зухр",
+ "prayer.asr": "Аср",
+ "prayer.maghrib": "Магриб",
+ "prayer.isha": "Иша"
 }

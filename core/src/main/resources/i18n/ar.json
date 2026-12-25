@@ -390,7 +390,7 @@
  "greet.evening": "مساء الخير",
  "greet.hello": "مرحبًا، %s!",
  "greet.morning": "صباح الخير",
- "greet.night": "تصبح على خير",
+ "greet.night": "مساء الخير",
  "greet.subtitle": "%s · ماذا تودّ أن تشاهد اليوم؟",
  "guard.close": "إغلاق",
  "guard.open_downloads": "افتح صفحة التنزيل",
@@ -2082,5 +2082,12 @@
  "tidy.refused": "هذا التلفاز لا يسمح بذلك.",
  "tidy.none": "لا يوجد على هذا التلفاز أي تطبيق من قائمتنا.",
  "tidy.clean": "كل التطبيقات الآمنة متوقفة.",
- "tv.picture": "الصورة"
+ "tv.picture": "الصورة",
+ "prayer.imsak": "الإمساك",
+ "prayer.fajr": "الفجر",
+ "prayer.sunrise": "الشروق",
+ "prayer.dhuhr": "الظهر",
+ "prayer.asr": "العصر",
+ "prayer.maghrib": "المغرب",
+ "prayer.isha": "العشاء"
 }

@@ -286,12 +286,7 @@ object Web {
     fun prayer(lat: Double, lon: Double, method: Int = 20, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(), lang: String = "id"): List<Pair<String, String>> = runCatching {
         val t = JSONObject(get("https://api.aladhan.com/v1/timings/" + LocalDate.now(zone).format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) +
             "?latitude=$lat&longitude=$lon&method=$method&timezonestring=" + enc(zone.id))).getJSONObject("data").getJSONObject("timings")
-        val names = when (lang) {
-            "en" -> listOf("Fajr" to "Fajr", "Dhuhr" to "Dhuhr", "Asr" to "Asr", "Maghrib" to "Maghrib", "Isha" to "Isha")
-            "zh" -> listOf("晨礼" to "Fajr", "晌礼" to "Dhuhr", "晡礼" to "Asr", "昏礼" to "Maghrib", "宵礼" to "Isha")
-            else -> listOf("Subuh" to "Fajr", "Dzuhur" to "Dhuhr", "Ashar" to "Asr", "Maghrib" to "Maghrib", "Isya" to "Isha")
-        }
-        names.map { (label, key) -> label to t.getString(key).take(5) }
+        listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha").map { I18n.get(lang, "prayer." + it.lowercase()) to t.getString(it).take(5) }
     }.getOrDefault(emptyList())
 
     data class Hero(val title: String, val sub: String, val image: String, val url: String, val source: String)
