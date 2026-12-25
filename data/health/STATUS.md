@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-25T22:01:19Z`
-- **Last Checked (WIB):** `2026-12-26 05:01:19 WIB`
-- **Batch Slot:** `44`
-- **Servers Online:** `3/9`
-- **Channels Probed:** `80` (🟢 Live: `44` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `36`)
-- **Average Live Latency:** `927 ms`
+- **Last Checked (UTC):** `2026-12-25T22:31:27Z`
+- **Last Checked (WIB):** `2026-12-26 05:31:27 WIB`
+- **Batch Slot:** `45`
+- **Servers Online:** `8/9`
+- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `16`)
+- **Average Live Latency:** `455 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 148 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 266 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟡 blocked | 503 | 37 ms | HTTP 503 (WAF/geo) |
-| DhanyTV OTT | `m3u` | 🟡 blocked | 503 | 36 ms | HTTP 503 (WAF/geo) |
-| Windo Zalmi | `m3u` | 🟡 blocked | 503 | 38 ms | HTTP 503 (WAF/geo) |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 938 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟡 blocked | 503 | 37 ms | HTTP 503 (WAF/geo) |
-| EPG DhanyTV | `epg` | 🟡 blocked | 503 | 34 ms | HTTP 503 (WAF/geo) |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 249 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 78 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 19 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 87 ms | 2552 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 98 ms | 2464 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 69 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 76 ms | 104 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 72 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 381 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 62 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 409 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 431 ms |
-| Ficom Channel (720p) | `iptv-org-id` | 🟢 live | 200 | 556 ms |
-| Duta TV (360p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 561 ms |
-| Dhoho TV (720p) | `iptv-org-id` | 🟢 live | 200 | 569 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 573 ms |
-| Jawa Pos TV Jakarta (720p) | `iptv-org-id` | 🟢 live | 200 | 573 ms |
-| Jek TV (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 575 ms |
-| JTV Kediri (1080p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 577 ms |
-| Kilisuci TV | `iptv-org-id` | 🟢 live | 200 | 602 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 615 ms |
-| Efarina TV (720p) | `iptv-org-id` | 🟢 live | 200 | 624 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 629 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 640 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 643 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 649 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 650 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 650 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 655 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 666 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 685 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 699 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 709 ms |
-| Jambi TV | `iptv-org-id` | 🟢 live | 200 | 783 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 791 ms |
-| Lingkar TV | `iptv-org-id` | 🟢 live | 200 | 805 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 813 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 819 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 832 ms |
-| Kids TV | `iptv-org-id` | 🟢 live | 200 | 844 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 845 ms |
-| Dens Food Channel [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 898 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 1003 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 1039 ms |
-| I Am Channel (576p) | `iptv-org-id` | 🟢 live | 200 | 1059 ms |
-| DMI TV (576i) | `iptv-org-id` | 🟢 live | 200 | 1097 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 1188 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1190 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1421 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1499 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 1523 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 2436 ms |
-| Indonesiana.TV (720p) | `iptv-org-id` | 🟢 live | 200 | 2908 ms |
-| Madani TV (720p) | `iptv-org-id` | 🟢 live | 200 | 3076 ms |
-| FTV (Taiwan) (720p) [Not 24/7] | `iptv-org-id` | 🔴 dead | 0 | 56 ms |
-| MDTV (1080p) | `iptv-org-id` | 🔴 dead | 404 | 96 ms |
-| Dens ShowBiz [Geo-blocked] | `iptv-org-id` | 🔴 dead | 0 | 276 ms |
-| TVRI (480p) [Geo-blocked] | `iptv-org-id` | 🔴 dead | 0 | 328 ms |
-| Fajar TV (720p) [Not 24/7] | `iptv-org-id` | 🔴 dead | 404 | 381 ms |
-| JTV Madura (480p) [Not 24/7] | `iptv-org-id` | 🔴 dead | 404 | 381 ms |
+| South Park: Cartman Collection | `dhanytv` | 🟢 live | 200 | 25 ms |
+| South Park: Colección Cartman | `dhanytv` | 🟢 live | 200 | 25 ms |
+| South Park: Kenny Collection | `dhanytv` | 🟢 live | 200 | 25 ms |
+| South Park: Kyle Collection | `dhanytv` | 🟢 live | 200 | 25 ms |
+| South Park: Welcome to Canada! | `dhanytv` | 🟢 live | 200 | 25 ms |
+| SPIEGEL TV | `dhanytv` | 🟢 live | 200 | 25 ms |
+| SpongeBob SquarePants | `dhanytv` | 🟢 live | 200 | 25 ms |
+| Star Trek: Deep Space Nine | `dhanytv` | 🟢 live | 200 | 26 ms |
+| South Park: Colección Kyle | `dhanytv` | 🟢 live | 200 | 27 ms |
+| SpongeBob | `dhanytv` | 🟢 live | 200 | 27 ms |
+| Star Trek: Enterprise | `dhanytv` | 🟢 live | 200 | 27 ms |
+| Star Trek: Fansens favoriter | `dhanytv` | 🟢 live | 200 | 27 ms |
+| South Park Versión Original | `dhanytv` | 🟢 live | 200 | 28 ms |
+| South Park: Halloween | `dhanytv` | 🟢 live | 200 | 28 ms |
+| Spin City | `dhanytv` | 🟢 live | 200 | 28 ms |
+| South Park En Français | `dhanytv` | 🟢 live | 200 | 29 ms |
+| South Park: Butters Collection | `dhanytv` | 🟢 live | 200 | 29 ms |
+| South Park: Original Version | `dhanytv` | 🟢 live | 200 | 29 ms |
+| Space Live | `dhanytv` | 🟢 live | 200 | 30 ms |
+| Stand-up Comedy | `dhanytv` | 🟢 live | 200 | 30 ms |
+| Star Trek: The Klingon Logs | `dhanytv` | 🟢 live | 200 | 30 ms |
+| Star Trek en español | `dhanytv` | 🟢 live | 200 | 31 ms |
+| South Park: Colección Kenny | `dhanytv` | 🟢 live | 200 | 32 ms |
+| Star Trek: Discovery | `dhanytv` | 🟢 live | 200 | 33 ms |
+| South Park Armageddon | `dhanytv` | 🟢 live | 200 | 46 ms |
+| South Park: Colección Stan | `dhanytv` | 🟢 live | 200 | 67 ms |
+| South Park Rockin' Out | `dhanytv` | 🟢 live | 200 | 104 ms |
+| South Park: Into the Stars | `dhanytv` | 🟢 live | 200 | 114 ms |
+| SPIEGEL TV Konflikte | `dhanytv` | 🟢 live | 200 | 119 ms |
+| Star Trek | `dhanytv` | 🟢 live | 200 | 132 ms |
+| SpongeBob Schwammkopf | `dhanytv` | 🟢 live | 200 | 134 ms |
+| Spike Pluto TV | `dhanytv` | 🟢 live | 200 | 137 ms |
+| Spike Outdoors | `dhanytv` | 🟢 live | 200 | 146 ms |
+| Star Trek: Fanfavoritter | `dhanytv` | 🟢 live | 200 | 147 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 268 ms |
+| South Park: Stan Collection | `dhanytv` | 🟢 live | 200 | 391 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 502 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 519 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 519 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 520 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 529 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 530 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 532 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 533 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 547 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 561 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 641 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 661 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 673 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 676 ms |
