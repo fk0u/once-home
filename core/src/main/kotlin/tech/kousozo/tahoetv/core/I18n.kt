@@ -1367,6 +1367,7 @@ object I18n {
         "tv.sport_soccer" to "Football",
         "tv.sport_basketball" to "Basketball",
         "tv.sport_badminton" to "Badminton",
+        "tv.sport_volleyball" to "Volleyball",
         "tv.font_outfit" to "Outfit",
         "tv.font_quicksand" to "Quicksand",
         "tv.font_system" to "System",
@@ -1417,9 +1418,6 @@ object I18n {
         "tv.wall_pick_daily" to "Daily photo",
         "tv.wall_mine_empty" to "No photos yet: on your phone open the ONCE remote → TV wallpaper",
         "tv.wall_received" to "Wallpaper received from your phone",
-        "tv.app_art" to "App icons",
-        "tv.app_art_theme" to "Drawn in the theme's style",
-        "tv.app_art_own" to "The apps' own banners",
         "tv.v1_weather" to "Weather",
         "tv.v1_calendar" to "Calendar",
         "tv.v1_playing" to "Now playing",
@@ -1594,7 +1592,7 @@ object I18n {
         "tv.lock_who_title" to "Who's watching?",
         "tv.lock_who_sub" to "Each profile has its own dock and history.",
         "tv.onboarding_phone_hint" to "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.",
-    ) + I18nPhone.EN + I18nMore.EN + I18nMirror.EN + I18nSend.EN
+    ) + I18nPhone.EN + I18nMore.EN + I18nMirror.EN + I18nSend.EN + I18nTv.EN
 
     private val ID = mapOf(
         "nav.home" to "Beranda",
@@ -2957,6 +2955,7 @@ object I18n {
         "tv.sport_soccer" to "Sepak bola",
         "tv.sport_basketball" to "Bola basket",
         "tv.sport_badminton" to "Bulu tangkis",
+        "tv.sport_volleyball" to "Bola voli",
         "tv.font_outfit" to "Outfit",
         "tv.font_quicksand" to "Quicksand",
         "tv.font_system" to "Sistem",
@@ -3007,9 +3006,6 @@ object I18n {
         "tv.wall_pick_daily" to "Foto harian",
         "tv.wall_mine_empty" to "Belum ada foto: di HP buka remote ONCE → Wallpaper TV",
         "tv.wall_received" to "Wallpaper diterima dari HP",
-        "tv.app_art" to "Ikon aplikasi",
-        "tv.app_art_theme" to "Digambar sesuai gaya tema",
-        "tv.app_art_own" to "Banner asli aplikasi",
         "tv.v1_weather" to "Cuaca",
         "tv.v1_calendar" to "Kalender",
         "tv.v1_playing" to "Sedang diputar",
@@ -3184,7 +3180,7 @@ object I18n {
         "tv.lock_who_title" to "Siapa yang menonton?",
         "tv.lock_who_sub" to "Setiap profil punya dock dan riwayatnya sendiri.",
         "tv.onboarding_phone_hint" to "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.",
-    ) + I18nPhone.ID + I18nMore.ID + I18nMirror.ID + I18nSend.ID
+    ) + I18nPhone.ID + I18nMore.ID + I18nMirror.ID + I18nSend.ID + I18nTv.ID
 
     private val ZH = mapOf(
         "nav.home" to "首页",
@@ -4547,6 +4543,7 @@ object I18n {
         "tv.sport_soccer" to "足球",
         "tv.sport_basketball" to "篮球",
         "tv.sport_badminton" to "羽毛球",
+        "tv.sport_volleyball" to "排球",
         "tv.font_outfit" to "Outfit",
         "tv.font_quicksand" to "Quicksand",
         "tv.font_system" to "系统",
@@ -4597,9 +4594,6 @@ object I18n {
         "tv.wall_pick_daily" to "每日照片",
         "tv.wall_mine_empty" to "还没有照片：在手机上打开 ONCE 遥控器 → 电视壁纸",
         "tv.wall_received" to "已收到手机发送的壁纸",
-        "tv.app_art" to "应用图标",
-        "tv.app_art_theme" to "按主题风格绘制",
-        "tv.app_art_own" to "应用自带横幅",
         "tv.v1_weather" to "天气",
         "tv.v1_calendar" to "日历",
         "tv.v1_playing" to "正在播放",
@@ -4774,7 +4768,7 @@ object I18n {
         "tv.lock_who_title" to "谁在看电视？",
         "tv.lock_who_sub" to "每个档案都有各自的程序坞和观看历史。",
         "tv.onboarding_phone_hint" to "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。",
-    ) + I18nPhone.ZH + I18nMore.ZH + I18nMirror.ZH + I18nSend.ZH
+    ) + I18nPhone.ZH + I18nMore.ZH + I18nMirror.ZH + I18nSend.ZH + I18nTv.ZH
 
     /** Built-in, always-complete tables. */
     internal val BUILT_IN = mapOf("en" to EN, "id" to ID, "zh" to ZH)

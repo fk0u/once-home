@@ -67,7 +67,7 @@ object Scan {
         val adb = 5555 in open
         val info = if (8765 in open) info(ip) else null
         if (adb || info != null || 6466 in open) {
-            val name = info?.optString("model")?.takeIf { it.isNotBlank() } ?: castName(ip) ?: runCatching { InetAddress.getByName(ip).canonicalHostName }.getOrNull()
+            val name = info?.optString("model")?.takeIf { it.isNotBlank() }?.let { DeviceBook.name(it) } ?: castName(ip) ?: runCatching { InetAddress.getByName(ip).canonicalHostName }.getOrNull()
             return Found(ip, name, info?.optString("version"), adb, info != null)
         }
         if (8001 in open) json("http://$ip:8001/api/v2/")?.optJSONObject("device")?.takeIf { it.optString("type").contains("Samsung", true) || it.optString("OS") == "Tizen" }

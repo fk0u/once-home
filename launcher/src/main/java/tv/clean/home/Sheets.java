@@ -603,7 +603,7 @@ final class Sheets {
         @Override void fill() {
             Home h = home;
             String lang = TvViewer.get(h).getLanguage();
-            header(I18n.get(lang, app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
+            header(I18n.get(lang, app.port ? "tv.clean_inputs" : app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
             add(new Item(app.module != null ? R.drawable.ic_download : R.drawable.ic_play, I18n.get(lang, app.module != null ? "common.install" : "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, tile ? h.focusedTile() : null); }).wide());
             if (h.kids()) return;
             if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {
@@ -626,8 +626,9 @@ final class Sheets {
             } else if (pins.size() < HomeDock.dockSlotCap(h)) // the pinned ones: Classic's row also lists every other app
                 add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());
             else add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.dock_full"), I18n.get(lang, "tv.dock_remove_one", String.valueOf(HomeDock.dockSlotCap(h))), null).wide());
+            if (!h.guest()) add(new Item(R.drawable.ic_image, I18n.get(lang, "tv.pack_title"), null, () -> { h.closeSheet(); h.openSheet(new PackSheet(h, app)); }).wide());
             Item info = new Item(R.drawable.ic_info, I18n.get(lang, "tv.info"), null, () -> { h.closeSheet(); h.start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg))); });
-            if (app.module != null) { /* not installed yet: no app info or uninstall, OK installs it */ }
+            if (app.module != null || app.port) { /* not installed yet, or not an app at all: no app info or uninstall */ }
             else if (app.system) add(info.wide());
             else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
         }

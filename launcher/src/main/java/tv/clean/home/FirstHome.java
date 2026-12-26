@@ -754,7 +754,8 @@ final class FirstHome extends FrameLayout {
         } else {
             label = a.label;
             ThemeArt.Brand b = ThemeArt.brand(a);
-            if (LiveTv.PKG.equals(a.pkg)) { base = 0xFF1E8BF0; glyph = R.drawable.ic_tv; }
+            if (Pack.style(h, a.pkg) != null && a.real != null) { base = Ui.average(a.real) | 0xFF000000; art = a.real; } // it wears the pack
+            else if (LiveTv.PKG.equals(a.pkg)) { base = 0xFF1E8BF0; glyph = R.drawable.ic_tv; }
             else if (kGames(a)) { base = 0xFF34C759; glyph = R.drawable.ic_gamepad_2; }
             else if (kMusic(a)) { base = 0xFFFF8A1E; glyph = R.drawable.ic_music; shelf = "film"; }
             else if (a.real != null) { base = Ui.average(a.real) | 0xFF000000; art = a.real; real = true; } // the app's own TV banner, under the 2013 glass
@@ -938,7 +939,7 @@ final class FirstHome extends FrameLayout {
         ImageView iv = new ImageView(h); iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         ThemeArt.Brand b = ThemeArt.on(h) ? ThemeArt.brand(a) : null;
         if (a == null) { iv.setImageResource(R.drawable.ic_layout_grid); iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); }
-        else if (b != null) { iv.setImageResource(b.glyph); iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); }
+        else if (b != null) { if (b.art != null) iv.setImageDrawable(new Pack.Mark(h, b.art, tint)); else { iv.setImageResource(b.glyph); iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)); } }
         else { iv.setImageDrawable(a.banner); iv.setPadding(px(pad), px(pad), px(pad), px(pad)); }
         return iv;
     }

@@ -70,7 +70,7 @@ final class LookStage extends View {
 
     private void apps() {
         List<Home.App> l = new ArrayList<>(h.dock.subList(0, Math.min(8, h.dock.size())));
-        StringBuilder k = new StringBuilder(); for (Home.App a : l) k.append(a.pkg).append(' ');
+        StringBuilder k = new StringBuilder(Pack.sig(h)); for (Home.App a : l) k.append(a.pkg).append(' ');
         if (k.toString().equals(appsOf)) return;
         appsOf = k.toString(); String mine = appsOf;
         Net.local.execute(() -> {
@@ -78,7 +78,7 @@ final class LookStage extends View {
             for (Home.App a : l) try {
                 Drawable raw = HomeDock.rawIcon(h, h.getPackageManager(), a);
                 sq.add(shot(Tile.square(h, raw == null ? a.banner : raw), 72, 72));
-                Drawable d = a.real != null ? a.real : a.icon || a.banner == null ? Identity.banner(h, a, raw) : a.banner;
+                Drawable d = a.real != null ? a.real : a.icon || a.banner == null ? ThemeArt.drawn(h, a, HomeDock.ownIcon(h, h.getPackageManager(), a), 1f) : a.banner;
                 ban.add(shot(d, 144, 81)); names.add(a.label);
             } catch (RuntimeException | OutOfMemoryError ignored) { }
             h.ui.post(() -> {

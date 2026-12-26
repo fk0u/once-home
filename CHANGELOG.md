@@ -15,6 +15,11 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **16 bahasa.** Tambahan: Melayu, Thai, Vietnam, Prancis, Portugis (Brasil), Jerman, dan Turki. Bahasa Arab, Hindi, Korea, Jepang, Rusia, dan Spanyol kini lengkap, tidak lagi bercampur bahasa Inggris. Terjemahannya dibuat mesin; kalau ada yang janggal, laporkan ya.
 - TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
 - TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.
+- **TV: paket ikon dan banner ONCE.** 98 aplikasi populer, dari YouTube, Netflix, dan Vidio sampai VLC dan Plex, digambar ulang dengan satu gaya. Pilih ONCE Warna, Gelap, atau Terang di Setelan → Tampilan → Ikon dan banner, dan lihat contohnya langsung dengan aplikasi di TV-mu. Satu aplikasi juga bisa diatur sendiri: tahan OK di aplikasinya. Bawaannya tetap banner asli; paket ini mengisi aplikasi yang tidak punya.
+- **TV: Kenali remote.** ONCE mengenali perangkatmu dan menggambar remote aslinya, dari Xiaomi, Chromecast, TCL, Sony, dan Polytron sampai STB IndiHome dan TV box. Tekan tombolnya, dan tombol itu menyala di gambar beserta fungsinya di ONCE. Ada di Setelan → Perangkat, dan remote yang sama menyambut saat ONCE baru dipasang. Tombol yang belum dikenal tercatat di log TV.
+- TV: di Setelan, tombol atas dan bawah tidak lagi melompat ke daftar sebelah. Kanan selalu ke baris pertama.
+- HP: TV yang ditemukan tampil dengan nama yang dikenal, misalnya Mi TV Stick, bukan MiTV-AESP0.
+- TV: aplikasi yang sedang dipilih tampil dengan latar berwarna dan lambangnya yang besar, dan warna ubinnya tidak lagi memudar.
 - TV: aplikasi yang tidak punya banner mendapat banner dengan warna dan ikonnya sendiri. ONCE Live, Music, dan Karkade punya gambar khas masing-masing. Banner asli aplikasi tetap dipakai.
 - TV: Material Flow lebih rapi. Banner utama, kartu saluran, dan halaman detail memakai warna logo salurannya, dan banner aplikasi tampil utuh.
 - **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
@@ -46,6 +51,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: pesan saat memasang Musik dan Karkade, perangkat rumah, dan kiriman dari HP ikut bahasa TV, tidak lagi selalu bahasa Indonesia.
 - TV: tekanan arah gamepad yang cepat tetap terhitung di Beranda walau layarnya sedang sibuk, misalnya saat pratinjau saluran mulai tampil. Menahan arah atau stik sekarang terus bergerak, seperti di remote.
 - TV: hitungan mundur sholat dan cuaca di sapaan Beranda ikut berjalan saat TV didiamkan. Sebelumnya angkanya berhenti sampai tombol remote ditekan.
+- TV: **port HDMI dan AV jadi ubin** di Semua aplikasi, jadi PS4 atau dekoder bisa disematkan ke Dock dan dibuka sekali tekan (#323). TV Box dan stick tidak punya port seperti ini.
+- TV: pindah otomatis ke HDMI saat konsol dinyalakan kini juga jalan setelah TV baru dicolok atau dimulai ulang. Sebelumnya fitur ini mati kalau ONCE lebih dulu siap daripada port HDMI-nya (#323).
+- **Jadwal dan hasil bola voli** di panel pertandingan: liga putri Korea, serta liga putra dan putri Italia (#272). Pertandingan selesai yang skornya belum ada tidak lagi ditampilkan sebagai hasil.
 
 ## 4.0.9
 

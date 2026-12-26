@@ -216,6 +216,13 @@ final class Ui {
         return g;
     }
 
+    /** The same around a picture, which keeps its own colours: no glass over it. */
+    static android.graphics.drawable.Drawable focusFrame(Context c, float radius) {
+        android.graphics.drawable.GradientDrawable g = (android.graphics.drawable.GradientDrawable) focusRing(c, radius);
+        if (!highContrast(c)) g.setColor(0);
+        return g;
+    }
+
     /** Remote navigation click sound, when enabled in Control Center. */
     static void click(View v) {
         if (v == null || !Cfg.p(v.getContext()).getBoolean("click_sound", false)) return;

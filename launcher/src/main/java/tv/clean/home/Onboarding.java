@@ -130,6 +130,7 @@ public class Onboarding extends Activity {
     @Override protected void onPause() { Ui.applyTheme(this); super.onPause(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (helloArt != null && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { if (helloArt.isAttachedToWindow()) helloArt.light(e.getKeyCode()); else helloArt = null; }
         int k = Home.gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_RIGHT && footer != null && footer.getChildCount() > 0) {
@@ -345,29 +346,32 @@ public class Onboarding extends Activity {
     }
 
     /** First screen on a new TV: what ONCE is, how long setup takes, and how the remote works here. */
+    private RemoteArt helloArt;
     void welcome(FrameLayout root) {
-        LinearLayout w = new LinearLayout(this); w.setOrientation(LinearLayout.VERTICAL); w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(Cfg.lite(this) ? (Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM) : Ui.a(0xE6, Ui.BG_BOTTOM)); w.setClickable(true);
+        LinearLayout w = new LinearLayout(this); w.setGravity(Gravity.CENTER); // this TV's remote on the left, its keys light up as they are pressed
+        w.setBackgroundColor(Cfg.lite(this) ? (Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM) : Ui.a(0xF7, Ui.BG_BOTTOM)); w.setClickable(true);
+        helloArt = new RemoteArt(this, RemoteArt.mine(this)); LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(px(330), px(860)); al.setMarginEnd(px(110)); w.addView(helloArt, al);
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER); w.addView(col, new LinearLayout.LayoutParams(-2, -2));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setImageResource(R.mipmap.ic_launcher);
-        w.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
+        col.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
         TextView h = otv(72, 700, Ui.TEXT); h.setText(hint("welcome")); h.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(40); w.addView(h, hl);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(40); col.addView(h, hl);
         TextView sb = otv(28, 400, Ui.a(0xCC, Ui.SOFT)); sb.setText(hint("welcome_sub")); sb.setGravity(Gravity.CENTER); sb.setLineSpacing(0, 1.15f);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(1100), -2); bl.topMargin = px(20); w.addView(sb, bl);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(1000), -2); bl.topMargin = px(20); col.addView(sb, bl);
         LinearLayout keys = new LinearLayout(this); keys.setOrientation(LinearLayout.HORIZONTAL); keys.setGravity(Gravity.CENTER);
         for (String[] k : new String[][]{{"▲ ▼ ◀ ▶", hint("key_move")}, {"OK", hint("key_ok")}, {"↩", hint("key_back")}}) {
             LinearLayout chip = new LinearLayout(this); chip.setOrientation(LinearLayout.VERTICAL); chip.setGravity(Gravity.CENTER);
             chip.setPadding(px(32), px(20), px(32), px(20));
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(20)); g.setColor(Ui.a(0x1F, Ui.SOFT));
             chip.setBackground(g);
-            TextView kt = otv(32, 700, Ui.ACCENT); kt.setText(k[0]); chip.addView(kt);
-            TextView kd = otv(20, 500, Ui.a(0xCC, Ui.SOFT)); kd.setText(k[1]); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-2, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
+            TextView kt = otv(32, 700, Ui.ACCENT); kt.setText(k[0]); kt.setGravity(Gravity.CENTER); chip.addView(kt, new LinearLayout.LayoutParams(-1, -2));
+            TextView kd = otv(20, 500, Ui.a(0xCC, Ui.SOFT)); kd.setText(k[1]); kd.setGravity(Gravity.CENTER); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-1, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(px(260), -2); cp.leftMargin = cp.rightMargin = px(12);
             keys.addView(chip, cp);
         }
-        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.topMargin = px(56); w.addView(keys, kl);
+        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.topMargin = px(56); col.addView(keys, kl);
         LinearLayout btns = new LinearLayout(this); btns.setOrientation(LinearLayout.HORIZONTAL); btns.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2); btl.topMargin = px(56); w.addView(btns, btl);
+        LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2); btl.topMargin = px(56); col.addView(btns, btl);
         LinearLayout saved = footer; footer = btns; // reuse the footer button style
         button(tech.kousozo.tahoetv.core.I18n.get(language, "qr.setup_web_btn"), false, () -> { root.removeView(w); showSetupQr(); });
         button(i("ob.skip_setup"), false, this::finishSetup); // the suggested language, country and looks are fine as they are
