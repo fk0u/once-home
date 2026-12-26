@@ -5988,3 +5988,5 @@ http://op-flashcon-digdayahd-1.dens.tv/h/h233/index.m3u8
 #EXTINF:-1 tvg-id="AlQuran.Kareem.id" tvg-name="AlQuran Kareem" tvg-logo="https://aloula.faulio.com/storage/mediagallery/da/6c/fullhd_7eaf7e165c4cad5b3a45eff65d2011e18be5d670.png",AL QURAN KAREEM (Makkah live)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36
 http://op-flashcon-digdayahd-1.dens.tv/h/h15/index.m3u8
+#EXTINF:-1 group-title="Suplemen",Magna Channel
+https://edge.medcom.id/live-edge/smil:magna.smil/playlist.m3u8
