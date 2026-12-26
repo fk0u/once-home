@@ -218,7 +218,7 @@ final class Tonton extends FrameLayout implements Sheet {
 
     static Map<String, String> installed(Home h) {
         Map<String, String> m = new HashMap<>();
-        for (Home.App a : h.all) if (a.module == null && !a.builtin) m.put(a.pkg, a.label);
+        for (Home.App a : h.all) if (a.module == null && !a.builtin && !a.port) m.put(a.pkg, a.label);
         if (m.isEmpty()) for (String cat : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER}) // Home is still reading its apps
             for (android.content.pm.ResolveInfo r : h.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) m.put(r.activityInfo.packageName, String.valueOf(r.loadLabel(h.getPackageManager())));
         return m;
