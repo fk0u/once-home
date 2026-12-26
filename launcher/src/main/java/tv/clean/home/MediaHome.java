@@ -401,11 +401,8 @@ final class MediaHome extends FrameLayout {
     private void startGreeting() {
         ui.removeCallbacks(greetHold); greeting.animate().cancel(); greeting.setAlpha(1f); // an old line's fade must not clear the new one
         if (!Acct.greeting(home)) { greeting.setText(""); return; }
-        java.util.Calendar cal = java.util.Calendar.getInstance(Prayer.tz(home));
-        int h = cal.get(java.util.Calendar.HOUR_OF_DAY);
-        String k = h < 11 ? "greet.morning" : h < 15 ? "greet.day" : h < 18 ? "greet.evening" : "greet.night";
-        if (h >= 18 && h < 19) k = "greet.evening";
-        greetLines = new String[]{I18n.get(lang, k), "ONCE"};
+        int h = java.util.Calendar.getInstance(Prayer.tz(home)).get(java.util.Calendar.HOUR_OF_DAY);
+        greetLines = new String[]{I18n.greeting(lang, h), "ONCE"}; // the same words as Home's
         greetLine = 0; greetChar = 0;
         if (Ui.dur(home, Ui.MED) == 0) { greeting.setText(greetLines[0]); return; } // reduced motion: static
         ui.removeCallbacks(greetTick); ui.post(greetTick);
@@ -430,7 +427,7 @@ final class MediaHome extends FrameLayout {
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f)); // a little larger than the design: this is read from the sofa
-        t.setTypeface(Ui.font(home, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }
@@ -454,6 +451,9 @@ final class MediaHome extends FrameLayout {
                     l.navBg = 0xFF2B2930; l.navStroke = 0; l.tabOn = 0xFFD0BCFF; l.tabOnText = 0xFF381E72; l.tabFocus = 0xFF4A4458;
                     l.cardR = 28; l.ring = 0xFFD0BCFF; l.glow = 0xFFB69DF8; l.btn2 = 0xFF4A4458;
                     l.base = 0xFF141218; l.deep = 0xFF0F0D13; l.cardTint = 0xFF4F378B; l.bold = true; break;
+                case "nothing": // black, white and one red; no glow
+                    l.navBg = 0xFF1B1B1D; l.navStroke = 0; l.tabOnText = 0xFF111112; l.tabFocus = 0xFF3A3A3D; l.cardR = 24; l.ringW = 5; l.glow = 0; l.btn = 0xFFFFFFFF; l.btnText = 0xFF111112; l.btn2 = 0xFF1B1B1D;
+                    l.base = 0xFF000000; l.deep = 0xFF000000; l.cardTint = 0xFF1B1B1D; break;
                 case "mac": // macOS: a segmented control, system blue, 12pt corners
                     l.navBg = 0xCC2C2C2E; l.navStroke = 0x26FFFFFF; l.navR = 12; l.tabOn = 0xFF636366; l.tabOnText = 0xFFFFFFFF; l.tabR = 8; l.tabFocus = 0x400A84FF;
                     l.cardR = 12; l.ring = 0xFF0A84FF; l.ringW = 5; l.glow = 0xFF0A84FF; l.btn2 = 0x33FFFFFF;

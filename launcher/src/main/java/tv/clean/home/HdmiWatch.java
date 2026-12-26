@@ -6,36 +6,30 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.tv.TvInputManager;
 import android.os.SystemClock;
-import java.util.HashMap;
-import java.util.Map;
+import tech.kousozo.tahoetv.core.HdmiPorts;
 
 /**
  * A console or player that is switched on while Home is in front: the TV goes to its HDMI input (#323). The TV's own
- * launcher does this; a third-party Home has to do it itself.
- *
- * Only a port that was seen without a signal and then gets one counts, and never right after the TV wakes or Home
- * starts: every port reports in then, and a set-top box that is always on would take the screen at each power-on.
+ * launcher does this; a third-party Home has to do it itself. {@link HdmiPorts} decides which changes count.
  */
 final class HdmiWatch extends TvInputManager.TvInputCallback {
-    private static final long SETTLE_MS = 20_000, STEADY_MS = 1_500;
+    private static final long STEADY_MS = 1_500;
 
     private final Home h;
     private final TvInputManager tim;
-    private final Map<String, Integer> states = new HashMap<>();
-    private long awakeAt = SystemClock.elapsedRealtime();
+    private final HdmiPorts ports = new HdmiPorts(SystemClock.elapsedRealtime());
     private final BroadcastReceiver screen = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { awakeAt = SystemClock.elapsedRealtime(); }
+        @Override public void onReceive(Context c, Intent i) { ports.woke(SystemClock.elapsedRealtime()); }
     };
 
     private HdmiWatch(Home h, TvInputManager tim) { this.h = h; this.tim = tim; }
 
-    /** null on a box or stick: no HDMI inputs of its own. */
+    /** Also when no port is listed yet: after a cold start the TV's own input service comes up later than Home. */
     static HdmiWatch start(Home h) {
         TvInputManager tim = (TvInputManager) h.getSystemService(Context.TV_INPUT_SERVICE);
         if (tim == null) return null;
         HdmiWatch w = new HdmiWatch(h, tim);
-        for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.hdmi) w.states.put(in.id, in.state);
-        if (w.states.isEmpty()) return null;
+        for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.hdmi) w.ports.listed(in.id, in.state, SystemClock.elapsedRealtime());
         try { tim.registerCallback(w, h.ui); } catch (RuntimeException e) { return null; }
         h.registerReceiver(w.screen, new IntentFilter(Intent.ACTION_SCREEN_ON));
         return w;
@@ -53,14 +47,23 @@ final class HdmiWatch extends TvInputManager.TvInputCallback {
         try { h.unregisterReceiver(screen); } catch (IllegalArgumentException ignored) {}
     }
 
+    @Override public void onInputAdded(String id) {
+        for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.id.equals(id)) { // not a device behind a port: those are not in the list
+            if (in.hdmi) ports.listed(id, in.state, SystemClock.elapsedRealtime());
+            tiles(); return;
+        }
+    }
+
+    @Override public void onInputRemoved(String id) { ports.gone(id); tiles(); }
+
+    /** The ports are tiles in the App library and on the Dock. */
+    private void tiles() { h.ui.removeCallbacks(h.reload); h.ui.postDelayed(h.reload, 2000); }
+
     @Override public void onInputStateChanged(String id, int state) {
-        Integer before = states.put(id, state);
-        if (before == null || before == TvInputManager.INPUT_STATE_CONNECTED || state != TvInputManager.INPUT_STATE_CONNECTED) return;
-        if (SystemClock.elapsedRealtime() - awakeAt < SETTLE_MS) return;
+        if (!ports.changed(id, state, SystemClock.elapsedRealtime())) return;
         h.ui.postDelayed(() -> { // a port can flicker while the device starts
-            Integer now = states.get(id);
-            if (now == null || now != TvInputManager.INPUT_STATE_CONNECTED || !on(h) || !h.isResumedNow() || h.kids() || h.profiles != null || h.sheet != null) return;
-            for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.hdmi && in.id.equals(id)) { CleanHome.Inputs.open(h, id); return; }
+            if (!ports.connected(id) || !on(h) || !h.isResumedNow() || h.kids() || h.profiles != null || h.sheet != null) return;
+            CleanHome.Inputs.open(h, id);
         }, STEADY_MS);
     }
 }

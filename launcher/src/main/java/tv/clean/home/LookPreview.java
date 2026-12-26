@@ -89,6 +89,16 @@ final class LookPreview extends Drawable {
                 fill(c, 32, 66, 96, 19, 6, 0x59101014, u);
                 for (int i = 0; i < 6; i++) fill(c, 36.5f + i * 15, 69.5f, 12, 12, 3, i == 0 ? 0xFFFFFFFF : 0x73FFFFFF, u);
                 break;
+            case "nothing": // a clock face, two square cards, four short cuts and round icons; one red dot
+                fill(c, 9, 20, 34, 34, 17, 0xFF1B1B1D, u); fill(c, 25.2f, 27, 1.6f, 11, 0.8f, 0xFFFFFFFF, u); fill(c, 26, 36.2f, 9, 1.6f, 0.8f, 0xFFFFFFFF, u); fill(c, 24.5f, 35.5f, 3, 3, 1.5f, 0xFFD71921, u);
+                fill(c, 9, 8, 22, 5, 1, 0xF2FFFFFF, u); fill(c, 144, 7, 7, 7, 3.5f, 0xFF1B1B1D, u);
+                for (int k = 0; k < 2; k++) { float x = 47 + k * 38; fill(c, x, 20, 34, 34, 5, 0xFF1B1B1D, u); fill(c, x + 5, 25, 12, 2, 1, 0x99FFFFFF, u); fill(c, x + 5, 48, 16, 2, 1, 0x66FFFFFF, u); // the figures, in dots
+                    for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) if ((i * 5 + j * 3 + k) % 4 != 0) fill(c, x + 5 + i * 3.4f, 31 + j * 3.4f, 2.4f, 2.4f, 1.2f, 0xFFFFFFFF, u); }
+                fill(c, 74, 25, 2.6f, 2.6f, 1.3f, 0xFFD71921, u);
+                for (int i = 0; i < 4; i++) fill(c, 123, 20 + i * 9.1f, 28, 6.7f, 3.3f, 0xFF1B1B1D, u);
+                fill(c, 9, 61, 2, 2, 1, 0xFFD71921, u); fill(c, 13, 61, 18, 2, 1, 0xCCFFFFFF, u);
+                for (int i = 0; i < 9; i++) fill(c, 9 + i * 16, 67, 14, 14, 7, i == 0 ? 0xFFFFFFFF : 0xFF1B1B1D, u);
+                break;
             case "modern": // Live: list left, detail right
                 for (int i = 0; i < 6; i++) fill(c, 6, 8 + i * 13.5f, 62, 11, 3, i == 1 ? 0xFFFFB066 : 0x26FFFFFF, u);
                 fill(c, 74, 8, 80, 45, 4, 0x55FFB066, u); fill(c, 74, 58, 60, 5, 2, 0xCCFFF6EC, u);
@@ -114,7 +124,7 @@ final class LookPreview extends Drawable {
         c.restore();
     }
 
-    int bg() { return "material".equals(id) ? 0xFF221627 : "classic".equals(id) ? 0xFF15181C : 0xFF0D0A08; }
+    int bg() { return "material".equals(id) ? 0xFF221627 : "classic".equals(id) ? 0xFF15181C : "nothing".equals(id) ? 0xFF000000 : 0xFF0D0A08; }
 
     void fill(Canvas c, float x, float y, float w, float h, float rad, int color, float u) {
         p.setColor(color); r.set(x * u, y * u, (x + w) * u, (y + h) * u); c.drawRoundRect(r, rad * u, rad * u, p);

@@ -24,6 +24,12 @@ final class Prayer {
             {"Imsak", "Imsak", "0"}, {"Subuh", "Fajr", "1"}, {"Syuruq", "Sunrise", "0"},
             {"Dzuhur", "Dhuhr", "1"}, {"Ashar", "Asr", "1"}, {"Maghrib", "Maghrib", "1"}, {"Isya", "Isha", "1"}};
 
+    /** What the viewer reads: names are stored in Indonesian and shown in the TV's language. */
+    static String label(Context c, Object name) {
+        for (String[] x : TIMES) if (x[0].equals(name)) return tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(c).getLanguage(), "prayer." + x[1].toLowerCase(Locale.ROOT));
+        return String.valueOf(name); // other faiths: already in the TV's language
+    }
+
     static final String ACTION_ALARM = "tv.clean.home.PRAYER_ALARM";
     static final String ACTION_REFRESH = "tv.clean.home.PRAYER_REFRESH";
 
@@ -79,10 +85,12 @@ final class Prayer {
         // No usable place yet, or the last attempt failed a moment ago: don't ask Aladhan again on every clock tick
         // (v4.0.6 logs: HTTP 400 "coordinates are invalid" once a minute, all day).
         if (coords(c) == null || System.currentTimeMillis() < p.getLong("prayer2_next_try", 0)) { ui.post(done); return; }
+        final boolean missing = !td.equals(p.getString("prayer2_date", ""));
+        if (missing) p.edit().putString("prayer2", ownDay(c, zone, now)).putString("prayer2_date", td).putString("hijri", "").apply(); // at once, without waiting for the internet
         Net.bg.execute(() -> {
             try {
                 SharedPreferences.Editor ed = p.edit();
-                if (!td.equals(p.getString("prayer2_date", ""))) {
+                if (missing) {
                     String[] todayData = fetchDay(c, zone, now);
                     if (!TvViewer.prayer(c)) { ui.post(done); return; }
                     ed.putString("prayer2", todayData[0]).putString("prayer2_date", td).putString("hijri", todayData[1]);
@@ -106,7 +114,26 @@ final class Prayer {
         });
     }
 
-    private static String[] fetchDay(Context c, java.util.TimeZone zone, Date day) throws Exception {
+    /** The day's times and its Hijri date: from Aladhan, or worked out here when it cannot be reached. */
+    private static String[] fetchDay(Context c, java.util.TimeZone zone, Date day) {
+        try { return askDay(c, zone, day); }
+        catch (Exception e) {
+            tech.kousozo.tahoetv.core.DiagLog.error("prayer", "jadwal shalat dihitung sendiri", e);
+            return new String[]{ownDay(c, zone, day), ""};
+        }
+    }
+
+    /** The same times without internet, from the place and the date alone. */
+    private static String ownDay(Context c, java.util.TimeZone zone, Date day) {
+        double[] at = coords(c); String[] ymd = dateKey(zone, day).split("-");
+        Map<String, String> t = tech.kousozo.tahoetv.core.PrayerMath.day(at[0], at[1], java.time.LocalDate.of(Integer.parseInt(ymd[0]), Integer.parseInt(ymd[1]), Integer.parseInt(ymd[2])),
+                TvViewer.get(c).getZone(), TvViewer.prayerMethod(c));
+        StringBuilder sb = new StringBuilder();
+        for (String[] x : TIMES) sb.append(x[0]).append('=').append(t.get(x[1])).append(';');
+        return sb.toString();
+    }
+
+    private static String[] askDay(Context c, java.util.TimeZone zone, Date day) throws Exception {
         SimpleDateFormat df = new SimpleDateFormat("dd-MM-yyyy", Locale.US);
         df.setTimeZone(zone);
         double[] at = coords(c);
@@ -301,7 +328,7 @@ final class Prayer {
             wakeScreen(c, name, lang);
             boolean isl = islam(c);
             Notif.banner(c, null, tech.kousozo.tahoetv.core.I18n.get(lang, isl ? "tv.prayer_alarm_title" : "faith.alarm_title"),
-                    isl ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", name) : name,
+                    isl ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_body", label(c, name)) : name,
                     tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_alarm_area", Cfg.s(c, "city", R.string.city)));
             if (isl && adzanOn(c, name)) play(c, name);
             // Re-arm immediately via AlarmManager (without Handler.postDelayed) so standby cannot drop the chain.
@@ -363,7 +390,7 @@ final class Prayer {
             TextView eb = Ui.eyebrow(this, Ui.ACCENT);
             eb.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam(this) ? "tv.prayer_alarm_title" : "faith.alarm_title"));
             TextView ti = Ui.text(this, Ui.DISPLAY, 600, Ui.TEXT);
-            ti.setText(pName == null || pName.isEmpty() ? "Adzan" : pName);
+            ti.setText(pName == null || pName.isEmpty() ? "Adzan" : label(this, pName));
             TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_2);
             sub.setText(city == null ? "" : city);
             card.addView(eb);
@@ -495,13 +522,13 @@ final class Prayer {
             TextView title = Ui.text(c, Ui.TITLE, 600, Ui.TEXT);
             boolean noFaith = tech.kousozo.tahoetv.core.Faith.NONE.equals(faith(c));
             title.setText(noFaith ? tech.kousozo.tahoetv.core.I18n.get(lang, "faith.none_state")
-                    : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : (String) n[0]);
+                    : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : label(c, n[0]));
             TextView big = Ui.text(c, Ui.DISPLAY, 200, Ui.TEXT); big.setEllipsize(null);
             SimpleDateFormat hmFmt = new SimpleDateFormat("HH.mm", loc);
             hmFmt.setTimeZone(tz(c));
             big.setText(n == null ? "" : hmFmt.format(new Date((Long) n[1])));
             TextView meta = Ui.text(c, Ui.BODY, 400, Ui.TEXT_2);
-            meta.setText((n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", String.valueOf(n[0]), countdown(c, (Long) n[1])) + "  ·  ")
+            meta.setText((n == null ? "" : tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_prayer_in", label(c, n[0]), countdown(c, (Long) n[1])) + "  ·  ")
                     + Cfg.s(c, "city", R.string.city) + (islam ? "  ·  " + tech.kousozo.tahoetv.core.Prayer.name(TvViewer.prayerMethod(c)) : ""));
             left.addView(eb);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.topMargin = (int) (10 * d);
@@ -510,7 +537,7 @@ final class Prayer {
             addView(left, ll);
 
             list = new LinearLayout(c); list.setOrientation(LinearLayout.VERTICAL);
-            list.setBackground(Look.panel(c, Ui.dp(c, Ui.R_LARGE), 0x29FFFFFF));
+            list.setBackground(Look.panel(c, Ui.dp(c, Ui.R_LARGE), Ui.w(0x29FFFFFF)));
             list.setPadding((int) (14 * d), (int) (14 * d), (int) (14 * d), (int) (12 * d));
             TextView head = Ui.text(c, 13, 500, Ui.TEXT_2);
             head.setText(tech.kousozo.tahoetv.core.I18n.get(lang, islam ? "tv.prayer_times_hint" : "faith.times_hint", String.valueOf(times(c).size())));
@@ -556,7 +583,7 @@ final class Prayer {
             Dot dot = new Dot(c, next, past);
             r.addView(dot, new LinearLayout.LayoutParams((int) (28 * d), (int) (37 * d)));
             LinearLayout txt = new LinearLayout(c); txt.setOrientation(LinearLayout.VERTICAL); txt.setPadding((int) (8 * d), 0, 0, 0);
-            TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(name); nm.setTag("n");
+            TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(label(c, name)); nm.setTag("n");
             TextView sub = Ui.text(c, 12.5f, 400, Ui.TEXT_3); sub.setTag("s");
             SimpleDateFormat rowFmt = new SimpleDateFormat("HH:mm", Locale.US);
             rowFmt.setTimeZone(tz(c));
@@ -577,11 +604,11 @@ final class Prayer {
             Dot(Context c, boolean next, boolean past) { super(c); this.next = next; this.past = past; }
             @Override protected void onDraw(android.graphics.Canvas cv) {
                 float cx = getWidth() / 2f, cy = getHeight() / 2f, d = getResources().getDisplayMetrics().density;
-                p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF);
+                p.setStyle(Paint.Style.FILL); p.setColor(Ui.w(0x33FFFFFF));
                 cv.drawRect(cx - d / 2, -d * 6, cx + d / 2, getHeight() + d * 6, p);
                 p.setColor(0xFF17110E); cv.drawCircle(cx, cy, 7 * d, p);
                 if (next) { p.setColor(Color.WHITE); cv.drawCircle(cx, cy, 6 * d, p); p.setColor(0xFF17110E); cv.drawCircle(cx, cy, 2.5f * d, p); }
-                else { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * d); p.setColor(past ? 0x4DFFFFFF : 0xB3FFFFFF); cv.drawCircle(cx, cy, 5 * d, p); }
+                else { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f * d); p.setColor(past ? Ui.w(0x4DFFFFFF) : Ui.w(0xB3FFFFFF)); cv.drawCircle(cx, cy, 5 * d, p); }
             }
         }
 
@@ -591,14 +618,14 @@ final class Prayer {
                 View row = list.getChildAt(i + 1);
                 boolean f = i == sel;
                 if (Look.of(c) == Look.CLASSIC) row.setBackground(f ? Look.face(c, 0).set(true, false) : null); // the blue bar
-                else if (Look.of(c) == Look.TVOS) row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), 0x33FFFFFF, Ui.dp(c, 1)) : null);
+                else if (Look.of(c) == Look.TVOS) row.setBackground(f ? new GlassDrawable(Ui.dp(c, Ui.R_MED), Ui.w(0x33FFFFFF), Ui.dp(c, 1)) : null);
                 else row.setBackground(f ? Look.face(c, Ui.dp(c, Ui.R_MED)).set(true, false) : null);
                 boolean own = f && Look.of(c) != Look.TVOS; // a filled row carries the theme's ink
                 TextView name = row.findViewWithTag("n"), second = row.findViewWithTag("s");
                 if (name != null) name.setTextColor(own ? Look.ink(c, true, false) : i < at.size() && at.get(i) > 0 && at.get(i) < System.currentTimeMillis() ? Ui.TEXT_3 : Ui.TEXT);
                 if (second != null) second.setTextColor(own ? Look.ink2(c, true, false) : f ? Ui.TEXT_2 : Ui.TEXT_3);
                 for (TextView t : new TextView[]{name, second}) // no shadow behind dark ink on a light row
-                    if (t != null) t.setShadowLayer(own ? 0 : Ui.dp(c, 10), 0, own ? 0 : Ui.dp(c, 1), 0x66000000);
+                    if (t != null) t.setShadowLayer(own || Ui.DOT ? 0 : Ui.dp(c, 10), 0, own || Ui.DOT ? 0 : Ui.dp(c, 1), 0x66000000);
                 String n = names.get(i);
                 ImageView ic = row.findViewWithTag("i");
                 if (ic != null && adzanCapable(n)) {

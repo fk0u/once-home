@@ -23,8 +23,8 @@ public class Lock extends DreamService {
         setInteractive(true); // OK unlocks; other keys just nudge the hint
         setFullscreen(true);
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
-        view = new LockView(this);
-        setContentView(view);
+        if (Look.dot(this)) setContentView(new NothingHome.Clock(this)); // the Nothing look: its clock, on black
+        else { view = new LockView(this); setContentView(view); }
         getSharedPreferences("home", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(offWatch);
     }
 
@@ -42,6 +42,7 @@ public class Lock extends DreamService {
     @Override public void onDreamingStopped() { if (view != null) view.stop(); super.onDreamingStopped(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (view == null) { if (e.getAction() == KeyEvent.ACTION_UP) finish(); return e.getKeyCode() != KeyEvent.KEYCODE_HOME || super.dispatchKeyEvent(e); }
         if (isOk(e.getKeyCode())) {
             if (e.getAction() == KeyEvent.ACTION_UP) view.unlock(this::finish);
             return true;
@@ -335,7 +336,7 @@ public class Lock extends DreamService {
         TextView txt(Context c, String s, float sizePx, int wght, int color) {
             TextView t = new TextView(c);
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-            t.setTypeface(Ui.font(c, wght)); t.setTextColor(color); t.setText(s);
+            t.setTypeface(Ui.face(c, sizePx, wght)); t.setTextColor(color); t.setText(s);
             t.setSingleLine(); t.setIncludeFontPadding(false);
             return t;
         }
@@ -361,7 +362,7 @@ public class Lock extends DreamService {
             int size = Math.round((look == Look.FLOW ? KEYS.length > 2 ? 300 : 380 : look == Look.CLEAN ? 168 : 228) * S);
             Portrait tile = new Portrait(c, look, i, size);
             tile.setBackgroundColor(look != Look.FLOW || Skin.on(c) != null ? color : new int[]{Flow.LILAC, Flow.PEACH, 0xFFB8E0C2}[i % 3]);
-            TextView l = txt(c, letters, look == Look.FLOW ? 110 : look == Look.CLEAN ? 52 : 72, 700, 0xFF1C1613); l.setLetterSpacing(-0.02f);
+            TextView l = txt(c, letters, look == Look.FLOW ? 110 : look == Look.CLEAN ? 52 : 72, 700, Ui.luminance(color) < 0.25 ? 0xFFFFFFFF : 0xFF1C1613); l.setLetterSpacing(-0.02f);
             tile.addView(l, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             card.addView(tile, new LinearLayout.LayoutParams(size, size));
             if (look == Look.FLOW) { n.setPadding(Math.round(34 * S), Math.round(16 * S), Math.round(34 * S), Math.round(16 * S)); n.setBackground(Look.face(c, 40 * S)); }

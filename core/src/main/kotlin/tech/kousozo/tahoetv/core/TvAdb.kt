@@ -165,7 +165,10 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
 
     override fun close() { runCatching { adb.close() } }
 
-    data class Bloat(val pkg: String, val what: String, val default: Boolean)
+    /** [default]: ticked during a first install. [safe]: only reports, ads or promos, so nothing anyone opens goes away. */
+    data class Bloat(val pkg: String, val id: String, val en: String, val default: Boolean, val safe: Boolean = false) {
+        fun what(lang: String) = if (lang.startsWith("id")) id else en
+    }
 
     companion object {
         /** Launcher app ID (registered in Android Developer Console). Its classes keep the `tv.clean.home` namespace,
@@ -214,8 +217,10 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
                     "com.android.tv.settings", "com.android.vending", "com.google.android.gms", "com.google.android.gsf",
                     "com.google.android.inputmethod.latin", "com.google.android.tv.remote.service",
                     "com.google.android.tungsten.setupwraith", PKG) + OLD_PKGS) return true
-            if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata").any { it in p }
-                || p.startsWith("com.google.android.overlay.modules")) return true
+            // the TV's inputs, network, remote and web pages: switching one of these off can cost the picture or a start
+            if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata", "tvinput", ".tv.input", "networkstack",
+                    "captiveportal", "webview", "trichrome", "inputmethod", "talkback", "location.fused", "autopair", "rcu").any { it in p }
+                || listOf("com.google.android.overlay.", "com.android.bluetooth", "com.mediatek.", "com.droidlogic.", "com.amlogic.", "com.realtek.").any { p.startsWith(it) }) return true
             if (p.startsWith("com.android.providers."))
                 return listOf(".calendar", ".contacts", ".userdictionary", ".blockednumber").none { p.endsWith(it) }
             val l = p.lowercase()
@@ -224,24 +229,26 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
 
         /** Curated list: only installed ones are shown. */
         val CATALOG = listOf(
-            Bloat("com.miui.tv.analytics", "Telemetri Xiaomi", true),
-            Bloat("tv.alphonso.alphonso_eula", "Pelacak tontonan & iklan (Alphonso ACR)", true),
-            Bloat("com.google.android.feedback", "Feedback Google", true),
-            Bloat("com.google.android.tv.bugreportsender", "Pengirim laporan bug", true),
-            Bloat("com.mitv.tvhome.atv", "PatchWall (beranda iklan Xiaomi)", true),
-            Bloat("com.mitv.tvhome.michannel", "Kanal rekomendasi PatchWall", true),
-            Bloat("com.xm.webcontent", "Konten web PatchWall", true),
-            Bloat("com.google.android.tvrecommendations", "Baris rekomendasi Google", true),
-            Bloat("com.mitv.videoplayer", "Pemutar video Mi", true),
-            Bloat("com.mitv.download.service", "Downloader Mi", true),
-            Bloat("com.google.android.youtube.tvmusic", "YouTube Music", false),
-            Bloat("com.google.android.videos", "Google Play Film", false),
-            Bloat("com.google.android.play.games", "Google Play Games", false),
-            Bloat("com.google.android.katniss", "Google Assistant (tombol mic)", false),
-            Bloat("com.google.android.apps.mediashell", "Chromecast bawaan", false),
-            Bloat("com.mitv.milinkservice", "Mi Miracast / screen share", false),
-            Bloat("com.tcl.usercenter", "TCL user center", true),
-            Bloat("com.tcl.tvweishi", "TCL pembersih / iklan", true),
+            Bloat("com.miui.tv.analytics", "Pengirim data pemakaian Xiaomi", "Xiaomi usage reports", true, true),
+            Bloat("tv.alphonso.alphonso_eula", "Pengenal tontonan untuk iklan (Alphonso)", "Recognises what you watch, for ads (Alphonso)", true, true),
+            Bloat("com.google.android.feedback", "Pengirim masukan ke Google", "Sends feedback to Google", true, true),
+            Bloat("com.google.android.tv.bugreportsender", "Pengirim laporan gangguan ke Google", "Sends bug reports to Google", true, true),
+            Bloat("com.google.android.tvrecommendations", "Baris rekomendasi di Beranda bawaan", "Recommendation rows of the stock Home", true, true),
+            Bloat("com.mitv.tvhome.michannel", "Baris promosi Xiaomi", "Xiaomi promo rows", true, true),
+            Bloat("com.xm.webcontent", "Konten web promosi Xiaomi", "Xiaomi web promos", true, true),
+            Bloat("com.mitv.tvhome.atv", "PatchWall, halaman film Xiaomi", "PatchWall, Xiaomi's film page", true),
+            Bloat("com.mitv.videoplayer", "Pemutar video Xiaomi", "Xiaomi's video player", true),
+            Bloat("com.mitv.download.service", "Pengunduh Xiaomi", "Xiaomi's downloader", true),
+            Bloat("com.tcl.usercenter", "Pusat akun TCL", "TCL user center", true),
+            Bloat("com.tcl.tvweishi", "Pembersih TCL yang beriklan", "TCL's cleaner, with ads", true),
+            Bloat("com.google.android.youtube.tvmusic", "YouTube Music", "YouTube Music", false),
+            Bloat("com.google.android.videos", "Google TV (dulu Play Film)", "Google TV (was Play Movies)", false),
+            Bloat("com.google.android.play.games", "Google Play Game", "Google Play Games", false),
+            Bloat("com.google.android.backdrop", "Screensaver foto Google", "Google's photo screensaver", false),
+            Bloat("com.google.android.apps.tv.dreamx", "Screensaver foto Google TV", "Google TV's photo screensaver", false),
+            Bloat("com.google.android.katniss", "Asisten Google (tombol mikrofon)", "Google Assistant (the microphone button)", false),
+            Bloat("com.google.android.apps.mediashell", "Chromecast bawaan", "Built-in Chromecast", false),
+            Bloat("com.mitv.milinkservice", "Miracast Xiaomi", "Xiaomi's Miracast", false),
         )
 
         /** Friendly names for the dock picker; anything else shows its last package segment. */

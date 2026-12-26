@@ -107,8 +107,21 @@ class I18nTest {
         assertEquals("Good morning", I18n.greeting("en", 7))
         assertEquals("Selamat siang", I18n.greeting("id", 12))
         assertEquals("晚上好", I18n.greeting("zh", 21))
+        assertEquals("Good evening, Ani", I18n.greeting("en", 21, "Ani")) // "Good night" is a goodbye
+        assertEquals("こんばんは", I18n.greeting("ja", 21, ""))
+        assertEquals("صباح الخير، Ani", I18n.greeting("ar", 7, "Ani"))
+        assertEquals("Dzuhur", I18n.get("id", "prayer.dhuhr"))
+        assertEquals("Dhuhr", I18n.get("en", "prayer.dhuhr"))
+        assertEquals("الظهر", I18n.get("ar", "prayer.dhuhr"))
         assertEquals(I18n.get("id", "nav.home"), I18n.get("xx", "nav.home"))
         assertEquals("Home", I18n.get("EN", "nav.home"))
         assertEquals("12 channels", I18n.get("en", "home.channel_count", 12))
+    }
+
+    /** A screen in one language must not read the other languages' files. */
+    @Test fun oneLanguageAtATime() {
+        val asked = mutableListOf<String>(); val t = PerLanguage { asked += it; mapOf("a" to it) }
+        assertEquals("ms", t["ms"]["a"]); t["ms"]; assertEquals(listOf("ms"), asked)
+        assertEquals(Region.LANGUAGES.toSet(), t.all().keys)
     }
 }

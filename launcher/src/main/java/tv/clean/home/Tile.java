@@ -74,7 +74,7 @@ final class Tile extends FrameLayout {
         if (Cfg.lite(getContext())) { // no animators, no elevation shadow, no glow or shine: just the ring
             animate().cancel(); setScaleX(s); setScaleY(s); setTranslationZ(0);
             glow.setAlpha(0f);
-            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusRing(getContext(), radius));
+            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusFrame(getContext(), radius));
             ring.setAlpha(focused ? 1f : 0f);
             return;
         }
@@ -84,7 +84,7 @@ final class Tile extends FrameLayout {
         glow.animate().alpha(focused ? 1f : 0f).setDuration(d).setInterpolator(Ui.out()).start();
         if (focused) {
             boolean hc = Ui.highContrast(getContext()); // rebuilt only when the high-contrast setting flips
-            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusRing(getContext(), radius)); ring.setTag(hc); }
+            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusFrame(getContext(), radius)); ring.setTag(hc); }
             ring.animate().alpha(1f).setDuration(d).setInterpolator(Ui.out()).start();
         } else {
             ring.animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).start();
@@ -205,7 +205,7 @@ final class Tile extends FrameLayout {
         boolean full = Color.alpha(bm.getPixel(S / 12, S / 12)) > 200 && Color.alpha(bm.getPixel(S - S / 12, S - S / 12)) > 200;
         if (!full) {
             bm.eraseColor(0); int avg = Ui.average(icon) | 0xFF000000;
-            cv.drawColor(blend(avg, Color.luminance(avg) > 0.6f ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
+            cv.drawColor(blend(avg, Ui.luminance(avg) > 0.6 ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
             int w = icon.getIntrinsicWidth(), h = icon.getIntrinsicHeight(), box = Math.round(S * 0.72f), iw = box, ih = box;
             if (w > 0 && h > 0 && w != h) { if (w > h) ih = box * h / w; else iw = box * w / h; }
             icon.setBounds((S - iw) / 2, (S - ih) / 2, (S + iw) / 2, (S + ih) / 2); icon.draw(cv);

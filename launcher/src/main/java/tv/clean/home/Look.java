@@ -29,16 +29,20 @@ final class Look {
         if (TvViewer.simpleMode(c)) return TVOS;
         switch (Cfg.p(c).getString("home_style", "tvos")) {
             case "material": return FLOW;
-            case "minimal": return CLEAN;
+            case "minimal": case "nothing": return CLEAN; // Nothing is built like Clean, in its own colours
             case "classic": return CLASSIC;
             default: return TVOS;
         }
     }
 
+    /** The Nothing look: Clean's shapes in black, white and one red, with nothing behind them. */
+    static boolean dot(Context c) { return "nothing".equals(Cfg.p(c).getString("home_style", "tvos")); }
+
     // ------------------------------------------------------------------ backgrounds
 
     /** The full-screen background of Settings, search, the picker and the other pages. */
     static Drawable page(Home h) {
+        if (dot(h)) return new android.graphics.drawable.ColorDrawable(Ui.BG_TOP);
         switch (of(h)) {
             case FLOW: return Flow.sheet();
             case CLEAN: return soft(h);
@@ -118,11 +122,11 @@ final class Look {
     static final class Face extends Drawable {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF b = new RectF(); private final Path path = new Path();
-        private final int look; private final float radius, u; private final boolean hc; private final MyTheme own; private final GlassDrawable glass;
+        private final int look; private final float radius, u; private final boolean hc; private final MyTheme own; private final GlassDrawable glass; private final boolean dot;
         private int base = 0x26FFFFFF; private boolean focused, on; private int shape = -1; private boolean first = true, last = true, joined, bare;
 
         Face(Context c, float radius) {
-            look = of(c); this.radius = radius; u = c.getResources().getDisplayMetrics().widthPixels / 1920f; hc = Ui.highContrast(c); own = Skin.on(c);
+            look = of(c); this.radius = radius; u = c.getResources().getDisplayMetrics().widthPixels / 1920f; hc = Ui.highContrast(c); own = Skin.on(c); dot = dot(c);
             glass = look == TVOS || hc ? new GlassDrawable(radius, base, hc ? 2 * Ui.dp(c, 1) : 0) : null;
             line.setStyle(Paint.Style.STROKE);
         }
@@ -146,7 +150,7 @@ final class Look {
         private int fill() {
             switch (look) {
                 case FLOW: return focused ? Flow.LILAC : on ? Tile.blend(Flow.VIOLET, Flow.BG, 0.12f) | 0xFF000000 : Ui.a(0xF2, Flow.SURFACE);
-                case CLEAN: return focused ? own != null ? own.getButtonFill() : 0xFAFFFFFF : on ? 0x61FFFFFF : 0x29FFFFFF;
+                case CLEAN: if (dot && !focused) return on ? Ui.a(0x2E, own.getText()) : own.getSurface(); return focused ? own != null ? own.getButtonFill() : 0xFAFFFFFF : on ? 0x61FFFFFF : 0x29FFFFFF;
                 default: return 0; // Classic: no box, a line between the rows and the bar under the focus
             }
         }

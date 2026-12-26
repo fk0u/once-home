@@ -15,6 +15,7 @@ public final class Variant {
             case "compact": return new String[]{"default", "light", "dark", "colourful"};
             case "mac": return new String[]{"default", "hills", "forest", "night"};
             case "minimal": return new String[]{"default", "gameoff", "light", "kids"};
+            case "nothing": return new String[]{"default", "light"};
             default: return new String[]{"default", "day", "night", "kids"};
         }
     }
@@ -32,7 +33,7 @@ public final class Variant {
     /** Light looks draw dark text on a light Home (Ringkas, except its Dark variation; Clean paper white). */
     public static boolean light(Context c) {
         String t = Theme.prefs(c).getString("home_style", "tvos"), v = of(c, t);
-        return ("compact".equals(t) && !"dark".equals(v)) /* Ringkas is light by default (Figma); Dark is the variation */ || ("minimal".equals(t) && "light".equals(v));
+        return ("compact".equals(t) && !"dark".equals(v)) /* Ringkas is light by default (Figma); Dark is the variation */ || (("minimal".equals(t) || "nothing".equals(t)) && "light".equals(v));
     }
 
     /** Kids variations: a big "Halo, Kakak!" greeting and no hero text (tvOS Kids, Clean Kids). */

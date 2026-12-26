@@ -83,7 +83,11 @@ android {
             matchingFallbacks = ["release"]
         }
     }
-    lint { abortOnError false }
+    // Errors stop the build, above all NewApi: a call Android 6 does not have crashes Home there and nowhere else.
+    lint {
+        abortOnError true
+        warning 'UnsafeOptInUsageError', 'MissingPermission', 'WrongConstant', 'WrongThread', 'SuspiciousIndentation', 'MissingTranslation', 'CoarseFineLocation'
+    }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
 }

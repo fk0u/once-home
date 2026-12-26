@@ -38,7 +38,7 @@ final class PhotoSheet extends FrameLayout implements Sheet {
         LayoutParams ll = new LayoutParams((int) (500 * d), -2, Gravity.CENTER_VERTICAL | Gravity.START); ll.setMarginStart((int) (64 * d));
         addView(left, ll);
         qr = new ImageView(h);
-        qr.setBackground(new GlassDrawable(Ui.dp(h, 28), Ui.TEXT, d));
+        qr.setBackground(new GlassDrawable(Ui.dp(h, 28), Ui.paper(), d));
         int p = (int) (18 * d); qr.setPadding(p, p, p, p);
         qr.setContentDescription(I18n.get(lang, "tv.photo_title"));
         LayoutParams ql = new LayoutParams((int) (260 * d), (int) (260 * d), Gravity.END | Gravity.CENTER_VERTICAL); ql.setMarginEnd((int) (72 * d));

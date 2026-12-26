@@ -97,13 +97,13 @@ final class Rekaman extends FrameLayout implements Sheet {
     private static String mb(long bytes) { return bytes >= 1_000_000_000L ? String.format(Locale.US, "%.1f GB", bytes / 1e9) : String.format(Locale.US, "%d MB", bytes / 1_000_000L); }
 
     private GradientDrawable bg(boolean focused) {
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28)); g.setColor(focused ? 0x26FFFFFF : 0x0FFFFFFF);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28)); g.setColor(focused ? Ui.w(0x26FFFFFF) : Ui.w(0x0FFFFFFF));
         if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
         return g;
     }
 
     private GradientDrawable pill(boolean focused) {
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(999)); g.setColor(focused ? 0xFFFFFFFF : 0x24FFFFFF);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(999)); g.setColor(focused ? Ui.w(0xFFFFFFFF) : Ui.w(0x24FFFFFF));
         if (focused) g.setStroke(px(4), Ui.highContrast(getContext()) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT);
         return g;
     }
@@ -132,7 +132,7 @@ final class Rekaman extends FrameLayout implements Sheet {
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-        t.setTypeface(Ui.font(home, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }

@@ -96,7 +96,7 @@ final class Weather {
             setBackground(Look.page(getContext(), 0xF00A0C14));
             JSONObject cur = data.optJSONObject("current");
             skyView = new Sky_View(c);
-            addView(skyView, new LayoutParams(-1, -1));
+            addView(skyView, new LayoutParams(-1, -1)); if (Look.dot(c)) skyView.setVisibility(GONE); // that look has nothing behind the words
 
             LinearLayout left = new LinearLayout(c); left.setOrientation(LinearLayout.VERTICAL);
             eyebrow = Ui.eyebrow(c, Ui.TEXT_2);
