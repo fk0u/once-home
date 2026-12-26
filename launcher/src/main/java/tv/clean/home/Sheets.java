@@ -48,7 +48,7 @@ final class Sheets {
         final List<List<Item>> rows = new ArrayList<>();
         final List<List<View>> views = new ArrayList<>();
         int r, c;
-        int base = 0x12FFFFFF; // unfocused tile fill
+        int base = Ui.w(0x12FFFFFF); // unfocused tile fill
         int roundSize; // > 0: icon-only tiles are circles of this size
         final float d;
         final float S; // Figma 1920 grid
@@ -171,7 +171,7 @@ final class Sheets {
         TextView ptv(Context ctx, String text, float sizePx, int wght, int color) {
             TextView t = new TextView(ctx);
             t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * 1.15f); // a little larger than the design, for the sofa
-            t.setTypeface(Ui.font(ctx, wght)); t.setTextColor(color); t.setText(text);
+            t.setTypeface(Ui.face(ctx, sizePx, wght)); t.setTextColor(color); t.setText(text);
             t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
             return t;
         }
@@ -256,7 +256,7 @@ final class Sheets {
         ImageView art; TextView artName;
         private void classicFrame() {
             LinearLayout left = new LinearLayout(getContext()); left.setOrientation(LinearLayout.VERTICAL); left.setGravity(Gravity.CENTER_HORIZONTAL);
-            art = Ui.icon(getContext(), R.drawable.ic_settings, 20, 0xE6FFFFFF);
+            art = Ui.icon(getContext(), R.drawable.ic_settings, 20, Ui.w(0xE6FFFFFF));
             left.addView(art, new LinearLayout.LayoutParams(Math.round(300 * S), Math.round(300 * S)));
             artName = ptv(getContext(), "", 40, 600, Ui.TEXT); artName.setGravity(Gravity.CENTER); artName.setMaxWidth(Math.round(700 * S));
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); al.topMargin = Math.round(48 * S); left.addView(artName, al);
@@ -352,7 +352,7 @@ final class Sheets {
     /** tvOS-style pop-up from a Control Center tile: Wi-Fi networks, Bluetooth devices, or audio outputs. Back returns
      *  to Control Center. The lists come from [DeviceSettings], the same ones Settings shows. */
     static final class Popup extends Grid {
-        static final int WIFI = 0, BT = 1, AUDIO = 2;
+        static final int WIFI = 0, BT = 1, AUDIO = 2, INPUT = 3;
         private final int mode;
         private final DeviceSettings dev;
 
@@ -377,10 +377,14 @@ final class Sheets {
 
         @Override void fill() {
             String lang = TvViewer.get(home).getLanguage();
-            TextView t = ptv(home, I18n.get(lang, mode == WIFI ? "tv.cc_wifi" : mode == BT ? "tv.cc_bluetooth" : "audio.title"), 30, 600, Ui.TEXT);
+            TextView t = ptv(home, I18n.get(lang, mode == WIFI ? "tv.cc_wifi" : mode == BT ? "tv.cc_bluetooth" : mode == INPUT ? "tv.clean_inputs" : "audio.title"), 30, 600, Ui.TEXT);
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2); tl.bottomMargin = Math.round(8 * S);
             panel.addView(t, tl);
-            if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else dev.audioOutputs();
+            if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else if (mode == AUDIO) dev.audioOutputs();
+            else for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(home)) {
+                boolean live = in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
+                add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, live ? I18n.get(lang, "tv.clean_connected") : null, () -> { home.closeSheet(); CleanHome.Inputs.open(home, in.id); }).pill().on(live));
+            }
         }
 
         @Override public void onClose() { dev.stop(); }
@@ -399,7 +403,7 @@ final class Sheets {
         /** tvOS 26: no sheet, just glass controls floating under the top bar on the right. */
         static void dock(Grid g) {
             float S = g.S;
-            g.base = 0x26FFFFFF;
+            g.base = Ui.w(0x26FFFFFF);
             g.roundSize = Math.round(84 * S);
             if (g.look == Look.CLASSIC) return; // the list menu fills the page already
             // one solid card on the right, kept clear of the dock: it scrolls instead of running into the app row
@@ -445,6 +449,7 @@ final class Sheets {
             java.util.List<Item> more = new java.util.ArrayList<>(); // two to a row
             more.add(new Item(R.drawable.ic_layout_grid, I18n.get(lang, "mod.title"), null, () -> { h.closeSheet(); h.openSheet(new ModuleBoard(h)); }).pill());
             more.add(new Item(R.drawable.ic_film, I18n.get(lang, "watch.title"), null, () -> { h.closeSheet(); h.openSheet(new Tonton(h)); }).pill());
+            if (MyMedia.offered(h)) more.add(new Item(R.drawable.ic_image, I18n.get(lang, "media.title"), null, () -> { h.closeSheet(); h.openSheet(new MyMedia(h)); }).pill());
             more.add(new Item(R.drawable.ic_ball, I18n.get(lang, "ball.title"), null, () -> { h.closeSheet(); h.openSheet(new Bola(h, false)); }).pill());
             if (tech.kousozo.tahoetv.core.Region.HOME.equals(Tonton.country(h))) // the rates are to the rupiah
                 more.add(new Item(R.drawable.ic_trending, I18n.get(lang, "rate.title"), null, () -> { h.closeSheet(); h.openSheet(new Kurs(h)); }).pill());
@@ -603,7 +608,7 @@ final class Sheets {
         @Override void fill() {
             Home h = home;
             String lang = TvViewer.get(h).getLanguage();
-            header(I18n.get(lang, app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
+            header(I18n.get(lang, app.port ? "tv.clean_inputs" : app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
             add(new Item(app.module != null ? R.drawable.ic_download : R.drawable.ic_play, I18n.get(lang, app.module != null ? "common.install" : "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, tile ? h.focusedTile() : null); }).wide());
             if (h.kids()) return;
             if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {
@@ -626,8 +631,9 @@ final class Sheets {
             } else if (pins.size() < HomeDock.dockSlotCap(h)) // the pinned ones: Classic's row also lists every other app
                 add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.pin_dock"), null, () -> { pins.add(app.pkg); h.closeSheet(); HomeDock.saveDock(h, pins); }).wide());
             else add(new Item(R.drawable.ic_pin, I18n.get(lang, "tv.dock_full"), I18n.get(lang, "tv.dock_remove_one", String.valueOf(HomeDock.dockSlotCap(h))), null).wide());
+            if (!h.guest()) add(new Item(R.drawable.ic_image, I18n.get(lang, "tv.pack_title"), null, () -> { h.closeSheet(); h.openSheet(new PackSheet(h, app)); }).wide());
             Item info = new Item(R.drawable.ic_info, I18n.get(lang, "tv.info"), null, () -> { h.closeSheet(); h.start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + app.pkg))); });
-            if (app.module != null) { /* not installed yet: no app info or uninstall, OK installs it */ }
+            if (app.module != null || app.port) { /* not installed yet, or not an app at all: no app info or uninstall */ }
             else if (app.system) add(info.wide());
             else add(info, new Item(R.drawable.ic_trash_2, I18n.get(lang, "tv.uninstall"), null, () -> { h.closeSheet(); h.start(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.pkg))); }));
         }

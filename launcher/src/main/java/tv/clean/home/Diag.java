@@ -17,7 +17,9 @@ final class Diag {
 
     static String report(Context c) {
         Map<String, String> d = new LinkedHashMap<>();
-        d.put("Perangkat", Build.MANUFACTURER + " " + Build.MODEL);
+        tech.kousozo.tahoetv.core.DeviceBook.Device known = tech.kousozo.tahoetv.core.DeviceBook.find(Build.MANUFACTURER, Build.MODEL);
+        d.put("Perangkat", Build.MANUFACTURER + " " + Build.MODEL + (known == null ? "" : " (" + known.name + ")"));
+        d.put("Remote", RemoteSheet.log(c));
         d.put("Android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         d.put("ABI", String.join(", ", Build.SUPPORTED_ABIS));
         d.put("Memori", Runtime.getRuntime().maxMemory() / (1 << 20) + " MB heap");

@@ -19,6 +19,9 @@ final class HomeDock {
             "com.limelight", "com.valvesoftware.steamlink", "com.playstation.remoteplay", "com.nvidia.geforcenow",
             "io.github.streetpea.chiaking", "com.metallic.chiaki", "com.gamepass", "com.microsoft.xcloud"));
 
+    /** The TV's own ports among the apps (#323): "input:" and the input's id. */
+    static final String PORT = "input:";
+
     static String dockKey(Home h) { return h.guest() ? "dock_guest" : "dock"; }
 
     static int dockSlotCap(Home h) {
@@ -99,11 +102,20 @@ final class HomeDock {
         a.banner = Tile.macIcon(h, rawIcon(h, pm, a), radius); a.icon = true; a.color = Ui.average(a.banner);
     }
 
-    /** The app's own launcher icon (ONCE's for ONCE Live, a glyph for a built-in module not installed yet). */
+    /** The app's icon as this TV shows it: the pack's while the app wears it, else its own. */
     static Drawable rawIcon(Home h, PackageManager pm, Home.App a) {
+        Drawable own = ownIcon(h, pm, a); String style = Pack.style(h, a.pkg);
+        if (style == null && own == null && !a.port) style = "color"; // no icon at all: the pack may know it
+        Drawable d = style == null ? null : Pack.icon(h, a, own, style);
+        return d == null ? own : d;
+    }
+
+    /** The app's own launcher icon (ONCE's for ONCE Live, a glyph for a built-in module not installed yet). */
+    static Drawable ownIcon(Home h, PackageManager pm, Home.App a) {
         try {
             if (LiveTv.PKG.equals(a.pkg)) return h.getApplicationInfo().loadIcon(pm);
             if (a.module != null) return Identity.icon(h, a.module == AppInstaller.KARKADE);
+            if (a.port) return Identity.portIcon(h);
             return pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) { return null; }
     }
@@ -128,7 +140,7 @@ final class HomeDock {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                     Drawable bn = ai.loadBanner(pm);
                     a.banner = bn != null ? bn : cls ? Tile.classicBanner(h, ri.loadIcon(pm)) : Tile.iconBanner(h, ri.loadIcon(pm), a.label);
-                    a.real = bn; // only an actual TV banner (Material Flow shows it as is)
+                    a.own = a.real = bn; // only an actual TV banner (Material Flow shows it as is)
                     a.color = Ui.average(a.banner);
                     found.put(a.pkg, a);
                 }
@@ -138,6 +150,15 @@ final class HomeDock {
             live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             live.banner = LiveTv.banner(h); live.color = Ui.average(live.banner);
             found.put(live.pkg, live);
+            for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) {
+                if (in.id.indexOf(',') >= 0) continue; // the dock is saved as a comma-separated list
+                Home.App a = new Home.App();
+                a.pkg = PORT + in.id; a.label = in.label; a.port = true; a.system = true;
+                Drawable pi = Identity.portIcon(h);
+                a.banner = cls ? Tile.classicBanner(h, pi) : Tile.iconBanner(h, pi, a.label);
+                a.color = Ui.average(a.banner);
+                found.put(a.pkg, a);
+            }
             // Built-in modules: installed ones carry ONCE's names; missing ones still show (dimmed) and install on OK
             for (AppInstaller.App m : new AppInstaller.App[]{AppInstaller.ONMUSIC, AppInstaller.KARKADE}) {
                 String ip = m.installedPkg(h);
@@ -158,7 +179,7 @@ final class HomeDock {
             for (String p : dockPackages(h)) { Home.App a = found.get(p); if (a != null && !d.contains(a)) d.add(a); }
             for (int i = d.size() - 1; d.size() > cap && i >= 0; i--) if (!d.get(i).builtin && !LiveTv.PKG.equals(d.get(i).pkg)) d.remove(i); // the cap is the whole dock: drop the last regular apps
             while (d.size() > cap) d.remove(d.size() - 1);
-            if (Flow.on(h)) for (Home.App a : d) a.card = a.real != null && !a.builtin ? a.real : Identity.banner(h, a, rawIcon(h, pm, a)); // Material Flow's app row
+            if (Flow.on(h)) for (Home.App a : d) a.card = a.real != null && (!a.builtin || Pack.style(h, a.pkg) != null) ? a.real : ThemeArt.drawn(h, a, ownIcon(h, pm, a), 1f); // Material Flow's app row
             List<Home.App> everything = new ArrayList<>(found.values());
             Collections.sort(everything, (x, y) -> x.label.compareToIgnoreCase(y.label));
             h.ui.post(() -> { if (!h.isDestroyed()) h.populate(d, everything, keep); });

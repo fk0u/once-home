@@ -161,13 +161,24 @@ Simpan di `secrets.properties` (jangan pernah di-commit) atau isi dari aplikasi 
 
 ## Debloat
 
-Daftar paket yang aman dimatikan ada di [`debloat-list.txt`](../../debloat-list.txt). Matikan sedikit demi sedikit:
+`tools/debloat.sh` membuat TV lebih lega tanpa root dan tanpa menghapus apa pun. Skrip ini hanya mengenal paket di
+[`debloat-list.txt`](../../debloat-list.txt), dan cukup dengan `adb`:
 
 ```bash
-tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
+tools/debloat.sh                  # lihat dulu: apa saja yang ada di TV ini. Tidak mengubah apa pun
+tools/debloat.sh apply            # pengirim laporan, iklan, dan promo: tidak ada aplikasimu yang hilang
+tools/debloat.sh apply optional   # aplikasi seperti YouTube Music, Play Game, atau PatchWall
+tools/debloat.sh restore          # nyalakan semuanya lagi
+tools/debloat.sh trim             # kosongkan cache aplikasi; login tetap ada
 ```
 
-`tools/disable.sh` menolak paket inti Android.
+- **Skrip bertanya dulu** sebelum mengubah apa pun, dan mencatat yang dimatikan di tiap TV dalam folder `backup/`.
+- **Yang dibutuhkan TV selalu ditolak**, apa pun isi daftarnya: Layanan Play, Play Store, Pengaturan, papan ketik, Bluetooth,
+  input HDMI, pembaruan, TalkBack, serta papan ketik dan layanan aksesibilitas yang sedang dipakai di TV itu.
+- `apply home` mematikan Beranda bawaan. ONCE harus sudah terpasang, dan kalau ONCE tidak mengambil alih, Beranda bawaan
+  langsung dinyalakan lagi.
+
+Pembaruan firmware bisa menyalakan paketnya lagi; jalankan saja sekali lagi. Di Windows, pakai Git Bash.
 
 ## Mengatasi masalah
 
@@ -176,7 +187,7 @@ tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
 | HP tidak menemukan TV | Pastikan satu Wi-Fi dan USB debugging menyala; ketik IP TV |
 | Pertanyaan "Izinkan USB debugging?" tidak muncul | Bangunkan TV, tekan Home, lalu coba lagi |
 | `adb: device offline` | `adb disconnect && adb connect <ip>:5555` |
-| Launcher bawaan muncul lagi | Jalankan lagi `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` |
+| Launcher bawaan muncul lagi | Jalankan lagi `tools/debloat.sh apply home` |
 | TV box tidak punya opsi debugging | Lihat [#26](https://github.com/fk0u/once-home/issues/26) dan [#36](https://github.com/fk0u/once-home/issues/36) |
 
 ## Kembalikan TV seperti semula

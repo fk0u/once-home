@@ -205,15 +205,24 @@ its feature.
 
 ## Debloat
 
-The list of safe-to-disable packages is in [`debloat-list.txt`](../debloat-list.txt). Disable a few at a time and
-check the TV between batches:
+`tools/debloat.sh` makes room on a TV without root and without removing anything. It only knows the packages in
+[`debloat-list.txt`](../debloat-list.txt), and it needs nothing but `adb`:
 
 ```bash
-tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
+tools/debloat.sh --en                  # look: what of the list is on this TV. Changes nothing
+tools/debloat.sh --en apply            # reports, ads and promos: nothing you open goes away
+tools/debloat.sh --en apply optional   # apps such as YouTube Music, Play Games or PatchWall
+tools/debloat.sh --en restore          # everything back on
+tools/debloat.sh --en trim             # empty the apps' caches; logins stay
 ```
 
-`tools/disable.sh` refuses core Android packages (permission controller, package installer, providers, systemui,
-settings). Assistant, Chromecast, Miracast, firmware updates, Play Store and setup wizard are left alone on purpose.
+- **It asks before it changes anything** and writes down what it switched off, per TV, in `backup/`.
+- **It refuses what a TV needs**, whatever the list says: Play services, Play Store, Settings, the keyboard, Bluetooth, HDMI
+  inputs, updates, TalkBack, and the keyboard or accessibility service in use on that TV.
+- `apply home` switches off the stock Home. It needs ONCE on the TV, and if ONCE does not take over it switches it straight back on.
+- Assistant, Chromecast, Miracast, firmware updates and the setup wizard are not on the list, on purpose.
+
+A firmware update may switch packages back on; run it again. On Windows, use Git Bash.
 
 ## Troubleshooting
 
@@ -222,7 +231,7 @@ settings). Assistant, Chromecast, Miracast, firmware updates, Play Store and set
 | The phone finds no TV | Different Wi-Fi, or debugging off | Join the same Wi-Fi; check USB debugging; type the IP |
 | "Allow USB debugging?" never appears | The TV is asleep or the prompt is behind an app | Wake the TV and press Home, then retry |
 | `adb: device offline` | A stale connection | `adb disconnect && adb connect <ip>:5555` |
-| The stock launcher comes back | A firmware update re-enabled it | Run `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` again |
+| The stock launcher comes back | A firmware update re-enabled it | Run `tools/debloat.sh apply home` again |
 | My TV box has no debugging option | Firmware limitation | See [#26](https://github.com/fk0u/once-home/issues/26) and [#36](https://github.com/fk0u/once-home/issues/36) |
 
 ## Restore the TV

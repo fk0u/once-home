@@ -40,8 +40,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String pkg, label; Drawable banner; Intent launch; int color; boolean system, game;
         boolean icon; // banner is a square app icon (Mac look), drawn on its own transparent corners
         Drawable card; // Material Flow's app row: the real TV banner, or one drawn in the app's own colours
-        Drawable real; // the app's own TV banner, kept when a look redraws [banner] (Material Flow's brand pills)
+        Drawable own; // the app's own TV banner, null without one
+        Drawable real; // the same, or the pack's while the app wears it: kept when a look redraws [banner] (Material Flow's brand pills)
         boolean builtin; // Music / Karkade, installed or not
+        boolean port; // one of the TV's own HDMI or AV ports, not an app: [pkg] is HomeDock.PORT and the input's id
         AppInstaller.App module; // a built-in module (Music, Karkade) that is not installed yet: dimmed, OK installs it
     }
 
@@ -186,7 +188,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         Live.fetch(this, true, l -> {
             warming = false;
             if (!isFinishing() && !isDestroyed() && sheet == null && profiles == null && row <= 0) render(false);
-            if (mediaHome != null) mediaHome.refresh();
+            if (mediaHome != null) onDark(mediaHome::refresh);
             if ((contentFirst(this) || first != null) && !isFinishing() && !isDestroyed()) renderHero();
             if (Bola.first(this) && !Cfg.lite(this) && Live.epg == null) ui.postDelayed(this::warmGuide, 5000);
         }, e -> { }, () -> warming = false);
@@ -328,7 +330,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         applyLayoutMetrics();
         hero = new Hero(this, W, Math.max(1, getResources().getInteger(R.integer.wallpaper_minutes)));
         root.addView(hero, new FrameLayout.LayoutParams(-1, -1));
-        mediaHome = new MediaHome(this, W);
+        onDark(() -> mediaHome = new MediaHome(this, W));
         mediaHome.setVisibility(View.INVISIBLE); // shown only while the ONCE Live app is open
         root.addView(mediaHome, new FrameLayout.LayoutParams(-1, -1));
 
@@ -379,7 +381,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         liveStrip = new LiveStrip(this);
         dockLayer.addView(liveStrip, new FrameLayout.LayoutParams(-2, -2));
         if (FirstHome.wanted(this)) { first = new FirstHome(this); root.addView(first, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); if (tv.clean.home.theme.Variant.light(this) || !contentFirst(this) || Flow.on(this) || Cfg.plain(this)) hero.setScrims(false); } // v1 drafts and Material Flow: the wallpaper as it is
-        else if (minimal(this)) { clean = new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
+        else if (minimal(this)) { clean = Look.dot(this) ? new NothingHome(this) : new CleanHome(this); root.addView(clean, root.indexOfChild(dockLayer) + 1, new FrameLayout.LayoutParams(-1, -1)); }
 
         // Launchpad
         padScrim = new View(this);
@@ -672,15 +674,15 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             case "classic": return GlassDrawable.FLAT2013;
             case "compact": return GlassDrawable.ONEUI;
             case "mac": return GlassDrawable.MAC;
-            case "minimal": return GlassDrawable.LITE;
+            case "minimal": case "nothing": return GlassDrawable.LITE;
             default: return lite ? GlassDrawable.LITE : GlassDrawable.GLASS;
         }
     }
 
-    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "material".equals(s) || "mac".equals(s) ? "tvos" : s; } // Minimal, Material and Mac share the tvOS layout, with their own surfaces and chrome
+    static String style(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "nothing".equals(s) || "material".equals(s) || "mac".equals(s) ? "tvos" : s; } // Minimal, Material and Mac share the tvOS layout, with their own surfaces and chrome
 
     /** Minimal (#272): only the wallpaper, a clock/date/weather/prayer block above the dock, and a profile + Control Center pill. */
-    static boolean minimal(android.content.Context c) { return "minimal".equals(Cfg.p(c).getString("home_style", "tvos")); }
+    static boolean minimal(android.content.Context c) { String s = Cfg.p(c).getString("home_style", "tvos"); return "minimal".equals(s) || "nothing".equals(s); }
 
     void applyTextScale() {
         boolean simple = TvViewer.simpleMode(this);
@@ -788,7 +790,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         greeting.setVisibility(View.GONE); topBar.setVisibility(View.GONE); hero.block.setVisibility(View.GONE);
         dockLayer.setVisibility(View.GONE); tooltip.setAlpha(0);
         if (minBox != null) minBox.setVisibility(View.GONE);
-        hero.setVisibility(Cfg.cleanWall(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
+        hero.setVisibility(Cfg.cleanWall(this) && !Look.dot(this) ? View.VISIBLE : View.INVISIBLE); hero.setScrims(false); // Clean lays its own light shade
         clean.setVisibility(View.VISIBLE);
     }
     LinearLayout minBox; TextView minGreet, minClock, minDate, minInfo;
@@ -1302,11 +1304,18 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (show && minimal(this)) minimalChrome();
     }
 
+    /** Draws a piece of ONCE Live while Home may be on the light side of its look. */
+    private void onDark(Runnable r) {
+        if (mcOpen || !Skin.picture(true)) { r.run(); if (!mcOpen) Skin.picture(false); return; }
+        Ui.applyTheme(this); r.run(); Skin.picture(false); Ui.applyTheme(this);
+    }
+
     void openMediaCenter() {
         if (mediaHome == null || mcOpen) return;
         if (hero != null) { hero.stopPreview(); hero.setScrims(false); hero.context(null); }
         launcherChrome(false);
         mcOpen = true;
+        if (Skin.picture(true)) Ui.applyTheme(this);
         updateFocusBlocking();
         mediaHome.refresh();
         mediaHome.onOpened();
@@ -1317,6 +1326,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     void closeMediaCenter() {
         if (!mcOpen) return;
         mcOpen = false;
+        if (Skin.picture(false)) Ui.applyTheme(this);
         if (hero != null) { hero.stopPreview(); hero.setScrims(!(first != null && (!contentFirst(this) || tv.clean.home.theme.Variant.light(this) || Flow.on(this)))); } // v1 drafts keep the wallpaper as it is
         launcherChrome(true);
         updateFocusBlocking();
@@ -1647,7 +1657,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     /** The "content first" preference: Home leads with what's on (the v2 screen drafts) instead of the look's calm v1 layout. */
-    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false); }
+    static boolean contentFirst(android.content.Context c) { return Cfg.p(c).getBoolean("content_first", false) && !Look.dot(c); }
 
     boolean part(tv.clean.home.theme.Part p) {
         if (p == tv.clean.home.theme.Part.HERO && tv.clean.home.theme.Variant.kids(this) && !TvViewer.simpleMode(this)) return false; // Kids variation: no hero text
@@ -1728,6 +1738,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override public String nextPrayerCountdown() { Object[] n = Prayer.next(this); return n == null ? "" : Prayer.countdown(this, (Long) n[1]); }
     @Override public JSONObject phoneMedia() { return phoneMedia; }
     @Override public java.util.TimeZone zone() { return Prayer.tz(this); }
+
+    /** What fills the screen behind the focused app: its colours and mark when ONCE draws it, else its own banner. */
+    private Drawable backdrop(App a) { Drawable d = Pack.stage(this, a); return d != null ? d : a.icon ? null : a.banner; }
 
     void renderHero() {
         if (hero != null) themeSync();
@@ -1834,10 +1847,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             hero.stopPreview(); // 2013: a still stage, the picture starts when a channel is chosen
             return;
         }
-        if (a != null) hero.context(a.icon ? null : a.banner, a.pkg); // the focused app's own artwork fills the background
+        if (a != null) hero.context(backdrop(a), a.pkg); // the focused app's own artwork fills the background
         else hero.context(null);
         App next = travel == 0 ? null : appAt(row, col + travel);
-        if (next != null && !next.icon) hero.prefetch(next.banner, next.pkg); // predictive: ready before focus gets there
+        if (next != null) hero.prefetch(backdrop(next), next.pkg); // predictive: ready before focus gets there
         if (a != null && a.pkg.equals(LiveTv.PKG)) {
             String lang = TvViewer.get(this).getLanguage();
             String sub = tech.kousozo.tahoetv.core.CountryCatalog.featuredSubtitle(
@@ -1890,7 +1903,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hero.stopPreview();
         if (a != null) {
             String lang = TvViewer.get(this).getLanguage();
-            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
+            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.port ? "tv.clean_inputs" : a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
             String openApp = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_open_app", a.label);
             heroActionIcon.setImageResource(R.drawable.ic_play); heroActionText.setText(openApp); heroAction.setContentDescription(openApp);
             return;
@@ -2081,6 +2094,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
+        if (a.port) { CleanHome.Inputs.open(this, a.pkg.substring(HomeDock.PORT.length())); return; } // the TV app shows it: nothing to shrink back or to suspend
         String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started
         if (from == null || from.image == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
         from.image.getLocationInWindow(launchLoc);
@@ -2345,7 +2359,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (RemoteWatch.pressed(this, e) && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
+        boolean real = RemoteWatch.pressed(this, e);
+        if (real && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
+        if (sheet instanceof RemoteSheet) ((RemoteSheet) sheet).seen(e, real);
         int k = gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (systemKey(k)) { // volume, mute, media and power belong to the system even while a sheet or the profile picker is open
