@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-26T04:31:22Z",
+  "updated_at_utc": "2026-12-26T05:01:22Z",
   "playlist": "live.m3u",
-  "channels": 219,
-  "left_out_not_live": 75,
+  "channels": 2675,
+  "left_out_not_live": 86,
   "sources": [
     {
       "id": "iptv-org-id",
@@ -15,13 +15,13 @@
       "id": "dhanytv",
       "name": "DhanyTV Free",
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u",
-      "status": "blocked"
+      "status": "online"
     },
     {
       "id": "dhanytv-ott",
       "name": "DhanyTV OTT",
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
-      "status": "blocked"
+      "status": "online"
     },
     {
       "id": "windozalmi",
@@ -33,10 +33,12 @@
       "id": "yositapjani",
       "name": "Yositapjani ID",
       "url": "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u",
-      "status": "blocked"
+      "status": "online"
     }
   ],
   "guides": [
+    "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
+    "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
     "https://epg.pw/xmltv/epg_ID.xml"
   ]
 }
