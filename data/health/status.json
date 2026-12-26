@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at_utc": "2026-12-26T07:01:18Z",
-  "checked_at_wib": "2026-12-26 14:01:18 WIB",
-  "batch_slot": 14,
+  "checked_at_utc": "2026-12-26T07:31:21Z",
+  "checked_at_wib": "2026-12-26 14:31:21 WIB",
+  "batch_slot": 15,
   "summary": {
     "servers_total": 9,
     "servers_online": 8,
@@ -10,11 +10,11 @@
     "servers_offline": 0,
     "channels_discovered": 5437,
     "channels_probed": 80,
-    "channels_live": 49,
+    "channels_live": 62,
     "channels_replay": 0,
-    "channels_blocked": 13,
+    "channels_blocked": 0,
     "channels_dead": 18,
-    "avg_live_latency_ms": 878
+    "avg_live_latency_ms": 404
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
       "url": "https://plsemar.pages.dev",
       "status": "degraded",
       "http_code": 200,
-      "latency_ms": 323,
+      "latency_ms": 399,
       "channels_found": 0,
       "note": "non-playlist response (e.g. WAF/redirect)"
     },
@@ -35,7 +35,7 @@
       "url": "https://iptv-org.github.io/iptv/countries/id.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 68,
+      "latency_ms": 109,
       "channels_found": 177,
       "note": "177 channels"
     },
@@ -46,7 +46,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 120,
+      "latency_ms": 224,
       "channels_found": 2557,
       "note": "2557 channels"
     },
@@ -57,7 +57,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 111,
+      "latency_ms": 178,
       "channels_found": 2469,
       "note": "2469 channels"
     },
@@ -68,7 +68,7 @@
       "url": "https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 75,
+      "latency_ms": 167,
       "channels_found": 130,
       "note": "130 channels"
     },
@@ -79,7 +79,7 @@
       "url": "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 57,
+      "latency_ms": 128,
       "channels_found": 104,
       "note": "104 channels"
     },
@@ -90,7 +90,7 @@
       "url": "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 204,
+      "latency_ms": 113,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -101,7 +101,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 246,
+      "latency_ms": 338,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -112,7 +112,7 @@
       "url": "https://epg.pw/xmltv/epg_ID.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 268,
+      "latency_ms": 229,
       "channels_found": 0,
       "note": "valid XMLTV"
     }
@@ -124,7 +124,7 @@
       "url": "http://103.58.160.157:8278/720-ANTV/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5238
+      "latency_ms": 5181
     },
     {
       "name": "BeritaSatu (1080p)",
@@ -132,7 +132,7 @@
       "url": "https://xtdslboppkkv-pull.bpmedialive.com/live/beritasatu/abr.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 1206
+      "latency_ms": 657
     },
     {
       "name": "BTV (Indonesia) (1080p)",
@@ -140,7 +140,7 @@
       "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 800
+      "latency_ms": 632
     },
     {
       "name": "CNBC Indonesia",
@@ -148,7 +148,7 @@
       "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5474
+      "latency_ms": 5547
     },
     {
       "name": "CNN Indonesia",
@@ -156,7 +156,7 @@
       "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5472
+      "latency_ms": 5546
     },
     {
       "name": "Garuda TV (1080p)",
@@ -164,7 +164,7 @@
       "url": "https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8",
       "status": "dead",
       "http_code": 404,
-      "latency_ms": 1624
+      "latency_ms": 1353
     },
     {
       "name": "GTV (Indonesia) HD (1080p)",
@@ -172,7 +172,7 @@
       "url": "http://202.150.172.59/GTVHD/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5005
+      "latency_ms": 5006
     },
     {
       "name": "Indosiar HD (1080p)",
@@ -188,7 +188,7 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s123/index2.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 485
+      "latency_ms": 187
     },
     {
       "name": "Kompas TV [Geo-blocked]",
@@ -196,7 +196,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h234/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 567
+      "latency_ms": 574
     },
     {
       "name": "MDTV (1080p)",
@@ -204,7 +204,7 @@
       "url": "https://wahyu1ptv.pages.dev/MDTV-HD.m3u8",
       "status": "dead",
       "http_code": 404,
-      "latency_ms": 156
+      "latency_ms": 79
     },
     {
       "name": "Metro TV (Indonesia)",
@@ -212,7 +212,7 @@
       "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1850
+      "latency_ms": 1438
     },
     {
       "name": "Moji (480p)",
@@ -220,7 +220,7 @@
       "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 2538
+      "latency_ms": 1381
     },
     {
       "name": "Nusantara TV (1080p)",
@@ -228,7 +228,7 @@
       "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 697
+      "latency_ms": 509
     },
     {
       "name": "RCTI HD (1080p)",
@@ -236,7 +236,7 @@
       "url": "http://202.150.172.59/RCTIHD/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5002
+      "latency_ms": 5001
     },
     {
       "name": "SCTV",
@@ -244,7 +244,7 @@
       "url": "http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5002
+      "latency_ms": 5001
     },
     {
       "name": "Trans7 HD (720p)",
@@ -252,7 +252,7 @@
       "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5296
+      "latency_ms": 5189
     },
     {
       "name": "Trans TV HD (720p)",
@@ -260,7 +260,7 @@
       "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5292
+      "latency_ms": 5192
     },
     {
       "name": "tvOne [Geo-blocked]",
@@ -268,7 +268,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h40/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 563
+      "latency_ms": 569
     },
     {
       "name": "tvOne HD (720p)",
@@ -276,7 +276,7 @@
       "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 2404
+      "latency_ms": 1323
     },
     {
       "name": "TVRI (480p) [Geo-blocked]",
@@ -284,7 +284,7 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s11/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 328
+      "latency_ms": 107
     },
     {
       "name": "TVRI Aceh (720p)",
@@ -292,7 +292,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Aceh/hls/Aceh.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1160
+      "latency_ms": 942
     },
     {
       "name": "TVRI Bali (480p)",
@@ -300,7 +300,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bali/hls/Bali.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1151
+      "latency_ms": 940
     },
     {
       "name": "TVRI Bangka Belitung (480p)",
@@ -308,7 +308,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Babel/hls/Babel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1048
+      "latency_ms": 621
     },
     {
       "name": "TVRI Bengkulu (480p)",
@@ -316,7 +316,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bengkulu/hls/Bengkulu.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1049
+      "latency_ms": 552
     },
     {
       "name": "TVRI Central Java (720p)",
@@ -324,7 +324,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jateng/hls/Jateng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1977
+      "latency_ms": 553
     },
     {
       "name": "TVRI Central Kalimantan (480p)",
@@ -332,7 +332,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalteng/hls/Kalteng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1774
+      "latency_ms": 500
     },
     {
       "name": "TVRI Central Sulawesi (720p)",
@@ -340,7 +340,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulteng/hls/Sulteng.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1851
+      "latency_ms": 543
     },
     {
       "name": "TVRI East Java (720p)",
@@ -348,7 +348,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jatim/hls/Jatim.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1557
+      "latency_ms": 556
     },
     {
       "name": "TVRI East Kalimantan (720p)",
@@ -356,7 +356,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1563
+      "latency_ms": 553
     },
     {
       "name": "TVRI East Nusa Tenggara (480p)",
@@ -364,7 +364,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 600
+      "latency_ms": 554
     },
     {
       "name": "TVRI Gorontalo (480p)",
@@ -372,7 +372,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1836
+      "latency_ms": 550
     },
     {
       "name": "TVRI HD (1080p)",
@@ -380,7 +380,7 @@
       "url": "http://202.150.172.59/TVRI/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5005
+      "latency_ms": 5004
     },
     {
       "name": "TVRI Jakarta (576i) [Not 24/7]",
@@ -388,7 +388,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1637
+      "latency_ms": 319
     },
     {
       "name": "TVRI Jambi (720p) [Not 24/7]",
@@ -396,7 +396,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jambi/hls/Jambi.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1581
+      "latency_ms": 553
     },
     {
       "name": "TVRI Lampung (720p)",
@@ -404,7 +404,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Lampung/hls/Lampung.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 322
+      "latency_ms": 502
     },
     {
       "name": "TVRI Maluku (480p)",
@@ -412,7 +412,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Ambon/hls/Ambon.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 562
+      "latency_ms": 551
     },
     {
       "name": "TVRI North Sulawesi (1080p)",
@@ -420,7 +420,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulut/hls/Sulut.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1545
+      "latency_ms": 522
     },
     {
       "name": "TVRI North Sumatra (1080p)",
@@ -428,7 +428,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumut/hls/Sumut.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1577
+      "latency_ms": 496
     },
     {
       "name": "TVRI Papua (480p)",
@@ -436,7 +436,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Papua/hls/Papua.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1592
+      "latency_ms": 261
     },
     {
       "name": "TVRI Riau (720p) [Not 24/7]",
@@ -444,7 +444,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Riau/hls/Riau.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 577
+      "latency_ms": 590
     },
     {
       "name": "TVRI South Kalimantan (720p)",
@@ -452,7 +452,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalsel/hls/Kalsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1600
+      "latency_ms": 554
     },
     {
       "name": "TVRI South Sulawesi (480p)",
@@ -460,7 +460,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulsel/hls/Sulsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1597
+      "latency_ms": 550
     },
     {
       "name": "TVRI South Sumatra (480p)",
@@ -468,7 +468,7 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumsel/hls/Sumsel.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1543
+      "latency_ms": 548
     },
     {
       "name": "TVRI Southeast Sulawesi (480p)",
@@ -476,287 +476,287 @@
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sultra/hls/Sultra.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1292
+      "latency_ms": 521
     },
     {
-      "name": "XSport Ⓢ",
+      "name": "2900 Happiness",
       "source": "dhanytv",
-      "url": "http://cdnua05.hls.tv/946/hls/8743361621b245838bee193c9ec28322/3999/stream.m3u8",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6720bc6cdaad7f000872a6e2/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 573
+      "latency_ms": 161
     },
     {
-      "name": "ABN Bible Movies (720p)",
+      "name": "312 ТВ (406p)",
       "source": "dhanytv",
-      "url": "https://mediaserver.abnvideos.com/streams/abnbiblemovies.m3u8",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 128
-    },
-    {
-      "name": "Alien Nation by DUST (1080p)",
-      "source": "dhanytv",
-      "url": "https://dqi7ayt2o24fn.cloudfront.net/playlist.m3u8",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 212
-    },
-    {
-      "name": "CCM (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/celestialclassic/512.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 37
-    },
-    {
-      "name": "Cineedge (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/cineedge/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 89
-    },
-    {
-      "name": "Cineedge (2)",
-      "source": "dhanytv",
-      "url": "https://otte.live.fly.ww.aiv-cdn.net/pdx-nitro/live/clients/dash/enc/jkep4tcfuk/out/v1/13282695f8bb45ae9912e9321bba21b8/cenc.mpd",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 512
-    },
-    {
-      "name": "Galaxy Premium (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/galaxyprem/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 22
-    },
-    {
-      "name": "GALAXY PREMIUM (2)",
-      "source": "dhanytv",
-      "url": "https://live-channel4-cdn.visionplus.id/out/v1/45c0752c6b6b4397b80243ac9fed96fd/index.mpd",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 162
-    },
-    {
-      "name": "HitsMovies (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/hitsmovies/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 18
-    },
-    {
-      "name": "MN+ HD",
-      "source": "dhanytv",
-      "url": "https://times-ott-live.akamaized.net/mnplus_wv_drm/index.mpd",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 580
-    },
-    {
-      "name": "MNX HD",
-      "source": "dhanytv",
-      "url": "https://times-ott-live.akamaized.net/mnxhd_wv_drm/index.mpd",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 409
-    },
-    {
-      "name": "ORIGINALS (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/originals/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 43
-    },
-    {
-      "name": "SUPERRIX (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/superrix/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 21
-    },
-    {
-      "name": "Uniquest (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/uniques/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 16
-    },
-    {
-      "name": "90's Kids",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6452c814939a590008567a3b/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 113
-    },
-    {
-      "name": "90s Kids TV 2",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6452c77ed3fdde00080eb3a8/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 92
-    },
-    {
-      "name": "Afarin Baxcha (1080p)",
-      "source": "dhanytv",
-      "url": "https://5dcabf026b188.streamlock.net/afarinTV/livestream/playlist.m3u8",
+      "url": "http://176.126.166.43:1935/live/312musik/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
+      "latency_ms": 5005
+    },
+    {
+      "name": "3point.dk",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/65b915780cb1a1000889b837/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 175
+    },
+    {
+      "name": "4K UHD",
+      "source": "dhanytv",
+      "url": "https://4kuhls.persiana.live/hls/stream.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 970
+    },
+    {
+      "name": "5 Emergency Rescue",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/63c1384e829c850007922ca4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
       "latency_ms": 169
     },
     {
-      "name": "Amou Yazid TV (576p)",
+      "name": "5 Exploring Britain",
       "source": "dhanytv",
-      "url": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ddf901280e3550009139c86/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 53
+      "latency_ms": 144
     },
     {
-      "name": "BabyFirst Spanish (720p)",
+      "name": "5 Trucking Hell",
       "source": "dhanytv",
-      "url": "http://168.228.44.241:9997/play/a07u/index.m3u8",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/656df2849d5ac400083be647/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 227
+      "latency_ms": 178
     },
     {
-      "name": "Box Kids TV (720p)",
+      "name": "60 Days in Jail",
       "source": "dhanytv",
-      "url": "http://45.190.28.50/BOX_KIDS_HD/index.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 280
-    },
-    {
-      "name": "Brat TV (1080p)",
-      "source": "dhanytv",
-      "url": "https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/04072b68-dc6a-4d5e-98af-f356ba8d5063/playlist.m3u8",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68c8203efef6d8a2a6f13906/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 168
+      "latency_ms": 178
     },
     {
-      "name": "Buddy Star (Vision+)",
+      "name": "60 Minutes",
       "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/buddystars/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 17
-    },
-    {
-      "name": "Dreamworks HD (Vision+)",
-      "source": "dhanytv",
-      "url": "https://dsgtq5sngxkde.cloudfront.net/dreamworks/1024.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 90
-    },
-    {
-      "name": "KARTOON CHANNEL",
-      "source": "dhanytv",
-      "url": "https://lb1-live-mv.v2h-cdn.com/hls/ffbd/boomanime/boomanime.m3u8",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 1401
-    },
-    {
-      "name": "LEGO Kids TV",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/60fb01a24795a6000762fe83/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/66b646f9cd0d3100086af83c/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 100
+      "latency_ms": 175
     },
     {
-      "name": "Little Stars Universe",
+      "name": "7th Heaven",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/51c75f7bb6f26ba1cd00002f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6a56ae45c868f8fd9818d59a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 78
+      "latency_ms": 117
     },
     {
-      "name": "Pluto TV Kids",
+      "name": "80s Rewind",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dd6dae8ce788b0009eaf77b/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ca525b650be2571e3943c63/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 69
+      "latency_ms": 107
     },
     {
-      "name": "Pluto TV Kids Classics",
+      "name": "90s Throwback",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/609e7e423e9173000706a681/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f4d86f519358a00072b978e/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 52
+      "latency_ms": 114
     },
     {
-      "name": "Pluto TV Kids Collection",
+      "name": "A Haunting",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f92b625c1ffbc0007e60c37/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64ff1d92d545e9000877fba4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 71
+      "latency_ms": 118
     },
     {
-      "name": "Pluto TV Retro Kid",
+      "name": "A New Life in the Sun",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6408b41b83f58900081d91ad/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6852854bce36f0644f37d765/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 69
+      "latency_ms": 156
     },
     {
-      "name": "Pluto TV Super Kids",
+      "name": "A&amp;E Live PD: Greatest Shifts",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/652557d93fd33c000802f995/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6aab1ec6f2eaa8924745678e/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 74
+      "latency_ms": 174
     },
     {
-      "name": "Pluto TV Toons",
+      "name": "A&amp;E’s Alaska State Troopers",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f8eba14a4ffb8000764e950/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6aab1ea02cfd341eb5036c5a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 67
+      "latency_ms": 156
     },
     {
-      "name": "VTV",
+      "name": "Acapulco Shore",
       "source": "dhanytv",
-      "url": "https://a77aivottepl-a.akamaihd.net/pdx-nitro/live/clients/dash/enc/zuf794yutz/out/v1/ca3534bfe4f148298b36719204d108e0/cenc.mpd",
-      "status": "blocked",
-      "http_code": 403,
-      "latency_ms": 271
-    },
-    {
-      "name": "Y2Kids TV",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/56171fafada51f8004c4b40f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64dab1f835425100080e1e7b/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 52
+      "latency_ms": 141
     },
     {
-      "name": "21 Jump Street",
+      "name": "Acapulco Shore Pluto TV",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/686cffbf3ffa5e0c91cdcfb3/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/61a52615cbef2500072876e2/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 46
+      "latency_ms": 156
+    },
+    {
+      "name": "Actualidad 360",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/67517fae5534bb0008187997/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 144
+    },
+    {
+      "name": "vendu !",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64bab8ba5dc1660008969b5a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 141
+    },
+    {
+      "name": "ADN Noticias",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/646ccd3681844c000974d6f4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 176
+    },
+    {
+      "name": "Adrenalina Pura TV",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/61b793ccf571b80007b7a610/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 156
+    },
+    {
+      "name": "Adrenaline Spica Life",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6a3a9ad35304e3244456d376/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 156
+    },
+    {
+      "name": "Affare Fatto",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64ec5c6644fe100009d114ae/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 151
+    },
+    {
+      "name": "AfroLandTV (1080p)",
+      "source": "dhanytv",
+      "url": "https://alt-al.otteravision.com/alt/al/al.m3u8",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 133
+    },
+    {
+      "name": "Afterwork TV",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6915e0eda570568f53435398/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 172
+    },
+    {
+      "name": "Akiba Anime",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69690c6ea1b03f531587d2c2/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 201
+    },
+    {
+      "name": "Al Ritmo del Jaripeo",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68ba0910e1d03fec7d5c084f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 197
+    },
+    {
+      "name": "Al salir de clase",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/65b91e530d9ab40008340d8d/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 633
+    },
+    {
+      "name": "Alaska y Mario",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69c51060ed1b1f1acb5092dc/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 108
+    },
+    {
+      "name": "Alerte Cobra",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62f3e4bc08f5ec000744f552/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 579
+    },
+    {
+      "name": "Alerte à Malibu",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/60afaa535580be0007ac9ee4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 127
+    },
+    {
+      "name": "Alice Nevers",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/66d71f8ee5de930008016f83/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 179
+    },
+    {
+      "name": "Alien Files Unsealed",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/66ba1f16cd0d3100086dcf22/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 173
+    },
+    {
+      "name": "All exclusive",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6577224bb3801200084865d6/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 163
     }
   ]
 }
