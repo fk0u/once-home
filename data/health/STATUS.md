@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-27T23:01:20Z`
-- **Last Checked (WIB):** `2026-12-28 06:01:20 WIB`
-- **Batch Slot:** `46`
+- **Last Checked (UTC):** `2026-12-27T23:31:19Z`
+- **Last Checked (WIB):** `2026-12-28 06:31:19 WIB`
+- **Batch Slot:** `47`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
-- **Average Live Latency:** `350 ms`
+- **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
+- **Average Live Latency:** `406 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 126 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 29 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 78 ms | 2557 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 88 ms | 2469 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 111 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 64 ms | 101 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 66 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 140 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 49 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 100 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 65 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 106 ms | 2557 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 197 ms | 2469 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 99 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 82 ms | 101 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 246 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 142 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 237 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Tastemade Food | `dhanytv` | 🟢 live | 200 | 31 ms |
-| Talk?Now! | `dhanytv` | 🟢 live | 200 | 33 ms |
-| Tandem | `dhanytv` | 🟢 live | 200 | 34 ms |
-| Tareq Taylor's Nordic Cookery | `dhanytv` | 🟢 live | 200 | 34 ms |
-| Survivor | `dhanytv` | 🟢 live | 200 | 35 ms |
-| Supermarket Sweep | `dhanytv` | 🟢 live | 200 | 37 ms |
-| Takeshi's Castle | `dhanytv` | 🟢 live | 200 | 37 ms |
-| Survivor México | `dhanytv` | 🟢 live | 200 | 38 ms |
-| SvampBob Fyrkant | `dhanytv` | 🟢 live | 200 | 38 ms |
-| Sulle tracce del crimine | `dhanytv` | 🟢 live | 200 | 40 ms |
-| Tastemade Home &amp; Travel | `dhanytv` | 🟢 live | 200 | 40 ms |
-| Taxi | `dhanytv` | 🟢 live | 200 | 41 ms |
-| Tastemade Smokehouse | `dhanytv` | 🟢 live | 200 | 42 ms |
-| Stugfixarna Norge | `dhanytv` | 🟢 live | 200 | 43 ms |
-| Star Trek: Voyager | `dhanytv` | 🟢 live | 200 | 44 ms |
-| Strawberry Shortcake and Friends | `dhanytv` | 🟢 live | 200 | 47 ms |
-| Stingray Holidayscapes | `dhanytv` | 🟢 live | 200 | 50 ms |
-| Strangely Addicting | `dhanytv` | 🟢 live | 200 | 54 ms |
-| Sœur Thérèse.com | `dhanytv` | 🟢 live | 200 | 58 ms |
-| SvampeBob Firkant | `dhanytv` | 🟢 live | 200 | 59 ms |
-| Swamp People | `dhanytv` | 🟢 live | 200 | 59 ms |
-| Sí quiero ese vestido | `dhanytv` | 🟢 live | 200 | 59 ms |
-| Svenska Truckers | `dhanytv` | 🟢 live | 200 | 60 ms |
-| Streghe | `dhanytv` | 🟢 live | 200 | 67 ms |
-| Stingray DJAZZ | `dhanytv` | 🟢 live | 200 | 71 ms |
-| Svenska Hollywoodfruar | `dhanytv` | 🟢 live | 200 | 73 ms |
-| Stargate | `dhanytv` | 🟢 live | 200 | 78 ms |
-| Storie Criminali | `dhanytv` | 🟢 live | 200 | 81 ms |
-| Svenske Truckers | `dhanytv` | 🟢 live | 200 | 82 ms |
-| Stingray Éxitos Regional Mexicano | `dhanytv` | 🟢 live | 200 | 87 ms |
-| Storage Wars by A&amp;E | `dhanytv` | 🟢 live | 200 | 87 ms |
-| Stingray Pop Mexicano 80's | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Stingray Época Dorada del Cine Mexicano | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Supernatural Drama | `dhanytv` | 🟢 live | 200 | 108 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 271 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 273 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 315 ms |
-| TBN | `dhanytv` | 🟢 live | 200 | 336 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 520 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 521 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 521 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 524 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 527 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 529 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 532 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 538 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 540 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 540 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 549 ms |
+| The 4400 | `dhanytv` | 🟢 live | 200 | 54 ms |
+| The Amazing Race | `dhanytv` | 🟢 live | 200 | 54 ms |
+| The Addams Family | `dhanytv` | 🟢 live | 200 | 55 ms |
+| The Andy Griffith Show | `dhanytv` | 🟢 live | 200 | 56 ms |
+| Telenovela ZDF | `dhanytv` | 🟢 live | 200 | 57 ms |
+| That's Christmas | `dhanytv` | 🟢 live | 200 | 58 ms |
+| That's Rock | `dhanytv` | 🟢 live | 200 | 60 ms |
+| That's 90s00s | `dhanytv` | 🟢 live | 200 | 62 ms |
+| Telemundo Noticias Noreste | `dhanytv` | 🟢 live | 200 | 73 ms |
+| Telemundo telenovelas clásicas | `dhanytv` | 🟢 live | 200 | 79 ms |
+| That's 60s | `dhanytv` | 🟢 live | 200 | 83 ms |
+| Terra Mater WILD | `dhanytv` | 🟢 live | 200 | 92 ms |
+| Terapia con Charlie | `dhanytv` | 🟢 live | 200 | 95 ms |
+| TeleFórmula | `dhanytv` | 🟢 live | 200 | 96 ms |
+| Teletubbies | `dhanytv` | 🟢 live | 200 | 98 ms |
+| Temptation Island USA | `dhanytv` | 🟢 live | 200 | 100 ms |
+| That's 80s | `dhanytv` | 🟢 live | 200 | 101 ms |
+| Temptation Island | `dhanytv` | 🟢 live | 200 | 104 ms |
+| The First 48 &amp; Beyond | `dhanytv` | 🟢 live | 200 | 111 ms |
+| The First | `dhanytv` | 🟢 live | 200 | 112 ms |
+| The FBI | `dhanytv` | 🟢 live | 200 | 113 ms |
+| The Conners | `dhanytv` | 🟢 live | 200 | 115 ms |
+| The Asylum | `dhanytv` | 🟢 live | 200 | 116 ms |
+| The Challenge | `dhanytv` | 🟢 live | 200 | 116 ms |
+| The Bionic Woman | `dhanytv` | 🟢 live | 200 | 117 ms |
+| The Dog Whisperer with Caesar Millan | `dhanytv` | 🟢 live | 200 | 117 ms |
+| The First 48 | `dhanytv` | 🟢 live | 200 | 118 ms |
+| The Dick Van Dyke Show | `dhanytv` | 🟢 live | 200 | 120 ms |
+| The Bob Ross Channel | `dhanytv` | 🟢 live | 200 | 121 ms |
+| The Daily Show | `dhanytv` | 🟢 live | 200 | 125 ms |
+| The Beverly Hillbillies | `dhanytv` | 🟢 live | 200 | 149 ms |
+| Teenage Mutant Ninja Turtles | `dhanytv` | 🟢 live | 200 | 155 ms |
+| Teen Mom | `dhanytv` | 🟢 live | 200 | 191 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 259 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 275 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 294 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 494 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 494 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 500 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 502 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 503 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 503 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 503 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 505 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 509 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 512 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 514 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 514 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 515 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
