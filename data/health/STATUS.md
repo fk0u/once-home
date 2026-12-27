@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-27T13:01:21Z`
-- **Last Checked (WIB):** `2026-12-27 20:01:21 WIB`
-- **Batch Slot:** `26`
-- **Servers Online:** `3/9`
-- **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `481 ms`
+- **Last Checked (UTC):** `2026-12-27T13:31:34Z`
+- **Last Checked (WIB):** `2026-12-27 20:31:34 WIB`
+- **Batch Slot:** `27`
+- **Servers Online:** `8/9`
+- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `1` · 🟠 Replay: `0` · 🔴 Dead: `15`)
+- **Average Live Latency:** `483 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 271 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 470 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 1537 ms | 2557 channels |
-| DhanyTV OTT | `m3u` | 🟡 blocked | 503 | 34 ms | HTTP 503 (WAF/geo) |
-| Windo Zalmi | `m3u` | 🟡 blocked | 503 | 30 ms | HTTP 503 (WAF/geo) |
-| Yositapjani ID | `m3u` | 🟡 blocked | 503 | 32 ms | HTTP 503 (WAF/geo) |
-| EPG AqFad2811 (Primary) | `epg` | 🟡 blocked | 503 | 29 ms | HTTP 503 (WAF/geo) |
-| EPG DhanyTV | `epg` | 🟡 blocked | 503 | 31 ms | HTTP 503 (WAF/geo) |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 74 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 316 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 37 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 173 ms | 2557 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 137 ms | 2469 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 388 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 110 ms | 105 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 111 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 273 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 520 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| GolfPass | `dhanytv` | 🟢 live | 200 | 116 ms |
-| Gordon Ramsay's Hell's Kitchen | `dhanytv` | 🟢 live | 200 | 117 ms |
-| Gormiti | `dhanytv` | 🟢 live | 200 | 118 ms |
-| Golazo Network | `dhanytv` | 🟢 live | 200 | 119 ms |
-| Hearties Christmas 2026 | `dhanytv` | 🟢 live | 200 | 120 ms |
-| He-Man &amp; the Masters of the Universe | `dhanytv` | 🟢 live | 200 | 122 ms |
-| Go Go Gadget! | `dhanytv` | 🟢 live | 200 | 127 ms |
-| Gli Immortali – Seagal vs Lundgren | `dhanytv` | 🟢 live | 200 | 130 ms |
-| Gigolos | `dhanytv` | 🟢 live | 200 | 132 ms |
-| Gustav &amp; Linse på udebane | `dhanytv` | 🟢 live | 200 | 133 ms |
-| Great by Choice | `dhanytv` | 🟢 live | 200 | 135 ms |
-| Game Show Central | `dhanytv` | 🟢 live | 200 | 138 ms |
-| Ghosts | `dhanytv` | 🟢 live | 200 | 138 ms |
-| Fury | `dhanytv` | 🟢 live | 200 | 147 ms |
-| Génération Sitcoms | `dhanytv` | 🟢 live | 200 | 147 ms |
-| Hawaii Five-O | `dhanytv` | 🟢 live | 200 | 147 ms |
-| HauntTV | `dhanytv` | 🟢 live | 200 | 148 ms |
-| Hardcore Pawn | `dhanytv` | 🟢 live | 200 | 149 ms |
-| H2O &amp; Friends | `dhanytv` | 🟢 live | 200 | 151 ms |
-| Hechizada | `dhanytv` | 🟢 live | 200 | 151 ms |
-| Happy Days | `dhanytv` | 🟢 live | 200 | 152 ms |
-| Heidi | `dhanytv` | 🟢 live | 200 | 152 ms |
-| Gambero Rosso | `dhanytv` | 🟢 live | 200 | 153 ms |
-| Hechiceras | `dhanytv` | 🟢 live | 200 | 153 ms |
-| Hells Kitchen | `dhanytv` | 🟢 live | 200 | 153 ms |
-| Gata salvaje | `dhanytv` | 🟢 live | 200 | 155 ms |
-| Ghost Hunters | `dhanytv` | 🟢 live | 200 | 155 ms |
-| Girlfriends | `dhanytv` | 🟢 live | 200 | 155 ms |
-| Geordie Shore | `dhanytv` | 🟢 live | 200 | 157 ms |
-| Garfield and Friends | `dhanytv` | 🟢 live | 200 | 158 ms |
-| Heartland | `dhanytv` | 🟢 live | 200 | 162 ms |
-| Ghost Dimension | `dhanytv` | 🟢 live | 200 | 166 ms |
-| Ghost Whisperer | `dhanytv` | 🟢 live | 200 | 168 ms |
-| Germany Shore | `dhanytv` | 🟢 live | 200 | 379 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 547 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 623 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 642 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 654 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 661 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 664 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 672 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 677 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 691 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 691 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 700 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 702 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 713 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 722 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 736 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 753 ms |
+| I Love Lucy | `dhanytv` | 🟢 live | 200 | 102 ms |
+| House of Creators | `dhanytv` | 🟢 live | 200 | 104 ms |
+| History Hunters | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Hogan's Heroes | `dhanytv` | 🟢 live | 200 | 105 ms |
+| Home.Made.Nation | `dhanytv` | 🟢 live | 200 | 105 ms |
+| History &amp; Warfare | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Homeful | `dhanytv` | 🟢 live | 200 | 106 ms |
+| I Puffi | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Hunter x Hunter | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Högspänning | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Hermanos a la Obra | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Historias de Ultratumba | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Hit Sitcoms | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Homicide | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Hot Bench | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Hey Arnold! | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Historia y Vida | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Home for the Holidays | `dhanytv` | 🟢 live | 200 | 109 ms |
+| I Jefferson | `dhanytv` | 🟢 live | 200 | 109 ms |
+| Homes Under Hammer | `dhanytv` | 🟢 live | 200 | 110 ms |
+| Hundehviskeren | `dhanytv` | 🟢 live | 200 | 110 ms |
+| Hoarders | `dhanytv` | 🟢 live | 200 | 111 ms |
+| Hot Ones | `dhanytv` | 🟢 live | 200 | 111 ms |
+| Highway to Heaven | `dhanytv` | 🟢 live | 200 | 113 ms |
+| Hercules: The Legendary Journeys | `dhanytv` | 🟢 live | 200 | 116 ms |
+| Henry Danger | `dhanytv` | 🟢 live | 200 | 120 ms |
+| How To | `dhanytv` | 🟢 live | 200 | 122 ms |
+| Horse &amp; Country | `dhanytv` | 🟢 live | 200 | 124 ms |
+| Home Cooking by Food Network | `dhanytv` | 🟢 live | 200 | 226 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 277 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 284 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 284 ms |
+| House of Lies | `dhanytv` | 🟢 live | 200 | 351 ms |
+| Home Crasher | `dhanytv` | 🟢 live | 200 | 501 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 504 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 510 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 512 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 516 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 519 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 520 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 523 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 524 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 524 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 525 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 525 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 525 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 543 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 563 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 739 ms |
