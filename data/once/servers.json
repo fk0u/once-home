@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-27T21:01:18Z",
+  "updated_at_utc": "2026-12-27T21:31:18Z",
   "playlist": "live.m3u",
   "channels": 2676,
   "left_out_not_live": 84,
@@ -21,7 +21,7 @@
       "id": "dhanytv-ott",
       "name": "DhanyTV OTT",
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
-      "status": "online"
+      "status": "blocked"
     },
     {
       "id": "windozalmi",
@@ -38,7 +38,6 @@
   ],
   "guides": [
     "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
-    "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
     "https://epg.pw/xmltv/epg_ID.xml"
   ]
 }
