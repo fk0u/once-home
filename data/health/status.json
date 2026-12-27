@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at_utc": "2026-12-27T18:31:28Z",
-  "checked_at_wib": "2026-12-28 01:31:28 WIB",
-  "batch_slot": 37,
+  "checked_at_utc": "2026-12-27T19:01:21Z",
+  "checked_at_wib": "2026-12-28 02:01:21 WIB",
+  "batch_slot": 38,
   "summary": {
     "servers_total": 9,
     "servers_online": 8,
@@ -10,11 +10,11 @@
     "servers_offline": 1,
     "channels_discovered": 5438,
     "channels_probed": 80,
-    "channels_live": 42,
+    "channels_live": 63,
     "channels_replay": 0,
     "channels_blocked": 0,
-    "channels_dead": 38,
-    "avg_live_latency_ms": 245
+    "channels_dead": 17,
+    "avg_live_latency_ms": 585
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
       "url": "https://plsemar.pages.dev",
       "status": "offline",
       "http_code": 404,
-      "latency_ms": 84,
+      "latency_ms": 151,
       "channels_found": 0,
       "note": "HTTP 404"
     },
@@ -35,7 +35,7 @@
       "url": "https://iptv-org.github.io/iptv/countries/id.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 39,
+      "latency_ms": 74,
       "channels_found": 177,
       "note": "177 channels"
     },
@@ -46,7 +46,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 170,
+      "latency_ms": 82,
       "channels_found": 2557,
       "note": "2557 channels"
     },
@@ -57,7 +57,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 325,
+      "latency_ms": 135,
       "channels_found": 2469,
       "note": "2469 channels"
     },
@@ -68,7 +68,7 @@
       "url": "https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 145,
+      "latency_ms": 72,
       "channels_found": 130,
       "note": "130 channels"
     },
@@ -79,7 +79,7 @@
       "url": "https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 104,
+      "latency_ms": 90,
       "channels_found": 105,
       "note": "105 channels"
     },
@@ -90,7 +90,7 @@
       "url": "https://raw.githubusercontent.com/AqFad2811/epg/refs/heads/main/indonesia.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 263,
+      "latency_ms": 101,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -101,7 +101,7 @@
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 361,
+      "latency_ms": 172,
       "channels_found": 0,
       "note": "valid XMLTV"
     },
@@ -112,7 +112,7 @@
       "url": "https://epg.pw/xmltv/epg_ID.xml",
       "status": "online",
       "http_code": 200,
-      "latency_ms": 236,
+      "latency_ms": 214,
       "channels_found": 0,
       "note": "valid XMLTV"
     }
@@ -124,7 +124,7 @@
       "url": "http://103.58.160.157:8278/720-ANTV/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5211
+      "latency_ms": 5224
     },
     {
       "name": "BeritaSatu (1080p)",
@@ -132,7 +132,7 @@
       "url": "https://xtdslboppkkv-pull.bpmedialive.com/live/beritasatu/abr.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 653
+      "latency_ms": 249
     },
     {
       "name": "BTV (Indonesia) (1080p)",
@@ -140,23 +140,23 @@
       "url": "https://lnd0t3b922.tenbytecdn.com/ta-sg1/90369cf5-6ac2-411d-b3d0-15fae10a2e2c/master.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 359
+      "latency_ms": 666
     },
     {
       "name": "CNBC Indonesia",
       "source": "iptv-org-id",
       "url": "https://video.detik.com/livecnbc/smil:cnbctv/chunklist_w1279679883_b384000_sleng.m3u8",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 792
+      "status": "dead",
+      "http_code": 0,
+      "latency_ms": 5661
     },
     {
       "name": "CNN Indonesia",
       "source": "iptv-org-id",
       "url": "https://video.detik.com/livecnn/smil:cnntv/chunklist_w268557525_b384000_sleng.m3u8",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 803
+      "status": "dead",
+      "http_code": 0,
+      "latency_ms": 5657
     },
     {
       "name": "Garuda TV (1080p)",
@@ -164,7 +164,7 @@
       "url": "https://hgmtv.com:19360/garudatvlivestreaming/garudatvlivestreaming.m3u8",
       "status": "dead",
       "http_code": 404,
-      "latency_ms": 885
+      "latency_ms": 1418
     },
     {
       "name": "GTV (Indonesia) HD (1080p)",
@@ -172,7 +172,7 @@
       "url": "http://202.150.172.59/GTVHD/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 5006
+      "latency_ms": 5005
     },
     {
       "name": "Indosiar HD (1080p)",
@@ -188,7 +188,7 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s123/index2.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 204
+      "latency_ms": 563
     },
     {
       "name": "Kompas TV [Geo-blocked]",
@@ -196,7 +196,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h234/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 2
+      "latency_ms": 573
     },
     {
       "name": "MDTV (1080p)",
@@ -204,7 +204,7 @@
       "url": "https://wahyu1ptv.pages.dev/MDTV-HD.m3u8",
       "status": "dead",
       "http_code": 404,
-      "latency_ms": 66
+      "latency_ms": 98
     },
     {
       "name": "Metro TV (Indonesia)",
@@ -212,7 +212,7 @@
       "url": "https://edge.medcom.id/live-edge/smil:metro.smil/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1257
+      "latency_ms": 1610
     },
     {
       "name": "Moji (480p)",
@@ -220,7 +220,7 @@
       "url": "https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1295
+      "latency_ms": 1875
     },
     {
       "name": "Nusantara TV (1080p)",
@@ -228,7 +228,7 @@
       "url": "https://nusantaratv.siar.us/nusantaratv/live/playlist.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 541
+      "latency_ms": 635
     },
     {
       "name": "RCTI HD (1080p)",
@@ -252,7 +252,7 @@
       "url": "https://live.cnbcindonesia.com/trans7/smil:trans7.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 651
+      "latency_ms": 5252
     },
     {
       "name": "Trans TV HD (720p)",
@@ -260,7 +260,7 @@
       "url": "https://live.cnbcindonesia.com/transtv/smil:transtv.smil/playlist.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 631
+      "latency_ms": 5252
     },
     {
       "name": "tvOne [Geo-blocked]",
@@ -268,7 +268,7 @@
       "url": "https://op-group1-swiftservehd-1.dens.tv/h/h40/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 1
+      "latency_ms": 567
     },
     {
       "name": "tvOne HD (720p)",
@@ -276,7 +276,7 @@
       "url": "https://op-group1-densxvisionhd-1.dens.tv/h/h40/01.m3u8",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 1112
+      "latency_ms": 1982
     },
     {
       "name": "TVRI (480p) [Geo-blocked]",
@@ -284,95 +284,95 @@
       "url": "https://op-group1-swiftservesd-1.dens.tv/s/s11/index.m3u8",
       "status": "dead",
       "http_code": 0,
-      "latency_ms": 198
+      "latency_ms": 462
     },
     {
       "name": "TVRI Aceh (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Aceh/hls/Aceh.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2306
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 929
     },
     {
       "name": "TVRI Bali (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bali/hls/Bali.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2246
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 663
     },
     {
       "name": "TVRI Bangka Belitung (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Babel/hls/Babel.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2108
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 618
     },
     {
       "name": "TVRI Bengkulu (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Bengkulu/hls/Bengkulu.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2107
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 635
     },
     {
       "name": "TVRI Central Java (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jateng/hls/Jateng.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 655
     },
     {
       "name": "TVRI Central Kalimantan (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalteng/hls/Kalteng.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2032
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 528
     },
     {
       "name": "TVRI Central Sulawesi (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulteng/hls/Sulteng.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 562
     },
     {
       "name": "TVRI East Java (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jatim/hls/Jatim.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2029
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 609
     },
     {
       "name": "TVRI East Kalimantan (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kaltim/hls/Kaltim.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1640
     },
     {
       "name": "TVRI East Nusa Tenggara (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/NTT/hls/NTT.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2027
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1649
     },
     {
       "name": "TVRI Gorontalo (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Gorontalo/hls/Gorontalo.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2031
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1615
     },
     {
       "name": "TVRI HD (1080p)",
@@ -386,377 +386,377 @@
       "name": "TVRI Jakarta (576i) [Not 24/7]",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1595
     },
     {
       "name": "TVRI Jambi (720p) [Not 24/7]",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Jambi/hls/Jambi.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2026
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1560
     },
     {
       "name": "TVRI Lampung (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Lampung/hls/Lampung.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 383
     },
     {
       "name": "TVRI Maluku (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Ambon/hls/Ambon.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1679
     },
     {
       "name": "TVRI North Sulawesi (1080p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulut/hls/Sulut.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 1026
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1701
     },
     {
       "name": "TVRI North Sumatra (1080p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumut/hls/Sumut.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2027
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1606
     },
     {
       "name": "TVRI Papua (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Papua/hls/Papua.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2029
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1528
     },
     {
       "name": "TVRI Riau (720p) [Not 24/7]",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Riau/hls/Riau.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2027
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1615
     },
     {
       "name": "TVRI South Kalimantan (720p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Kalsel/hls/Kalsel.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2030
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1645
     },
     {
       "name": "TVRI South Sulawesi (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sulsel/hls/Sulsel.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 2027
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1654
     },
     {
       "name": "TVRI South Sumatra (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sumsel/hls/Sumsel.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 1029
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 1601
     },
     {
       "name": "TVRI Southeast Sulawesi (480p)",
       "source": "iptv-org-id",
       "url": "https://ott-balancer.tvri.go.id/live/eds/Sultra/hls/Sultra.m3u8",
-      "status": "dead",
-      "http_code": 504,
-      "latency_ms": 1030
-    },
-    {
-      "name": "Pluto TV Cine Romántico",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f1ac9a2d3611d0007a844bb/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 121
+      "latency_ms": 344
     },
     {
-      "name": "Pluto TV Cine Suspenso",
+      "name": "Pluto TV Eldstad",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ddc4e8bcbb9010009b4e84f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/671f5030c7626f00089ec765/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 113
+      "latency_ms": 153
     },
     {
-      "name": "Pluto TV Cine Terror",
+      "name": "Pluto TV Eros",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dcddf1ed95e740009fef7ab/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/66335489307fa300082bd6e4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 106
+      "latency_ms": 61
     },
     {
-      "name": "Pluto TV Cinema Italiano",
+      "name": "Pluto TV Erotica",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/608aa7d8359b270007861489/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/65a7ab137bdc8d0008487dfb/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 187
+      "latency_ms": 59
     },
     {
-      "name": "Pluto TV Cinema Orientale",
+      "name": "Pluto TV Estilo de Vida",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6786235bd648bf0008c2780a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dcde0657444a40009cd2422/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 110
+      "latency_ms": 72
     },
     {
-      "name": "Pluto TV Ciné+",
+      "name": "Pluto TV Explore",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ff5eb810e2996000768c0e2/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ad9b8551b95267e225e59c1/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 105
+      "latency_ms": 60
     },
     {
-      "name": "Pluto TV Classic TV",
+      "name": "Pluto TV Fantastic",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5d134a74ca91eedee1630faa/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6abab1c8d33c7e25d227502e/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 258
+      "latency_ms": 66
     },
     {
-      "name": "Pluto TV Classic TV Families",
+      "name": "Pluto TV Fantasy &amp; Horror",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62e91af00c43540007f2bb43/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/685041d936c9361b1921c26c/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 89
+    },
+    {
+      "name": "Pluto TV FBI",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/693adae77f21340ef9746f56/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 70
+    },
+    {
+      "name": "Pluto TV Festive Fireplace",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6b041907bc7fd34dead49c4e/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 80
+    },
+    {
+      "name": "Pluto TV Fireplace",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5be1c0d81843b56328bc3fba/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 53
+    },
+    {
+      "name": "Pluto TV Food",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dc280c9aa218c0009724b4b/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "status": "live",
+      "http_code": 200,
+      "latency_ms": 52
+    },
+    {
+      "name": "Pluto TV Franchise Favorites",
+      "source": "dhanytv",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68fbf8101d26140175db8b58/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
       "latency_ms": 108
     },
     {
-      "name": "Pluto TV Classic TV FR",
+      "name": "Pluto TV French Collection",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5e46ae801f347500099d461a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62f3e0522443200008c567d7/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 225
+      "latency_ms": 90
     },
     {
-      "name": "Pluto TV Classic TV Variety",
+      "name": "Pluto TV Fútbol",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68d25c623175a2780d051d3a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/63c6e37e636b7e0007ccb635/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 114
+      "latency_ms": 92
     },
     {
-      "name": "Pluto TV Cocina",
+      "name": "Pluto TV Game Shows",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f1acdaa8ba90f0007d5e760/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6036e7c385749f00075dbd3b/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 104
+      "latency_ms": 59
     },
     {
-      "name": "Pluto TV Comedia made in Spain",
+      "name": "Pluto TV Gasolina",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f1abce155a03d0007718834/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/65bd0f53dc10a40008e68b96/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 103
+      "latency_ms": 58
     },
     {
-      "name": "Pluto TV Comedias Románticas",
+      "name": "Pluto TV Girls Club",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/655b5d865812e80008843bd1/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69c2ad7500a8d7d87767d25f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 107
+      "latency_ms": 110
     },
     {
-      "name": "Pluto TV Comedy",
+      "name": "Pluto TV Gore &amp; Slasher",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62e92178946c8000079a3160/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 104
-    },
-    {
-      "name": "Pluto TV Competencias",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dd6d935d000120009bc1132/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 114
-    },
-    {
-      "name": "Pluto TV Competition",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/603fde9026ecbf0007752c2c/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 104
-    },
-    {
-      "name": "Pluto TV Comédie",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f8eb91bb9b9e7000817e67f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/66b0dfa1d512590008bfa7fd/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
       "latency_ms": 101
     },
     {
-      "name": "Pluto TV Comédies Cultes",
+      "name": "Pluto TV Haialarm",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/67b4b2d976a934282e92d71c/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69b015c5d29cc97de7da4af8/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 105
+      "latency_ms": 100
     },
     {
-      "name": "Pluto TV Conspiracy",
+      "name": "Pluto TV Handboll Highlights",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5d4ae94ef1a1bbb350ca41bb/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68dfa3e2cc3c6cd904052c41/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 114
+      "latency_ms": 100
     },
     {
-      "name": "Pluto TV Crackling Fireplace",
+      "name": "Pluto TV Handboll Live",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/612ce23f51cce000078eeed5/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/686faf533ffa5e0c912688e7/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 112
+      "latency_ms": 90
     },
     {
-      "name": "Pluto TV Cucina",
+      "name": "Pluto TV Harlequin",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/608aa718a8ec810007d87fee/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68c01afa3efb41cd9759dafb/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 107
+      "latency_ms": 83
     },
     {
-      "name": "Pluto TV Cuisine",
+      "name": "Pluto TV heiße Nächte",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5f8ed48146ba9e00078424b6/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64526a145a0cd50008632bfa/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 104
+      "latency_ms": 124
     },
     {
-      "name": "Pluto TV Danske klassikere",
+      "name": "Pluto TV Heiße Nächte Retro",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/67d2b814fe36d6e7b1d2318a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/664f10c4f9992200084a2f47/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 110
+      "latency_ms": 126
     },
     {
-      "name": "Pluto TV De bedste julespecials",
+      "name": "Pluto TV Histoire",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68de9223fae18f8db6066285/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/611e771e2f5f180007002224/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 107
+      "latency_ms": 124
     },
     {
-      "name": "Pluto TV De beste julespesialene",
+      "name": "Pluto TV Historia",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68ef56ada362b63a8dcb5bd9/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5de5758e1a30dc00094fcd6c/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 139
+      "latency_ms": 125
     },
     {
-      "name": "Pluto TV Deportes",
+      "name": "Pluto TV History",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5dcde07af1c85b0009b18651/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5d767b1c126c65d0a307355f/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 105
+      "latency_ms": 125
     },
     {
-      "name": "Pluto TV Deutsche Comedy",
+      "name": "Pluto TV Hometown Drama",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6672f49f61a39900089db68e/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69d6c7befde57cd5ba0160c3/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 103
+      "latency_ms": 118
     },
     {
-      "name": "Pluto TV Diseño",
+      "name": "Pluto TV Horror",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64db2e0835425100080f2f5a/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62ea3f8a38acc80007072d26/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 108
+      "latency_ms": 89
     },
     {
-      "name": "Pluto TV Documentales",
+      "name": "Pluto TV Horror Classics",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ddc503ac7ef120009b101a2/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/69f84f38b56fa4a9fe661fd4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 108
+      "latency_ms": 78
     },
     {
-      "name": "Pluto TV Documentari",
+      "name": "Pluto TV Horror-Serien",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/608aa8a5709d6b0007b132fe/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/67ff7d9c7fc25e0e72451bc9/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 114
+      "latency_ms": 70
     },
     {
-      "name": "Pluto TV Dokumentar",
+      "name": "Pluto TV Humor",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62b30b0060a9ca0007d628b4/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5e8397936791b30007ebb5a7/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 110
+      "latency_ms": 73
     },
     {
-      "name": "Pluto TV Dokumentär",
+      "name": "Pluto TV Håndbold Highlights",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/62b1e2498261390007f25c98/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/68dfa431cc3c6cd904053100/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 111
+      "latency_ms": 73
     },
     {
-      "name": "Pluto TV Drama",
+      "name": "Pluto TV Håndbold Live",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/5ddf91149880d60009d35d27/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6618f54baec96800081525ec/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 103
+      "latency_ms": 73
     },
     {
-      "name": "Pluto TV Dramas Coreanos",
+      "name": "Pluto TV Icons",
       "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6185a9a88b2ce30007de5128/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
+      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/64b585f84ea480000838e446/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
       "status": "live",
       "http_code": 200,
-      "latency_ms": 104
-    },
-    {
-      "name": "Pluto TV Dramas Coreanos Teen",
-      "source": "dhanytv",
-      "url": "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6661d5424b10960008599fa3/master.m3u8?deviceModel=x&deviceType=x&deviceDNT=x&deviceVersion=x&deviceMake=x&appName=x&appVersion=x",
-      "status": "live",
-      "http_code": 200,
-      "latency_ms": 105
+      "latency_ms": 70
     }
   ]
 }
