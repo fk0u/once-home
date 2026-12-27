@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-27T17:31:19Z`
-- **Last Checked (WIB):** `2026-12-28 00:31:19 WIB`
-- **Batch Slot:** `35`
-- **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `63` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `17`)
-- **Average Live Latency:** `497 ms`
+- **Last Checked (UTC):** `2026-12-27T18:01:21Z`
+- **Last Checked (WIB):** `2026-12-28 01:01:21 WIB`
+- **Batch Slot:** `36`
+- **Servers Online:** `5/9`
+- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
+- **Average Live Latency:** `430 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 104 ms | HTTP 404 |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 212 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 172 ms | 2557 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 237 ms | 2469 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 154 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 152 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 288 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 275 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 79 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🔴 offline | 404 | 174 ms | HTTP 404 |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 290 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟡 blocked | 503 | 42 ms | HTTP 503 (WAF/geo) |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 1537 ms | 2469 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 1237 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟡 blocked | 503 | 39 ms | HTTP 503 (WAF/geo) |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 1622 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟡 blocked | 503 | 37 ms | HTTP 503 (WAF/geo) |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 254 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| PGA TOUR | `dhanytv` | 🟢 live | 200 | 71 ms |
-| PBR RidePass | `dhanytv` | 🟢 live | 200 | 78 ms |
-| PFL MMA | `dhanytv` | 🟢 live | 200 | 79 ms |
-| Pawn Stars Plus by History | `dhanytv` | 🟢 live | 200 | 80 ms |
-| Paisajes por Stingray | `dhanytv` | 🟢 live | 200 | 84 ms |
-| Paradise | `dhanytv` | 🟢 live | 200 | 86 ms |
-| Peppa Pig | `dhanytv` | 🟢 live | 200 | 86 ms |
-| Pixel.tv | `dhanytv` | 🟢 live | 200 | 86 ms |
-| PJ | `dhanytv` | 🟢 live | 200 | 89 ms |
-| PAW Patrol Patrulla de Cachorros | `dhanytv` | 🟢 live | 200 | 90 ms |
-| Pippi Calzaslargas | `dhanytv` | 🟢 live | 200 | 90 ms |
-| Paranormal Chronicles | `dhanytv` | 🟢 live | 200 | 92 ms |
-| Paranormal State | `dhanytv` | 🟢 live | 200 | 92 ms |
-| Perry Mason | `dhanytv` | 🟢 live | 200 | 92 ms |
-| Paramount Network de Pluto TV | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Paw Patrol | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Paramount+ Picks | `dhanytv` | 🟢 live | 200 | 111 ms |
-| Paw Patrol Holiday Fireplace | `dhanytv` | 🟢 live | 200 | 115 ms |
-| Paradise Hotel: Under lagnerne | `dhanytv` | 🟢 live | 200 | 118 ms |
-| Pluto TV Action | `dhanytv` | 🟢 live | 200 | 119 ms |
-| Pastewka | `dhanytv` | 🟢 live | 200 | 120 ms |
-| Pluto TV A La Mexicana | `dhanytv` | 🟢 live | 200 | 122 ms |
-| Paradise Hotel | `dhanytv` | 🟢 live | 200 | 124 ms |
-| Paola Minerva | `dhanytv` | 🟢 live | 200 | 125 ms |
-| Pluto TV 90s Hit Comedy | `dhanytv` | 🟢 live | 200 | 125 ms |
-| P+ VLL | `dhanytv` | 🟢 live | 200 | 126 ms |
-| Pimp My Ride | `dhanytv` | 🟢 live | 200 | 128 ms |
-| Penn &amp; Teller: Fool Us (CW) | `dhanytv` | 🟢 live | 200 | 137 ms |
-| Pluto TV 90's Classics | `dhanytv` | 🟢 live | 200 | 146 ms |
-| OUTflix Proud | `dhanytv` | 🟢 live | 200 | 155 ms |
-| Places &amp; Spaces | `dhanytv` | 🟢 live | 200 | 159 ms |
-| Pluto TV 80's Action | `dhanytv` | 🟢 live | 200 | 160 ms |
-| Plato del Dia by elGourmet | `dhanytv` | 🟢 live | 200 | 182 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 314 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 343 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 351 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 452 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 556 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 561 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 582 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 593 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 602 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 605 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 618 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 618 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 621 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 626 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 645 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 706 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 731 ms |
+| Pluto TV Estilo de Vida | `dhanytv-ott` | 🟢 live | 200 | 116 ms |
+| Pluto TV Fantastic | `dhanytv-ott` | 🟢 live | 200 | 120 ms |
+| Pluto TV Franchise Favorites | `dhanytv-ott` | 🟢 live | 200 | 120 ms |
+| Pluto TV Game Shows | `dhanytv-ott` | 🟢 live | 200 | 121 ms |
+| Pluto TV Fútbol | `dhanytv-ott` | 🟢 live | 200 | 126 ms |
+| Pluto TV Explore | `dhanytv-ott` | 🟢 live | 200 | 127 ms |
+| Pluto TV Festive Fireplace | `dhanytv-ott` | 🟢 live | 200 | 128 ms |
+| Pluto TV Food | `dhanytv-ott` | 🟢 live | 200 | 129 ms |
+| Pluto TV French Collection | `dhanytv-ott` | 🟢 live | 200 | 129 ms |
+| Pluto TV heiße Nächte | `dhanytv-ott` | 🟢 live | 200 | 131 ms |
+| Pluto TV Humor | `dhanytv-ott` | 🟢 live | 200 | 132 ms |
+| Pluto TV Erotica | `dhanytv-ott` | 🟢 live | 200 | 133 ms |
+| Pluto TV Heiße Nächte Retro | `dhanytv-ott` | 🟢 live | 200 | 134 ms |
+| Pluto TV Horror | `dhanytv-ott` | 🟢 live | 200 | 134 ms |
+| Pluto TV Hometown Drama | `dhanytv-ott` | 🟢 live | 200 | 135 ms |
+| Pluto TV Harlequin | `dhanytv-ott` | 🟢 live | 200 | 136 ms |
+| Pluto TV Horror Classics | `dhanytv-ott` | 🟢 live | 200 | 136 ms |
+| Pluto TV Icons | `dhanytv-ott` | 🟢 live | 200 | 136 ms |
+| Pluto TV Håndbold Highlights | `dhanytv-ott` | 🟢 live | 200 | 137 ms |
+| Pluto TV Eldstad | `dhanytv-ott` | 🟢 live | 200 | 138 ms |
+| Pluto TV Gore &amp; Slasher | `dhanytv-ott` | 🟢 live | 200 | 140 ms |
+| Pluto TV Horror-Serien | `dhanytv-ott` | 🟢 live | 200 | 140 ms |
+| Pluto TV Håndbold Live | `dhanytv-ott` | 🟢 live | 200 | 140 ms |
+| Pluto TV Girls Club | `dhanytv-ott` | 🟢 live | 200 | 143 ms |
+| Pluto TV Fantasy &amp; Horror | `dhanytv-ott` | 🟢 live | 200 | 145 ms |
+| Pluto TV FBI | `dhanytv-ott` | 🟢 live | 200 | 147 ms |
+| Pluto TV Eros | `dhanytv-ott` | 🟢 live | 200 | 148 ms |
+| Pluto TV Gasolina | `dhanytv-ott` | 🟢 live | 200 | 151 ms |
+| Pluto TV Handboll Live | `dhanytv-ott` | 🟢 live | 200 | 153 ms |
+| Pluto TV Haialarm | `dhanytv-ott` | 🟢 live | 200 | 156 ms |
+| Pluto TV Handboll Highlights | `dhanytv-ott` | 🟢 live | 200 | 156 ms |
+| Pluto TV Fireplace | `dhanytv-ott` | 🟢 live | 200 | 161 ms |
+| Pluto TV Histoire | `dhanytv-ott` | 🟢 live | 200 | 171 ms |
+| Pluto TV Historia | `dhanytv-ott` | 🟢 live | 200 | 172 ms |
+| Pluto TV History | `dhanytv-ott` | 🟢 live | 200 | 173 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 277 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 416 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 424 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 570 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 613 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 634 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 643 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 643 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 655 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 657 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 661 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 661 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 667 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 677 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 684 ms |
