@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-27T10:01:29Z`
-- **Last Checked (WIB):** `2026-12-27 17:01:29 WIB`
-- **Batch Slot:** `20`
+- **Last Checked (UTC):** `2026-12-27T10:31:26Z`
+- **Last Checked (WIB):** `2026-12-27 17:31:26 WIB`
+- **Batch Slot:** `21`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `64` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `16`)
+- **Channels Probed:** `80` (🟢 Live: `62` · 🟡 Blocked/Geo: `0` · 🟠 Replay: `0` · 🔴 Dead: `18`)
 - **Average Live Latency:** `371 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 574 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 104 ms | 177 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 123 ms | 2557 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 185 ms | 2469 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 146 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 162 ms | 105 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 146 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 478 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 230 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 452 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 101 ms | 177 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 471 ms | 2557 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 439 ms | 2469 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 254 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 279 ms | 105 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 432 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 686 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 39 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Cinema Poliziottesco | `dhanytv` | 🟢 live | 200 | 101 ms |
-| Christmas 365 | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Cine terror | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Ciné by Pluto TV | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Ciné Rétro by Pluto TV | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Classic TV Drama | `dhanytv` | 🟢 live | 200 | 102 ms |
-| Ciné Horreur by Pluto TV | `dhanytv` | 🟢 live | 200 | 103 ms |
-| Chico de revista | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Cine comedia | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Cine Premiere | `dhanytv` | 🟢 live | 200 | 104 ms |
-| CineThriller | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Ciné d'Asie by Pluto TV | `dhanytv` | 🟢 live | 200 | 104 ms |
-| CMT Equal Play | `dhanytv` | 🟢 live | 200 | 104 ms |
-| Ciné 666 by Pluto TV | `dhanytv` | 🟢 live | 200 | 105 ms |
-| Cin Cin | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Cinépolis Channel | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Ciudadanos por el mundo | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Classic TV: Families | `dhanytv` | 🟢 live | 200 | 106 ms |
-| Cine Amor | `dhanytv` | 🟢 live | 200 | 107 ms |
-| Cine aventura | `dhanytv` | 🟢 live | 200 | 107 ms |
-| Ciné Action by Pluto TV | `dhanytv` | 🟢 live | 200 | 107 ms |
-| Ciné Western by Pluto TV | `dhanytv` | 🟢 live | 200 | 107 ms |
-| Cine adrenalina | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Ciné Thrillers by Pluto TV | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Closed Caption Test 3 | `dhanytv` | 🟢 live | 200 | 108 ms |
-| Ciné Catastrophe by Pluto TV | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Ciné Sci-Fi by Pluto TV | `dhanytv` | 🟢 live | 200 | 109 ms |
-| Cine Peplum | `dhanytv` | 🟢 live | 200 | 111 ms |
-| Classica | `dhanytv` | 🟢 live | 200 | 112 ms |
-| Cherif | `dhanytv` | 🟢 live | 200 | 116 ms |
-| Ciné Romance by Pluto TV | `dhanytv` | 🟢 live | 200 | 116 ms |
-| Chip &amp; Jo: Feels Like Home by Magnolia Network | `dhanytv` | 🟢 live | 200 | 117 ms |
-| Cine navideño | `dhanytv` | 🟢 live | 200 | 117 ms |
-| Cine en español | `dhanytv` | 🟢 live | 200 | 119 ms |
-| Classic TV Comedy | `dhanytv` | 🟢 live | 200 | 219 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 281 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 332 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 507 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 508 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 512 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 513 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 514 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 514 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 515 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 521 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 521 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 523 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 523 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 524 ms |
-| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 533 ms |
+| Cuando los Ángeles Caen | `dhanytv` | 🟢 live | 200 | 83 ms |
+| Curzon | `dhanytv` | 🟢 live | 200 | 85 ms |
+| Confess by Nosey | `dhanytv` | 🟢 live | 200 | 87 ms |
+| CSI: Miami | `dhanytv` | 🟢 live | 200 | 87 ms |
+| Comedy Central | `dhanytv` | 🟢 live | 200 | 88 ms |
+| Conciertos por Stingray | `dhanytv` | 🟢 live | 200 | 88 ms |
+| Comedy Central South Park | `dhanytv` | 🟢 live | 200 | 89 ms |
+| Construcciones Asombrosas | `dhanytv` | 🟢 live | 200 | 89 ms |
+| CSI: Miami en español | `dhanytv` | 🟢 live | 200 | 89 ms |
+| CSI: NY en español | `dhanytv` | 🟢 live | 200 | 89 ms |
+| CSI: NY | `dhanytv` | 🟢 live | 200 | 91 ms |
+| CNNi | `dhanytv` | 🟢 live | 200 | 92 ms |
+| Curro Jiménez | `dhanytv` | 🟢 live | 200 | 92 ms |
+| Comedy Central Roast | `dhanytv` | 🟢 live | 200 | 94 ms |
+| CSI | `dhanytv` | 🟢 live | 200 | 95 ms |
+| Comedia Made in Spain+ | `dhanytv` | 🟢 live | 200 | 96 ms |
+| Comedia a lo bestia de Pluto TV | `dhanytv` | 🟢 live | 200 | 99 ms |
+| Coeur Océan | `dhanytv` | 🟢 live | 200 | 100 ms |
+| CNN Headlines International | `dhanytv` | 🟢 live | 200 | 102 ms |
+| CNN Noticias | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Comedy Central Animation | `dhanytv` | 🟢 live | 200 | 106 ms |
+| Comedy Central Pluto TV | `dhanytv` | 🟢 live | 200 | 106 ms |
+| CNN Headlines | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Cold Case Files by A&amp;E | `dhanytv` | 🟢 live | 200 | 107 ms |
+| Come Dine with Me | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Crímenes imperfectos | `dhanytv` | 🟢 live | 200 | 108 ms |
+| Comedy Central en español | `dhanytv` | 🟢 live | 200 | 109 ms |
+| CNN Originals | `dhanytv` | 🟢 live | 200 | 110 ms |
+| Crunchyroll | `dhanytv` | 🟢 live | 200 | 113 ms |
+| Criminal Minds | `dhanytv` | 🟢 live | 200 | 115 ms |
+| Criminal Confessions | `dhanytv` | 🟢 live | 200 | 116 ms |
+| COPS | `dhanytv` | 🟢 live | 200 | 123 ms |
+| CSI en Español | `dhanytv` | 🟢 live | 200 | 128 ms |
+| Corner Gas | `dhanytv` | 🟢 live | 200 | 129 ms |
+| Crackling Fireplace | `dhanytv` | 🟢 live | 200 | 136 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 307 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 328 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 360 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 377 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 387 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 526 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 532 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 550 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 558 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 560 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 561 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 561 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 567 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 632 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 637 ms |
