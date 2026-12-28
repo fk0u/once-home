@@ -1,77 +1,77 @@
 # ONCE — Live Server & Stream Health Status
 
-- **Last Checked (UTC):** `2026-12-28T01:31:22Z`
-- **Last Checked (WIB):** `2026-12-28 08:31:22 WIB`
-- **Batch Slot:** `3`
+- **Last Checked (UTC):** `2026-12-28T02:01:19Z`
+- **Last Checked (WIB):** `2026-12-28 09:01:19 WIB`
+- **Batch Slot:** `4`
 - **Servers Online:** `8/9`
-- **Channels Probed:** `80` (🟢 Live: `44` · 🟡 Blocked/Geo: `9` · 🟠 Replay: `0` · 🔴 Dead: `27`)
-- **Average Live Latency:** `687 ms`
+- **Channels Probed:** `80` (🟢 Live: `48` · 🟡 Blocked/Geo: `14` · 🟠 Replay: `0` · 🔴 Dead: `18`)
+- **Average Live Latency:** `725 ms`
 
 ## Source & EPG Servers
 
 | Server | Type | Status | HTTP | Latency | Notes |
 |---|---|---|---:|---:|---|
-| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 472 ms | non-playlist response (e.g. WAF/redirect) |
-| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 15 ms | 176 channels |
-| DhanyTV Free | `m3u` | 🟢 online | 200 | 378 ms | 2557 channels |
-| DhanyTV OTT | `m3u` | 🟢 online | 200 | 460 ms | 2469 channels |
-| Windo Zalmi | `m3u` | 🟢 online | 200 | 336 ms | 130 channels |
-| Yositapjani ID | `m3u` | 🟢 online | 200 | 274 ms | 101 channels |
-| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 352 ms | valid XMLTV |
-| EPG DhanyTV | `epg` | 🟢 online | 200 | 714 ms | valid XMLTV |
-| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 68 ms | valid XMLTV |
+| OTT Semar (Primary) | `ott` | 🟡 degraded | 200 | 397 ms | non-playlist response (e.g. WAF/redirect) |
+| iptv-org Indonesia | `m3u` | 🟢 online | 200 | 120 ms | 176 channels |
+| DhanyTV Free | `m3u` | 🟢 online | 200 | 109 ms | 2557 channels |
+| DhanyTV OTT | `m3u` | 🟢 online | 200 | 85 ms | 2469 channels |
+| Windo Zalmi | `m3u` | 🟢 online | 200 | 78 ms | 130 channels |
+| Yositapjani ID | `m3u` | 🟢 online | 200 | 94 ms | 101 channels |
+| EPG AqFad2811 (Primary) | `epg` | 🟢 online | 200 | 93 ms | valid XMLTV |
+| EPG DhanyTV | `epg` | 🟢 online | 200 | 149 ms | valid XMLTV |
+| EPG.pw Indonesia | `epg` | 🟢 online | 200 | 182 ms | valid XMLTV |
 
 ## Probed Channels (Fastest Live First)
 
 | Channel | Source | Status | HTTP | Latency |
 |---|---|---|---:|---:|
-| Surau TV | `iptv-org-id` | 🟢 live | 200 | 164 ms |
-| NBA TV | `dhanytv` | 🟢 live | 200 | 169 ms |
-| beIN Sports 1 | `dhanytv` | 🟢 live | 200 | 214 ms |
-| NET | `dhanytv` | 🟢 live | 200 | 307 ms |
-| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 312 ms |
-| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 327 ms |
-| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 328 ms |
-| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 348 ms |
-| TATV (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 519 ms |
-| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 528 ms |
-| Suara Surabaya Visual Radio (720p) | `iptv-org-id` | 🟢 live | 200 | 534 ms |
-| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 544 ms |
-| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 567 ms |
-| TV Mu (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 567 ms |
-| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 572 ms |
-| TV Tabalong (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 581 ms |
-| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 582 ms |
-| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 589 ms |
-| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 592 ms |
-| TV 9 Nusantara (720p) | `iptv-org-id` | 🟢 live | 200 | 592 ms |
-| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 595 ms |
-| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 596 ms |
-| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 605 ms |
-| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 614 ms |
-| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 624 ms |
-| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 634 ms |
-| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 634 ms |
-| U Channel | `iptv-org-id` | 🟢 live | 200 | 701 ms |
-| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 730 ms |
-| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 741 ms |
-| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 743 ms |
-| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 748 ms |
-| USM TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 781 ms |
-| The Indonesia Channel (1080p) | `iptv-org-id` | 🟢 live | 200 | 836 ms |
-| beIN Sports 3 | `dhanytv` | 🟢 live | 200 | 846 ms |
-| UGTV (720p) | `iptv-org-id` | 🟢 live | 200 | 861 ms |
-| beIN Sports 2 | `dhanytv` | 🟢 live | 200 | 917 ms |
-| EUROSPORT 2 | `dhanytv` | 🟢 live | 200 | 964 ms |
-| Nickelodeon (Vision+) | `dhanytv` | 🟢 live | 200 | 980 ms |
-| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1098 ms |
-| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 1375 ms |
-| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1435 ms |
-| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 1612 ms |
-| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 1638 ms |
-| Hits (Vision+) | `dhanytv` | 🟡 blocked | 403 | 8 ms |
-| AXN (Vision+) | `dhanytv` | 🟡 blocked | 403 | 10 ms |
-| Thriil (Vision+) | `dhanytv` | 🟡 blocked | 403 | 11 ms |
-| KIX (Vision+) | `dhanytv` | 🟡 blocked | 403 | 11 ms |
-| IDX (Vision+) | `dhanytv` | 🟡 blocked | 403 | 19 ms |
-| Celestial Movies (Vision+) | `dhanytv` | 🟡 blocked | 403 | 20 ms |
+| ISTV | `dhanytv` | 🟢 live | 200 | 78 ms |
+| Bloomberg Originals (1080p) | `dhanytv` | 🟢 live | 200 | 141 ms |
+| NHK WORLD JAPAN (2) | `dhanytv` | 🟢 live | 200 | 151 ms |
+| France 24 | `dhanytv` | 🟢 live | 200 | 189 ms |
+| DW English | `dhanytv` | 🟢 live | 200 | 212 ms |
+| TVRI South Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 280 ms |
+| TNT Sports 2 | `dhanytv` | 🟢 live | 200 | 286 ms |
+| Sky News Extra 2 | `dhanytv` | 🟢 live | 200 | 297 ms |
+| CNBC | `dhanytv` | 🟢 live | 200 | 300 ms |
+| ABC News (720p) | `dhanytv` | 🟢 live | 200 | 314 ms |
+| TNT Sports 1 | `dhanytv` | 🟢 live | 200 | 348 ms |
+| Al Jazeera English (2) | `dhanytv` | 🟢 live | 200 | 396 ms |
+| TVRI Maluku (480p) | `iptv-org-id` | 🟢 live | 200 | 398 ms |
+| BBC World News | `dhanytv` | 🟢 live | 200 | 398 ms |
+| ABC News (2) | `dhanytv` | 🟢 live | 200 | 425 ms |
+| Sky News Extra 1 | `dhanytv` | 🟢 live | 200 | 500 ms |
+| TVRI Southeast Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 525 ms |
+| TVRI North Sumatra (1080p) | `iptv-org-id` | 🟢 live | 200 | 528 ms |
+| TVRI Riau (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 536 ms |
+| TVRI South Sumatra (480p) | `iptv-org-id` | 🟢 live | 200 | 550 ms |
+| TVRI Papua (480p) | `iptv-org-id` | 🟢 live | 200 | 556 ms |
+| TVRI Jambi (720p) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 567 ms |
+| TVRI Jakarta (576i) [Not 24/7] | `iptv-org-id` | 🟢 live | 200 | 576 ms |
+| TVRI North Sulawesi (1080p) | `iptv-org-id` | 🟢 live | 200 | 577 ms |
+| TVRI Lampung (720p) | `iptv-org-id` | 🟢 live | 200 | 587 ms |
+| TVRI Gorontalo (480p) | `iptv-org-id` | 🟢 live | 200 | 631 ms |
+| TVRI East Nusa Tenggara (480p) | `iptv-org-id` | 🟢 live | 200 | 654 ms |
+| TVRI Central Kalimantan (480p) | `iptv-org-id` | 🟢 live | 200 | 664 ms |
+| TVRI East Kalimantan (720p) | `iptv-org-id` | 🟢 live | 200 | 674 ms |
+| Nusantara TV (1080p) | `iptv-org-id` | 🟢 live | 200 | 675 ms |
+| TVRI South Sulawesi (480p) | `iptv-org-id` | 🟢 live | 200 | 681 ms |
+| TVRI East Java (720p) | `iptv-org-id` | 🟢 live | 200 | 698 ms |
+| BTV (Indonesia) (1080p) | `iptv-org-id` | 🟢 live | 200 | 756 ms |
+| TVRI Central Sulawesi (720p) | `iptv-org-id` | 🟢 live | 200 | 760 ms |
+| Surau TV | `dhanytv` | 🟢 live | 200 | 790 ms |
+| Euronews (Vision+) | `dhanytv` | 🟢 live | 200 | 913 ms |
+| TVRI Aceh (720p) | `iptv-org-id` | 🟢 live | 200 | 959 ms |
+| TVRI Central Java (720p) | `iptv-org-id` | 🟢 live | 200 | 963 ms |
+| TVRI Bangka Belitung (480p) | `iptv-org-id` | 🟢 live | 200 | 988 ms |
+| TVRI Bali (480p) | `iptv-org-id` | 🟢 live | 200 | 1001 ms |
+| Channel News Asia (2) | `dhanytv` | 🟢 live | 200 | 1079 ms |
+| Quran TV | `dhanytv` | 🟢 live | 200 | 1102 ms |
+| Al Jazeera Arabic | `dhanytv` | 🟢 live | 200 | 1106 ms |
+| Channel Jowo (DensTV) | `dhanytv` | 🟢 live | 200 | 1715 ms |
+| Metro TV (Indonesia) | `iptv-org-id` | 🟢 live | 200 | 1753 ms |
+| tvOne HD (720p) | `iptv-org-id` | 🟢 live | 200 | 1791 ms |
+| Moji (480p) | `iptv-org-id` | 🟢 live | 200 | 2212 ms |
+| TVRI Bengkulu (480p) | `iptv-org-id` | 🟢 live | 200 | 2534 ms |
+| Bloomberg | `dhanytv` | 🟡 blocked | 403 | 22 ms |
+| CGTN (2) | `dhanytv` | 🟡 blocked | 403 | 28 ms |
