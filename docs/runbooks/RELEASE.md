@@ -69,6 +69,10 @@ then offer the update.
    git push origin v4.0.2
    ```
 
+   The server pushes the update to every device on an older version by itself, once, within about 10 minutes of the
+   APKs, checksums and notes being up. The text is the changelog's first line (`**ONCE v4.0.2** · …`), so write one.
+   Turn it off with `ONCE_ANNOUNCE_RELEASES=0`.
+
 6. Watch the **Multi-platform Release** run in GitHub Actions until every job is green.
 
 7. Check the release page: all artifacts and `SHA256SUMS` are attached, and the notes match the changelog.

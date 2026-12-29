@@ -275,7 +275,7 @@ Ada dua cara:
 
 - **Lewat HP (paling tuntas):** pasang ONCE dari tab **Pasang** di aplikasi HP, dengan **Matikan launcher bawaan** menyala. Bisa
   dikembalikan kapan saja dengan **Pulihkan TV ke bawaan…**.
-- **Langsung di TV (mulai versi setelah 4.0.9):** buka ONCE → Setelan → Tampilan → **Jadikan ONCE layar utama**, lalu ikuti
+- **Langsung di TV (mulai versi 4.1):** buka ONCE → Setelan → Tampilan → **Jadikan ONCE layar utama**, lalu ikuti
   langkahnya. ONCE memakai izin aksesibilitas Android untuk menjawab tombol Home.
 </details>
 

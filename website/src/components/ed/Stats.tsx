@@ -13,7 +13,7 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }) {
 
 const KIND: Record<string, { id: string; en: string }> = {
   Checksum: { id: "Checksum (cek keaslian file)", en: "Checksums (file verification)" },
-  tv: { id: "Android TV", en: "Android TV" }, phone: { id: "HP & tablet", en: "Phone & tablet" }, tvLive: { id: "Live TV (mandiri)", en: "Live TV (standalone)" },
+  tv: { id: "Android TV", en: "Android TV" }, phone: { id: "HP & tablet", en: "Phone & tablet" }, tvLive: { id: "Live TV (mandiri)", en: "Live TV (standalone)" }, tvCast: { id: "ONCE Cast", en: "ONCE Cast" },
   macArm: { id: "Mac Apple Silicon", en: "Mac Apple Silicon" }, macIntel: { id: "Mac Intel", en: "Mac Intel" }, windows: { id: "Windows", en: "Windows" }, linux: { id: "Linux", en: "Linux" }, webos: { id: "LG webOS", en: "LG webOS" },
 };
 

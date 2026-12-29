@@ -53,6 +53,7 @@ console.log(`[tahoe-server] city lookup: ${geo ? "on" : "off (no ONCE_GEO_DB)"}`
 const server = createTahoeServer({
   db,
   geo,
+  announceReleases: process.env.ONCE_ANNOUNCE_RELEASES !== "0",
   accounts,
   channel000,
   sessionSecret: SESSION_SECRET,

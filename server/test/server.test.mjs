@@ -7,7 +7,7 @@ import { openGeo } from "../src/geo.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes, summarizeDownloads } from "../src/app.mjs";
+import { createTahoeServer, releaseHeadline, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes, summarizeDownloads } from "../src/app.mjs";
 
 async function startTestServer(opts = {}) {
   const db = openDb(":memory:");
@@ -1050,4 +1050,33 @@ test("what was on is forgotten after 15 minutes, the address after 7 days", () =
   assert.deepEqual([a.kind, a.title, a.city], ["", "", "Samarinda"]);
   purgeActivity(db, t + 7 * 1440 * min);
   assert.equal(activityOf(db, ["d1"]).size, 0);
+});
+
+test("a new release is announced once, to devices on an older version", async () => {
+  assert.equal(releaseHeadline("## 4.1.0\n\n**ONCE v4.1.0** · Trans TV dan **Trans7** baru.\n\n### TV"), "Trans TV dan Trans7 baru.");
+  assert.equal(releaseHeadline("Test notes"), "");
+  const files = ["ONCE-Android-TV.apk", "ONCE-Phone-and-Tablet.apk", "SHA256SUMS"].map((name) => ({ name, url: "https://example.com/" + name }));
+  const rel = { version: "4.0.9", tag_name: "v4.0.9", notes: "**ONCE v4.0.9** · Lama.", page: "https://github.com/fk0u/once-home/releases/tag/v4.0.9", assets: files };
+  let code = 0;
+  const db = openDb(":memory:");
+  const server = createTahoeServer({ db, sessionSecret: "test-secret-0123456789abcdef0123456789abcdef", releaseTtlMs: 0, fetchRelease: async () => ({ ...rel }), fetchVersionCode: async () => code });
+  const count = () => db.prepare("SELECT COUNT(*) n FROM notifications").get().n;
+  await server.announceRelease();
+  assert.equal(count(), 0, "what is out at the first look is not news");
+  Object.assign(rel, { version: "4.1.0", tag_name: "v4.1.0", notes: "**ONCE v4.1.0** · Baru.", assets: files.slice(0, 1) });
+  code = 62;
+  await server.announceRelease();
+  assert.equal(count(), 0, "waits for every file");
+  rel.assets = files; code = 0;
+  await server.announceRelease();
+  assert.equal(count(), 0, "waits for the build number");
+  code = 62;
+  await server.announceRelease();
+  await server.announceRelease();
+  const all = db.prepare("SELECT title, body, kind, target_max_version_code FROM notifications").all().map((r) => ({ ...r }));
+  assert.deepEqual(all, [{ title: "ONCE 4.1 sudah tersedia", body: "Baru.", kind: "update", target_max_version_code: 61 }]);
+  rel.version = "4.0.9";
+  await server.announceRelease();
+  assert.equal(count(), 1, "going back is not news");
+  server.closeAll();
 });
