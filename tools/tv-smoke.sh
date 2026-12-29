@@ -19,12 +19,22 @@ answers() { # what it serves on the network, asked from inside the TV's own netw
     echo "$1: answers phones"
 }
 
+plays() { # a video sent the way another app sends it (DLNA); the emulator reaches this computer at 10.0.2.2
+    adb forward tcp:18766 tcp:8766 > /dev/null
+    python3 tools/dlna-send.py http://127.0.0.1:18766/dlna.xml http://10.0.2.2:18900/tutorial-desktop.mp4 || { adb exec-out screencap -p > "$out/$2.png"; fail "$2: a sent video does not play"; }
+    check "$1" "$2"
+    adb shell input keyevent 4; sleep 2 # Back ends it
+}
+python3 -m http.server 18900 --directory docs/readme > /dev/null 2>&1 &
+web=$!; trap 'kill $web' EXIT
+
 adb logcat -c || true
 # ONCE Cast on a TV without ONCE Home
 adb install -r launcher/build/outputs/apk/cast/launcher-cast.apk
 adb shell am start -W -n $cast/tv.clean.home.CastHome; sleep 8
 check $cast cast-app; answers cast-app
 adb shell input keyevent 23; sleep 2; check $cast cast-app-ok
+plays $cast cast-app-plays
 adb shell am force-stop $cast
 
 # ONCE Home: the first start (set-up), then as someone who is set up, then ONCE Cast's page in it, opened by the ONCE Cast app
@@ -32,7 +42,7 @@ adb install -r launcher/build/outputs/apk/debug/launcher-debug.apk
 adb shell am start -W -n $home/tv.clean.home.Home; sleep 12
 check $home home-first; answers home-first
 adb shell am force-stop $home
-echo '<map><string name="city">Jakarta</string></map>' | adb shell "run-as $home sh -c 'cat > shared_prefs/cfg.xml'"
+echo '<map><string name="city">Jakarta</string><boolean name="default_home_asked" value="true" /><boolean name="home_key_asked" value="true" /></map>' | adb shell "run-as $home sh -c 'cat > shared_prefs/cfg.xml'"
 adb shell am start -W -n $home/tv.clean.home.Home; sleep 12
 check $home home
 for k in 22 22 20 21 19 20; do adb shell input keyevent $k; sleep 1; done
@@ -40,6 +50,7 @@ check $home home-keys
 adb shell am start -W -n $cast/tv.clean.home.CastHome; sleep 5
 check $home cast-page
 adb shell input keyevent 23; sleep 2; check $home cast-steps
+plays $home home-plays
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; check $home home-back
 adb logcat -d > "$out/log.txt"
 echo "no crash"
