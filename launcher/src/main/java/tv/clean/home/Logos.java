@@ -49,7 +49,7 @@ final class Logos {
         }
         pool.execute(() -> {
             Bitmap b = null;
-            try { b = load(url, side); } catch (RuntimeException | OutOfMemoryError ignored) {}
+            try { b = load(url, side); } catch (OutOfMemoryError e) { cache.evictAll(); } catch (RuntimeException ignored) {} // a full heap (a 1.4 GB Toshiba, v4.0.7): skip this logo, free the others
             final Bitmap done = b;
             if (done != null) cache.put(key, done);
             java.util.List<Cb<Bitmap>> w;

@@ -91,6 +91,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **ONCE untuk TV Samsung, versi alpha.** Untuk TV keluaran 2018 ke atas, dipasang dari komputer dengan akun Samsung-mu sendiri (lihat `tizen/README.md`). Belum pernah dicoba di TV Samsung sungguhan, jadi belum ada di halaman rilis.
 
 ### TV: perbaikan
+- **ONCE tidak lagi kehabisan memori di belakang aplikasi lain.** Saat kamu pindah dari ONCE Live ke aplikasi lain, saluran yang dijeda melepas memorinya setelah 30 detik (lebih cepat kalau memori TV menipis), lalu kembali ke siaran langsung saat kamu balik. Logo saluran yang tidak muat dilewati, tidak lagi menutup aplikasi.
+- **ONCE Live menyisakan lebih banyak ruang untuk siaran berikutnya di TV bermemori kecil.** Video yang sudah ditonton tidak lagi ikut memenuhi penyangga siaran.
 - **TV: tombol Home kini bisa membuka ONCE di TV yang selalu kembali ke beranda bawaannya.** Di banyak TV Google dan Android TV, Android selalu mendahulukan beranda bawaan dan tidak pernah menampilkan pilihan. Buka Setelan → Tampilan → Jadikan ONCE layar utama. ONCE menjawab tombol Home sendiri lewat izin aksesibilitas, juga setelah TV dinyalakan. Bisa dimatikan di tempat yang sama.
 - TV Android 11 ke atas: ONCE tidak lagi mengira dirinya sudah jadi layar utama padahal belum.
 - TV: tidak lagi menutup saat menekan favorit sebelum daftar saluran siap, atau saat membuka aplikasi yang baru saja dihapus.
