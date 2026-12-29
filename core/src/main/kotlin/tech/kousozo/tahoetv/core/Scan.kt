@@ -80,18 +80,19 @@ object Scan {
     /** The name the owner gave the TV (Cast), nicer than an IP. */
     private fun castName(ip: String): String? = json("http://$ip:8008/setup/eureka_info?params=name")?.optString("name")?.takeIf { it.isNotBlank() }
 
-    private fun get(url: String): String? = runCatching {
+    private fun get(url: String, wait: Int = 1500): String? = runCatching {
         val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 800; c.readTimeout = 1500
+        c.connectTimeout = 800; c.readTimeout = wait
         try { c.inputStream.bufferedReader().use { r ->
             val all = StringBuilder(); val b = CharArray(8192); val until = System.nanoTime() + 3_000_000_000
             while (all.length < 262_144 && System.nanoTime() < until) { val n = r.read(b); if (n < 0) break; all.append(b, 0, n) } // a stranger's endless or dripping page must not fill the memory or hold up the scan
             all.toString()
         } } finally { c.disconnect() }
     }.getOrNull()
-    private fun json(url: String): JSONObject? = runCatching { JSONObject(get(url)!!) }.getOrNull()
+    private fun json(url: String, wait: Int = 1500): JSONObject? = runCatching { JSONObject(get(url, wait)!!) }.getOrNull()
 
-    private fun info(ip: String): JSONObject? = json("http://$ip:8765/info")?.takeIf { it.optString("app") == "tahoe" }
+    // ONCE up to 4.0.9 answers after more than 4 s where the router does not know the phone's name (PlainServerSocket)
+    private fun info(ip: String): JSONObject? = json("http://$ip:8765/info", 7000)?.takeIf { it.optString("app") == "tahoe" }
 
     fun open(ip: String, port: Int = 5555) = runCatching { Socket().use { it.connect(InetSocketAddress(ip, port), 400) } }.isSuccess
 }

@@ -71,6 +71,7 @@ final class Companion extends NanoWSD {
 
     Companion(Context c, Listener l) {
         super(PORT);
+        setServerSocketFactory(tech.kousozo.tahoetv.core.PlainServerSocket::new);
         ctx = c.getApplicationContext(); this.l = l;
         screen = new java.lang.ref.WeakReference<>(c);
         prefs = c.getSharedPreferences("companion", Context.MODE_PRIVATE);
