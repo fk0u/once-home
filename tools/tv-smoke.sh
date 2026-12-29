@@ -53,14 +53,17 @@ adb shell input keyevent 23; sleep 2; check $home cast-steps
 plays $home home-plays
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; check $home home-back
 
-# The pages people use most, on a TV with nothing personal on it: docs/screenshots/tv is taken from these pictures
+# The pages people use most, on a TV with nothing personal on it: docs/screenshots/tv is taken from these pictures.
+# The Home button opens the emulator's own launcher, so ONCE is opened by name.
 keys() { for k in "$@"; do adb shell input keyevent "$k"; sleep 1; done; }
-keys 3; sleep 2; check $home shot-home
-adb shell am start -a android.intent.action.ALL_APPS -n $home/tv.clean.home.Home; sleep 3; check $home shot-apps
-keys 4 3; sleep 1; keys 82; sleep 1; check $home shot-control
-keys 20 20 20 22 22 22 23; sleep 3; check $home shot-settings
+open() { adb shell am start -W -n $home/tv.clean.home.Home "$@" > /dev/null; sleep 3; }
+open; check $home shot-home
+open -a android.intent.action.ALL_APPS; check $home shot-apps
+open; keys 82; sleep 1; check $home shot-control
+keys 20 20 20 22 22 22; check $home shot-control-gear
+keys 23; sleep 3; check $home shot-settings
 keys 22 20 23; sleep 3; check $home shot-look
 keys 20 23; sleep 2; check $home shot-customise
-keys 3; sleep 2; check $home shot-end
+open; check $home shot-end
 adb logcat -d > "$out/log.txt"
 echo "no crash"

@@ -12,15 +12,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 OUT = os.path.join(ROOT, "docs", "readme")
 
-TV = ["v2/02-beranda.jpg", "v2/03-hero-aksi.jpg", "v2/04-launchpad.jpg", "v2/06-pusat-kontrol.jpg", "v2/07-asisten.jpg", "v2/01-profil.jpg"]
+TV = ["tv/02-home.jpg", "tv/03-apps.jpg", "tv/04-control-centre.jpg", "tv/05-settings.jpg", "tv/06-look.jpg", "tv/07-cast.jpg"]
 PHONE = ["mobile-v4/01-beranda.jpg", "mobile-v4/04-tv-live.jpg", "mobile-v4/03-halaman-saluran.jpg", "mobile-v4/02-mini-player.jpg"]
 
 CAPTIONS = {
-    "en": {"tv": ["Home", "Hero + actions", "Launchpad", "Control Center", "Assistant", "Who's watching?"],
+    "en": {"tv": ["Home", "Apps", "Control Center", "Settings", "Home look", "ONCE Cast"],
            "phone": ["Home", "Live TV", "Channel page", "Mini player"]},
-    "id": {"tv": ["Beranda", "Hero + aksi", "Launchpad", "Pusat Kontrol", "Asisten", "Siapa yang menonton?"],
+    "id": {"tv": ["Beranda", "Aplikasi", "Pusat Kontrol", "Setelan", "Tampilan Beranda", "ONCE Cast"],
            "phone": ["Beranda", "TV Live", "Halaman saluran", "Mini player"]},
-    "zh": {"tv": ["主屏幕", "精选与操作", "启动台", "控制中心", "助手", "谁在观看？"],
+    "zh": {"tv": ["主屏幕", "应用", "控制中心", "设置", "主屏幕外观", "ONCE Cast"],
            "phone": ["主页", "电视直播", "频道页", "迷你播放器"]},
 }
 
