@@ -58,7 +58,7 @@ object LocalTv {
         "jateng" to "Jawa Tengah", "jabar" to "Jawa Barat", "diy" to "Yogyakarta", "jogja" to "Yogyakarta")
 
     /** Foreign / non-Indonesian channels without category: kept, but last. */
-    private val FOREIGN = Regex("""\((taiwan)\)|rtm asean|^biznet kids""", RegexOption.IGNORE_CASE)
+    private fun foreign(name: String): Boolean { val l = name.lowercase(); return "(taiwan)" in l || "rtm asean" in l || l.startsWith("biznet kids") }
 
     /** Province (as geocoding returns it, Indonesian) → name fragments of its TVRI station and local channels. Longest key wins. */
     private val PROVINCE = mapOf(
@@ -112,8 +112,14 @@ object LocalTv {
 
     /** "TVRI East Java (720p) [Not 24/7]" → "TVRI Jawa Timur"; "RCTI HD (R+)" → "RCTI"; "Trans 7 TV" → "Trans7". */
     fun cleanName(raw: String): String {
-        var n = raw.replace(CLEAN_BRACKETS, "").replace(CLEAN_PARENS, "")
-            .replace(CLEAN_QUALITY, "").replace(CLEAN_CAD, "").replace(CLEAN_RPLUS, "").trim()
+        // Runs several times for each of thousands of channels, and most names have nothing to clean: a pattern search costs a slow TV far more than a look
+        var n = raw; val l = raw.lowercase()
+        if ('[' in n) n = n.replace(CLEAN_BRACKETS, "")
+        if ('(' in n) n = n.replace(CLEAN_PARENS, "")
+        if ("hd" in l || "sd" in l) n = n.replace(CLEAN_QUALITY, "")
+        if (n.endsWith("cad", true)) n = n.replace(CLEAN_CAD, "")
+        if (n.endsWith("+")) n = n.replace(CLEAN_RPLUS, "")
+        n = n.trim()
         if (n.startsWith("TVRI ", true)) TVRI_ID[n.substring(5).lowercase()]?.let { n = "TVRI $it" }
         return ALIAS[n.lowercase()] ?: n
     }
@@ -178,7 +184,7 @@ object LocalTv {
                 l.contains("tv9") || l.contains("madani") || l.contains("nabawi")
 
         val cat = when {
-            home && FOREIGN.containsMatchIn(c.name) -> Category.Other
+            home && foreign(c.name) -> Category.Other
             isVod -> Category.Vod
             nat != null -> Category.National
             !home && ("national" in group || "public" in group) -> Category.National
@@ -222,15 +228,16 @@ object LocalTv {
     }
 
     private val MERGE_NOISE = Regex("""\b(fhd|uhd|4k|hd|sd|ld|lq|backup|alt|server\s*\d+|feed\s*\d+|ch\s*\d+|drm|dash|hls)\b""", RegexOption.IGNORE_CASE)
-    private val MERGE_NONALNUM = Regex("[^a-z0-9\\s]")
-    private val MERGE_SPACE = Regex("\\s+")
 
-    private fun canonicalMergeKey(name: String): String =
-        MERGE_NOISE.replace(name.lowercase(), " ")
-            .replace(MERGE_NONALNUM, " ")
-            .replace(MERGE_SPACE, " ")
-            .trim()
-            .ifBlank { name.lowercase().trim() }
+    private val MERGE_HINT = arrayOf("hd", "4k", "sd", "ld", "lq", "backup", "alt", "server", "feed", "ch", "drm", "dash", "hls")
+
+    /** What two copies of a channel have in common: its name without quality words, spaces and signs. */
+    private fun mergeKey(name: String): String {
+        val l = name.lowercase(); val t = if (MERGE_HINT.any { it in l }) MERGE_NOISE.replace(l, " ") else l
+        val key = StringBuilder(t.length)
+        for (c in t) if (c in 'a'..'z' || c in '0'..'9') key.append(c)
+        return if (key.isEmpty()) l.trim().replace(" ", "") else key.toString()
+    }
 
     private fun packedBigrams(s: String): IntArray {
         if (s.length < 2) return intArrayOf(s.hashCode())
@@ -277,7 +284,11 @@ object LocalTv {
 
     /** A playlist's advert posing as a channel ("0. https://t.me/…", "Join our Telegram"): a link or a call to join
      *  in the name. Real channels never carry one, so these never reach the guide. */
-    @JvmStatic fun isPromo(channelName: String): Boolean = PROMO.containsMatchIn(channelName)
+    @JvmStatic fun isPromo(channelName: String): Boolean {
+        val l = channelName.lowercase()
+        return PROMO_HINT.any { it in l } && PROMO.containsMatchIn(channelName)
+    }
+    private val PROMO_HINT = arrayOf("http", "www", "t.me", "wa.me", "telegram", "whats", "join", "subs", "dona", "saweria", "trakteer") // every advert has one of these
 
     fun isMismatchedSource(channelName: String, url: String): Boolean {
         val norm = cleanName(channelName).lowercase()
@@ -315,7 +326,7 @@ object LocalTv {
         val u = url.lowercase()
         var base = 200.0
         if ("tvri.go.id" in u || "kompas.tv" in u) base -= 50.0
-        if (GATED.containsMatchIn(u)) base += 300.0
+        if (("indonesia.com/" in u || "detik" in u || "rctiplus" in u) && GATED.containsMatchIn(u)) base += 300.0
         if ("pages.dev" in u || "inisemar" in u) base -= 30.0
         if (channel.isDash || channel.manifestType.equals("dash", ignoreCase = true)) base -= 20.0
         if (channel.headers.isNotEmpty()) base -= 10.0
@@ -338,8 +349,7 @@ object LocalTv {
             .filterNot { FilmLibrary.isLibrary(it) || isMismatchedSource(it.name, it.url) || isPromo(it.name) }
             .map {
                 val e = classify(it, near, home)
-                val spaceKey = canonicalMergeKey(e.name).replace(" ", "")
-                e to spaceKey
+                e to mergeKey(e.name)
             }.groupBy { "${it.second}|${it.first.category.name}" }
             .values
             .map { dupes ->

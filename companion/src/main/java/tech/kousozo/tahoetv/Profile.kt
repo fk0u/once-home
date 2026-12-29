@@ -1192,10 +1192,12 @@ fun ReportPage() {
             )
             FigmaSwitch(attachScreenshot, { attachScreenshot = it })
         }
-        AccentPillButton(I18n.get(lang, "report.submit_btn"), fullWidth = true) {
+        var sending by remember { mutableStateOf(false) } // fetching the TV's log takes a while: without a sign people tapped twenty times, and sent twenty reports
+        AccentPillButton(I18n.get(lang, if (sending) "remote.sending_log" else "report.submit_btn"), fullWidth = true, enabled = !sending) {
+            sending = true
             val chName = pickedEntry?.name ?: I18n.get(lang, "report.channel_any")
             tech.kousozo.tahoetv.core.DiagLog.add("user", "Issue: ${types[selectedType]} | Channel: $chName | Note: $detail")
-            Report.send(c, "${types[selectedType]} · $chName · $detail".take(500)) { note -> Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
+            Report.send(c, "${types[selectedType]} · $chName · $detail".take(500)) { note -> sending = false; Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
         }
         var crashOn by remember { mutableStateOf(Report.crashReportsOn(c)) }
         Row(

@@ -55,8 +55,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
             events.stage(Stage.Send, State.Skipped); events.stage(Stage.Install, State.Skipped)
             retry { it.forgetSent(sha.take(TAG)) } // an earlier try may have lost the line before tidying up
         } else put(plan.apk, sha)
-        val home = stage(Stage.Home, warn = { !it }) { retry { it.makeHome(events::log, plan.disableStock) == TvAdb.PKG } }
-        if (home && plan.disableStock) off += TvAdb.STOCK_LAUNCHERS
+        val home = stage(Stage.Home, warn = { !it }) { retry { it.makeHome(events::log, plan.disableStock) { p -> off += p } == TvAdb.PKG } }
         var returned = false; var works = home
         if (home) stage(Stage.Verify, warn = { !it }) {
             retry { runs(it) }.also { ok -> works = ok; if (!ok) returned = retry { giveBackStock(it) } }
@@ -98,7 +97,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
         val tag = sha.take(TAG)
         try {
             // a reinstall starts with a working Home: an earlier install may have left the stock launcher off
-            retry { t -> TvAdb.STOCK_LAUNCHERS.filter { it in t.disabled() }.forEach { t.sh("pm enable $it") } }
+            retry { t -> val o = t.disabled(); t.ownHomes().filter { it in o }.forEach { t.sh("pm enable $it") } }
             retry { t ->
                 if (t.installedSha() == sha) { t.forgetSent(tag); return@retry } // the install finished just before the connection dropped
                 sending = true
@@ -135,11 +134,11 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
     }
 
     private fun giveBackStock(t: TvAdb): Boolean {
-        val stock = TvAdb.STOCK_LAUNCHERS.filter { it in t.packages() }
+        val have = t.packages(); val stock = t.ownHomes().filter { it in have }
         stock.forEach { t.sh("pm enable $it") }
         val comp = stock.firstNotNullOfOrNull { t.homeActivity(it) } ?: return false.also { events.log("! launcher bawaan tidak ditemukan") }
         t.setHome(comp); t.sh("input keyevent KEYCODE_HOME")
-        off -= TvAdb.STOCK_LAUNCHERS.toSet()
+        off -= stock.toSet()
         events.log("! ONCE belum bisa tampil di TV ini, launcher bawaan dikembalikan")
         return true
     }
@@ -224,7 +223,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
         /** Turns what was switched off back on, removes ONCE, and returns to the TV's own Home. */
         fun restore(t: TvAdb, off: Set<String>, log: (String) -> Unit) {
             val have = t.packages()
-            (off + TvAdb.STOCK_LAUNCHERS).filter { it in have }.forEach { t.sh("pm enable $it"); log("✓ dinyalakan ${t.label(it)}") }
+            (off + t.ownHomes()).filter { it in have }.forEach { t.sh("pm enable $it"); log("✓ dinyalakan ${t.label(it)}") }
             t.sh("settings put global private_dns_mode opportunistic")
             t.sh("settings delete secure screensaver_components")
             (listOf(TvAdb.PKG) + TvAdb.OLD_PKGS).filter { it in have }.forEach { log("${t.label(it)}: " + t.sh("pm uninstall $it").trim()) }

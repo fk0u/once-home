@@ -69,6 +69,9 @@ Butuh HP atau tablet Android yang terhubung ke Wi-Fi yang sama dengan TV.
 
 Hasilnya: ONCE Home terpasang dan jadi layar utama, screensaver aktif, dan HP sudah terhubung.
 
+Tombol Home masih membuka beranda bawaan? Di TV yang menolak beranda bawaannya dimatikan, buka ONCE → Setelan → Tampilan →
+**Jadikan ONCE layar utama**. ONCE lalu menjawab tombol Home sendiri lewat izin aksesibilitas Android.
+
 Untuk mengubah pengaturan, nyalakan lagi debugging lalu buka tab **Pasang**. **Pulihkan TV ke bawaan…** mengembalikan semuanya
 seperti bawaan pabrik.
 
@@ -116,6 +119,13 @@ Butuh Python 3, JDK 17, Android SDK (platform 36, build-tools 34+) dan alamat IP
 
    ```bash
    tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
+   ```
+
+   Sebagian merek memasang launcher buatannya sendiri. Perintah ini menyebutkan yang menjawab tombol Home; matikan dengan cara
+   yang sama:
+
+   ```bash
+   $T 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
    ```
 
 Sudah punya APK-nya? Pasang, lalu jalankan langkah 4 dan 5 agar jadi layar utama:

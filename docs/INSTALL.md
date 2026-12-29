@@ -74,6 +74,9 @@ You need an Android phone or tablet on the same Wi-Fi as the TV.
 
 Result: ONCE Home is installed and set as the home screen, the screensaver is on, and the phone is paired.
 
+Does the Home button still open the TV's own home screen? On a TV that refuses to switch that off, open ONCE → Settings →
+Display → **Use ONCE as the home screen**. ONCE then answers the Home button itself, with Android's accessibility permission.
+
 To change settings later, turn debugging back on and open the **Install** tab again. **Restore TV to stock…** puts everything
 back to stock.
 
@@ -135,6 +138,12 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
 
    ```bash
    tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
+   ```
+
+   Some makers ship their own instead. This names the one that answers the Home button; turn that one off the same way:
+
+   ```bash
+   $T 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
    ```
 
 Already have the APK? Install it, then run steps 4 and 5 to make it the home screen:

@@ -153,7 +153,8 @@ adb connect 192.168.1.20:5555        # ganti dengan IP TV-mu, terima izin di TV
 adb install -r ONCE-Android-TV.apk
 ```
 
-4. Tekan **Home** di remote dan pilih **ONCE** → **Always**.
+4. Tekan **Home** di remote. Kalau TV bertanya, pilih **ONCE** → **Always**. Kalau yang terbuka tetap launcher bawaan, lihat
+   [Tombol Home masih membuka launcher lama](#bantuan-home).
 </details>
 
 <details>
@@ -265,10 +266,17 @@ Pastikan HP dan TV di Wi-Fi yang sama (bukan jaringan tamu) dan **USB debugging*
 Tunggu sebentar: ONCE otomatis berpindah ke sumber cadangan. Saluran DRM butuh kunci yang valid dari sumbernya.
 </details>
 
+<a id="bantuan-home"></a>
 <details>
 <summary><b>Tombol Home masih membuka launcher lama</b></summary>
 
-Buka Pengaturan TV → Apps → Default apps → Home app → **ONCE**. Di beberapa TV, cukup tekan Home lalu pilih ONCE → **Always**.
+Di banyak TV Google dan Android TV, launcher bawaan selalu didahulukan Android, jadi pilihan "ONCE → Always" tidak pernah muncul.
+Ada dua cara:
+
+- **Lewat HP (paling tuntas):** pasang ONCE dari tab **Pasang** di aplikasi HP, dengan **Matikan launcher bawaan** menyala. Bisa
+  dikembalikan kapan saja dengan **Pulihkan TV ke bawaan…**.
+- **Langsung di TV (mulai versi setelah 4.0.9):** buka ONCE → Setelan → Tampilan → **Jadikan ONCE layar utama**, lalu ikuti
+  langkahnya. ONCE memakai izin aksesibilitas Android untuk menjawab tombol Home.
 </details>
 
 <details>

@@ -1430,7 +1430,7 @@ HLtech/kousozo/tahoetv/core/LocalTv;->arrange$lambda$5$1(Lkotlin/Pair;)Ljava/lan
 HLtech/kousozo/tahoetv/core/LocalTv;->arrange$lambda$7(Ltech/kousozo/tahoetv/core/M3u$Channel;)Ljava/lang/Comparable;
 HLtech/kousozo/tahoetv/core/LocalTv;->arrange$lambda$8(Ltech/kousozo/tahoetv/core/M3u$Channel;)Ljava/lang/Comparable;
 HLtech/kousozo/tahoetv/core/LocalTv;->arrange(Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ltech/kousozo/tahoetv/core/LocalTv$SortMode;Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
-HLtech/kousozo/tahoetv/core/LocalTv;->canonicalMergeKey(Ljava/lang/String;)Ljava/lang/String;
+HLtech/kousozo/tahoetv/core/LocalTv;->mergeKey(Ljava/lang/String;)Ljava/lang/String;
 HLtech/kousozo/tahoetv/core/LocalTv;->classify(Ltech/kousozo/tahoetv/core/M3u$Channel;Ljava/util/List;Z)Ltech/kousozo/tahoetv/core/LocalTv$Entry;
 HLtech/kousozo/tahoetv/core/LocalTv;->cleanName(Ljava/lang/String;)Ljava/lang/String;
 HLtech/kousozo/tahoetv/core/LocalTv;->isDeprioritizedSource(Ljava/lang/String;)Z

@@ -109,8 +109,8 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         else sh("cmd package resolve-activity --brief --components -a android.intent.action.MAIN -c android.intent.category.HOME $pkg")
             .lines().map { it.trim() }.lastOrNull { it.startsWith("$pkg/") }
 
-    /** Grants, Home, stock launcher, screensaver. Returns the package that now answers Home. */
-    fun makeHome(log: (String) -> Unit, disableStock: Boolean): String {
+    /** Grants, Home, stock launcher, screensaver. Returns the package that now answers Home; [off] hears what was switched off for it. */
+    fun makeHome(log: (String) -> Unit, disableStock: Boolean, off: (String) -> Unit = {}): String {
         listOf( // one command per call: chained pm commands can stop after the first
             "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS",
             "pm grant $PKG android.permission.ACCESS_FINE_LOCATION",
@@ -122,16 +122,35 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
             "settings put secure screensaver_enabled 1",
         ).forEach { sh(it) }
         log("Izin diberikan, screensaver dipasang")
-        setHome("$PKG/$CLS.Home")
+        val mine = "$PKG/$CLS.Home"
+        setHome(mine)
         var home = homePackage()
         if (home != PKG && disableStock) {
-            val pkgs = packages()
-            STOCK_LAUNCHERS.filter { it in pkgs }.forEach { sh("pm disable-user --user 0 $it"); log("Launcher bawaan dimatikan: $it") }
+            val have = packages(); val gone = mutableListOf<String>()
+            fun switchOff(p: String): Boolean {
+                remember(p) // first, so that a lost line can't leave a launcher off that nobody knows about
+                sh("pm disable-user --user 0 $p")
+                val ok = p in disabled()
+                log(if (ok) "Launcher bawaan dimatikan: $p" else "! TV menolak mematikan launcher bawaan: $p")
+                if (ok) gone += p
+                return ok
+            }
+            STOCK_LAUNCHERS.filter { it in have }.forEach(::switchOff)
             home = homePackage()
+            // A maker's own launcher asks for a higher priority than an installed app may have: Android opens it without asking, whatever was chosen
+            var tries = 3
+            while (home != PKG && home in have && !protectedPkg(home) && tries-- > 0 && switchOff(home)) { setHome(mine); home = homePackage() }
+            if (home == PKG) gone.forEach(off)
+            else gone.forEach { sh("pm enable $it"); log("Dinyalakan lagi: $it") } // it didn't help: leave the TV as it was
         }
         sh("input keyevent KEYCODE_HOME")
         return home
     }
+
+    /** The launchers this TV may have had before ONCE: the known ones, and what [makeHome] noted on the TV itself, so any phone or computer can restore it. */
+    fun ownHomes(): List<String> =
+        (STOCK_LAUNCHERS + sh("cat $HOMES 2>/dev/null").lines().map { it.trim() }.filter { Regex("[\\w.]+\\.[\\w.]+").matches(it) }).distinct()
+    private fun remember(pkg: String) { if (pkg !in ownHomes()) sh("echo $pkg >> $HOMES") }
 
     /** Android 6 has no `cmd`, but its `pm` knows the same word. */
     fun setHome(activity: String) { sh("${if (sdk < 24) "pm" else "cmd package"} set-home-activity $activity") }
@@ -179,6 +198,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         val OLD_PKGS = listOf("tv.clean.home", "tech.kousozo.tahoetv.launcher")
         const val MIN_SDK = 23 // the launcher's minSdk (Android 6 set-top boxes)
         private const val DIR = "/data/local/tmp"
+        private const val HOMES = "$DIR/once-homes.txt"
         private const val PIECE = 4L * 1024 * 1024 // joined on the TV, and the step a resumed install continues from
         private const val CRUMB = 512 * 1024
         private fun sentPath(tag: String) = "$DIR/once-$tag.apk"
