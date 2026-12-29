@@ -57,6 +57,7 @@ import tech.kousozo.tahoetv.core.Epg;
 import tech.kousozo.tahoetv.core.I18n;
 import tech.kousozo.tahoetv.core.LocalTv;
 import tech.kousozo.tahoetv.core.M3u;
+import tech.kousozo.tahoetv.core.OfficialPlayer;
 import tech.kousozo.tahoetv.core.OnboardingText;
 
 /** ONCE's built-in Live TV: full-screen player for the free channels (national priority first, then near you).
@@ -280,7 +281,7 @@ public class LiveTv extends Activity {
         player.setVideoSurfaceView(surface);
         player.addListener(new Player.Listener() {
             @Override public void onPlayWhenReadyChanged(boolean play, int why) {
-                if (songs != null) songs.evaluateJavascript("postMessage('once:" + (play ? "play" : "pause") + "','*')", null);
+                if (songs != null) songs.evaluateJavascript(officialUrl.isEmpty() ? "postMessage('once:" + (play ? "play" : "pause") + "','*')" : play ? OfficialPlayer.PLAY_JS : OfficialPlayer.PAUSE_JS, null);
             }
             @Override public void onVideoSizeChanged(VideoSize vs) {
                 if (vs.width > 0 && vs.height > 0) {
@@ -311,6 +312,7 @@ public class LiveTv extends Activity {
                     }
                     if (player != null) { player.seekToDefaultPosition(); player.prepare(); player.play(); } return;
                 }
+                if (e.errorCode >= PlaybackException.ERROR_CODE_DRM_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_DRM_UNSPECIFIED + 1000 && hasInternet()) { refuse(); nextSource(); return; }
                 if (!hasInternet()) {
                     tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak ada koneksi internet → tampilkan slate cek jaringan");
                     showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
@@ -493,14 +495,14 @@ public class LiveTv extends Activity {
         final long zapGen = tech.kousozo.tahoetv.core.StreamSelector.newZapGeneration();
         if (subtitleOverlay != null) subtitleOverlay.setVisibility(View.GONE);
         if (raw.size() <= 1) {
-            order = SourceHealth.order(raw); // fixed for this tune, so `source` keeps pointing at the same stream
+            order = withOfficial(e, SourceHealth.order(raw)); // fixed for this tune, so `source` keeps pointing at the same stream
             play();
         } else {
             new Thread(() -> {
                 List<M3u.Channel> ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, 2500, zapGen);
                 runOnUiThread(() -> {
                     if (seq == tuneSeq && !isFinishing()) {
-                        order = ranked;
+                        order = withOfficial(e, ranked);
                         source = 0;
                         play();
                     }
@@ -598,7 +600,8 @@ public class LiveTv extends Activity {
             return;
         }
         M3u.Channel c = s.get(source);
-        if (Channel000.isSong(c.getUrl())) { songs(); return; }
+        if (Channel000.isSong(c.getUrl())) { if (!officialUrl.isEmpty()) closeSongs(); songs(); return; }
+        if (OfficialPlayer.isPage(c.getUrl())) { official(c.getUrl()); return; }
         closeSongs();
         LocalTv.Entry curEntry = list.get(index);
         String chKey = tech.kousozo.tahoetv.core.PlayPrefs.channelTrackKey(curEntry.getChannel().getChannelId(), curEntry.getName());
@@ -663,7 +666,8 @@ public class LiveTv extends Activity {
         androidx.media3.exoplayer.drm.DrmSessionManagerProvider drmFor = null;
         // live segments and playlists get more tries (default 3) before the player gives up: a missed segment or a slow
         // CDN answer is retried inside the buffer instead of surfacing as an error that stops the picture
-        factory.setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6));
+        QuickRetry quick = new QuickRetry();
+        factory.setLoadErrorHandlingPolicy(quick);
         Drm.Scheme scheme = Drm.scheme(c.getDrmType(), c.getDrmKey());
         boolean dash = Drm.isDash(c.getUrl(), c.getDrmType(), c.getManifestType()); // HLS: ignore a stray ClearKey line (it would force the failing secure decoder)
         String jwk = dash ? Drm.toClearKeyJwk(c.getDrmKey()) : null;
@@ -685,6 +689,7 @@ public class LiveTv extends Activity {
             item.setDrmConfiguration(drmCfg.build());
             DefaultDrmSessionManagerProvider drmProv = new DefaultDrmSessionManagerProvider();
             drmProv.setDrmHttpDataSourceFactory(http);
+            drmProv.setDrmLoadErrorHandlingPolicy(quick);
             drmFor = drmProv;
             factory.setDrmSessionManagerProvider(drmFor);
         }
@@ -695,7 +700,7 @@ public class LiveTv extends Activity {
             // stream at the same spot every ~20 s, so the same seconds replayed in a loop. A playlist that really froze is
             // still caught by checkStalePlaylist, which moves on to the next source.
             androidx.media3.exoplayer.hls.HlsMediaSource.Factory hls = new androidx.media3.exoplayer.hls.HlsMediaSource.Factory(http)
-                    .setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6))
+                    .setLoadErrorHandlingPolicy(quick)
                     .setPlaylistTrackerFactory((dsf, policy, parsers) -> new androidx.media3.exoplayer.hls.playlist.DefaultHlsPlaylistTracker(dsf, policy, parsers, batchedMs > 0L ? 200.0 : 10.0));
             if (drmFor != null) hls.setDrmSessionManagerProvider(drmFor);
             player.setMediaSource(hls.createMediaSource(built));
@@ -905,6 +910,7 @@ public class LiveTv extends Activity {
             if (n > 0) tune(index);
             return;
         }
+        if (OfficialPlayer.isPage(order.get(source).getUrl())) return; // the broadcaster's own player is always the live channel
         sawRecording = true;
         SourceHealth.ban(order.get(source).getUrl());
         tech.kousozo.tahoetv.core.DiagLog.add("live", "ditandai bukan live: " + order.get(source).getUrl());
@@ -929,7 +935,7 @@ public class LiveTv extends Activity {
         return (int) Math.max(24L * 1024 * 1024, Math.min(144L * 1024 * 1024, cap));
     }
 
-    boolean everReady; int retries;
+    volatile boolean everReady; int retries;
 
     /** Learns what this connection carries and steers the player by it (shared with the phone). */
     tech.kousozo.tahoetv.core.SmoothPlay smooth;
@@ -1093,8 +1099,107 @@ public class LiveTv extends Activity {
     }
     void closeSongs() {
         android.webkit.WebView w = songs; songs = null;
+        officialUrl = ""; ui.removeCallbacks(officialWatch);
         if (w == null) return;
         surfaceRoot.removeView(w); w.destroy();
+    }
+
+    // ------------------------------------------------------------------ the broadcaster's own web player
+
+    /** The page [songs] shows when it is a channel's official player; "" for channel 000's songs. */
+    String officialUrl = "";
+    private String officialTime = ""; private long officialMovedAt; private boolean officialPlayed;
+
+    /** Sources first tried here whose licence server said no: they wait behind the official player for a week. */
+    private java.util.Set<String> refused() {
+        if (System.currentTimeMillis() - prefs.getLong("refused_at", 0L) > 7 * 86_400_000L) return new java.util.HashSet<>();
+        return new java.util.HashSet<>(prefs.getStringSet("refused", new java.util.HashSet<>()));
+    }
+    private void refuse() {
+        if (source >= order.size() || !order.get(source).getLicensed()) return;
+        java.util.Set<String> s = refused();
+        android.content.SharedPreferences.Editor ed = prefs.edit();
+        if (s.isEmpty()) ed.putLong("refused_at", System.currentTimeMillis());
+        s.add(order.get(source).getUrl());
+        ed.putStringSet("refused", s).apply();
+    }
+    private List<M3u.Channel> withOfficial(LocalTv.Entry e, List<M3u.Channel> ranked) { return OfficialPlayer.place(e.getName(), ranked, refused()); }
+
+    /** Plays the channel in its broadcaster's own web player, adverts and all. The page is asked every 2 s whether the
+     *  picture moves: 40 s without one is a failed source like any other. */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    void official(String url) {
+        if (songs != null && url.equals(officialUrl)) return;
+        closeSongs();
+        player.stop(); player.clearMediaItems(); player.setPlayWhenReady(true); // keeps the sound's turn: pauses for the adzan like a stream
+        everReady = false; readySince = -1L; timeshifted = false; retries = 0;
+        loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
+        loading.setText(""); loading.setVisibility(View.VISIBLE);
+        tech.kousozo.tahoetv.core.DiagLog.add("live", list.get(index).getName() + " pemutar resmi " + url + " · " + Lean.mem());
+        try {
+            android.webkit.WebView w = new android.webkit.WebView(this);
+            w.setBackgroundColor(Color.BLACK); w.setFocusable(false); w.setFocusableInTouchMode(false);
+            android.webkit.WebSettings ws = w.getSettings();
+            ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
+            ws.setUseWideViewPort(true); ws.setLoadWithOverviewMode(true); ws.setAllowFileAccess(false); ws.setAllowContentAccess(false);
+            w.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { return r.isForMainFrame(); } // the player, never another page
+                @Override public void onPageFinished(android.webkit.WebView v, String u) { v.evaluateJavascript(OfficialPlayer.FIT_JS, null); }
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { if (r.isForMainFrame()) officialFailed(v, "galat " + e.getErrorCode()); }
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) { if (r.isForMainFrame()) officialFailed(v, "HTTP " + e.getStatusCode()); }
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { officialFailed(v, "proses web berhenti"); return true; }
+            });
+            w.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
+            });
+            songs = w; officialUrl = url; officialTime = ""; officialPlayed = false; officialMovedAt = System.currentTimeMillis();
+            surfaceRoot.addView(w, 1, new FrameLayout.LayoutParams(-1, -1)); // over the video, under everything else
+            w.loadUrl(url);
+            ui.postDelayed(officialWatch, 2_000);
+        } catch (RuntimeException e) { closeSongs(); nextSource(); } // no WebView on this TV
+    }
+    final Runnable officialWatch = new Runnable() { @Override public void run() {
+        final android.webkit.WebView w = songs;
+        if (w == null || officialUrl.isEmpty() || isFinishing()) return;
+        ui.postDelayed(this, 2_000);
+        w.evaluateJavascript(OfficialPlayer.WATCH_JS, raw -> {
+            if (w != songs || isFinishing()) return;
+            String t = raw == null ? "" : raw.replace("\"", "");
+            long now = System.currentTimeMillis();
+            boolean moving = !t.isEmpty() && !t.equals("null") && !t.equals(officialTime);
+            if (moving || !player.getPlayWhenReady()) officialMovedAt = now;
+            officialTime = t;
+            if (moving && !officialPlayed) {
+                officialPlayed = true; everReady = true; playedThisTune = true; readySince = now;
+                loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); hideSlate(); slateRetries = 0;
+                SourceHealth.report(officialUrl, true);
+                tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar resmi jalan · " + Lean.mem());
+            }
+            if (now - officialMovedAt > 40_000L) officialFailed(w, "gambar tidak jalan");
+        });
+    } };
+    void officialFailed(android.webkit.WebView w, String why) {
+        ui.post(() -> {
+            if (w != songs || officialUrl.isEmpty() || isFinishing()) return;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar resmi gagal (" + why + ") → sumber berikutnya");
+            closeSongs(); nextSource();
+        });
+    }
+
+    /** The phone's rule for a failed segment or playlist: 0.5 s, 1 s, 1.5 s … eight times once the channel plays. An
+     *  answer that says no (403, 404) is not asked again, and a source that never started gets two more tries: the next
+     *  one is up in seconds instead of half a minute. */
+    private class QuickRetry extends androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy {
+        QuickRetry() { super(8); }
+        @Override public long getRetryDelayMsFor(LoadErrorInfo info) {
+            java.io.IOException e = info.exception;
+            if (e instanceof androidx.media3.common.ParserException || (!everReady && info.errorCount > 2)) return C.TIME_UNSET;
+            for (Throwable t = e; t != null; t = t.getCause()) if (t instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) {
+                int code = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) t).responseCode;
+                if (code >= 400 && code < 500 && code != 408 && code != 429) return C.TIME_UNSET;
+            }
+            return Math.min(500L * info.errorCount, 2_500L);
+        }
     }
 
     // ------------------------------------------------------------------ Channel 000's lower third
@@ -2211,7 +2316,7 @@ public class LiveTv extends Activity {
         final int seq = ++tuneSeq;
         final long zapGen = tech.kousozo.tahoetv.core.StreamSelector.newZapGeneration();
         if (raw.size() <= 1) {
-            order = SourceHealth.order(raw);
+            order = withOfficial(e, SourceHealth.order(raw));
             source = 0;
             play();
         } else {
@@ -2219,7 +2324,7 @@ public class LiveTv extends Activity {
                 List<M3u.Channel> ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, 2500, zapGen);
                 runOnUiThread(() -> {
                     if (seq == tuneSeq && !isFinishing()) {
-                        order = ranked;
+                        order = withOfficial(e, ranked);
                         source = 0;
                         play();
                     }
@@ -2318,13 +2423,13 @@ public class LiveTv extends Activity {
 
     private android.net.ConnectivityManager.NetworkCallback netCallback;
 
-    boolean started, songsLeft;
+    boolean started, songsLeft, officialLeft;
     int pendingTune = -1;
 
     @Override protected void onStop() {
         super.onStop();
         started = false; ui.removeCallbacks(bugTick); ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
-        if (songs != null) { closeSongs(); songsLeft = true; } // YouTube's player never runs unseen
+        if (songs != null) { officialLeft = !officialUrl.isEmpty(); songsLeft = !officialLeft; closeSongs(); } // a web player never runs unseen
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -2345,6 +2450,7 @@ public class LiveTv extends Activity {
         super.onStart();
         started = true; thirdIn(9_000); ui.removeCallbacks(bugTick); ui.post(bugTick); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
         if (songsLeft) { songsLeft = false; ui.post(c000Next); }
+        if (officialLeft) { officialLeft = false; if (player != null && pendingTune < 0) play(); }
         live = this;
         if (pendingTune >= 0 && player != null) { int i = pendingTune; String[] later = wantedLater; pendingTune = -1; tune(i); wantedLater = later; recordWhenReady(getIntent()); }
         try {

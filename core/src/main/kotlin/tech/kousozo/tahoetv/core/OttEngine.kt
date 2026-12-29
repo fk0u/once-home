@@ -8,6 +8,7 @@ import java.util.concurrent.Executors
  * OTT IPTV Provider & Failover Engine.
  *
  * Implements primary OTT server routing with automatic failover:
+ * 0. ONCE's own list leads while the default server is configured (see [ownListLeads]).
  * 1. Attempts the configured primary OTT server (with OTT client headers such as OTTNavigator User-Agent, Referer, and metadata).
  * 2. If the primary server responds with valid streams, prioritizes its channels and ingests any XMLTV EPG (`url-tvg`) automatically.
  * 3. If the primary server is unreachable, times out, or returns empty channels, seamlessly fails over to the built-in backup servers.
@@ -124,11 +125,13 @@ object OttEngine {
     ): List<M3u.Channel> {
         val primaryUrl = config.primaryServerUrl.trim()
         if (primaryUrl.isNotEmpty()) {
-            val primaryChannels = runCatching { fetchFromPrimary(primaryUrl) }.getOrNull()
-            if (!primaryChannels.isNullOrEmpty()) {
+            val own = if (ownListLeads(primaryUrl, countries)) Sources.own().orEmpty().filterNot { ControlPlane.isChannelBlocked(it) } else emptyList()
+            if (own.isNotEmpty()) onPriorityReady?.invoke(own) // on screen while the default server still answers
+            val primaryChannels = own + runCatching { fetchFromPrimary(primaryUrl) }.getOrNull().orEmpty()
+            if (primaryChannels.isNotEmpty()) {
                 status = ServerStatus.ONLINE
                 lastCheckedAt = System.currentTimeMillis()
-                onPriorityReady?.invoke(primaryChannels)
+                if (own.isEmpty()) onPriorityReady?.invoke(primaryChannels)
 
                 // Combine primary OTT channels with built-in sources (DEFAULT) so all channels
                 // are available and the most stable, low-buffering streams are selected.
@@ -137,7 +140,7 @@ object OttEngine {
                     registerFallbackChannels(fallback)
                     return (primaryChannels + fallback).distinctBy { it.url }
                 }
-                return primaryChannels
+                return primaryChannels.distinctBy { it.url }
             } else {
                 DiagLog.add(
                     "ott",
@@ -155,6 +158,11 @@ object OttEngine {
         registerFallbackChannels(fallback)
         return fallback
     }
+
+    /** ONCE's own list (server-once.kousozo.tech) comes before the default server, for whoever watches Indonesian
+     *  channels. A server the viewer entered themselves stays first. */
+    internal fun ownListLeads(primaryUrl: String, countries: List<String>): Boolean =
+        primaryUrl == DEFAULT_PRIMARY_OTT_URL && (countries.isEmpty() || countries.any { it.equals(Region.HOME, ignoreCase = true) })
 
     /** Fetches and parses playlist from the primary OTT server. */
     private fun fetchFromPrimary(url: String): List<M3u.Channel> {

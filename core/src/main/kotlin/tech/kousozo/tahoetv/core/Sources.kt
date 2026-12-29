@@ -231,16 +231,19 @@ object Sources {
         return out.filterNot { ControlPlane.isChannelBlocked(it) || LocalTv.isMismatchedSource(it.name, it.url) }
     }
 
+    /** ONCE's own list ([ONE], the first address that answers with usable channels), or null. */
+    internal fun own(): List<M3u.Channel>? = ONE.firstNotNullOfOrNull { u ->
+        runCatching { loadSource(u, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }.getOrDefault(emptyList())
+            .filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) } // usable channels only
+            .takeIf { it.isNotEmpty() }
+    }?.distinctBy { it.url }?.map { if (it.countryCode == null) it.copy(countryCode = Region.HOME) else it }
+
     /** A country's built-in channels tagged with [country]: Indonesia keeps all channels (including premium/DASH/DRM); other countries use [load]. */
     private fun builtIn(country: String): List<M3u.Channel> {
         val cc = country.uppercase()
-        val one = if (cc == Region.HOME) ONE.firstNotNullOfOrNull { u ->
-            runCatching { loadSource(u, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }.getOrDefault(emptyList())
-                .filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) } // usable channels only
-                .takeIf { it.isNotEmpty() }
-        } else null
+        val one = if (cc == Region.HOME) own() else null
         val list = if (one != null) {
-            one.distinctBy { it.url }
+            one
         } else if (cc == Region.HOME) {
             val sources = Region.sources(cc)
             val futures = sources.map { s ->
