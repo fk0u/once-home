@@ -9,10 +9,16 @@ front() { adb shell dumpsys activity activities | grep -E "ResumedActivity" | he
 shot() { adb exec-out screencap -p > "$out/$1.png" || true; }
 fail() { shot failed; adb logcat -d > "$out/log.txt" || true; echo "::error::$1 (in front: $(front))"; exit 1; }
 expect() { # package, seconds, what is tried
-    i=0; while [ $i -lt "$2" ]; do [ "$(front)" = "$1" ] && { echo "ok: $3 (${i}s)"; return 0; }; sleep 1; i=$((i + 1)); done; fail "$3"
+    i=0; while [ $i -lt "$2" ]; do [ "$(front)" = "$1" ] && sleep 3 && [ "$(front)" = "$1" ] && { echo "ok: $3 (${i}s, and it stays)"; return 0; }; sleep 1; i=$((i + 1)); done; fail "$3"
 }
 booted() { adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done; }
-remote_home() { for v in 1 0; do adb emu event send EV_KEY:$key:$v EV_SYN:0:0 > /dev/null || true; sleep 0.1; done; } # the emulator's console: the same way in as its own Home button
+# A remote plugged in through Android's own `hid` command: its Home button (consumer page, AC Home) takes the way a real one takes
+plug() {
+    pipe=$(mktemp -u); mkfifo "$pipe"; adb shell hid - < "$pipe" &
+    exec 3> "$pipe"
+    echo '{"id":1,"command":"register","name":"Test remote","vid":6353,"pid":11437,"bus":"usb","descriptor":[5,12,9,1,161,1,21,0,38,255,3,25,0,42,255,3,117,16,149,1,129,0,192]}' >&3; sleep 5
+}
+remote_home() { echo '{"id":1,"command":"report","report":[35,2]}' >&3; sleep 0.2; echo '{"id":1,"command":"report","report":[0,0]}' >&3; }
 other() { adb shell am start -W -a android.settings.SETTINGS > /dev/null; sleep 3; [ "$(front)" != $home ] || fail "the TV's settings do not open"; }
 fresh() { # as someone who is set up; nothing asked yet
     adb shell pm clear $home > /dev/null; adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 8; adb shell am force-stop $home
@@ -26,12 +32,9 @@ adb install -r launcher/build/outputs/apk/debug/launcher-debug.apk
 adb logcat -c || true
 
 echo "--- before"
-fresh; own=
-for key in KEY_HOME KEY_HOMEPAGE 102 172; do
-    other; was=$(front); remote_home; sleep 4; own=$(front); [ "$own" = "$was" ] || break; own=
-done
-[ -n "$own" ] || fail "no Home key reaches this emulator"
-echo "Home ($key) opens $own"
+fresh; plug; other; was=$(front); remote_home; sleep 4; own=$(front)
+[ "$own" != "$was" ] || { adb shell getevent -lp || true; fail "no Home key reaches this emulator"; }
+echo "Home opens $own"
 
 echo "--- the page that asks"
 adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 14; shot asked
@@ -51,6 +54,7 @@ for n in 1 2 3; do other; remote_home; expect $home 6 "Home again, $n"; done
 echo "--- after a restart"
 adb reboot; sleep 10; booted
 expect $home 90 "ONCE is in front after a restart"
+plug
 other; remote_home; expect $home 6 "the Home button after a restart"
 shot restarted
 
