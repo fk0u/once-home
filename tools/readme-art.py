@@ -12,15 +12,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 OUT = os.path.join(ROOT, "docs", "readme")
 
-TV = ["tv/02-home.jpg", "tv/03-apps.jpg", "tv/04-control-centre.jpg", "tv/05-settings.jpg", "tv/06-look.jpg", "tv/07-cast.jpg"]
+TV = ["tv/01-home.jpg", "tv/02-home.jpg", "tv/03-apps.jpg", "tv/04-cast.jpg"]
 PHONE = ["mobile-v4/01-beranda.jpg", "mobile-v4/04-tv-live.jpg", "mobile-v4/03-halaman-saluran.jpg", "mobile-v4/02-mini-player.jpg"]
 
 CAPTIONS = {
-    "en": {"tv": ["Home", "Apps", "Control Center", "Settings", "Home look", "ONCE Cast"],
+    "en": {"tv": ["ONCE Live on Home", "Home", "Apps", "ONCE Cast"],
            "phone": ["Home", "Live TV", "Channel page", "Mini player"]},
-    "id": {"tv": ["Beranda", "Aplikasi", "Pusat Kontrol", "Setelan", "Tampilan Beranda", "ONCE Cast"],
+    "id": {"tv": ["ONCE Live di Beranda", "Beranda", "Aplikasi", "ONCE Cast"],
            "phone": ["Beranda", "TV Live", "Halaman saluran", "Mini player"]},
-    "zh": {"tv": ["主屏幕", "应用", "控制中心", "设置", "主屏幕外观", "ONCE Cast"],
+    "zh": {"tv": ["主屏幕上的 ONCE Live", "主屏幕", "应用", "ONCE Cast"],
            "phone": ["主页", "电视直播", "频道页", "迷你播放器"]},
 }
 
@@ -118,9 +118,9 @@ def hero():
     ph_imgs = [jpeg(p, 230) for p in PHONE]
     tv_svg, tv_rect = tv(110, 92, 820, tv_imgs, "t", "ctv")
     ph_svg, ph_rect = phone(960, 196, 210, ph_imgs, "p", "cph")
-    mark = ('<g transform="translate(110 30) scale(1.4)" fill="none" stroke="#F5F5F7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'
-            '<path d="M6.5,4 h11 a4.5,4.5 0 0 1 4.5,4.5 v7 a4.5,4.5 0 0 1 -4.5,4.5 h-11 a4.5,4.5 0 0 1 -4.5,-4.5 v-7 a4.5,4.5 0 0 1 4.5,-4.5 z M9,22.5 h6"/>'
-            '<path d="M5.8,13.6 L9.4,8.8 L11.9,11.6 L14.4,8.4 L18.2,13.6"/><circle cx="18" cy="7.6" r="1.4" fill="#64D2FF" stroke="none"/></g>'
+    mark = ('<g transform="translate(108 30) scale(.148)">'  # docs/brand/logo-mark.svg
+            '<path fill="#FFB066" d="M216.3,81.1 A100,100 0 1 1 158.9,32.9 A12,12 0 0 1 161.5,47.7 A76,76 0 1 0 205.1,84.3 A12,12 0 0 1 216.3,81.1 Z"/>'
+            '<path fill="#F07A45" d="M98,140 a26,26 0 1 0 52,0 a26,26 0 1 0 -52,0 Z"/></g>'
             f'<text x="152" y="58" {FONT} font-size="26" font-weight="700" fill="#F5F5F7">ONCE</text>')
     body = (mark + tv_svg + f'<g class="float2">{ph_svg}</g>'
             + chip(820, 40, "LIVE · 1,000+ channels", "#FF453A")
