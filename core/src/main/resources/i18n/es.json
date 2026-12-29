@@ -2128,6 +2128,8 @@
  "cast.nav": "Cast",
  "cast.title": "Enviar a la TV",
  "cast.sub": "Muestra la pantalla de este ordenador en una TV con ONCE, en la misma Wi-Fi.",
+ "cast.picking": "Elige una pantalla, ventana o app en la ventana de macOS",
+ "cast.use_browser": "Usar el navegador",
  "cast.in_browser": "Elige qué mostrar en el navegador que se acaba de abrir",
  "cast.phones": "Móviles: usa ONCE en Android, o escanea con el iPhone el código QR de Cast en la TV.",
  "cast.ready": "Lista. Haz clic para mostrar esta pantalla",

@@ -2128,6 +2128,8 @@
  "cast.nav": "캐스트",
  "cast.title": "TV로 캐스트",
  "cast.sub": "같은 Wi-Fi의 ONCE TV에 이 컴퓨터 화면을 표시합니다.",
+ "cast.picking": "macOS 창에서 화면, 윈도우 또는 앱을 선택하세요",
+ "cast.use_browser": "대신 브라우저 사용",
  "cast.in_browser": "방금 열린 브라우저에서 표시할 항목을 선택하세요",
  "cast.phones": "휴대전화: Android는 ONCE 앱을, iPhone은 TV의 캐스트에 있는 QR 코드를 스캔하세요.",
  "cast.ready": "준비됨. 클릭하면 이 화면을 표시합니다",

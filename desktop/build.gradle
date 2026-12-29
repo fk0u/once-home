@@ -37,6 +37,21 @@ tasks.register("bundleLauncher", Sync) {
 sourceSets.main.resources.srcDir(bundled)
 tasks.named("processResources") { dependsOn("bundleLauncher") }
 
+// The Mac's own screen recorder for Cast (src/macos), built where Swift is: without it Cast uses the browser.
+if (os.contains("mac")) {
+    def screen = layout.buildDirectory.dir("generated/macRes")
+    tasks.register("macScreen", Exec) {
+        def src = file("src/macos/once-screen.swift"), out = screen.get().file("macos/once-screen").asFile
+        inputs.file(src); outputs.file(out)
+        def sign = System.getenv("MACOS_SIGN_IDENTITY") ?: "-", chain = System.getenv("MACOS_KEYCHAIN")
+        inputs.property("sign", sign)
+        def how = sign == "-" ? "" : " --options runtime --timestamp" + (chain ? " --keychain '$chain'" : "")
+        commandLine "sh", "-ec", "mkdir -p '${out.parent}'; swiftc -O -target ${arm ? "arm64" : "x86_64"}-apple-macos13.0 -o '$out' '$src'; codesign -f -i tech.kousozo.once.screen -s '$sign'$how '$out'"
+    }
+    sourceSets.main.resources.srcDir(screen)
+    tasks.named("processResources") { dependsOn("macScreen") }
+}
+
 compose.desktop {
     application {
         mainClass = "tech.kousozo.tahoetv.desktop.MainKt"
