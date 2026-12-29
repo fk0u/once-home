@@ -112,6 +112,9 @@ object WebPlayer {
             .getOrElse { DiagLog.error("live", "web player tidak bisa dibuka", it); "Browser tidak bisa dibuka. Buka sendiri: $url" }
     }
 
+    /** Opens [url] in a browser window; false when there is none. */
+    internal fun browse(url: String) = launch(url) == null
+
     private fun edge(): File? = listOfNotNull(System.getenv("ProgramFiles(x86)"), System.getenv("ProgramFiles"), System.getenv("LOCALAPPDATA"))
         .map { File(it, "Microsoft/Edge/Application/msedge.exe") }.firstOrNull { it.isFile }
 

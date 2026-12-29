@@ -32,6 +32,11 @@ object Settings {
         set(v) { pref("crash_reports", "true").set(v.toString()) }
     fun applyAppearance() { ThemePrefs.mode = themeMode; ThemePrefs.highContrast = highContrast; ThemePrefs.reduceMotion = reduceMotion }
 
+    /** TVs this computer has been let into, as JSON: see [ScreenCast]. */
+    var castTvs: String
+        get() = pref("cast_tvs", "[]").state.value
+        set(v) { pref("cast_tvs", "[]").set(v) }
+
     var name
         get() = pref("name").state.value
         set(v) { pref("name").set(v) }

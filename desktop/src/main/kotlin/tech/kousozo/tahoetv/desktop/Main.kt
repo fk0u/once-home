@@ -55,6 +55,7 @@ enum class Screen(private val labelKey: String, val icon: ImageVector) {
     Recordings("nav.recordings", Icons.Rounded.VideoLibrary),
     Tv("nav.tv", Icons.Rounded.Tv),
     Remote("nav.remote", Icons.Rounded.SettingsRemote),
+    Cast("cast.nav", Icons.Rounded.Cast),
     Prefs("nav.prefs", Icons.Rounded.Settings),
     Admin("nav.admin", Icons.Rounded.AdminPanelSettings);
     val label: String get() = if (labelKey == "nav.admin") "Admin" else tech.kousozo.tahoetv.core.I18n.get(Settings.lang, labelKey)
@@ -196,6 +197,7 @@ fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion
                         Screen.Recordings -> RecordingsScreen()
                         Screen.Tv -> HomeTvScreen(onRemote = { DeskNav.screen = Screen.Remote })
                         Screen.Remote -> RemoteScreen()
+                        Screen.Cast -> CastScreen()
                         Screen.Prefs -> SettingsScreen()
                         Screen.Admin -> AdminScreen()
                     }
