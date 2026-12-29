@@ -247,7 +247,7 @@ final class Weather {
 
         void set(Sky s, boolean d) {
             sky = s; day = d;
-            if (anim == null) {
+            if (anim == null && Ui.motion(getContext()) > 0) { // reduced motion or a light device: the same sky, standing still
                 anim = ValueAnimator.ofFloat(0, 1); anim.setDuration(4000); anim.setRepeatCount(ValueAnimator.INFINITE);
                 anim.setInterpolator(new android.view.animation.LinearInterpolator());
                 anim.addUpdateListener(v -> { t = (float) v.getAnimatedValue(); invalidate(); });

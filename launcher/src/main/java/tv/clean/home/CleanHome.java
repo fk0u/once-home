@@ -137,7 +137,7 @@ class CleanHome extends FrameLayout {
         greet = text(16, 500, 0xE6FFFFFF, 0.01f); greet.setSingleLine(true); greet.setEllipsize(TextUtils.TruncateAt.END);
         mid.addView(greet, new LinearLayout.LayoutParams(-2, -2));
         clockRow = new LinearLayout(h); clockRow.setBaselineAligned(true); clockRow.setClipChildren(false);
-        clock = text(132, 300, 0xFFFFFFFF, -0.05f); clock.setIncludeFontPadding(false); clock.setFontFeatureSettings("tnum"); clock.setMaxLines(1);
+        clock = text(132 * Acct.clockScale(h), 300, 0xFFFFFFFF, -0.05f); clock.setIncludeFontPadding(false); clock.setFontFeatureSettings("tnum"); clock.setMaxLines(1);
         clockRow.addView(clock);
         ampm = text(18, 500, 0xB3FFFFFF, 0.04f); ampm.setAllCaps(true);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); al.leftMargin = (int) px(10); clockRow.addView(ampm, al);
@@ -430,6 +430,21 @@ class CleanHome extends FrameLayout {
 
     // ------------------------------------------------------------------ clock, date, weather, prayer, sports
 
+    /** Only the time: this runs every second while the clock shows seconds. */
+    void drawTime() {
+        if (clock == null) return;
+        TimeZone tz = Prayer.tz(h); Locale loc = Locale.forLanguageTag(lang); java.util.Date now = new java.util.Date();
+        String pat = Acct.clockPattern(h, !Cfg.lite(h));
+        boolean twelve = pat.contains("h") && !pat.contains("H");
+        SimpleDateFormat cf = new SimpleDateFormat(pat.replace("a", "").trim(), loc); cf.setTimeZone(tz);
+        String t = cf.format(now);
+        if (!t.contentEquals(clock.getText())) { clock.setText(t); shadeClock(); }
+        if (twelve) { SimpleDateFormat af = new SimpleDateFormat("a", Locale.US); af.setTimeZone(tz); ampm.setText(af.format(now)); }
+        ampm.setVisibility(twelve ? VISIBLE : GONE);
+        if (twelve) ampm.measure(0, 0);
+        clockRow.setPadding(twelve ? ampm.getMeasuredWidth() + (int) px(10) : 0, 0, 0, 0); // the digits stay in the middle, AM/PM beside them
+    }
+
     void refresh() {
         android.content.SharedPreferences c = Cfg.p(h);
         TimeZone tz = Prayer.tz(h);
@@ -438,16 +453,8 @@ class CleanHome extends FrameLayout {
         String name = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name);
         String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY), name);
         greet.setText(hello);
-        greet.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
-        String pat = Acct.clockPattern(h, false);
-        boolean twelve = pat.contains("h") && !pat.contains("H");
-        SimpleDateFormat cf = new SimpleDateFormat(pat.replace("a", "").trim(), loc); cf.setTimeZone(tz);
-        String t = cf.format(now.getTime());
-        if (!t.contentEquals(clock.getText())) { clock.setText(t); shadeClock(); }
-        if (twelve) { SimpleDateFormat af = new SimpleDateFormat("a", Locale.US); af.setTimeZone(tz); ampm.setText(af.format(now.getTime())); }
-        ampm.setVisibility(twelve ? VISIBLE : GONE);
-        if (twelve) ampm.measure(0, 0);
-        clockRow.setPadding(twelve ? ampm.getMeasuredWidth() + (int) px(10) : 0, 0, 0, 0); // the digits stay in the middle, AM/PM beside them
+        greet.setVisibility(Acct.greeting(h) && c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
+        drawTime();
         SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM", loc); df.setTimeZone(tz);
         String hj = c.getBoolean("min_hijri", true) ? Hijri.today(lang, tz) : "";
         date.setText(df.format(now.getTime()) + (hj.isEmpty() ? "" : "  ·  " + hj));
@@ -498,7 +505,7 @@ class CleanHome extends FrameLayout {
         Sports.Game g = games.get(gameTurn % games.size());
         boolean teams = !g.home.isEmpty() && !g.away.isEmpty(), live = !g.done && g.at <= System.currentTimeMillis();
         sportHead.setText(!teams ? g.event : g.done && !g.homeScore.isEmpty() ? g.home + "  " + g.homeScore + " – " + g.awayScore + "  " + g.away : g.home + " – " + g.away);
-        String when = g.done ? I18n.get(lang, "tv.sport_result") : live ? I18n.get(lang, "tv.mh_live") : Sports.when(lang, g.at, Prayer.tz(h));
+        String when = g.done ? I18n.get(lang, "tv.sport_result") : live ? I18n.get(lang, "tv.mh_live") : Sports.when(h, lang, g.at, Prayer.tz(h));
         sportSub.setText(when + "  ·  " + (g.place.isEmpty() ? g.league : g.place));
         sportPanel.setVisibility(VISIBLE);
     }

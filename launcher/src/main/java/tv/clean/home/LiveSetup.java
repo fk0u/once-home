@@ -29,7 +29,7 @@ public class LiveSetup extends Activity {
 
     TextView tv(String s, float size, int w, int color) {
         TextView t = new TextView(this);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size * S * (size >= 40 ? 1.08f : 1.15f));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size * S * Ui.pageScale(this) * (size >= 40 ? 1.08f : 1.15f));
         t.setTypeface(Ui.font(this, w)); t.setTextColor(color); t.setIncludeFontPadding(false); t.setText(s);
         return t;
     }
@@ -107,17 +107,17 @@ public class LiveSetup extends Activity {
         c.addView(img, new LinearLayout.LayoutParams(-1, -2));
         img.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { int hh = (r - l) * 9 / 16; if (v.getLayoutParams().height != hh) { v.getLayoutParams().height = hh; v.post(v::requestLayout); } });
         TextView n = new TextView(a); n.setText(selected ? name + "  ✓" : name);
-        n.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * 1.15f); n.setTypeface(Ui.font(a, 700)); n.setTextColor(Ui.TEXT);
+        n.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30 * S * Ui.pageScale(a) * 1.15f); n.setTypeface(Ui.font(a, 700)); n.setTextColor(Ui.TEXT);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = Math.round(16 * S); c.addView(n, nl);
         TextView d = new TextView(a); d.setText(sub); d.setSingleLine(false); d.setMaxLines(2);
-        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S * 1.15f); d.setTypeface(Ui.font(a, 400)); d.setTextColor(Ui.a(0xCC, Ui.SOFT));
+        d.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 19 * S * Ui.pageScale(a) * 1.15f); d.setTypeface(Ui.font(a, 400)); d.setTextColor(Ui.a(0xCC, Ui.SOFT));
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.topMargin = Math.round(6 * S); c.addView(d, dl);
         int base = selected ? Ui.a(0x33, Ui.ACCENT) : 0x14FFFFFF;
         c.setBackground(bg(S, base, Ui.R_CARD, false));
         c.setFocusable(true); c.setClickable(true); c.setTag(selected);
         c.setOnFocusChangeListener((v, f) -> {
             c.setBackground(bg(S, f ? 0x33FFFFFF : base, Ui.R_CARD, f));
-            if (!Cfg.lite(a)) c.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(150).start();
+            if (!Cfg.lite(a)) c.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.fade(a, 150)).start();
         });
         c.setOnClickListener(v -> onPick.run());
         return c;

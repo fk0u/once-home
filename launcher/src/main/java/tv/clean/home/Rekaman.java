@@ -59,7 +59,7 @@ final class Rekaman extends FrameLayout implements Sheet {
             return;
         }
         Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
-        SimpleDateFormat df = new SimpleDateFormat("d MMM yyyy · HH.mm", Locale.forLanguageTag(lang));
+        SimpleDateFormat df = new SimpleDateFormat("d MMM yyyy · " + Acct.hm(home), Locale.forLanguageTag(lang));
         for (File f : files) list.addView(row(f, df));
     }
 
@@ -131,7 +131,7 @@ final class Rekaman extends FrameLayout implements Sheet {
 
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(home) * (sizePx >= 40 ? 1.08f : 1.15f));
         t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;

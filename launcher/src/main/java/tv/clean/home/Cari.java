@@ -232,7 +232,7 @@ final class Cari extends FrameLayout implements Sheet {
     private String when(Instant start, Instant now) {
         java.time.ZoneId z = TvViewer.get(home).getZone();
         boolean today = start.atZone(z).toLocalDate().equals(now.atZone(z).toLocalDate());
-        return java.time.format.DateTimeFormatter.ofPattern(today ? "HH.mm" : "EEE HH.mm", Locale.forLanguageTag(lang)).withZone(z).format(start);
+        return java.time.format.DateTimeFormatter.ofPattern((today ? "" : "EEE ") + Acct.hm(home), Locale.forLanguageTag(lang)).withZone(z).format(start);
     }
 
     private GradientDrawable rowBg(boolean focused) {
@@ -290,7 +290,7 @@ final class Cari extends FrameLayout implements Sheet {
 
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(home) * (sizePx >= 40 ? 1.08f : 1.15f));
         t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;

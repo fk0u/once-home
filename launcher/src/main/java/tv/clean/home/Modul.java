@@ -130,8 +130,8 @@ final class Modul {
                 List<Football.Match> l = Bola.lead(h, 3); c.open = () -> h.openSheet(new Bola(h, false));
                 if (l.isEmpty()) { c.sub = I18n.get(lang, "mod.nothing"); break; }
                 Football.Match m = l.get(0); String place = Bola.place(h, Bola.where(h, m));
-                c.head = m.getLeague(); c.big = m.getName(); c.sub = fmt(h, "EEE " + Acct.clockPattern(h, false), loc).format(new Date(m.getAt())) + (place.isEmpty() ? "" : " · " + place);
-                for (int i = 1; i < l.size(); i++) c.lines.add(l.get(i).getName() + " · " + fmt(h, "EEE HH:mm", loc).format(new Date(l.get(i).getAt())));
+                c.head = m.getLeague(); c.big = m.getName(); c.sub = fmt(h, "EEE " + Acct.hm(h), loc).format(new Date(m.getAt())) + (place.isEmpty() ? "" : " · " + place);
+                for (int i = 1; i < l.size(); i++) c.lines.add(l.get(i).getName() + " · " + fmt(h, "EEE " + Acct.hm(h), loc).format(new Date(l.get(i).getAt())));
                 break;
             }
             case "rates": {

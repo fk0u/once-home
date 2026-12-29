@@ -18,6 +18,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **TV: tema Nothing.** Hitam putih, huruf titik, dan satu warna merah. Beranda berisi jam analog, tanggal, jadwal sholat, status Wi-Fi, pintasan input, Timer tidur, dan satu deret aplikasi; tanpa rekomendasi film. Ada sisi gelap dan terang, dan ikon aplikasi bisa hitam putih atau asli. Pilih di Setelan → Tampilan → Tampilan Beranda, atau di awal pemasangan.
 - TV: tema Nothing punya jam layar penuh, yang juga jadi screensaver-nya. Jamnya bergeser tiap menit supaya layar OLED aman.
 - TV: tema Clean kini juga bisa dipilih di awal pemasangan.
+- **TV: mode tenang.** Screensaver baru: jam redup di layar hitam dengan cahaya lembut yang warnanya ikut waktu, bergeser sedikit tiap menit. Buka dari Pusat Kontrol, atau pilih di Setelan → Tampilan → Screensaver supaya terbuka sendiri setelah 5 menit Beranda tidak disentuh.
+- TV: setelan tampilan kini berlaku di semua layar. Jam 12/24 jam dipakai juga di jadwal, panduan TV, dan pencarian, ukuran jam dan sapaan berlaku di tema Clean dan Nothing, ukuran teks berlaku di Setelan, pencarian, dan ONCE Live, dan kurangi gerakan mematikan animasi yang tadinya terlewat.
+- TV: kontras tinggi langsung berlaku begitu dinyalakan.
 - TV: tombol **Gambar** di Pusat Kontrol membuka setelan layar TV, lengkap dengan resolusi yang sedang dipakai.
 
 ### Dari HP ke TV

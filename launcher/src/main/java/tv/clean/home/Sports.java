@@ -129,11 +129,11 @@ final class Sports {
     }
 
     /** "Hari ini 15.30", "Besok 02.00", "Sab 20 Des 19.45" in the viewer's time zone. */
-    static String when(String lang, long at, TimeZone tz) {
+    static String when(Context ctx, String lang, long at, TimeZone tz) {
         if (at <= 0) return "";
         Locale loc = Locale.forLanguageTag(lang);
         Calendar now = Calendar.getInstance(tz), c = Calendar.getInstance(tz); c.setTimeInMillis(at);
-        SimpleDateFormat t = new SimpleDateFormat("HH.mm", loc); t.setTimeZone(tz);
+        SimpleDateFormat t = new SimpleDateFormat(Acct.hm(ctx), loc); t.setTimeZone(tz);
         int dd = (int) Math.round((midnight(c) - midnight(now)) / 86_400_000.0); // calendar days, across year ends and DST
         String day;
         if (dd == 0) day = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.sport_today");

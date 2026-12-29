@@ -179,7 +179,7 @@ final class LookStage extends View {
         wall(light ? 0xFFF4F1EA : 0xFF0A0A0B);
         if (!light) shade(0, 40, 160, 90, 0x00000000, 0x66000000);
         Calendar now = now();
-        if (look.b("min_greet", true)) textC(hello(now), 80, 8, 2.7f, 500, ink, 90);
+        if (Acct.greeting(h) && look.b("min_greet", true)) textC(hello(now), 80, 8, 2.7f, 500, ink, 90);
         textC(clock(now), 80, 26.5f, 21, 300, ink, 120);
         textC(date(now) + (look.b("min_weather", true) ? "  ·  27°" : ""), 80, 34, 2.6f, 500, ink, 110);
         circle(150, 8, 3.2f, light ? 0x14000000 : 0x40FFFFFF);
@@ -194,7 +194,7 @@ final class LookStage extends View {
         boolean light = "light".equals(variant()), mono = look.b("clean_mono", true); tech.kousozo.tahoetv.core.MyTheme t = tech.kousozo.tahoetv.core.MyTheme.nothing(light);
         int ink = t.getText(), card = t.getSurface(), red = t.getAccent(), page = t.getBase().get(0); Calendar now = now();
         box(0, 0, 160, 90, 0, page);
-        dots(clock(now), 8, 11.5f, 6, ink, 40, 0); if (look.b("min_greet", true)) text(hello(now), 30, 11, 2.5f, 500, Ui.a(0xB3, ink), 70);
+        dots(clock(now), 8, 11.5f, 6, ink, 40, 0); if (Acct.greeting(h) && look.b("min_greet", true)) text(hello(now), 30, 11, 2.5f, 500, Ui.a(0xB3, ink), 70);
         circle(149, 9, 3, card);
         circle(26.3f, 35, 18.3f, card);
         double hr = Math.toRadians((now.get(Calendar.HOUR) + now.get(Calendar.MINUTE) / 60f) * 30), mr = Math.toRadians(now.get(Calendar.MINUTE) * 6);

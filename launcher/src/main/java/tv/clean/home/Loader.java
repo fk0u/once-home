@@ -62,8 +62,8 @@ final class Loader extends LinearLayout {
 
     @Override public void setVisibility(int v) {
         boolean show = v == VISIBLE, was = getVisibility() == VISIBLE && getAlpha() > 0;
-        if (show && !was) { super.setVisibility(VISIBLE); setAlpha(0); animate().alpha(1).setDuration(Ui.MED).start(); start(); }
-        else if (!show && was) animate().alpha(0).setDuration(Ui.MED).withEndAction(() -> { super.setVisibility(v); stop(); }).start();
+        if (show && !was) { super.setVisibility(VISIBLE); setAlpha(0); animate().alpha(1).setDuration(Ui.fade(getContext(), Ui.MED)).start(); start(); }
+        else if (!show && was) animate().alpha(0).setDuration(Ui.fade(getContext(), Ui.MED)).withEndAction(() -> { super.setVisibility(v); stop(); }).start();
         else if (!show) { super.setVisibility(v); stop(); }
         else start(); // already visible (first tune): make sure the ensō turns
     }

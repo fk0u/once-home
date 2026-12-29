@@ -141,7 +141,7 @@ final class LiveGrid {
     void rebuild(int row, int atX) {
         ruler.removeAllViews();
         ruler.addView(new View(a), new LinearLayout.LayoutParams(chanW, 1));
-        java.time.format.DateTimeFormatter hm = java.time.format.DateTimeFormatter.ofPattern("HH.mm").withZone(TvViewer.get(a).getZone());
+        java.time.format.DateTimeFormatter hm = java.time.format.DateTimeFormatter.ofPattern(Acct.hm(a)).withZone(TvViewer.get(a).getZone());
         for (long t = start(); t < start() + SPAN; t += SLOT) {
             TextView m = a.t(hm.format(Instant.ofEpochMilli(t)), 21, 500, 0x99FFFFFF);
             m.setPadding(px(10), 0, 0, 0); m.setGravity(Gravity.CENTER_VERTICAL);
@@ -227,7 +227,7 @@ final class LiveGrid {
     java.time.format.DateTimeFormatter hmFmt;
     View cell(LocalTv.Entry e, Epg.Programme p, int row, int w, Instant now) {
         boolean onAir = p != null && !p.getStart().isAfter(now) && p.getStop().isAfter(now);
-        if (hmFmt == null) hmFmt = java.time.format.DateTimeFormatter.ofPattern("HH.mm").withZone(TvViewer.get(a).getZone());
+        if (hmFmt == null) hmFmt = java.time.format.DateTimeFormatter.ofPattern(Acct.hm(a)).withZone(TvViewer.get(a).getZone());
         java.time.format.DateTimeFormatter hm = hmFmt;
         LinearLayout b = new LinearLayout(a); b.setOrientation(LinearLayout.VERTICAL); b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(px(14), 0, px(10), 0);
@@ -268,7 +268,7 @@ final class LiveGrid {
     }
 
     void focus(LocalTv.Entry e, Epg.Programme p) {
-        java.time.format.DateTimeFormatter hm = java.time.format.DateTimeFormatter.ofPattern("HH.mm").withZone(TvViewer.get(a).getZone());
+        java.time.format.DateTimeFormatter hm = java.time.format.DateTimeFormatter.ofPattern(Acct.hm(a)).withZone(TvViewer.get(a).getZone());
         iChan.setText(e.getName().toUpperCase(java.util.Locale.ROOT) + "  ·  " + OnboardingText.INSTANCE.category(lang, e.getCategory()));
         iTitle.setText(p != null ? p.getTitle() : e.getName());
         iTime.setText(p != null ? hm.format(p.getStart()) + " – " + hm.format(p.getStop()) : I18n.get(lang, Live.epg == null ? "tv.guide_loading_sched" : "tv.guide_no_sched"));

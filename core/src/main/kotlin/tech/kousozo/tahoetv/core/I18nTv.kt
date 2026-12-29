@@ -3,6 +3,11 @@ package tech.kousozo.tahoetv.core
 /** More of [I18n]'s built-in tables: the icon and banner pack, and the TV's own device guide (4.1). */
 internal object I18nTv {
     val EN = mapOf(
+        "tv.calm" to "Calm mode",
+        "tv.calm_sub" to "A dim clock on black that moves a little every minute. Any button closes it.",
+        "tv.saver" to "Screensaver",
+        "tv.saver_theme" to "Matches the theme",
+        "tv.saver_sub" to "Calm mode also opens by itself after 5 quiet minutes on Home. To see this in other apps too, choose ONCE as the screensaver in the TV's settings.",
         "tv.home_key_why" to "This TV always opens its own home screen, and Android gives installed apps no way to change that. ONCE can answer the Home button itself. For that it needs Android's accessibility permission, which also lets a phone you paired press buttons in other apps. ONCE does not collect what is on screen.",
         "tv.home_key_how" to "On the next screen, choose ONCE and turn it on. If it can't be turned on there, use the ONCE app on your phone: its Install page can switch the TV's own home screen off.",
         "tv.home_key_do" to "Let the Home button open ONCE",
@@ -91,6 +96,11 @@ internal object I18nTv {
     )
 
     val ID = mapOf(
+        "tv.calm" to "Mode tenang",
+        "tv.calm_sub" to "Jam redup di layar hitam yang bergeser sedikit tiap menit. Tekan tombol apa saja untuk menutup.",
+        "tv.saver" to "Screensaver",
+        "tv.saver_theme" to "Ikut tema",
+        "tv.saver_sub" to "Mode tenang juga terbuka sendiri setelah 5 menit Beranda tidak disentuh. Supaya muncul di aplikasi lain juga, pilih ONCE sebagai screensaver di setelan TV.",
         "tv.home_key_why" to "TV ini selalu membuka beranda bawaannya, dan Android tidak memberi aplikasi cara untuk mengubahnya. ONCE bisa menjawab tombol Home sendiri. Untuk itu ONCE butuh izin aksesibilitas Android, yang juga dipakai supaya HP yang sudah kamu sandingkan bisa menekan tombol di aplikasi lain. ONCE tidak mengumpulkan isi layar.",
         "tv.home_key_how" to "Di layar berikutnya, pilih ONCE lalu nyalakan. Kalau tidak bisa dinyalakan di sana, pakai aplikasi ONCE di HP: halaman Pasang bisa mematikan beranda bawaan TV.",
         "tv.home_key_do" to "Pakai tombol Home untuk ONCE",
@@ -179,6 +189,11 @@ internal object I18nTv {
     )
 
     val ZH = mapOf(
+        "tv.calm" to "静谧模式",
+        "tv.calm_sub" to "黑色背景上的柔和时钟，每分钟轻微移动。按任意键关闭。",
+        "tv.saver" to "屏保",
+        "tv.saver_theme" to "跟随主题",
+        "tv.saver_sub" to "主屏幕 5 分钟无操作后，静谧模式也会自动打开。若想在其他应用中也显示，请在电视设置中将 ONCE 选为屏保。",
         "tv.home_key_why" to "这台电视总是打开自带的主屏幕，Android 不允许已安装的应用更改这一点。ONCE 可以自己响应主页键。为此需要 Android 无障碍权限，该权限也让你配对的手机在其他应用中按键。ONCE 不会收集屏幕内容。",
         "tv.home_key_how" to "在下一个页面选择 ONCE 并开启。如果无法开启，请使用手机上的 ONCE 应用：安装页面可以关闭电视自带的主屏幕。",
         "tv.home_key_do" to "让主页键打开 ONCE",
