@@ -34,7 +34,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 - **Transmisi layar dari MacBook dan laptop (beta).** Di aplikasi komputer, buka Cast, pilih TV, lalu pilih layar, jendela, atau tab di browser. Gambar dan suaranya tampil di TV lewat Wi-Fi yang sama. Butuh Chrome atau Edge versi baru.
 - **Terima cast dari aplikasi lain (beta).** ONCE kini penerima DLNA: aplikasi di Android, iPhone, dan komputer yang bisa memutar ke DLNA menemukan TV-mu dan mengirim video, musik, atau foto. Bisa dimatikan di Setelan → Jaringan & HP.
-- **Aplikasi baru: ONCE Cast.** Satu layar penerima dengan nama TV, kode QR, dan alamat untuk mengirim dari HP atau komputer. Ada sebagai ubin di Beranda ONCE, dan sebagai APK sendiri untuk TV yang tetap memakai layar utama bawaannya. APK itu menerima selama aplikasinya terbuka.
+- **Aplikasi baru: ONCE Cast.** Satu layar penerima dengan nama TV, kode QR, dan alamat untuk mengirim dari HP atau komputer. Ada sebagai ubin di Beranda ONCE, dan sebagai APK sendiri untuk TV yang tetap memakai layar utama bawaannya. APK itu menerima selama aplikasinya terbuka, dan menawarkan versi baru sendiri.
 - **Kirim tautan ke TV.** Tempel tautan video atau halaman di aplikasi HP, aplikasi komputer, atau halaman kirim di browser. Di Android bisa juga lewat Bagikan → ONCE.
 - Layar iPhone belum bisa ditransmisikan lewat ONCE karena Apple hanya mengizinkannya lewat AirPlay; foto, video, dan tautan dari iPhone tetap bisa.
 
@@ -99,6 +99,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **ONCE tidak lagi kehabisan memori di belakang aplikasi lain.** Saat kamu pindah dari ONCE Live ke aplikasi lain, saluran yang dijeda melepas memorinya setelah 30 detik (lebih cepat kalau memori TV menipis), lalu kembali ke siaran langsung saat kamu balik. Logo saluran yang tidak muat dilewati, tidak lagi menutup aplikasi.
 - **ONCE Live menyisakan lebih banyak ruang untuk siaran berikutnya di TV bermemori kecil.** Video yang sudah ditonton tidak lagi ikut memenuhi penyangga siaran.
 - **TV: tombol Home kini bisa membuka ONCE di TV yang selalu kembali ke beranda bawaannya.** Di banyak TV Google dan Android TV, Android selalu mendahulukan beranda bawaan dan tidak pernah menampilkan pilihan. Buka Setelan → Tampilan → Jadikan ONCE layar utama. ONCE menjawab tombol Home sendiri lewat izin aksesibilitas, juga setelah TV dinyalakan. Bisa dimatikan di tempat yang sama.
+- TV: saat mengunduh pembaruan, Setelan → Tentang kini menampilkan persentasenya. Sebelumnya yang tampil nomor versi.
 - TV Android 11 ke atas: ONCE tidak lagi mengira dirinya sudah jadi layar utama padahal belum.
 - TV: tidak lagi menutup saat menekan favorit sebelum daftar saluran siap, atau saat membuka aplikasi yang baru saja dihapus.
 - TV: daftar saluran disusun lebih ringan, supaya TV yang lambat tidak tersendat saat ONCE dibuka.
