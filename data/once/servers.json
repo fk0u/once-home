@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-29T01:01:20Z",
+  "updated_at_utc": "2026-12-29T01:31:23Z",
   "playlist": "live.m3u",
-  "channels": 2666,
-  "left_out_not_live": 88,
+  "channels": 2664,
+  "left_out_not_live": 90,
   "sources": [
     {
       "id": "iptv-org-id",
@@ -21,7 +21,7 @@
       "id": "dhanytv-ott",
       "name": "DhanyTV OTT",
       "url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u",
-      "status": "blocked"
+      "status": "online"
     },
     {
       "id": "windozalmi",
