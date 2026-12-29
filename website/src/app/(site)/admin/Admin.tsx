@@ -2,7 +2,7 @@
 // The admin console. Everything it shows comes from the control plane (server/, behind /api/admin/*, which checks the
 // session cookie on every call), the public GitHub API (release download counts) or data/health/status.json (the
 // health bot). A number with no source is shown as an empty state, never made up.
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Desk, { DeskBrand } from "@/components/desk/Desk";
 import WatchPlayer from "@/components/WatchPlayer";
 import Channel0 from "./Channel0";
@@ -41,7 +41,7 @@ const VERSION_LIST = String.raw`\s*\d{1,5}(\.\d{1,5}){0,3}(\s*,\s*\d{1,5}(\.\d{1
 const nl = (v: FormDataEntryValue | null) => String(v || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const lines = (v: FormDataEntryValue | null) => String(v || "").split(/[\r\n,]+/).map((x) => x.trim()).filter(Boolean);
 type AdminOverview = { overview: Overview; config: Config; recent_notifications: Notification[] };
-type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number };
+type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number; first_seen_at?: number; heartbeats?: number; arch?: string; lang?: string; online_since?: number; open_reports?: number };
 type Audit = { created_at: number; actor: string; action: string; details: string };
 type GhRelease = { tag_name: string; published_at: string; draft: boolean; assets: { name: string; download_count: number }[] };
 type Health = {
@@ -334,15 +334,17 @@ function UsageTab({ an, anErr, ov }: { an: Analytics | null; anErr: string; ov?:
 function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState("");
+  const [online, setOnline] = useState(false);
+  const [picked, setPicked] = useState("");
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [devErr, setDevErr] = useState("");
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const PAGE = 100;
-  useEffect(() => setOffset(0), [q, platform]);
+  useEffect(() => setOffset(0), [q, platform, online]);
   const loadDevices = useCallback(() => {
     let live = true; // a slower answer for an older search must not replace the current one
-    api<{ devices: Device[]; total: number }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}&limit=${PAGE}&offset=${offset}`)
+    api<{ devices: Device[]; total: number }>(`/api/admin/devices?q=${encodeURIComponent(q)}&platform=${encodeURIComponent(platform)}&online=${online ? 1 : 0}&limit=${PAGE}&offset=${offset}`)
       .then((d) => {
         if (!live) return;
         const t = Number(d.total || 0);
@@ -352,7 +354,7 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
       })
       .catch((e: Error) => { if (live) { setDevErr(e.message); setDevices([]); } });
     return () => { live = false; };
-  }, [q, platform, offset]);
+  }, [q, platform, online, offset]);
   useEffect(() => {
     let cancel = () => {};
     const t = setTimeout(() => { cancel = loadDevices(); }, 250);
@@ -380,19 +382,21 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
             <option value="">All platforms</option>
             {ov.by_platform.map((p) => <option key={p.platform} value={p.platform}>{p.platform}</option>)}
           </select>
+          <button className="nav-pill" type="button" aria-pressed={online} onClick={() => setOnline(!online)}>{online ? "✓ " : ""}Online now</button>
         </div>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Last seen</th><th></th></tr></thead>
+            <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Open reports</th><th>Last seen</th><th></th></tr></thead>
             <tbody>
-              {devices === null ? <tr><td colSpan={8} className="dl-sub">Loading…</td></tr>
-                : devErr ? <tr><td colSpan={8} className="dl-sub admin-err">Could not load devices: {devErr}</td></tr>
-                : !devices.length ? <tr><td colSpan={8} className="dl-sub">No matching devices.</td></tr>
+              {devices === null ? <tr><td colSpan={9} className="dl-sub">Loading…</td></tr>
+                : devErr ? <tr><td colSpan={9} className="dl-sub admin-err">Could not load devices: {devErr}</td></tr>
+                : !devices.length ? <tr><td colSpan={9} className="dl-sub">No matching devices.</td></tr>
                 : devices.map((d) => (
                   <tr key={d.device_id}>
                     <td><code>{d.device_id}</code></td><td>{d.platform}</td><td>{d.app_role}</td><td>{d.device_model || "—"}</td>
-                    <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{new Date(d.last_seen_at).toLocaleString()}</td>
-                    <td><button className="btn danger small" type="button" onClick={() => act(`Remove device ${d.device_id}?`, () => api(`/api/admin/devices/${encodeURIComponent(d.device_id)}`, { method: "DELETE" }), loadDevices)}>Remove</button></td>
+                    <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{n(d.open_reports)}</td>
+                    <td title={new Date(d.last_seen_at).toLocaleString()}>{d.online_since ? <span className="pill"><span className="dot" />Online</span> : ago(d.last_seen_at)}</td>
+                    <td><button className="nav-pill" type="button" onClick={() => setPicked(d.device_id)}>Details</button></td>
                   </tr>
                 ))}
             </tbody>
@@ -406,6 +410,7 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
           </div>
         )}
       </div>
+      {picked && <DevicePanel key={picked} id={picked} close={() => setPicked("")} removed={() => { setPicked(""); loadDevices(); }} />}
     </>
   );
 }
@@ -673,6 +678,77 @@ const ago = (t: number) => {
   return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 };
 
+/** One report with its log; [changed] after its status changed or it was deleted. */
+function LogView({ open, close, changed }: { open: Report; close: () => void; changed: () => void | Promise<void> }) {
+  const setSt = (r: Report, st: string) => act(`Mark ${r.signature ? "every report of this crash" : "this report"} as ${st}?`,
+    () => api(`/api/admin/reports/${r.id}`, { method: "PUT", body: JSON.stringify({ status: st }) }), changed);
+  return (
+    <div className="card log-view" style={{ marginTop: 20 }}>
+      <div className="admin-head">
+        <h3>#{open.id} · {KIND_LABEL[open.kind] || open.kind} · {open.status}</h3>
+        <div className="toolbar">
+          <button className="nav-pill" type="button" onClick={() => navigator.clipboard?.writeText(open.log || "")}>Copy log</button>
+          {open.status !== "resolved" && <button className="nav-pill" type="button" onClick={() => setSt(open, "resolved")}>Resolve</button>}
+          {open.status !== "ignored" && <button className="nav-pill" type="button" onClick={() => setSt(open, "ignored")}>Ignore</button>}
+          {open.status !== "open" && <button className="nav-pill" type="button" onClick={() => setSt(open, "open")}>Reopen</button>}
+          <button className="btn danger small" type="button" onClick={() => act("Delete this report?", () => api(`/api/admin/reports/${open.id}`, { method: "DELETE" }), changed)}>Delete</button>
+          <button className="nav-pill" type="button" onClick={close}>Close</button>
+        </div>
+      </div>
+      <p className="dl-sub">{new Date(open.created_at).toLocaleString()} · {open.device_model} · {open.platform} {open.os_version} · {open.app_role} {open.app_version} ({open.version_code}) · device {open.device_id}</p>
+      {open.message && <p>{open.message}</p>}
+      {open.signature && <p><code>{open.signature}</code></p>}
+      <pre className="log-pre">{open.log || "(no log attached)"}</pre>
+    </div>
+  );
+}
+
+/** Everything one device has told us: what it is, whether it is connected now, and its reports with their logs. */
+function DevicePanel({ id, close, removed }: { id: string; close: () => void; removed: () => void }) {
+  const [d, setD] = useState<{ device: Device; reports: Report[] } | null>(null);
+  const [err, setErr] = useState("");
+  const [open, setOpen] = useState<Report | null>(null);
+  const load = useCallback(() => api<{ device: Device; reports: Report[] }>(`/api/admin/devices/${encodeURIComponent(id)}`)
+    .then((x) => { setD(x); setErr(""); }).catch((e: Error) => setErr(e.message)), [id]);
+  useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
+  const show = async (r: number) => { try { setOpen(await api<Report>(`/api/admin/reports/${r}`)); } catch (e) { window.alert((e as Error).message); } };
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.scrollIntoView({ block: "start" }); }, []); // the list above it may be long
+  const v = d?.device;
+  return (
+    <div ref={box} className="card" style={{ marginTop: 20 }}>
+      <div className="admin-head">
+        <h3>{v ? v.device_model || v.platform : "Device"}</h3>
+        <div className="toolbar">
+          <button className="btn danger small" type="button" onClick={() => act(`Remove device ${id}?`, () => api(`/api/admin/devices/${encodeURIComponent(id)}`, { method: "DELETE" }), removed)}>Remove</button>
+          <button className="nav-pill" type="button" onClick={close}>Close</button>
+        </div>
+      </div>
+      {err && <p className="dl-sub admin-err">Could not load this device: {err}</p>}
+      {!v ? !err && <Empty>Loading…</Empty> : (
+        <>
+          <div className="kpi-grid">
+            <Kpi label="Status" value={v.online_since ? "Online" : "Offline"} hint={v.online_since ? `connected for ${dur((Date.now() - v.online_since) / 1000)}` : `last seen ${ago(v.last_seen_at)}`} />
+            <Kpi label="App" value={v.app_version || "?"} hint={`${v.app_role} · build ${v.version_code}`} />
+            <Kpi label="System" value={v.os_version || "?"} hint={[v.platform, v.arch].filter(Boolean).join(" · ")} />
+            <Kpi label="Country · language" value={[v.country, v.lang].filter(Boolean).join(" · ") || "—"} hint="as set in the app" />
+            <Kpi label="First seen" value={new Date(v.first_seen_at || 0).toLocaleDateString()} hint={`${n(v.heartbeats)} check-ins`} />
+            <Kpi label="Open reports" value={n(d.reports.filter((r) => r.status === "open").length)} hint={`${n(d.reports.length)} kept in all`} />
+          </div>
+          <p className="dl-sub">Device <code>{v.device_id}</code></p>
+          {!d.reports.length ? <Empty>This device has sent no reports.</Empty> : d.reports.map((r) => (
+            <button key={r.id} type="button" className="issue-row" onClick={() => show(r.id)}>
+              <code>{r.message || r.signature || "—"}</code>
+              <span className="dl-sub">{KIND_LABEL[r.kind] || r.kind} · {r.status} · v{r.app_version || "?"} · {ago(r.created_at)}</span>
+            </button>
+          ))}
+        </>
+      )}
+      {open && <LogView open={open} close={() => setOpen(null)} changed={async () => { setOpen(null); await load(); }} />}
+    </div>
+  );
+}
+
 /** Crash reports and "send log" reports from TVs, phones and desktops: the biggest open crashes first, then every report,
  *  with the redacted log one click away. Resolving a crash resolves every report with the same signature. */
 function IssuesTab({ summary, reload }: { summary?: ReportSummary; reload: () => Promise<void> }) {
@@ -690,9 +766,6 @@ function IssuesTab({ summary, reload }: { summary?: ReportSummary; reload: () =>
   useEffect(() => { const t = setTimeout(fetchList, 250); return () => clearTimeout(t); }, [fetchList]);
 
   const show = async (id: number) => { try { setOpen(await api<Report>(`/api/admin/reports/${id}`)); } catch (e) { window.alert((e as Error).message); } };
-  const setSt = (r: Report, st: string) => act(`Mark ${r.signature ? "every report of this crash" : "this report"} as ${st}?`,
-    () => api(`/api/admin/reports/${r.id}`, { method: "PUT", body: JSON.stringify({ status: st }) }),
-    async () => { setOpen(null); await fetchList(); await reload(); });
 
   return (
     <>
@@ -748,25 +821,7 @@ function IssuesTab({ summary, reload }: { summary?: ReportSummary; reload: () =>
         </div>
         {list && list.total > list.items.length && <p className="dl-sub">Showing the newest {list.items.length} of {n(list.total)}.</p>}
       </div>
-      {open && (
-        <div className="card log-view" style={{ marginTop: 20 }}>
-          <div className="admin-head">
-            <h3>#{open.id} · {KIND_LABEL[open.kind] || open.kind} · {open.status}</h3>
-            <div className="toolbar">
-              <button className="nav-pill" type="button" onClick={() => navigator.clipboard?.writeText(open.log || "")}>Copy log</button>
-              {open.status !== "resolved" && <button className="nav-pill" type="button" onClick={() => setSt(open, "resolved")}>Resolve</button>}
-              {open.status !== "ignored" && <button className="nav-pill" type="button" onClick={() => setSt(open, "ignored")}>Ignore</button>}
-              {open.status !== "open" && <button className="nav-pill" type="button" onClick={() => setSt(open, "open")}>Reopen</button>}
-              <button className="btn danger small" type="button" onClick={() => act("Delete this report?", () => api(`/api/admin/reports/${open.id}`, { method: "DELETE" }), async () => { setOpen(null); await fetchList(); await reload(); })}>Delete</button>
-              <button className="nav-pill" type="button" onClick={() => setOpen(null)}>Close</button>
-            </div>
-          </div>
-          <p className="dl-sub">{new Date(open.created_at).toLocaleString()} · {open.device_model} · {open.platform} {open.os_version} · {open.app_role} {open.app_version} ({open.version_code}) · device {open.device_id}</p>
-          {open.message && <p>{open.message}</p>}
-          {open.signature && <p><code>{open.signature}</code></p>}
-          <pre className="log-pre">{open.log || "(no log attached)"}</pre>
-        </div>
-      )}
+      {open && <LogView open={open} close={() => setOpen(null)} changed={async () => { setOpen(null); await fetchList(); await reload(); }} />}
     </>
   );
 }
