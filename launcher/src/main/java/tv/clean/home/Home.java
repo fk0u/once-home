@@ -161,6 +161,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             refreshData(false);
             companion = new Companion(this, remote);
             companion.startAll();
+            SystemRemote.get(this); // its key takes a slow TV a second or two: made now, not while a phone waits
             if ("cast".equals(getIntent().getStringExtra("open_for"))) { getIntent().removeExtra("open_for"); openCast(); } // the ONCE Cast app started this Home
         });
         timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); RemoteWatch.minute(Home.this); } }; // looks once a day, however long the TV stays on Home
