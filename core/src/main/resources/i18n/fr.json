@@ -2202,6 +2202,8 @@
  "cast.nav": "Cast",
  "cast.title": "Diffuser sur la TV",
  "cast.sub": "Affiche l'écran de cet ordinateur sur une TV avec ONCE, sur le même Wi-Fi.",
+ "cast.picking": "Choisissez un écran, une fenêtre ou une app dans la fenêtre macOS",
+ "cast.use_browser": "Utiliser plutôt le navigateur",
  "cast.in_browser": "Choisis quoi afficher dans le navigateur qui vient de s'ouvrir",
  "cast.phones": "Téléphones : utilise ONCE sur Android, ou scanne avec l'iPhone le QR code de Cast sur la TV.",
  "cast.ready": "Prête. Clique pour afficher cet écran",

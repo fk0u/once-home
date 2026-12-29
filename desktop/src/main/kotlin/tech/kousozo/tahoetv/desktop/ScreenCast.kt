@@ -15,9 +15,9 @@ import tech.kousozo.tahoetv.core.I18n
 import tech.kousozo.tahoetv.core.Mirror
 import tech.kousozo.tahoetv.core.ScreenRelay
 
-/** This computer's screen on a TV with ONCE. The browser takes the picture, because macOS and Windows let a browser do that with
- *  one question and in hardware: [page] opens in it, from an address only this computer can reach, and [ScreenRelay] sends on what
- *  it hands over. State for the page in the app; main thread. */
+/** This computer's screen on a TV with ONCE. On macOS 14 and later ONCE's own [MacScreen] takes the picture, after macOS has asked
+ *  what to show. Elsewhere the browser does, with one question and in hardware: [page] opens in it, from an address only this
+ *  computer can reach. [ScreenRelay] sends on what either hands over. State for the page in the app; main thread. */
 object ScreenCast {
     data class Tv(val host: String, val token: String, val name: String)
 
@@ -27,6 +27,10 @@ object ScreenCast {
     var tvs by mutableStateOf(load()); private set
     private var relay: ScreenRelay? = null
     private var http: HttpServer? = null
+    private var mac: MacScreen? = null
+    /** macOS is asking what to show, not the browser. */
+    var picking by mutableStateOf(false); private set
+    private var last: Tv? = null
 
     /** What the TV calls this computer. */
     val me: String by lazy { runCatching { InetAddress.getLocalHost().hostName.substringBefore('.') }.getOrNull()?.takeIf { it.isNotBlank() && it != "localhost" } ?: System.getProperty("os.name").orEmpty() }
@@ -44,9 +48,13 @@ object ScreenCast {
         Settings.castTvs = JSONArray(tvs.map { JSONObject().put("host", it.host).put("token", it.token).put("name", it.name) }).toString()
     }
 
-    /** Opens the page for [tv]; the browser asks what to show, then the TV shows it. */
-    fun start(tv: Tv) {
-        stop(); note = ""
+    /** The same with the browser, for when macOS's own choice doesn't work out. */
+    fun useBrowser() { last?.let { start(it, browser = true) } }
+
+    /** macOS or the browser asks what to show, then [tv] shows it. */
+    fun start(tv: Tv, browser: Boolean = false) {
+        stop(); note = ""; last = tv
+        if (!browser && MacScreen.here) { native(tv); return }
         val h = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         val origin = "http://127.0.0.1:${h.address.port}"
         lateinit var r: ScreenRelay
@@ -65,9 +73,25 @@ object ScreenCast {
         if (!browse("$origin/${r.key}")) { stop(); note = "cast.browser" }
     }
 
+    private fun native(tv: Tv) {
+        val origin = "once://screen"
+        lateinit var r: ScreenRelay
+        r = ScreenRelay(Mirror.Link(tv.host, tv.token, me), origin) { a, why -> SwingUtilities.invokeLater { heard(r, tv, a, why) } }
+        try {
+            val port = r.start()
+            mac = MacScreen("ws://127.0.0.1:$port/${r.key}", origin) { code -> SwingUtilities.invokeLater {
+                if (r !== relay) return@invokeLater
+                val early = at == ScreenRelay.At.WAITING
+                stop()
+                if (code == MacScreen.NOTHING) note = "cast.pick" else if (code != 0 && early) start(tv, browser = true)
+            } }
+            relay = r; at = ScreenRelay.At.WAITING; picking = true
+        } catch (e: Exception) { DiagLog.error("cast", "layar", e); r.end(); start(tv, browser = true) }
+    }
+
     fun stop() { val r = relay; relay = null; r?.end(); close(); at = null }
 
-    private fun close() { http?.stop(0); http = null }
+    private fun close() { http?.stop(0); http = null; mac?.close(); mac = null; picking = false }
 
     private fun heard(r: ScreenRelay, tv: Tv, a: ScreenRelay.At, why: String) {
         if (r !== relay) return

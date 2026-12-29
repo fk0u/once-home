@@ -2202,6 +2202,8 @@
  "cast.nav": "Truyền",
  "cast.title": "Truyền lên TV",
  "cast.sub": "Hiện màn hình máy tính này trên TV có ONCE, cùng Wi-Fi.",
+ "cast.picking": "Chọn màn hình, cửa sổ hoặc ứng dụng trong cửa sổ macOS",
+ "cast.use_browser": "Dùng trình duyệt thay thế",
  "cast.in_browser": "Chọn nội dung cần hiện trong trình duyệt vừa mở",
  "cast.phones": "Điện thoại: dùng ONCE trên Android, hoặc dùng iPhone quét mã QR trong mục Truyền trên TV.",
  "cast.ready": "Sẵn sàng. Bấm để hiện màn hình này",

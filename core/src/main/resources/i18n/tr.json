@@ -2202,6 +2202,8 @@
  "cast.nav": "Yansıt",
  "cast.title": "TV'ye yansıt",
  "cast.sub": "Bu bilgisayarın ekranını aynı Wi-Fi'daki ONCE'lı TV'de göster.",
+ "cast.picking": "macOS penceresinde bir ekran, pencere veya uygulama seçin",
+ "cast.use_browser": "Bunun yerine tarayıcıyı kullan",
  "cast.in_browser": "Az önce açılan tarayıcıda ne gösterileceğini seç",
  "cast.phones": "Telefonlar: Android'de ONCE kullan ya da iPhone ile TV'deki Yansıt bölümündeki QR kodunu tara.",
  "cast.ready": "Hazır. Bu ekranı göstermek için tıkla",

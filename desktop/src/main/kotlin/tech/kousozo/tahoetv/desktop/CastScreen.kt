@@ -68,8 +68,10 @@ fun CastScreen() {
             ScreenCast.at != null -> Glass(Modifier.fillMaxWidth()) {
                 if (ScreenCast.at == ScreenRelay.At.LIVE) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Rounded.Cast, null, tint = Tahoe.Good); Text(t("mirror.live"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                } else Busy(t(if (ScreenCast.at == ScreenRelay.At.WAITING) "cast.in_browser" else "mirror.connecting"))
+                } else Busy(t(if (ScreenCast.at == ScreenRelay.At.WAITING) (if (ScreenCast.picking) "cast.picking" else "cast.in_browser") else "mirror.connecting"))
                 GhostButton(t("mirror.stop"), Icons.Rounded.Stop, Tahoe.Bad) { ScreenCast.stop() }
+                if (ScreenCast.picking && ScreenCast.at == ScreenRelay.At.WAITING) GhostButton(t("cast.use_browser"), Icons.Rounded.Language) { ScreenCast.useBrowser() }
+                if (ScreenCast.picking && ScreenCast.at == ScreenRelay.At.LIVE) Text(t("cast.echo"), color = Tahoe.Dim, fontSize = 13.sp, lineHeight = 19.sp)
             }
             asked != null -> Glass(Modifier.fillMaxWidth()) {
                 Text(t("pair.code_title"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

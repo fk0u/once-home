@@ -2128,6 +2128,8 @@
  "cast.nav": "キャスト",
  "cast.title": "テレビにキャスト",
  "cast.sub": "同じWi-FiのONCE対応テレビに、このパソコンの画面を表示します。",
+ "cast.picking": "macOSのウインドウで画面、ウインドウ、アプリを選んでください",
+ "cast.use_browser": "代わりにブラウザを使う",
  "cast.in_browser": "開いたブラウザで表示するものを選んでください",
  "cast.phones": "スマホ：AndroidはONCEアプリ、iPhoneはテレビの「キャスト」のQRコードを読み取ってください。",
  "cast.ready": "準備完了。クリックしてこの画面を表示",

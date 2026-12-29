@@ -2202,6 +2202,8 @@
  "cast.nav": "Cast",
  "cast.title": "Cast ke TV",
  "cast.sub": "Paparkan skrin komputer ini pada TV dengan ONCE, pada Wi-Fi yang sama.",
+ "cast.picking": "Pilih skrin, tetingkap atau aplikasi dalam tetingkap macOS",
+ "cast.use_browser": "Guna pelayar sahaja",
  "cast.in_browser": "Pilih apa yang hendak dipaparkan dalam pelayar yang baru dibuka",
  "cast.phones": "Telefon: guna ONCE di Android, atau imbas kod QR dalam Cast di TV dengan iPhone.",
  "cast.ready": "Sedia. Klik untuk memaparkan skrin ini",
