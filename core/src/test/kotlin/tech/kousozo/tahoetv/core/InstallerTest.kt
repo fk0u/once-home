@@ -31,6 +31,7 @@ class InstallerTest {
         var opened = 0; var stock = true
         var boss = "" // a maker's own launcher that outranks every installed app, whatever was chosen
         val homes = mutableListOf<String>()
+        var guarded = false; var dropAfterOff = false
         var have = listOf("com.google.android.tvlauncher", "com.miui.tv.analytics")
         var mem = ""; val secure = mutableMapOf<String, String>(); val locked = mutableSetOf<String>()
         fun open(): TvAdb {
@@ -68,6 +69,8 @@ class InstallerTest {
             c.startsWith("wc -c") -> sent?.size?.toString().orEmpty()
             c.startsWith("cat /proc/meminfo") -> mem
             c.startsWith("cat /data/local/tmp/once-homes.txt") -> homes.joinToString("\n")
+            c.startsWith("echo ") && "nohup" in c -> { guarded = true; "" }
+            c == "rm -f /data/local/tmp/once-guard" -> { guarded = false; "" }
             c.startsWith("echo ") && c.endsWith(" >> /data/local/tmp/once-homes.txt") -> { homes += c.removePrefix("echo ").substringBefore(' '); "" }
             c.startsWith("cat ") -> { sent = (sent ?: okio.Buffer()).apply { c.removePrefix("cat ").substringBefore(" >>").split(" ").forEach { writeAll(parts.remove(it)!!) } }; "" }
             c.startsWith("rm -f") -> { sent = null; "" }
@@ -82,7 +85,7 @@ class InstallerTest {
                 installOut
             }
             c.startsWith("pm disable-user") && c.substringAfterLast(' ') in locked -> "SecurityException: Cannot disable a protected package"
-            c.startsWith("pm disable-user") -> { val p = c.substringAfterLast(' '); off += p; "Package $p new state: disabled-user" }
+            c.startsWith("pm disable-user") -> { val p = c.substringAfterLast(' '); off += p; if (dropAfterOff && p in TvAdb.STOCK_LAUNCHERS) throw AdbConnectionClosedException("gone", null); "Package $p new state: disabled-user" }
             c.startsWith("pm enable") -> { off -= c.substringAfterLast(' '); "" }
             c.startsWith("settings get secure") -> secure[c.substringAfterLast(' ')] ?: "null"
             c == "pm list packages -d" -> off.joinToString("\n") { "package:$it" }
@@ -167,6 +170,33 @@ class InstallerTest {
         assertFalse(r.home); assertTrue(r.stockReturned)
         assertEquals("com.google.android.tvlauncher", tv.home)
         assertTrue(TvAdb.STOCK_LAUNCHERS.none { it in r.off })
+    }
+
+    @Test fun thePhoneGoneHalfwayLeavesTheTvAGuard() {
+        val own = "com.maker.launcher"
+        val tv = FakeTv(apk).apply { boss = own; have = have + own; dropAfterOff = true }
+        assertFailsWith<InstallException> { Installer(tv.open(), { throw InstallException(InstallProblem.Unreachable) }, seen) { true }.run(Installer.Plan(apk)) }
+        assertTrue(tv.guarded, "a launcher is off and nobody is left to switch it on")
+        val fine = FakeTv(apk).apply { boss = own; have = have + own }
+        assertTrue(install(fine).home); assertFalse(fine.guarded)
+    }
+
+    /** The guard's own words, run by a real shell with a pretend `pm`. */
+    @Test fun theGuardSwitchesTheLaunchersBackOnUnlessTheInstallSettled() {
+        val sh = listOf("/bin/sh", "/system/bin/sh").firstOrNull { File(it).canExecute() } ?: return // Windows
+        fun play(after: (File) -> Unit): String {
+            val dir = java.nio.file.Files.createTempDirectory("guard").toFile()
+            listOf("pm", "input").forEach { n -> File(dir, n).apply { writeText("#!/bin/sh\necho $n \$* >> $dir/said\n"); setExecutable(true) } }
+            File(dir, "once-homes.txt").writeText("com.maker.launcher\n")
+            ProcessBuilder(sh, "-c", TvAdb.guardScript("abc", 1, dir.path)).apply { environment()["PATH"] = "$dir:" + System.getenv("PATH") }.start().waitFor()
+            after(dir); Thread.sleep(2500)
+            return File(dir, "said").takeIf { it.exists() }?.readText().orEmpty().also { dir.deleteRecursively() }
+        }
+        val said = play {}
+        (TvAdb.STOCK_LAUNCHERS + "com.maker.launcher").forEach { assertTrue("pm enable $it\n" in said, said) }
+        assertTrue("input keyevent KEYCODE_HOME" in said)
+        assertEquals("", play { File(it, "once-guard").delete() }) // settled
+        assertEquals("", play { File(it, "once-guard").writeText("newer") }) // another install took over
     }
 
     @Test fun aMakersOwnLauncherIsSwitchedOffToo() {

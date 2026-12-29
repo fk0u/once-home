@@ -58,6 +58,18 @@ export function appNotes(body) {
   const m = /^## Apa yang baru[^\n]*\n/m.exec(text);
   return m ? text.slice(m.index + m[0].length).trim() : text;
 }
+/** What the push about a new release says: the changelog's first line without its "**ONCE v4.1.0** ·" part. */
+export function releaseHeadline(notes) {
+  const line = String(notes || "").split("\n").map((l) => l.trim()).find((l) => /^\*\*ONCE v?[\d.]+\*\*/.test(l)) || "";
+  return line.replace(/^\*\*ONCE v?[\d.]+\*\*\s*·?\s*/, "").replace(/\*\*/g, "").trim();
+}
+
+/** Build number of a released tag, so devices that already have it aren't told about it. 0 when unknown. */
+async function defaultFetchVersionCode(tag) {
+  const r = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(tag)}/gradle.properties`, { signal: AbortSignal.timeout(8000) });
+  return r.ok ? Number(/^tahoe\.versionCode=(\d+)/m.exec(await r.text())?.[1] || 0) : 0;
+}
+
 const ALLOWED_ROLES = new Set(["tv_home", "phone_remote", "desktop"]);
 const ALLOWED_PLATFORMS = new Set([
   "android_tv",
@@ -387,11 +399,13 @@ export function createTahoeServer({
   db,
   sessionSecret,
   fetchRelease = defaultFetchRelease,
+  fetchVersionCode = defaultFetchVersionCode,
   fetchChannelPreview = defaultFetchChannelPreview,
   fetchCatalog = defaultFetchCatalog,
   releaseTtlMs = 5 * 60_000,
   channelsTtlMs = 15 * 60_000,
   secureCookies = true,
+  announceReleases = false, // push once about each new release (index.mjs turns it on)
   accounts = null,
   geo = null, // address → { city, country } (geo.mjs)
   fetchPosters = defaultFetchPosters,
@@ -618,6 +632,37 @@ export function createTahoeServer({
   const tunnel = createTunnel();
   const activityPurge = setInterval(() => { try { purgeActivity(db); } catch { /* next time */ } }, 10 * 60_000);
   activityPurge.unref?.();
+
+  /** One push per new release, to devices on an older version. The first look only remembers what is out now, so starting
+   *  the server never announces an old release. Waits until the APKs, their checksums and the notes are up. */
+  let announcing = false;
+  async function announceRelease() {
+    if (announcing) return null;
+    announcing = true;
+    try {
+      const rel = await getCachedRelease();
+      if (!rel || !/^\d+(\.\d+)+$/.test(rel.version)) return null;
+      const row = db.prepare("SELECT value FROM admin_config WHERE key = 'release_announced'").get();
+      const last = row ? JSON.parse(row.value) : null;
+      if (!last) { setConfig(db, "release_announced", rel.version); return null; }
+      if (rel.version.localeCompare(last, "en", { numeric: true }) <= 0) return null;
+      const body = releaseHeadline(rel.notes);
+      const names = rel.assets.map((a) => a.name);
+      if (!body || !["ONCE-Android-TV.apk", "ONCE-Phone-and-Tablet.apk", "SHA256SUMS"].every((n) => names.includes(n))) return null;
+      const code = await fetchVersionCode(rel.tag_name);
+      if (!code) return null; // next time
+      setConfig(db, "release_announced", rel.version); // before sending: a crash must not send it twice
+      const created = createNotification(db, { title: `ONCE ${rel.version.replace(/\.0$/, "")} sudah tersedia`, body: sanitizeStr(body, 800), kind: "update",
+        target_max_version_code: code - 1, action_url: safeActionUrl(rel.page), action_label: "Perbarui", expires_at: Date.now() + 14 * 86400_000 }, "auto");
+      let live = 0;
+      broadcastSseEvent("push", created, (dev) => { const ok = notificationMatchesDevice(created, dev); if (ok) live++; return ok; });
+      addAudit(db, "auto", "notification_sent", `id=${created.id} kind=update live_sse=${live} title=${created.title}`);
+      return created;
+    } catch { return null; /* next time */ } finally { announcing = false; }
+  }
+  const releaseWatch = announceReleases ? setInterval(announceRelease, 10 * 60_000) : null;
+  releaseWatch?.unref();
+  if (announceReleases) announceRelease();
   const tunnelPing = setInterval(() => tunnel.ping(), 25_000);
   tunnelPing.unref();
   const arcade = createArcade();
@@ -1351,7 +1396,9 @@ export function createTahoeServer({
     }
   });
 
+  server.announceRelease = announceRelease;
   server.closeAll = () => {
+    clearInterval(releaseWatch);
     tunnel.closeAll(); clearInterval(activityPurge); clearInterval(tunnelPing);
     arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);

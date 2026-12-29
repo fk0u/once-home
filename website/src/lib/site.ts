@@ -8,6 +8,7 @@ export const ASSETS = {
   tv: { name: "ONCE-Android-TV.apk", legacy: ["TahoeTV-Android-TV.apk", "TahoeTV-App-for-TV-and-Phone.apk", "tahoe-launcher.apk"], role: "Android TV Only · ONCE Home (Smart TV / TV Stick)" },
   phone: { name: "ONCE-Phone-and-Tablet.apk", legacy: ["TahoeTV-Phone-and-Tablet.apk", "TahoeTV-Phone-Remote-and-Setup.apk", "tahoe-tv.apk"], role: "Android Phone & Tablet · ONCE (Watch + Remote + TV Setup)" },
   tvLive: { name: "ONCE-Live-Android-TV.apk", legacy: ["TahoeTV-Android-TV-Standalone.apk"], role: "Android TV · live TV app only (standalone)" },
+  tvCast: { name: "ONCE-Cast-Android-TV.apk", legacy: [], role: "Android TV · cast receiver only" },
   macArm: { name: "ONCE-macos-arm64.dmg", legacy: ["TahoeTV-macos-arm64.dmg"], role: "macOS Apple Silicon" },
   macIntel: { name: "ONCE-macos-intel.dmg", legacy: ["TahoeTV-macos-intel.dmg"], role: "macOS Intel" },
   windows: { name: "ONCE-windows.msi", legacy: ["TahoeTV-windows.msi"], role: "Windows 10 / 11 (64-bit)" },

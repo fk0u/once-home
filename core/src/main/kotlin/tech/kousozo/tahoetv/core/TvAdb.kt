@@ -127,6 +127,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         var home = homePackage()
         if (home != PKG && disableStock) {
             val have = packages(); val gone = mutableListOf<String>()
+            guard()
             fun switchOff(p: String): Boolean {
                 remember(p) // first, so that a lost line can't leave a launcher off that nobody knows about
                 sh("pm disable-user --user 0 $p")
@@ -146,6 +147,12 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         sh("input keyevent KEYCODE_HOME")
         return home
     }
+
+    /** From here on the TV may have no working Home, and the phone may be gone the next second. So the TV itself waits:
+     *  without [settled] within four minutes it switches its launchers back on. A newer call replaces the older one. */
+    private fun guard() { sh(guardScript(java.util.UUID.randomUUID().toString().take(8), GUARD_S)) }
+    /** The install ended with a Home that works: the TV stops waiting. */
+    fun settled() { sh("rm -f $GUARD") }
 
     /** The launchers this TV may have had before ONCE: the known ones, and what [makeHome] noted on the TV itself, so any phone or computer can restore it. */
     fun ownHomes(): List<String> =
@@ -199,6 +206,12 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         const val MIN_SDK = 23 // the launcher's minSdk (Android 6 set-top boxes)
         private const val DIR = "/data/local/tmp"
         private const val HOMES = "$DIR/once-homes.txt"
+        private const val GUARD = "$DIR/once-guard"
+        private const val GUARD_S = 240
+        internal fun guardScript(id: String, seconds: Int, dir: String = DIR) =
+            "echo $id > $dir/once-guard; nohup sh -c 'sleep $seconds; [ \"\$(cat $dir/once-guard 2>/dev/null)\" = $id ] || exit 0; " +
+                "for p in ${STOCK_LAUNCHERS.joinToString(" ")} \$(cat $dir/once-homes.txt 2>/dev/null); do pm enable \$p; done; " +
+                "rm -f $dir/once-guard; input keyevent KEYCODE_HOME' >/dev/null 2>&1 </dev/null &"
         private const val PIECE = 4L * 1024 * 1024 // joined on the TV, and the step a resumed install continues from
         private const val CRUMB = 512 * 1024
         private fun sentPath(tag: String) = "$DIR/once-$tag.apk"
