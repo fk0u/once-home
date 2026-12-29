@@ -61,6 +61,7 @@ const ALLOWED_PLATFORMS = new Set([
   "windows",
   "linux",
   "webos",
+  "tizen",
 ]);
 const ALLOWED_KINDS = new Set(["info", "update", "warning", "urgent"]);
 const GITHUB_REPO = "fk0u/once-home";

@@ -9,17 +9,18 @@
   function body(name, on) { var c = document.body.classList; if (on) c.add(name); else c.remove(name); }
 
   function show(entry) {
-    if (!app.cfg.preview || !entry || !entry.streams || entry.vod || document.hidden) return stop();
+    if (root.TahoeTV || !app.cfg.preview || !entry || !entry.streams || entry.vod || document.hidden) return stop();
     setPoster('');
     if (current && current.key === entry.key) return;
     clearTimeout(timer); wanted = entry;
     timer = setTimeout(function () {
       if (wanted !== entry || root.TahoePlayer.isOpen()) return;
-      var good = U.store.get('good', {})[entry.key];
+      var good = U.store.get('good', {})[entry.key], feeds = entry.streams.filter(function (u) { return !root.TahoeLib.isOfficial(u); });
+      if (!feeds.length) return; // a broadcaster's own player is for watching, not for behind a list
       current = entry;
       if (entry.once) return once(true);
       video.loop = false;
-      video.src = good && entry.streams.indexOf(good) >= 0 ? good : entry.streams[0];
+      video.src = good && feeds.indexOf(good) >= 0 ? good : feeds[0];
       video.load();
       var p = video.play(); if (p && p['catch']) p['catch'](function () { });
     }, 1300);

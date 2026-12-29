@@ -40,8 +40,8 @@
   var generation = 0;
   /** The viewer's playlist first (shown as soon as it arrives), then the free sources of the chosen countries. */
   function channels(cfg, done) {
-    // the viewer's own playlist leads; without one, the one-server playlist comes before the old default feed
-    var mine = ++generation, primary = cfg.playlist || DEFAULT_PLAYLIST, urls = cfg.playlist ? [cfg.playlist] : [];
+    // the viewer's own playlist leads; without one, ONCE's own list comes before the default feed (same as OttEngine)
+    var mine = ++generation, primary = cfg.playlist || 'ONE', urls = cfg.playlist ? [cfg.playlist] : [];
     (cfg.countries.length ? cfg.countries : ['ID']).forEach(function (c) {
       if (c === 'ID') urls.push('ONE'); else urls.push('https://iptv-org.github.io/iptv/countries/' + (c === 'GB' ? 'uk' : c.toLowerCase()) + '.m3u');
     });
@@ -53,12 +53,14 @@
         left--;
         if (text && !/^\s*<(!doctype|html)/i.test(text)) {
           var list = L.parseM3u(text);
-          got[i] = url === primary ? list.map(function (c) { c.primary = true; return c; }) : list.filter(L.isFree);
+          got[i] = url === cfg.playlist || url === DEFAULT_PLAYLIST ? list : list.filter(L.isFree);
+          if (url === primary) got[i].forEach(function (c) { c.primary = true; });
         }
         if (i !== 0 && left !== 0) return;
         var all = [], seen = {};
         got.forEach(function (l) { (l || []).forEach(function (c) { if (!seen[c.url]) { seen[c.url] = 1; all.push(c); } }); });
         if (!all.length) { if (left === 0) done(null, null, true); return; }
+        if (urls.indexOf('ONE') >= 0) all = all.concat(L.officialChannels());
         var live = L.arrange(all), films = L.library(all);
         if (left === 0) store.set('cache', { live: live, films: films });
         done(live, films, left === 0);

@@ -209,12 +209,40 @@
     return BRANDS.some(function (b) { return b !== own_ && new RegExp('(^|[^a-z0-9])' + b + '([^a-z0-9]|$)').test(u); });
   }
 
+  /** The broadcaster's own web player as one more feed: the page it puts on its site for everyone, adverts included. The
+   *  same list as OfficialPlayer.kt. Their scripts are not made for browsers as old as webOS 4's (Chrome 53). */
+  var OFFICIAL = {
+    transtv: 'https://20.detik.com/watch/livestreaming-transtv?smartautoplay=true',
+    trans7: 'https://20.detik.com/watch/livestreaming-trans7?smartautoplay=true',
+    rcti: 'https://m.rctiplus.com/tv/rcti', mnctv: 'https://m.rctiplus.com/tv/mnctv', gtv: 'https://m.rctiplus.com/tv/gtv', inews: 'https://m.rctiplus.com/tv/inews'
+  };
+  function officialPage(name) {
+    var ua = root.navigator && root.navigator.userAgent, v = /Chrome\/(\d+)/.exec(ua || '');
+    return v && +v[1] < 60 ? null : own(OFFICIAL, name.toLowerCase().replace(/[^a-z0-9]/g, '')) || null;
+  }
+  /** Those channels, for a list whose servers left them out or could not be reached. */
+  function officialChannels() {
+    return ['Trans TV', 'Trans7', 'RCTI', 'MNCTV', 'GTV', 'iNews'].filter(officialPage).map(function (n) { return { name: n, url: officialPage(n), group: 'General' }; });
+  }
+  function isOfficial(url) { for (var k in OFFICIAL) if (OFFICIAL[k] === url) return true; return false; }
+  /** How to show the page in a frame: its address, the frame's size, and the player's place and width in it, which are
+   *  enlarged to the whole screen. RCTI+'s phone page starts with sound, but newer browsers refuse the visitor's pass
+   *  (a cookie) inside another site's frame; there it is the desktop page, which starts silent until its own button is
+   *  clicked. */
+  function officialFrame(url) {
+    if (!/m\.rctiplus\.com/.test(url)) return { src: url, width: 1920, height: 1080, x: 0, y: 0, scale: 1 };
+    var v = /Chrome\/(\d+)/.exec((root.navigator && root.navigator.userAgent) || '');
+    if (v && +v[1] < 80) return { src: url, width: 480, height: 274, x: 0, y: 2, scale: 4 };
+    return { src: url.replace('//m.', '//www.'), width: 1920, height: 800, x: 80, y: 81, scale: 1920 / 1203, silent: true };
+  }
+
   /** Lower is better. A web app can't send a Referer or User-Agent with a stream, so feeds that need one go last. */
   function streamRank(c, primary) {
     var u = c.url.toLowerCase(), r = 100;
     if (/\.mpd/.test(u)) r += 40;
-    if (c.referer) r += 60;
-    if (/cnnindonesia\.com|detik\.com|tvri\.go\.id|kompas\.tv/.test(u)) r -= 50;
+    if (c.referer && !(c.ua && root.TahoeTV)) r += 60; // Samsung's player can send the User-Agent, which is enough for these
+    if (/tvri\.go\.id|kompas\.tv/.test(u)) r -= 50;
+    if (/\/\/((live\.(cnn|cnbc)indonesia|video\.detik)\.com|(allcutv|linier-gtv)\.rctiplus\.id)\//.test(u)) r += 300; // they turn away anyone but their own page
     if (primary) r -= 10;
     if (/202\.150\.172\.59|dens\.tv.*\/h2(17|07)/.test(u)) r += 80;
     return r;
@@ -224,8 +252,9 @@
   function arrange(channels) {
     var map = {}, list = [];
     channels.forEach(function (c, i) {
-      if (c.drm || isLibrary(c)) return;
-      var name = cleanName(c.name);
+      if (isLibrary(c)) return;
+      var name = cleanName(c.name), page = officialPage(name);
+      if (c.drm && !page) return; // no licence in a web app, but the channel's own player has one
       if (mismatched(name, c.url)) return;
       var cat = category(name, c.group);
       var squeezed = name.toLowerCase().replace(/\b(fhd|uhd|4k|hd|sd|backup|alt|server\s*\d+)\b/g, ' ').replace(/[^a-z0-9]/g, '') || name.toLowerCase();
@@ -234,11 +263,13 @@
         var rank = NATIONAL.indexOf(name.toLowerCase());
         e = map[key] = { key: key, name: name, cat: cat, rank: rank < 0 ? 1000 : rank, logos: [], ids: [], streams: [] };
         list.push(e);
+        if (page) e.streams.push({ url: page, order: 130 }); // after the feeds that may just play, before those that need a Referer
       }
       // several candidates: some image hosts don't load on every TV or network
       if (c.logo && /^https?:/i.test(c.logo) && e.logos.length < 4 && e.logos.indexOf(c.logo) < 0) e.logos.push(c.logo);
       if (c.id && e.ids.length < 4 && e.ids.indexOf(c.id) < 0) e.ids.push(c.id); // for the programme guide
-      e.streams.push({ url: c.url, referer: c.referer, order: streamRank(c, c.primary) + i / 1e7 });
+      if (c.ua && root.TahoeTV) { if (!e.agents) e.agents = {}; e.agents[c.url] = c.ua; }
+      if (!c.drm && c.url !== page) e.streams.push({ url: c.url, referer: c.referer, order: streamRank(c, c.primary) + i / 1e7 });
     });
     list.forEach(function (e) {
       e.streams.sort(function (a, b) { return a.order - b.order; });
@@ -341,7 +372,7 @@
     return null;
   }
 
-  var api = { onceRows: onceRows, onceGuide: onceGuide, onceAt: onceAt, CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteStall: noteStall, lateBy: lateBy, mayJump: mayJump, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
+  var api = { officialPage: officialPage, officialChannels: officialChannels, isOfficial: isOfficial, officialFrame: officialFrame, onceRows: onceRows, onceGuide: onceGuide, onceAt: onceAt, CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteStall: noteStall, lateBy: lateBy, mayJump: mayJump, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
     library: library, arrange: arrange, category: category, titleMatches: titleMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TahoeLib = api;
 })(this);

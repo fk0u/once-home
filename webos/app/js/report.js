@@ -21,6 +21,7 @@
   function version() { try { return JSON.parse(localStorage.getItem('tahoe.seenVersion')) || ''; } catch (e) { return ''; } }
   /** The TV's model name from webOS's own device info (e.g. "OLED55C1PVB"); the user agent only says "Web0S". */
   function model() {
+    if (root.TahoeTV && root.TahoeTV.model()) return root.TahoeTV.model().slice(0, 80);
     var info = null;
     try { info = JSON.parse((root.webOSSystem && root.webOSSystem.deviceInfo) || (root.PalmSystem && root.PalmSystem.deviceInfo) || 'null'); } catch (e) { }
     var name = info && (info.modelName || info.modelNameAscii);
@@ -57,7 +58,7 @@
     if (!enabled() || sent[key] || count >= 5) return;
     sent[key] = 1; count++;
     var body = {
-      device_id: deviceId(), kind: kind, app_role: 'tv_home', platform: 'webos',
+      device_id: deviceId(), kind: kind, app_role: 'tv_home', platform: root.TahoeTV ? root.TahoeTV.platform : 'webos',
       app_version: version(),
       device_model: model(), os_version: os(), message: String(message).slice(0, 500),
       log: lines.join('\n') + (stack ? '\n' + String(stack).slice(0, 4000) : '')

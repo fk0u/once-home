@@ -31,6 +31,12 @@ final class LiveStrip extends LinearLayout {
     void lead(Home h, List<tech.kousozo.tahoetv.core.Football.Match> l) { home = h; matches = l; matchSign = Bola.sign(h, l); }
 
     /** Shows up to [max] cards; rebuilds when the list, the card size or the look changed. */
+    /** The channel on card [i] as drawn: Live.cached may have been reloaded in another order since. */
+    @SuppressWarnings("unchecked") LocalTv.Entry shown(int i) {
+        List<LocalTv.Entry> l = (List<LocalTv.Entry>) getTag();
+        return l == null || i < 0 || i >= l.size() ? null : l.get(i);
+    }
+
     void show(List<LocalTv.Entry> entries, int max, float cardW, float cardH, float gap) {
         if (entries == null || entries.isEmpty()) { hide(); return; }
         String size = max + "x" + (int) cardW + "x" + (int) cardH + "x" + (int) gap + (Cfg.plain(getContext()) ? "c" : "") + matchSign;

@@ -295,6 +295,9 @@ object LocalTv {
         return "202.150.172.59" in u || ("dens.tv" in u && ("/h217" in u || "/h207" in u))
     }
 
+    /** Trans Media's servers: since late 2026 they hang up on anyone without the pass their own web page gets. */
+    private val GATED = Regex("""//((live\.(cnnindonesia|cnbcindonesia)|video\.detik)\.com|(allcutv|linier-gtv)\.rctiplus\.id)/""")
+
     /** Ranks stream stability: lower return value means higher stability & minimal buffering. */
     @JvmStatic
     fun streamStabilityRank(channel: M3u.Channel): Double {
@@ -311,7 +314,8 @@ object LocalTv {
         }
         val u = url.lowercase()
         var base = 200.0
-        if ("cnnindonesia.com" in u || "detik.com" in u || "tvri.go.id" in u || "kompas.tv" in u) base -= 50.0
+        if ("tvri.go.id" in u || "kompas.tv" in u) base -= 50.0
+        if (GATED.containsMatchIn(u)) base += 300.0
         if ("pages.dev" in u || "inisemar" in u) base -= 30.0
         if (channel.isDash || channel.manifestType.equals("dash", ignoreCase = true)) base -= 20.0
         if (channel.headers.isNotEmpty()) base -= 10.0

@@ -1366,7 +1366,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> a = new java.util.ArrayList<>(), b = new java.util.ArrayList<>();
         for (tech.kousozo.tahoetv.core.M3u.Channel c : in) {
             String u = c.getUrl().toLowerCase(java.util.Locale.ROOT);
-            boolean official = u.contains("cnnindonesia.com") || u.contains("cnbcindonesia.com") || u.contains("detik.com") || u.contains("tvri.go.id")
+            boolean official = u.contains("tvri.go.id")
                     || u.contains("kompas.tv") || u.contains("rctiplus") || u.contains("mncnow") || u.contains("metrotvnews") || u.contains("tvonenews");
             (official ? a : b).add(c);
         }
@@ -2489,7 +2489,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 if (row >= 0) { App a = focusedApp(); if (a != null) launch(a); }
                 else if (row == STRIP && compactLook() && !posters().isEmpty()) openPoster(col);
                 else if (row == STRIP && col < stripLead().size()) { Bola.press(this, stripLead().get(col)); render(false); }
-                else if (row == STRIP) { int ci = col - stripLead().size(); if (Live.cached != null && ci < Live.cached.size()) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", Live.cached.get(ci).getChannel().getUrl())); } }
+                else if (row == STRIP) { tech.kousozo.tahoetv.core.LocalTv.Entry on = liveStrip.shown(col - stripLead().size()); if (on != null) { hero.stopPreview(); start(new Intent(this, LiveTv.class).putExtra("url", on.getChannel().getUrl())); } }
                 else if (row == -1) heroActivate();
                 else if (col < chipActions.size()) chipActions.get(col).run();
             }

@@ -38,19 +38,37 @@
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
     $('slate').hidden = true;
     if (playing.once && D.isSong(playing.streams[source])) return songs();
+    if (L.isOfficial(playing.streams[source])) return official(playing.streams[source]);
     noSongs();
+    var tv = root.TahoeTV && !playing.vod && root.TahoeTV.plays(playing.streams[source]) ? root.TahoeTV : null;
     status(attempts && !playing.once ? Text.fill(S().backup, attempts + 1, playing.streams.length) : S().tune);
     showOsd();
+    if (tv) return native(tv, playing.streams[source]);
     video.loop = playing.streams[source] === D.ONCE_LOOP;
     video.src = playing.streams[source];
     video.load(); play(); third(7000);
     timer = setTimeout(next, playing.vod || playing.once ? 40000 : 15000);
   }
 
+  /** A live channel in the TV's own player (Samsung). */
+  function native(tv, url) {
+    release(); $('songs').hidden = false;
+    timer = setTimeout(next, 20000);
+    tv.open(url, playing.agents && playing.agents[url], $('songs'), {
+      up: up, fail: function () { noSongs(); next(); }, end: function () { noSongs(); next(); }
+    });
+  }
+  /** The picture is there. */
+  function up() {
+    clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
+    if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
+  }
+
   /** Channel 000's songs: YouTube's player stays up from song to song. When it can't play: the ONCE loop until the next
    *  programme, and for good on a TV whose browser is too old for it (two failures, never a song). */
   var songsUp = false, songsHere = false, songsBad = 0, songsSkip = ''; // songsHere: this very player has played
   function songs() {
+    if ($('songs').firstChild && String($('songs').firstChild.src).indexOf(D.SONGS)) noSongs(); // that was a channel's own player
     var box = $('songs'), had = !!box.firstChild;
     if ((!songsUp && songsBad > 1) || playing.streams[source] === songsSkip) return next();
     release(); status(''); box.hidden = false;
@@ -63,8 +81,30 @@
     f.src = D.SONGS + '?lang=' + app.cfg.lang;
     box.appendChild(f);
   }
+  /** The channel in its broadcaster's own web player, enlarged to the whole screen. A page of another site can't be asked
+   *  whether its picture moves: one that never loads gives way to the next feed, any other the viewer can change under
+   *  Options. Watched for two minutes, it is what this channel starts with next time. */
+  function official(url) {
+    var box = $('songs'), f = box.firstChild, at = L.officialFrame(url), key = playing.key;
+    showOsd();
+    if (f && f.src === at.src) return;
+    noSongs(); release(); status(S().tune); box.hidden = false;
+    f = document.createElement('iframe');
+    f.setAttribute('allow', 'autoplay; encrypted-media'); f.tabIndex = -1;
+    f.style.width = at.width + 'px'; f.style.height = at.height + 'px'; f.style.transformOrigin = '0 0';
+    f.style.transform = 'scale(' + at.scale + ') translate(' + -at.x + 'px,' + -at.y + 'px)';
+    f.onload = function () {
+      if ($('songs').firstChild !== f) return;
+      clearTimeout(timer); clearInterval(slateTimer); status(''); attempts = 0; tries = 0;
+      if (at.silent) app.toast(S().unmuteHint, 12000);
+      timer = setTimeout(function () { var good = U.store.get('good', {}); good[key] = url; U.store.set('good', good); }, 120000);
+    };
+    f.src = at.src;
+    box.appendChild(f);
+    timer = setTimeout(next, 30000);
+  }
   function songsFail(one) { if (one) songsSkip = playing.streams[source]; else songsBad++; next(); }
-  function noSongs() { var box = $('songs'); clear(box); box.hidden = true; }
+  function noSongs() { if (root.TahoeTV) root.TahoeTV.close(); var box = $('songs'); clear(box); box.hidden = true; }
   function tellSongs(what) { var f = $('songs').firstChild; if (f && f.contentWindow) f.contentWindow.postMessage('once:' + what, '*'); return !!f; }
 
   // Channel 000 changes programme by the schedule: asked for again every minute, and the moment the one on air ends.
@@ -249,7 +289,7 @@
   // ---------------------------------------------------------------- picture shape, audio and subtitles
 
   var FIT = { fit: 'contain', fill: 'fill', zoom: 'cover' };
-  function applyAspect() { video.style.objectFit = FIT[app.cfg.aspect] || 'contain'; }
+  function applyAspect() { if (root.TahoeTV) root.TahoeTV.aspect(app.cfg.aspect); video.style.objectFit = FIT[app.cfg.aspect] || 'contain'; }
   function cycleAspect() {
     var order = ['fit', 'fill', 'zoom'];
     app.cfg.aspect = order[(order.indexOf(app.cfg.aspect) + 1) % order.length];
@@ -294,6 +334,7 @@
     if (k === KEY.RIGHT || k === KEY.GREEN) return optionPanel(0);
     if (k === KEY.YELLOW) return recall();
     if (k === KEY.RED && !playing.vod) return app.toggleFav(playing.key);
+    if ((k === KEY.PLAY || k === KEY.PAUSE) && root.TahoeTV && root.TahoeTV.playing()) return root.TahoeTV.pause(k === KEY.PAUSE);
     if ((k === KEY.PLAY || k === KEY.PAUSE) && tellSongs(k === KEY.PLAY ? 'play' : 'pause')) return;
     if (k === KEY.PLAY) { if (playing.once && video.paused) onceSeek(); if (timeshift) { timeshift = false; synced = false; play(); return; } return play(); } // back to the chosen distance from live
     if (k === KEY.PAUSE) { if (!playing.vod) timeshift = true; return video.pause(); }
@@ -345,8 +386,7 @@
     app = a; video = $('video'); applyAspect();
     window.addEventListener('message', function (e) { var f = $('songs').firstChild; if (!open || !f || e.source !== f.contentWindow) return; if (e.data === 'once:up') { clearTimeout(timer); attempts = 0; songsUp = songsHere = true; } else if (e.data === 'once:fail' || e.data === 'once:skip') { clearTimeout(timer); songsFail(e.data === 'once:skip'); } });
     video.addEventListener('playing', function () {
-      clearTimeout(timer); clearInterval(slateTimer); silence(); status(''); $('slate').hidden = true; failed = false; attempts = 0; tries = 0;
-      if (playing && !playing.once) { var good = U.store.get('good', {}); good[playing.key] = playing.streams[source]; U.store.set('good', good); }
+      up();
       if (!playingAt) playingAt = Date.now();
       if (!synced) synced = keepLatency(true); // no window yet: the watchdog tries again
     });
@@ -387,7 +427,10 @@
       else if (playing.vod) play(); else { attempts = 0; tune(); }
     });
     video.onclick = function () { if (open) showOsd(); };
+    window.addEventListener('blur', function () { // a click into the web player takes the remote's keys with it: take them back
+      setTimeout(function () { var f = $('songs').firstChild; if (open && f && document.activeElement === f) { f.blur(); window.focus(); showOsd(); } }, 600);
+    });
   }
 
-  root.TahoePlayer = { init: init, start: function (e, l, i) { attempts = 0; start(e, l, i); }, stop: stop, key: key, isOpen: function () { return open; }, current: function () { return playing; }, playingPicture: function () { return open && !failed && !video.paused; } };
+  root.TahoePlayer = { init: init, start: function (e, l, i) { attempts = 0; start(e, l, i); }, stop: stop, key: key, isOpen: function () { return open; }, current: function () { return playing; }, playingPicture: function () { return open && !failed && (!video.paused || !$('songs').hidden); } };
 })(this);

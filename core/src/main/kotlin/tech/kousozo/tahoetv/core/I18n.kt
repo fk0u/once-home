@@ -4807,10 +4807,13 @@ object I18n {
         return runCatching { String.format(Locale.US, template, *args) }.getOrDefault(template)
     }
 
+    private val AFTER_NOON = setOf("en", "ar", "es", "hi", "ko", "ms", "pt", "th", "vi")
+
     @JvmStatic
     fun greeting(lang: String, hour: Int): String = when (hour) {
         in 4..10 -> get(lang, "greet.morning")
-        in 11..14 -> get(lang, "greet.day")
+        11 -> get(lang, if (lang in AFTER_NOON) "greet.morning" else "greet.day") // "siang" starts at 11, "afternoon" does not
+        in 12..14 -> get(lang, "greet.day")
         in 15..17 -> get(lang, "greet.evening")
         else -> get(lang, "greet.night")
     }
