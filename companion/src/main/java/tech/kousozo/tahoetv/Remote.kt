@@ -56,6 +56,44 @@ import androidx.compose.foundation.layout.heightIn
 import kotlin.math.abs
 import tech.kousozo.tahoetv.core.TvLink
 
+/** What is plugged into the TV (HDMI, AV, aerial), with the names the devices give themselves; a tap goes there. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SourcesSheet(host: String, token: String, tv: String, onDismiss: () -> Unit) {
+    val lang = PhoneRegion.language
+    fun t(k: String, vararg a: Any?) = tech.kousozo.tahoetv.core.I18n.get(lang, k, *a)
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf<List<tech.kousozo.tahoetv.core.TvShow.Input>?>(null) }
+    var err by remember { mutableStateOf("") }
+    fun ask(open: String?) = scope.launch {
+        try { list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tech.kousozo.tahoetv.core.TvShow(host, token).inputs(open) }; err = ""; if (open != null) onDismiss() }
+        catch (e: java.io.IOException) { err = (e as? tech.kousozo.tahoetv.core.TvShow.Refused)?.code ?: "photo.lan" }
+    }
+    LaunchedEffect(host) { while (true) { ask(null); kotlinx.coroutines.delay(4000) } }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Tahoe.Surface, contentColor = Tahoe.Text) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(t("tv.clean_inputs"), fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, modifier = Modifier.a11yHeading())
+            val l = list
+            if (err.isNotEmpty()) Text(t(err), color = Tahoe.Bad, fontSize = TypeScale.Body)
+            else if (l == null) Text(t("common.loading"), color = Tahoe.Dim, fontSize = TypeScale.Body)
+            else if (l.isEmpty()) Text(t("remote.no_inputs", tv), color = Tahoe.Dim, fontSize = TypeScale.Body)
+            else l.forEach { i ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp)).background(Tahoe.Glass).clickable(role = Role.Button) { ask(i.id) }
+                    .semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(when (i.kind) { "console" -> Icons.Rounded.SportsEsports; "sound" -> Icons.Rounded.Speaker; "computer" -> Icons.Rounded.Computer; "antenna" -> Icons.Rounded.LiveTv; else -> Icons.Rounded.SettingsInputHdmi },
+                        null, tint = if (i.on) Tahoe.Accent else Tahoe.Dim, modifier = Modifier.size(24.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Text(i.name, fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val under = listOfNotNull(i.port.takeIf { it != i.name }, if (i.on) t("tv.clean_connected") else null).joinToString(" · ")
+                        if (under.isNotEmpty()) Text(under, fontSize = TypeScale.Label, color = Tahoe.Dim)
+                    }
+                    if (i.on) Box(Modifier.size(9.dp).clip(CircleShape).background(Tahoe.Good))
+                }
+            }
+        }
+    }
+}
+
 /** Phone remote, laid out like a physical one: TV pill on top, a big ring D-pad (tap the ring edges, tap the centre
  *  for OK, or swipe anywhere on it), back/home/mute, volume and channel rockers with Live TV between them, then
  *  shortcut and media rows, and "ask the TV". Talks to the TV over the paired WebSocket (no ADB needed). */
@@ -70,9 +108,11 @@ fun RemoteScreen() {
     val tvName = activeDev?.name?.ifBlank { "ONCE" } ?: "ONCE"
     var showDevices by remember { mutableStateOf(false) }
     var showTvSettings by remember { mutableStateOf(false) }
+    var sources by remember { mutableStateOf(false) }
     var online by remember { mutableStateOf(false) }
     var tv by remember { mutableStateOf<org.json.JSONObject?>(null) } // volume / channel reported by the TV
     var blockedAt by remember { mutableLongStateOf(0L) } // the TV said another app is in front and it may not press keys there
+    var byCode by remember { mutableStateOf(false) } // ... and a code on the TV would change that
     LaunchedEffect(blockedAt) { if (blockedAt > 0) { kotlinx.coroutines.delay(21_000); blockedAt = 0 } }
     // TvLink calls back on its network thread; change screen state on the main thread only.
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
@@ -81,7 +121,7 @@ fun RemoteScreen() {
         else TvLink(host, token, { o -> main.post { online = o } }, tech.kousozo.tahoetv.core.ControlPlane.baseUrl).apply {
             onTvState = { s -> main.post { tv = s } }
             // "Kirim log" pressed on the TV: offer the share sheet here (the TV can't share files itself)
-            onCommand = { o -> if (o.optString("t") == "input_blocked") main.post { blockedAt = System.currentTimeMillis() }
+            onCommand = { o -> if (o.optString("t") == "input_blocked") main.post { blockedAt = System.currentTimeMillis(); byCode = o.optBoolean("code") }
                 if (o.optString("t") == "send_log") main.post { Report.send(c) { n -> n?.let { android.widget.Toast.makeText(c, it, android.widget.Toast.LENGTH_LONG).show() } } } }
         }
     }
@@ -99,6 +139,7 @@ fun RemoteScreen() {
     var swipe by remember { mutableStateOf(p.getBoolean("remote_swipe", false)) }
 
     if (showDevices) TvDevicesSheet({ showDevices = false }) { Nav.tab = 0 }
+    if (sources && host.isNotBlank() && token.isNotEmpty()) SourcesSheet(host, token, tvName) { sources = false }
     if (showTvSettings && host.isNotBlank() && token.isNotEmpty()) TvSettingsSheet(host, token) { showTvSettings = false }
 
     val lang = PhoneRegion.language
@@ -153,7 +194,7 @@ fun RemoteScreen() {
             }
             found.forEach { f ->
                 TvCardTile(f.name ?: "ONCE", L("remote.tap_connect"), Color(tech.kousozo.tahoetv.core.Brand.SUN), false) {
-                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = f.ip }
+                    CodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = f.ip }
                 }
             }
         }
@@ -205,9 +246,9 @@ fun RemoteScreen() {
             }
             if (swipe) SwipePad(::key, ::down) { link?.keyUp(it) } else DPad(::key, ::down) { link?.keyUp(it) }
             if (blockedAt > 0) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(L("remote.blocked"), fontSize = TypeScale.Label, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                Text(L(if (byCode) "remote.blocked_code" else "remote.blocked"), fontSize = TypeScale.Label, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                androidx.compose.material3.TextButton({ link?.key("app_keys"); blockedAt = 0 }) { Text(L("pad.cursor_open"), color = Tahoe.Accent) }
+                androidx.compose.material3.TextButton({ blockedAt = 0; if (byCode) CodePair.start(c, host, tvName, token) else link?.key("app_keys") }) { Text(L(if (byCode) "remote.unlock" else "pad.cursor_open"), color = Tahoe.Accent) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 LabeledKey(Icons.AutoMirrored.Rounded.ArrowBack, L("common.back")) { key("back") }
@@ -231,6 +272,7 @@ fun RemoteScreen() {
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.mouse"), Icons.Rounded.Mouse) { Nav.page = "mouse" } }
                 Box(Modifier.weight(1f)) { SecondaryButton(L("pad.gamepad"), Icons.Rounded.SportsEsports) { Nav.page = "gamepad" } }
             }
+            if (link != null) SecondaryButton(L("tv.clean_inputs"), Icons.Rounded.SettingsInputHdmi) { sources = true }
             if (link != null || MirrorTv.on) SecondaryButton(L(if (MirrorTv.at == MirrorTv.At.LIVE) "mirror.live" else "mirror.title"), Icons.Rounded.ScreenShare, if (MirrorTv.on) Tahoe.Accent else Tahoe.Text) { Nav.page = "mirror" }
             SecondaryButton(L("bt.title"), Icons.Rounded.Bluetooth) { Nav.page = "btremote" } // also with Wi-Fi: it has to be paired before it is needed
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

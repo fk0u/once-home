@@ -22,6 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -218,6 +219,19 @@ private fun thumb(c: Context, s: Shown): Bitmap? = runCatching {
 
 private fun clock(ms: Long): String = (ms / 1000).let { s -> if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
 
+/** A link shared from another app, or typed here: the TV plays it, or opens it in its own app. */
+object LinkToTv {
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    fun send(c: Context, text: String) {
+        val app = c.applicationContext; val dev = Sync.devices(app).active()
+        if (dev == null) { ShowOnTv.note = "photo.no_tv"; return }
+        Thread {
+            val k = try { if (TvShow(dev.host, dev.token).link(text)) "send.link_on" else "send.link_app" } catch (e: TvShow.Refused) { e.code } catch (e: java.io.IOException) { "photo.lan" }
+            main.post { android.widget.Toast.makeText(app, I18n.get(PhoneRegion.language, k), android.widget.Toast.LENGTH_LONG).show() }
+        }.start()
+    }
+}
+
 /** "Show on TV": choose photos and videos, then steer them from here. */
 @Composable
 fun ShowOnTvPage() {
@@ -238,6 +252,11 @@ fun ShowOnTvPage() {
             Text(t("show.sub"), color = Tahoe.Dim, fontSize = TypeScale.Body)
             PrimaryButton(t("show.pick"), icon = Icons.Rounded.PhotoLibrary) { choose() }
             SecondaryButton(t("mirror.title"), Icons.Rounded.ScreenShare) { Nav.page = "mirror" }
+            var link by remember { mutableStateOf("") }
+            fun go() { if (link.isNotBlank()) { LinkToTv.send(c, link.trim()); link = "" } }
+            Field(link, { link = it }, t("send.link"), keyboard = androidx.compose.ui.text.input.KeyboardType.Uri, send = ::go, trailing = {
+                androidx.compose.material3.IconButton(::go) { Icon(Icons.AutoMirrored.Rounded.Send, t("common.send"), tint = Tahoe.Accent) }
+            })
             return@PageScaffold
         }
         val at = (st?.index ?: 0).coerceIn(items.indices); val now = items[at]

@@ -38,7 +38,7 @@ class ModulesState {
 
 private fun iconOf(type: String) = when (type) {
     "weather" -> Icons.Rounded.WbSunny; "calendar" -> Icons.Rounded.CalendarMonth; "prayer" -> Icons.Rounded.NightsStay; "media" -> Icons.Rounded.MusicNote
-    "football" -> Icons.Rounded.SportsSoccer; "rates" -> Icons.Rounded.TrendingUp; "onnow" -> Icons.Rounded.LiveTv; "countdown" -> Icons.Rounded.HourglassTop
+    "football" -> Icons.Rounded.SportsSoccer; "rates" -> Icons.Rounded.TrendingUp; "onnow" -> Icons.Rounded.LiveTv; "sources" -> Icons.Rounded.Input; "countdown" -> Icons.Rounded.HourglassTop
     "note" -> Icons.Rounded.StickyNote2; else -> Icons.Rounded.RssFeed
 }
 
