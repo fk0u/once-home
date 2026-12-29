@@ -36,6 +36,7 @@ public class Keys extends AccessibilityService {
 
     private boolean homeDown;              // this press is ours, down and up
     private android.content.pm.ActivityInfo boss; // the TV's own Home while it is watched; null = nothing to do
+    private java.util.Set<String> bossPages = java.util.Collections.emptySet();
     static volatile String visit = "";     // the app opened from ONCE last: when that is the TV's own Home, it may stay
     private final long[] opened = new long[3]; private int turn;
 
@@ -53,7 +54,8 @@ public class Keys extends AccessibilityService {
 
     /** After a start or standby the TV opens its own Home by itself: ask Android to tell when that page, and only that app's pages, come up. */
     void watchHome() {
-        boss = DefaultHome.wanted(this) && !DefaultHome.isDefault(this) ? DefaultHome.boss(this) : null;
+        boss = DefaultHome.wanted(this) && !DefaultHome.isDefault(this) ? DefaultHome.rival(this) : null;
+        bossPages = boss == null ? java.util.Collections.emptySet() : DefaultHome.pages(this, boss);
         if (pointer == null || !pointer.listening()) listen(false);
         if (boss != null && android.os.SystemClock.elapsedRealtime() < 300_000L && front().equals(boss.packageName)) openHome(); // it was faster than this service
     }
@@ -75,7 +77,7 @@ public class Keys extends AccessibilityService {
     private void bossUp(AccessibilityEvent e) {
         if (boss == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null || e.getClassName() == null) return;
         String page = e.getClassName().toString();
-        if (!boss.packageName.contentEquals(e.getPackageName()) || !page.equals(boss.name) && !page.equals(boss.targetActivity) || visit.equals(boss.packageName)) return;
+        if (!boss.packageName.contentEquals(e.getPackageName()) || !bossPages.contains(page) || visit.equals(boss.packageName)) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (opened[turn] != 0 && now - opened[turn] < 20_000L) return;
         opened[turn] = now; turn = (turn + 1) % opened.length;

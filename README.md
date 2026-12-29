@@ -69,7 +69,7 @@ ONCE dibuat dan diuji setiap hari di **Xiaomi Mi TV Stick (Android 9, RAM 1 GB)*
 | 🕌 **Pengingat ibadah** | Waktu salat untuk Islam; doa harian dan ibadah Minggu/Misa untuk Kristen dan Katolik; pengingat untuk Buddha dan Hindu; atau tanpa pengingat. |
 | 📱 **HP jadi remote** | Remote lengkap, mengetik di TV, nonton TV di HP, dan memasang ONCE ke TV lewat Wi-Fi tanpa komputer. |
 | 🖥️ **Aplikasi desktop** | TV online, rekam acara (DVR), server IPTV rumahan untuk VLC/Kodi/TiviMate, dan remote TV dengan mirroring. |
-| 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) memutar saluran HLS terbuka tanpa memasang apa pun. |
+| 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) menampilkan semua saluran yang ada di aplikasi, tanpa memasang apa pun. Yang tidak bisa diputar browser diberi tanda. |
 | 🪶 **Mode ringan** | Animasi dan efek dikurangi untuk TV dan box yang lambat. |
 | 🌍 **16 bahasa** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español, Bahasa Melayu, ไทย, Tiếng Việt, Français, Português, Deutsch, Türkçe. |
 | 🛡️ **Pembaruan aman** | APK rilis disertai checksum SHA-256. Admin bisa memblokir versi lama; TV lalu menampilkan layar pembaruan. |
@@ -362,7 +362,7 @@ Detail: [docs/ADMIN.md](docs/ADMIN.md#privacy).
 
 - **Tanpa root.** ONCE tidak bisa mengganti asisten sistem, popup volume, atau aplikasi Settings.
 - **Tidak menyimpan video.** Saluran berasal dari playlist publik atau URL yang kamu tambahkan. Saluran DRM butuh kunci valid dari sumbernya.
-- **Pemutar browser** hanya memutar saluran HLS terbuka.
+- **Pemutar browser** menampilkan semua saluran, tapi hanya bisa memutar yang sumbernya terbuka untuk situs lain. Sisanya lewat situs resmi stasiunnya atau aplikasi ONCE.
 - **Notifikasi TV** diblokir sebagian firmware RAM kecil; aplikasi HP menampilkannya.
 
 ## Berkontribusi

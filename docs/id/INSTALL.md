@@ -70,7 +70,8 @@ Butuh HP atau tablet Android yang terhubung ke Wi-Fi yang sama dengan TV.
 Hasilnya: ONCE Home terpasang dan jadi layar utama, screensaver aktif, dan HP sudah terhubung.
 
 Tombol Home masih membuka beranda bawaan? Di TV yang menolak beranda bawaannya dimatikan, buka ONCE → Setelan → Tampilan →
-**Jadikan ONCE layar utama**. ONCE lalu menjawab tombol Home sendiri lewat izin aksesibilitas Android.
+**Jadikan ONCE layar utama**. ONCE lalu menjawab tombol Home sendiri lewat izin aksesibilitas Android. Kalau ONCE dipasang dari
+HP atau komputer, cukup tekan OK sekali di halaman itu.
 
 Untuk mengubah pengaturan, nyalakan lagi debugging lalu buka tab **Pasang**. **Pulihkan TV ke bawaan…** mengembalikan semuanya
 seperti bawaan pabrik.

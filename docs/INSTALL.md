@@ -76,6 +76,7 @@ Result: ONCE Home is installed and set as the home screen, the screensaver is on
 
 Does the Home button still open the TV's own home screen? On a TV that refuses to switch that off, open ONCE → Settings →
 Display → **Use ONCE as the home screen**. ONCE then answers the Home button itself, with Android's accessibility permission.
+If ONCE was installed from the phone or a computer, one press of OK on that page is enough.
 
 To change settings later, turn debugging back on and open the **Install** tab again. **Restore TV to stock…** puts everything
 back to stock.
