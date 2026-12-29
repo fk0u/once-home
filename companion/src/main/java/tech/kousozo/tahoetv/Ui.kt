@@ -361,7 +361,7 @@ fun GlassPill(
 
 /** Figma "Button / Accent": ONCE Cyan pill, dark label, optional 18 dp icon. */
 @Composable
-fun AccentPillButton(text: String, icon: ImageVector? = null, fullWidth: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun AccentPillButton(text: String, icon: ImageVector? = null, fullWidth: Boolean = false, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier
@@ -369,9 +369,9 @@ fun AccentPillButton(text: String, icon: ImageVector? = null, fullWidth: Boolean
             .heightIn(min = 48.dp)
             .pressScale(press)
             .clip(RoundedCornerShape(50))
-            .background(Tahoe.Accent)
+            .background(if (enabled) Tahoe.Accent else Tahoe.Accent.copy(alpha = 0.55f))
             .then(if (ThemePrefs.highContrast) Modifier.border(2.dp, Tahoe.Text, RoundedCornerShape(50)) else Modifier)
-            .clickable(press, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
+            .clickable(press, androidx.compose.material3.ripple(), enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
             .padding(start = if (icon != null && !fullWidth) 20.dp else 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

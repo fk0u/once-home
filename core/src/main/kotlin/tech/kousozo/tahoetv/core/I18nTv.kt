@@ -3,6 +3,10 @@ package tech.kousozo.tahoetv.core
 /** More of [I18n]'s built-in tables: the icon and banner pack, and the TV's own device guide (4.1). */
 internal object I18nTv {
     val EN = mapOf(
+        "tv.home_key_why" to "This TV always opens its own home screen, and Android gives installed apps no way to change that. ONCE can answer the Home button itself. For that it needs Android's accessibility permission, which also lets a phone you paired press buttons in other apps. ONCE does not collect what is on screen.",
+        "tv.home_key_how" to "On the next screen, choose ONCE and turn it on. If it can't be turned on there, use the ONCE app on your phone: its Install page can switch the TV's own home screen off.",
+        "tv.home_key_do" to "Let the Home button open ONCE",
+        "tv.home_key_off" to "The Home button opens ONCE. Press OK to give it back to the TV.",
         "tv.app_art_own" to "The apps' own banners",
         "tv.pack_title" to "Icons and banners",
         "tv.pack_sub" to "Choose how every app looks. The preview uses the apps on this TV.",
@@ -87,6 +91,10 @@ internal object I18nTv {
     )
 
     val ID = mapOf(
+        "tv.home_key_why" to "TV ini selalu membuka beranda bawaannya, dan Android tidak memberi aplikasi cara untuk mengubahnya. ONCE bisa menjawab tombol Home sendiri. Untuk itu ONCE butuh izin aksesibilitas Android, yang juga dipakai supaya HP yang sudah kamu sandingkan bisa menekan tombol di aplikasi lain. ONCE tidak mengumpulkan isi layar.",
+        "tv.home_key_how" to "Di layar berikutnya, pilih ONCE lalu nyalakan. Kalau tidak bisa dinyalakan di sana, pakai aplikasi ONCE di HP: halaman Pasang bisa mematikan beranda bawaan TV.",
+        "tv.home_key_do" to "Pakai tombol Home untuk ONCE",
+        "tv.home_key_off" to "Tombol Home membuka ONCE. Tekan OK untuk mengembalikannya ke TV.",
         "tv.app_art_own" to "Banner asli aplikasi",
         "tv.pack_title" to "Ikon dan banner",
         "tv.pack_sub" to "Pilih tampilan semua aplikasi. Contohnya memakai aplikasi di TV ini.",
@@ -171,6 +179,10 @@ internal object I18nTv {
     )
 
     val ZH = mapOf(
+        "tv.home_key_why" to "这台电视总是打开自带的主屏幕，Android 不允许已安装的应用更改这一点。ONCE 可以自己响应主页键。为此需要 Android 无障碍权限，该权限也让你配对的手机在其他应用中按键。ONCE 不会收集屏幕内容。",
+        "tv.home_key_how" to "在下一个页面选择 ONCE 并开启。如果无法开启，请使用手机上的 ONCE 应用：安装页面可以关闭电视自带的主屏幕。",
+        "tv.home_key_do" to "让主页键打开 ONCE",
+        "tv.home_key_off" to "主页键会打开 ONCE。按 OK 可还给电视。",
         "tv.app_art_own" to "应用自带横幅",
         "tv.pack_title" to "图标与横幅",
         "tv.pack_sub" to "选择所有应用的外观。预览使用这台电视上的应用。",

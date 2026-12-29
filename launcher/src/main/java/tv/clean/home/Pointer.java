@@ -1,7 +1,6 @@
 package tv.clean.home;
 
 import android.accessibilityservice.AccessibilityService.GestureResultCallback;
-import android.accessibilityservice.AccessibilityServiceInfo;
 import android.accessibilityservice.GestureDescription;
 import android.accessibilityservice.GestureDescription.StrokeDescription;
 import android.animation.ValueAnimator;
@@ -168,18 +167,13 @@ final class Pointer implements Choreographer.FrameCallback {
 
     // ---------------------------------------------------------------- the app in front
 
-    /** Only while a phone points does ONCE ask Android to tell what is pressed, what gets the focus and when a page opens, also of views that an app
-     *  does not call important: a list is often one. */
+    /** Only while a phone points does ONCE ask Android what is pressed, what gets the focus and when a page opens. */
     private void listen(boolean on) {
         if (listening == on) return;
         listening = on;
-        AccessibilityServiceInfo i = keys.getServiceInfo();
-        if (i == null) return;
-        int news = AccessibilityEvent.TYPE_VIEW_CLICKED | AccessibilityEvent.TYPE_VIEW_FOCUSED | AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, all = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
-        i.eventTypes = on ? i.eventTypes | news : i.eventTypes & ~news;
-        i.flags = on ? i.flags | all : i.flags & ~all;
-        keys.setServiceInfo(i);
+        keys.listen(on);
     }
+    boolean listening() { return listening; }
 
     /** What Android tells while a phone points. TV apps often spend the first touch only on moving the focus to what was touched, and open it at the
      *  second. One tap should do, so press what got the focus, unless the touch pressed it as well. Main thread. */

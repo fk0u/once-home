@@ -2146,6 +2146,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     /** [pkg] non-null: tell the Lean Engine which app was opened, only after startActivity succeeded. */
     void start(Intent i, String pkg) {
+        if (i == null) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); return; } // uninstalled or switched off since the list was read
         // System settings screens: many TVs map them to an empty stub (or nothing). Fall back to the main TV Settings.
         String act = i.getAction();
         if (i.getComponent() == null && i.getPackage() == null && act != null && act.startsWith("android.settings.")) {
@@ -2157,6 +2158,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 return;
             }
         }
+        Keys.visit = pkg != null ? pkg : i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage() != null ? i.getPackage() : "";
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); overridePendingTransition(R.anim.page_in, R.anim.page_hold); Lean.opened(pkg); } catch (Exception e) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_cannot_open")); }
     }
 

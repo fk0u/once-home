@@ -280,6 +280,7 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             c.drawColor(0xFF08080B);
+            if (b.isEmpty()) return; // no size yet: a gradient of radius 0 throws
             spot(c, b, 0.3f, left); spot(c, b, 0.7f, right);
         }
 

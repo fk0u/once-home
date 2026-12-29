@@ -77,6 +77,10 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **ONCE untuk TV Samsung, versi alpha.** Untuk TV keluaran 2018 ke atas, dipasang dari komputer dengan akun Samsung-mu sendiri (lihat `tizen/README.md`). Belum pernah dicoba di TV Samsung sungguhan, jadi belum ada di halaman rilis.
 
 ### TV: perbaikan
+- **TV: tombol Home kini bisa membuka ONCE di TV yang selalu kembali ke beranda bawaannya.** Di banyak TV Google dan Android TV, Android selalu mendahulukan beranda bawaan dan tidak pernah menampilkan pilihan. Buka Setelan → Tampilan → Jadikan ONCE layar utama. ONCE menjawab tombol Home sendiri lewat izin aksesibilitas, juga setelah TV dinyalakan. Bisa dimatikan di tempat yang sama.
+- TV Android 11 ke atas: ONCE tidak lagi mengira dirinya sudah jadi layar utama padahal belum.
+- TV: tidak lagi menutup saat menekan favorit sebelum daftar saluran siap, atau saat membuka aplikasi yang baru saja dihapus.
+- TV: daftar saluran disusun lebih ringan, supaya TV yang lambat tidak tersendat saat ONCE dibuka.
 - TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
 - TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.
 - TV: di Setelan, tombol atas dan bawah tidak lagi melompat ke daftar sebelah. Kanan selalu ke baris pertama.
@@ -97,11 +101,13 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: di awal pemasangan, tombol kanan dari kolom pencarian langsung ke Lanjut.
 
 ### HP: perbaikan
+- HP: saat memasang ONCE, beranda bawaan buatan merek TV juga dimatikan, tidak hanya buatan Google. Kalau TV menolak atau hasilnya tidak membantu, semuanya dinyalakan lagi, dan HP menunjukkan langkah berikutnya. Pulihkan TV mengembalikannya dari HP mana pun.
 - HP: TV yang ditemukan tampil dengan nama yang dikenal, misalnya Mi TV Stick, bukan MiTV-AESP0.
 - HP: tidak lagi crash saat TV dimatikan sewaktu ONCE punya akses notifikasi. Lagu yang diputar di HP dan pemberitahuan dari TV juga sampai lagi; sebelumnya TV menolak sambungannya.
 - HP sebagai gamepad: tekanan arah yang cepat tidak lagi hilang di Wi-Fi yang tersendat, termasuk tekanan pertama setelah halamannya dibuka.
 - HP: Profil terbuka jauh lebih cepat, dan daftar saluran yang panjang diurutkan lebih ringan di HP maupun TV.
 - HP: saat mengetik IP TV, tombol di papan ketik langsung menyambungkan.
+- HP: tombol **Kirim laporan** menunjukkan bahwa laporannya sedang dikirim, jadi satu laporan tidak lagi terkirim berkali-kali.
 - HP: pemberitahuan ONCE kini juga masuk saat aplikasinya tertutup. Sebelumnya pengecekannya di latar belakang tidak pernah berjalan.
 - HP Android 8: halaman Remote Bluetooth menampilkan keterangan bahwa HP-nya belum didukung, tidak lagi menutup aplikasi.
 

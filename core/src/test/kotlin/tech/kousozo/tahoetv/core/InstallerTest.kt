@@ -29,6 +29,8 @@ class InstallerTest {
         var okPushes = 0; var bytes = 0L; var sdk = "28"
 
         var opened = 0; var stock = true
+        var boss = "" // a maker's own launcher that outranks every installed app, whatever was chosen
+        val homes = mutableListOf<String>()
         var have = listOf("com.google.android.tvlauncher", "com.miui.tv.analytics")
         var mem = ""; val secure = mutableMapOf<String, String>(); val locked = mutableSetOf<String>()
         fun open(): TvAdb {
@@ -65,6 +67,8 @@ class InstallerTest {
             c.startsWith("sha256sum") -> installed?.let { "$it  /x" }.orEmpty()
             c.startsWith("wc -c") -> sent?.size?.toString().orEmpty()
             c.startsWith("cat /proc/meminfo") -> mem
+            c.startsWith("cat /data/local/tmp/once-homes.txt") -> homes.joinToString("\n")
+            c.startsWith("echo ") && c.endsWith(" >> /data/local/tmp/once-homes.txt") -> { homes += c.removePrefix("echo ").substringBefore(' '); "" }
             c.startsWith("cat ") -> { sent = (sent ?: okio.Buffer()).apply { c.removePrefix("cat ").substringBefore(" >>").split(" ").forEach { writeAll(parts.remove(it)!!) } }; "" }
             c.startsWith("rm -f") -> { sent = null; "" }
             c.startsWith("cmd ") && sdk == "23" -> "/system/bin/sh: cmd: not found"
@@ -85,7 +89,7 @@ class InstallerTest {
             c.startsWith("pm list packages") -> have.joinToString("\n") { "package:$it" }
             c.startsWith("cmd package set-home-activity") -> { home = c.substringAfterLast(' ').substringBefore('/'); "" }
             c.startsWith("cmd package resolve-activity --brief") -> if (stock) "com.google.android.tvlauncher/.MainActivity" else "No activity found"
-            c.startsWith("cmd package resolve-activity") -> "packageName=$home"
+            c.startsWith("cmd package resolve-activity") -> "packageName=" + if (boss.isNotEmpty() && boss !in off) boss else home
             c.startsWith("pidof") -> if (runs) "123" else ""
             c.startsWith("dumpsys activity") -> "topResumedActivity=ActivityRecord{1 u0 $home/.Home t1}"
             c.startsWith("am broadcast") -> "Broadcast completed: result=0, data=\"{\"updated\":2,\"token\":\"abc\"}\""
@@ -163,6 +167,29 @@ class InstallerTest {
         assertFalse(r.home); assertTrue(r.stockReturned)
         assertEquals("com.google.android.tvlauncher", tv.home)
         assertTrue(TvAdb.STOCK_LAUNCHERS.none { it in r.off })
+    }
+
+    @Test fun aMakersOwnLauncherIsSwitchedOffToo() {
+        val own = "com.polytron.mola.launcher"
+        val tv = FakeTv(apk).apply { boss = own; have = have + own }
+        val r = install(tv)
+        assertTrue(r.home); assertTrue(own in r.off); assertTrue(own in tv.off)
+        Installer.restore(tv.open(), emptySet()) {} // another phone, that knows nothing of this install
+        assertEquals(emptySet(), tv.off - "com.miui.tv.analytics")
+    }
+
+    @Test fun aLauncherThatCannotBeSwitchedOffLeavesTheTvAsItWas() {
+        val own = "com.maker.launcher"
+        val tv = FakeTv(apk).apply { boss = own; have = have + own; locked += own }
+        val r = install(tv)
+        assertFalse(r.home); assertEquals(State.Warn, seen.last[Stage.Home])
+        assertEquals(setOf("com.miui.tv.analytics"), r.off); assertEquals(setOf("com.miui.tv.analytics"), tv.off.toSet())
+    }
+
+    @Test fun partsTheTvNeedsAreNeverTakenForALauncher() {
+        val own = "com.google.android.tungsten.setupwraith" // Google TV's setup answers Home until it is finished
+        val tv = FakeTv(apk).apply { boss = own; have = have + own }
+        assertFalse(install(tv).home); assertFalse(own in tv.off)
     }
 
     @Test fun noHomeAtAllIsNotCalledASuccess() {

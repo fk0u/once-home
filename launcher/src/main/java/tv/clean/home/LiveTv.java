@@ -1775,6 +1775,7 @@ public class LiveTv extends Activity {
     }
 
     void toggleFav(int k) {
+        if (k < 0 || k >= list.size()) return; // no channel yet
         String lang = TvViewer.get(this).getLanguage();
         String u = list.get(k).getChannel().getUrl();
         java.util.Set<String> f = favs();

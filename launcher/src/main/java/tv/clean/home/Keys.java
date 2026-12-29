@@ -13,23 +13,75 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 
 /** The system sends the Apps button to the *system* home (here tv.settings, which ignores it),
- *  so catch the key itself and open our Launchpad. All other keys are passed through.
+ *  so catch the key itself and open our Launchpad. The Home button too, when the person asked for it. All other keys are passed through.
  *  Also lets the phone remote press D-pad/OK inside other apps (Android can't inject keys into another app). */
 public class Keys extends AccessibilityService {
     static volatile Keys inst; // lets the phone remote send Back/Home while another app is in front
     Pointer pointer;           // the phone as a touchpad; null before Android 7, which can't touch the screen for us
 
-    @Override protected void onServiceConnected() { if (Build.VERSION.SDK_INT >= 24 && pointer == null) pointer = new Pointer(this); inst = this; }
+    @Override protected void onServiceConnected() { if (Build.VERSION.SDK_INT >= 24 && pointer == null) pointer = new Pointer(this); inst = this; watchHome(); }
     @Override public boolean onUnbind(Intent i) { inst = null; if (pointer != null) pointer.quit(); return super.onUnbind(i); }
 
     @Override protected boolean onKeyEvent(KeyEvent e) {
         RemoteWatch.pressed(this, e); // also while another app is in front
         used();
+        if (e.getKeyCode() == KeyEvent.KEYCODE_HOME) return homeKey(e);
         if (e.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
         if (e.getAction() == KeyEvent.ACTION_UP)
             startActivity(new Intent(Intent.ACTION_ALL_APPS).setClass(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         return true;
     }
+
+    // ---------------------------------------------------------------- the Home button on a TV whose own Home always wins
+
+    private boolean homeDown;              // this press is ours, down and up
+    private android.content.pm.ActivityInfo boss; // the TV's own Home while it is watched; null = nothing to do
+    static volatile String visit = "";     // the app opened from ONCE last: when that is the TV's own Home, it may stay
+    private final long[] opened = new long[3]; private int turn;
+
+    private boolean homeKey(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) homeDown = DefaultHome.wanted(this) && !DefaultHome.isDefault(this);
+        if (!homeDown) return false; // the system's own Home, as ever
+        if (e.getAction() == KeyEvent.ACTION_UP) { homeDown = false; if (!e.isCanceled()) openHome(); }
+        return true;
+    }
+    private void openHome() {
+        visit = "";
+        try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (RuntimeException e) { tech.kousozo.tahoetv.core.DiagLog.error("home", "tombol Home", e); }
+    }
+
+    /** After a start or standby the TV opens its own Home by itself: ask Android to tell when that page, and only that app's pages, come up. */
+    void watchHome() {
+        boss = DefaultHome.wanted(this) && !DefaultHome.isDefault(this) ? DefaultHome.boss(this) : null;
+        if (pointer == null || !pointer.listening()) listen(false);
+        if (boss != null && android.os.SystemClock.elapsedRealtime() < 300_000L && front().equals(boss.packageName)) openHome(); // it was faster than this service
+    }
+
+    /** [all]: while a phone points, what is pressed, what gets the focus and new pages of every app, also of views an app does not call important
+     *  (a list is often one). Otherwise only the TV's own Home coming up, if it is watched at all. */
+    void listen(boolean all) {
+        android.accessibilityservice.AccessibilityServiceInfo i = getServiceInfo();
+        if (i == null) return;
+        int pages = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, news = AccessibilityEvent.TYPE_VIEW_CLICKED | AccessibilityEvent.TYPE_VIEW_FOCUSED | pages;
+        int every = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
+        i.eventTypes = i.eventTypes & ~news | (all ? news : boss != null ? pages : 0);
+        i.flags = all ? i.flags | every : i.flags & ~every;
+        i.packageNames = all || boss == null ? null : new String[]{boss.packageName};
+        setServiceInfo(i);
+    }
+
+    /** The TV's own Home came up without being asked for from ONCE. Three times in 20 s at most: should ONCE not stay up on this TV, its own Home must. */
+    private void bossUp(AccessibilityEvent e) {
+        if (boss == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null || e.getClassName() == null) return;
+        String page = e.getClassName().toString();
+        if (!boss.packageName.contentEquals(e.getPackageName()) || !page.equals(boss.name) && !page.equals(boss.targetActivity) || visit.equals(boss.packageName)) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (opened[turn] != 0 && now - opened[turn] < 20_000L) return;
+        opened[turn] = now; turn = (turn + 1) % opened.length;
+        if (!DefaultHome.isDefault(this)) openHome();
+    }
+
     /** Someone pressed a key, on the remote or on the phone: a page that moves its focus now is not answering the cursor's last tap. */
     static void used() { Keys k = inst; if (k != null && k.pointer != null) k.pointer.forget(); }
 
@@ -137,6 +189,6 @@ public class Keys extends AccessibilityService {
         dispatchGesture(gb.build(), null, null);
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) { if (pointer != null) pointer.event(e); }
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) { if (pointer != null) pointer.event(e); bossUp(e); }
     @Override public void onInterrupt() {}
 }

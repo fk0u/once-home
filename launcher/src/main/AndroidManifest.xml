@@ -31,6 +31,7 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent> <!-- else Android 11+ hides the TV's own Home, and ONCE takes itself for the default -->
         <package android:name="tech.kousozo.once.arcade" />
         <package android:name="com.google.android.apps.mediashell" /> <!-- Google Cast receiver, for "Cast to this TV" -->
         <intent><action android:name="android.settings.WIFI_DISPLAY_SETTINGS" /></intent>

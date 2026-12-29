@@ -207,8 +207,9 @@ final class Pengaturan extends FrameLayout implements Sheet {
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
         if (HdmiWatch.hasHdmi(home)) toggleRow(I18n.get(lang, "tv.hdmi_auto"), I18n.get(lang, "tv.hdmi_auto_sub"), "hdmi_auto", true);
-        boolean isHome = DefaultHome.isDefault(home);
-        linkRow(I18n.get(lang, isHome ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, "tv.default_home_sub"), () -> { if (!isHome) DefaultHome.ask(home); });
+        boolean isHome = DefaultHome.isDefault(home), byKey = !isHome && DefaultHome.works(home);
+        linkRow(I18n.get(lang, isHome || byKey ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, byKey ? "tv.home_key_off" : "tv.default_home_sub"), () -> {
+            if (byKey) { DefaultHome.want(home, false); refill(); } else if (!isHome) DefaultHome.ask(home); });
         toggleRow(I18n.get(lang, "tv.lite_mode"), I18n.get(lang, "tv.lite_mode_sub"), "lite_mode", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
         toggleRow(I18n.get(lang, "diag.crash_reports"), I18n.get(lang, "diag.crash_reports_sub"), "crash_reports", true);
