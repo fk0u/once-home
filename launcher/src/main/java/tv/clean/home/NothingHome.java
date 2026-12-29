@@ -353,7 +353,7 @@ final class NothingHome extends CleanHome {
             String s = null;
             switch (cutKind.get(i)) {
                 case 0: s = Sheets.Control.ssid(h); break;
-                case 1: for (Inputs.Input in : ports) if (s == null || in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED) s = in.label; break;
+                case 1: for (Inputs.Input in : Inputs.list(h)) if (s == null) s = in.title(); break; // what is on comes first
                 case 3: { int left = h.remote == null ? 0 : h.sleepLeft(); s = left == 0 ? I18n.get(lang, "tv.cc_sleep_timer") : I18n.get(lang, "tv.cc_min_left", String.valueOf(left)); break; }
             }
             if (s != null) cutText.get(i).setText(s);

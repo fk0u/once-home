@@ -156,6 +156,22 @@ final class SendSession {
         ui.postDelayed(tell, 1000);
     }
 
+    /** {n, url}: a link. What the TV can play itself is a show like any other, the rest opens in its app. */
+    private void link(Companion c, JSONObject o) {
+        int n = o.optInt("n");
+        if (n < 1) { say(no("bad")); return; }
+        if (CompanionHttp.kids(c)) { say(no("kids")); return; }
+        FilePull old = files; files = null; show = n;
+        if (old != null) old.close();
+        ui.post(() -> {
+            told = false; seen = 0;
+            String how = CastIn.link(c, o.optString("url"), name());
+            if (!how.equals("show")) { told = true; say(how.isEmpty() ? no("link") : "{\"t\":\"app\"}"); return; }
+            ui.removeCallbacks(tell); ui.postDelayed(tell, 1000);
+        });
+        ui.postDelayed(() -> { if (n == show && !told && !mine()) { told = true; say(no("hidden")); } }, 5000);
+    }
+
     /** Once a second while the show is on, and once when it is over. */
     private final Runnable tell = new Runnable() {
         @Override public void run() {
@@ -213,6 +229,7 @@ final class SendSession {
                 if (t.equals("hi")) hi(o);
                 else if (x == null) return;
                 else if (t.equals("show")) x.show(c, o);
+                else if (t.equals("link")) x.link(c, o);
                 else if (t.equals("ctl")) x.control(o.optString("a"), o.optLong("pos"));
             } catch (JSONException ignored) {}
         }

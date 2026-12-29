@@ -6,8 +6,6 @@ import android.os.SystemClock;
 import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoWSD;
 import java.io.IOException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -15,17 +13,16 @@ import tech.kousozo.tahoetv.core.DiagLog;
 import tech.kousozo.tahoetv.core.Mirror;
 import tech.kousozo.tahoetv.core.PairRequests;
 
-/** A paired phone's screen on this TV (Mirror in core), from its question to the end. One at a time, only from this network and
- *  not in the kids profile. The first time, the viewer allows it here; {@link MirrorActivity} is what they see. */
+/** A paired phone's screen on this TV (Mirror in core), from its request to the end. One at a time, only from this network and
+ *  not in the kids profile; {@link MirrorActivity} is what the viewer sees. */
 final class MirrorSession {
     /** What the session tells the screen, on the main thread. */
     interface Screen { void shape(int w, int h); void first(); void over(); }
 
-    static final int ASKING = 0, WAITING = 1, LIVE = 2, OVER = 3;
-    private static final long QUIET_MS = 8000, ANSWER_MS = 45_000, REFUSED_MS = 60_000;
+    static final int WAITING = 0, LIVE = 1, OVER = 2;
+    private static final long QUIET_MS = 8000;
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static final ExecutorService io = Pools.single("mirror");
-    private static final Map<String, Long> refused = new ConcurrentHashMap<>(); // a phone the viewer just turned down may not ask at once again
     private static volatile MirrorSession now;
 
     final String phone;
@@ -41,7 +38,6 @@ final class MirrorSession {
     private volatile Line line;
     private volatile Screen screen;
     private volatile long heard = SystemClock.elapsedRealtime(), told, asked;
-    private final long born = SystemClock.elapsedRealtime();
     private boolean ready;
     private volatile boolean first;
 
@@ -49,12 +45,10 @@ final class MirrorSession {
 
     static MirrorSession now() { return now; }
 
-    /** POST /mirror {pub, name, w, h}: agrees on a key and opens the screen. Answers {id, pub, ask, fps}. */
+    /** POST /mirror {pub, name, w, h}: agrees on a key and opens the screen. Answers {id, pub, fps}. */
     static NanoHTTPD.Response ask(Companion c, NanoHTTPD.IHTTPSession s, String token) throws Exception {
         JSONObject o = CompanionHttp.small(s, 4096);
         if (o == null || !PairRequests.isLocal(s.getRemoteIpAddress())) return CompanionHttp.badRequest();
-        Long until = refused.get(token);
-        if (until != null && until > SystemClock.elapsedRealtime()) return Companion.json(NanoHTTPD.Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "denied"));
         MirrorSession old = now;
         if (old != null && !old.token.equals(token)) return Companion.json(NanoHTTPD.Response.Status.CONFLICT, new JSONObject().put("error", "busy"));
         Mirror.Key key = new Mirror.Key();
@@ -62,13 +56,12 @@ final class MirrorSession {
         if (box == null) return CompanionHttp.badRequest();
         if (old != null) old.end("");
         MirrorSession m = new MirrorSession(c, token, name(c, token, o.optString("name")), box, side(o, "w"), side(o, "h"));
-        m.stage = c.mirrorAllowed(token) ? WAITING : ASKING;
         now = m;
-        DiagLog.add("mirror", m.stage == ASKING ? "HP minta izin" : "mulai");
+        DiagLog.add("mirror", "mulai");
         ui.post(() -> c.ctx.startActivity(MirrorActivity.intent(c.ctx)));
         ui.postDelayed(() -> { if (m.screen == null) m.end("hidden"); }, 5000); // some TVs don't let an app in the background open a screen
         ui.postDelayed(m::watch, 1000);
-        return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("id", m.id).put("pub", key.offer).put("ask", m.stage == ASKING).put("fps", MirrorPlayer.fps()));
+        return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject().put("id", m.id).put("pub", key.offer).put("fps", MirrorPlayer.fps()));
     }
 
     private static int side(JSONObject o, String k) { return Math.max(1, Math.min(10_000, o.optInt(k, 1))); }
@@ -96,16 +89,7 @@ final class MirrorSession {
     /** The screen is there and can take pictures (or, with null, no longer). */
     void screen(Screen s) { screen = s; }
 
-    void allow() {
-        if (stage != ASKING) return;
-        stage = WAITING; c.allowMirror(token);
-        DiagLog.add("mirror", "diizinkan");
-        begin();
-    }
-
-    void refuse() { refused.put(token, SystemClock.elapsedRealtime() + REFUSED_MS); end("denied"); }
-
-    /** Tells the phone to start, once it is allowed, connected and there is a surface to draw on. */
+    /** Tells the phone to start, once it is connected and there is a surface to draw on. */
     void begin() {
         if (line == null || stage != WAITING || !player.ready()) return;
         synchronized (this) { if (ready) return; ready = true; }
@@ -130,7 +114,6 @@ final class MirrorSession {
     private void watch() {
         if (stage == OVER) return;
         long t = SystemClock.elapsedRealtime();
-        if (stage == ASKING && t - born > ANSWER_MS) { end("no_answer"); return; }
         if (t - heard > QUIET_MS) { end("lost"); return; }
         ui.postDelayed(this::watch, 1000);
     }
@@ -164,7 +147,7 @@ final class MirrorSession {
         switch (m.type) {
             case Mirror.PING: send(l, Mirror.PONG, m.time, ""); break;
             case Mirror.BYE: end(""); break;
-            case Mirror.SHAPE: if (stage != ASKING) shape(m.text()); break;
+            case Mirror.SHAPE: shape(m.text()); break;
             case Mirror.KEY: case Mirror.PICTURE: if (stage == LIVE) player.picture(m.type == Mirror.KEY, m.time, m.frame, Mirror.Message.START); break;
             case Mirror.SOUND: if (stage == LIVE) player.sound(m.frame, Mirror.Message.START); break;
         }

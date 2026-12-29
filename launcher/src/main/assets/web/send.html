@@ -36,6 +36,7 @@
   .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; } .two button { padding:8px 12px; line-height:1.25; }
   #play { background:var(--accent); color:#1c1208; border:0; }
   #note { margin-top:16px; min-height:24px; color:var(--text); } #note.bad { color:#ffb4a6; }
+  #link { display:flex; gap:10px; margin-top:18px; } #link input { flex:1; min-width:0; padding:0 16px; min-height:52px; border-radius:20px; border:1px solid var(--rim); background:var(--card); color:var(--text); font:inherit; } #link button { padding:0 20px; }
   #name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   [hidden] { display:none !important; }
 </style>
@@ -55,6 +56,7 @@
       <p id="dt"></p>
       <button class="go" id="choose"></button>
     </div>
+    <form id="link"><input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="lgo"></button></form>
   </section>
   <section id="now" hidden>
     <h1 id="nt"></h1><p id="name"></p>
@@ -91,7 +93,8 @@ async function start() {
   W = i.words; document.documentElement.lang = i.lang; document.documentElement.dir = i.rtl ? 'rtl' : 'ltr'; document.title = 'ONCE · ' + W['send.title'];
   if (i.tv && i.tv !== 'ONCE') $('tv').textContent = ' · ' + i.tv;
   document.querySelectorAll('.wt').forEach(e => e.textContent = W['send.title']);
-  const text = { s: 'send.sub', dt: 'send.drop', choose: 'show.pick', cs: 'send.code', enter: 'send.code_go', nt: 'show.now', keep: 'send.keep', stop: 'show.stop', more: 'show.more' };
+  const text = { s: 'send.sub', dt: 'send.drop', choose: 'show.pick', cs: 'send.code', enter: 'send.code_go', nt: 'show.now', keep: 'send.keep', stop: 'show.stop', more: 'show.more', lgo: 'send.link_go' };
+  $('url').placeholder = W['send.link']; $('url').setAttribute('aria-label', W['send.link']);
   for (const id in text) $(id).textContent = W[text[id]];
   for (const [id, k] of [['prev', 'show.prev'], ['next', 'show.next'], ['seek', 'show.seek']]) $(id).setAttribute('aria-label', W[k]);
   if (i.ok) { view('pick'); connect(); }
@@ -121,6 +124,7 @@ function connect() {
     if (m.t === 'hi') { if (on && key !== m.key) { over(); note(W['show.ended']); } else if (on) note(''); hi = true; tries = 0; fresh = false; keep(key = m.key); if (files.length && !sent) show(); }
     else if (m.t === 'read') read(w, m);
     else if (m.t === 'state') state(m);
+    else if (m.t === 'app') { over(); $('url').value = ''; note(W['send.link_app']); }
     else if (m.t === 'no') no(m.why);
   };
   w.onclose = () => {
@@ -137,7 +141,7 @@ document.addEventListener('visibilitychange', wake); addEventListener('pageshow'
 
 function no(why) {
   if (why === 'expired') { keep(key = ''); tries = 9; const w = ws; ws = null; if (w) w.close(); over(); view('code'); note(W['send.expired'], true); return; }
-  over(); note(why === 'kids' ? W['show.err_kids'] : why === 'hidden' ? W['mirror.hidden'] : W['photo.err_failed'], true);
+  over(); note(why === 'kids' ? W['show.err_kids'] : why === 'link' ? W['send.link_bad'] : why === 'hidden' ? W['mirror.hidden'] : W['photo.err_failed'], true);
 }
 
 // ---- giving the TV what it asks for
@@ -180,7 +184,8 @@ function take(list) {
   view('now'); paint({ index: 0, loading: true, playing: true, pos: 0, dur: 0 });
   if (!show()) { tries = 0; connect(); }
 }
-function show() { sent = say({ t: 'show', n: n + 1, videos: files.map(isVideo), sizes: files.map(f => f.size), index: 0 }); if (sent) n++; return sent; }
+function show() { if (files[0].link) { sent = say({ t: 'link', n: n + 1, url: files[0].link }); if (sent) n++; return sent; }
+  sent = say({ t: 'show', n: n + 1, videos: files.map(isVideo), sizes: files.map(f => f.size), index: 0 }); if (sent) n++; return sent; }
 
 function state(m) {
   if (m.n !== n || !files.length) return;
@@ -209,7 +214,7 @@ function paint(m) {
 function preview(f) {
   const p = $('film'), i = $('still'); p.pause(); p.removeAttribute('src'); p.load(); p.hidden = i.hidden = true; i.removeAttribute('src');
   if (url) URL.revokeObjectURL(url); url = '';
-  if (!f) return;
+  if (!f || f.link) return;
   url = URL.createObjectURL(f); const e = isVideo(f) ? p : i;
   e.onloadeddata = e.onload = () => { e.hidden = false; }; e.src = url; if (e === p) p.play().catch(() => {});
 }
@@ -221,6 +226,13 @@ function follow(m) {
 }
 
 const ctl = (a, pos) => { if (!say({ t: 'ctl', a, pos: Math.round(pos || 0) })) wake(); }; // a dead line: open a new one
+// A link: from the share menu of another app to the clipboard, and in here.
+$('link').onsubmit = e => {
+  e.preventDefault(); const u = $('url').value.trim(); if (!u) return;
+  files = [{ name: u, link: u, type: /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) ? 'image/x' : 'video/x' }]; pics.clear(); at = -1; sent = false; on = false; $('url').blur(); note(W['show.starting']);
+  view('now'); paint({ index: 0, loading: true, playing: true, pos: 0, dur: 0 });
+  if (!show()) { tries = 0; connect(); }
+};
 $('choose').onclick = $('more').onclick = () => $('file').click();
 $('file').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) take(l); };
 $('play').onclick = () => ctl('toggle'); $('prev').onclick = () => ctl('prev'); $('next').onclick = () => ctl('next');

@@ -382,9 +382,10 @@ final class Sheets {
             panel.addView(t, tl);
             if (mode == WIFI) dev.wifi(); else if (mode == BT) dev.bluetooth(); else if (mode == AUDIO) dev.audioOutputs();
             else for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(home)) {
-                boolean live = in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
-                add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, live ? I18n.get(lang, "tv.clean_connected") : null, () -> { home.closeSheet(); CleanHome.Inputs.open(home, in.id); }).pill().on(live));
+                add(new Item(in.icon(), in.title(), in.device.isEmpty() && !in.on() ? null : in.sub(lang), () -> { home.closeSheet(); CleanHome.Inputs.open(home, in.id); }).pill().on(in.on()));
             }
+            if (mode == INPUT && MyMedia.offered(home)) for (String drive : CleanHome.Inputs.drives(home))
+                add(new Item(R.drawable.ic_usb, drive, I18n.get(lang, "media.title"), () -> { home.closeSheet(); home.openSheet(new MyMedia(home)); }).pill());
         }
 
         @Override public void onClose() { dev.stop(); }
@@ -467,9 +468,7 @@ final class Sheets {
             java.util.List<Item> ports = new java.util.ArrayList<>();
             if (inputs == null) inputs = CleanHome.Inputs.list(h); // once: this is filled again on every volume step
             for (CleanHome.Inputs.Input in : inputs) {
-                boolean on = in.state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
-                ports.add(new Item(in.hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av, in.label, on ? I18n.get(lang, "tv.clean_connected") : I18n.get(lang, "tv.clean_inputs"),
-                        () -> { h.closeSheet(); CleanHome.Inputs.open(h, in.id); }).pill().on(on));
+                ports.add(new Item(in.icon(), in.title(), in.sub(lang), () -> { h.closeSheet(); CleanHome.Inputs.open(h, in.id); }).pill().on(in.on()));
             }
             pairs(ports);
         }
@@ -575,19 +574,21 @@ final class Sheets {
 
     /** A phone on this Wi-Fi asks to connect without a code (#180): approve once with OK, or decline. */
     static final class PairApprove extends Grid {
-        final Companion companion; final String id, device; boolean decided;
+        final Companion companion; final String id, device, code; boolean decided;
 
-        PairApprove(Home h, Companion c, String id, String device) {
+        /** [code]: to type on the phone; null for one that can't. */
+        PairApprove(Home h, Companion c, String id, String device, String code) {
             super(h, 560, Gravity.CENTER);
-            this.companion = c; this.id = id; this.device = device;
+            this.companion = c; this.id = id; this.device = device; this.code = code;
             rebuild();
         }
 
         @Override void fill() {
             Home h = home;
             String lang = TvViewer.get(h).getLanguage();
-            header(I18n.get(lang, "tv.pair_request_eb"), I18n.get(lang, "tv.pair_request_title", device));
-            add(new Item(R.drawable.ic_smartphone, I18n.get(lang, "tv.pair_allow"), I18n.get(lang, "tv.pair_allow_sub"),
+            if (code == null) header(I18n.get(lang, "tv.pair_request_eb"), I18n.get(lang, "tv.pair_request_title", device));
+            else header(I18n.get(lang, "tv.pair_type_on", device), code.substring(0, 3) + " " + code.substring(3));
+            add(new Item(R.drawable.ic_smartphone, I18n.get(lang, "tv.pair_allow"), I18n.get(lang, code == null ? "tv.pair_allow_sub" : "tv.pair_allow_nocode"),
                     () -> { decided = true; companion.approvePair(id); h.closeSheet(); }).wide().on(true));
             add(new Item(R.drawable.ic_lock, I18n.get(lang, "tv.pair_deny"), null,
                     () -> { decided = true; companion.requests.deny(id); h.closeSheet(); }).wide());

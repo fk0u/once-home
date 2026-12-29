@@ -727,36 +727,101 @@ class CleanHome extends FrameLayout {
 
     /** The TV's own inputs (HDMI, AV) from the TV input framework; opening one goes through the TV app. */
     static final class Inputs {
-        static final class Input { String id, label; boolean hdmi; int state; }
+        /** [device]: what is plugged in, as it calls itself or as the viewer named the port; "" when nobody knows. [port]: the socket. */
+        static final class Input { String id, label, port, device = ""; boolean hdmi, antenna; int state;
+            boolean on() { return state == TvInputManager.INPUT_STATE_CONNECTED; }
+            String title() { return device.isEmpty() ? port : device; }
+            /** Under the title: the socket, when the title is what is plugged into it, and whether it is on. */
+            String sub(String lang) {
+                String s = on() ? I18n.get(lang, "tv.clean_connected") : device.isEmpty() ? I18n.get(lang, "tv.clean_inputs") : "";
+                return device.isEmpty() ? s : s.isEmpty() ? port : port + " · " + s;
+            }
+            int icon() {
+                switch (tech.kousozo.tahoetv.core.HdmiPorts.kind(device.isEmpty() ? port : device)) {
+                    case "console": return R.drawable.ic_gamepad_2;
+                    case "sound": return R.drawable.ic_volume_2;
+                    case "computer": return R.drawable.ic_monitor;
+                    default: return antenna ? R.drawable.ic_tv : hdmi ? R.drawable.clean_ic_input : R.drawable.clean_ic_av;
+                }
+            }
+        }
 
         static boolean any(Context c) { return !list(c).isEmpty(); }
 
+        private static List<Input> last; private static long lastAt;
+        /** Something was plugged in, switched on or renamed. */
+        static void stale() { last = null; }
+
+        /** The sockets with something on, first; the others keep the TV's order. Main thread. */
         static List<Input> list(Context c) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (last != null && now - lastAt < 3000) return new ArrayList<>(last); // one drawing of Home asks several times
+            last = read(c); lastAt = now;
+            return new ArrayList<>(last);
+        }
+
+        private static List<Input> read(Context c) {
             List<Input> out = new ArrayList<>();
             try {
                 TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
                 if (tim == null) return out;
                 boolean named = android.os.Build.VERSION.SDK_INT >= 24; // Android 6 has no names or hiding of the viewer's own
-                for (TvInputInfo info : tim.getTvInputList()) {
-                    if (!info.isPassthroughInput() || info.getParentId() != null || named && info.isHidden(c)) continue;
+                List<TvInputInfo> all = tim.getTvInputList();
+                for (TvInputInfo info : all) {
+                    // a tuner that is hardware (the TV's aerial socket) has /HW and a number in its id; an app with channels of its own has not
+                    boolean antenna = info.getType() == TvInputInfo.TYPE_TUNER && info.getId().matches(".*/HW\\d+");
+                    if (!info.isPassthroughInput() && !antenna || info.getParentId() != null || named && info.isHidden(c)) continue;
                     Input in = new Input();
-                    in.id = info.getId();
+                    in.id = info.getId(); in.antenna = antenna;
                     in.hdmi = info.getType() == TvInputInfo.TYPE_HDMI;
                     CharSequence l = info.loadLabel(c);
-                    String label = l == null ? info.getId() : l.toString();
-                    if (in.hdmi && !label.toUpperCase(Locale.ROOT).contains("HDMI")) label = "HDMI " + label;
+                    in.port = l == null ? info.getId() : l.toString();
+                    if (in.hdmi && !in.port.toUpperCase(Locale.ROOT).contains("HDMI")) in.port = "HDMI " + in.port;
                     CharSequence custom = named ? info.loadCustomLabel(c) : null;
-                    if (custom != null && custom.length() > 0 && !"null".equals(custom.toString()) && !custom.toString().equals(label)) label = custom + " · " + label;
-                    in.label = label;
-                    in.state = in.hdmi ? tim.getInputState(in.id) : -1;
+                    if (custom != null && custom.length() > 0 && !"null".equals(custom.toString()) && !custom.toString().equals(in.port)) in.device = custom.toString();
+                    // over CEC the device behind the socket is an input of its own, with the name it gives itself
+                    else for (TvInputInfo d : all) if (info.getId().equals(d.getParentId())) { CharSequence n = d.loadLabel(c); if (n != null && n.length() > 0 && !in.port.contentEquals(n)) { in.device = n.toString().trim(); break; } }
+                    in.label = in.device.isEmpty() ? in.port : in.device + " · " + in.port;
+                    in.state = antenna ? -1 : tim.getInputState(in.id);
                     out.add(in);
                 }
+            } catch (RuntimeException ignored) {}
+            java.util.Collections.sort(out, (x, y) -> Boolean.compare(y.on(), x.on())); // stable
+            return out;
+        }
+
+        /** Those with something on: what Home offers by itself. */
+        static List<Input> live(Context c) { List<Input> l = list(c); for (java.util.Iterator<Input> i = l.iterator(); i.hasNext(); ) if (!i.next().on()) i.remove(); return l; }
+
+        /** USB drives and cards that can be read now. */
+        static List<String> drives(Context c) {
+            List<String> out = new ArrayList<>();
+            if (android.os.Build.VERSION.SDK_INT < 24) return out;
+            android.os.storage.StorageManager sm = (android.os.storage.StorageManager) c.getSystemService(Context.STORAGE_SERVICE);
+            if (sm != null) try {
+                for (android.os.storage.StorageVolume v : sm.getStorageVolumes()) if (v.isRemovable() && !v.isPrimary() && v.getState().startsWith("mounted")) out.add(String.valueOf(v.getDescription(c)));
             } catch (RuntimeException ignored) {}
             return out;
         }
 
+        /** The one source that is on, or the list of them all. */
+        static void pick(Home h) {
+            List<Input> on = live(h);
+            if (on.size() == 1 && drives(h).isEmpty()) open(h, on.get(0).id); else h.openSheet(new Sheets.Popup(h, Sheets.Popup.INPUT));
+        }
+
+        private static boolean passthrough(Context c, String id) {
+            TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
+            TvInputInfo in = tim == null ? null : tim.getTvInputInfo(id);
+            return in == null || in.isPassthroughInput();
+        }
+
         static void open(Home h, String id) {
-            android.net.Uri uri = TvContract.buildChannelUriForPassthroughInput(id);
+            boolean antenna = id.matches(".*/HW\\d+") && !passthrough(h, id);
+            android.net.Uri uri = antenna ? TvContract.buildChannelsUriForInput(id) : TvContract.buildChannelUriForPassthroughInput(id);
+            if (antenna) { // the TV's own app shows it, on the channel it was on
+                try { h.startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (RuntimeException ignored) {}
+            }
             try { h.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "vnd.android.cursor.item/channel").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
             catch (RuntimeException e) {
                 try { h.startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }

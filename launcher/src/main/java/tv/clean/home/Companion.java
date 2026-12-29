@@ -15,6 +15,7 @@ import java.net.NetworkInterface;
 import java.security.SecureRandom;
 import java.util.*;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.Protocol;
 
@@ -107,6 +108,7 @@ final class Companion extends NanoWSD {
         try { start((int) PING_INTERVAL_MS + 20_000, true); } // a quiet phone speaks only when pinged: NanoHTTPD's own 5 s would hang up on it before that
         catch (IOException e) { return; }
         registerNsd();
+        CastIn.start(this);
         pingExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
         syncTunnels();
         pingExec.scheduleAtFixedRate(this::heartbeat, PING_INTERVAL_MS, PING_INTERVAL_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -159,6 +161,7 @@ final class Companion extends NanoWSD {
         for (tech.kousozo.tahoetv.core.TunnelClient c : tunnels.values()) { try { c.close(); } catch (Exception ignored) {} }
         tunnels.clear();
         out.shutdownNow();
+        CastIn.stop();
         stop();
         try { ((NsdManager) ctx.getSystemService(Context.NSD_SERVICE)).unregisterService(nsdReg); } catch (Exception ignored) {}
     }
@@ -180,14 +183,6 @@ final class Companion extends NanoWSD {
         try { return new JSONObject(prefs.getString("token_meta", "{}")); }
         catch (Exception ignored) { return new JSONObject(); }
     }
-    /** May this phone show its screen here without the TV asking? Kept with its pairing, so unpairing forgets it. */
-    boolean mirrorAllowed(String token) { JSONObject m = tokenMeta().optJSONObject(token); return m != null && m.optBoolean("mirror"); }
-    void allowMirror(String token) {
-        JSONObject all = tokenMeta(), m = all.optJSONObject(token);
-        try { all.put(token, (m == null ? new JSONObject() : m).put("mirror", true)); } catch (org.json.JSONException e) { return; }
-        prefs.edit().putString("token_meta", all.toString()).apply();
-    }
-
     boolean authed(IHTTPSession s) { return token(s) != null; }
 
     /** The phone this request comes from, null when it is not paired. */
@@ -327,22 +322,73 @@ final class Companion extends NanoWSD {
         return token;
     }
 
-    /** POST /pair/request {deviceName}: a phone on this Wi-Fi asks to connect without a code (#180). The TV shows an
-     *  approval sheet; nothing is granted until the viewer presses OK. Local addresses only. */
+    /** POST /pair/request {deviceName, code}: a phone on this Wi-Fi asks to connect (#180). With [code] it can type one that the TV
+     *  shows: the "hex" of the TV's own remote service, which opens every app to ONCE's remotes too ({@link SystemRemote}), else
+     *  ONCE's "digits". OK on the approval sheet does as well. From a phone that is in already it asks for those keys only, and
+     *  the answer is "ready" or "none" when there is nothing to type. Local addresses only. */
     Response pairRequest(IHTTPSession s) throws Exception {
         String ip = String.valueOf(s.getRemoteIpAddress());
         if (!tech.kousozo.tahoetv.core.PairRequests.isLocal(ip)) return json(Response.Status.FORBIDDEN, new JSONObject().put("error", "hanya dari Wi-Fi yang sama"));
         String name = "HP";
-        try { String b = body(s, 1024); if (!b.isEmpty()) name = new JSONObject(b).optString("deviceName", "HP"); } catch (Exception ignored) {}
+        boolean types = false, in = authed(s);
+        try { String b = body(s, 1024); if (!b.isEmpty()) { JSONObject o = new JSONObject(b); name = o.optString("deviceName", "HP"); types = o.optBoolean("code"); } } catch (Exception ignored) {}
+        SystemRemote sys = SystemRemote.get(ctx);
+        if (in && !sys.canAsk()) return json(Response.Status.OK, new JSONObject().put("state", sys.ready() ? "ready" : "none"));
+        long wait = guard.locked();
+        if (types && wait > 0) return json(Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "terlalu banyak kode salah").put("retry_after", wait));
         tech.kousozo.tahoetv.core.PairRequests.Request req = requests.request(ip, name, System.currentTimeMillis());
         if (req == null) return json(Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "permintaan lain masih menunggu"));
-        tech.kousozo.tahoetv.core.DiagLog.add("pair", "permintaan tanpa kode dari " + ip + " (" + req.getDeviceName() + ")");
-        Context owner = screen.get();
-        if (owner instanceof Home) {
-            Home h = (Home) owner;
-            h.runOnUiThread(() -> h.openSheet(new Sheets.PairApprove(h, this, req.getId(), req.getDeviceName())));
+        boolean hex = types && sys.ask(req.getId());
+        tech.kousozo.tahoetv.core.DiagLog.add("pair", "permintaan dari " + ip + " (" + req.getDeviceName() + "), " + (hex ? "kode TV" : types ? "kode ONCE" : "tanpa kode"));
+        if (in && !hex) { requests.close(req.getId()); return json(Response.Status.OK, new JSONObject().put("state", "none")); }
+        if (!hex) { asking = req; askingCode = types; home(h -> h.bring("pair")); }
+        JSONObject o = new JSONObject().put("id", req.getId()).put("expiresIn", 120);
+        if (types) o.put("kind", hex ? "hex" : "digits");
+        return json(Response.Status.OK, o);
+    }
+
+    private volatile tech.kousozo.tahoetv.core.PairRequests.Request asking;
+    private volatile boolean askingCode;
+
+    /** The sheet for the phone that is waiting, or null when none is. */
+    Sheets.PairApprove approval(Home h) {
+        tech.kousozo.tahoetv.core.PairRequests.Request r = asking;
+        return r == null || requests.pending(r.getId()) == null ? null : new Sheets.PairApprove(h, this, r.getId(), r.getDeviceName(), askingCode ? guard.current(150_000) : null);
+    }
+
+    /** The TV's own sockets, for a phone. [open]: go to this one. Main thread. */
+    JSONObject inputs(String open) throws JSONException {
+        List<CleanHome.Inputs.Input> l = CleanHome.Inputs.list(ctx);
+        JSONArray a = new JSONArray();
+        for (CleanHome.Inputs.Input in : l) {
+            if (in.id.equals(open)) home(h -> CleanHome.Inputs.open(h, in.id));
+            a.put(new JSONObject().put("id", in.id).put("name", in.title()).put("port", in.port).put("on", in.on()).put("kind", in.antenna ? "antenna" : tech.kousozo.tahoetv.core.HdmiPorts.kind(in.title())));
         }
-        return json(Response.Status.OK, new JSONObject().put("id", req.getId()).put("expiresIn", 60));
+        return new JSONObject().put("inputs", a);
+    }
+
+    private void home(Cb<Home> then) { Context o = screen.get(); if (o instanceof Home) { Home h = (Home) o; h.runOnUiThread(() -> then.accept(h)); } }
+
+    /** POST /pair/code {id, code}: what was typed on the phone for that request. 403 = wrong, 410 = that code is no longer on the TV. */
+    Response pairCode(IHTTPSession s) throws Exception {
+        JSONObject o = CompanionHttp.small(s, 256);
+        String ip = String.valueOf(s.getRemoteIpAddress());
+        if (o == null) return CompanionHttp.badRequest();
+        String id = o.optString("id"), code = o.optString("code").trim();
+        tech.kousozo.tahoetv.core.PairRequests.Request req = requests.pending(id);
+        if (req == null || !req.getIp().equals(ip)) return json(Response.Status.GONE, new JSONObject().put("error", "over"));
+        tech.kousozo.tahoetv.core.TvRemote.Typed t = SystemRemote.get(ctx).type(id, code);
+        boolean right = t == tech.kousozo.tahoetv.core.TvRemote.Typed.RIGHT, over = t == tech.kousozo.tahoetv.core.TvRemote.Typed.OVER;
+        if (!right && (t == null || code.length() == 6)) { // ONCE's own code; a wrong one of the TV's counts here too
+            tech.kousozo.tahoetv.core.PairGuard.Result r = guard.check(t == null ? code : null);
+            right = r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Ok;
+            over |= r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Locked;
+        }
+        if (over || right) { requests.close(id); home(h -> { if (h.sheet instanceof Sheets.PairApprove) h.closeSheet(); }); }
+        if (!right) return json(over ? Response.Status.GONE : Response.Status.FORBIDDEN, new JSONObject().put("error", over ? "over" : "wrong"));
+        String mine = token(s);
+        tech.kousozo.tahoetv.core.DiagLog.add("pair", (mine == null ? "HP baru dipasangkan: " : "tombol di semua aplikasi dibuka oleh ") + req.getDeviceName());
+        return json(Response.Status.OK, new JSONObject().put("token", mine != null ? mine : issueToken(req.getDeviceName(), ip)).put("id", deviceId()).put("name", tvName()).put("role", "owner"));
     }
 
     /** GET /pair/status?id=…: what the viewer decided (the token is delivered once). */
@@ -353,7 +399,7 @@ final class Companion extends NanoWSD {
         JSONObject o = new JSONObject();
         if (st instanceof tech.kousozo.tahoetv.core.PairRequests.Status.Approved) {
             o.put("state", "approved").put("token", ((tech.kousozo.tahoetv.core.PairRequests.Status.Approved) st).getToken())
-                    .put("id", deviceId()).put("name", "ONCE").put("role", "owner");
+                    .put("id", deviceId()).put("name", tvName()).put("role", "owner");
         } else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Pending.INSTANCE) o.put("state", "pending");
         else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Denied.INSTANCE) o.put("state", "denied");
         else o.put("state", "expired");
@@ -466,6 +512,7 @@ final class Companion extends NanoWSD {
             if (!ok) { try { close(WebSocketFrame.CloseCode.PolicyViolation, "pair first", false); } catch (IOException ignored) {} return; }
             lastSeenMs = System.currentTimeMillis();
             sockets.add(this);
+            SystemRemote.get(ctx).warm();
             sendAsync(welcomePayload());
             ui.post(() -> { String m = l.state().toString(); sendAsync(m); });
             long cutoff = System.currentTimeMillis() - 10 * 60_000L;

@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Phase F: Wi-Fi and Bluetooth inside ONCE Settings -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Cast from other apps (DLNA): hear their search on the Wi-Fi -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="s" />
@@ -33,6 +35,7 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent> <!-- else Android 11+ hides the TV's own Home, and ONCE takes itself for the default -->
         <package android:name="tech.kousozo.once.arcade" />
+        <package android:name="com.google.android.tv.remote.service" /> <!-- the TV's own remote service: with the code it shows, ONCE's phone remote works in every app -->
         <package android:name="com.google.android.apps.mediashell" /> <!-- Google Cast receiver, for "Cast to this TV" -->
         <intent><action android:name="android.settings.WIFI_DISPLAY_SETTINGS" /></intent>
     </queries>

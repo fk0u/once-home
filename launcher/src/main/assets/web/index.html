@@ -135,7 +135,7 @@ async function pair(code) {
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onopen = () => { retry = 0; $('#dot').classList.add('on'); };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'input_blocked') toast('Di aplikasi lain, izinkan dulu: TV → Pengaturan → Remote HP di aplikasi lain'); if (m.t === 'typing') typing(m.field); } catch (x) {} };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'input_blocked') toast('Untuk aplikasi lain, sambungkan sekali dengan kode dari aplikasi ONCE di HP, atau di TV: Pengaturan → Remote HP di aplikasi lain'); if (m.t === 'typing') typing(m.field); } catch (x) {} };
   ws.onclose = e => {
     $('#dot').classList.remove('on');
     if (e.reason === 'pair first' || e.reason === 'unpaired') return logout();

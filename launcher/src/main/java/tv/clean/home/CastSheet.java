@@ -17,7 +17,8 @@ import tech.kousozo.tahoetv.core.I18n;
 
 /** "Cast to this TV": the receivers this TV really has, and how to reach each from a phone or laptop. ONCE is not a Cast,
  *  AirPlay or Miracast receiver itself (docs/ROADMAP-4.1.md says why); it opens the one that is. Photos and
- *  videos need none: ONCE's own page in a browser shows them here ({@link SendSheet}). */
+ *  videos need none: ONCE's own page in a browser shows them here ({@link SendSheet}), and apps that can play to a
+ *  TV over DLNA find ONCE by themselves ({@link CastIn}). */
 final class CastSheet extends FrameLayout implements Sheet {
     private static final class Way {
         final int icon; final String title, sub, how; final Runnable go;
@@ -66,6 +67,7 @@ final class CastSheet extends FrameLayout implements Sheet {
         ways.add(new Way(R.drawable.ic_smartphone, I18n.get(lang, "tv.cast_web"), I18n.get(lang, "tv.cast_web_sub"), I18n.get(lang, "tv.cast_web_how"), () -> { home.closeSheet(); home.openSheet(new SendSheet(home)); }));
         ways.add(new Way(R.drawable.ic_image, I18n.get(lang, "tv.cast_once"), I18n.get(lang, "tv.cast_once_sub"), I18n.get(lang, "tv.cast_once_how"), () -> { home.closeSheet(); home.openPair(); }));
         ways.add(new Way(R.drawable.ic_screen_share, I18n.get(lang, "mirror.title"), I18n.get(lang, "tv.cast_mirror_sub"), I18n.get(lang, "tv.cast_mirror_how"), () -> { home.closeSheet(); home.openPair(); }));
+        if (CastIn.running()) ways.add(new Way(R.drawable.ic_play, I18n.get(lang, "tv.cast_apps"), I18n.get(lang, "tv.cast_apps_sub"), I18n.get(lang, "tv.cast_apps_how", CastIn.name()), null));
         String title = I18n.get(lang, "tv.cast_airplay");
         ApplicationInfo air = airplay(pm);
         if (air != null) {

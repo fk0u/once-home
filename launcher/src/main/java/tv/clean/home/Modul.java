@@ -27,7 +27,7 @@ final class Modul {
         switch (type) {
             case "weather": return R.drawable.ic_cloud_sun; case "calendar": return R.drawable.ic_calendar; case "prayer": return R.drawable.ic_moon_star;
             case "media": return R.drawable.ic_music; case "football": return R.drawable.ic_ball; case "rates": return R.drawable.ic_trending;
-            case "onnow": return R.drawable.ic_tv; case "countdown": return R.drawable.ic_clock; case "note": return R.drawable.ic_note; default: return R.drawable.ic_globe;
+            case "onnow": return R.drawable.ic_tv; case "sources": return R.drawable.clean_ic_input; case "countdown": return R.drawable.ic_clock; case "note": return R.drawable.ic_note; default: return R.drawable.ic_globe;
         }
     }
 
@@ -40,6 +40,7 @@ final class Modul {
         if (s != null) return l;
         List<Modules.Item> out = new ArrayList<>();
         for (Modules.Item i : l) if (Cfg.p(c).getBoolean("w_" + i.getType(), true)) out.add(i);
+        if (CleanHome.Inputs.any(c)) out.add(CleanHome.Inputs.live(c).isEmpty() ? out.size() : 0, new Modules.Item("sources", "", "", "sources")); // a TV with sockets, not a stick
         return out;
     }
 
@@ -142,6 +143,15 @@ final class Modul {
                 break;
             }
             case "onnow": onNow(h, c, lang); break;
+            case "sources": {
+                List<CleanHome.Inputs.Input> l = CleanHome.Inputs.list(h); List<String> usb = MyMedia.offered(h) ? CleanHome.Inputs.drives(h) : new ArrayList<>();
+                if (l.isEmpty() && usb.isEmpty()) { c.sub = I18n.get(lang, "mod.nothing"); break; }
+                c.open = () -> CleanHome.Inputs.pick(h);
+                if (!l.isEmpty()) { c.icon = l.get(0).icon(); c.big = l.get(0).title(); c.sub = l.get(0).sub(lang); } else { c.icon = R.drawable.ic_usb; c.big = usb.remove(0); }
+                for (int i = 1; i < l.size() && i < 4; i++) c.lines.add(l.get(i).device.isEmpty() ? l.get(i).port : l.get(i).device + "  ·  " + l.get(i).port);
+                c.lines.addAll(usb);
+                break;
+            }
             case "countdown": {
                 Long left = Modules.daysLeft(it.getValue(), LocalDate.now(ZoneId.of(h.zone().getID())));
                 if (!it.getText().isEmpty()) c.head = it.getText();
