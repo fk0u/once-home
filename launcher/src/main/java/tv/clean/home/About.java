@@ -129,7 +129,7 @@ final class About extends FrameLayout implements Sheet {
                 String safeVer = rel.getVersion().replaceAll("[^a-zA-Z0-9._-]+", "_");
                 File apk = new File(home.getCacheDir(), "update-" + safeVer + ".apk");
                 Updates.download(picked.getSecond(), apk, picked.getThird(), p -> {
-                    post(() -> status.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "update.downloading_pct", rel.getVersion(), String.valueOf(p))));
+                    post(() -> status.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "update.downloading_pct", String.valueOf(p))));
                     return kotlin.Unit.INSTANCE;
                 });
                 post(() -> status.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "update.install_confirm")));
