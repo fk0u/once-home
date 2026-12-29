@@ -111,10 +111,30 @@ final class LiveGrid {
     void show(List<LocalTv.Entry> list) {
         if (list != chans) chanCells.clear(); // a new list: old cells (and their logos) can go
         chans = list;
-        int focusRow = 0;
         View f = a.getCurrentFocus();
-        if (f != null && f.getTag() instanceof Object[]) focusRow = (int) ((Object[]) f.getTag())[2];
-        rebuild(focusRow, -1);
+        Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
+        int row = on != null ? list.indexOf(on[0]) : 0; // the list may come back in another order
+        if (row < 0) redraw(Math.min((int) on[2], Math.max(0, list.size() - 1)), null); // that channel is gone
+        else redraw(row, on != null ? (Epg.Programme) on[1] : null);
+    }
+
+    private Epg.Programme keep; // found again by itself where it still exists: narrow cells are drawn wider than their time
+    /** Channel 000 (the first row) changed: redraw around the programme the viewer is on. False when they are far down the list; ask again later. */
+    boolean onceChanged() {
+        if (chans.isEmpty() || chans.get(0) != LiveTv.ONCE_CHANNEL) return true;
+        View f = a.getCurrentFocus();
+        Object[] on = f != null && f.getTag() instanceof Object[] ? (Object[]) f.getTag() : null;
+        int row = on != null ? (int) on[2] : f == null ? 0 : -1; // focus outside the grid stays there
+        if (row >= BATCH) return false;
+        redraw(row, on != null ? (Epg.Programme) on[1] : null);
+        return true;
+    }
+
+    /** New data under the viewer: every row again, with focus on the programme [p] they were on. */
+    private void redraw(int row, Epg.Programme p) {
+        keep = p;
+        rebuild(row, p != null ? Math.max(0, x(p.getStart().toEpochMilli())) : -1);
+        keep = null;
     }
 
     /** Draw the ruler and every row for the current window; focus [row], at the cell under [atX] (or the one on air). */
@@ -162,7 +182,7 @@ final class LiveGrid {
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(chanW - px(6), -1); cl.setMarginEnd(px(6));
             r.addView(c, cl);
             // programmes inside the window; one "no schedule" block when the guide has none
-            List<Epg.Programme> s = Live.epg == null ? new ArrayList<>() : Live.epg.schedule(e.getName(), from, e.getChannel().getTvgId());
+            List<Epg.Programme> s = Epg.of(Live.epg).schedule(e.getName(), from, e.getChannel().getTvgId());
             List<Epg.Programme> in = new ArrayList<>();
             for (Epg.Programme p : s) if (p.getStart().isBefore(to)) in.add(p);
             int used = 0;
@@ -177,7 +197,7 @@ final class LiveGrid {
                 int w = Math.max(px(8), x1 - used);
                 View b = cell(e, p, i, w, now);
                 r.addView(b, new LinearLayout.LayoutParams(w, -1));
-                if (i == row && (want[0] == null || (atX >= 0 ? used <= atX : !p.getStart().isAfter(now)))) want[0] = b;
+                if (i == row && (want[0] == null || p.equals(keep) || (!in.contains(keep) && (atX >= 0 ? used <= atX : !p.getStart().isAfter(now))))) want[0] = b;
                 used += w;
             }
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, rowH); rp.bottomMargin = px(6);
@@ -190,7 +210,7 @@ final class LiveGrid {
     View chanCell(LocalTv.Entry e, int i) {
             LinearLayout c = new LinearLayout(a); c.setGravity(Gravity.CENTER_VERTICAL);
             c.setPadding(px(14), 0, px(14), 0); c.setBackground(a.box(0x0FFFFFFF, 10, 0, 0));
-            TextView num = a.t(String.valueOf(i + 1), 21, 500, 0x80FFFFFF);
+            TextView num = a.t(String.valueOf(chans.get(0) == LiveTv.ONCE_CHANNEL ? i : i + 1), 21, 500, 0x80FFFFFF);
             c.addView(num, new LinearLayout.LayoutParams(px(46), -2));
             FrameLayout lb = new FrameLayout(a);
             android.widget.ImageView lg = new android.widget.ImageView(a); lg.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -255,7 +275,7 @@ final class LiveGrid {
         iDesc.setText(p != null && p.getDesc() != null ? p.getDesc() : "");
         iDesc.setVisibility(iDesc.getText().length() == 0 ? View.GONE : View.VISIBLE);
         Epg.Programme n = null;
-        if (p != null && Live.epg != null) for (Epg.Programme q : Live.epg.schedule(e.getName(), p.getStop(), e.getChannel().getTvgId()))
+        if (p != null) for (Epg.Programme q : Epg.of(Live.epg).schedule(e.getName(), p.getStop(), e.getChannel().getTvgId()))
             if (!q.getStart().isBefore(p.getStop())) { n = q; break; }
         iNext.setText(n != null ? I18n.get(lang, "tv.guide_next_lbl") + "  " + hm.format(n.getStart()) + "  " + n.getTitle() : "");
         a.cur = e;

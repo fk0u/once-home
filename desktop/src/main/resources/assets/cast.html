@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ONCE</title>
+<style>
+  :root { color-scheme:dark; --bg:#15100d; --card:#211a16; --rim:rgba(255,246,236,.16); --text:#fff6ec; --dim:rgba(255,246,236,.72); --accent:#f3a34e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,system-ui,sans-serif; }
+  main { max-width:560px; min-height:100vh; margin:0 auto; padding:32px 24px; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+  .brand { font-weight:700; letter-spacing:.06em; font-size:14px; color:var(--accent); }
+  h1 { font-size:30px; line-height:1.15; margin:0; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  p { margin:0; color:var(--dim); }
+  button { font:inherit; font-weight:700; cursor:pointer; border:0; border-radius:20px; min-height:54px; padding:0 24px; background:var(--accent); color:#1c1208; }
+  button:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+  #stop { background:var(--card); color:var(--text); border:1px solid var(--rim); }
+  #view { width:100%; aspect-ratio:16/9; background:#000; border-radius:22px; object-fit:contain; }
+  #note { min-height:24px; color:var(--text); } #note.bad { color:#ffb4a6; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">ONCE</div>
+  <h1 id="title"></h1>
+  <p id="sub"></p>
+  <video id="view" muted playsinline hidden></video>
+  <p id="note" role="status" aria-live="polite"></p>
+  <button id="go"></button>
+  <button id="stop" hidden></button>
+</main>
+<script>
+// Nothing leaves this computer from here: the pictures go to ONCE's socket on this same computer, and ONCE sends them to the TV.
+const C = /*CONFIG*/null, W = C.words, $ = id => document.getElementById(id);
+document.documentElement.lang = C.lang; document.documentElement.dir = C.rtl ? 'rtl' : 'ltr';
+$('title').textContent = W.title; $('sub').textContent = W.sub; $('go').textContent = W.go; $('stop').textContent = W.stop;
+const note = (m, bad) => { $('note').textContent = m || ''; $('note').className = bad ? 'bad' : ''; };
+const blob = f => URL.createObjectURL(new Blob(['(' + f + ')()'], { type: 'text/javascript' }));
+let stream = null, worker = null, sound = null, over = false;
+
+/** The pictures: from the browser's capture, through its H.264 encoder, to ONCE. In a worker, because a page behind another window sleeps. */
+function pictures() {
+  let ws, enc = null, w = 0, h = 0, fps = 30, rate = 3e6, whole = true, live = false, codec = 0, can, g, last = 0, drawn = 0, count = 0, size = [0, 0];
+  const CODECS = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42e01f'];
+  const say = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+  const fail = why => { postMessage({ t: 'end', why }); say({ t: 'stop' }); };
+  // its own shape, not larger than a TV's decoder takes, in the steps of 16 every encoder takes
+  const fit = (a, b) => { const top = codec === 3 ? [1280, 720] : [1920, 1088], k = Math.min(1, top[0] / a, top[1] / b), s = v => Math.max(16, Math.round(v * k / 16) * 16); return [s(a), s(b)]; };
+  const config = () => ({ codec: CODECS[codec], width: w, height: h, bitrate: rate, framerate: fps, latencyMode: 'realtime', avc: { format: 'annexb' } });
+  async function shape(a, b) {
+    size = [a, b]; if (enc) { enc.close(); enc = null; }
+    for (;; codec++) {
+      if (codec >= CODECS.length) return fail('cast.browser');
+      [w, h] = fit(a, b);
+      try { if ((await VideoEncoder.isConfigSupported(config())).supported) break; } catch (e) {}
+    }
+    const e = new VideoEncoder({ output: c => {
+      if (e !== enc || !live) return;
+      const m = new Uint8Array(1 + c.byteLength); m[0] = c.type === 'key' ? 75 : 80; c.copyTo(m.subarray(1)); if (ws.readyState === 1) ws.send(m);
+    }, error: x => { console.warn(x); if (e === enc) { enc = null; if (++codec < CODECS.length) size = [0, 0]; else fail('cast.browser'); } } });
+    e.configure(config()); can = new OffscreenCanvas(w, h); g = can.getContext('2d', { alpha: false }); whole = true; if (live) say({ t: 'size', w, h }); enc = e;
+  }
+  function draw() {
+    const f = new VideoFrame(can, { timestamp: Math.round(performance.now() * 1000) });
+    enc.encode(f, { keyFrame: whole }); whole = false; f.close(); drawn = performance.now();
+  }
+  let busy = false;
+  async function take(f) {
+    try {
+      if (!ws) { connect([f.displayWidth, f.displayHeight]); }
+      const now = performance.now();
+      // the encoder needs a second or two to wake up: that goes on while the TV opens its screen
+      if (busy || !live && count || now - last < 1000 / fps * .8 || enc && enc.encodeQueueSize > 2) return; // late is worse than fewer
+      if (!enc || Math.abs(f.displayWidth - size[0]) > 1 || Math.abs(f.displayHeight - size[1]) > 1) { busy = true; await shape(f.displayWidth, f.displayHeight); busy = false; if (!enc) return; }
+      last = now; g.drawImage(f, 0, 0, w, h); draw(); count++;
+    } finally { f.close(); }
+  }
+  // a screen that stands still brings no pictures: draw the last one again when the TV asks for a whole one
+  setInterval(() => { if (enc && live && whole && count && performance.now() - drawn > 150) draw(); }, 200);
+  function connect(s) {
+    ws = new WebSocket(self.at); ws.binaryType = 'arraybuffer';
+    ws.onopen = () => say({ t: 'hi', w: s[0], h: s[1] });
+    ws.onmessage = e => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'go') { fps = m.fps; rate = m.bitrate; live = true; if (enc) { say({ t: 'size', w, h }); try { enc.configure(config()); } catch (x) {} } whole = true; postMessage({ t: 'live' }); }
+      else if (m.t === 'key') whole = true;
+      else if (m.t === 'rate') { rate = m.bitrate; if (enc) try { enc.configure(config()); } catch (x) {} }
+      else postMessage(m);
+    };
+    ws.onclose = () => postMessage({ t: 'end', why: '' });
+  }
+  async function read(r) { for (;;) { const { value, done } = await r.read(); if (done) break; take(value).catch(x => console.warn(x)); } }
+  onmessage = e => {
+    const m = e.data;
+    if (m.t === 'open') { self.at = m.at; if (m.readable) read(m.readable.getReader()); else if (m.track) read(new MediaStreamTrackProcessor({ track: m.track }).readable.getReader()); }
+    else if (m.t === 'frame') take(m.frame).catch(x => console.warn(x));
+    else if (m.t === 'sound') { if (live && ws.readyState === 1) ws.send(m.data); }
+    else if (m.t === 'stop') { say({ t: 'stop' }); setTimeout(() => ws && ws.close(), 300); }
+  };
+}
+
+/** The sound, in pieces of 20 ms: 16 bit, left and right. */
+function ears() {
+  registerProcessor('once', class extends AudioWorkletProcessor {
+    constructor() { super(); this.fresh(); }
+    fresh() { this.b = new Uint8Array(1 + 960 * 4); this.b[0] = 65; this.v = new DataView(this.b.buffer); this.n = 0; }
+    process(input) {
+      const i = input[0]; if (!i.length) return true;
+      const l = i[0], r = i[1] || l, s = x => Math.max(-32768, Math.min(32767, Math.round(x * 32767)));
+      for (let k = 0; k < l.length; k++) {
+        this.v.setInt16(1 + this.n * 4, s(l[k]), true); this.v.setInt16(3 + this.n * 4, s(r[k]), true);
+        if (++this.n === 960) { this.port.postMessage(this.b, [this.b.buffer]); this.fresh(); }
+      }
+      return true;
+    }
+  });
+}
+
+async function start() {
+  note('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.VideoEncoder) { note(W['cast.browser'], true); return; }
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 60, max: 60 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include', surfaceSwitching: 'include', selfBrowserSurface: 'exclude', monitorTypeSurfaces: 'include' });
+  } catch (e) { if (e.name === 'NotAllowedError' && !/system/i.test(e.message)) { note(W['cast.pick'], true); } else note(W['cast.denied'], true); return; }
+  $('go').hidden = true; $('stop').hidden = false; note(W['mirror.connecting']);
+  const v = stream.getVideoTracks()[0]; v.contentHint = 'detail'; v.onended = () => stop();
+  $('view').srcObject = stream; $('view').hidden = false; $('view').play().catch(() => {});
+  worker = new Worker(blob(pictures)); worker.onmessage = e => heard(e.data); worker.onerror = e => { console.warn(e.message); end('mirror.err'); };
+  const open = { t: 'open', at: C.at };
+  if (window.MediaStreamTrackProcessor) { const r = new MediaStreamTrackProcessor({ track: v }).readable; worker.postMessage({ ...open, readable: r }, [r]); }
+  else {
+    const copy = v.clone();
+    try { worker.postMessage({ ...open, track: copy }, [copy]); }
+    catch (e) { // a browser that keeps the capture to the page: this works while the page is in sight
+      worker.postMessage(open); const p = $('view');
+      const next = () => { if (over) return; try { const f = new VideoFrame(p, { timestamp: Math.round(performance.now() * 1000) }); worker.postMessage({ t: 'frame', frame: f }, [f]); } catch (x) {} p.requestVideoFrameCallback(next); };
+      p.requestVideoFrameCallback(next);
+    }
+  }
+  const a = stream.getAudioTracks()[0];
+  if (a) try {
+    sound = new AudioContext({ sampleRate: C.rate, latencyHint: 'interactive' }); await sound.audioWorklet.addModule(blob(ears));
+    const n = new AudioWorkletNode(sound, 'once', { numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit' });
+    n.port.onmessage = e => worker && worker.postMessage({ t: 'sound', data: e.data }, [e.data.buffer]);
+    sound.createMediaStreamSource(new MediaStream([a])).connect(n);
+  } catch (e) { console.warn('sound', e); }
+}
+function heard(m) {
+  if (m.t === 'live') { note(W['mirror.live'] + (sound ? ' ' + W['cast.echo'] : '')); document.title = 'ONCE · ' + W['mirror.live']; }
+  else if (m.t === 'end') end(m.why);
+}
+function stop() { if (worker) worker.postMessage({ t: 'stop' }); end(''); }
+function end(why) {
+  if (over) return; over = true;
+  if (stream) stream.getTracks().forEach(t => t.stop()); if (sound) sound.close(); const w = worker; setTimeout(() => w && w.terminate(), 800);
+  $('view').hidden = $('stop').hidden = $('go').hidden = true; document.title = 'ONCE'; $('title').textContent = W['cast.over']; $('sub').textContent = ''; note(why ? W[why] || why : '', !!why);
+}
+$('go').onclick = start; $('stop').onclick = stop; addEventListener('pagehide', () => stop());
+</script>
+</body>
+</html>

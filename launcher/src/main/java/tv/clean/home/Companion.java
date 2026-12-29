@@ -15,6 +15,7 @@ import java.net.NetworkInterface;
 import java.security.SecureRandom;
 import java.util.*;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.Protocol;
 
@@ -29,13 +30,16 @@ final class Companion extends NanoWSD {
 
     interface Listener {
         void onKey(String key);
+        void onKeyAction(String key, String action); // down | hold | up, from a phone that knows held keys
         void onLaunch(String pkg);
         void onUrl(String url);
+        boolean onOpen(JSONObject what); // a title in its own app, or a song on YouTube; false = that app is not here
         void onAsk(String text);
         void onVolume(int dir);
         void onPhoneNotification(String app, String title, String text);
         void onPhoneMedia(JSONObject media); // null = stopped
         void onUploaded(String kind);
+        void onTheme(String css);     // the theme editor: wear this one, or "" for the look from before
         void onText(String text);     // typed on the phone → the focused text field on the TV
         void onVolumeSet(int percent);
         void onPower();               // standby ↔ wake
@@ -48,6 +52,9 @@ final class Companion extends NanoWSD {
         JSONObject settings();        // full TV settings snapshot (no raw secret keys)
         JSONObject applySettings(JSONObject patch);
     }
+
+    /** A screen that is not Home but owns a Companion (the ONCE Cast app): it shows the code a phone asked for, and takes it away again. */
+    interface Host { void asked(String device, String code, String id); void answered(); }
 
     final Context ctx;
     /** The Home that owns us (ctx is the application context, which is never a Home). */
@@ -67,6 +74,7 @@ final class Companion extends NanoWSD {
 
     Companion(Context c, Listener l) {
         super(PORT);
+        setServerSocketFactory(tech.kousozo.tahoetv.core.PlainServerSocket::new);
         ctx = c.getApplicationContext(); this.l = l;
         screen = new java.lang.ref.WeakReference<>(c);
         prefs = c.getSharedPreferences("companion", Context.MODE_PRIVATE);
@@ -101,8 +109,10 @@ final class Companion extends NanoWSD {
     }
 
     void startAll() {
-        try { start(NanoHTTPD.SOCKET_READ_TIMEOUT, true); } catch (IOException e) { return; }
+        try { start((int) PING_INTERVAL_MS + 20_000, true); } // a quiet phone speaks only when pinged: NanoHTTPD's own 5 s would hang up on it before that
+        catch (IOException e) { return; }
         registerNsd();
+        CastIn.start(this);
         pingExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
         syncTunnels();
         pingExec.scheduleAtFixedRate(this::heartbeat, PING_INTERVAL_MS, PING_INTERVAL_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -124,7 +134,7 @@ final class Companion extends NanoWSD {
         si.setAttribute("proto", String.valueOf(Protocol.VERSION));
         si.setAttribute("ver", appVersion());
         si.setAttribute("roles", "receiver");
-        si.setAttribute("caps", "hls,dash,ac3,hevc");
+        si.setAttribute("caps", "hls,dash,ac3,hevc,input2,picture");
         nsdReg = new NsdManager.RegistrationListener() {
             public void onRegistrationFailed(NsdServiceInfo s, int e) {}
             public void onUnregistrationFailed(NsdServiceInfo s, int e) {}
@@ -141,7 +151,7 @@ final class Companion extends NanoWSD {
         synchronized (sockets) { snap = new ArrayList<>(sockets); }
         for (Socket s : snap) {
             if (now - s.lastSeenMs > SOCKET_TIMEOUT_MS) {
-                sockets.remove(s);
+                s.gone();
                 try { s.close(WebSocketFrame.CloseCode.GoingAway, "timeout", false); } catch (Exception ignored) {}
                 continue;
             }
@@ -155,6 +165,7 @@ final class Companion extends NanoWSD {
         for (tech.kousozo.tahoetv.core.TunnelClient c : tunnels.values()) { try { c.close(); } catch (Exception ignored) {} }
         tunnels.clear();
         out.shutdownNow();
+        CastIn.stop();
         stop();
         try { ((NsdManager) ctx.getSystemService(Context.NSD_SERVICE)).unregisterService(nsdReg); } catch (Exception ignored) {}
     }
@@ -176,14 +187,17 @@ final class Companion extends NanoWSD {
         try { return new JSONObject(prefs.getString("token_meta", "{}")); }
         catch (Exception ignored) { return new JSONObject(); }
     }
-    boolean authed(IHTTPSession s) {
+    boolean authed(IHTTPSession s) { return token(s) != null; }
+
+    /** The phone this request comes from, null when it is not paired. */
+    String token(IHTTPSession s) {
         String auth = s.getHeaders().get("authorization");
         String t = null;
         if (auth != null && auth.toLowerCase(Locale.ROOT).startsWith("bearer ")) {
             t = auth.substring(7).trim();
         }
         if (t == null) t = cookieToken(s.getHeaders().get("cookie"));
-        return t != null && tokens().contains(t);
+        return t != null && tokens().contains(t) ? t : null;
     }
 
     private static String cookieToken(String cookieHeader) {
@@ -204,14 +218,19 @@ final class Companion extends NanoWSD {
         meta.remove(token);
         prefs.edit().putStringSet("tokens", t).putString("token_meta", meta.toString()).apply();
         syncTunnels();
+        MirrorSession.forget(token);
+        SendSession.forget(token);
     }
-    void forgetAll() { prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
+    void forgetAll() { MirrorSession.forget(null); SendSession.forget(null); prefs.edit().remove("tokens").remove("token_meta").apply(); syncTunnels(); synchronized (sockets) { for (Socket s : sockets) try { s.close(WebSocketFrame.CloseCode.NormalClosure, "unpaired", false); } catch (Exception ignored) {} } }
 
     /** Send to every connected phone (e.g. media controls back to the phone app). */
     /** Socket writes off the main thread (Android throws NetworkOnMainThreadException there). */
     final java.util.concurrent.ExecutorService out = Pools.single("companion-out");
 
     private final List<String> recentAlerts = Collections.synchronizedList(new ArrayList<>());
+
+    /** Whether a phone is listening on this Wi-Fi right now. */
+    boolean reaches() { return !sockets.isEmpty(); }
 
     void broadcast(JSONObject msg) {
         String m = msg.toString();
@@ -307,22 +326,74 @@ final class Companion extends NanoWSD {
         return token;
     }
 
-    /** POST /pair/request {deviceName}: a phone on this Wi-Fi asks to connect without a code (#180). The TV shows an
-     *  approval sheet; nothing is granted until the viewer presses OK. Local addresses only. */
+    /** POST /pair/request {deviceName, code}: a phone on this Wi-Fi asks to connect (#180). With [code] it can type one that the TV
+     *  shows: the "hex" of the TV's own remote service, which opens every app to ONCE's remotes too ({@link SystemRemote}), else
+     *  ONCE's "digits". OK on the approval sheet does as well. From a phone that is in already it asks for those keys only, and
+     *  the answer is "ready" or "none" when there is nothing to type. Local addresses only. */
     Response pairRequest(IHTTPSession s) throws Exception {
         String ip = String.valueOf(s.getRemoteIpAddress());
         if (!tech.kousozo.tahoetv.core.PairRequests.isLocal(ip)) return json(Response.Status.FORBIDDEN, new JSONObject().put("error", "hanya dari Wi-Fi yang sama"));
         String name = "HP";
-        try { String b = body(s, 1024); if (!b.isEmpty()) name = new JSONObject(b).optString("deviceName", "HP"); } catch (Exception ignored) {}
+        boolean types = false, in = authed(s);
+        try { String b = body(s, 1024); if (!b.isEmpty()) { JSONObject o = new JSONObject(b); name = o.optString("deviceName", "HP"); types = o.optBoolean("code"); } } catch (Exception ignored) {}
+        SystemRemote sys = SystemRemote.get(ctx);
+        if (in && !sys.canAsk()) return json(Response.Status.OK, new JSONObject().put("state", sys.ready() ? "ready" : "none"));
+        long wait = guard.locked();
+        if (types && wait > 0) return json(Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "terlalu banyak kode salah").put("retry_after", wait));
         tech.kousozo.tahoetv.core.PairRequests.Request req = requests.request(ip, name, System.currentTimeMillis());
         if (req == null) return json(Response.Status.TOO_MANY_REQUESTS, new JSONObject().put("error", "permintaan lain masih menunggu"));
-        tech.kousozo.tahoetv.core.DiagLog.add("pair", "permintaan tanpa kode dari " + ip + " (" + req.getDeviceName() + ")");
-        Context owner = screen.get();
-        if (owner instanceof Home) {
-            Home h = (Home) owner;
-            h.runOnUiThread(() -> h.openSheet(new Sheets.PairApprove(h, this, req.getId(), req.getDeviceName())));
+        boolean hex = types && sys.ask(req.getId());
+        tech.kousozo.tahoetv.core.DiagLog.add("pair", "permintaan dari " + ip + " (" + req.getDeviceName() + "), " + (hex ? "kode TV" : types ? "kode ONCE" : "tanpa kode"));
+        if (in && !hex) { requests.close(req.getId()); return json(Response.Status.OK, new JSONObject().put("state", "none")); }
+        if (!hex) { asking = req; askingCode = types; home(h -> h.bring("pair")); String shown = types ? guard.current(150_000) : null; host(o -> o.asked(req.getDeviceName(), shown, req.getId())); }
+        JSONObject o = new JSONObject().put("id", req.getId()).put("expiresIn", 120);
+        if (types) o.put("kind", hex ? "hex" : "digits");
+        return json(Response.Status.OK, o);
+    }
+
+    private volatile tech.kousozo.tahoetv.core.PairRequests.Request asking;
+    private volatile boolean askingCode;
+
+    /** The sheet for the phone that is waiting, or null when none is. */
+    Sheets.PairApprove approval(Home h) {
+        tech.kousozo.tahoetv.core.PairRequests.Request r = asking;
+        return r == null || requests.pending(r.getId()) == null ? null : new Sheets.PairApprove(h, this, r.getId(), r.getDeviceName(), askingCode ? guard.current(150_000) : null);
+    }
+
+    /** The TV's own sockets, for a phone. [open]: go to this one. Main thread. */
+    JSONObject inputs(String open) throws JSONException {
+        List<CleanHome.Inputs.Input> l = CleanHome.Inputs.list(ctx);
+        JSONArray a = new JSONArray();
+        for (CleanHome.Inputs.Input in : l) {
+            if (in.id.equals(open)) home(h -> CleanHome.Inputs.open(h, in.id));
+            a.put(new JSONObject().put("id", in.id).put("name", in.title()).put("port", in.port).put("on", in.on()).put("kind", in.antenna ? "antenna" : tech.kousozo.tahoetv.core.HdmiPorts.kind(in.title())));
         }
-        return json(Response.Status.OK, new JSONObject().put("id", req.getId()).put("expiresIn", 60));
+        return new JSONObject().put("inputs", a);
+    }
+
+    private void host(Cb<Host> then) { Context o = screen.get(); if (o instanceof Host) ui.post(() -> then.accept((Host) o)); }
+    private void home(Cb<Home> then) { Context o = screen.get(); if (o instanceof Home) { Home h = (Home) o; h.runOnUiThread(() -> then.accept(h)); } }
+
+    /** POST /pair/code {id, code}: what was typed on the phone for that request. 403 = wrong, 410 = that code is no longer on the TV. */
+    Response pairCode(IHTTPSession s) throws Exception {
+        JSONObject o = CompanionHttp.small(s, 256);
+        String ip = String.valueOf(s.getRemoteIpAddress());
+        if (o == null) return CompanionHttp.badRequest();
+        String id = o.optString("id"), code = o.optString("code").trim();
+        tech.kousozo.tahoetv.core.PairRequests.Request req = requests.pending(id);
+        if (req == null || !req.getIp().equals(ip)) return json(Response.Status.GONE, new JSONObject().put("error", "over"));
+        tech.kousozo.tahoetv.core.TvRemote.Typed t = SystemRemote.get(ctx).type(id, code);
+        boolean right = t == tech.kousozo.tahoetv.core.TvRemote.Typed.RIGHT, over = t == tech.kousozo.tahoetv.core.TvRemote.Typed.OVER;
+        if (!right && (t == null || code.length() == 6)) { // ONCE's own code; a wrong one of the TV's counts here too
+            tech.kousozo.tahoetv.core.PairGuard.Result r = guard.check(t == null ? code : null);
+            right = r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Ok;
+            over |= r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Locked;
+        }
+        if (over || right) { requests.close(id); home(h -> { if (h.sheet instanceof Sheets.PairApprove) h.closeSheet(); }); host(Host::answered); }
+        if (!right) return json(over ? Response.Status.GONE : Response.Status.FORBIDDEN, new JSONObject().put("error", over ? "over" : "wrong"));
+        String mine = token(s);
+        tech.kousozo.tahoetv.core.DiagLog.add("pair", (mine == null ? "HP baru dipasangkan: " : "tombol di semua aplikasi dibuka oleh ") + req.getDeviceName());
+        return json(Response.Status.OK, new JSONObject().put("token", mine != null ? mine : issueToken(req.getDeviceName(), ip)).put("id", deviceId()).put("name", tvName()).put("role", "owner"));
     }
 
     /** GET /pair/status?id=…: what the viewer decided (the token is delivered once). */
@@ -333,7 +404,7 @@ final class Companion extends NanoWSD {
         JSONObject o = new JSONObject();
         if (st instanceof tech.kousozo.tahoetv.core.PairRequests.Status.Approved) {
             o.put("state", "approved").put("token", ((tech.kousozo.tahoetv.core.PairRequests.Status.Approved) st).getToken())
-                    .put("id", deviceId()).put("name", "ONCE").put("role", "owner");
+                    .put("id", deviceId()).put("name", tvName()).put("role", "owner");
         } else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Pending.INSTANCE) o.put("state", "pending");
         else if (st == tech.kousozo.tahoetv.core.PairRequests.Status.Denied.INSTANCE) o.put("state", "denied");
         else o.put("state", "expired");
@@ -361,36 +432,81 @@ final class Companion extends NanoWSD {
         return new String(b, 0, got, "UTF-8");
     }
 
-    /** Raw body upload: /upload?token=…&kind=photo|wallpaper|adzan&name=file.jpg */
+    /** What the photo QR code on the TV opens: uploads only, for ten minutes (see PhotoTicket). */
+    final tech.kousozo.tahoetv.core.PhotoTicket photoTicket = new tech.kousozo.tahoetv.core.PhotoTicket();
+    /** The theme editor's key, an hour long: the sheet may close, so the viewer sees the Home change while they edit. */
+    static final tech.kousozo.tahoetv.core.PhotoTicket themeTicket = tech.kousozo.tahoetv.core.PhotoTicket.forThemes();
+    String themeUrl() { return "http://" + ip() + ":" + PORT + "/theme#t=" + themeTicket.current(); }
+    /** What the "from an iPhone, iPad or Mac" screen gives out: the QR code's ticket, and a code that is exchanged for it (see SendSession). */
+    final tech.kousozo.tahoetv.core.PhotoTicket sendTicket = new tech.kousozo.tahoetv.core.PhotoTicket();
+    final tech.kousozo.tahoetv.core.PairGuard sendGuard = new tech.kousozo.tahoetv.core.PairGuard();
+    String sendUrl() { return "http://" + ip() + ":" + PORT + "/send#t=" + sendTicket.issue(); }
+    String photoUrl() { return "http://" + ip() + ":" + PORT + "/photo#t=" + photoTicket.issue(); }
+
+    /** Reads and drops what the sender is still sending (a few MB, a few seconds): closing earlier resets the connection,
+     *  and the phone would read "can't reach the TV" instead of the reason. */
+    static void drain(IHTTPSession s) {
+        try {
+            long left = Math.min(DRAIN_MAX, Long.parseLong(s.getHeaders().getOrDefault("content-length", "0").trim())), until = android.os.SystemClock.elapsedRealtime() + 8000;
+            InputStream in = s.getInputStream();
+            byte[] b = new byte[16384]; int n;
+            while (left > 0 && android.os.SystemClock.elapsedRealtime() < until && (n = in.read(b, 0, (int) Math.min(b.length, left))) > 0) left -= n;
+        } catch (IOException | NumberFormatException ignored) {}
+    }
+    private static final long DRAIN_MAX = 16L * 1024 * 1024;
+
+    private static Response refuse(Response.Status st, String code, String error) throws Exception {
+        Response r = json(st, new JSONObject().put("code", code).put("error", error));
+        r.closeConnection(true); // the body was not read to its end: this connection can't carry another request
+        return r;
+    }
+
+    /** Raw body upload: /upload?kind=photo|wallpaper|avatar|adzan&name=file.jpg. Pictures are checked and re-encoded
+     *  ([Pictures]) before anything on screen changes; a body that stops early is thrown away. */
     Response upload(IHTTPSession s) throws Exception {
         String kind = s.getParms().getOrDefault("kind", "photo");
         String dirName = kind.equals("wallpaper") ? "wallpapers" : kind.equals("adzan") ? "adzan" : "photos";
+        boolean avatar = kind.equals("avatar"), picture = !kind.equals("adzan");
         String name = new File(s.getParms().getOrDefault("name", "upload")).getName().replaceAll("[^A-Za-z0-9._-]", "_");
         if (kind.equals("adzan")) name = name.toLowerCase(Locale.ROOT).contains("subuh") ? "adzan_subuh.mp3" : "adzan.mp3";
-        else if (!name.matches("(?i).*\\.(jpe?g|png|webp)")) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "bukan gambar"));
-        if (kind.equals("wallpaper") && "guest".equals(ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main")))
-            return json(Response.Status.FORBIDDEN, new JSONObject().put("error", "profil tamu memakai latar tema")); // a guest Home always shows the theme's background
+        if (avatar || kind.equals("wallpaper")) { // guest and kids Homes keep the theme's background and their own icon
+            String prof = ctx.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).getString("profile", "main");
+            if ("guest".equals(prof) || Kids.PROFILE.equals(prof)) { drain(s); return refuse(Response.Status.FORBIDDEN, "profile", "profil anak dan tamu memakai latar tema"); }
+        }
         long len = Long.parseLong(s.getHeaders().getOrDefault("content-length", "0"));
-        if (len <= 0 || len > MAX_UPLOAD) return json(Response.Status.BAD_REQUEST, new JSONObject().put("error", "ukuran tidak valid"));
+        if (len <= 0 || len > MAX_UPLOAD) return refuse(Response.Status.BAD_REQUEST, "size", "ukuran tidak valid");
         File dir = ctx.getExternalFilesDir(dirName);
         if (dir == null) throw new IOException("storage unavailable");
-        File out = new File(dir, (kind.equals("adzan") ? "" : System.currentTimeMillis() + "_") + name);
-        try (InputStream in = s.getInputStream(); OutputStream o = new FileOutputStream(out)) {
-            byte[] buf = new byte[16384]; long left = len; int n;
-            while (left > 0 && (n = in.read(buf, 0, (int) Math.min(buf.length, left))) > 0) { o.write(buf, 0, n); left -= n; }
-        }
+        if (dir.getUsableSpace() < len + 50L * 1024 * 1024) { drain(s); return refuse(Response.Status.BAD_REQUEST, "space", "ruang TV hampir penuh"); }
+        File tmp = File.createTempFile("up_", ".part", ctx.getCacheDir());
+        File out = avatar ? Avatar.file(ctx) : new File(dir, picture ? System.currentTimeMillis() + "_" + name.replaceAll("\\.[^.]*$", "") + ".jpg" : name);
+        try {
+            long left = len;
+            try (OutputStream o = new FileOutputStream(tmp)) {
+                InputStream in = s.getInputStream();
+                byte[] buf = new byte[16384]; int n;
+                while (left > 0 && (n = in.read(buf, 0, (int) Math.min(buf.length, left))) > 0) { o.write(buf, 0, n); left -= n; }
+            } catch (java.net.SocketTimeoutException e) { left = Math.max(1, left); }
+            if (left != 0) return refuse(Response.Status.BAD_REQUEST, "cut", "kiriman terputus");
+            if (picture) { if (!Pictures.store(tmp, out, avatar)) return json(Response.Status.BAD_REQUEST, new JSONObject().put("code", "image").put("error", "gambar tidak bisa dibuka")); }
+            else Pictures.move(tmp, out);
+        } finally { tmp.delete(); }
+        if (kind.equals("wallpaper")) Hero.choose(ctx, out);
+        if (avatar) Avatar.received(ctx);
         ui.post(() -> l.onUploaded(kind));
         return json(Response.Status.OK, new JSONObject().put("saved", out.getName()));
     }
 
     @Override protected WebSocket openWebSocket(IHTTPSession s) {
-        boolean ok = authed(s);
-        return new Socket(s, ok);
+        if (s.getUri().equals("/mirror")) { WebSocket m = MirrorSession.line(s, token(s)); return m != null ? m : new Socket(s, false); }
+        if (s.getUri().equals("/send")) return SendSession.line(this, s);
+        return new Socket(s, authed(s));
     }
 
     final class Socket extends WebSocket {
         final boolean ok;
         volatile long lastSeenMs = System.currentTimeMillis();
+        volatile boolean points; // moves the cursor
         Socket(IHTTPSession s, boolean ok) { super(s); this.ok = ok; }
 
         private void sendAsync(String payload) {
@@ -401,6 +517,7 @@ final class Companion extends NanoWSD {
             if (!ok) { try { close(WebSocketFrame.CloseCode.PolicyViolation, "pair first", false); } catch (IOException ignored) {} return; }
             lastSeenMs = System.currentTimeMillis();
             sockets.add(this);
+            SystemRemote.get(ctx).warm();
             sendAsync(welcomePayload());
             ui.post(() -> { String m = l.state().toString(); sendAsync(m); });
             long cutoff = System.currentTimeMillis() - 10 * 60_000L;
@@ -412,14 +529,15 @@ final class Companion extends NanoWSD {
                 }
             }
         }
-        @Override protected void onClose(WebSocketFrame.CloseCode c, String r, boolean byRemote) { sockets.remove(this); }
+        @Override protected void onClose(WebSocketFrame.CloseCode c, String r, boolean byRemote) { gone(); }
         @Override protected void onPong(WebSocketFrame f) { lastSeenMs = System.currentTimeMillis(); }
-        @Override protected void onException(IOException e) { sockets.remove(this); }
+        @Override protected void onException(IOException e) { gone(); }
+        private void gone() { sockets.remove(this); if (points) { points = false; point(new Protocol.Pointer(0, 0, 0, "bye", 0)); } } // lost in the middle of a drag: let go
 
         @Override protected void onMessage(WebSocketFrame f) {
             if (!ok) return;
             lastSeenMs = System.currentTimeMillis();
-            if (!process(f.getTextPayload(), this::sendAsync)) {
+            if (!process(f.getTextPayload(), this::sendAsync, this)) {
                 try { close(WebSocketFrame.CloseCode.PolicyViolation, "please update", false); } catch (Exception ignored) {}
             }
         }
@@ -428,13 +546,20 @@ final class Companion extends NanoWSD {
     private String welcomePayload() {
         Protocol.Welcome w = new Protocol.Welcome(
                 Protocol.VERSION, deviceId(), "ONCE", appVersion(),
-                Arrays.asList("hls", "dash", "ac3", "hevc"));
+                Arrays.asList("hls", "dash", "ac3", "hevc", "input2", "picture"));
         return Protocol.encode(w, "s-" + serverSeq.incrementAndGet(), System.currentTimeMillis(), deviceId(), false).toString();
     }
 
-    /** One message from a paired controller, from the local socket or the tunnel. Answers go through [reply];
+    private void point(Protocol.Pointer p) { Keys k = Keys.inst; if (k == null || k.pointer == null) return; k.pointer.onText = typing; k.pointer.on(p); }
+    /** For the phone that points: a text field got the focus, or 0, none has it any more. */
+    private final Cb<Integer> typing = field -> {
+        String m = "{\"t\":\"typing\",\"field\":" + field + "}";
+        out.execute(() -> { synchronized (sockets) { for (Socket s : sockets) if (s.points) try { s.send(m); } catch (Exception ignored) {} } });
+    };
+
+    /** One message from a paired controller, from a [local] socket or (null) the tunnel. Answers go through [reply];
      *  false means the sender speaks a protocol we can't (a socket then closes). */
-    boolean process(String text, Cb<String> reply) {
+    boolean process(String text, Cb<String> reply, Socket local) {
             Protocol.Decoded dec = Protocol.decode(text);
             if (dec == null) {
                 reply.accept(Protocol.error("", "bad_json", "unrecognized message", "s-" + serverSeq.incrementAndGet()).toString());
@@ -463,13 +588,19 @@ final class Companion extends NanoWSD {
                 return true;
             }
             if (msg instanceof Protocol.Pong || msg instanceof Protocol.Ack) return true;
+            if (msg instanceof Protocol.Pointer) { // up to one a frame, so no answer
+                if (local != null && !CompanionHttp.kids(this)) { local.points = true; point((Protocol.Pointer) msg); }
+                return true;
+            }
+            Keys.used();
             if (msg instanceof Protocol.Unknown) {
                 reply.accept(Protocol.error(msgId, "unknown_type", "unsupported type: " + ((Protocol.Unknown) msg).getRawType(),
                         "s-" + serverSeq.incrementAndGet()).toString());
                 return true;
             }
             ui.post(() -> {
-                if (msg instanceof Protocol.Key) l.onKey(((Protocol.Key) msg).getKey());
+                if (msg instanceof Protocol.KeyAction) l.onKeyAction(((Protocol.KeyAction) msg).getKey(), ((Protocol.KeyAction) msg).getAction());
+                else if (msg instanceof Protocol.Key) l.onKey(((Protocol.Key) msg).getKey());
                 else if (msg instanceof Protocol.ViewerSync) Onboarding.fromPhone(ctx, ((Protocol.ViewerSync) msg).getJson());
                 else if (msg instanceof Protocol.ViewerPatch) Onboarding.fromPhone(ctx, ((Protocol.ViewerPatch) msg).getPatch().toString());
                 else if (msg instanceof Protocol.AccountLink) { Protocol.AccountLink al = (Protocol.AccountLink) msg; Acct.link(ctx, al.getUrl(), al.getToken(), al.getEmail()); }
@@ -517,7 +648,7 @@ final class Companion extends NanoWSD {
             if (tunnels.containsKey(t) || tunnels.size() >= 8) continue;
             final tech.kousozo.tahoetv.core.TunnelClient[] self = new tech.kousozo.tahoetv.core.TunnelClient[1];
             self[0] = new tech.kousozo.tahoetv.core.TunnelClient(tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl(), t, "tv",
-                    frame -> { process(frame, plain -> self[0].send(plain)); return kotlin.Unit.INSTANCE; },
+                    frame -> { process(frame, plain -> self[0].send(plain), null); return kotlin.Unit.INSTANCE; },
                     () -> { // a controller arrived: introduce ourselves and report the current state
                         self[0].send(welcomePayload());
                         ui.post(() -> { String m = l.state().toString(); self[0].send(m); });

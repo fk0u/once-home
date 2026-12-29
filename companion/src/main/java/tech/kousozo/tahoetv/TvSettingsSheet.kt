@@ -76,6 +76,9 @@ fun TvSettingsSheet(
     var dockSlots by remember { mutableIntStateOf(6) }
     val appItems = remember { mutableStateListOf<TvSettings.AppItem>() }
 
+    // Modules: null-safe, a TV without the board just shows a note
+    val modules = remember { ModulesState() }
+
     // Kids (#54)
     var kidsGateMode by remember { mutableStateOf("pin") }
     var kidsMathDiff by remember { mutableStateOf("easy") }
@@ -126,6 +129,7 @@ fun TvSettingsSheet(
         orderedPkgs.forEach { p -> byPkg[p]?.let { appItems += it; seen += p } }
         s.allApps.forEach { if (it.pkg !in seen) appItems += it }
 
+        modules.load(s.modules)
         kidsGateMode = s.kidsGateMode
         kidsMathDiff = s.kidsMathDifficulty
         dailyLimit = s.kidsPolicy.dailyLimitMinutes
@@ -179,7 +183,7 @@ fun TvSettingsSheet(
         })
     }
 
-    ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface) {
+    ModalBottomSheet(onDismiss, containerColor = Tahoe.Surface, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) { // Save is at the bottom
         Column(
             Modifier.fillMaxWidth().fillMaxHeight(0.90f).padding(horizontal = 20.dp).padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -210,6 +214,7 @@ fun TvSettingsSheet(
             val tabLabels = listOf(
                 I18n.get(lang, "tvset.tab_general"),
                 I18n.get(lang, "tvset.tab_dock"),
+                I18n.get(lang, "mod.title"),
                 I18n.get(lang, "tvset.tab_kids"),
                 I18n.get(lang, "tvset.tab_keys"),
             )
@@ -316,7 +321,9 @@ fun TvSettingsSheet(
                         }
                     }
 
-                    2 -> {
+                    2 -> ModulesEditor(modules, lang)
+
+                    3 -> {
                         kidsReport?.let { rep ->
                             val usedMin = rep.optInt("watchedMinutes", 0)
                             val lim = rep.optInt("dailyLimitMinutes", 0)
@@ -384,7 +391,7 @@ fun TvSettingsSheet(
                         }
                     }
 
-                    3 -> {
+                    4 -> {
                         if (devices.isNotEmpty()) {
                             Text(I18n.get(lang, "connect.devices"), fontWeight = FontWeight.SemiBold)
                             devices.forEach { d ->
@@ -437,6 +444,7 @@ fun TvSettingsSheet(
                                 put("userName", userName.trim())
                                 put("tvName", tvName.trim().ifBlank { "ONCE" })
                                 put("simpleMode", simpleMode)
+                                if (modules.changed) put("modules", Modules.json(modules.items))
                                 put("subtitleSize", subSize)
                                 put("performanceTier", perfTier)
                                 put("wallMode", wallMode)

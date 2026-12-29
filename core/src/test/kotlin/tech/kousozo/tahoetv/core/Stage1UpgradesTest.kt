@@ -38,8 +38,8 @@ class Stage1UpgradesTest {
     @Test fun countryCatalogAdaptsCitiesTimezonesAndKeywords() {
         val usCities = CountryCatalog.suggestedCities("US", "en")
         assertTrue(usCities.any { it.city == "New York" } && usCities.any { it.city == "Seattle" })
-        assertEquals("America/New_York", CountryCatalog.defaultZone("US"))
-        assertEquals("Asia/Tokyo", CountryCatalog.defaultZone("JP"))
+        assertEquals("America/New_York", CountryCatalog.defaultZone("US", java.time.ZoneId.of("UTC")))
+        assertEquals("Asia/Tokyo", CountryCatalog.defaultZone("JP", java.time.ZoneId.of("UTC")))
 
         val seattleKeys = CountryCatalog.localKeywords("US", "Washington", "Seattle")
         assertTrue("seattle" in seattleKeys)

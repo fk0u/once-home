@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Catches the remote's Apps button (every other key passes through untouched), and lets the phone remote
-     move focus / press OK inside other apps (needs the focused view, hence canRetrieveWindowContent). -->
+<!-- Catches the remote's Apps button (every other key passes through untouched), and lets a paired phone move the focus, press OK
+     and type inside other apps (needs the focused view, hence canRetrieveWindowContent) and point with a cursor (canPerformGestures).
+     flagRetrieveInteractiveWindows: without it an older Android goes on answering for a window that is no longer in front.
+     Only while that cursor is in use does Pointer.java also ask for clicks, focus changes and new pages. Nothing on screen is kept or sent. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeAnnouncement"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:accessibilityFlags="flagRequestFilterKeyEvents|flagRetrieveInteractiveWindows"
     android:canPerformGestures="true"
     android:canRequestFilterKeyEvents="true"
     android:canRetrieveWindowContent="true"

@@ -19,8 +19,12 @@
   function derive() {
     var list = D.sorted(all, app.cfg);
     app.live = kids() ? list.filter(function (e) { return (e.cat === 'kids' || e.cat === 'documentary') && !/crime/i.test(e.name); }) : list;
+    if (!kids()) app.live = [D.once].concat(app.live); // channel 000 comes first
+    app.onceChanged();
     app.films = kids() ? [] : allFilms;
   }
+  /** Channel 000's programmes join the guide like any other channel's. */
+  app.onceChanged = function () { if (D.once.guide.length) app.guide[D.once.key] = D.once.guide; else delete app.guide[D.once.key]; Preview.once(); };
   app.resort = function () { derive(); app.redraw(); };
   app.reload = function () {
     app.loading = true; app.redraw();
@@ -33,7 +37,7 @@
   };
   function loadGuide() {
     app.guideLoading = true;
-    D.guide(app.cfg, all, function (guide, done) { app.guide = guide; if (done) app.guideLoading = false; app.redraw(); });
+    D.guide(app.cfg, all, function (guide, done) { app.guide = guide; app.onceChanged(); if (done) app.guideLoading = false; app.redraw(); });
   }
   app.ambient = function () {
     D.weather(app.cfg, function (w) { app.weather = w; app.redraw(); });
@@ -275,7 +279,8 @@
     var box = clear($('menu')), items = menu();
     items.forEach(function (id, i) {
       var label = id === 'profile' ? app.S.switchProfile : app.S[id];
-      var d = el('div', 'item' + (id === screenId ? ' on' : '') + (zone === 'menu' && i === menuAt ? ' focus' : ''), label);
+      var d = el('div', 'item' + (id === screenId ? ' on' : '') + (zone === 'menu' && i === menuAt ? ' focus' : ''));
+      add(d, U.icon(id), el('span', 'title', label));
       d.onclick = function () { menuAt = i; if (id === 'profile') return app.switchProfile(); zone = 'page'; open(id); };
       box.appendChild(d);
     });
@@ -313,12 +318,12 @@
     if (modals.length) modals[modals.length - 1].draw();
     app.redraw();
   };
-  app.toast = function (text) { var t = $('toast'); t.textContent = text; t.className = 'show'; clearTimeout(app.toast.h); app.toast.h = setTimeout(function () { t.className = ''; }, 2400); };
+  app.toast = function (text, ms) { var t = $('toast'); t.textContent = text; t.className = 'show'; clearTimeout(app.toast.h); app.toast.h = setTimeout(function () { t.className = ''; }, ms || 2400); };
 
   // ---------------------------------------------------------------- remote
 
   function onKey(ev) {
-    var k = ev.keyCode;
+    var k = window.TahoeTV ? window.TahoeTV.key(ev.keyCode) : ev.keyCode;
     if (k === KEY.ESC || k === KEY.BKSP) k = KEY.BACK;
     if ((k >= 37 && k <= 40) || k === KEY.OK || k === KEY.BACK || k === KEY.CH_UP || k === KEY.CH_DOWN) ev.preventDefault();
     var top = modals[modals.length - 1];
@@ -338,7 +343,7 @@
       if (k === KEY.RIGHT || k === KEY.OK) { if (items[menuAt] === 'profile') return app.switchProfile(); zone = 'page'; return app.redraw(); }
       if (k === KEY.BACK) {
         if (screenId !== 'home') { menuAt = 0; return open('home'); }
-        return Setup.ask(app, app.S.exitAsk, '', [[app.S.exit, function () { window.close(); }], [app.S.cancel]]);
+        return Setup.ask(app, app.S.exitAsk, '', [[app.S.exit, function () { if (window.TahoeTV) window.TahoeTV.exit(); else window.close(); }], [app.S.cancel]]);
       }
       return;
     }
@@ -365,6 +370,7 @@
     if (!modals.length) checkReminders();
     prayerCall();
     if (ticks % 3 === 0 && !modals.length && !document.hidden) app.redraw(); // clock, progress bars, what's on
+    if (ticks % 15 === 0 && !document.hidden && !kids()) D.refreshOnce(function () { app.onceChanged(); app.redraw(); });
     if (ticks % 90 === 0) app.ambient();
     if (ticks % 540 === 0) { if (all.length) loadGuide(); app.checkUpdate(false); } // every 3 hours
     clock();
@@ -402,7 +408,7 @@
       store.set('seenVersion', v);
       setTimeout(function () { app.checkUpdate(false); }, 20000);
     });
-    app.reload(); app.ambient();
+    app.reload(); app.ambient(); D.refreshOnce(function () { app.onceChanged(); app.redraw(); });
     // like a TV: back on the last channel
     var last = store.get('last', null);
     if (last && app.cfg.setupDone && !app.cfg.askProfile) for (var i = 0; i < app.live.length; i++) if (app.live[i].key === last) { app.watch(app.live, i); break; }

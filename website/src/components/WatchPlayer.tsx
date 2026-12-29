@@ -8,13 +8,13 @@ import { $, $$, I18N, onLangButtons, pickLang, setDocLang } from "@/lib/dom";
 type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string; once?: boolean };
 // Channel 000: ONCE's own broadcast, programmed in ONCE Studio. The browser joins the programme on air at the same second as
 // the TVs; nothing on air: the ONCE intro loop.
-type OnAir = { title: string; url: string; offset: number; end: string; category?: string } | null;
+type OnAir = { title: string; source?: string; live?: boolean; url: string; offset: number; end: string; category?: string } | null;
 const ONCE_INTRO = "https://once.kousozo.tech/channel/once-000.mp4";
 
 const EN_EXTRA: Record<string, string> = {
   "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
   "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
-  "w.search": "Search channels", "w.all": "All", "w.player": "Player",
+  "w.search": "Search channels", "w.all": "All", "w.player": "Player", "w.onair": "Now playing", "w.courtesy": "Courtesy: ",
 };
 
 function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syncUrl: boolean }) {
@@ -42,23 +42,75 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     s.setAttribute("aria-label", t("w.search"));
     if (opts.i18n) document.title = (current ? current.name : t("w.title")) + " · ONCE";
     renderGroups();
+    if (branded) brand(branded);
   }
   if (opts.i18n) onLangButtons(applyLang, signal);
 
   // ------------------------------------------------------------ directory
   let channels: Channel[] = [], groups: string[] = [], group = "", current: Channel | null = null, hls: HlsType | null = null;
   const playable = () => channels.filter((c) => c.stream);
+  /** Logos sit on many other hosts, some of them gone: the first letter shows at once, and the logo takes its place when it has loaded.
+   *  The list asks for them only once the visitor moves, touches or scrolls. */
+  const wanted = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wanted.unobserve(e.target); fetchLogo(e.target as HTMLElement); } }), { rootMargin: "200px" });
+  const waiting = new Set<HTMLElement>(); let here = false;
+  const fetchLogo = (box: HTMLElement) => { const src = box.dataset.src!, img = new Image(48, 48); img.alt = ""; img.referrerPolicy = "no-referrer"; img.onload = () => { if (box.dataset.src === src) box.replaceChildren(img); }; img.src = src; };
+  const showLogo = (box: HTMLElement, c: Channel, now = false) => {
+    box.textContent = (c.name || "?").charAt(0).toUpperCase(); delete box.dataset.src; if (!c.logo) return;
+    box.dataset.src = c.logo; if (now) fetchLogo(box); else if (here) wanted.observe(box); else waiting.add(box);
+  };
+  for (const e of ["pointermove", "touchstart", "scroll", "keydown", "focusin"]) addEventListener(e, () => { if (here) return; here = true; waiting.forEach((b) => wanted.observe(b)); waiting.clear(); }, { signal, passive: true, capture: true });
+  signal.addEventListener("abort", () => wanted.disconnect());
   const li = (text: string) => { const el = document.createElement("li"); el.className = "dl-sub"; el.textContent = text; return el; };
 
   // ------------------------------------------------------------ channel 000
   const onceChannel: Channel = { name: "000 · ONCE", group: "ONCE", stream: "once", once: true, logo: "/assets/logo-mark.svg" };
-  let onceTimer = 0;
+  let onceTimer = 0, thirdTimer = 0, branded: OnAir = null;
+  /** ONCE's branding over channel 000's films: the logo and the clock all the time, what is on when it starts and then every
+   *  10 minutes. Never over YouTube's player, whose page has its own bar. */
+  function brand(now: OnAir) {
+    branded = now;
+    const box = q(".c0-brand"), third = q(".c0-third");
+    clearInterval(thirdTimer); third.classList.remove("show"); box.hidden = !now;
+    if (!now) return;
+    q(".c0-third small").textContent = (now.live ? "LIVE  ·  " : "") + t("w.onair");
+    q(".c0-third b").textContent = now.title;
+    q(".c0-third span").textContent = now.source ? t("w.courtesy") + now.source : "";
+    q<HTMLImageElement>(".c0-bug img").src = onceChannel.logo!;
+    const from = Date.now();
+    const tick = () => {
+      q(".c0-bug time").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const s = ((Date.now() - from) / 1000) % 600;
+      third.classList.toggle("show", s >= 4 && s < 16);
+    };
+    tick(); thirdTimer = window.setInterval(tick, 1000);
+  }
   fetch("/api/public/channel000", { signal }).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d) return;
     onceChannel.name = "000 · " + (d.name || "ONCE");
     if (d.logo_url) onceChannel.logo = d.logo_url;
     renderList();
   }).catch(() => {});
+
+  /** A song of channel 000: YouTube's own player, in our page that follows the schedule (public/channel/music.html). */
+  function songs(show: boolean) {
+    const had = video.parentElement!.querySelector("iframe");
+    video.hidden = show;
+    if (!show) had?.remove();
+    if (!show || had) return;
+    const f = document.createElement("iframe");
+    f.src = "/channel/music.html?lang=" + (document.documentElement.lang || "id"); f.title = "ONCE 000"; f.allow = "autoplay; encrypted-media";
+    video.after(f);
+  }
+
+  /** YouTube can't play it here: the ONCE loop until the next programme. */
+  window.addEventListener("message", (e) => {
+    const f = video.parentElement!.querySelector("iframe");
+    if (!f || e.source !== f.contentWindow || !["once:fail", "once:skip"].includes(e.data)) return;
+    songs(false); brand(null); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {});
+  }, { signal });
+
+  // a film over before its time: the same loop until the next programme
+  video.addEventListener("ended", () => { if (branded) { brand(null); video.loop = true; video.src = ONCE_INTRO; video.play().catch(() => {}); } }, { signal });
 
   function playOnce(user: boolean) {
     clearTimeout(onceTimer);
@@ -70,11 +122,15 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       grp.textContent = now ? now.title + (now.category ? " · " + now.category : "") : (d?.tagline || "ONCE");
       const src = now ? now.url : ONCE_INTRO;
       const at = now ? now.offset + (Date.now() - asked) / 1000 : 0;
+      const song = /^https:\/\/www\.youtube\.com\/watch/.test(src);
+      songs(song); brand(song || now?.url.endsWith("/channel000/live.m3u8") ? null : now); // ONCE's own stream has it in the picture
+      gen++; if (hls) { hls.destroy(); hls = null; } // the programme before it
+      if (song) { video.removeAttribute("src"); video.load(); message("", false); }
       video.loop = !now; // the intro loops; a programme ends and the next one follows
       const seek = () => { if (at > 1) try { video.currentTime = at; } catch { /* live stream: stays at its edge */ } };
       video.addEventListener("loadedmetadata", seek, { once: true, signal });
       // through the server: many hosts send no CORS on playlists, which browsers then refuse
-      if (/\.m3u8(\?|$)/i.test(src)) play("/api/public/channel000/hls?u=" + encodeURIComponent(src), user);
+      if (song) { /* playing in its own page */ } else if (/\.m3u8(\?|$)/i.test(src)) play("/api/public/channel000/hls?u=" + encodeURIComponent(src), user);
       else { const mine = ++gen; video.src = src; video.play().catch(() => {}); if (mine !== gen) return; }
       if (now) onceTimer = window.setTimeout(() => { if (current?.once) playOnce(false); }, Math.max(5000, Date.parse(now.end) - Date.now() + 1500));
     });
@@ -92,14 +148,14 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
         // channels the browser can play first; the rest stay visible but marked "app only"
         channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
         if (!group && (!s || "000 once".includes(decodeURIComponent(s).toLowerCase()))) channels.unshift(onceChannel);
-        renderGroups(); renderList();
+        q(".w-list").classList.remove("busy"); renderGroups(); renderList();
         const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
         if (!current && want) {
           const hit = channels.find((c) => c.name.toLowerCase() === want.toLowerCase());
           if (hit) select(hit, false);
         }
       })
-      .catch(() => { if (signal.aborted) return; const l = q(".w-list"); l.textContent = ""; l.append(li(t("w.offline"))); });
+      .catch(() => { if (signal.aborted || mine !== loadReq) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
   }
 
   function renderGroups() {
@@ -117,7 +173,8 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
 
   function renderList() {
     const list = q(".w-list");
-    list.textContent = "";
+    if (list.classList.contains("busy")) return; // still loading: channel 000 may answer before the directory
+    wanted.disconnect(); waiting.clear(); list.textContent = "";
     if (!channels.length) { list.append(li(t("w.none"))); return; }
     channels.forEach((c) => {
       const item = document.createElement("li");
@@ -125,8 +182,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
       b.type = "button"; b.className = "w-row" + (c.name === current?.name ? " on" : "") + (c.stream ? "" : " off");
       if (c.name === current?.name) b.setAttribute("aria-current", "true");
       const logo = document.createElement("span"); logo.className = "ch-logo";
-      if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; img.loading = "lazy"; logo.appendChild(img); }
-      else logo.textContent = (c.name || "?").charAt(0).toUpperCase();
+      showLogo(logo, c);
       const meta = document.createElement("span"); meta.className = "ch-meta";
       const name = document.createElement("b"); name.textContent = c.name;
       const sub = document.createElement("small"); sub.textContent = c.group + (c.stream ? "" : " · " + (c.drm ? "DRM" : c.format) + " · app");
@@ -149,8 +205,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     const name = q(".w-name"); name.dataset.dynamic = "1"; name.textContent = c.name;
     const grp = q(".w-group"); grp.dataset.dynamic = "1"; grp.textContent = c.group + (c.source ? " · " + c.source : "");
     const logo = q(".w-logo"); logo.textContent = "";
-    if (c.logo) { const img = document.createElement("img"); img.src = c.logo; img.alt = ""; logo.appendChild(img); }
-    else logo.textContent = c.name.charAt(0).toUpperCase();
+    showLogo(logo, c, true);
     if (opts.syncUrl) {
       document.title = c.name + " · ONCE";
       const url = new URL(location.href); url.searchParams.set("ch", c.name); history.replaceState(null, "", url);
@@ -163,11 +218,17 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     play(c.stream, user);
   }
 
-  function stop() {
+  function stop() { brand(null);
     gen++;
-    clearTimeout(onceTimer); video.loop = false;
+    clearTimeout(onceTimer); video.loop = false; songs(false);
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute("src"); video.load();
+  }
+
+  /** Kept for this visit only (session storage may be blocked). */
+  function remember(k: string, v?: string) {
+    try { if (v === undefined) return sessionStorage.getItem("once_" + k); sessionStorage.setItem("once_" + k, v); } catch { /* private window */ }
+    return null;
   }
 
   let gen = 0; // bumps on every channel change, so a late hls.js load for an old channel is dropped
@@ -178,8 +239,26 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     import("hls.js").then(({ default: Hls }) => {
       if (signal.aborted || mine !== gen) return;
       if (!Hls.isSupported()) { message(t("w.cant"), true); return; }
-      hls = new Hls({ enableWorker: false, maxBufferLength: 20 });
-      hls.on(Hls.Events.ERROR, (_e, d) => { if (d.fatal) fail(); });
+      // A slow connection: start at the speed it had last time, stay further behind live with each stall (hls.js never
+      // jumps ahead by itself then), and try again before giving up.
+      const speed = Number(remember("bw")) || 0;
+      let late = Math.min(30, Number(remember("late:" + src)) || 0), dry: number[] = [], tries = 0, up = 0, calm = Date.now();
+      const h = hls = new Hls({
+        enableWorker: false, maxBufferLength: 60, backBufferLength: 30, capLevelToPlayerSize: true,
+        liveSyncDuration: 18 + late, liveMaxLatencyDuration: 150 + late, abrBandWidthFactor: 0.8, abrBandWidthUpFactor: 0.6,
+        ...(speed > 0 ? { abrEwmaDefaultEstimate: Math.max(300_000, Math.min(20_000_000, speed)) } : {}),
+      });
+      h.on(Hls.Events.ERROR, (_e, d) => {
+        if (d.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR && up && Date.now() - up > 10_000) {
+          const now = calm = Date.now(); dry = dry.filter((t) => now - t < 180_000); dry.push(now);
+          if (dry.length >= 2) { dry = []; late = Math.min(30, late + 10); remember("late:" + src, String(late)); h.config.liveSyncDuration = 18 + late; }
+        }
+        if (!d.fatal) return;
+        if (++tries > 4 || !up) { fail(); return; }
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
+        else setTimeout(() => { if (mine === gen && hls === h) h.startLoad(); }, 1000 * tries);
+      });
+      h.on(Hls.Events.FRAG_BUFFERED, () => { up ||= Date.now(); tries = 0; if (late && Date.now() - calm > 600_000) { calm = Date.now(); late -= 10; remember("late:" + src, String(late)); h.config.liveSyncDuration = 18 + late; } if (h.bandwidthEstimate > 0) remember("bw", String(Math.round(h.bandwidthEstimate))); });
       hls.loadSource(src); hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, start);
     }).catch(fail);
@@ -232,6 +311,10 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
       <section className="stage" aria-label="Player" data-i18n-label="w.player">
         <div className="screen">
           <video playsInline controls preload="none"></video>
+          <div className="c0-brand" aria-hidden="true" hidden>
+            <div className="c0-bug"><img src="/assets/logo-mark.svg" alt="" /><time></time></div>
+            <div className="c0-third"><small></small><b></b><span></span></div>
+          </div>
           <div className="screen-msg">
             <p className="msg-text" data-i18n="w.pick">Pick a channel to start watching.</p>
             <a className="btn ghost small msg-app" href="/#start" hidden data-i18n="w.app">Get the ONCE app</a>
@@ -254,7 +337,7 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
       <aside className="guide" aria-label="Channels">
         <input className="input w-search" type="search" placeholder="Search channels" aria-label="Search channels" />
         <div className="pills-row w-groups"></div>
-        <ol className="w-list"><li className="dl-sub" data-i18n="exp.loading">Loading public directory…</li></ol>
+        <ol className="w-list busy"><li className="dl-sub" data-i18n="exp.loading">Loading public directory…</li></ol>
       </aside>
     </main>
   );

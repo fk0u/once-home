@@ -400,10 +400,10 @@ private fun CountryAndCityStep(v: Viewer, suggestedCountry: String, t: (String) 
         items(filteredCountries, key = { "cc:${it.code}" }) { co ->
             val subCity = when {
                 co.code == v.country && v.city.isNotBlank() -> listOfNotNull(v.city.takeIf { it.isNotBlank() }, v.region.takeIf { it.isNotBlank() && it != v.city }).joinToString(", ")
-                else -> tech.kousozo.tahoetv.core.CountryCatalog.suggestedCities(co.code, v.language).firstOrNull()?.city
+                else -> tech.kousozo.tahoetv.core.CountryCatalog.defaultCity(co.code, v.language)?.city
             }
             Option(co.name, co.flag, co.code == v.country, sub = subCity) {
-                val defaultCity = tech.kousozo.tahoetv.core.CountryCatalog.suggestedCities(co.code, v.language).firstOrNull()
+                val defaultCity = tech.kousozo.tahoetv.core.CountryCatalog.defaultCity(co.code, v.language)
                 onChange(v.copy(
                     country = co.code,
                     prayer = Region.prayerByDefault(co.code),
@@ -418,7 +418,7 @@ private fun CountryAndCityStep(v: Viewer, suggestedCountry: String, t: (String) 
             }
         }
         if (query.isBlank() && suggestedCities.size > 1) {
-            items(suggestedCities.drop(1).take(3), key = { "sc:${it.city}" }) { opt ->
+            items(suggestedCities.filter { it != tech.kousozo.tahoetv.core.CountryCatalog.defaultCity(v.country, v.language) }.take(3), key = { "sc:${it.city}" }) { opt ->
                 Option(opt.label(), null, v.city.equals(opt.city, ignoreCase = true), icon = Icons.Rounded.Place) {
                     onChange(v.copy(city = opt.city, lat = opt.lat, lon = opt.lon, region = opt.region, timeZone = opt.zoneId))
                 }
@@ -427,7 +427,7 @@ private fun CountryAndCityStep(v: Viewer, suggestedCountry: String, t: (String) 
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).clickable {
-            val city = tech.kousozo.tahoetv.core.CountryCatalog.suggestedCities(suggestedCountry, v.language).firstOrNull()
+            val city = tech.kousozo.tahoetv.core.CountryCatalog.defaultCity(suggestedCountry, v.language)
             query = ""
             onChange(v.copy(
                 country = suggestedCountry,

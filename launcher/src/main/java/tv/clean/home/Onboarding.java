@@ -68,6 +68,7 @@ public class Onboarding extends Activity {
 
     void finishSetup() {
         TvViewer.save(this, build());
+        if (!homeStyle.equals(Cfg.p(this).getString("home_style", "tvos"))) Skin.off(this); // another look was picked: the viewer's own theme goes
         Cfg.p(this).edit().putString("home_style", homeStyle).putBoolean("live_preview", livePreview).commit();
         getSharedPreferences("live", MODE_PRIVATE).edit().putString("live_layout", liveLayout).putBoolean("setup_done", true).apply();
         DeviceProfiler.refresh(this);
@@ -117,6 +118,7 @@ public class Onboarding extends Activity {
         FrameLayout.LayoutParams lgl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lgl.leftMargin = px(140); lgl.bottomMargin = px(64);
         root.addView(legend, lgl);
         Ui.direction(root);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(() -> Ui.startLeft(root)); // the language is chosen on this very screen
         setContentView(root);
         open = this;
         render();
@@ -129,11 +131,12 @@ public class Onboarding extends Activity {
     @Override protected void onPause() { Ui.applyTheme(this); super.onPause(); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (helloArt != null && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { if (helloArt.isAttachedToWindow()) helloArt.light(e.getKeyCode()); else helloArt = null; }
         int k = Home.gamepadToRemote(e.getKeyCode());
         if (k != e.getKeyCode()) e = new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), k, e.getRepeatCount(), e.getMetaState(), e.getDeviceId(), e.getScanCode(), e.getFlags(), e.getSource());
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_RIGHT && footer != null && footer.getChildCount() > 0) {
             View f = getCurrentFocus(); // ▶ on a row: straight to Next, without scrolling past 200 countries
-            if (f instanceof TextView && !(f instanceof EditText) && f.getParent() == list) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
+            if (f instanceof TextView && f.getParent() == list && (!(f instanceof EditText) || ((EditText) f).getSelectionEnd() >= ((EditText) f).length())) { footer.getChildAt(footer.getChildCount() - 1).requestFocus(); return true; }
         }
         if (e.getAction() == KeyEvent.ACTION_DOWN && k == KeyEvent.KEYCODE_DPAD_DOWN && getCurrentFocus() instanceof EditText) {
             View f = getCurrentFocus(); // ▼ from a search box: to the first result (or the buttons), with the keyboard put away
@@ -167,7 +170,7 @@ public class Onboarding extends Activity {
         Viewer prev = TvViewer.get(this);
         return new Viewer(language, country, city, lat, lon, region, timeZone, prayer, method,
                 new ArrayList<>(countries), new LinkedHashSet<>(categories), new ArrayList<>(favorites),
-                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode()).withChannelLanguages(prev.getChannelLanguages());
+                prev.getSchema(), prev.getRevision(), prev.getSimpleMode(), prev.getSortMode()).withChannelLanguages(prev.getChannelLanguages()).withFootball(prev.getFootball());
     }
 
     /** A phone sent its onboarding or incremental patch (Companion "viewer"/"viewer_patch"): merge and finish. */
@@ -344,64 +347,56 @@ public class Onboarding extends Activity {
     }
 
     /** First screen on a new TV: what ONCE is, how long setup takes, and how the remote works here. */
+    private RemoteArt helloArt;
     void welcome(FrameLayout root) {
-        LinearLayout w = new LinearLayout(this); w.setOrientation(LinearLayout.VERTICAL); w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(Cfg.lite(this) ? (Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM) : Ui.a(0xE6, Ui.BG_BOTTOM)); w.setClickable(true);
+        LinearLayout w = new LinearLayout(this); w.setGravity(Gravity.CENTER); // this TV's remote on the left, its keys light up as they are pressed
+        w.setBackgroundColor(Cfg.lite(this) ? (Ui.WARM ? Ui.NIGHT : Ui.BG_BOTTOM) : Ui.a(0xF7, Ui.BG_BOTTOM)); w.setClickable(true);
+        helloArt = new RemoteArt(this, RemoteArt.mine(this)); LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(px(330), px(860)); al.setMarginEnd(px(110)); w.addView(helloArt, al);
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER); w.addView(col, new LinearLayout.LayoutParams(-2, -2));
         android.widget.ImageView logo = new android.widget.ImageView(this); logo.setImageResource(R.mipmap.ic_launcher);
-        w.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
+        col.addView(logo, new LinearLayout.LayoutParams(px(168), px(168)));
         TextView h = otv(72, 700, Ui.TEXT); h.setText(hint("welcome")); h.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(40); w.addView(h, hl);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-2, -2); hl.topMargin = px(40); col.addView(h, hl);
         TextView sb = otv(28, 400, Ui.a(0xCC, Ui.SOFT)); sb.setText(hint("welcome_sub")); sb.setGravity(Gravity.CENTER); sb.setLineSpacing(0, 1.15f);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(1100), -2); bl.topMargin = px(20); w.addView(sb, bl);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(1000), -2); bl.topMargin = px(20); col.addView(sb, bl);
         LinearLayout keys = new LinearLayout(this); keys.setOrientation(LinearLayout.HORIZONTAL); keys.setGravity(Gravity.CENTER);
         for (String[] k : new String[][]{{"▲ ▼ ◀ ▶", hint("key_move")}, {"OK", hint("key_ok")}, {"↩", hint("key_back")}}) {
             LinearLayout chip = new LinearLayout(this); chip.setOrientation(LinearLayout.VERTICAL); chip.setGravity(Gravity.CENTER);
             chip.setPadding(px(32), px(20), px(32), px(20));
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(20)); g.setColor(Ui.a(0x1F, Ui.SOFT));
             chip.setBackground(g);
-            TextView kt = otv(32, 700, Ui.ACCENT); kt.setText(k[0]); chip.addView(kt);
-            TextView kd = otv(20, 500, Ui.a(0xCC, Ui.SOFT)); kd.setText(k[1]); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-2, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
+            TextView kt = otv(32, 700, Ui.ACCENT); kt.setText(k[0]); kt.setGravity(Gravity.CENTER); chip.addView(kt, new LinearLayout.LayoutParams(-1, -2));
+            TextView kd = otv(20, 500, Ui.a(0xCC, Ui.SOFT)); kd.setText(k[1]); kd.setGravity(Gravity.CENTER); LinearLayout.LayoutParams kdl = new LinearLayout.LayoutParams(-1, -2); kdl.topMargin = px(8); chip.addView(kd, kdl);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(px(260), -2); cp.leftMargin = cp.rightMargin = px(12);
             keys.addView(chip, cp);
         }
-        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.topMargin = px(56); w.addView(keys, kl);
+        LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2); kl.topMargin = px(56); col.addView(keys, kl);
         LinearLayout btns = new LinearLayout(this); btns.setOrientation(LinearLayout.HORIZONTAL); btns.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2); btl.topMargin = px(56); w.addView(btns, btl);
+        LinearLayout.LayoutParams btl = new LinearLayout.LayoutParams(-2, -2); btl.topMargin = px(56); col.addView(btns, btl);
         LinearLayout saved = footer; footer = btns; // reuse the footer button style
         button(tech.kousozo.tahoetv.core.I18n.get(language, "qr.setup_web_btn"), false, () -> { root.removeView(w); showSetupQr(); });
         button(i("ob.skip_setup"), false, this::finishSetup); // the suggested language, country and looks are fine as they are
         button(hint("start"), true, () -> { root.removeView(w); render(); });
         footer = saved;
+        // the page behind is only a backdrop: up and down must not walk into it
+        java.util.Map<android.view.ViewGroup, Integer> behind = new java.util.HashMap<>();
+        for (int n = 0; n < root.getChildCount(); n++) if (root.getChildAt(n) instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root.getChildAt(n);
+            behind.put(g, g.getDescendantFocusability()); g.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+        w.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) { for (java.util.Map.Entry<android.view.ViewGroup, Integer> b : behind.entrySet()) b.getKey().setDescendantFocusability(b.getValue()); }
+        });
         root.addView(w, new FrameLayout.LayoutParams(-1, -1));
         View go = btns.getChildAt(btns.getChildCount() - 1); go.post(go::requestFocus);
         if (!Cfg.lite(this)) { w.setAlpha(0f); w.animate().alpha(1f).setDuration(500).start(); logo.setScaleX(0.8f); logo.setScaleY(0.8f); logo.animate().scaleX(1f).scaleY(1f).setDuration(700).start(); }
     }
 
-    /** Welcome and help texts (id / zh / en, like phoneHint). */
-    String hint(String k) {
-        boolean id = "id".equals(language), zh = "zh".equals(language);
-        switch (k) {
-            case "welcome": return id ? "Selamat datang di ONCE" : zh ? "欢迎使用 ONCE" : "Welcome to ONCE";
-            case "welcome_sub": return id ? "Kita siapkan TV-mu dalam ± 2 menit: bahasa, lokasi, lalu saluran favorit. Semua bisa diubah lagi nanti di Pengaturan."
-                    : zh ? "大约 2 分钟即可设置好：语言、位置和喜爱的频道。之后都可以在设置中更改。"
-                    : "Let's set up your TV in about 2 minutes: language, location, then your favourite channels. You can change everything later in Settings.";
-            case "key_move": return id ? "Pindah pilihan" : zh ? "移动" : "Move";
-            case "key_ok": return id ? "Pilih / centang" : zh ? "选择" : "Select";
-            case "key_back": return id ? "Kembali" : zh ? "返回" : "Back";
-            case "start": return id ? "Mulai" : zh ? "开始" : "Get started";
-            case "legend": return id ? "▲▼ pindah  ·  OK pilih  ·  ↩ kembali  ·  ▶ ke tombol Lanjut" : zh ? "▲▼ 移动  ·  OK 选择  ·  ↩ 返回  ·  ▶ 跳到“下一步”"
-                    : "▲▼ move  ·  OK select  ·  ↩ back  ·  ▶ jump to Next";
-            default: return "";
-        }
-    }
+    /** Welcome and help texts. */
+    String hint(String k) { return tech.kousozo.tahoetv.core.I18n.get(language, "ob." + ("welcome".equals(k) ? "hello" : "welcome_sub".equals(k) ? "hello_sub" : k)); }
 
-    String phoneHint() {
-        switch (language) {
-            case "id": return "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.";
-            case "zh": return "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。";
-            default: return "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.";
-        }
-    }
+    String phoneHint() { return tech.kousozo.tahoetv.core.I18n.get(language, "tv.onboarding_phone_hint"); }
 
     // ------------------------------------------------------------------ steps
 
@@ -594,7 +589,7 @@ public class Onboarding extends Activity {
 
     /** Home looks as cards with a sketch, two per row (the right column is 740 wide). */
     void lookStep() {
-        cardGrid(new String[]{"tvos", "material", "classic"}, "tv.style_", homeStyle, id -> { homeStyle = id; Ui.applyTheme(this, id); });
+        cardGrid(new String[]{"tvos", "material", "minimal", "nothing", "classic"}, "tv.style_", homeStyle, id -> { homeStyle = id; Ui.applyTheme(this, id); });
     }
 
     void liveStep() {

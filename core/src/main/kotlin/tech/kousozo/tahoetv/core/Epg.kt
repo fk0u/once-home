@@ -21,7 +21,8 @@ class Epg private constructor(
     /** Now + upcoming programmes for a channel (`tvg-id` first when provided, else normalized channel name). */
     @JvmOverloads
     fun schedule(channelName: String, now: Instant = Instant.now(), tvgId: String? = null): List<Programme> {
-        val fromId = tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
+        val own = if (tvgId?.trim().equals(OnceGuide.ID, ignoreCase = true)) OnceGuide.rows.takeIf { it.isNotEmpty() } else null // channel 000 has its own guide
+        val fromId = own ?: tvgId?.trim()?.takeIf { it.isNotEmpty() }?.let { id ->
             byId[id.lowercase()] ?: byId[norm(id)]
         }
         val all = (fromId ?: byName[norm(channelName)]).orEmpty()
@@ -36,10 +37,15 @@ class Epg private constructor(
     fun schedule(channel: M3u.Channel, now: Instant = Instant.now()): List<Programme> =
         schedule(channel.name, now, channel.tvgId)
 
+    internal fun byId(id: String): List<Programme> = byId[id].orEmpty()
+
     val size get() = byName.size
 
     companion object {
         val EMPTY = Epg(emptyMap(), emptyMap())
+
+        /** [epg], or an empty guide while it is still loading: channel 000's own schedule ([OnceGuide]) shows either way. */
+        @JvmStatic fun of(epg: Epg?): Epg = epg ?: EMPTY
 
         /** Free daily XMLTV for Indonesian channels (epg.pw). */
         const val DEFAULT = "https://epg.pw/xmltv/epg_ID.xml"
@@ -104,6 +110,17 @@ class Epg private constructor(
             if (!overflow && sb.isNotEmpty()) yield(sb.toString())
         }
 
+        /** True for a record that only describes a programme of a channel we don't follow (or of one already being skipped). */
+        private fun skippable(line: String, names: Map<String, String>, skipping: Boolean): Boolean {
+            val at = line.indexOf("<programme")
+            if (at < 0) return skipping && "</programme>" !in line && "<channel" !in line && "<display-name" !in line
+            if (line.indexOf("<programme", at + 10) >= 0 || "<channel" in line || !line.trimEnd().endsWith("</programme>") || line.substring(0, at).isNotBlank()) return false
+            val c = line.indexOf("channel=\"", at)
+            if (c < 0 || c > line.indexOf('>', at)) return false
+            val end = line.indexOf('"', c + 9)
+            return end > 0 && line.substring(c + 9, end) !in names
+        }
+
         private fun unescape(s: String) = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").trim()
 
         @JvmOverloads
@@ -132,6 +149,9 @@ class Epg private constructor(
             val bufferedReader = if (reader is BufferedReader) reader else BufferedReader(reader, 16384)
             for (line in records(bufferedReader)) {
                 if (totalCount >= maxTotal) break
+                // Guides list thousands of channels this viewer doesn't have. Dropping their programmes before the regexes run
+                // keeps the parse from holding a small TV's processor and heap while the viewer presses keys (ANRs on v4.0.7).
+                if (skippable(line, names, skipProg)) continue
                 for (m in TAG.findAll(line)) {
                     val g = m.groupValues
                     when {

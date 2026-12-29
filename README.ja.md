@@ -46,7 +46,7 @@
 | 🖥️ **デスクトップアプリ** | ライブ TV、録画（DVR）、VLC/Kodi/TiviMate 向け家庭用 IPTV サーバー、ミラーリング付きリモコン。 |
 | 🌐 **ブラウザ** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) でインストール不要で HLS チャンネルを再生。 |
 | 🪶 **軽量モード** | 遅いテレビやボックス向けにアニメーションと効果を減らします。 |
-| 🌍 **9 言語** | Bahasa Indonesia、English、中文、العربية、हिन्दी、한국어、日本語、Русский、Español。 |
+| 🌍 **16 言語** | Bahasa Indonesia、English、中文、العربية、हिन्दी、한국어、日本語、Русский、Español、Bahasa Melayu、ไทย、Tiếng Việt、Français、Português、Deutsch、Türkçe。 |
 | 🛡️ **安全な更新** | リリースの APK には SHA-256 チェックサム付き。管理者は古いバージョンをブロックできます。 |
 
 ## スクリーンショット

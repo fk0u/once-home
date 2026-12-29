@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+
+// served from this site, so no other host is asked before the first words show; Next adds a fallback of the same width
+const quicksand = localFont({ src: "../../../node_modules/@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2", weight: "300 700", variable: "--font", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -26,18 +30,14 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#15100D", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#b9d3da", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={quicksand.variable} suppressHydrationWarning>
       <head>
         {/* CSS hides content for the scroll reveal only when JS runs */}
         <script src="/assets/js-on.js" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>{children}</body>
     </html>

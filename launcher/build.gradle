@@ -76,6 +76,11 @@ android {
             buildConfigField "boolean", "SELF_UPDATE", "false"
             matchingFallbacks = ["release"]
         }
+        // ONCE Cast: only the receiver (src/cast), for TVs that keep their own Home.
+        cast {
+            initWith release
+            matchingFallbacks = ["release"]
+        }
         // ONCE+ Hospitality: hotel / guest-house home screen (GuestHome) with install-on-tap Karkade and OnMusic.
         hospitality {
             initWith release
@@ -83,7 +88,11 @@ android {
             matchingFallbacks = ["release"]
         }
     }
-    lint { abortOnError false }
+    // Errors stop the build, above all NewApi: a call Android 6 does not have crashes Home there and nowhere else.
+    lint {
+        abortOnError true
+        warning 'UnsafeOptInUsageError', 'MissingPermission', 'WrongConstant', 'WrongThread', 'SuspiciousIndentation', 'MissingTranslation', 'CoarseFineLocation'
+    }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
 }
@@ -91,6 +100,7 @@ android {
 // The standalone build is ONCE Live, its own app for people who keep their own launcher (GitHub releases).
 androidComponents {
     onVariants(selector().withBuildType("standalone")) { it.applicationId.set("tech.kousozo.once.live") }
+    onVariants(selector().withBuildType("cast")) { it.applicationId.set("tech.kousozo.once.cast") }
     onVariants(selector().withBuildType("hospitality")) { it.applicationId.set("tech.kousozo.once.hospitality") }
 }
 
@@ -107,5 +117,5 @@ dependencies {
     // FFmpeg audio decoders (AC-3, E-AC-3, DTS, MP2…) used after the device's own; Jellyfin's build of the media3 extension
     implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1"
     // E4: installs src/main/baseline-prof.txt on sideloaded installs, so a fresh install starts compiled (tools/art_profile_to_baseline.py)
-    implementation "androidx.profileinstaller:profileinstaller:1.3.1"
+    implementation "androidx.profileinstaller:profileinstaller:1.4.1"
 }

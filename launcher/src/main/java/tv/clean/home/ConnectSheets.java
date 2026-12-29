@@ -29,7 +29,7 @@ final class ConnectSheets {
             home = h;
             String lang = TvViewer.get(h).getLanguage();
             float d = Ui.dp(h, 1);
-            setBackgroundColor(0xF2080A10);
+            setBackground(Look.page(getContext(), 0xF2080A10));
             Ui.crumb(this, R.drawable.ic_smartphone, I18n.get(lang, "tv.home_chip_connect_phone"));
             LinearLayout left = new LinearLayout(h); left.setOrientation(LinearLayout.VERTICAL);
             TextView eb = Ui.eyebrow(h, Ui.TEXT_3); eb.setText(I18n.get(lang, "tv.pair_eb"));
@@ -48,7 +48,7 @@ final class ConnectSheets {
             LayoutParams ll = new LayoutParams((int) (520 * d), -2, Gravity.CENTER_VERTICAL); ll.leftMargin = (int) (64 * d);
             addView(left, ll);
             qr = new ImageView(h);
-            qr.setBackground(new GlassDrawable(Ui.dp(h, 28), Ui.TEXT, d));
+            qr.setBackground(new GlassDrawable(Ui.dp(h, 28), Ui.paper(), d));
             qr.setPadding((int) (18 * d), (int) (18 * d), (int) (18 * d), (int) (18 * d));
             LayoutParams ql = new LayoutParams((int) (260 * d), (int) (260 * d), Gravity.END | Gravity.CENTER_VERTICAL); ql.rightMargin = (int) (72 * d);
             addView(qr, ql);
@@ -73,7 +73,7 @@ final class ConnectSheets {
                 BitMatrix m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565);
                 int[] px = new int[size * size];
-                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) px[y * size + x] = m.get(x, y) ? Ui.INK : Ui.TEXT;
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) px[y * size + x] = m.get(x, y) ? Ui.INK : Ui.paper();
                 bm.setPixels(px, 0, size, 0, 0, size, size);
                 return bm;
             } catch (Exception e) { return null; }
@@ -153,8 +153,8 @@ final class ConnectSheets {
         Sheets.Item item(HomeControl.Device dv) {
             int g = dv.domain.equals("light") ? R.drawable.ic_lightbulb : dv.domain.equals("fan") ? R.drawable.ic_fan
                     : dv.domain.equals("climate") ? R.drawable.ic_thermometer : R.drawable.ic_power;
-            return new Sheets.Item(g, dv.name, dv.on ? "Nyala" : "Mati", () -> Net.bg.execute(() -> {
-                try { HomeControl.toggle(dv); post(this::rebuild); } catch (Exception e) { post(() -> home.toast("Gagal: " + e.getMessage())); }
+            return new Sheets.Item(g, dv.name, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), dv.on ? "common.on" : "common.off"), () -> Net.bg.execute(() -> {
+                try { HomeControl.toggle(dv); post(this::rebuild); } catch (Exception e) { post(() -> home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "update.failed", e.getMessage()))); }
             })).on(dv.on);
         }
     }
@@ -168,6 +168,8 @@ final class ConnectSheets {
             DeviceProfile.Profile prof = DeviceProfiler.current(h);
             DeviceProfile.Specs sp = prof.getSpecs();
             header(I18n.get(lang, "device.title"), I18n.get(lang, "device.sub"));
+            add(new Sheets.Item(R.drawable.ic_tv, tech.kousozo.tahoetv.core.DeviceBook.name(android.os.Build.MANUFACTURER, android.os.Build.MODEL),
+                    android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " · Android " + android.os.Build.VERSION.RELEASE, null).wide());
             String tierVal = (prof.getManualOverride() == null
                     ? I18n.get(lang, "device.tier_auto", prof.getDetectedTier().label(lang))
                     : prof.getActiveTier().label(lang)) + "  ·  ◀ ▶";

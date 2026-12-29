@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The remote on the phone's home screen (RemoteWidget). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg" android:orientation="vertical" android:padding="8dp" android:layoutDirection="ltr">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_name" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical"
+            android:paddingStart="10dp" android:paddingEnd="6dp" android:maxLines="1" android:ellipsize="end" android:text="@string/app_name"
+            android:textColor="#FFFFFFFF" android:textSize="14sp" />
+        <ImageButton android:id="@+id/w_home" android:layout_width="48dp" android:layout_height="match_parent" android:background="@drawable/w_key"
+            android:padding="6dp" android:scaleType="centerInside" android:src="@drawable/w_home" android:contentDescription="Home" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <ImageButton android:id="@+id/w_power" style="@style/WidgetKey" android:src="@drawable/w_power" android:contentDescription="Power" />
+        <ImageButton android:id="@+id/w_up" style="@style/WidgetKey" android:src="@drawable/w_up" android:contentDescription="Up" />
+        <ImageButton android:id="@+id/w_vol_up" style="@style/WidgetKey" android:src="@drawable/w_vol_up" android:contentDescription="Volume +" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <ImageButton android:id="@+id/w_left" style="@style/WidgetKey" android:src="@drawable/w_left" android:contentDescription="Left" />
+        <ImageButton android:id="@+id/w_ok" style="@style/WidgetKey" android:src="@drawable/w_ok" android:contentDescription="OK" />
+        <ImageButton android:id="@+id/w_right" style="@style/WidgetKey" android:src="@drawable/w_right" android:contentDescription="Right" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <ImageButton android:id="@+id/w_back" style="@style/WidgetKey" android:src="@drawable/w_back" android:contentDescription="Back" />
+        <ImageButton android:id="@+id/w_down" style="@style/WidgetKey" android:src="@drawable/w_down" android:contentDescription="Down" />
+        <ImageButton android:id="@+id/w_vol_down" style="@style/WidgetKey" android:src="@drawable/w_vol_down" android:contentDescription="Volume −" />
+    </LinearLayout>
+</LinearLayout>

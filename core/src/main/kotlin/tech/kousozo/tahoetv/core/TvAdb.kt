@@ -3,19 +3,25 @@ package tech.kousozo.tahoetv.core
 import dadb.AdbKeyPair
 import dadb.Dadb
 import java.io.File
+import okio.source
 import org.json.JSONObject
 
 /** Everything the phone does to a TV over network ADB (port 5555), with the phone's own RSA key.
  *  Shared by the phone and desktop apps; the key lives in each app's own data dir.
  *  The first connection makes the TV show "Allow USB debugging?"; with "Always allow" ticked it never asks again.
  *  All calls block: run them off the main thread. */
-class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoCloseable {
+class TvAdb internal constructor(val host: String, private val adb: Dadb) : AutoCloseable {
     val props = mutableMapOf<String, String>()
 
-    fun sh(cmd: String): String = adb.shell(cmd).allOutput
+    /** Android 6 has no "shell v2" (the library's only shell): `exec:` runs the same command and returns its plain output. */
+    fun sh(cmd: String): String =
+        if (adb.supportsFeature("shell_v2")) adb.shell(cmd).allOutput else adb.open("exec:$cmd").use { it.source.readUtf8() }
+
+    /** A command that keeps reading what we send ([TvPad]). */
+    internal fun pipe(cmd: String) = adb.open("exec:$cmd")
 
     val sdk get() = props["ro.build.version.sdk"]?.toIntOrNull() ?: 0
-    val model get() = "${props["ro.product.manufacturer"]} ${props["ro.product.model"]}"
+    val model get() = listOf("ro.product.manufacturer", "ro.product.model").mapNotNull { props[it]?.takeIf { v -> v.isNotBlank() && v != "unknown" } }.joinToString(" ").ifEmpty { host }
     val release get() = props["ro.build.version.release"].orEmpty()
     val lowRam get() = props["ro.config.low_ram"] == "true"
     val serial get() = props["ro.serialno"].orEmpty()
@@ -38,18 +44,73 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
     /** App labels as shown on the TV (best effort; falls back to the package name). */
     fun label(pkg: String): String = KNOWN[pkg] ?: pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
 
-    /** Install the launcher APK (bundled with the phone/desktop app). */
-    fun installLauncher(apk: File, log: (String) -> Unit) {
-        log("Mengirim APK (${apk.length() / 1024} KB)…")
-        adb.push(apk, "/data/local/tmp/tahoe.apk", 420 /* 0644 */, System.currentTimeMillis())
-        log("Memasang…")
-        val r = sh("pm install -r -g /data/local/tmp/tahoe.apk; rm -f /data/local/tmp/tahoe.apk")
-        if ("Success" !in r) error("Pasang gagal: ${r.trim()}")
-        packages().let { have -> OLD_PKGS.filter { it in have }.forEach { sh("pm uninstall $it"); log("Versi lama ($it) diganti") } }
+    // ---------------------------------------------------------------- install pieces (driven by [Installer])
+    /** SHA-256 of a file on the TV; null when it isn't there or the TV has no sha256sum. */
+    private fun sha(path: String): String? =
+        sh("sha256sum ${quote(path)} 2>/dev/null").trim().substringBefore(' ').takeIf { Regex("[0-9a-f]{64}").matches(it) }
+
+    fun remoteSha(tag: String): String? = sha(sentPath(tag))
+    fun installedSha(): String? = sh("pm path $PKG").lines().firstOrNull { it.startsWith("package:") }?.substring(8)?.trim()?.let(::sha)
+
+    /** Room on the TV's data partition in bytes, -1 when the TV doesn't say. */
+    fun freeBytes(): Long = freeOf(sh("df -k /data"))
+
+    /** Sends in pieces and carries on where an earlier try stopped, so weak Wi-Fi gets there in the end. [tag] (the start of
+     *  the APK's SHA-256) names the file on the TV: what an older version left behind is never continued. */
+    fun send(apk: File, tag: String, progress: (Float) -> Unit) {
+        val to = sentPath(tag); val part = "$to.part"
+        sh("for f in $DIR/once-*.apk* $DIR/tahoe.apk; do [ \"\$f\" = $to ] || rm -f \"\$f\"; done")
+        val total = apk.length()
+        fun onTv() = sh("wc -c < $to 2>/dev/null").trim().toLongOrNull() ?: 0L
+        var have = onTv()
+        if (have > total) { sh("rm -f $to"); have = 0 }
+        java.io.RandomAccessFile(apk, "r").use { f ->
+            while (have < total) {
+                val n = minOf(PIECE, total - have).toInt()
+                var sent = have
+                val bytes = ByteArray(n); f.seek(have); f.readFully(bytes)
+                // The library sends without waiting for the TV to say it kept up, and a flooded TV freezes the line for good
+                // (seen about once in ten sends). A push does end with an answer, so small pushes keep the two in step.
+                val crumbs = bytes.indices.step(CRUMB).map { i -> "$part${i / CRUMB}" to okio.Buffer().write(bytes, i, minOf(CRUMB, n - i)) }
+                crumbs.forEach { (path, data) ->
+                    val len = data.size; val before = sent; var read = 0L
+                    // push reports a full disk as a result, not as an exception
+                    val r = adb.push(object : okio.ForwardingSource(data) { // each bit that leaves counts, so slow Wi-Fi is not taken for a dead line
+                        override fun read(sink: okio.Buffer, byteCount: Long) = super.read(sink, byteCount).also { if (it > 0) { read += it; progress((before + read).toFloat() / total) } }
+                    }, path, 420 /* 0644 */, System.currentTimeMillis())
+                    if (r is dadb.SyncResult.Failure) full(to, "$r")
+                    sent += len
+                }
+                val parts = crumbs.joinToString(" ") { it.first }
+                val out = sh("cat $parts >> $to; rm -f $parts")
+                have = onTv()
+                if (have != sent) full(to, "$out ($have/$sent)")
+            }
+        }
     }
 
-    /** Grants, Home, stock launcher, screensaver. Returns the package that now answers Home. */
-    fun makeHome(log: (String) -> Unit, disableStock: Boolean): String {
+    private fun full(to: String, why: String): Nothing {
+        sh("rm -f $to $to.part*")
+        throw InstallException(if ("space" in why.lowercase()) InstallProblem.NoSpace else InstallProblem.Unknown, why)
+    }
+
+    fun forgetSent(tag: String) { sh("rm -f ${sentPath(tag)} ${sentPath(tag)}.part*") }
+
+    fun installSent(tag: String) {
+        val r = sh("pm install -r -g ${sentPath(tag)}").trim()
+        forgetSent(tag)
+        if ("Success" !in r) throw InstallException(InstallProblem.ofInstall(r), r)
+    }
+
+    fun removeOld(log: (String) -> Unit) = packages().let { have -> OLD_PKGS.filter { it in have }.forEach { sh("pm uninstall $it"); log("Versi lama ($it) diganti") } }
+
+    fun homeActivity(pkg: String): String? =
+        if (sdk < 24) "$pkg/.MainActivity".takeIf { pkg in packages() } // nothing to ask there; Google's launchers all use this name
+        else sh("cmd package resolve-activity --brief --components -a android.intent.action.MAIN -c android.intent.category.HOME $pkg")
+            .lines().map { it.trim() }.lastOrNull { it.startsWith("$pkg/") }
+
+    /** Grants, Home, stock launcher, screensaver. Returns the package that now answers Home; [off] hears what was switched off for it. */
+    fun makeHome(log: (String) -> Unit, disableStock: Boolean, off: (String) -> Unit = {}): String {
         listOf( // one command per call: chained pm commands can stop after the first
             "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS",
             "pm grant $PKG android.permission.ACCESS_FINE_LOCATION",
@@ -61,20 +122,47 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
             "settings put secure screensaver_enabled 1",
         ).forEach { sh(it) }
         log("Izin diberikan, screensaver dipasang")
-        sh("cmd package set-home-activity $PKG/$CLS.Home")
+        val mine = "$PKG/$CLS.Home"
+        setHome(mine)
         var home = homePackage()
         if (home != PKG && disableStock) {
-            val pkgs = packages()
-            STOCK_LAUNCHERS.filter { it in pkgs }.forEach { sh("pm disable-user --user 0 $it"); log("Launcher bawaan dimatikan: $it") }
+            val have = packages(); val gone = mutableListOf<String>()
+            fun switchOff(p: String): Boolean {
+                remember(p) // first, so that a lost line can't leave a launcher off that nobody knows about
+                sh("pm disable-user --user 0 $p")
+                val ok = p in disabled()
+                log(if (ok) "Launcher bawaan dimatikan: $p" else "! TV menolak mematikan launcher bawaan: $p")
+                if (ok) gone += p
+                return ok
+            }
+            STOCK_LAUNCHERS.filter { it in have }.forEach(::switchOff)
             home = homePackage()
+            // A maker's own launcher asks for a higher priority than an installed app may have: Android opens it without asking, whatever was chosen
+            var tries = 3
+            while (home != PKG && home in have && !protectedPkg(home) && tries-- > 0 && switchOff(home)) { setHome(mine); home = homePackage() }
+            if (home == PKG) gone.forEach(off)
+            else gone.forEach { sh("pm enable $it"); log("Dinyalakan lagi: $it") } // it didn't help: leave the TV as it was
         }
         sh("input keyevent KEYCODE_HOME")
         return home
     }
 
-    fun homePackage(): String =
-        sh("cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME")
+    /** The launchers this TV may have had before ONCE: the known ones, and what [makeHome] noted on the TV itself, so any phone or computer can restore it. */
+    fun ownHomes(): List<String> =
+        (STOCK_LAUNCHERS + sh("cat $HOMES 2>/dev/null").lines().map { it.trim() }.filter { Regex("[\\w.]+\\.[\\w.]+").matches(it) }).distinct()
+    private fun remember(pkg: String) { if (pkg !in ownHomes()) sh("echo $pkg >> $HOMES") }
+
+    /** Android 6 has no `cmd`, but its `pm` knows the same word. */
+    fun setHome(activity: String) { sh("${if (sdk < 24) "pm" else "cmd package"} set-home-activity $activity") }
+
+    fun homePackage(): String {
+        if (sdk < 24) { // no `cmd` to ask on Android 6: press Home and see who answers ("android" is the "which one?" question)
+            sh("input keyevent KEYCODE_HOME"); Thread.sleep(Installer.pause / 2)
+            return foregroundApp() ?: "?"
+        }
+        return sh("cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME")
             .lines().map { it.trim() }.firstOrNull { it.startsWith("packageName=") }?.substring(12) ?: "?"
+    }
 
     /** Push settings to the launcher (Config receiver; only the shell may send it). Returns the receiver's JSON. */
     fun configure(values: Map<String, String>, pair: Boolean): JSONObject {
@@ -92,11 +180,14 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
     fun key(code: String) { sh("input keyevent $code") }
     fun tap(x: Int, y: Int) { sh("input tap $x $y") }
     fun text(s: String) { sh("input text " + quote(s.replace(" ", "%s"))) }
-    fun foregroundApp(): String? = Regex("u0 ([\\w.]+)/").find(sh("dumpsys activity activities | grep -m1 mResumedActivity"))?.groupValues?.get(1)
+    fun foregroundApp(): String? = frontOf(sh("dumpsys activity activities | grep -i ResumedActivity"))
 
     override fun close() { runCatching { adb.close() } }
 
-    data class Bloat(val pkg: String, val what: String, val default: Boolean)
+    /** [default]: ticked during a first install. [safe]: only reports, ads or promos, so nothing anyone opens goes away. */
+    data class Bloat(val pkg: String, val id: String, val en: String, val default: Boolean, val safe: Boolean = false) {
+        fun what(lang: String) = if (lang.startsWith("id")) id else en
+    }
 
     companion object {
         /** Launcher app ID (registered in Android Developer Console). Its classes keep the `tv.clean.home` namespace,
@@ -105,14 +196,33 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
         const val CLS = "tv.clean.home"
         /** Earlier launcher app IDs (tv.clean.home up to 2.6.0, then Tahoe TV); replaced (uninstalled) when the new one is installed. */
         val OLD_PKGS = listOf("tv.clean.home", "tech.kousozo.tahoetv.launcher")
-        val STOCK_LAUNCHERS = listOf("com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx")
+        const val MIN_SDK = 23 // the launcher's minSdk (Android 6 set-top boxes)
+        private const val DIR = "/data/local/tmp"
+        private const val HOMES = "$DIR/once-homes.txt"
+        private const val PIECE = 4L * 1024 * 1024 // joined on the TV, and the step a resumed install continues from
+        private const val CRUMB = 512 * 1024
+        private fun sentPath(tag: String) = "$DIR/once-$tag.apk"
 
-        /** Blocking. Waits up to ~60 s so there is time to accept the prompt on the TV. */
-        fun connect(host: String, keyDir: File): TvAdb {
+        /** Android up to 11 prints `mResumedActivity`, newer ones `topResumedActivity` or `ResumedActivity`. */
+        internal fun frontOf(dump: String): String? = Regex("u\\d+ ([\\w.]+)/").find(dump)?.groupValues?.get(1)
+
+        /** The "available" column of `df -k` (1K blocks); a long device name can wrap onto its own line. */
+        internal fun freeOf(df: String): Long =
+            Regex("(\\d+)\\s+(\\d+)\\s+(\\d+)\\s+\\d+%").findAll(df).lastOrNull()?.groupValues?.get(3)?.toLongOrNull()?.times(1024) ?: -1
+
+        val STOCK_LAUNCHERS = listOf("com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
+            "com.google.android.leanbacklauncher") // the last one: Android 6 and 7
+
+        /** Blocking. Waits up to 5 minutes, so there is time to accept the prompt on the TV. */
+        fun connect(host: String, keyDir: File, port: Int = 5555): TvAdb {
             val dir = keyDir
             val priv = File(dir, "adbkey"); val pub = File(dir, "adbkey.pub")
             if (!priv.exists()) { dir.mkdirs(); AdbKeyPair.generate(priv, pub) }
-            val tv = TvAdb(host, Dadb.create(host, 5555, AdbKeyPair.read(priv, pub), 8000, 60_000))
+            return open(host, Dadb.create(host, port, AdbKeyPair.read(priv, pub), 8000, 300_000)) // `pm install` can be silent for minutes on a slow TV; [Installer] notices a dead line sooner
+        }
+
+        internal fun open(host: String, adb: Dadb): TvAdb {
+            val tv = TvAdb(host, adb)
             tv.sh("echo ok") // forces the handshake (and the TV's auth prompt)
             listOf("ro.product.model", "ro.product.manufacturer", "ro.build.version.release", "ro.build.version.sdk",
                 "ro.config.low_ram", "ro.serialno", "ro.product.device").forEach { tv.props[it] = tv.sh("getprop $it").trim() }
@@ -127,8 +237,10 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
                     "com.android.tv.settings", "com.android.vending", "com.google.android.gms", "com.google.android.gsf",
                     "com.google.android.inputmethod.latin", "com.google.android.tv.remote.service",
                     "com.google.android.tungsten.setupwraith", PKG) + OLD_PKGS) return true
-            if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata").any { it in p }
-                || p.startsWith("com.google.android.overlay.modules")) return true
+            // the TV's inputs, network, remote and web pages: switching one of these off can cost the picture or a start
+            if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata", "tvinput", ".tv.input", "networkstack",
+                    "captiveportal", "webview", "trichrome", "inputmethod", "talkback", "location.fused", "autopair", "rcu").any { it in p }
+                || listOf("com.google.android.overlay.", "com.android.bluetooth", "com.mediatek.", "com.droidlogic.", "com.amlogic.", "com.realtek.").any { p.startsWith(it) }) return true
             if (p.startsWith("com.android.providers."))
                 return listOf(".calendar", ".contacts", ".userdictionary", ".blockednumber").none { p.endsWith(it) }
             val l = p.lowercase()
@@ -137,24 +249,26 @@ class TvAdb private constructor(val host: String, private val adb: Dadb) : AutoC
 
         /** Curated list: only installed ones are shown. */
         val CATALOG = listOf(
-            Bloat("com.miui.tv.analytics", "Telemetri Xiaomi", true),
-            Bloat("tv.alphonso.alphonso_eula", "Pelacak tontonan & iklan (Alphonso ACR)", true),
-            Bloat("com.google.android.feedback", "Feedback Google", true),
-            Bloat("com.google.android.tv.bugreportsender", "Pengirim laporan bug", true),
-            Bloat("com.mitv.tvhome.atv", "PatchWall (beranda iklan Xiaomi)", true),
-            Bloat("com.mitv.tvhome.michannel", "Kanal rekomendasi PatchWall", true),
-            Bloat("com.xm.webcontent", "Konten web PatchWall", true),
-            Bloat("com.google.android.tvrecommendations", "Baris rekomendasi Google", true),
-            Bloat("com.mitv.videoplayer", "Pemutar video Mi", true),
-            Bloat("com.mitv.download.service", "Downloader Mi", true),
-            Bloat("com.google.android.youtube.tvmusic", "YouTube Music", false),
-            Bloat("com.google.android.videos", "Google Play Film", false),
-            Bloat("com.google.android.play.games", "Google Play Games", false),
-            Bloat("com.google.android.katniss", "Google Assistant (tombol mic)", false),
-            Bloat("com.google.android.apps.mediashell", "Chromecast bawaan", false),
-            Bloat("com.mitv.milinkservice", "Mi Miracast / screen share", false),
-            Bloat("com.tcl.usercenter", "TCL user center", true),
-            Bloat("com.tcl.tvweishi", "TCL pembersih / iklan", true),
+            Bloat("com.miui.tv.analytics", "Pengirim data pemakaian Xiaomi", "Xiaomi usage reports", true, true),
+            Bloat("tv.alphonso.alphonso_eula", "Pengenal tontonan untuk iklan (Alphonso)", "Recognises what you watch, for ads (Alphonso)", true, true),
+            Bloat("com.google.android.feedback", "Pengirim masukan ke Google", "Sends feedback to Google", true, true),
+            Bloat("com.google.android.tv.bugreportsender", "Pengirim laporan gangguan ke Google", "Sends bug reports to Google", true, true),
+            Bloat("com.google.android.tvrecommendations", "Baris rekomendasi di Beranda bawaan", "Recommendation rows of the stock Home", true, true),
+            Bloat("com.mitv.tvhome.michannel", "Baris promosi Xiaomi", "Xiaomi promo rows", true, true),
+            Bloat("com.xm.webcontent", "Konten web promosi Xiaomi", "Xiaomi web promos", true, true),
+            Bloat("com.mitv.tvhome.atv", "PatchWall, halaman film Xiaomi", "PatchWall, Xiaomi's film page", true),
+            Bloat("com.mitv.videoplayer", "Pemutar video Xiaomi", "Xiaomi's video player", true),
+            Bloat("com.mitv.download.service", "Pengunduh Xiaomi", "Xiaomi's downloader", true),
+            Bloat("com.tcl.usercenter", "Pusat akun TCL", "TCL user center", true),
+            Bloat("com.tcl.tvweishi", "Pembersih TCL yang beriklan", "TCL's cleaner, with ads", true),
+            Bloat("com.google.android.youtube.tvmusic", "YouTube Music", "YouTube Music", false),
+            Bloat("com.google.android.videos", "Google TV (dulu Play Film)", "Google TV (was Play Movies)", false),
+            Bloat("com.google.android.play.games", "Google Play Game", "Google Play Games", false),
+            Bloat("com.google.android.backdrop", "Screensaver foto Google", "Google's photo screensaver", false),
+            Bloat("com.google.android.apps.tv.dreamx", "Screensaver foto Google TV", "Google TV's photo screensaver", false),
+            Bloat("com.google.android.katniss", "Asisten Google (tombol mikrofon)", "Google Assistant (the microphone button)", false),
+            Bloat("com.google.android.apps.mediashell", "Chromecast bawaan", "Built-in Chromecast", false),
+            Bloat("com.mitv.milinkservice", "Miracast Xiaomi", "Xiaomi's Miracast", false),
         )
 
         /** Friendly names for the dock picker; anything else shows its last package segment. */

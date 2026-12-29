@@ -100,6 +100,17 @@ class EpgTest {
         assertEquals(listOf("<programme a=\"b\"></programme>"), after) // the oversized programme is dropped whole
     }
 
+    @Test fun programmesOfOtherChannelsAreSkippedWithoutLosingOurs() {
+        fun p(ch: String, h: Int, t: String, sep: String) = "<programme channel=\"$ch\" start=\"202611080${h}0000 +0000\" stop=\"202611080${h + 1}0000 +0000\">$sep<title>$t</title>$sep</programme>$sep"
+        for (sep in listOf("", "\n")) { // minified onto one line, and one tag per line
+            val xml = "<tv><channel id=\"a\"><display-name>Ours</display-name></channel><channel id=\"b\"><display-name>Other</display-name></channel>$sep" +
+                p("b", 1, "no", sep) + p("a", 1, "one", sep) + p("b", 2, "no", sep) + p("b", 3, "no", sep) + p("a", 2, "two", sep) + "</tv>"
+            val epg = Epg.parse(xml, channelFilter = setOf("Ours"))
+            assertEquals(listOf("one", "two"), epg.schedule("Ours", Instant.parse("2026-11-08T00:00:00Z")).map { it.title })
+            assertEquals(1, epg.size)
+        }
+    }
+
     @Test fun matchesByTvgIdAndPreservesCountryWordsInNorm() {
         assertEquals("tvindonesia", Epg.norm("TV HD Indonesia"))
         assertEquals("radioindonesia", Epg.norm("Radio Indonesia"))

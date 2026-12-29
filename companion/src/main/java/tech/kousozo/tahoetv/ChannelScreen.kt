@@ -45,7 +45,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
     // the clock ticks (the show on now, its progress and "Berikutnya" roll over), and source checks that finish later show up
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5_000); now = Instant.now() } }
-    val schedule = remember(Channels.epg, e, now) { Channels.epg?.schedule(e.name, now, e.channel.tvgId).orEmpty() }
+    val schedule = remember(Channels.epg, Channels.onceGuide, e, now) { scheduleOf(Channels.epg, e, now) }
     val cur = schedule.firstOrNull()?.takeIf { it.start <= now }
     val scrapedLogo by produceState(e.channel.logo, e.channel.url, e.name) {
         if (value.isNullOrBlank()) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -59,8 +59,8 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
     }
     val scrapedBmp = scrapedLogo?.let { rememberNetImage(it) } ?: logo
     val progThumb = progThumbUrl?.let { rememberNetImage(it) }
-    val today = java.time.LocalDate.now()
-    val later = schedule.filter { it.start > now && it.start.atZone(java.time.ZoneId.systemDefault()).toLocalDate() == today }.take(8)
+    val today = java.time.LocalDate.now(PhoneRegion.viewer.zone)
+    val later = schedule.filter { it.start > now && it.start.atZone(PhoneRegion.viewer.zone).toLocalDate() == today }.take(8)
     val sources = listOf(e.channel) + e.alternates
     val live = remember(now, e) { sources.count { SourceHealth.status(it.url)?.live == true } }
     val checked = remember(now, e) { sources.any { SourceHealth.status(it.url) != null } }
@@ -111,7 +111,7 @@ fun ChannelScreen(e: LocalTv.Entry, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(76.dp))
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).border(2.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp)),
+                Box(Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)).background(logoTile(scrapedBmp)).border(2.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center) {
                     if (scrapedBmp != null) Image(scrapedBmp, null, Modifier.padding(12.dp).fillMaxSize(), contentScale = ContentScale.Fit)
                     else Text(e.name.take(4).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)

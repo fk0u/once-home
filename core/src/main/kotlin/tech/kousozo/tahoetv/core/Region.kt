@@ -7,7 +7,7 @@ import java.util.Locale
  *  `country` (ISO 3166 alpha-2, e.g. "ID", "US") and `language` (ISO 639-1, e.g. "id", "en"). */
 object Region {
     /** App languages with a translation. Others fall back to English. */
-    val LANGUAGES = listOf("en", "id", "zh", "ar", "hi", "ko", "ja", "ru", "es")
+    val LANGUAGES = listOf("en", "id", "zh", "ar", "hi", "ko", "ja", "ru", "es", "ms", "th", "vi", "fr", "pt", "de", "tr")
 
     /** The country whose channels have extra curated sources and features (prayer times on by default, "near you"). */
     const val HOME = "ID"
@@ -63,8 +63,9 @@ object Region {
 
     // ------------------------------------------------------------------ channels & guides per country
 
-    /** iptv-org's playlist of a country's channels. */
-    @JvmStatic fun countryPlaylist(country: String) = "https://iptv-org.github.io/iptv/countries/${country.lowercase()}.m3u"
+    /** iptv-org's playlist of a country's channels. It files the United Kingdom under "uk", not the ISO code "gb". */
+    @JvmStatic fun countryPlaylist(country: String) =
+        "https://iptv-org.github.io/iptv/countries/${country.lowercase().let { if (it == "gb") "uk" else it }}.m3u"
 
     /** The built-in channel sources for [country]: Indonesia keeps its curated extra sources; everywhere else uses
      *  iptv-org's country list, which [Sources.loadAll] passes through the free-TV filter. */

@@ -93,10 +93,10 @@ final class Weather {
             super(c);
             this.data = data;
             float d = Ui.dp(c, 1);
-            setBackgroundColor(0xF00A0C14);
+            setBackground(Look.page(getContext(), 0xF00A0C14));
             JSONObject cur = data.optJSONObject("current");
             skyView = new Sky_View(c);
-            addView(skyView, new LayoutParams(-1, -1));
+            addView(skyView, new LayoutParams(-1, -1)); if (Look.dot(c)) skyView.setVisibility(GONE); // that look has nothing behind the words
 
             LinearLayout left = new LinearLayout(c); left.setOrientation(LinearLayout.VERTICAL);
             eyebrow = Ui.eyebrow(c, Ui.TEXT_2);
@@ -113,7 +113,7 @@ final class Weather {
             // 7 days, right column
             String lang = TvViewer.get(c).getLanguage();
             LinearLayout days = new LinearLayout(c); days.setOrientation(LinearLayout.VERTICAL);
-            days.setBackground(new GlassDrawable(Ui.dp(c, Ui.R_LARGE), Ui.GLASS, d));
+            days.setBackground(Look.panel(c, Ui.dp(c, Ui.R_LARGE), Ui.GLASS));
             days.setPadding((int) (20 * d), (int) (16 * d), (int) (20 * d), (int) (16 * d));
             TextView dh = Ui.eyebrow(c, Ui.TEXT_3); dh.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.weather_7day")); days.addView(dh);
             JSONObject daily = data.optJSONObject("daily");
@@ -260,9 +260,11 @@ final class Weather {
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return; // no size yet: a gradient of radius 0 throws
             int top = day ? (sky == Sky.CLEAR ? 0xFF1E5BB8 : 0xFF3A4556) : 0xFF0B1024;
             int bottom = day ? (sky == Sky.CLEAR ? 0xFF6FA8E8 : 0xFF1B212C) : 0xFF1A1440;
             if (sky == Sky.STORM) { top = 0xFF1A1C24; bottom = 0xFF2B2440; }
+            p.setColor(0xFF000000); // a shader takes the paint's alpha, and the last frame's rain left it see-through
             p.setShader(new LinearGradient(0, 0, 0, h, top, bottom, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h, p);
             double a = t * Math.PI * 2;

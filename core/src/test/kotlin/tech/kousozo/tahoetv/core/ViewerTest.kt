@@ -31,6 +31,26 @@ class ViewerTest {
         assertEquals(3, Prayer.methodFor("NL"))
     }
 
+    @Test fun theDevicesClockPicksTheZoneWithinTheCountry() {
+        fun zone(country: String, device: String) = CountryCatalog.defaultZone(country, java.time.ZoneId.of(device))
+        assertEquals("Asia/Makassar", zone("ID", "Asia/Kuala_Lumpur")) // how many TVs in central Indonesia are set
+        assertEquals("Asia/Makassar", zone("ID", "Asia/Makassar"))
+        assertEquals("Asia/Jayapura", zone("ID", "Asia/Tokyo"))
+        assertEquals("Asia/Jakarta", zone("ID", "Asia/Bangkok"))
+        assertEquals("Asia/Jakarta", zone("ID", "Europe/London")) // a clock nobody there uses: the country's usual zone
+        assertEquals("America/Los_Angeles", zone("US", "America/Los_Angeles"))
+        assertEquals("Asia/Tokyo", zone("JP", "Asia/Makassar"))
+        for ((cc, z) in listOf("US" to "America/Denver", "US" to "America/Phoenix", "RU" to "Asia/Yekaterinburg", "CA" to "America/Halifax", "BR" to "America/Noronha"))
+            assertEquals(z, zone(cc, z))
+        assertEquals("America/Denver", zone("US", "America/Boise")) // same clock
+        assertEquals(null, CountryCatalog.defaultCity("US", "en", java.time.ZoneId.of("America/Denver"))) // not New York
+        for (cc in java.util.Locale.getISOCountries()) // every country with cities starts with one when the device's clock says nothing
+            if (CountryCatalog.suggestedCities(cc).isNotEmpty()) assertTrue(CountryCatalog.defaultCity(cc, "en", java.time.ZoneId.of("Pacific/Kiritimati")) != null, cc)
+        assertEquals("Makassar", CountryCatalog.defaultCity("ID", "id", java.time.ZoneId.of("Asia/Kuala_Lumpur"))?.city)
+        assertEquals("Jakarta", CountryCatalog.defaultCity("ID", "id", java.time.ZoneId.of("Asia/Jakarta"))?.city)
+        assertEquals("Asia/Jakarta", CountryCatalog.usualZone("ID")) // a searched place doesn't follow the device
+    }
+
     @Test fun everyLanguageHasEveryKey() {
         val keys = listOf("lang.title", "city.search", "prayer.method", "order.sub", "sum.favs", "cat.Kids")
         for (l in Region.LANGUAGES) for (k in keys) assertTrue(OnboardingText.get(l, k) != k, "$l/$k")

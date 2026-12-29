@@ -40,13 +40,11 @@ import kotlinx.coroutines.withContext
 /** Live view of the TV screen + remote. Keyboard: arrows, Enter = OK, Esc/Backspace = back, H = home, +/- = volume.
  *  Clicking the picture taps that spot on the TV. DRM apps (Netflix etc.) show black: the TV blocks capturing them. */
 @Composable
-fun RemoteScreen(onSetup: () -> Unit) {
+fun RemoteScreen() {
+    val L = { k: String -> tech.kousozo.tahoetv.core.I18n.get(Settings.lang, k) }
     val tv = Session.tv
     if (tv == null) {
-        Column(Modifier.fillMaxSize().padding(start = 12.dp, end = 28.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Title("Remote & Cermin", "Sambungkan TV dulu di TV Rumah (butuh USB debugging aktif di TV).")
-            PrimaryButton("Ke TV Rumah", Icons.Rounded.Tv, onClick = onSetup)
-        }
+        FindTv() // pick a TV right here instead of being sent to another page
         return
     }
     val scope = rememberCoroutineScope()
@@ -83,25 +81,24 @@ fun RemoteScreen(onSetup: () -> Unit) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Title("Remote & Cermin", "${tv.model}" + (app?.let { " · sedang dibuka: ${tv.label(it)}" } ?: ""))
+                Title(L("nav.remote"), tv.model + (app?.let { " · " + tech.kousozo.tahoetv.core.I18n.get(Settings.lang, "desk.mirror_app", tv.label(it)) } ?: ""))
                 Spacer(Modifier.weight(1f))
                 Text(if (mirror) "%.1f fps".format(fps) else "", color = Tahoe.Faint, fontSize = 12.sp)
                 Spacer(Modifier.width(10.dp))
                 Switch(mirror, { mirror = it }, colors = SwitchDefaults.colors(checkedTrackColor = Tahoe.Good))
-                Spacer(Modifier.width(6.dp)); Text("Cermin layar", fontSize = 14.sp)
+                Spacer(Modifier.width(6.dp)); Text(L("desk.mirror"), fontSize = 14.sp)
             }
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp)).background(Color.Black).border(1.dp, Tahoe.Stroke, RoundedCornerShape(20.dp))) {
                 val f = frame
-                if (f != null && mirror) Image(f, "Layar TV", Modifier.fillMaxSize().pointerInput(f) {
+                if (f != null && mirror) Image(f, L("desk.mirror"), Modifier.fillMaxSize().pointerInput(f) {
                     detectTapGestures { p ->
                         val x = (p.x / size.width * f.width).toInt(); val y = (p.y / size.height * f.height).toInt()
                         scope.launch(Dispatchers.IO) { runCatching { tv.tap(x, y) } }
                     }
                 }, contentScale = ContentScale.FillBounds)
-                else Text(if (mirror) "Mengambil gambar layar…" else "Cermin dimatikan", Modifier.align(Alignment.Center), color = Tahoe.Dim)
+                else Text(L(if (mirror) "desk.mirror_load" else "desk.mirror_off"), Modifier.align(Alignment.Center), color = Tahoe.Dim)
             }
-            Text("Klik gambar untuk mengetuk di TV. Keyboard: panah, Enter = OK, Esc = kembali, H = Home, +/− = volume. Aplikasi ber-DRM (Netflix dll.) tampil hitam.",
-                fontSize = 12.sp, color = Tahoe.Faint)
+            Text(L("desk.mirror_hint"), fontSize = 12.sp, color = Tahoe.Faint)
         }
 
         Glass(Modifier.width(260.dp), radius = 28, padding = 20) {
@@ -131,7 +128,7 @@ fun RemoteScreen(onSetup: () -> Unit) {
                 Round(Icons.Rounded.SkipNext) { key("MEDIA_NEXT") }
             }
             var text by remember { mutableStateOf("") }
-            Field(text, { text = it }, "Ketik ke TV", Modifier.fillMaxWidth().onEnter {
+            Field(text, { text = it }, L("remote.type"), Modifier.fillMaxWidth().onEnter {
                 val t = text; text = ""; scope.launch(Dispatchers.IO) { runCatching { tv.text(t) } }
             })
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

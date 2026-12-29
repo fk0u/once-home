@@ -47,7 +47,7 @@ internal fun loadRecapSummary(dir: File, lang: String): WatchRecap.Summary {
 /** Full-screen Monthly Recap page matching Figma Mobile / Rekap bulanan (30:761). */
 @Composable
 fun RecapPage() {
-    BackHandler { Nav.page = null }
+    BackHandler { Nav.back() }
     val c = LocalContext.current
     val lang = PhoneRegion.language
     val dir = remember { File(c.filesDir, "recap") }
@@ -62,7 +62,7 @@ fun RecapPage() {
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackCircle(I18n.get(lang, "common.back")) { Nav.page = null }
+        BackCircle(I18n.get(lang, "common.back")) { Nav.back() }
         Column(
             Modifier.fillMaxWidth().heightIn(min = 420.dp).clip(RoundedCornerShape(32.dp))
                 .background(Brush.linearGradient(listOf(

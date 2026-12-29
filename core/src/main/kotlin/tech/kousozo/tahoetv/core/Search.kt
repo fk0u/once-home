@@ -23,7 +23,7 @@ object Search {
                 all(e.name) -> Triple(1, 1.0, Hit(e, null))
                 all(e.channel.group.orEmpty() + " " + e.category.label) -> Triple(2, 1.0, Hit(e, null))
                 else -> {
-                    val show = epg?.schedule(e.name, now, e.channel.tvgId).orEmpty().take(12) // about the next day
+                    val show = Epg.of(epg).schedule(e.name, now, e.channel.tvgId).take(12) // about the next day
                         .firstOrNull { all(it.title) || (it.desc != null && all(it.desc)) }
                     if (show != null) {
                         Triple(if (show.start <= now) 3 else 4, 1.0, Hit(e, show))

@@ -22,7 +22,7 @@ dependencies {
     implementation compose.materialIconsExtended
     implementation "org.json:json:20250517"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0"
-    testImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.2.0"
+    testImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.5.0"
     ["base", "graphics", "controls", "media", "swing"].each { implementation "org.openjfx:javafx-$it:21.0.5:$fx" }
 }
 
@@ -87,7 +87,7 @@ compose.desktop {
             }
             linux {
                 packageName = "once"
-                debMaintainer = "kousozo <support@kousozo.tech>"
+                debMaintainer = "support@kousozo.tech" // jpackage adds the vendor name itself
                 menuGroup = "AudioVideo;Video;TV;"
                 appCategory = "Video"
                 shortcut = true
@@ -102,6 +102,7 @@ tasks.register("snapshots", Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     filter { includeTestsMatching "*Snapshots*" }
+    systemProperty "snapshots.only", findProperty("only") ?: "" // -Ponly=Tv renders just that screen
     systemProperty "snapshots.out", layout.buildDirectory.dir("snapshots").get().asFile.path
     outputs.upToDateWhen { false }
 }

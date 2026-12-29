@@ -40,10 +40,10 @@
   var generation = 0;
   /** The viewer's playlist first (shown as soon as it arrives), then the free sources of the chosen countries. */
   function channels(cfg, done) {
-    // the viewer's own playlist leads; without one, the one-server playlist comes before the old default feed
-    var mine = ++generation, primary = cfg.playlist || DEFAULT_PLAYLIST, urls = cfg.playlist ? [cfg.playlist] : [];
+    // the viewer's own playlist leads; without one, ONCE's own list comes before the default feed (same as OttEngine)
+    var mine = ++generation, primary = cfg.playlist || 'ONE', urls = cfg.playlist ? [cfg.playlist] : [];
     (cfg.countries.length ? cfg.countries : ['ID']).forEach(function (c) {
-      if (c === 'ID') urls.push('ONE'); else urls.push('https://iptv-org.github.io/iptv/countries/' + c.toLowerCase() + '.m3u');
+      if (c === 'ID') urls.push('ONE'); else urls.push('https://iptv-org.github.io/iptv/countries/' + (c === 'GB' ? 'uk' : c.toLowerCase()) + '.m3u');
     });
     if (!cfg.playlist) urls.push(DEFAULT_PLAYLIST);
     var got = [], left = urls.length;
@@ -53,12 +53,14 @@
         left--;
         if (text && !/^\s*<(!doctype|html)/i.test(text)) {
           var list = L.parseM3u(text);
-          got[i] = url === primary ? list.map(function (c) { c.primary = true; return c; }) : list.filter(L.isFree);
+          got[i] = url === cfg.playlist || url === DEFAULT_PLAYLIST ? list : list.filter(L.isFree);
+          if (url === primary) got[i].forEach(function (c) { c.primary = true; });
         }
         if (i !== 0 && left !== 0) return;
         var all = [], seen = {};
         got.forEach(function (l) { (l || []).forEach(function (c) { if (!seen[c.url]) { seen[c.url] = 1; all.push(c); } }); });
         if (!all.length) { if (left === 0) done(null, null, true); return; }
+        if (urls.indexOf('ONE') >= 0) all = all.concat(L.officialChannels());
         var live = L.arrange(all), films = L.library(all);
         if (left === 0) store.set('cache', { live: live, films: films });
         done(live, films, left === 0);
@@ -202,5 +204,29 @@
     return 'cloudy';
   }
 
-  root.TahoeData = { DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
+  // Channel 000, ONCE's own channel: programmed in the web admin or ONCE Studio, the same second on every TV
+  var ONCE_API = 'https://once.kousozo.tech/api/public/channel000', ONCE_LOOP = 'https://once.kousozo.tech/channel/once-000.mp4';
+  var once = { key: 'once.000', name: 'ONCE', tagline: '', cat: '', logos: ['largeIcon.png'], streams: [ONCE_LOOP], once: true, rank: 0, rows: [], guide: [] };
+  /** Asks for the schedule; [done] always runs. Offline keeps the last one, and after it the loop. */
+  function refreshOnce(done) {
+    json(ONCE_API, function (j) {
+      if (j && j.server_time) {
+        once.name = j.name || 'ONCE'; once.tagline = j.tagline || '';
+        once.logos = (j.logo_url ? [j.logo_url] : []).concat('largeIcon.png');
+        var at = new Date().getTime();
+        once.rows = L.onceRows(j, at); once.guide = L.onceGuide(j, at);
+      }
+      if (done) done();
+    });
+  }
+  /** What 000 plays now: the programme, then the loop in case its file does not open. */
+  function onceStreams() { var p = L.onceAt(once.rows, new Date().getTime()); return p ? [p[3], ONCE_LOOP] : [ONCE_LOOP]; }
+  /** The second to start [url] at so every TV shows the same moment; 0 for the loop. */
+  function onceOffset(url) { var t = new Date().getTime(), p = L.onceAt(once.rows, t); return p && p[3] === url && !p[5] ? (t - p[0]) / 1000 : 0; }
+
+  /** A song: it plays in YouTube's own player, in our page that follows the schedule by itself. */
+  function isSong(url) { return /^https:\/\/www\.youtube\.com\/watch/.test(url || ''); }
+  var SONGS = 'https://once.kousozo.tech/channel/music.html';
+
+  root.TahoeData = { isSong: isSong, SONGS: SONGS, once: once, refreshOnce: refreshOnce, onceStreams: onceStreams, onceOffset: onceOffset, ONCE_LOOP: ONCE_LOOP, DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
 })(this);

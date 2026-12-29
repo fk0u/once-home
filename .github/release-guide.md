@@ -20,6 +20,7 @@ Cukup **satu file** untuk tiap perangkat. Yang lain tidak perlu.
 <details>
 <summary>File lain (tidak perlu untuk kebanyakan orang)</summary>
 
+- `ONCE-Cast-Android-TV.apk`: hanya penerima cast, tanpa mengganti layar utama TV. Tidak perlu kalau `ONCE-Android-TV.apk` sudah terpasang, karena ONCE Cast sudah ada di dalamnya.
 - `ONCE-Live-Android-TV.apk`: hanya aplikasi nonton TV, tanpa mengganti layar utama TV. Pilih ini **atau** `ONCE-Android-TV.apk`, jangan keduanya.
 - `ONCE-TV-Suite-Bundle.zip`: paket ZIP berisi aplikasi TV, aplikasi HP, dan ONCE Arcade sekaligus, untuk dipasang lewat flashdisk.
 - `SHA256SUMS`, `*.sha256`: untuk mengecek file tidak rusak. Boleh diabaikan.

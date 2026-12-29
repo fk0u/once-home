@@ -64,6 +64,16 @@ class OttEngineTest {
     }
 
     @Test
+    fun onceOwnListLeadsUnlessTheViewerSetAServer() {
+        val default = OttEngine.DEFAULT_PRIMARY_OTT_URL
+        assertTrue(OttEngine.ownListLeads(default, listOf("ID")))
+        assertTrue(OttEngine.ownListLeads(default, listOf("MY", "id")))
+        assertTrue(OttEngine.ownListLeads(default, emptyList()))
+        assertEquals(false, OttEngine.ownListLeads(default, listOf("MY")))
+        assertEquals(false, OttEngine.ownListLeads("https://mine.example/list.m3u", listOf("ID")))
+    }
+
+    @Test
     fun streamLevelFailoverLookup() {
         val primaryChannel = M3u.Channel(
             name = "Trans TV",

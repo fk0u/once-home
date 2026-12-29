@@ -14,6 +14,10 @@ def secrets = new Properties()
 def sf = rootProject.file("secrets.properties")
 if (sf.exists() && !project.hasProperty("publicBuild")) sf.withInputStream { secrets.load(it) }
 
+// -PstoreBuild (Galaxy Store and the like): the store updates the app, and it installs nothing itself, on the phone or on
+// a TV, so the launcher APK is not inside and the permission to install packages is gone. See docs/runbooks/STORES.md.
+def store = project.hasProperty("storeBuild")
+
 android {
     namespace "tech.kousozo.tahoetv"
     compileSdk 36
@@ -25,7 +29,8 @@ android {
         versionCode project.property("tahoe.versionCode").toString().toInteger()
         versionName project.property("tahoe.version").toString()
         // F-Droid builds (-PfdroidBuild): no in-app updater, the store updates the app.
-        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") ? "false" : "true"
+        buildConfigField "boolean", "SELF_UPDATE", project.hasProperty("fdroidBuild") || store ? "false" : "true"
+        buildConfigField "boolean", "TV_INSTALL", store ? "false" : "true"
         buildConfigField "String", "ACCOUNT_URL", "\"" + (secrets.getProperty("account.url") ?: "") + "\""
     }
     // No Google-encrypted dependency block in the APK: F-Droid / IzzyOnDroid can't read it and flag it.
@@ -56,7 +61,9 @@ android {
             signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
-    lint { abortOnError false }
+    if (store) ["debug", "release"].each { sourceSets.getByName(it).manifest.srcFile "src/store/AndroidManifest.xml" }
+    // a call newer than minSdk, or one without its permission, crashes or silently does nothing: it stops the build, as in launcher/
+    lint { abortOnError true; warning 'UnsafeOptInUsageError' }
     // FFmpeg .so files compressed in the APK (smaller download for the TV stick); Android unpacks them on install
     packaging { jniLibs { useLegacyPackaging true } }
 }
@@ -70,6 +77,7 @@ dependencies {
     implementation "androidx.activity:activity-compose:1.10.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1"
     implementation "com.google.zxing:core:3.5.3"
+    implementation "com.github.mwiede:jsch:2.28.10" // SSH, for LG TVs in Developer Mode
     implementation project(":core")
     implementation "androidx.media3:media3-exoplayer:1.5.1"   // TV Live player (HLS + DASH)
     implementation "androidx.media3:media3-exoplayer-hls:1.5.1"
@@ -88,5 +96,15 @@ tasks.register("bundleLauncher", Sync) {
     into(bundled)
     rename { "ONCE-Android-TV.apk" }
 }
-android.sourceSets.main.assets.srcDir(bundled)
-preBuild.dependsOn("bundleLauncher")
+// ONCE for LG and Samsung TVs is a web app of a few hundred KB: the phone packs it itself (WebosTv, TizenTv in core).
+def others = layout.buildDirectory.dir("generated/otherTvs")
+tasks.register("bundleOtherTvs", Sync) {
+    into(others)
+    from(rootProject.file("webos/app")) { into "webos" }
+    from(rootProject.file("tizen/app")) { into "tizen" }
+}
+if (!store) {
+    android.sourceSets.main.assets.srcDir(bundled)
+    android.sourceSets.main.assets.srcDir(others)
+    preBuild.dependsOn("bundleLauncher", "bundleOtherTvs")
+}

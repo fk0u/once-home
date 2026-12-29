@@ -2,6 +2,7 @@
 // ONCE+ Command Center (owner): Enterprise hospitality clients. Uses the same admin session cookie as /admin.
 // Tokens are shown once, right after they are created or rotated; the server keeps only their hash.
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Desk, { DeskBrand } from "@/components/desk/Desk";
 
 type Client = { id: string; name: string; kind: string; plan: string; status: string; rooms: number; tvs_online: number; open_requests: number; created_at: number };
 type Issued = { name: string; manage_token?: string; tv_token?: string };
@@ -15,14 +16,9 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <>
-      <div className="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-      <header className="nav">
-        <a className="brand" href="/admin"><img src="/assets/logo-mark.svg" alt="" width="28" height="28" /><span>ONCE+ Command Center</span></a>
-        <div className="nav-right"><a className="nav-pill" href="/admin">← Admin</a></div>
-      </header>
+    <Desk brand={<DeskBrand name="ONCE+ Command Center" href="/admin" />} right={<a className="nav-pill" href="/admin">← Admin</a>}>
       <main className="admin-wrap">{children}</main>
-    </>
+    </Desk>
   );
 }
 
@@ -76,7 +72,7 @@ export default function Owner() {
       </div>
 
       {issued && (
-        <section className="card" style={{ marginTop: 20, borderColor: "#FF8A5C" }}>
+        <section className="card mark" style={{ marginTop: 20 }}>
           <h3>Token baru untuk {issued.name}: salin sekarang, tidak akan ditampilkan lagi</h3>
           {issued.manage_token && (<div className="field"><label>Link dashboard hotel</label><input className="input" readOnly value={dashLink(issued.manage_token)} onFocus={(e) => e.currentTarget.select()} /></div>)}
           {issued.tv_token && (<div className="field"><label>Token TV (untuk provisioning tiap TV)</label><input className="input" readOnly value={issued.tv_token} onFocus={(e) => e.currentTarget.select()} />

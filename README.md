@@ -16,7 +16,7 @@
   <a href="https://github.com/fk0u/once-home/stargazers"><img alt="Bintang" src="https://img.shields.io/github/stars/fk0u/once-home?style=flat&color=F5B301"></a>
   <a href="LICENSE"><img alt="Lisensi GPL-3.0" src="https://img.shields.io/badge/lisensi-GPL--3.0-blue"></a>
   <img alt="Android TV 6+" src="https://img.shields.io/badge/Android%20TV-6%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="9 bahasa" src="https://img.shields.io/badge/bahasa-9-9B5DE5">
+  <img alt="16 bahasa" src="https://img.shields.io/badge/bahasa-16-9B5DE5">
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@ ONCE dibuat dan diuji setiap hari di **Xiaomi Mi TV Stick (Android 9, RAM 1 GB)*
 | 🖥️ **Aplikasi desktop** | TV online, rekam acara (DVR), server IPTV rumahan untuk VLC/Kodi/TiviMate, dan remote TV dengan mirroring. |
 | 🌐 **Di browser** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) memutar saluran HLS terbuka tanpa memasang apa pun. |
 | 🪶 **Mode ringan** | Animasi dan efek dikurangi untuk TV dan box yang lambat. |
-| 🌍 **9 bahasa** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español. |
+| 🌍 **16 bahasa** | Bahasa Indonesia, English, 中文, العربية, हिन्दी, 한국어, 日本語, Русский, Español, Bahasa Melayu, ไทย, Tiếng Việt, Français, Português, Deutsch, Türkçe. |
 | 🛡️ **Pembaruan aman** | APK rilis disertai checksum SHA-256. Admin bisa memblokir versi lama; TV lalu menampilkan layar pembaruan. |
 
 ## Tangkapan layar
@@ -153,7 +153,8 @@ adb connect 192.168.1.20:5555        # ganti dengan IP TV-mu, terima izin di TV
 adb install -r ONCE-Android-TV.apk
 ```
 
-4. Tekan **Home** di remote dan pilih **ONCE** → **Always**.
+4. Tekan **Home** di remote. Kalau TV bertanya, pilih **ONCE** → **Always**. Kalau yang terbuka tetap launcher bawaan, lihat
+   [Tombol Home masih membuka launcher lama](#bantuan-home).
 </details>
 
 <details>
@@ -265,10 +266,17 @@ Pastikan HP dan TV di Wi-Fi yang sama (bukan jaringan tamu) dan **USB debugging*
 Tunggu sebentar: ONCE otomatis berpindah ke sumber cadangan. Saluran DRM butuh kunci yang valid dari sumbernya.
 </details>
 
+<a id="bantuan-home"></a>
 <details>
 <summary><b>Tombol Home masih membuka launcher lama</b></summary>
 
-Buka Pengaturan TV → Apps → Default apps → Home app → **ONCE**. Di beberapa TV, cukup tekan Home lalu pilih ONCE → **Always**.
+Di banyak TV Google dan Android TV, launcher bawaan selalu didahulukan Android, jadi pilihan "ONCE → Always" tidak pernah muncul.
+Ada dua cara:
+
+- **Lewat HP (paling tuntas):** pasang ONCE dari tab **Pasang** di aplikasi HP, dengan **Matikan launcher bawaan** menyala. Bisa
+  dikembalikan kapan saja dengan **Pulihkan TV ke bawaan…**.
+- **Langsung di TV (mulai versi setelah 4.0.9):** buka ONCE → Setelan → Tampilan → **Jadikan ONCE layar utama**, lalu ikuti
+  langkahnya. ONCE memakai izin aksesibilitas Android untuk menjawab tombol Home.
 </details>
 
 <details>

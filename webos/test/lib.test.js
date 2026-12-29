@@ -32,8 +32,31 @@ test('parses options and headers', () => {
 test('live list merges feeds, keeps film files and DRM out', () => {
   const live = L.arrange(L.parseM3u(m3u));
   assert.deepStrictEqual(live.map(e => e.name), ['Trans7', 'AMC Europe']);
-  assert.deepStrictEqual(live[0].streams, ['https://b.example/trans7.m3u8', 'https://a.example/trans7.m3u8']); // a feed needing a Referer goes last
+  assert.deepStrictEqual(live[0].streams, ['https://b.example/trans7.m3u8', L.officialPage('Trans7'), 'https://a.example/trans7.m3u8']); // a feed needing a Referer goes last
   assert.deepStrictEqual(live[0].logos, ['https://x/logo.png']);
+});
+
+test('a national channel has its own web player: after free feeds, before those a web app cannot open', () => {
+  const list = L.parseM3u([
+    '#EXTM3U',
+    '#EXTINF:-1,RCTI (R+)', '#EXTVLCOPT:http-referrer=https://ref.example/', 'https://needs-referer.example/rcti.m3u8',
+    '#EXTINF:-1,RCTI HD', 'https://free.example/rcti.m3u8',
+    '#EXTINF:-1,Trans TV', '#KODIPROP:inputstream.adaptive.license_key=https://licence.example/', 'https://a.example/transtv.mpd',
+    '#EXTINF:-1,Trans TV', 'https://live.cnnindonesia.com/x/transtv/chunklist.m3u8',
+    '#EXTINF:-1,HBO', '#KODIPROP:inputstream.adaptive.license_key=https://licence.example/', 'https://a.example/hbo.mpd'
+  ].join('\n'));
+  const live = L.arrange(list), by = n => live.filter(e => e.name === n)[0];
+  assert.deepStrictEqual(by('RCTI').streams, ['https://free.example/rcti.m3u8', L.officialPage('RCTI'), 'https://needs-referer.example/rcti.m3u8']);
+  assert.deepStrictEqual(by('Trans TV').streams, [L.officialPage('Trans TV'), 'https://live.cnnindonesia.com/x/transtv/chunklist.m3u8']); // locked feeds stay out
+  assert.strictEqual(by('HBO'), undefined);
+  assert.strictEqual(L.isOfficial(by('RCTI').streams[1]), true);
+  assert.strictEqual(L.isOfficial('https://m.rctiplus.com/'), false);
+  assert.strictEqual(L.officialPage('SCTV'), null);
+  assert.deepStrictEqual(L.officialFrame(L.officialPage('Trans7')).src, L.officialPage('Trans7'));
+  assert.strictEqual(L.officialFrame(L.officialPage('GTV')).src, 'https://www.rctiplus.com/tv/gtv');
+  const none = L.arrange(list.concat(L.officialChannels()));
+  assert.deepStrictEqual(none.filter(e => e.name === 'MNCTV').map(e => [e.cat, e.streams]), [['national', [L.officialPage('MNCTV')]]]); // in no list: still there
+  assert.strictEqual(none.filter(e => e.name === 'RCTI')[0].streams.length, 3); // listed already: once
 });
 
 test('films and series are grouped like on Android', () => {
@@ -99,4 +122,28 @@ test('batch feeds: liveSeek lines up a batch lag inside the window; trimMap boun
   assert.strictEqual(L.liveSeek(0, 200, 190, L.BATCH_LAG, true), 4, 'a short window: as far back as it goes');
   const m = { a: 1, b: 2, c: 3 };
   assert.deepEqual(Object.keys(L.trimMap(m, 2)), ['b', 'c']);
+});
+
+test('channel 000: the schedule follows the TV\'s own clock, songs play one by one and the guide shows the block', () => {
+  const iso = (m) => new Date(Date.UTC(2026, 11, 19, 14, m)).toISOString();
+  const snap = { server_time: iso(2), now: { title: 'Lagu 1', url: 'u1', source: 'YouTube · Label', start: iso(0), end: iso(4) }, next: [{ title: 'Lagu 2', url: 'u2', start: iso(4), end: iso(8) }],
+    schedule: [{ title: 'Daily Hits', start: iso(0), end: iso(60), poster: '' }] };
+  const here = 5000000; // a TV whose clock is years behind
+  const rows = L.onceRows(snap, here);
+  assert.strictEqual(L.onceAt(rows, here)[2], 'Lagu 1');
+  assert.deepStrictEqual(rows.map((r) => r[6]), ['YouTube · Label', '']);
+  assert.strictEqual((here - L.onceAt(rows, here)[0]) / 1000, 120);
+  assert.strictEqual(L.onceAt(rows, here + 3 * 60000)[2], 'Lagu 2');
+  assert.strictEqual(L.onceAt(rows, here + 7 * 60000), null);
+  assert.deepStrictEqual(L.onceGuide(snap, here).map((r) => r[2]), ['Daily Hits']);
+  assert.deepStrictEqual(L.onceRows(null, here), []);
+});
+
+test('a feed that keeps running dry is played further back, and no jump follows a stall', () => {
+  const st = {}, late = {}, t = 1e12;
+  assert.strictEqual(L.noteStall(st, late, 'a', t), false); assert.strictEqual(L.lateBy(late, 'a', t), 0);
+  assert.strictEqual(L.noteStall(st, late, 'a', t + 60000), true); assert.strictEqual(L.lateBy(late, 'a', t + 60000), 10);
+  for (let i = 2; i < 20; i++) L.noteStall(st, late, 'a', t + i * 60000);
+  assert.strictEqual(L.lateBy(late, 'a', t + 20 * 60000), 30); assert.strictEqual(L.lateBy(late, 'a', t + 8 * 3600000), 0);
+  assert.strictEqual(L.mayJump(st, 70, 20, t + 20 * 60000, 65), false); assert.strictEqual(L.mayJump(st, 111, 20, t + 20 * 60000, 5), true); assert.strictEqual(L.mayJump({}, 70, 20, t, 65), true); assert.strictEqual(L.mayJump({}, 33, 20, t, 14), false);
 });

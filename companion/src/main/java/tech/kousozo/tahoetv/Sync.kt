@@ -16,6 +16,7 @@ import java.net.URI
 import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
 import org.json.JSONObject
+import tech.kousozo.tahoetv.core.Protocol
 
 /** Runs while notification access is granted: keeps a WebSocket to the TV, forwards notifications and the
  *  playing media session, and applies play/pause/next sent back from the TV's Control Center. */
@@ -93,22 +94,24 @@ class Sync : NotificationListenerService() {
         if (ws != null && connectedHost != host) { runCatching { ws?.close() }; ws = null }
         connectedHost = host
         ws = try {
-            object : WebSocketClient(URI("ws://$host:8765/ws?token=$token")) {
+            object : WebSocketClient(URI("ws://$host:8765/ws"), mapOf("Authorization" to "Bearer $token")) { // the TV takes the token only from a header
                 override fun onOpen(h: ServerHandshake) { retry = 0; setStatus(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.connected_to", host)); ui.post { sendMedia() } }
                 override fun onMessage(m: String) { ui.post { command(m) } }
                 override fun onClose(code: Int, reason: String, remote: Boolean) {
                     setStatus(if (reason == "pair first" || reason == "unpaired") tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.unpaired") else tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "sync.reconnecting"))
-                    if (!stopped && "pair" !in reason) ui.postDelayed({ if (!stopped) connect() }, minOf(30_000L, 1000L shl minOf(retry++, 5)))
+                    if (!stopped && "pair" !in reason) ui.postDelayed({ if (!stopped) this@Sync.connect() }, minOf(30_000L, 1000L shl minOf(retry++, 5)))
                 }
                 override fun onError(e: Exception) {}
             }.also { it.connect() }
-        } catch (e: Exception) { setStatus("Alamat TV tidak valid"); null }
+        } catch (e: Exception) { setStatus(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.unreachable")); null }
     }
 
     /** The socket can close between isOpen and send (TV standby, Wi-Fi blip); send then throws, so drop it quietly. */
     private fun send(o: JSONObject) { runCatching { ws?.takeIf { it.isOpen }?.send(o.toString()) } }
 
     private fun command(m: String) = runCatching {
+        val ping = Protocol.decode(m)?.message as? Protocol.Ping // unanswered, the TV hangs up after 75 s
+        if (ping != null) { send(Protocol.encode(Protocol.Pong(ping.nonce))); return@runCatching }
         val o = JSONObject(m)
         if (o.optString("t") == "tv_notif") {
             postTvNotification(
@@ -118,6 +121,7 @@ class Sync : NotificationListenerService() {
             )
             return@runCatching
         }
+        if (o.optString("t") == "ring_phone") { Ring.start(this); return@runCatching }
         val tc = media?.transportControls ?: return@runCatching
         if (o.optString("t") != "media_cmd") return@runCatching
         when (o.optString("c")) { "play" -> tc.play(); "pause" -> tc.pause(); "next" -> tc.skipToNext(); "prev" -> tc.skipToPrevious() }
@@ -188,9 +192,14 @@ class Sync : NotificationListenerService() {
             val title = m?.getText(MediaMetadata.METADATA_KEY_TITLE)
             if (title == null || !prefs(this).getBoolean("media", true)) { send(JSONObject().put("t", "media").put("stopped", true)); return }
             val app = appLabel(media!!.packageName)
+            val st = media?.playbackState
+            // where the song is, for the lyrics on the TV: the state holds the position at its last update, not now
+            val pos = st?.takeIf { it.position >= 0 }?.let { it.position + if (it.state == PlaybackState.STATE_PLAYING && it.lastPositionUpdateTime > 0) ((android.os.SystemClock.elapsedRealtime() - it.lastPositionUpdateTime) * it.playbackSpeed).toLong() else 0L }
             send(JSONObject().put("t", "media").put("title", "$title")
                 .put("artist", m.getText(MediaMetadata.METADATA_KEY_ARTIST)?.toString() ?: app).put("app", app)
-                .put("playing", media?.playbackState?.state == PlaybackState.STATE_PLAYING))
+                .put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0))
+                .apply { if (pos != null) put("pos", pos).put("speed", st.playbackSpeed.toDouble()) }
+                .put("playing", st?.state == PlaybackState.STATE_PLAYING))
         }
     }
 
@@ -219,6 +228,7 @@ class Sync : NotificationListenerService() {
             Handler(Looper.getMainLooper()).post {
                 Pairing.tick++
                 inst?.connect()
+                RemoteWidget.redraw(c.applicationContext)
             }
         }
 
@@ -298,6 +308,9 @@ object TvDiscovery {
         discoveryListener = listener
         runCatching { mgr.discoverServices("_tahoetv._tcp.", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, listener) }
     }
+
+    /** Look again from the start: a TV that got a new address is found and remembered under its id. */
+    fun again(ctx: Context) { stop(); start(ctx) }
 
     fun stop() {
         val l = discoveryListener ?: return

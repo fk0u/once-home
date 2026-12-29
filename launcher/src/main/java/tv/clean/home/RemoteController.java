@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -27,6 +26,8 @@ final class RemoteController implements Companion.Listener, Tools {
     static final int[] SLEEP = {0, 15, 30, 60, 90, 120};
 
     private final Home home;
+    /** Asked for each time: this is made together with its Home, before that has a context (Home crashed on every start). */
+    SystemRemote sys() { return SystemRemote.get(home); }
     private long stateRev = 0L;
     private long sleepAt; // 0 = off
 
@@ -34,14 +35,14 @@ final class RemoteController implements Companion.Listener, Tools {
     private final Runnable sleepNow = () -> {
         sleepAt = 0;
         pushState();
-        if (Keys.inst != null && Build.VERSION.SDK_INT >= 28) {
-            Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-        }
+        standby();
     };
     private final Runnable sleepWarn;
+    private boolean standby() { return SystemRemote.standby(home); }
 
     RemoteController(Home home) {
         this.home = home;
+        this.held = new HeldKey(home, this);
         this.sleepWarn = () -> {
             String lang = TvViewer.get(home).getLanguage();
             Notif.banner(home, null,
@@ -59,54 +60,78 @@ final class RemoteController implements Companion.Listener, Tools {
     }
 
     @Override public void onKey(String key) {
-        if (key.equals("find_remote")) { // the phone's "Lost your remote?": bring Home forward and open the search screen
-            home.ui.post(() -> {
-                home.startActivity(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-                home.openFindRemote();
-            });
+        if (key.equals("find_remote") || key.equals("app_keys")) { // "Lost your remote?", or the permission for other apps: bring Home forward with that page
+            home.ui.post(() -> home.bring(key));
             return;
         }
         if (globalKey(key)) return;
-        int code;
-        switch (key) {
-            case "up": code = KeyEvent.KEYCODE_DPAD_UP; break;
-            case "down": code = KeyEvent.KEYCODE_DPAD_DOWN; break;
-            case "left": code = KeyEvent.KEYCODE_DPAD_LEFT; break;
-            case "right": code = KeyEvent.KEYCODE_DPAD_RIGHT; break;
-            case "ok": code = KeyEvent.KEYCODE_DPAD_CENTER; break;
-            case "menu": code = KeyEvent.KEYCODE_MENU; break;
-            case "apps": code = KeyEvent.KEYCODE_ALL_APPS; break;
-            // phone-as-gamepad buttons
-            case "a": code = KeyEvent.KEYCODE_BUTTON_A; break;
-            case "b": code = KeyEvent.KEYCODE_BUTTON_B; break;
-            case "x": code = KeyEvent.KEYCODE_BUTTON_X; break;
-            case "y": code = KeyEvent.KEYCODE_BUTTON_Y; break;
-            case "start": code = KeyEvent.KEYCODE_BUTTON_START; break;
-            case "select": code = KeyEvent.KEYCODE_BUTTON_SELECT; break;
-            case "l1": code = KeyEvent.KEYCODE_BUTTON_L1; break;
-            case "r1": code = KeyEvent.KEYCODE_BUTTON_R1; break;
-            case "back":
-                if (!home.hasWindowFocus() && Keys.inst != null) {
-                    Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
-                    return;
-                }
-                code = KeyEvent.KEYCODE_BACK;
-                break;
-            case "home":
-                home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
-                return;
-            default:
-                return;
+        if (key.equals("enter")) { enter(); return; }
+        if (key.equals("home")) {
+            // Android may not let ONCE open itself over another app; its own Home key always does
+            if (Foreground.get() == null && sys().ready() && DefaultHome.isDefault(home)) sys().tap(KeyEvent.KEYCODE_HOME);
+            else home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            return;
         }
-        // Launcher in front → press it here; our Live TV in front → press it there; any other app → via the accessibility helper.
-        LiveTv tv = LiveTv.live;
-        if (home.hasWindowFocus()) home.tap(code);
-        else if (tv != null && tv.hasWindowFocus()) home.tap(tv, code);
-        else if (Keys.inst != null) Keys.inst.press(code);
+        int code = code(key);
+        if (code == 0) return;
+        // A ONCE screen in front → press it there; any other app → the TV's own remote service, else the accessibility helper.
+        android.app.Activity a = Foreground.get();
+        if (a != null) Home.tap(a, code);
+        else if (sys().ready()) sys().tap(code);
+        else if (Keys.inst == null) blocked();
+        else if (code == KeyEvent.KEYCODE_BACK) Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
+        else Keys.inst.press(code);
+    }
+
+    /** Enter on the phone's keyboard: search, next or done, whatever the field on the TV asks for. */
+    private void enter() {
+        android.app.Activity a = Foreground.get();
+        View f = a == null ? null : a.getCurrentFocus();
+        if (f instanceof EditText) ((EditText) f).onEditorAction(((EditText) f).getImeOptions() & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
+        else if (a == null && Keys.inst != null) Keys.inst.enter();
+        else if (a == null && sys().ready()) sys().tap(KeyEvent.KEYCODE_ENTER);
+    }
+
+    private final HeldKey held;
+
+    @Override public void onKeyAction(String key, String action) { held.on(key, action); }
+
+    /** The Android key behind a phone key's name; 0 = not a key to press. */
+    static int code(String key) {
+        switch (key) {
+            case "up": return KeyEvent.KEYCODE_DPAD_UP;
+            case "down": return KeyEvent.KEYCODE_DPAD_DOWN;
+            case "left": return KeyEvent.KEYCODE_DPAD_LEFT;
+            case "right": return KeyEvent.KEYCODE_DPAD_RIGHT;
+            case "ok": return KeyEvent.KEYCODE_DPAD_CENTER;
+            case "menu": return KeyEvent.KEYCODE_MENU;
+            case "apps": return KeyEvent.KEYCODE_ALL_APPS;
+            case "back": return KeyEvent.KEYCODE_BACK;
+            // phone-as-gamepad buttons
+            case "a": return KeyEvent.KEYCODE_BUTTON_A;
+            case "b": return KeyEvent.KEYCODE_BUTTON_B;
+            case "x": return KeyEvent.KEYCODE_BUTTON_X;
+            case "y": return KeyEvent.KEYCODE_BUTTON_Y;
+            case "start": return KeyEvent.KEYCODE_BUTTON_START;
+            case "select": return KeyEvent.KEYCODE_BUTTON_SELECT;
+            case "l1": return KeyEvent.KEYCODE_BUTTON_L1;
+            case "r1": return KeyEvent.KEYCODE_BUTTON_R1;
+            default: return 0;
+        }
+    }
+
+    private long blockedAt;
+
+    /** Another app is in front and ONCE may not press keys there: tell the phone why nothing happened, now and then. */
+    void blocked() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (home.companion == null || (blockedAt != 0 && now - blockedAt < 20_000)) return;
+        blockedAt = now;
+        try { home.companion.broadcast(new JSONObject().put("t", "input_blocked").put("code", sys().canAsk())); } catch (Exception ignored) {}
     }
 
     @Override public void onLaunch(String pkg) {
-        for (Home.App a : home.all) if (a.pkg.equals(pkg)) { home.start(a.launch); return; }
+        for (Home.App a : home.all) if (a.pkg.equals(pkg)) { home.launch(a.launch, a, null); return; } // like OK on its tile: a built-in app that is not installed yet has no intent (v4.0.8 crash)
     }
 
     @Override public void onUrl(String url) {
@@ -115,6 +140,11 @@ final class RemoteController implements Companion.Listener, Tools {
         String host = u.getHost() == null ? "" : u.getHost();
         if (host.contains("youtube.com") || host.contains("youtu.be")) i.setPackage(Trending.YT);
         home.start(i);
+    }
+
+    @Override public boolean onOpen(JSONObject o) {
+        String q = o.optString("youtube").trim();
+        return q.isEmpty() ? Tonton.openInApp(home, o.optInt("id"), o.optString("name"), o.optString("url")) : Tonton.youtube(home, q);
     }
 
     @Override public void onAsk(String text) {
@@ -145,6 +175,7 @@ final class RemoteController implements Companion.Listener, Tools {
             case "0": case "1": case "2": case "3": case "4": case "5": case "6": case "7": case "8": case "9":
                 LiveTv d = LiveTv.live; // channel number entry in Live TV
                 if (d != null) d.ui.post(() -> d.digit(key.charAt(0) - '0'));
+                else if (Foreground.get() == null && sys().ready()) sys().tap(KeyEvent.KEYCODE_0 + key.charAt(0) - '0');
                 return true;
             case "settings":
                 if (home.kids()) return true;
@@ -181,17 +212,16 @@ final class RemoteController implements Companion.Listener, Tools {
         if (home.hasWindowFocus() && f instanceof EditText) {
             ((EditText) f).setText(text);
             ((EditText) f).setSelection(text.length());
-        } else if (Keys.inst != null) Keys.inst.type(text);
+        } else if (Keys.inst != null) Keys.inst.type(text); // it can type every letter there is
+        else if (sys().ready()) sys().type(text);
+        else blocked();
     }
 
-    /** Screen on → standby (Android 9+ accessibility action); asleep → wake it. */
+    /** Screen on → standby; asleep → wake it. */
     @Override public void onPower() {
         PowerManager pm = (PowerManager) home.getSystemService(Context.POWER_SERVICE);
-        if (pm.isInteractive()) {
-            if (Keys.inst != null && Build.VERSION.SDK_INT >= 28) {
-                Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-            }
-        } else {
+        if (pm.isInteractive()) { if (!standby()) blocked(); }
+        else {
             @SuppressWarnings("deprecation") PowerManager.WakeLock w = pm.newWakeLock(
                     PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "tahoe:remote");
             w.acquire(3000);
@@ -260,7 +290,7 @@ final class RemoteController implements Companion.Listener, Tools {
         Toast.makeText(home, "Di HP: buka ONCE → Remote → Kirim log (jika Remote sudah terbuka, HP langsung menawarkannya). Log TV ikut terkirim.", Toast.LENGTH_LONG).show();
     }
 
-    @Override public void onKidsPin() { home.toast("PIN profil Anak diubah dari HP"); }
+    @Override public void onKidsPin() { home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "remote.pin_saved")); }
 
     @Override public void onSleep(int minutes) {
         cancelSleep();
@@ -290,19 +320,32 @@ final class RemoteController implements Companion.Listener, Tools {
 
     @Override public void onPhoneMedia(JSONObject media) {
         boolean had = home.phoneMedia != null;
-        home.phoneMedia = media;
+        home.phoneMedia = media; home.phoneMediaAt = android.os.SystemClock.elapsedRealtime();
         if (had != (media != null)) home.buildChips(); else home.updateChips();
         home.renderHero();
         if (home.sheetView instanceof Sheets.Grid && home.sheetView.isAttachedToWindow()) ((Sheets.Grid) home.sheetView).refresh(); // the phone answered: title, icon, play state
+        if (home.sheetView instanceof Lirik) ((Lirik) home.sheetView).refresh();
+    }
+
+    @Override public void onTheme(String css) {
+        if (css.isEmpty()) Skin.off(home); else Skin.use(home, css);
+        Home now = Home.live != null ? Home.live : home; // an earlier request may have replaced this Home already
+        if (now.isDestroyed() || now.isFinishing()) return; // the next Home starts in the new theme
+        now.closeSheet();
+        now.recreate();
     }
 
     @Override public void onUploaded(String kind) {
         if (kind.equals("wallpaper")) { // "Wallpaper TV" on the phone: the photo becomes Home's background right away
-            home.getSharedPreferences("home", android.content.Context.MODE_PRIVATE).edit().putString("wall_pick", "mine").apply();
             home.hero.showNewest();
             home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.wall_received"));
-        } else if (kind.equals("photo")) { home.hero.loadWalls(); home.toast("Foto diterima dari HP"); }
-        else home.toast("Suara adzan disimpan");
+            home.renderHero(); // looks with their own chrome over the background follow it
+        } else if (kind.equals("avatar")) {
+            home.avatarChanged();
+            home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.photo_got_avatar"));
+        } else if (kind.equals("photo")) { home.hero.loadWalls(); home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.wall_received")); }
+        else home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "settings.prayer_adhan") + ": " + tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "wifi.saved"));
+        if (home.sheetView instanceof PhotoSheet) ((PhotoSheet) home.sheetView).received(kind);
     }
 
     @Override public JSONArray apps() {
@@ -326,7 +369,7 @@ final class RemoteController implements Companion.Listener, Tools {
                 case "open_app": {
                     String q = args.optString("name").toLowerCase(Locale.ROOT);
                     for (Home.App a : home.all) if (a.label.toLowerCase(Locale.ROOT).contains(q)) {
-                        home.ui.postDelayed(() -> { home.closeSheet(); home.start(a.launch); }, 1800);
+                        home.ui.postDelayed(() -> { home.closeSheet(); home.launch(a.launch, a, null); }, 1800);
                         return "Membuka " + a.label;
                     }
                     return "Aplikasi tidak ditemukan";

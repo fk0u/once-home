@@ -2,7 +2,8 @@ import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
-import { defaultFetchSports } from "./sports.mjs";
+import { defaultFetchMatches, defaultFetchSports } from "./sports.mjs";
+import { createDiscover } from "./discover.mjs";
 import { clientIp, RateWindow } from "./net.mjs";
 import { createDeviceAuth } from "./device-auth.mjs";
 import { fetchProject as defaultFetchProject } from "./project.mjs";
@@ -60,6 +61,7 @@ const ALLOWED_PLATFORMS = new Set([
   "windows",
   "linux",
   "webos",
+  "tizen",
 ]);
 const ALLOWED_KINDS = new Set(["info", "update", "warning", "urgent"]);
 const GITHUB_REPO = "fk0u/once-home";
@@ -86,7 +88,7 @@ export async function defaultFetchDownloads() {
 /** Groups a release file into what people would call it. */
 export function assetKind(name) {
   const n = String(name).toLowerCase();
-  if (n.endsWith(".sha256") || n === "sha256sums" || n.endsWith(".txt")) return null;
+  if (n.endsWith(".sha256") || n === "sha256sums" || n.endsWith(".txt")) return "Checksum"; // counted, so the total equals GitHub's own
   if (n.includes("live") && n.endsWith(".apk")) return "Live TV (APK)";
   if (n.includes("hospitality")) return "Hospitality (APK)";
   if (n.includes("phone") || n.includes("companion") || n.includes("mobile")) return "Phone (APK)";
@@ -107,7 +109,6 @@ export function summarizeDownloads(releases) {
     let relTotal = 0;
     for (const a of rel.assets || []) {
       const kind = assetKind(a.name);
-      if (!kind) continue;
       const c = Number(a.download_count) || 0;
       relTotal += c; byKind[kind] = (byKind[kind] || 0) + c;
     }
@@ -116,7 +117,7 @@ export function summarizeDownloads(releases) {
   }
   return {
     total,
-    by_kind: Object.entries(byKind).map(([kind, downloads]) => ({ kind, downloads })).sort((a, b) => b.downloads - a.downloads),
+    by_kind: Object.entries(byKind).map(([kind, downloads]) => ({ kind, downloads })).sort((a, b) => (a.kind === "Checksum") - (b.kind === "Checksum") || b.downloads - a.downloads), // apps first
     by_release: byRelease.slice(0, 30),
   };
 }
@@ -390,10 +391,12 @@ export function createTahoeServer({
   channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
   fetchDownloads = defaultFetchDownloads,
-  fetchProject = () => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", projectCache.value),
+  fetchProject = (prev) => defaultFetchProject(GITHUB_REPO, process.env.GITHUB_TOKEN || "", prev),
   downloadsTtlMs = 60 * 60_000,
   fetchSports = () => defaultFetchSports(),
+  fetchMatches = null, // tests pass their own
   sportsTtlMs = 30 * 60_000,
+  discover = createDiscover(),
   deviceAuthMode = "soft",
   deviceSecret = "",
 }) {
@@ -436,8 +439,8 @@ export function createTahoeServer({
     if (projectCache.value && Date.now() - projectCache.at < downloadsTtlMs) return projectCache.value;
     if (Date.now() < projectRetryAt) return projectCache.value;
     if (!projectInFlight) projectInFlight = (async () => {
-      try { projectCache = { at: Date.now(), value: { ...(await fetchProject()), updated_at: new Date().toISOString() } }; }
-      catch { projectRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ } finally { projectInFlight = null; }
+      try { projectCache = { at: Date.now(), value: { ...(await fetchProject(projectCache.value)), updated_at: new Date().toISOString() } }; }
+      catch (e) { console.error("GitHub project facts:", e.message); projectRetryAt = Date.now() + 10 * 60_000; /* keep the stale numbers */ } finally { projectInFlight = null; }
     })();
     await projectInFlight;
     return projectCache.value;
@@ -480,6 +483,19 @@ export function createTahoeServer({
   let sportsCache = { at: 0, value: null };
   let sportsInFlight = null; // the free source allows ~30 calls a minute: one refresh for every TV
   let sportsRetryAt = 0;
+  const broadcasters = new Map(); // match id → who airs it, kept between refreshes
+  const askMatches = fetchMatches ?? (() => defaultFetchMatches(fetch, 2500, broadcasters, Date.now(), () => sportsInFlight));
+  let matchesCache = { at: 0, value: null }, matchesInFlight = null, matchesRetryAt = 0;
+  /** Coming football matches and who airs them: refreshed every three hours, after the scores (both share the source's limit). */
+  async function getCachedMatches() {
+    const now = Date.now();
+    if ((!matchesCache.value || now - matchesCache.at > 3 * 3_600_000) && now >= matchesRetryAt && !matchesInFlight) matchesInFlight = (async () => {
+      try { await sportsInFlight; matchesCache = { at: Date.now(), value: { matches: await askMatches(), updated_at: new Date().toISOString() } }; }
+      catch { matchesRetryAt = Date.now() + 10 * 60_000; /* keep what we had */ } finally { matchesInFlight = null; }
+    })();
+    if (!matchesCache.value && matchesInFlight) await Promise.race([matchesInFlight, new Promise((ok) => setTimeout(ok, 1500))]);
+    return matchesCache.value;
+  }
   async function getCachedSports() {
     const now = Date.now();
     if (sportsCache.value && now - sportsCache.at < sportsTtlMs) return sportsCache.value;
@@ -611,9 +627,16 @@ export function createTahoeServer({
 
     try {
       if (accounts && path.startsWith("/api/account") && (await accounts.handle(req, res, path, method, u))) return;
-      if (path.startsWith("/api/public/channel000") || path.startsWith("/api/studio/channel000")) {
+      const manage000 = /^\/api\/admin\/channel000(\/logo)?$/.exec(path);
+      if (manage000 || path.startsWith("/api/public/channel000") || path.startsWith("/api/studio/channel000")) {
         const proto = String(req.headers["x-forwarded-proto"] || (secureCookies ? "https" : "http")).split(",")[0].trim();
         const base = `${proto}://${req.headers["x-forwarded-host"] || req.headers.host || "localhost"}`;
+        if (manage000) {
+          const who = requireAdmin(req, res, cors);
+          if (!who) return;
+          await channel000.admin(req, res, manage000[1] || "", method, cors, base, (action, details) => addAudit(db, who.username, action, details));
+          return;
+        }
         if (await channel000.handle(req, res, path, method, cors, base)) return;
       }
       if ((path.startsWith("/api/hospitality") || path.startsWith("/api/admin/hospitality")) && (await hospitality.handle(req, res, path, method, u, cors))) return;
@@ -685,11 +708,23 @@ export function createTahoeServer({
         return sendJson(res, 200, p, { ...cors, "Cache-Control": "public, max-age=1800" });
       }
 
+      if (method === "GET" && path === "/api/public/matches") {
+        const m = await getCachedMatches();
+        if (!m) return sendJson(res, 503, { error: "Matches unavailable" }, cors); // the first refresh takes a minute or two
+        return sendJson(res, 200, m, { ...cors, "Cache-Control": "public, max-age=900" });
+      }
+
       if (method === "GET" && path === "/api/public/sports") {
         // Clean look's Game Day panel: last result and next fixture per league, refreshed every 30 minutes.
         const s = await getCachedSports();
         if (!s) return sendJson(res, 503, { error: "Sports unavailable" }, cors);
         return sendJson(res, 200, s, { ...cors, "Cache-Control": "public, max-age=900" });
+      }
+
+      if (method === "GET" && path.startsWith("/api/public/discover/")) {
+        // Where to watch, songs, lyrics and rates: other people's sources, asked once for every TV (discover.mjs).
+        const r = await discover.handle(path.slice("/api/public/discover/".length), u.searchParams, clientIp(req));
+        if (r) return sendJson(res, r[0], r[1], { ...cors, "Cache-Control": r[0] === 200 ? `public, max-age=${r[2]}` : "no-store" });
       }
 
       if (method === "GET" && path === "/api/public/catalog") {

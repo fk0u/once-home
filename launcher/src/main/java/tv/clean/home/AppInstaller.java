@@ -88,6 +88,8 @@ final class AppInstaller {
         return new String[]{u, prefs(c).getString("sha_" + a.id, "")};
     }
 
+    private static String t(Context c, String key, Object... args) { return tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(c).getLanguage(), key, args); }
+
     /** Downloads and installs [a]; reports progress on the UI thread via [p]. */
     static void install(android.app.Activity act, App a, Progress p) {
         if (!BuildConfig.SELF_UPDATE) { // store builds never install APKs themselves: open the store listing
@@ -101,8 +103,8 @@ final class AppInstaller {
         // Silent installs need integrity: https only, and a SHA-256 for every APK (set together in the admin panel).
         if (!url.startsWith("https://")) { p.on(a.label + ": alamat unduhan harus https"); return; }
         if (!sha.matches("[0-9a-f]{64}")) { p.on(a.label + ": SHA-256 belum diatur di panel admin"); return; }
-        if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on("Izinkan ONCE memasang aplikasi, lalu tekan lagi"); return; }
-        p.on("Mengunduh " + a.label + "…");
+        if (!isDeviceOwner(act) && !About.ensureInstallPermission(act, null)) { p.on(t(act, "update.allow_install")); return; }
+        p.on(a.label + ": " + t(act, "update.downloading"));
         Net.bg.execute(() -> {
             try {
                 File apk = new File(act.getCacheDir(), "hosp-" + a.id + ".apk");
@@ -110,13 +112,13 @@ final class AppInstaller {
                 tech.kousozo.tahoetv.core.Updates.download(url, apk, sha, pct -> {
                     if (pct == last[0]) return kotlin.Unit.INSTANCE;
                     last[0] = pct;
-                    act.runOnUiThread(() -> p.on("Mengunduh " + a.label + " " + pct + "%"));
+                    act.runOnUiThread(() -> p.on(a.label + ": " + t(act, "update.downloading_pct", pct)));
                     return kotlin.Unit.INSTANCE;
                 });
-                act.runOnUiThread(() -> p.on("Memasang " + a.label + "…"));
+                act.runOnUiThread(() -> p.on(a.label + ": " + t(act, "update.install_confirm")));
                 commit(act, apk, a);
             } catch (Exception e) {
-                act.runOnUiThread(() -> p.on(a.label + " gagal: " + e.getMessage()));
+                act.runOnUiThread(() -> p.on(a.label + ": " + t(act, "update.failed", e.getMessage())));
             }
         });
     }
@@ -164,8 +166,8 @@ final class AppInstaller {
                 if (open == null && pkg != null) open = c.getPackageManager().getLaunchIntentForPackage(pkg);
                 if (open != null) try { c.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
             }
-            String msg = st == PackageInstaller.STATUS_SUCCESS ? label + " siap dipakai"
-                    : label + " gagal dipasang: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            String msg = st == PackageInstaller.STATUS_SUCCESS ? label + ": " + t(c, "tv.about_ready_use")
+                    : label + ": " + t(c, "update.failed", i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
             android.util.Log.i("ONCE+", msg);
             Toast.makeText(c, msg, Toast.LENGTH_LONG).show();
         }

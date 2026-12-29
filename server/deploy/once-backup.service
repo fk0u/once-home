@@ -1,0 +1,14 @@
+[Unit]
+Description=ONCE backup, checked by opening it again
+
+[Service]
+Type=oneshot
+User=tahoe
+Group=tahoe
+ExecStart=/usr/local/lib/once/once-backup.sh
+Nice=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/backups/once /var/lib/tahoe-server

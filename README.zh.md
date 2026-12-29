@@ -47,7 +47,7 @@
 | 🖥️ **桌面应用** | 直播、录制（DVR）、供 VLC/Kodi/TiviMate 使用的家庭 IPTV 服务器，以及带投屏的电视遥控。 |
 | 🌐 **浏览器** | [once.kousozo.tech/watch](https://once.kousozo.tech/watch) 无需安装即可播放开放的 HLS 频道。 |
 | 🪶 **轻量模式** | 为较慢的电视和盒子减少动画与特效。 |
-| 🌍 **9 种语言** | Bahasa Indonesia、English、中文、العربية、हिन्दी、한국어、日本語、Русский、Español。 |
+| 🌍 **16 种语言** | Bahasa Indonesia、English、中文、العربية、हिन्दी、한국어、日本語、Русский、Español、Bahasa Melayu、ไทย、Tiếng Việt、Français、Português、Deutsch、Türkçe。 |
 | 🛡️ **安全更新** | 发布的 APK 附带 SHA-256 校验值。管理员可以封禁旧版本，电视会显示更新页面。 |
 
 ## 截图

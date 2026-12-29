@@ -132,6 +132,11 @@ public class Live extends Activity {
         search.setBackground(new GlassDrawable(dp(16), Ui.GLASS, dp(1)));
         search.setOnFocusChangeListener((v, f) -> v.setBackground(f ? Ui.focusRing(this, dp(16)) : new GlassDrawable(dp(16), Ui.GLASS, dp(1))));
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        search.setOnEditorActionListener((v, id, ev) -> { // the focus goes on to the first result, and the TV's keyboard would stay in front of it
+            android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (im != null) im.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            return false;
+        });
         search.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence a, int b, int c2, int d2) {}
             @Override public void onTextChanged(CharSequence a, int b, int c2, int d2) {}
@@ -233,19 +238,63 @@ public class Live extends Activity {
 
     void load() {
         String lang = TvViewer.get(this).getLanguage();
+        Channel000.refresh(this, null);
+        Channel000.guide(this::onceChanged);
         fetch(this, l -> {
                     subLoaded = true;
                     if (retryBtn != null) retryBtn.setVisibility(View.GONE);
                     sub.setText(subtitle(Cfg.p(this).getString("province", "")));
                     ready(l);
                 },
-                e -> { if (grid != null) { grid.show(all); return; } buildRows(); View f = getCurrentFocus(); if (f != null && f.getTag() instanceof LocalTv.Entry) detail((LocalTv.Entry) f.getTag()); },
+                e -> guideChanged(),
                 () -> {
                     // fetch() reports list and guide failures here; with channels on screen only the guide is missing
                     if (!all.isEmpty()) return;
                     sub.setText(I18n.get(lang, "tv.guide_load_failed"));
                     if (retryBtn != null && !isFinishing()) { retryBtn.setVisibility(View.VISIBLE); if (all.isEmpty()) retryBtn.requestFocus(); }
                 });
+    }
+
+    /** Channel 000's schedule, followed while the screen is open. Only its own row is touched: a full redraw would lose the viewer's place. */
+    private List<Epg.Programme> onceSeen;
+    private Epg.Programme onceOn;
+    private final Runnable onceFollow = new Runnable() { @Override public void run() { Channel000.guide(null); onceChanged(); ui.postDelayed(this, 30_000); } };
+    @Override protected void onStart() { super.onStart(); ui.post(onceFollow); }
+    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(onceFollow); }
+
+    void onceChanged() {
+        List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
+        Epg.Programme p = onAir(LiveTv.ONCE_CHANNEL, Instant.now()); // also changes by itself, when the next programme begins
+        if ((now == onceSeen && java.util.Objects.equals(p, onceOn)) || isFinishing() || isDestroyed() || all.isEmpty()) return;
+        if (grid != null && !grid.onceChanged()) return; // far down the grid: asked again in 30 s
+        onceSeen = now; onceOn = p;
+        if (grid != null) return;
+        if (rows == null || list.isEmpty() || list.get(0) != LiveTv.ONCE_CHANNEL || rows.getChildCount() == 0) return;
+        TextView sub = rows.getChildAt(0).findViewWithTag("prog");
+        if (sub != null) sub.setText(p != null ? p.getTitle() : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), LiveTv.ONCE_CHANNEL.getCategory()));
+        View bar = rows.getChildAt(0).findViewWithTag("bar");
+        if (bar != null) {
+            bar.setVisibility(p != null ? View.VISIBLE : View.INVISIBLE);
+            if (p != null) {
+                View fill = ((android.view.ViewGroup) bar).getChildAt(0);
+                long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
+                float f = Math.min(1f, Math.max(0f, (Instant.now().getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
+                fill.getLayoutParams().width = Math.max(px(4), (int) (px(160) * f)); fill.requestLayout();
+            }
+        }
+        if (cur == LiveTv.ONCE_CHANNEL) detail(cur);
+    }
+
+    /** New guide data: redraw what shows programmes. */
+    void guideChanged() {
+        if (isFinishing() || isDestroyed() || all.isEmpty()) return;
+        if (grid != null) { grid.show(all); return; }
+        View f = getCurrentFocus();
+        LocalTv.Entry on = f != null && f.getTag() instanceof LocalTv.Entry ? (LocalTv.Entry) f.getTag() : null;
+        buildRows();
+        if (on == null) return;
+        for (int i = 0; i < rows.getChildCount(); i++) if (rows.getChildAt(i).getTag() == on) { rows.getChildAt(i).requestFocus(); return; }
+        detail(on);
     }
 
     void updateSortBtn() {
@@ -263,9 +312,8 @@ public class Live extends Activity {
         updateSortBtn();
         Viewer updated = TvViewer.get(this);
         if (!all.isEmpty()) {
-            all = updated.arrange(all);
-            cached = all;
-            filterCat();
+            if (cached != null) cached = updated.arrange(cached);
+            ready(cached != null ? cached : all);
         }
     }
 
@@ -413,7 +461,9 @@ public class Live extends Activity {
     }
 
     void ready(List<LocalTv.Entry> l) {
-        all = Kids.channels(this, l); // kids profile: kids' and documentary channels only
+        all = new ArrayList<>(Kids.channels(this, l)); // kids profile: kids' and documentary channels only
+        all.remove(LiveTv.ONCE_CHANNEL);
+        if (!Kids.on(this) || Kids.channelAllowed(this, LiveTv.ONCE_CHANNEL)) all.add(0, LiveTv.ONCE_CHANNEL); // 000, as in the player
         if (grid != null) { grid.show(all); return; }
         filterCat();
         if (!subLoaded) { subLoaded = true; sub.setText(subtitle(Cfg.p(this).getString("province", ""))); }
@@ -494,7 +544,7 @@ public class Live extends Activity {
             r.setPadding(px(20), px(14), px(20), px(14));
             r.setBackground(box(0x0AFFFFFF, 18, 0, 0));
             r.setFocusable(true); r.setFocusableInTouchMode(true); r.setTag(e);
-            TextView num = t(String.format(java.util.Locale.US, "%02d", n), 21, 500, 0x80FFFFFF);
+            TextView num = t(String.format(java.util.Locale.US, "%02d", list.get(0) == LiveTv.ONCE_CHANNEL ? n - 1 : n), 21, 500, 0x80FFFFFF);
             r.addView(num, new LinearLayout.LayoutParams(px(30), -2));
             FrameLayout lb = new FrameLayout(this);
             int c1 = 0xFF000000 | (e.getName().hashCode() & 0x00FFFFFF);
@@ -511,16 +561,18 @@ public class Live extends Activity {
             LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
             TextView nm = t(e.getName() + (e.getNear() ? "  •" : ""), 24, 400, 0xFFFFFFFF);
             TextView pr = t(p != null ? p.getTitle() : OnboardingText.INSTANCE.category(TvViewer.get(this).getLanguage(), e.getCategory()), 21, 500, 0xA6FFFFFF); // no guide data: the channel's category instead of an empty line
+            pr.setTag("prog");
             col.addView(nm);
             LinearLayout.LayoutParams prl = new LinearLayout.LayoutParams(-2, -2); prl.topMargin = px(6); col.addView(pr, prl);
             LinearLayout.LayoutParams cl2 = new LinearLayout.LayoutParams(0, -2, 1); cl2.setMarginStart(px(20)); r.addView(col, cl2);
             FrameLayout bar = null;
-            if (p != null) {
-                long total = Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
-                float f = Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
-                bar = new FrameLayout(this); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
+            if (p != null || e == LiveTv.ONCE_CHANNEL) { // 000 is updated in place: its bar waits, hidden, for the next programme
+                long total = p == null ? 1 : Math.max(1, p.getStop().getEpochSecond() - p.getStart().getEpochSecond());
+                float f = p == null ? 0f : Math.min(1f, Math.max(0f, (now.getEpochSecond() - p.getStart().getEpochSecond()) / (float) total));
+                bar = new FrameLayout(this); bar.setTag("bar"); bar.setBackground(box(0x33FFFFFF, 2, 0, 0));
                 View fill = new View(this); fill.setBackground(box(Ui.ACCENT, 2, 0, 0));
                 bar.addView(fill, new FrameLayout.LayoutParams(Math.max(px(4), (int) (px(160) * f)), px(4)));
+                if (p == null) bar.setVisibility(View.INVISIBLE);
                 r.addView(bar, new LinearLayout.LayoutParams(px(160), px(4)));
             }
             final TextView fnm = nm, fpr = pr, fnum = num;
@@ -538,7 +590,7 @@ public class Live extends Activity {
     }
 
     Epg.Programme onAir(LocalTv.Entry e, Instant now) {
-        List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         return s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
     }
 
@@ -554,7 +606,7 @@ public class Live extends Activity {
             boolean isFav0 = prefs.getStringSet("fav", new java.util.HashSet<>()).contains(e.getChannel().getUrl());
             favBtn.setText(Ui.iconText(favBtn, isFav0 ? R.drawable.ic_star_filled : R.drawable.ic_star, isFav0 ? Ui.SUN : Ui.TEXT, I18n.get(lang, "tv.fav_short")));
         }
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = onAir(e, now);
         dNow.setText(p != null ? p.getTitle() + "   " + hm.format(p.getStart()) + "–" + hm.format(p.getStop())
                 : epg == null ? I18n.get(lang, "tv.guide_loading_sched") : I18n.get(lang, "tv.guide_no_sched"));
@@ -574,6 +626,7 @@ public class Live extends Activity {
     /** The channel's own source and its backups, healthiest first, minus DRM and DASH (the preview walks them until one plays). */
     java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> previewSources(LocalTv.Entry e) {
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> raw = new ArrayList<>();
+        if (e == LiveTv.ONCE_CHANNEL && Channel000.source() != null) raw.add(Channel000.source()); // what 000 shows now, before its intro loop
         raw.add(e.getChannel()); raw.addAll(e.getAlternates());
         java.util.List<tech.kousozo.tahoetv.core.M3u.Channel> ok = new ArrayList<>();
         for (tech.kousozo.tahoetv.core.M3u.Channel c : tech.kousozo.tahoetv.core.SourceHealth.order(raw))
@@ -625,15 +678,15 @@ public class Live extends Activity {
         liveB.setPadding(px(18), px(7), px(18), px(7)); liveB.setBackground(box(Ui.LIVE_BADGE, Ui.R_BTN, 0, 0));
         meta.addView(liveB);
         int sources = 1 + e.getAlternates().size();
-        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, 0xCCFFF6EC);
+        TextView mt = t(dCat.getText().toString().replace("  ·  ", " · ") + (sources > 1 ? " · " + I18n.get(lang, "tv.live_sources_fmt", String.valueOf(sources)) : ""), 24, 400, Ui.a(0xCC, Ui.TEXT));
         LinearLayout.LayoutParams mtl = new LinearLayout.LayoutParams(-2, -2); mtl.setMarginStart(px(16)); meta.addView(mt, mtl);
         p.addView(meta, lp(24));
         TextView now = t(dNow.getText().toString().replace("   ", " · ").replace("–", "–"), 30, 600, Ui.ACCENT);
         p.addView(now, lp(24));
-        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, 0xCCFFF6EC); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
+        if (dDesc.getText().length() > 0) { TextView ds = t(dDesc.getText().toString(), 24, 400, Ui.a(0xCC, Ui.TEXT)); ds.setSingleLine(false); ds.setMaxLines(2); ds.setLineSpacing(0, 1.1f); p.addView(ds, lp(24)); }
         // up next: label, then time + title per line
         Instant nowT = Instant.now();
-        List<Epg.Programme> sch = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), nowT, e.getChannel().getTvgId());
+        List<Epg.Programme> sch = Epg.of(epg).schedule(e.getName(), nowT, e.getChannel().getTvgId());
         Epg.Programme onAirNow = onAir(e, nowT);
         Epg.Programme nextP = null;
         int shownNext = 0;
@@ -641,11 +694,11 @@ public class Live extends Activity {
             if (q == onAirNow) continue;
             if (nextP == null) {
                 nextP = q;
-                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, 0x9EFFF6EC); lbl.setLetterSpacing(0.1f);
+                TextView lbl = t(I18n.get(lang, "tv.guide_next_lbl").toUpperCase(java.util.Locale.ROOT), 16, 600, Ui.a(0x9E, Ui.TEXT)); lbl.setLetterSpacing(0.1f);
                 p.addView(lbl, lp(24));
             }
             LinearLayout line = new LinearLayout(this);
-            line.addView(t(hm.format(q.getStart()), 24, 400, 0xCCFFF6EC));
+            line.addView(t(hm.format(q.getStart()), 24, 400, Ui.a(0xCC, Ui.TEXT)));
             TextView ti = t(q.getTitle(), 24, 400, Ui.TEXT);
             LinearLayout.LayoutParams til = new LinearLayout.LayoutParams(-2, -2); til.setMarginStart(px(24)); line.addView(ti, til);
             p.addView(line, lp(12));

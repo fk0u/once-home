@@ -111,7 +111,9 @@ jobs:
           if dpkg-deb -R "$deb" "$d"; then
             c="$d/DEBIAN/control"; echo "--- control before ---"; cat "$c"
             body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
-            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
+            # jpackage already writes "Provides: once": extend that line (a second Provides field is invalid)
+            if printf '%s\n' "$body" | grep -q '^Provides:'; then body=$(printf '%s\n' "$body" | sed 's/^Provides: \(.*\)$/Provides: \1, tahoe-tv/'); else body="$body"$'\n'"Provides: tahoe-tv"; fi
+            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\n' "$body" > "$c"
             echo "--- control after ---"; cat "$c"
             if fakeroot dpkg-deb -b "$d" "$deb.new" || dpkg-deb --root-owner-group -b "$d" "$deb.new"; then mv "$deb.new" "$deb"; dpkg-deb -f "$deb" Package Replaces
             else echo "::warning::could not repackage the deb; shipping it without Replaces: tahoe-tv"; fi
@@ -141,7 +143,7 @@ jobs:
           name: ONCE-${{ matrix.suffix }}
           path: ${{ matrix.out }}
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: ${{ matrix.out }}
@@ -166,7 +168,7 @@ jobs:
           name: ONCE-webOS
           path: dist/*
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
@@ -198,10 +200,11 @@ jobs:
       - name: Build Android APKs (public, no API keys)
         shell: bash
         run: |
-          ./gradlew --no-daemon -PpublicBuild :launcher:assembleRelease :launcher:assembleStandalone :companion:assembleRelease
+          ./gradlew --no-daemon -PpublicBuild :launcher:assembleRelease :launcher:assembleStandalone :launcher:assembleCast :companion:assembleRelease
           mkdir -p dist
           cp launcher/build/outputs/apk/release/launcher-release.apk dist/ONCE-Android-TV.apk
           cp launcher/build/outputs/apk/standalone/launcher-standalone.apk dist/ONCE-Live-Android-TV.apk
+          cp launcher/build/outputs/apk/cast/launcher-cast.apk dist/ONCE-Cast-Android-TV.apk
           cp companion/build/outputs/apk/release/companion-release.apk dist/ONCE-Phone-and-Tablet.apk
           (cd dist && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -219,7 +222,7 @@ jobs:
           test -s changes.md || echo "ONCE $v" > changes.md
           { cat .github/release-guide.md; echo "## Apa yang baru"; cat changes.md; } > release-notes.md
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: dist/*
@@ -231,7 +234,7 @@ jobs:
     needs: android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0 (pinned like the other actions)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v7.0.0 (pinned like the other actions)
         with:
           name: ONCE-android-apks
           path: bundle
@@ -271,7 +274,7 @@ jobs:
           name: ONCE-TV-Suite-Bundle
           path: out/ONCE-TV-Suite-Bundle.zip
       - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: ${{ contains(github.ref_name, '-') && format('ONCE {0} (Beta)', github.ref_name) || github.ref_name }}
           files: out/ONCE-TV-Suite-Bundle.zip

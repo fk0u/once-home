@@ -11,6 +11,8 @@
 
 ## Links
 - [Website](https://once.kousozo.tech/)
+- [Try ONCE in the browser](https://once.kousozo.tech/try)
+- [How ONCE works, with interactive labs](https://once.kousozo.tech/engine)
 - [Watch live TV in the browser](https://once.kousozo.tech/watch)
 - [Download latest release](https://github.com/fk0u/once-home/releases/latest)
 - [README](https://github.com/fk0u/once-home#readme)

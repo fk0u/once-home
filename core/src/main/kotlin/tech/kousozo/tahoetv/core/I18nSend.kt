@@ -1,0 +1,62 @@
+package tech.kousozo.tahoetv.core
+
+/** More of [I18n]'s built-in tables: photos and videos out of a web page on an iPhone, iPad or Mac (4.1). */
+internal object I18nSend {
+    val EN = mapOf(
+        "send.title" to "Show on your TV",
+        "send.sub" to "Pick photos and videos from this device. They play on the TV right away.",
+        "send.drop" to "Drop photos and videos here, or",
+        "send.code" to "Type the 6-digit code from the TV.",
+        "send.code_go" to "Continue",
+        "send.code_bad" to "That code isn't right. Check the TV and try again.",
+        "send.code_many" to "Too many tries. Press OK on the TV for a new code.",
+        "send.expired" to "This code has expired. Press OK on the TV for a new one.",
+        "send.keep" to "Keep this page open while you watch. Nothing is saved on the TV.",
+        "send.closed" to "Open the ONCE page on your phone or computer again to go on.",
+        "send.lost" to "Reconnecting to the TV…",
+        "tv.send_title" to "Scan with your iPhone or iPad",
+        "tv.send_body" to "The page opens in Safari, with no app to install. Choose photos or videos and they play here.\nThey stay on your phone. Nothing is saved on the TV.",
+        "tv.send_mac" to "On a Mac or laptop, open this address and type the code:",
+        "tv.cast_web" to "iPhone, iPad or Mac",
+        "tv.cast_web_sub" to "Photos and videos from Safari, no app",
+        "tv.cast_web_how" to "1. Scan the code on this TV with your iPhone or iPad camera, or open the address on a Mac.\n2. Choose your photos and videos.\n3. Keep the page open while they play.\n\nAndroid phones and Windows laptops can do this too.",
+    )
+    val ID = mapOf(
+        "send.title" to "Tampilkan di TV",
+        "send.sub" to "Pilih foto dan video dari perangkat ini. Langsung diputar di TV.",
+        "send.drop" to "Taruh foto dan video di sini, atau",
+        "send.code" to "Ketik kode 6 angka yang tampil di TV.",
+        "send.code_go" to "Lanjut",
+        "send.code_bad" to "Kodenya belum cocok. Cek TV, lalu coba lagi.",
+        "send.code_many" to "Terlalu banyak percobaan. Tekan OK di TV untuk kode baru.",
+        "send.expired" to "Kode ini sudah tidak berlaku. Tekan OK di TV untuk kode baru.",
+        "send.keep" to "Biarkan halaman ini terbuka selama menonton. Tidak ada yang disimpan di TV.",
+        "send.closed" to "Buka lagi halaman ONCE di HP atau komputermu untuk melanjutkan.",
+        "send.lost" to "Menyambung lagi ke TV…",
+        "tv.send_title" to "Pindai dengan iPhone atau iPad",
+        "tv.send_body" to "Halamannya terbuka di Safari, tanpa memasang aplikasi. Pilih foto atau video, lalu langsung diputar di sini.\nFilenya tetap di HP. Tidak ada yang disimpan di TV.",
+        "tv.send_mac" to "Di Mac atau laptop, buka alamat ini lalu ketik kodenya:",
+        "tv.cast_web" to "iPhone, iPad, atau Mac",
+        "tv.cast_web_sub" to "Foto dan video dari Safari, tanpa aplikasi",
+        "tv.cast_web_how" to "1. Pindai kode di TV ini dengan kamera iPhone atau iPad, atau buka alamatnya di Mac.\n2. Pilih foto dan videomu.\n3. Biarkan halamannya terbuka selama diputar.\n\nHP Android dan laptop Windows juga bisa.",
+    )
+    val ZH = mapOf(
+        "send.title" to "在电视上显示",
+        "send.sub" to "选择此设备上的照片和视频，马上在电视上播放。",
+        "send.drop" to "将照片和视频拖到这里，或者",
+        "send.code" to "输入电视上显示的 6 位代码。",
+        "send.code_go" to "继续",
+        "send.code_bad" to "代码不正确。请查看电视后重试。",
+        "send.code_many" to "尝试次数过多。请在电视上按确认键获取新代码。",
+        "send.expired" to "此代码已失效。请在电视上按确认键获取新代码。",
+        "send.keep" to "观看时请保持此页面打开。电视上不会保存任何内容。",
+        "send.closed" to "请在手机或电脑上重新打开 ONCE 页面以继续。",
+        "send.lost" to "正在重新连接电视…",
+        "tv.send_title" to "用 iPhone 或 iPad 扫描",
+        "tv.send_body" to "页面会在 Safari 中打开，无需安装应用。选择照片或视频，即可在这里播放。\n文件仍保留在手机上，电视不会保存任何内容。",
+        "tv.send_mac" to "在 Mac 或笔记本上打开此地址并输入代码：",
+        "tv.cast_web" to "iPhone、iPad 或 Mac",
+        "tv.cast_web_sub" to "通过 Safari 显示照片和视频，无需应用",
+        "tv.cast_web_how" to "1. 用 iPhone 或 iPad 的相机扫描电视上的二维码，或在 Mac 上打开地址。\n2. 选择照片和视频。\n3. 播放时保持页面打开。\n\n安卓手机和 Windows 笔记本也可以使用。",
+    )
+}

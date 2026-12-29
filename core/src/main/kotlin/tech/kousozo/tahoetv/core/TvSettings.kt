@@ -63,6 +63,8 @@ object TvSettings {
         val hasHaUrl: Boolean = false,
         val hasUnsplashKey: Boolean = false,
         val hasPexelsKey: Boolean = false,
+        /** The TV's module board; null from a TV that has none yet. */
+        val modules: List<Modules.Item>? = null,
     ) {
         fun toJson(): JSONObject = JSONObject().apply {
             put("userName", userName)
@@ -95,6 +97,7 @@ object TvSettings {
             put("hasHaUrl", hasHaUrl)
             put("hasUnsplashKey", hasUnsplashKey)
             put("hasPexelsKey", hasPexelsKey)
+            modules?.let { put("modules", Modules.json(it)) }
         }
 
         companion object {
@@ -143,6 +146,7 @@ object TvSettings {
                     hasHaUrl = o.optBoolean("hasHaUrl", false),
                     hasUnsplashKey = o.optBoolean("hasUnsplashKey", false),
                     hasPexelsKey = o.optBoolean("hasPexelsKey", false),
+                    modules = o.optJSONArray("modules")?.let { Modules.clean(it) },
                 )
             }
         }

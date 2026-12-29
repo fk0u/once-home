@@ -54,8 +54,7 @@ final class TvViewer {
         java.util.List<String> order = new java.util.ArrayList<>();
         for (String u : v.getFavorites()) if (favs.contains(u)) order.add(u);
         for (String u : favs) if (!order.contains(u)) order.add(u);
-        Viewer n = new Viewer(v.getLanguage(), v.getCountry(), v.getCity(), v.getLat(), v.getLon(), v.getRegion(), v.getTimeZone(), v.getPrayer(),
-                v.getPrayerMethod(), v.getChannelCountries(), v.getCategories(), order, v.getSchema(), v.getRevision(), v.getSimpleMode(), v.getSortMode()).withChannelLanguages(v.getChannelLanguages());
+        Viewer n = v.withFavorites(order);
         Cfg.p(c).edit().putString("viewer", n.toJson()).apply();
         Live.cached = null; // the order is part of the cached list
     }
@@ -64,17 +63,22 @@ final class TvViewer {
 
     static void setSimpleMode(Context c, boolean on) {
         Viewer v = get(c);
-        Viewer n = new Viewer(v.getLanguage(), v.getCountry(), v.getCity(), v.getLat(), v.getLon(), v.getRegion(), v.getTimeZone(), v.getPrayer(),
-                v.getPrayerMethod(), v.getChannelCountries(), v.getCategories(), v.getFavorites(), v.getSchema(), v.getRevision(), on, v.getSortMode()).withChannelLanguages(v.getChannelLanguages());
+        Viewer n = v.withSimpleMode(on);
         Cfg.p(c).edit().putString("viewer", n.toJson()).apply();
     }
 
     static void setSortMode(Context c, tech.kousozo.tahoetv.core.LocalTv.SortMode mode) {
         Viewer v = get(c);
-        Viewer n = new Viewer(v.getLanguage(), v.getCountry(), v.getCity(), v.getLat(), v.getLon(), v.getRegion(), v.getTimeZone(), v.getPrayer(),
-                v.getPrayerMethod(), v.getChannelCountries(), v.getCategories(), v.getFavorites(), v.getSchema(), v.getRevision(), v.getSimpleMode(), mode.getKey()).withChannelLanguages(v.getChannelLanguages());
+        Viewer n = v.withSort(mode);
         Cfg.p(c).edit().putString("viewer", n.toJson()).apply();
         Live.cached = null;
+    }
+
+    /** Football first, on or off: the list in memory follows at once. */
+    static void setFootball(Context c, boolean on) {
+        Viewer n = get(c).withFootball(on);
+        Cfg.p(c).edit().putString("viewer", n.toJson()).apply();
+        if (Live.cached != null) Live.cached = n.arrange(Live.cached);
     }
 
     /** Prayer times shown and adhan scheduled: on unless the onboarding turned them off (older setups keep them). */

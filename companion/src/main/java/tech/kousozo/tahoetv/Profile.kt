@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -162,7 +164,7 @@ private fun ChannelListRow(e: LocalTv.Entry, now: Instant, trailing: @Composable
     ) {
         Box(Modifier.size(96.dp, 56.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.5f)))),
             contentAlignment = Alignment.Center) {
-            Box(Modifier.size(58.dp, 38.dp).clip(RoundedCornerShape(9.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(58.dp, 38.dp).clip(RoundedCornerShape(9.dp)).background(logoTile(logo)), contentAlignment = Alignment.Center) {
                 if (logo != null) Image(logo, null, Modifier.padding(4.dp).fillMaxSize(), contentScale = ContentScale.Fit)
                 else Text(e.name.take(3).uppercase(), color = Color(0xFF141216), fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold)
             }
@@ -419,7 +421,7 @@ fun ProfileScreen() {
                 }
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TwoColumns(Modifier.padding(horizontal = 16.dp), left = {
             GlassCard(onClick = { Nav.page = "recap" }) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -442,15 +444,34 @@ fun ProfileScreen() {
             }
             MenuGroup(I18n.get(lang, "profile.activity")) {
                 MenuRow(Icons.Rounded.Movie, I18n.get(lang, "tv.mh_tab_film")) { Nav.page = "films" }
+                MenuRow(Icons.Rounded.TravelExplore, I18n.get(lang, "watch.title")) { Nav.page = "watch" }
+                MenuRow(Icons.Rounded.Lyrics, I18n.get(lang, "song.title")) { Nav.page = "songs" }
+                if (Discovery.country() == tech.kousozo.tahoetv.core.Region.HOME) MenuRow(Icons.AutoMirrored.Rounded.TrendingUp, I18n.get(lang, "rate.title")) { Nav.page = "rates" } // rates to the rupiah
                 MenuRow(Icons.Rounded.History, I18n.get(lang, "profile.history")) { Nav.page = "history" }
                 MenuRow(Icons.Rounded.Tv, I18n.get(lang, "profile.connect_tv"), if (tvCount > 0) "$tvCount" else null) { Nav.page = "connect" }
-                MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                MenuRow(Icons.Rounded.Slideshow, I18n.get(lang, "show.title")) { Nav.page = "showtv" }
+                MenuRow(Icons.Rounded.ScreenShare, I18n.get(lang, "mirror.title"), "Beta") { Nav.page = "mirror" }
+                MenuRow(Icons.Rounded.Wallpaper, I18n.get(lang, "photo.to_tv")) { Nav.page = "phototv" }
+                val scope = rememberCoroutineScope()
+                MenuRow(Icons.Rounded.Brush, I18n.get(lang, "theme.phone")) { // the TV's own editor, in this phone's browser
+                    val dev = Sync.devices(c).active()
+                    if (dev == null) Toast.makeText(c, I18n.get(lang, "photo.no_tv"), Toast.LENGTH_LONG).show()
+                    else scope.launch {
+                        kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { TvLink.themeEditor(dev.host, dev.token, lang) } }
+                            .onSuccess { open(c, it) }.onFailure { Toast.makeText(c, it.message, Toast.LENGTH_LONG).show() }
+                    }
+                }
+                if (BuildConfig.TV_INSTALL) {
+                    MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                    MenuRow(Icons.Rounded.CleaningServices, I18n.get(lang, "tidy.title")) { Nav.page = "tidy" }
+                }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address
             MenuGroup(tech.kousozo.tahoetv.core.AccountText.get(lang, "title")) {
                 MenuRow(Icons.Rounded.AccountCircle, tech.kousozo.tahoetv.core.AccountText.get(lang, if (Account.signedIn) "display" else "signin"),
                     if (Account.signedIn) Account.email else null) { Nav.page = "account" }
             }
+        }, right = {
             MenuGroup(I18n.get(lang, "profile.help_group")) {
                 MenuRow(Icons.Rounded.Flag, I18n.get(lang, "profile.report")) { Nav.page = "report" }
                 MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, I18n.get(lang, "profile.help_center")) { Nav.page = "help" }
@@ -475,23 +496,24 @@ fun ProfileScreen() {
                 }
             }
             Box(Modifier.fillMaxWidth()) { UpdateCard() }
-        }
+        })
     }
 }
 
 // ============================================================================ pages over the tabs
 
 @Composable
-internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    BackHandler { Nav.page = null }
+internal fun PageScaffold(title: String, sub: String? = null, trailing: @Composable (() -> Unit)? = null, onBack: () -> Unit = { Nav.back() }, content: @Composable ColumnScope.() -> Unit) {
+    BackHandler(onBack = onBack)
     val lang = PhoneRegion.language
     Column(
         Modifier.fillMaxSize().background(Tahoe.Bg).statusBarsPadding().verticalScroll(rememberScrollState())
+            .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 880.dp).fillMaxWidth() // long lines are hard to read on a tablet
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BackCircle(I18n.get(lang, "common.back")) { Nav.page = null }
+            BackCircle(I18n.get(lang, "common.back"), onClick = onBack)
             Spacer(Modifier.weight(1f))
             trailing?.invoke()
         }
@@ -924,7 +946,7 @@ fun SearchPage() {
             } else emptyList()
             val showMatches = if (filter != SearchFilter.Channels) {
                 all.mapNotNull { e ->
-                    val prog = Channels.epg?.schedule(e.name, now, e.channel.tvgId)?.firstOrNull { it.title.lowercase().contains(effectiveQuery) }
+                    val prog = scheduleOf(Channels.epg, e, now).firstOrNull { it.title.lowercase().contains(effectiveQuery) }
                     prog?.let { e to it }
                 }
             } else emptyList()
@@ -1028,12 +1050,12 @@ fun ConnectTvPage() {
         val nodes = buildList {
             devState.devices.forEach { d ->
                 add(RadarNode("d" + d.id, d.name.ifBlank { "ONCE" }, true, I18n.get(lang, "connect.active")) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 })
             }
             discovered.forEach { f ->
                 add(RadarNode("f" + f.ip, f.name ?: "ONCE", false, I18n.get(lang, "remote.tap_connect")) {
-                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
+                    CodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 })
             }
         }
@@ -1042,17 +1064,25 @@ fun ConnectTvPage() {
         MenuGroup(I18n.get(lang, "connect.found_eyebrow")) {
             devState.devices.forEach { d ->
                 MenuRow(Icons.Rounded.Tv, d.name.ifBlank { "ONCE" }, I18n.get(lang, "connect.active"), Tahoe.Good) {
-                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.tab = 2; Nav.page = null
+                    Sync.saveDevices(c, devState.select(d.id)); Pairing.tick++; Nav.remote()
                 }
             }
             discovered.forEach { f ->
                 MenuRow(Icons.Rounded.Tv, f.name ?: "ONCE", I18n.get(lang, "remote.tap_connect"), Tahoe.Accent) {
-                    NoCodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
+                    CodePair.start(c, f.ip, f.name ?: "ONCE") { pinFor = it }
                 }
             }
-            MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
+            if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv"), I18n.get(lang, "connect.no_tahoe_install"), Color(Brand.SUN)) {
                 Nav.page = "setup"
             }
+        }
+
+        // the remote without opening the app first
+        val tile = android.os.Build.VERSION.SDK_INT >= 33
+        val widget = remember { Shortcuts.canPinWidget(c) }
+        if (tile || widget) MenuGroup(I18n.get(lang, "link.quick")) {
+            if (widget) MenuRow(Icons.Rounded.Widgets, I18n.get(lang, "link.widget")) { Shortcuts.pinWidget(c) }
+            if (tile) MenuRow(Icons.Rounded.SettingsRemote, I18n.get(lang, "link.add_tile")) { Shortcuts.requestTile(c) }
         }
 
         IconRow {
@@ -1163,10 +1193,12 @@ fun ReportPage() {
             )
             FigmaSwitch(attachScreenshot, { attachScreenshot = it })
         }
-        AccentPillButton(I18n.get(lang, "report.submit_btn"), fullWidth = true) {
+        var sending by remember { mutableStateOf(false) } // fetching the TV's log takes a while: without a sign people tapped twenty times, and sent twenty reports
+        AccentPillButton(I18n.get(lang, if (sending) "remote.sending_log" else "report.submit_btn"), fullWidth = true, enabled = !sending) {
+            sending = true
             val chName = pickedEntry?.name ?: I18n.get(lang, "report.channel_any")
             tech.kousozo.tahoetv.core.DiagLog.add("user", "Issue: ${types[selectedType]} | Channel: $chName | Note: $detail")
-            Report.send(c, "${types[selectedType]} · $chName · $detail".take(500)) { note -> Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
+            Report.send(c, "${types[selectedType]} · $chName · $detail".take(500)) { note -> sending = false; Toast.makeText(c, note ?: I18n.get(lang, "common.done"), Toast.LENGTH_LONG).show() }
         }
         var crashOn by remember { mutableStateOf(Report.crashReportsOn(c)) }
         Row(
@@ -1195,18 +1227,18 @@ fun HelpCenterPage() {
         Triple(Icons.Rounded.Tv, I18n.get(lang, "help.topic_install"), 0),
         Triple(Icons.Rounded.Wifi, I18n.get(lang, "help.topic_remote"), 1),
         Triple(Icons.Rounded.LiveTv, I18n.get(lang, "help.topic_channels"), 2),
-    )
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1)
     val faqs = listOf(
         I18n.get(lang, "help.q1") to I18n.get(lang, "help.a1"),
         I18n.get(lang, "help.q2") to I18n.get(lang, "help.a2"),
         I18n.get(lang, "help.q3") to I18n.get(lang, "help.a3"),
         I18n.get(lang, "help.q4") to I18n.get(lang, "help.a4"),
-    ).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
+    ).drop(if (BuildConfig.TV_INSTALL) 0 else 1).filter { query.isBlank() || it.first.contains(query, ignoreCase = true) || it.second.contains(query, ignoreCase = true) }
 
     PageScaffold(I18n.get(lang, "profile.help_center")) {
         SearchPill(query, { query = it }, I18n.get(lang, "help.search_hint"), active = query.isNotBlank())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            topics.forEach { (icon, title, idx) ->
+            topics.forEachIndexed { idx, (icon, title) ->
                 Column(
                     Modifier.weight(1f).heightIn(min = 94.dp).clip(RoundedCornerShape(20.dp)).background(Tahoe.Surface)
                         .border(1.dp, Tahoe.Stroke.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
@@ -1375,66 +1407,118 @@ private fun GhAvatar(p: GhPerson) {
     }
 }
 
-/** Code-free pairing on the same Wi-Fi (#180): ask the TV, the viewer presses OK there, the phone gets its token.
- *  Falls back to the 6-digit code when the TV declines, does not answer in 60 s, or is unreachable. */
-object NoCodePair {
-    /** TV being asked (address and name), or null. */
-    var waiting by mutableStateOf<Pair<String, String>?>(null); private set
+/** Connects to a TV on this Wi-Fi: the TV shows a code, it is typed here, and nobody has to press anything there. A phone that is in already
+ *  uses it to open the TV's other apps to its keys ([start] with its token). */
+object CodePair {
+    /** [code] is what the TV shows. */
+    class Step(val host: String, val name: String, val token: String?, val code: TvLink.Code?, internal val id: String = "")
+    var step by mutableStateOf<Step?>(null); private set
+    /** Why there is a new code, or that the one typed was wrong. */
+    var word by mutableStateOf(""); private set
+    var busy by mutableStateOf(false); private set
     private var job: kotlinx.coroutines.Job? = null
+    private var other: (String) -> Unit = {}
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
 
-    fun start(c: android.content.Context, host: String, tvName: String, fallback: (String) -> Unit) {
+    /** [other]: another way to connect, when the TV doesn't answer. */
+    fun start(c: android.content.Context, host: String, tvName: String, token: String? = null, other: (String) -> Unit = {}) { cancel(); this.other = other; word = ""; ask(c.applicationContext, host, tvName, token) }
+
+    private fun ask(c: android.content.Context, host: String, tvName: String, token: String?) {
         val lang = PhoneRegion.language
-        cancel()
-        waiting = host to tvName
-        job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            val outcome: Any = runCatching {
-                val id = tech.kousozo.tahoetv.core.TvLink.requestPair(host, android.os.Build.MODEL.orEmpty().ifBlank { "HP" }, lang)
-                var st: Any = "pending"
-                val until = System.currentTimeMillis() + 62_000
-                while (st == "pending" && System.currentTimeMillis() < until && waiting != null) {
-                    kotlinx.coroutines.delay(1200)
-                    st = runCatching { tech.kousozo.tahoetv.core.TvLink.pairStatus(host, id) }.getOrDefault("pending")
-                }
-                st
-            }.getOrElse { it }
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                if (waiting == null) return@withContext // cancelled by the user
-                waiting = null
-                when (outcome) {
-                    is tech.kousozo.tahoetv.core.TvLink.PairResult -> {
-                        Sync.recordPaired(c, host, outcome)
-                        Sync.saveDevices(c, Sync.devices(c).select(outcome.id.ifBlank { host }))
-                        Pairing.tick++
-                        Toast.makeText(c, I18n.get(lang, "pair.connected"), Toast.LENGTH_SHORT).show()
-                        Nav.tab = 2
-                    }
-                    "denied" -> Toast.makeText(c, I18n.get(lang, "pair.denied"), Toast.LENGTH_LONG).show()
-                    else -> { Toast.makeText(c, I18n.get(lang, "pair.timeout"), Toast.LENGTH_LONG).show(); fallback(host) }
-                }
+        step = Step(host, tvName, token, null)
+        job = scope.launch {
+            val asked = runCatching { io { TvLink.requestPair(host, android.os.Build.MODEL.orEmpty().ifBlank { "HP" }, lang, token) } }
+                .getOrElse { if (step != null) { cancel(); toast(c, it.message.orEmpty()); other(host) }; return@launch }
+            if (step == null) return@launch
+            if (asked == null) { cancel(); toast(c, I18n.get(lang, "pair.keys_ready")); return@launch }
+            step = Step(host, tvName, token, asked.code, asked.id)
+            if (token != null) return@launch
+            // OK on the TV does as well
+            var st: Any = "pending"
+            while (st == "pending") { kotlinx.coroutines.delay(1200); st = runCatching { io { TvLink.pairStatus(host, asked.id) } }.getOrDefault("pending") }
+            if (step?.id != asked.id || busy) return@launch
+            when (st) {
+                is TvLink.PairResult -> done(c, st)
+                "denied" -> { cancel(); toast(c, I18n.get(lang, "pair.denied")) }
+                else -> { cancel(); toast(c, I18n.get(lang, "pair.timeout")); other(host) }
             }
         }
     }
 
-    fun cancel() { waiting = null; job?.cancel(); job = null }
+    fun type(c0: android.content.Context, code: String) {
+        val s = step ?: return
+        if (busy) return
+        val c = c0.applicationContext; val lang = PhoneRegion.language
+        busy = true; word = ""
+        scope.launch {
+            val r = runCatching { io { TvLink.typeCode(s.host, s.id, code, s.token) } }
+            busy = false
+            if (step !== s) return@launch
+            r.onSuccess { if (it == null) word = I18n.get(lang, "pair.code_wrong") else done(c, it) }.onFailure {
+                job?.cancel()
+                if (it is TvLink.CodeGone) { word = I18n.get(lang, "pair.code_new"); ask(c, s.host, s.name, s.token) }
+                else { cancel(); toast(c, I18n.get(lang, "pair.unreachable")) }
+            }
+        }
+    }
+
+    private fun done(c: android.content.Context, r: TvLink.PairResult) {
+        val s = step ?: return
+        cancel()
+        if (s.token != null) { toast(c, I18n.get(PhoneRegion.language, "pair.keys_ready")); return }
+        Sync.recordPaired(c, s.host, r)
+        Sync.saveDevices(c, Sync.devices(c).select(r.id.ifBlank { s.host }))
+        Pairing.tick++
+        toast(c, I18n.get(PhoneRegion.language, "pair.connected"))
+        Nav.remote()
+    }
+
+    private fun toast(c: android.content.Context, s: String) = Toast.makeText(c, s, Toast.LENGTH_LONG).show()
+    private suspend fun <T> io(f: () -> T): T = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { f() }
+    fun cancel() { step = null; busy = false; job?.cancel(); job = null }
 }
 
-/** "Konfirmasi di TV" while [NoCodePair] waits. */
+/** The field for [CodePair]'s code. */
 @Composable
-fun NoCodePairDialog() {
-    val (host, name) = NoCodePair.waiting ?: return
-    val lang = PhoneRegion.language
+fun CodePairDialog() {
+    val s = CodePair.step ?: return
+    val lang = PhoneRegion.language; val c = LocalContext.current
+    var typed by remember(s.id) { mutableStateOf("") }
+    LaunchedEffect(CodePair.busy) { if (!CodePair.busy && CodePair.word.isNotEmpty()) typed = "" }
+    val name = s.name.ifBlank { s.host }
     androidx.compose.material3.AlertDialog(
-        onDismissRequest = { NoCodePair.cancel() },
+        onDismissRequest = { CodePair.cancel() },
         icon = { Icon(Icons.Rounded.Tv, null, tint = Tahoe.Accent) },
-        title = { Text(I18n.get(lang, "pair.waiting")) },
+        title = { Text(I18n.get(lang, if (s.code == TvLink.Code.NONE) "pair.waiting" else "pair.code_title")) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(I18n.get(lang, "pair.waiting_sub", name.ifBlank { host }), color = Tahoe.Dim)
-            androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass)
+            Text(when (s.code) { null -> I18n.get(lang, "pair.connecting", name); TvLink.Code.NONE -> I18n.get(lang, "pair.waiting_sub", name)
+                else -> I18n.get(lang, if (s.token == null) "pair.code_sub" else "pair.code_keys", name) }, color = Tahoe.Dim)
+            if (s.code == TvLink.Code.DIGITS || s.code == TvLink.Code.HEX) {
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(s.id) { focus.requestFocus() }
+                Box(Modifier.focusRequester(focus)) {
+                    CodeField(typed, s.code == TvLink.Code.HEX, !CodePair.busy) { typed = it; if (it.length == 6) CodePair.type(c, it) }
+                }
+            }
+            if (s.code == null || s.code == TvLink.Code.NONE || CodePair.busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass)
+            if (CodePair.word.isNotEmpty()) Text(CodePair.word, color = Color(tech.kousozo.tahoetv.core.Brand.SUN), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            if (s.code == TvLink.Code.HEX) Text(I18n.get(lang, "pair.code_hex"), color = Tahoe.Dim, fontSize = TypeScale.Label)
         } },
-        confirmButton = { androidx.compose.material3.TextButton({ NoCodePair.cancel() }) { Text(I18n.get(lang, "common.cancel"), color = Tahoe.Dim) } },
+        confirmButton = { androidx.compose.material3.TextButton({ CodePair.cancel() }) { Text(I18n.get(lang, "common.cancel"), color = Tahoe.Dim) } },
         containerColor = Tahoe.Surface,
     )
 }
+
+/** Six large characters: what is not one is not taken. */
+@Composable
+private fun CodeField(value: String, hex: Boolean, enabled: Boolean, change: (String) -> Unit) = androidx.compose.material3.OutlinedTextField(
+    value, { v -> change(v.uppercase().filter { if (hex) it in '0'..'9' || it in 'A'..'F' else it in '0'..'9' }.take(6)) }, Modifier.fillMaxWidth(), enabled = enabled, singleLine = true,
+    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 6.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Tahoe.Text),
+    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters, autoCorrectEnabled = false,
+        keyboardType = if (hex) androidx.compose.ui.text.input.KeyboardType.Password else androidx.compose.ui.text.input.KeyboardType.Number),
+    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedBorderColor = Tahoe.Accent, unfocusedBorderColor = Tahoe.Stroke, cursorColor = Tahoe.Accent),
+)
 
 /** The area under the tabs that hosts [Nav.page]. */
 @Composable
@@ -1442,6 +1526,9 @@ fun NavPage(page: String) {
     when (page) {
         "history" -> HistoryPage()
         "films" -> FilmsPage()
+        "watch" -> WatchPage()
+        "songs" -> SongsPage()
+        "rates" -> RatesPage()
         "notifications" -> NotificationsPage()
         "settings" -> SettingsPage()
         "search" -> SearchPage()
@@ -1450,9 +1537,16 @@ fun NavPage(page: String) {
         "help" -> HelpCenterPage()
         "contributors" -> ContributorsPage()
         "account" -> AccountPage()
+        "phototv" -> PhotoToTvPage()
+        "showtv" -> ShowOnTvPage()
+        "mirror" -> MirrorPage()
+        "findremote" -> FindRemotePage()
+        "btremote" -> BtRemotePage()
+        "mouse" -> PadPage(gamepad = false)
+        "gamepad" -> PadPage(gamepad = true)
         "recap" -> RecapPage()
-        "explore" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
-        "setup" -> { BackHandler { Nav.page = null }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.page = null }) } }
-        "arcade" -> { BackHandler { Nav.page = null }; ArcadeScreen(onClose = { Nav.page = null }) }
+        "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
+        "setup", "tidy" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }, tidy = Nav.page == "tidy") } }
+        "arcade" -> { BackHandler { Nav.back() }; ArcadeScreen(onClose = { Nav.back() }) }
     }
 }

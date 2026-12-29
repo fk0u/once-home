@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-  // /admin and /play are not disallowed: crawlers must fetch them to see their noindex
+  // /admin is not disallowed: crawlers must fetch it to see its noindex
   return {
     rules: [
       { userAgent: "*", allow: "/" },

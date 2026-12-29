@@ -1,7 +1,7 @@
 "use client";
 import "./editorial.css";
 import { LangProvider, useT } from "./lang";
-import { Page, SectionHead } from "./parts";
+import { Page, SectionHead, Hero } from "./parts";
 import { CONTACT_URL, DOCS, UPDATED, type DocKey } from "@/lib/legal";
 
 const OTHERS: { key: DocKey; href: string }[] = [
@@ -15,11 +15,7 @@ function Body({ doc }: { doc: DocKey }) {
   const d = DOCS[doc];
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>ONCE</span><span>{t({ id: "Diperbarui " + UPDATED.id, en: "Updated " + UPDATED.en })}</span></div>
-        <h1>{t(d.title)}</h1>
-        <div className="ed-hero-row"><p>{t(d.lead)}</p></div>
-      </section>
+      <Hero issue={<><span>ONCE</span><span>{t({ id: "Diperbarui " + UPDATED.id, en: "Updated " + UPDATED.en })}</span></>} title={t(d.title)}>{t(d.lead)}</Hero>
       {d.sections.map((s, i) => (
         <section key={i} className="ed-section ed-wrap">
           <SectionHead n={String(i + 1).padStart(2, "0")} kicker={t(d.title)} title={t(s.h)} />

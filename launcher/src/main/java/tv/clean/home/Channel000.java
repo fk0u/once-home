@@ -33,26 +33,50 @@ final class Channel000 {
         });
     }
 
+    /** Channel 000's rows for the programme guide (10 minutes fresh); [changed] runs on the main thread when they are new. */
+    static void guide(Runnable changed) {
+        if (!tech.kousozo.tahoetv.core.OnceGuide.stale()) return;
+        Net.bg.execute(() -> {
+            if (tech.kousozo.tahoetv.core.OnceGuide.refresh() && changed != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(changed);
+        });
+    }
+
+    /** The programme on air by this copy of the schedule: the one it named, or one of those after it once that has ended,
+     *  so programmes follow each other even while a fresh copy is on its way. */
     private static JSONObject now() {
         JSONObject s = snap;
         if (s == null) return null;
         JSONObject n = s.optJSONObject("now");
-        if (n == null || n.optString("url").isEmpty()) return null;
-        return endsInMs(n) > 0 ? n : null; // an old copy past its programme: intro until the next refresh
+        if (on(s, n)) return n;
+        org.json.JSONArray next = s.optJSONArray("next");
+        for (int i = 0; next != null && i < next.length(); i++) if (on(s, next.optJSONObject(i))) return next.optJSONObject(i);
+        return null;
+    }
+
+    private static boolean on(JSONObject s, JSONObject n) {
+        return n != null && !n.optString("url").isEmpty() && until(s, n, "start") <= 0 && until(s, n, "end") > 0;
     }
 
     private static long elapsedSinceFetch() { return SystemClock.elapsedRealtime() - fetchedAt; }
 
-    private static long endsInMs(JSONObject n) {
+    /** Milliseconds until the programme's "start" or "end", by the server's clock. */
+    private static long until(JSONObject s, JSONObject n, String when) {
         try {
-            long end = java.time.Instant.parse(n.getString("end")).toEpochMilli();
-            long server = java.time.Instant.parse(snap.getString("server_time")).toEpochMilli();
-            return end - server - elapsedSinceFetch();
+            long at = java.time.Instant.parse(n.getString(when)).toEpochMilli();
+            return at - java.time.Instant.parse(s.getString("server_time")).toEpochMilli() - elapsedSinceFetch();
         } catch (Exception e) { return 0; }
     }
 
+    private static long endsInMs(JSONObject n) { JSONObject s = snap; return s == null ? 0 : until(s, n, "end"); }
+
+    /** A song: it plays in YouTube's own player (LiveTv.songs), never as a file. */
+    static boolean isSong(String url) { return url != null && url.startsWith("https://www.youtube.com/watch"); }
+
+    /** For previews, which only play files: the scheduled programme, or null for the intro loop. */
+    static M3u.Channel source() { M3u.Channel c = program(); return c == null || isSong(c.getUrl()) ? null : c; }
+
     /** The scheduled programme as a channel source, or null for the intro loop. */
-    static M3u.Channel source() {
+    static M3u.Channel program() {
         JSONObject n = now();
         if (n == null) return null;
         return new M3u.Channel(name(), n.optString("url"), null, "ONCE", java.util.Collections.emptyMap(), false, "once.000", null, null, null, "ID", null, null);
@@ -62,7 +86,7 @@ final class Channel000 {
     static long offsetMs(String url) {
         JSONObject n = now();
         if (n == null || !n.optString("url").equals(url)) return 0;
-        return n.optLong("offset") * 1000 + elapsedSinceFetch();
+        return n.optBoolean("live") ? 0 : Math.max(0, -until(snap, n, "start")); // a relayed channel is joined live
     }
 
     /** Time until the programme on air ends (the player then switches to the next one), or -1. */
@@ -70,8 +94,17 @@ final class Channel000 {
 
     static String name() { JSONObject s = snap; String v = s == null ? "" : s.optString("name"); return v.isEmpty() ? "ONCE" : v; }
 
-    /** Title of the programme on air, or "" (the banner then shows only the channel name). */
-    static String programTitle() { JSONObject n = now(); return n == null ? "" : n.optString("title"); }
+    /** The channel's own logo from the admin page, or "". */
+    static String logo() { JSONObject s = snap; return s == null ? "" : s.optString("logo_url"); }
+
+    /** Title of the programme on air, or "" (the banner then shows only the channel name; a song names itself under its picture). */
+    static String programTitle() { JSONObject n = now(); return n == null || isSong(n.optString("url")) ? "" : n.optString("title"); }
+
+    /** Who the programme on air is courtesy of ("Arirang TV"), or "". */
+    static String programSource() { JSONObject n = now(); return n == null ? "" : n.optString("source"); }
+
+    /** True when the programme on air is a relayed live channel, not a file. */
+    static boolean programLive() { JSONObject n = now(); return n != null && n.optBoolean("live"); }
 
     /** True when [url] is something channel 000 plays (the intro loop or a scheduled programme): loops / switches by schedule. */
     static boolean isOnce(String url) {

@@ -709,6 +709,50 @@ test("sports: parses the free API, skips empty leagues, fails only when every ca
   await assert.rejects(defaultFetchSports(async () => ({ ok: false, status: 429 }), 0), /unavailable/);
 });
 
+test("matches: the whole round, the next one when little is left, and who airs each", async () => {
+  const { defaultFetchMatches } = await import("../src/sports.mjs");
+  const now = Date.parse("2026-12-26T10:00:00Z"), asked = [], known = new Map();
+  const ev = (id, h, a, ts, extra = {}) => ({ idEvent: id, strHomeTeam: h, strAwayTeam: a, strTimestamp: ts, strSeason: "2026-2027", intRound: "17", ...extra });
+  const fake = async (url) => {
+    const p = url.split("/123/")[1]; asked.push(p);
+    const body = p === "eventsnextleague.php?id=4328" ? [ev("1", "Aston Villa", "Leeds United", "2026-12-26T12:30:00")]
+      : p.startsWith("eventsround.php?id=4328&r=17&s=2026-2027") ? [ev("1", "Aston Villa", "Leeds United", "2026-12-26T12:30:00"), ev("0", "Over", "Already", "2026-12-25T12:30:00"), ev("2", "Chelsea", "Fulham", "2026-12-26T15:00:00", { strPostponed: "yes" })]
+      : p.startsWith("eventsround.php?id=4328&r=18") ? [ev("3", "Everton", "Manchester City", "2026-12-29T20:15:00")]
+      : p === "lookuptv.php?id=1" ? [{ strCountry: "Indonesia", strChannel: "Vidio" }, { strCountry: "", strChannel: "?" }] : null;
+    return { ok: true, json: async () => ({ any: body }) };
+  };
+  const out = await defaultFetchMatches(fake, 0, known, now);
+  assert.deepEqual(out.map((m) => [m.id, m.league, m.home, m.away]), [["1", "Premier League", "Aston Villa", "Leeds United"], ["3", "Premier League", "Everton", "Manchester City"]]);
+  assert.deepEqual(out[0].tv, [{ country: "Indonesia", channel: "Vidio" }]);
+  asked.length = 0;
+  await defaultFetchMatches(fake, 0, known, now + 3_600_000);
+  assert.equal(asked.filter((p) => p.startsWith("lookuptv")).length, 0); // remembered
+  await assert.rejects(defaultFetchMatches(async () => ({ ok: false, status: 429 }), 0, new Map(), now, undefined, 0), /unavailable/);
+  let refused = 0, turns = 0, calls = 0; // "too many requests" for the broadcaster: asked again, not left empty until the next refresh
+  const busy = async (url) => { calls++; return url.includes("lookuptv.php?id=1") && !refused++ ? { ok: false, status: 429 } : fake(url); };
+  const again = await defaultFetchMatches(busy, 0, new Map(), now, async () => { turns++; }, 0);
+  assert.deepEqual(again[0].tv, [{ country: "Indonesia", channel: "Vidio" }]);
+  assert.equal(refused, 2); assert.equal(turns, calls); // every call waits its turn
+});
+
+test("public matches: one refresh for everyone; 503 while there is nothing yet", async () => {
+  let calls = 0, fail = true;
+  const db = openDb(":memory:");
+  const srv = createTahoeServer({ db, sessionSecret: "x".repeat(32), secureCookies: false, fetchSports: async () => [], fetchMatches: async () => { calls++; if (fail) throw new Error("down"); return [{ id: "1" }]; } });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const base = `http://127.0.0.1:${srv.address().port}/api/public/matches`;
+    assert.equal((await fetch(base)).status, 503);
+    fail = false;
+    assert.equal((await fetch(base)).status, 503); // waits before it asks again
+    assert.equal(calls, 1);
+  } finally {
+    srv.closeAllConnections?.();
+    await new Promise((r) => srv.close(r));
+    db.close();
+  }
+});
+
 test("sports: the server's leagues match the TV's fallback list", async () => {
   const { SPORTS_LEAGUES } = await import("../src/sports.mjs");
   const { readFileSync } = await import("node:fs");
@@ -765,7 +809,8 @@ test("device reports reach /api/admin/reports and /api/admin/stats", async () =>
     const { token } = await (await fetch(`${srv.base}/api/admin/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "SuperSecretPass123!" }) })).json();
     const auth = { Authorization: `Bearer ${token}` };
     const stats = await (await fetch(`${srv.base}/api/admin/stats`, { headers: auth })).json();
-    assert.equal(stats.downloads.total, 16);
+    assert.equal(stats.downloads.total, 115); // checksums too: the same total as GitHub
+    assert.deepEqual(stats.downloads.by_kind.at(-1), { kind: "Checksum", downloads: 99 });
     assert.equal(stats.downloads.by_kind[0].kind, "Android TV (APK)");
     assert.equal(stats.reports.crashed_devices_7d, 2);
     assert.equal(stats.reports.top_issues.length, 1);
@@ -788,7 +833,7 @@ test("public stats include downloads; /api/public/project serves the cached GitH
   const srv = await startTestServer();
   try {
     const st = await (await fetch(`${srv.base}/api/public/stats`)).json();
-    assert.equal(st.downloads.total, 16);
+    assert.equal(st.downloads.total, 115);
     assert.equal(typeof st.active_30d, "number");
     const r = await fetch(`${srv.base}/api/public/project`);
     assert.equal(r.status, 200);
@@ -891,4 +936,16 @@ test("device registrations are rate-limited per address", async () => {
     assert.deepEqual(codes.slice(0, 30), Array(30).fill(200), "a home's registrations go through");
     assert.deepEqual(codes.slice(30), [429, 429]);
   } finally { await srv.close(); }
+});
+
+test("/api/public/project works with the server's own GitHub reader, not only a fake", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, o) => !String(url).startsWith("https://api.github.com") ? real(url, o)
+    : Response.json(/\/repos\/[^/]+\/[^/]+$/.test(url) ? { stargazers_count: 7, created_at: "2026-01-01T00:00:00Z" } : /search/.test(url) ? { total_count: 1 } : []);
+  const srv = await startTestServer({ fetchProject: undefined });
+  try {
+    const r = await real(`${srv.base}/api/public/project`);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).stars, 7);
+  } finally { globalThis.fetch = real; await srv.close(); }
 });

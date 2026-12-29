@@ -29,6 +29,14 @@ jobs:
         run: npm install -g --ignore-scripts @webos-tools/cli@3.2.6
       - name: Package
         run: sh webos/package.sh
+      # The Samsung alpha is the webOS app plus tizen/app; unsigned, only a computer with the owner's certificate installs it.
+      - name: Test and package the Tizen alpha
+        run: sh tizen/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-Tizen-alpha-unsigned
+          path: tizen/dist/ONCE-Tizen-alpha-unsigned.wgt
+          retention-days: 14
 
   checks:
     runs-on: ubuntu-latest
@@ -39,7 +47,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24" # the server uses node:sqlite (Node 22+)
           cache: npm
@@ -52,9 +60,13 @@ jobs:
       - name: JVM tests (core, desktop)
         run: ./gradlew --no-daemon -PpublicBuild :core:test :desktop:test
       - name: Compile and lint the Android apps
-        run: ./gradlew --no-daemon -PpublicBuild :launcher:assembleDebug :launcher:compileHospitalityJavaWithJavac :companion:assembleDebug :launcher:lintDebug :companion:lintDebug
+        run: ./gradlew --no-daemon -PpublicBuild :launcher:assembleDebug :launcher:compileHospitalityJavaWithJavac :launcher:compileCastJavaWithJavac :launcher:processCastManifest :companion:assembleDebug :launcher:lintDebug :companion:lintDebug
       - name: Lean budget (no ads/analytics SDKs, launcher APK size)
         run: sh tools/lean-budget.sh
+      - name: Store version of the phone app (installs nothing, no updater)
+        run: |
+          ./gradlew --no-daemon -PpublicBuild -PstoreBuild :companion:assembleDebug
+          ALLOW_DEBUG=1 sh tools/store-check.sh companion/build/outputs/apk/debug/companion-debug.apk
 
   # A fresh install must start: the 3.8.0 phone app crashed on the last onboarding step after its data was cleared, and
   # nothing in CI opened the app. This installs the debug build on an emulator, clears its data, starts it and lets the
@@ -89,3 +101,35 @@ jobs:
             adb shell monkey -p tech.kousozo.once.mobile.dev -c android.intent.category.LAUNCHER --throttle 400 -s 7 --pct-syskeys 0 --pct-appswitch 0 --pct-motion 40 --pct-touch 50 600 | tail -5
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -60; echo "::error::the app crashed on a fresh install"; exit 1; fi
             echo "no crash"
+
+  # The TV app must open. In December 2026 its Home crashed on every start while everything compiled, and nothing in CI had opened it.
+  # Opens ONCE Cast, then Home, on a clean Android TV emulator, presses keys, and keeps pictures of both.
+  tv-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build the TV apps
+        run: ./gradlew --no-daemon -PpublicBuild :launcher:assembleDebug :launcher:assembleCast
+      - name: Open them on a clean Android TV
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: sh tools/tv-smoke.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tv-smoke
+          path: build/tv-smoke

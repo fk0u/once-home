@@ -13,6 +13,8 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
@@ -55,6 +57,7 @@ enum class Screen(private val labelKey: String, val icon: ImageVector) {
     Recordings("nav.recordings", Icons.Rounded.VideoLibrary),
     Tv("nav.tv", Icons.Rounded.Tv),
     Remote("nav.remote", Icons.Rounded.SettingsRemote),
+    Cast("cast.nav", Icons.Rounded.Cast),
     Prefs("nav.prefs", Icons.Rounded.Settings),
     Admin("nav.admin", Icons.Rounded.AdminPanelSettings);
     val label: String get() = if (labelKey == "nav.admin") "Admin" else tech.kousozo.tahoetv.core.I18n.get(Settings.lang, labelKey)
@@ -169,7 +172,7 @@ object DeskNav {
 }
 
 @Composable
-fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion = false: snapshots skip the first-run setup
+fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion = false: snapshots skip the first-run setup and "what's new"
     LaunchedEffect(initial) { DeskNav.screen = initial }
     // first run (or "Ubah wilayah" in Settings): language + country before anything else
     if (askRegion && (Settings.country.isBlank() || DeskNav.regionSetup)) { SetupScreen(onDone = { DeskNav.regionSetup = false; DeskNav.screen = Screen.Live }); return }
@@ -195,7 +198,8 @@ fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion
                         Screen.Films -> FilmsScreen()
                         Screen.Recordings -> RecordingsScreen()
                         Screen.Tv -> HomeTvScreen(onRemote = { DeskNav.screen = Screen.Remote })
-                        Screen.Remote -> RemoteScreen(onSetup = { DeskNav.screen = Screen.Tv })
+                        Screen.Remote -> RemoteScreen()
+                        Screen.Cast -> CastScreen()
                         Screen.Prefs -> SettingsScreen()
                         Screen.Admin -> AdminScreen()
                     }
@@ -205,7 +209,7 @@ fun App(initial: Screen = Screen.Home, askRegion: Boolean = true) { // askRegion
         DesktopPushBanner(modifier = Modifier.align(Alignment.TopEnd))
         DesktopNotificationDialog()
         DesktopUpdateModal()
-        DesktopWhatsNew(DeskNav.whatsNewFrom)
+        if (askRegion) DesktopWhatsNew(DeskNav.whatsNewFrom)
     }
 }
 
@@ -222,6 +226,7 @@ private fun Rail(selected: Screen, onSelect: (Screen) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BrandTile(40.dp)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) { // a low window scrolls them
             Screen.entries.filter { it != Screen.Admin }.forEach { s ->
                 val on = s == selected
                 val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -241,7 +246,7 @@ private fun Rail(selected: Screen, onSelect: (Screen) -> Unit) {
                             .semantics(mergeDescendants = true) { contentDescription = s.label }.padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Text else if (hover) Tahoe.CardHi else Color.Transparent), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Tahoe.Text else if (hover) Tahoe.CardHi else Color.Transparent), contentAlignment = Alignment.Center) {
                             Icon(s.icon, null, tint = if (on) Tahoe.Bg else Tahoe.Dim, modifier = Modifier.size(22.dp))
                         }
                         // the name under the icon: nobody has to hover to learn what a button does
@@ -250,7 +255,7 @@ private fun Rail(selected: Screen, onSelect: (Screen) -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.weight(1f))
+            }
             val tv = Session.tv
             val tvLabel = if (tv != null) tv.model else tech.kousozo.tahoetv.core.I18n.get(lang, "home.tv_not_connected")
             TooltipArea(

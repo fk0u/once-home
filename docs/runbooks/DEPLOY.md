@@ -17,7 +17,7 @@ Use this runbook to put a new website build or control-plane version live on `on
 
 > **Shared server.** The VPS also hosts other sites. Touch only the paths above.
 >
-> This production server uses pm2. [`server/deploy/`](../../server/deploy/README.md) describes an alternative systemd
+> This production server uses pm2, with a memory limit of 200 MB for `tahoe-server` (normal use is about 110 MB; 120 MB restarted it many times a day). [`server/deploy/`](../../server/deploy/README.md) describes an alternative systemd
 > layout (`/opt/tahoe/server`, `/etc/tahoe-server.env`) for new installs.
 
 Automatic deploys (`website.yml`) run only when the `DEPLOY_*` repository secrets exist.
@@ -95,8 +95,18 @@ Until then, deploy by hand with the steps below.
 
    ```bash
    rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" "$REPO/server/src/" "$HOST":/opt/tahoe-server/src/
+   rsync -az --delete --rsync-path="sudo rsync" -e "ssh -i $KEY" "$REPO/server/assets/" "$HOST":/opt/tahoe-server/assets/
    ssh -i "$KEY" "$HOST" 'pm2 restart tahoe-server'
    ```
+
+   Channel 000's running order (`server/src/pace000.mjs`) plays every video to its end, with a 45 s break between programmes (ending in the bumper for what comes next)
+   and a 52 s one between the parts of an episode; the player page fills them with ONCE's own advertisements and the schedule.
+   The advertisements are `website/public/channel/ads.js` (one entry each) with their sound in `website/public/channel/ads/`
+   (our own music, from `website/scripts/ad-music.mjs`; voices from ElevenLabs). They reach the live site with a normal website deploy (the Website steps above).
+   Saving the channel's settings recalculates the day's running order, so the programme on air can move by a few minutes.
+   Channel 000's stream for any player (`/api/public/channel000.m3u`, `server/src/stream000.mjs`) runs while `ffmpeg` is
+   installed and `/var/lib/tahoe-server/stream/` holds `music.m4a` and `tracks.json` (`[{ "title", "duration" }]`, seconds, in the
+   order they play; the picture credits every track to Kevin MacLeod, CC BY 4.0, so use only his). It takes about 13% of a core and 100 MB. Moving `music.m4a` away and restarting turns it off.
 
 4. Verify:
 

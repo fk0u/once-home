@@ -24,8 +24,14 @@ class I18nTest {
         Region.LANGUAGES.filter { it !in I18n.BUILT_IN }.forEach { lang ->
             val raw = I18n.community(lang)
             assertTrue(raw.isNotEmpty(), "Missing core/src/main/resources/i18n/$lang.json")
-            assertEquals(emptySet(), raw.keys - expectedKeys, "Unknown keys in $lang.json")
+            val own = raw.keys.filter { it.startsWith("onboarding.") || it.startsWith("account.") || it.startsWith("slate.") }.toSet() // the other tables
+            assertEquals(emptySet(), raw.keys - own - expectedKeys, "Unknown keys in $lang.json")
+            assertEquals(emptySet(), expectedKeys - raw.keys, "Texts not translated in $lang.json")
         }
+        // The other tables' texts (account, off-air, onboarding): the same ones in every file, so a typo in one shows
+        val aux = langs.filter { it !in I18n.BUILT_IN }.associateWith { l -> I18n.community(l).keys.filter { k -> k.startsWith("account.") || k.startsWith("slate.") }.toSet() }
+        aux.forEach { (l, keys) -> assertEquals(aux.values.first(), keys, "account/slate keys differ in $l.json")
+            assertEquals(emptySet(), I18n.community(l).keys.filter { it.startsWith("onboarding.") }.toSet() - expectedKeys - OnboardingText.T.getValue("en").keys.map { "onboarding.$it" }.toSet(), "Unknown onboarding keys in $l.json") }
         // Verify format placeholders align across every language
         val ph = Regex("%[sd]")
         expectedKeys.forEach { key ->
@@ -35,9 +41,7 @@ class I18nTest {
     }
 
     @Test fun onboardingTextParityAcrossEnIdZh() {
-        val field = OnboardingText::class.java.getDeclaredField("T").apply { isAccessible = true }
-        @Suppress("UNCHECKED_CAST")
-        val tables = field.get(OnboardingText) as Map<String, Map<String, String>>
+        val tables = OnboardingText.T
         assertEquals(langs.toSet(), tables.keys)
         val expectedKeys = tables.getValue("en").keys
         langs.forEach { lang ->
@@ -102,9 +106,25 @@ class I18nTest {
     @Test fun greetingsAndUnknownLanguageFallback() {
         assertEquals("Good morning", I18n.greeting("en", 7))
         assertEquals("Selamat siang", I18n.greeting("id", 12))
+        assertEquals("Selamat siang", I18n.greeting("id", 11))
+        assertEquals("Good morning", I18n.greeting("en", 11))
+        assertEquals("Good afternoon", I18n.greeting("en", 12))
         assertEquals("晚上好", I18n.greeting("zh", 21))
-        assertEquals(I18n.get("id", "nav.home"), I18n.get("fr", "nav.home"))
+        assertEquals("Good evening, Ani", I18n.greeting("en", 21, "Ani")) // "Good night" is a goodbye
+        assertEquals("こんばんは", I18n.greeting("ja", 21, ""))
+        assertEquals("صباح الخير، Ani", I18n.greeting("ar", 7, "Ani"))
+        assertEquals("Dzuhur", I18n.get("id", "prayer.dhuhr"))
+        assertEquals("Dhuhr", I18n.get("en", "prayer.dhuhr"))
+        assertEquals("الظهر", I18n.get("ar", "prayer.dhuhr"))
+        assertEquals(I18n.get("id", "nav.home"), I18n.get("xx", "nav.home"))
         assertEquals("Home", I18n.get("EN", "nav.home"))
         assertEquals("12 channels", I18n.get("en", "home.channel_count", 12))
+    }
+
+    /** A screen in one language must not read the other languages' files. */
+    @Test fun oneLanguageAtATime() {
+        val asked = mutableListOf<String>(); val t = PerLanguage { asked += it; mapOf("a" to it) }
+        assertEquals("ms", t["ms"]["a"]); t["ms"]; assertEquals(listOf("ms"), asked)
+        assertEquals(Region.LANGUAGES.toSet(), t.all().keys)
     }
 }

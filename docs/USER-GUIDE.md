@@ -47,13 +47,20 @@ The home screen has three parts, top to bottom:
 
 ### Home looks
 
-Choose a look in Control Center → **Settings**, in the row of cards below the text size cards:
+Choose a look in Control Center → **Settings** → **Display & text** → **Home look**. The preview is as large as the screen:
 
 | Look | Description |
 |---|---|
-| **Modern** | Glass tiles, like tvOS. The default. |
-| **Compact** (*Ringkas*) | More apps per row. |
-| **Classic** | Bigger tiles with solid backgrounds. Easiest to read. |
+| **tvOS** | Glass tiles. The default. |
+| **Material Flow** | Organic shapes and soft colours; channels first. |
+| **Clean** | A large clock, one button and one row of icons on the wallpaper. |
+| **Nothing** | Black, white and one red, in dot letters: an analog clock, the date, prayer times, short cuts for Wi-Fi, inputs and the sleep timer, and one row of apps. No film suggestions. It has a dark and a light side, its icons can be black and white or their own, and its clock is also the screensaver. |
+| **Classic** | Flat and square, like the 2013 Apple TV. |
+
+### My media
+
+Control Center → **My media** plays the videos, music and photos on the TV or on a USB drive. The TV asks once whether ONCE may read
+them. Files play one after the other, and photos can run as a slide show.
 
 ### Wallpaper
 
@@ -90,6 +97,12 @@ Press **Menu**. Control Center holds:
 
 - **Power off**, **Sleep timer**, **Wi-Fi**, **Bluetooth** and **Volume**.
 - Round buttons for **Prayer**, **TV guide**, **Arcade**, **Weather**, **Ask** (assistant), **Phone**, **Find remote** and **Settings**.
+- **Where to watch**: find a film or series and see which official services in your country have it. Pick one to open its app, or the store when that app isn't on the TV. Also in **Library** and in the TV's **Search**.
+- **Lyrics**, under the song playing on your phone. The lines follow the song when its lyrics have times.
+- **Rates and markets**, shown when your country is Indonesia.
+- **Picture**: the resolution in use. Opens the TV's own display settings, or its main settings when it has no such page.
+
+Where to watch, lyrics, rates and Picture come with the next release (4.1).
 
 Tips:
 
@@ -166,10 +179,70 @@ Install [`ONCE-Phone-and-Tablet.apk`](https://github.com/fk0u/once-home/releases
 
 **Pairing:** on the TV, open Control Center → **Phone** and scan the QR code, or enter the 6-digit code.
 
+**Photos and videos on the TV:** in the phone app open **Profile → Show on TV** and choose them, or press **Share** in
+your gallery and pick ONCE. They play straight from the phone and are not saved on the TV, so stay on the same Wi-Fi until
+you are done. You can lock the phone. On the TV: ▲ ▼ goes to the previous or next one and Back stops. In a video,
+OK pauses and ◀ ▶ jumps 10 seconds; on a photo ◀ ▶ also goes to the previous or next one. It does not work on the Kids profile.
+
+**From an iPhone, iPad or Mac, without an app (from 4.1):** on the TV open **Settings → Network & phone → Cast to this TV →
+iPhone, iPad or Mac**. Scan the QR code with the camera, or open the address shown on a Mac or laptop and type the code. Then choose
+photos and videos in the browser; on a computer you can also drop them on the page. They play on the TV and are not saved
+there. Keep the page open while they play: if the phone locks or the page closes, the TV waits, and goes on when the page is back.
+Formats are those your TV can play. It does not work on the Kids profile.
+
+**Your phone's screen on the TV (beta, from 4.1, Android phones):** in the phone app open **Profile → Screen mirroring** and
+start it. The TV asks the first time. From Android 10 the sound comes along, except from apps that forbid it, such as Chrome:
+theirs stays on the phone. Netflix and similar apps show black. On the TV: OK enlarges the picture of an upright phone, ▲ ▼
+then moves it, and Back stops. It is encrypted, stays on your Wi-Fi and does not work on the Kids profile.
+
+**Your phone as a touchpad (beta, from 4.1, TVs with Android 7 or later):** in the phone app open **Remote → Mouse**. The first
+time, press **Open it on the TV**: the TV explains the permission, you turn ONCE on there, and the phone goes on by itself. No
+developer options are needed. The cursor works on your own Wi-Fi only, and not on the Kids profile.
+
+| On the phone | On the TV |
+|---|---|
+| Slide one finger | Moves the cursor |
+| Tap, or **OK** | Opens what is under the cursor |
+| Tap a text field | Opens the phone's keyboard. The text appears on the TV, and Send searches or goes on |
+| Slide two fingers up, down or sideways | Scrolls. Where there is no list, it moves the selection, and a tap then opens it |
+| Tap with two fingers | Back |
+| Hold, then slide | Drags |
+
+The keys of the TV's own keyboard can be tapped too. The phone's keyboard does not open for a password: type that one on the
+TV. On Android 10 or earlier, Send needs Google's keyboard on the TV.
+
+Apps made only for a remote may ignore the cursor: use the TV's own remote there.
+**Remote → Gamepad** (beta) is for games that take a gamepad. It needs USB debugging on the TV.
+
+**Connecting a phone (from 4.1):** the TV shows a code, you type it on the phone, and that phone stays connected. On Android TV and
+Google TV the same code opens the TV's own remote service, so the keys work in every app without the accessibility permission. Only
+the touchpad's cursor still needs that permission, once.
+
+**Sources (from 4.1):** on a TV with HDMI ports, **Remote → Sources** lists them with what is connected, such as a game console, and
+goes to the one you pick. On the TV, add **TV sources** to Home as a module.
+
+**Playing to the TV from other apps (beta, from 4.1):** apps on Android, iPhone or a computer that can play to DLNA find the TV by its
+name on the same Wi-Fi. No code is asked, so anyone on your Wi-Fi can do it; switch it off in **Settings → Network & phone**.
+An iPhone's *screen* needs AirPlay, which ONCE can't receive. A link can be sent from the phone app, the desktop app or the send page.
+
+**LG and Samsung TVs (from 4.1):** the Android phone app guides you through the steps on the TV and then installs ONCE itself. LG needs
+its free Developer Mode; Samsung (alpha) also needs a certificate made once on a computer with your own Samsung account.
+
+**Casting from other apps:** on the TV, **Settings → Network & phone → Cast to this TV** lists the receivers your TV has,
+such as Google Cast or AirPlay, and how to reach each one.
+
 **Phone notifications on the TV:** in the phone app, allow notification access. The TV then shows notifications and
 the music that is playing, with play/pause/next in Control Center.
 
-**No app?** Any phone can open the web address shown on the TV for a remote, gamepad, app list, sending a link or
+**Films, songs and lyrics:** **Profile → Where to watch** (from 4.1) opens a title at its service on the
+phone, or in that service's app on the TV when the app is there. **Profile → Songs and lyrics** finds a song, shows its
+lyrics and searches for it in the TV's YouTube app, where you pick the video.
+
+**Make room on the TV (from 4.1):** **Profile → Make room on the TV** switches off built-in apps nobody opens and empties the
+apps' caches. Nothing is removed, and every switch goes back on the same page. The TV needs USB debugging; see
+[Debloat](INSTALL.md#debloat).
+
+**No app?** Any phone can open the web address shown on the TV for a remote, touchpad, gamepad, app list, sending a link or
 photo, and uploading an adhan sound.
 
 ## Desktop app
@@ -177,6 +250,7 @@ photo, and uploading an adhan sound.
 - **Live TV** with the same channels and stream picker as the TV.
 - **Recording (DVR):** schedule or record now. Files go to `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
 - **IPTV server:** start it in Settings → IPTV Server, or turn on auto-start there (off by default). Then point VLC, Kodi or TiviMate at `http://<computer-ip>:8088/playlist.m3u`.
+- **Cast (beta, from 4.1):** shows this computer's screen, a window or a browser tab with its sound on a TV with ONCE. Needs a recent Chrome or Edge.
 - **Home TVs:** remote control and screen mirroring for TVs on your network.
 - App data lives in `~/.tahoetv/`.
 

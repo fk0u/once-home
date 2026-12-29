@@ -40,6 +40,8 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 | [adr/](adr/) | Architecture Decision Records (ADRs): why the project is built the way it is |
 | [ADMIN.md](ADMIN.md) | Website pages, admin dashboard, control plane HTTP API, privacy |
 | [SOURCES.md](SOURCES.md) | Channel sources, filtering rules, 7-day takedown policy |
+| [DEVICES.md](DEVICES.md) | TVs, boxes and sticks ONCE knows, their remotes, and how to add one |
+| [THEMES.md](THEMES.md) | Making your own TV theme: ready-made, in the browser or in CSS |
 | [TRANSLATING.md](TRANSLATING.md) | Adding or improving an app language |
 
 ### Operations
@@ -54,6 +56,8 @@ Reference material also lives here: [brand/](brand/) (logo and brand rules), [de
 | Document | What it covers |
 |---|---|
 | [ROADMAP.md](ROADMAP.md) · [id/ROADMAP.md](id/ROADMAP.md) | Long-term direction |
+| [ROADMAP-4.1.md](ROADMAP-4.1.md) | The proposed 4.1 release for 30 December 2026 (Indonesian) |
+| [ROADMAP-2027.md](ROADMAP-2027.md) | The proposed big update for 2027, ONCE 5.0 (Indonesian) |
 | [ROADMAP-4.0.2.md](ROADMAP-4.0.2.md) | The next fix release |
 | [ROADMAP-BACKEND-4.0.7.md](ROADMAP-BACKEND-4.0.7.md) | Backend hardening and optimisation for 4.0.7 (device tokens, backups, caching, channel reliability) |
 | [archive/](archive/) | Old plans and handoffs, kept for history. Don't rely on them |

@@ -111,8 +111,13 @@ class TunnelClient(
 
     private fun setConnected(v: Boolean) { if (connected != v) { connected = v; runCatching { onState(v) } } }
 
+    private val waiting = java.util.concurrent.atomic.AtomicInteger()
+    /** Nothing is waiting to be sent: a repeated key must not pile up behind a slow connection. */
+    val idle get() = waiting.get() == 0
+
     /** Seals [plain] and posts it to the relay in the background (the other side may still be offline: the relay keeps nothing). */
     fun send(plain: String) {
+        waiting.incrementAndGet()
         sender.execute {
             runCatching {
                 val c = (url("send").openConnection() as HttpURLConnection).apply {
@@ -121,6 +126,7 @@ class TunnelClient(
                 c.outputStream.use { it.write(TunnelCrypto.seal(token, role, plain).toByteArray()) }
                 c.responseCode; c.disconnect()
             }
+            waiting.decrementAndGet()
         }
     }
 

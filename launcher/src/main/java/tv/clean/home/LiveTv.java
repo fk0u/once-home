@@ -57,6 +57,7 @@ import tech.kousozo.tahoetv.core.Epg;
 import tech.kousozo.tahoetv.core.I18n;
 import tech.kousozo.tahoetv.core.LocalTv;
 import tech.kousozo.tahoetv.core.M3u;
+import tech.kousozo.tahoetv.core.OfficialPlayer;
 import tech.kousozo.tahoetv.core.OnboardingText;
 
 /** ONCE's built-in Live TV: full-screen player for the free channels (national priority first, then near you).
@@ -84,6 +85,21 @@ public class LiveTv extends Activity {
     FrameLayout progressTrack;
     List<LocalTv.Entry> list = new ArrayList<>();
 
+    private static String lastKey; private static LocalTv.Entry lastEntry; private static List<LocalTv.Entry> lastList;
+
+    /** The channel watched last, or null (never watched, or no longer in the list). Cheap to ask often. */
+    static LocalTv.Entry lastWatched(Context c) {
+        String rc = c.getSharedPreferences("live", MODE_PRIVATE).getString("recent", "");
+        int nl = rc.indexOf('\n'); String url = nl < 0 ? rc : rc.substring(0, nl);
+        List<LocalTv.Entry> all = Live.cached;
+        if (ONCE_URL.equals(url)) return ONCE_CHANNEL; // channel 000 is not part of the list
+        if (url.isEmpty() || all == null) return null;
+        if (all == lastList && url.equals(lastKey)) return lastEntry;
+        lastList = all; lastKey = url; lastEntry = null;
+        for (LocalTv.Entry e : all) if (e.getChannel().getUrl().equals(url)) { lastEntry = e; break; }
+        return lastEntry;
+    }
+
     /** Channel 000: ONCE's own calm loop (made with Remotion in motion/), served from the ONCE website. Numbers = list index. */
     static final String ONCE_URL = "https://once.kousozo.tech/channel/once-000.mp4";
     static final LocalTv.Entry ONCE_CHANNEL = new LocalTv.Entry(
@@ -101,7 +117,7 @@ public class LiveTv extends Activity {
     String statsVideoDecoder = "", statsAudioDecoder = "";
     int rebufferCount = 0, bandwidthKbps = 0, behindLiveCount = 0;
     /** This channel played at some point since it was tuned; then a drop is a hiccup, not a dead channel. */
-    boolean playedThisTune; int silentRestarts; long readySince = -1L, lastRebufferAt; int quickRebuffers, bitrateCap;
+    boolean playedThisTune; int silentRestarts; long readySince = -1L;
     long rebufferMs = 0L, bufferingSince = -1L, droppedFramesCount = 0L, lastBehindLiveAt = 0L;
     boolean forcedNativeLiveEdge = false;
 
@@ -129,6 +145,7 @@ public class LiveTv extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         Channel000.refresh(this, null);
+        Channel000.guide(this::onceGuide);
         super.onCreate(b);
         Diag.install(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -158,6 +175,9 @@ public class LiveTv extends Activity {
         FrameLayout.LayoutParams subLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         subLp.bottomMargin = (int) dp(72);
         root.addView(subtitleOverlay, subLp);
+
+        root.addView(third = buildThird());
+        root.addView(bug = buildBug());
 
         techPanel = buildTechPanel();
         techPanel.setVisibility(View.GONE);
@@ -195,11 +215,12 @@ public class LiveTv extends Activity {
         TextView gh = Ui.text(this, Ui.CAPTION, 500, Ui.TEXT_3); gh.setText(I18n.get(initLang, "tv.live_guide_hint"));
         guide.addView(gh);
         rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL);
-        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.addView(rows);
+        ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.addView(rows); guideScroll = sv;
         sv.setOnScrollChangeListener((v, sx, sy, osx, osy) -> {
             if (rows.getHeight() - (sy + sv.getHeight()) <= (int) dp(400) && renderedEnd < list.size()) {
                 ensureRowsThrough(renderedEnd + ROW_STEP);
             }
+            if (sy < osy && sy <= (int) dp(300)) prependRows(); // a finger scrolling up
         });
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, 0, 1); sl.topMargin = (int) dp(12);
         guide.addView(sv, sl);
@@ -228,11 +249,13 @@ public class LiveTv extends Activity {
         // Remember how fast this TV's connection was: the next channel starts at the right quality straight away (no ramp-up stalls),
         // and nothing is capped — adaptive quality still goes as high as the stream allows.
         bwMeter = new androidx.media3.exoplayer.upstream.DefaultBandwidthMeter.Builder(this)
-                .setInitialBitrateEstimate(Math.max(2_000_000L, Math.min(80_000_000L, prefs.getLong("bw_estimate", 8_000_000L)))).build();
+                .setInitialBitrateEstimate(tech.kousozo.tahoetv.core.SmoothPlay.startBitrate(prefs.getLong("bw_estimate", 0L))).build();
+        smooth = new tech.kousozo.tahoetv.core.SmoothPlay(prefs.getString("smooth", null));
         player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON))
                 .setLoadControl(loadControl)
-                .setBandwidthMeter(bwMeter)
+                .setBandwidthMeter(new CappedMeter(bwMeter, () -> smooth.getBitrateCap()))
+                .setLivePlaybackSpeedControl(new androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setTargetLiveOffsetIncrementOnRebufferMs(5_000).build()) // a stall: stay that much further behind
                 .build();
         player.addAnalyticsListener(new AnalyticsListener() {
             @Override public void onAudioDecoderInitialized(EventTime t, String name, long a, long b) {
@@ -242,6 +265,9 @@ public class LiveTv extends Activity {
             @Override public void onVideoDecoderInitialized(EventTime t, String name, long a, long b) {
                 statsVideoDecoder = name != null ? name : "";
                 tech.kousozo.tahoetv.core.DiagLog.add("live", "video decoder " + name);
+            }
+            @Override public void onLoadStarted(EventTime t, androidx.media3.exoplayer.source.LoadEventInfo i, androidx.media3.exoplayer.source.MediaLoadData d) {
+                if (d.dataType == C.DATA_TYPE_MEDIA && d.trackFormat != null && (d.trackType == C.TRACK_TYPE_VIDEO || d.trackType == C.TRACK_TYPE_DEFAULT)) loadingBitrate = Math.max(0, d.trackFormat.bitrate);
             }
             @Override public void onDroppedVideoFrames(EventTime t, int count, long elapsedMs) {
                 droppedFramesCount += Math.max(0, count);
@@ -255,6 +281,9 @@ public class LiveTv extends Activity {
                 .setUsage(androidx.media3.common.C.USAGE_MEDIA).setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE).build(), true);
         player.setVideoSurfaceView(surface);
         player.addListener(new Player.Listener() {
+            @Override public void onPlayWhenReadyChanged(boolean play, int why) {
+                if (songs != null) songs.evaluateJavascript(officialUrl.isEmpty() ? "postMessage('once:" + (play ? "play" : "pause") + "','*')" : play ? OfficialPlayer.PLAY_JS : OfficialPlayer.PAUSE_JS, null);
+            }
             @Override public void onVideoSizeChanged(VideoSize vs) {
                 if (vs.width > 0 && vs.height > 0) {
                     videoW = vs.width;
@@ -284,6 +313,7 @@ public class LiveTv extends Activity {
                     }
                     if (player != null) { player.seekToDefaultPosition(); player.prepare(); player.play(); } return;
                 }
+                if (e.errorCode >= PlaybackException.ERROR_CODE_DRM_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_DRM_UNSPECIFIED + 1000 && hasInternet()) { refuse(); nextSource(); return; }
                 if (!hasInternet()) {
                     tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak ada koneksi internet → tampilkan slate cek jaringan");
                     showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
@@ -294,12 +324,12 @@ public class LiveTv extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_BUFFERING && everReady && bufferingSince < 0) {
                     bufferingSince = System.currentTimeMillis();
+                    ui.removeCallbacks(stallWatch); ui.postDelayed(stallWatch, tech.kousozo.tahoetv.core.SmoothPlay.STALL_MS);
                 } else if (s == Player.STATE_READY) {
                     if (bufferingSince > 0) {
                         rebufferCount++;
                         rebufferMs += Math.max(0L, System.currentTimeMillis() - bufferingSince);
                         bufferingSince = -1L;
-                        onRebuffered();
                     }
                     if (!everReady && isRecording()) { tech.kousozo.tahoetv.core.DiagLog.add("live", "rekaman, bukan live → sumber berikutnya"); sawRecording = true; nextSource(); return; } // a finished/old playlist: not live TV, try the backup
                     if (!everReady) {
@@ -308,6 +338,7 @@ public class LiveTv extends Activity {
                         if (index >= 0 && index < list.size()) tech.kousozo.tahoetv.core.DeviceProfile.recordFirstFrameMs(list.get(index).getName(), readyMs);
                     }
                     if (source < order.size()) SourceHealth.report(order.get(source).getUrl(), true);
+                    if (!everReady) thirdIn(7_000);
                     everReady = true; playedThisTune = true; if (readySince < 0) readySince = System.currentTimeMillis(); loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE);
                     hideSlate(); slateRetries = 0;
                     if (techVisible) refreshTechPanel();
@@ -337,16 +368,35 @@ public class LiveTv extends Activity {
             if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
             if (!Kids.on(this) || Kids.channelAllowed(this, ONCE_CHANNEL)) { l = new ArrayList<>(l); l.add(0, ONCE_CHANNEL); } // 000: ONCE's own channel; the rest keep their numbers
+            LocalTv.Entry playing = index >= 0 && index < list.size() ? list.get(index) : null, before = previous >= 0 && previous < list.size() ? list.get(previous) : null;
             list = l;
             if (l.isEmpty()) { loading.setText(I18n.get(TvViewer.get(this).getLanguage(), Kids.on(this) ? "tv.live_empty_kids" : "tv.live_empty")); return; }
             String wantId = getIntent().getStringExtra("channelId");
             String wantUrl = getIntent().getStringExtra("url"), last = prefs.getString("last", null);
+            if (wantedLater != null) { wantId = wantedLater[0]; last = wantedLater[1]; wantUrl = null; }
             int i = findChannelIndex(wantId, wantUrl != null ? wantUrl : last);
+            // The list comes twice: the viewer's own country first, then all of it. What already plays carries on (a new start
+            // threw away the video in hand ~18 s after opening); only a channel the first list did not have is tuned now.
+            if (playing != null && started && !order.isEmpty() && source < order.size() && !(wantedLater != null && i >= 0)) {
+                int at = findChannelIndex(null, playing.getChannel().getUrl());
+                if (at < 0) at = findChannelIndex(null, order.get(source).getUrl());
+                if (at >= 0) {
+                    index = at; previous = before == null ? -1 : findChannelIndex(null, before.getChannel().getUrl());
+                    if (list.get(at) != ONCE_CHANNEL) {
+                        List<M3u.Channel> more = new ArrayList<>(order);
+                        for (M3u.Channel a : list.get(at).getAlternates()) if (!more.contains(a)) more.add(a); // backups the first list lacked
+                        order = more;
+                    }
+                    guideDirty = true; if (guide.getVisibility() == View.VISIBLE) buildRows();
+                    return;
+                }
+            }
+            String[] missing = i < 0 && (wantId != null || wantUrl != null || last != null) ? new String[]{wantId, wantUrl != null ? wantUrl : last} : null;
             if (i < 0) i = 0;
             guideDirty = true;
             if (guide.getVisibility() == View.VISIBLE) buildRows();
-            if (!started) { pendingTune = i; return; } // arrived while hidden: tune when the activity is visible again
-            tune(i);
+            if (!started) { pendingTune = i; wantedLater = missing; return; } // arrived while hidden: tune when the activity is visible again
+            tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
         }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
         ui.post(watchdog);
@@ -396,8 +446,12 @@ public class LiveTv extends Activity {
 
     // ------------------------------------------------------------------ playback
 
+    /** The channel asked for at opening that the first list did not have: {id, url}; any other choice drops it. */
+    private String[] wantedLater;
+
     void tune(int i) {
         if (list.isEmpty()) return;
+        wantedLater = null;
         flushRecapSession();
         if (Kids.on(this)) {
             tech.kousozo.tahoetv.core.KidsPolicy.EvalResult ev = Kids.evaluate(this);
@@ -421,14 +475,14 @@ public class LiveTv extends Activity {
             }
         }
         hideSlate(); slateRetries = 0; // another channel: a fresh start
-        playedThisTune = false; silentRestarts = 0; quickRebuffers = 0; readySince = -1L; clearBitrateCap();
+        playedThisTune = false; silentRestarts = 0; readySince = -1L; zapped = true;
         LocalTv.Entry e = list.get(index);
         activeRecapStartMs = System.currentTimeMillis();
         activeRecapChannelId = e.getChannel().getChannelId();
         activeRecapChannelName = e.getName();
         activeRecapShow = "";
-        if (epg != null) {
-            List<tech.kousozo.tahoetv.core.Epg.Programme> sch = epg.schedule(e.getName(), Instant.now(), e.getChannel().getTvgId());
+        {
+            List<tech.kousozo.tahoetv.core.Epg.Programme> sch = Epg.of(epg).schedule(e.getName(), Instant.now(), e.getChannel().getTvgId());
             if (!sch.isEmpty() && !sch.get(0).getStart().isAfter(Instant.now())) activeRecapShow = sch.get(0).getTitle();
         }
         List<M3u.Channel> raw = new ArrayList<>(); raw.add(e.getChannel()); raw.addAll(e.getAlternates());
@@ -442,14 +496,14 @@ public class LiveTv extends Activity {
         final long zapGen = tech.kousozo.tahoetv.core.StreamSelector.newZapGeneration();
         if (subtitleOverlay != null) subtitleOverlay.setVisibility(View.GONE);
         if (raw.size() <= 1) {
-            order = SourceHealth.order(raw); // fixed for this tune, so `source` keeps pointing at the same stream
+            order = withOfficial(e, SourceHealth.order(raw)); // fixed for this tune, so `source` keeps pointing at the same stream
             play();
         } else {
             new Thread(() -> {
                 List<M3u.Channel> ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, 2500, zapGen);
                 runOnUiThread(() -> {
                     if (seq == tuneSeq && !isFinishing()) {
-                        order = ranked;
+                        order = withOfficial(e, ranked);
                         source = 0;
                         play();
                     }
@@ -465,10 +519,17 @@ public class LiveTv extends Activity {
     private long activeRecapStartMs = 0L;
     private String activeRecapChannelId = "", activeRecapChannelName = "", activeRecapShow = "";
     List<M3u.Channel> order = new ArrayList<>();
+    /** The loop because no schedule came (slow or no network), or because nothing is on yet: asked for again until something is. */
+    boolean onLoop() { return !isFinishing() && started && songs == null && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL && source < order.size() && ONCE_URL.equals(order.get(source).getUrl()); }
+    final Runnable c000Wait = new Runnable() { @Override public void run() {
+        if (!onLoop()) return;
+        ui.postDelayed(this, 30_000);
+        Channel000.refresh(LiveTv.this, () -> { M3u.Channel on = Channel000.program(); if (onLoop() && on != null && !on.getUrl().equals(songSkip)) { source = 0; play(true); } }, true);
+    } };
     final Runnable c000Next = () -> { if (!isFinishing() && index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) Channel000.refresh(this, () -> { source = 0; play(true); }, true); };
     List<M3u.Channel> streams() {
         if (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL) { // 000: the Studio schedule first, the intro loop behind it
-            M3u.Channel prog = Channel000.source();
+            M3u.Channel prog = Channel000.program();
             if (prog != null && (order.isEmpty() || !order.get(0).getUrl().equals(prog.getUrl()))) {
                 List<M3u.Channel> o = new ArrayList<>(); o.add(prog); o.add(ONCE_CHANNEL.getChannel()); order = o;
             }
@@ -481,16 +542,15 @@ public class LiveTv extends Activity {
         long sec = (System.currentTimeMillis() - activeRecapStartMs) / 1000L;
         activeRecapStartMs = 0L;
         String prof = getSharedPreferences("home", MODE_PRIVATE).getString("profile", "main");
-        tech.kousozo.tahoetv.core.WatchRecap.record(
-                new java.io.File(getFilesDir(), "recap"),
-                activeRecapChannelId, activeRecapChannelName, activeRecapShow,
-                (int) Math.min(sec, 43200L), prof);
+        final java.io.File dir = new java.io.File(getFilesDir(), "recap");
+        final String id = activeRecapChannelId, name = activeRecapChannelName, show = activeRecapShow;
+        Net.bg.execute(() -> tech.kousozo.tahoetv.core.WatchRecap.record(dir, id, name, show, (int) Math.min(sec, 43200L), prof)); // a file write: not while the screen closes
     }
 
     final Runnable kidsQuotaTick = new Runnable() {
         @Override public void run() {
             if (isFinishing() || !Kids.on(LiveTv.this)) return;
-            if (player != null && player.isPlaying() && index >= 0 && index < list.size()) {
+            if (player != null && (player.isPlaying() || songs != null) && index >= 0 && index < list.size()) {
                 Kids.addChannelSeconds(LiveTv.this, list.get(index).getName(), 30);
             }
             tech.kousozo.tahoetv.core.KidsPolicy.EvalResult ev = Kids.evaluate(LiveTv.this);
@@ -542,6 +602,9 @@ public class LiveTv extends Activity {
             return;
         }
         M3u.Channel c = s.get(source);
+        if (Channel000.isSong(c.getUrl())) { if (!officialUrl.isEmpty()) closeSongs(); songs(); return; }
+        if (OfficialPlayer.isPage(c.getUrl())) { official(c.getUrl()); return; }
+        closeSongs();
         LocalTv.Entry curEntry = list.get(index);
         String chKey = tech.kousozo.tahoetv.core.PlayPrefs.channelTrackKey(curEntry.getChannel().getChannelId(), curEntry.getName());
         if (subtitleOverlay != null) {
@@ -556,6 +619,9 @@ public class LiveTv extends Activity {
                 || tech.kousozo.tahoetv.core.PlayPrefs.isShortWindowStream(c.getUrl(), curEntry.getName());
         tech.kousozo.tahoetv.core.PlayPrefs.PlaybackTuning tuning = tech.kousozo.tahoetv.core.PlayPrefs.tuningFor(lat, tightWindow, lightDevice);
 
+        smooth.begin(c.getUrl(), System.currentTimeMillis(), zapped); zapped = false; tightNow = tightWindow; bufferedSeen = 0L; setSpeed(1f);
+        final long extraMs = smooth.extraMs(tuning.getTargetOffsetMs()); // this server stalled here before: more video in hand
+        if (extraMs > 0) tech.kousozo.tahoetv.core.DiagLog.add("live", "sering tersendat → mulai " + (extraMs / 1000) + " dtk lebih jauh dari siaran");
         androidx.media3.common.TrackSelectionParameters.Builder tsp = player.getTrackSelectionParameters().buildUpon();
         tsp.clearOverridesOfType(C.TRACK_TYPE_AUDIO).clearOverridesOfType(C.TRACK_TYPE_TEXT);
         if (q.getMaxHeight() > 0) tsp.setMaxVideoSize(Integer.MAX_VALUE, q.getMaxHeight()); else tsp.clearVideoSizeConstraints();
@@ -587,9 +653,9 @@ public class LiveTv extends Activity {
             tech.kousozo.tahoetv.core.DiagLog.add("live", "server mengirim per " + (batchedMs / 1000) + " dtk → main " + (appliedSkewMs / 1000) + " dtk di belakang");
         }
         if (tuning.getTargetOffsetMs() > 0L || batchedMs > 0L) { // offsets count from the broadcast clock: shift them by how late this server's clock runs
-            liveCfg.setTargetOffsetMs(Math.max(0L, tuning.getTargetOffsetMs()) + appliedSkewMs)
+            liveCfg.setTargetOffsetMs(Math.max(0L, tuning.getTargetOffsetMs()) + extraMs + appliedSkewMs)
                     .setMinOffsetMs(Math.max(0L, tuning.getMinOffsetMs()) + appliedSkewMs)
-                    .setMaxOffsetMs(Math.max(tuning.getMaxOffsetMs(), tuning.getTargetOffsetMs()) + appliedSkewMs + 60_000L);
+                    .setMaxOffsetMs(Math.max(tuning.getMaxOffsetMs(), tuning.getTargetOffsetMs()) + extraMs + appliedSkewMs + 60_000L);
         }
         MediaItem.Builder item = new MediaItem.Builder().setUri(Uri.parse(c.getUrl()))
                 .setLiveConfiguration(liveCfg.build());
@@ -602,7 +668,8 @@ public class LiveTv extends Activity {
         androidx.media3.exoplayer.drm.DrmSessionManagerProvider drmFor = null;
         // live segments and playlists get more tries (default 3) before the player gives up: a missed segment or a slow
         // CDN answer is retried inside the buffer instead of surfacing as an error that stops the picture
-        factory.setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6));
+        QuickRetry quick = new QuickRetry();
+        factory.setLoadErrorHandlingPolicy(quick);
         Drm.Scheme scheme = Drm.scheme(c.getDrmType(), c.getDrmKey());
         boolean dash = Drm.isDash(c.getUrl(), c.getDrmType(), c.getManifestType()); // HLS: ignore a stray ClearKey line (it would force the failing secure decoder)
         String jwk = dash ? Drm.toClearKeyJwk(c.getDrmKey()) : null;
@@ -624,6 +691,7 @@ public class LiveTv extends Activity {
             item.setDrmConfiguration(drmCfg.build());
             DefaultDrmSessionManagerProvider drmProv = new DefaultDrmSessionManagerProvider();
             drmProv.setDrmHttpDataSourceFactory(http);
+            drmProv.setDrmLoadErrorHandlingPolicy(quick);
             drmFor = drmProv;
             factory.setDrmSessionManagerProvider(drmFor);
         }
@@ -634,19 +702,21 @@ public class LiveTv extends Activity {
             // stream at the same spot every ~20 s, so the same seconds replayed in a loop. A playlist that really froze is
             // still caught by checkStalePlaylist, which moves on to the next source.
             androidx.media3.exoplayer.hls.HlsMediaSource.Factory hls = new androidx.media3.exoplayer.hls.HlsMediaSource.Factory(http)
-                    .setLoadErrorHandlingPolicy(new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(6))
+                    .setLoadErrorHandlingPolicy(quick)
                     .setPlaylistTrackerFactory((dsf, policy, parsers) -> new androidx.media3.exoplayer.hls.playlist.DefaultHlsPlaylistTracker(dsf, policy, parsers, batchedMs > 0L ? 200.0 : 10.0));
             if (drmFor != null) hls.setDrmSessionManagerProvider(drmFor);
             player.setMediaSource(hls.createMediaSource(built));
         } else player.setMediaSource(factory.createMediaSource(built));
-        targetOffsetMs = tuning.getTargetOffsetMs();
-        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; droppedFramesCount = 0L;
+        targetOffsetMs = tuning.getTargetOffsetMs() + extraMs;
+        rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; loadingBitrate = 0; droppedFramesCount = 0L;
         statsVideoDecoder = ""; statsAudioDecoder = "";
         player.setRepeatMode(ONCE_URL.equals(order.get(source).getUrl()) ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF); // 000 loops
         long at = Channel000.offsetMs(c.getUrl()); // channel 000: join the programme at the second it is at
         if (at > 0) player.seekTo(at);
-        ui.removeCallbacks(c000Next);
-        if (at > 0 && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
+        ui.removeCallbacks(c000Next); ui.removeCallbacks(showThird); hideThird();
+        if (Channel000.isOnce(c.getUrl()) && Channel000.remainingMs() > 0) ui.postDelayed(c000Next, Channel000.remainingMs() + 1500); // then the next programme
+        ui.removeCallbacks(c000Wait);
+        if (list.get(index) == ONCE_CHANNEL && Channel000.remainingMs() <= 0) ui.postDelayed(c000Wait, 15_000);
         player.prepare(); player.play(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = true;
         lastWindowEndMs = 0L; lastGrowAt = 0L;
         parked = false; sourceStarted = System.currentTimeMillis(); everReady = false; readySince = -1L; timeshifted = false; staleEndUs = -1; retries = 0; lastPos = -1; stuckSince = System.currentTimeMillis();
@@ -804,16 +874,17 @@ public class LiveTv extends Activity {
 
     /** Keeps the chosen latency true over time. ExoPlayer only steers the speed on streams with a broadcast clock, and a
      *  stall always pushes playback further behind; past the mode's slack (Realtime ~18 s, Standard ~30 s, Stable ~52 s
-     *  behind) it jumps back to the mode's distance from live. Never after the viewer paused or rewound. */
+     *  behind) it jumps ahead again, through video already loaded (SmoothPlay.jumpMs). Never after the viewer paused or rewound. */
     void keepLatency(long now) {
         if (timeshifted || !everReady || targetOffsetMs <= 0 || batchedMs > 0L || player.getPlaybackState() != Player.STATE_READY || !player.isPlaying()) return;
         long off = liveEdgeOffsetMs();
         if (off == C.TIME_UNSET || now - lastDriftFix < 30_000) return;
         long slack = Math.max(10_000, targetOffsetMs / 2);
-        if (off > targetOffsetMs + slack) {
+        long jump = off > targetOffsetMs + slack ? smooth.jumpMs(now, off, targetOffsetMs, player.getTotalBufferedDuration()) : 0L;
+        if (jump > 0L) {
             lastDriftFix = now;
-            tech.kousozo.tahoetv.core.DiagLog.add("live", "tertinggal " + (off / 1000) + " dtk dari siaran (target " + (targetOffsetMs / 1000) + ") → kembali ke jarak latensi");
-            player.seekToDefaultPosition();
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "tertinggal " + (off / 1000) + " dtk dari siaran (target " + (targetOffsetMs / 1000) + ") → maju " + (jump / 1000) + " dtk");
+            if (jump < player.getTotalBufferedDuration()) player.seekTo(player.getCurrentPosition() + jump); else player.seekToDefaultPosition();
         }
     }
 
@@ -841,6 +912,7 @@ public class LiveTv extends Activity {
             if (n > 0) tune(index);
             return;
         }
+        if (OfficialPlayer.isPage(order.get(source).getUrl())) return; // the broadcaster's own player is always the live channel
         sawRecording = true;
         SourceHealth.ban(order.get(source).getUrl());
         tech.kousozo.tahoetv.core.DiagLog.add("live", "ditandai bukan live: " + order.get(source).getUrl());
@@ -869,30 +941,57 @@ public class LiveTv extends Activity {
         return (int) Math.max(floor, Math.min(144L * 1024 * 1024, cap));
     }
 
-    boolean everReady; int retries;
+    volatile boolean everReady; int retries;
 
-    /** Buffering again and again on one channel: the chosen quality is more than the connection carries.
-     *  Two stalls within 90 s cap the video bitrate a step (75%) below what was playing; a new channel clears it. */
+    /** Learns what this connection carries and steers the player by it (shared with the phone). */
+    tech.kousozo.tahoetv.core.SmoothPlay smooth;
+    private boolean tightNow, zapped = true; private long bufferedSeen;
+
+    /** The video now being fetched: after a stall that can be a heavier one than the picture on screen. */
+    private int loadingBitrate;
+    /** While the picture stands still, not after it: waiting for a heavy piece to arrive is what makes a stall long. */
+    private final Runnable stallWatch = new Runnable() { @Override public void run() {
+        if (player == null || bufferingSince < 0 || !everReady) return;
+        ui.postDelayed(this, tech.kousozo.tahoetv.core.SmoothPlay.AGAIN_MS);
+        if (player.getPlayWhenReady()) onRebuffered();
+    }};
+
     void onRebuffered() {
         long now = System.currentTimeMillis();
-        if (now - lastDriftFix < 10_000) return; // our own jump back to the latency distance, not a slow connection
-        quickRebuffers = now - lastRebufferAt < 90_000 ? quickRebuffers + 1 : 1;
-        lastRebufferAt = now;
-        if (quickRebuffers < 2 || player == null) return;
+        if (player == null || timeshifted || now - lastDriftFix < 10_000) return; // our own jump, not a slow connection
         Format f = player.getVideoFormat();
-        if (f == null || f.bitrate <= 0) return;
-        int cap = (int) (f.bitrate * 0.75f);
-        if (cap < 300_000 || (bitrateCap > 0 && cap >= bitrateCap)) return; // already at the floor, or capped lower
-        bitrateCap = cap; quickRebuffers = 0;
-        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setMaxVideoBitrate(cap).build());
-        tech.kousozo.tahoetv.core.DiagLog.add("live", "buffering berulang → kualitas diturunkan ke ≤ " + (cap / 1000) + " kbps");
+        int playing = Math.max(loadingBitrate, f == null ? 0 : f.bitrate);
+        tech.kousozo.tahoetv.core.SmoothPlay.Step step = smooth.stalled(now, playing, bwMeter.getBitrateEstimate(), videoBitrate(false) < playing,
+                list.get(index) != ONCE_CHANNEL && source + 1 < order.size());
+        prefs.edit().putString("smooth", smooth.save()).putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply();
+        if (step == tech.kousozo.tahoetv.core.SmoothPlay.Step.Lighter) {
+            if (player.getPlaybackState() == Player.STATE_BUFFERING) { player.stop(); player.prepare(); } // drop the heavy piece, go on from here in the lighter quality
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "buffering berulang → kualitas diturunkan ke ≤ " + (smooth.getBitrateCap() / 1000) + " kbps");
+        } else if (step == tech.kousozo.tahoetv.core.SmoothPlay.Step.NextSource) {
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "buffering berulang, hanya satu kualitas → sumber berikutnya");
+            source++; play(); // it works, just too heavy for this connection: not reported as broken
+        }
     }
 
-    void clearBitrateCap() {
-        if (bitrateCap == 0 || player == null) return;
-        bitrateCap = 0;
-        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setMaxVideoBitrate(Integer.MAX_VALUE).build());
+    /** The stream's best (or lightest) video bitrate; unknown = 0 (or no lighter one). */
+    private int videoBitrate(boolean best) {
+        int top = 0, low = Integer.MAX_VALUE;
+        for (androidx.media3.common.Tracks.Group g : player.getCurrentTracks().getGroups()) if (g.getType() == C.TRACK_TYPE_VIDEO)
+            for (int i = 0; i < g.length; i++) { int b = g.getTrackFormat(i).bitrate; if (b > 0 && g.isTrackSupported(i)) { top = Math.max(top, b); low = Math.min(low, b); } }
+        return best ? top : low;
     }
+
+    /** Every 2 s from the watchdog: a little slower while the buffer is nearly empty, the quality back up after a calm stretch. */
+    private void smoothTick(long now) {
+        if (timeshifted || !everReady || !player.isPlaying() || Channel000.offsetMs(order.get(source).getUrl()) > 0) { setSpeed(1f); return; }
+        Timeline tl = player.getCurrentTimeline();
+        if (!tl.isEmpty() && player.isCurrentMediaItemLive()) smooth.window(tl.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window()).getDurationMs());
+        if (smooth.tick(now, player.getTotalBufferedDuration(), bwMeter.getBitrateEstimate(), videoBitrate(true), tightNow || !(player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET))) {
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "jaringan lancar lagi → kualitas " + (smooth.getBitrateCap() > 0 ? "≤ " + (smooth.getBitrateCap() / 1000) + " kbps" : "penuh"));
+        }
+        setSpeed(smooth.getSpeed());
+    }
+    private void setSpeed(float v) { if (player.getPlaybackParameters().speed != v) player.setPlaybackSpeed(v); }
 
     /** A source that already played and then errors or freezes reconnects and carries on from the same spot
      *  (seeking to the "default position" here used to jump ~15 s back); only a source that never played, or keeps
@@ -914,9 +1013,26 @@ public class LiveTv extends Activity {
 
     long lastPos = -1, stuckSince;
 
+    private List<Epg.Programme> onceSeen;
+    private Epg.Programme onceOn;
+    /** Follows channel 000's schedule while the player is open: its guide row, and the banner when that is up. */
+    void onceGuide() {
+        if (!started) return;
+        Channel000.guide(null);
+        List<Epg.Programme> now = tech.kousozo.tahoetv.core.OnceGuide.INSTANCE.getRows();
+        Instant t = Instant.now();
+        Epg.Programme p = null;
+        for (Epg.Programme q : now) if (!q.getStart().isAfter(t) && q.getStop().isAfter(t)) { p = q; break; }
+        if ((now == onceSeen && java.util.Objects.equals(p, onceOn)) || list.isEmpty() || isFinishing() || isDestroyed()) return;
+        onceSeen = now; onceOn = p;
+        if (list.get(0) == ONCE_CHANNEL) refreshRow(0, null);
+        if (onceTuned() && osd.getAlpha() > 0) showBanner();
+    }
+
     /** Never started in 20 s, or picture frozen for 12 s → next source. */
     final Runnable watchdog = new Runnable() { @Override public void run() {
-        if (player != null && index >= 0 && source < streams().size() && !parked) { // parked: stopped on purpose, nothing to watch
+        onceGuide();
+        if (player != null && songs == null && index >= 0 && source < streams().size() && !parked) { // parked: stopped on purpose, nothing to watch
             long now = System.currentTimeMillis(), pos = player.getCurrentPosition();
             boolean moving = player.isPlaying() && pos != lastPos;
             int state = player.getPlaybackState();
@@ -924,7 +1040,11 @@ public class LiveTv extends Activity {
             if (moving || !player.getPlayWhenReady() || player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { lastPos = pos; stuckSince = now; }
             if (moving && readySince > 0 && now - readySince > 60_000) { retries = 0; silentRestarts = 0; } // a minute of picture: the next hiccup gets the full budget again
             checkStalePlaylist(now);
-            if (player != null) keepLatency(now);
+            if (player != null && source < order.size()) { keepLatency(now); smoothTick(now); }
+            if (player == null) return;
+            long got = player.getBufferedPosition(); // still loading, only slowly: a reconnect would throw that away
+            if (state == Player.STATE_BUFFERING && got > bufferedSeen && bufferingSince > 0 && now - bufferingSince < 60_000) stuckSince = now;
+            bufferedSeen = got;
             if (!everReady && now - sourceStarted > (index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL ? 60_000 : 20_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "tidak mulai dalam 20 dtk → sumber berikutnya"); nextSource(); }
             // Buffering is ExoPlayer's job: give it 20 s. "Ready" but the picture not moving for 12 s = frozen.
             else if (lastPos >= 0 && now - stuckSince > (state == Player.STATE_BUFFERING ? 20_000 : 12_000)) { tech.kousozo.tahoetv.core.DiagLog.add("live", "gambar macet → sambung ulang"); recover(); }
@@ -936,6 +1056,229 @@ public class LiveTv extends Activity {
     // ------------------------------------------------------------------ banner + list
 
     final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.MED).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
+
+    // ------------------------------------------------------------------ Channel 000's songs
+
+    android.webkit.WebView songs;
+    static String songSkip = ""; // the song on air that YouTube won't play here
+    static boolean songsUp; static int songsBad; // two failures and never a song: this TV's WebView is too old for YouTube
+
+    /** Songs play in YouTube's own player, in our page (website/public/channel/music.html), which follows the schedule by
+     *  itself and names the song under the picture. It stays up from song to song; if it can't open, the ONCE loop. */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    void songs() {
+        ui.removeCallbacks(c000Next); ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
+        long left = Channel000.remainingMs();
+        if (left > 0) ui.postDelayed(c000Next, left + 1500);
+        if (songs != null) return;
+        M3u.Channel on = Channel000.program();
+        if ((!songsUp && songsBad > 1) || (on != null && on.getUrl().equals(songSkip))) { source = 1; play(false); return; }
+        player.stop(); player.clearMediaItems(); player.setPlayWhenReady(true);
+        everReady = true; readySince = -1L; timeshifted = false; playedThisTune = true;
+        loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); hideSlate();
+        try {
+            android.webkit.WebView w = new android.webkit.WebView(this);
+            w.setBackgroundColor(Color.BLACK); w.setFocusable(false); w.setFocusableInTouchMode(false);
+            w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true);
+            w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            w.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { return r.isForMainFrame(); } // a TV has no use for links out
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { if (r.isForMainFrame()) songsFailed(v); }
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) { if (r.isForMainFrame()) songsFailed(v); }
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { songsFailed(v); return true; }
+            });
+            w.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public void onReceivedTitle(android.webkit.WebView v, String t) { if ("once:up".equals(t)) songsUp = true; else if ("once:skip".equals(t)) songsFailed(v); else if ("once:fail".equals(t)) { songsBad++; songsFailed(v); } }
+                @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); } // not the grey play sign
+            });
+            songs = w;
+            surfaceRoot.addView(w, 1, new FrameLayout.LayoutParams(-1, -1)); // over the video, under everything else
+            w.loadUrl(tech.kousozo.tahoetv.core.ControlPlane.INSTANCE.getBaseUrl().replaceAll("/+$", "") + "/channel/music.html?lang=" + TvViewer.get(this).getLanguage());
+        } catch (RuntimeException e) { songsBad++; songsFailed(songs); } // no WebView on this TV
+    }
+    void songsFailed(android.webkit.WebView w) {
+        ui.post(() -> {
+            if (w != songs || isFinishing()) return;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar lagu 000 gagal → putaran ONCE");
+            M3u.Channel on = Channel000.program(); songSkip = on == null ? "" : on.getUrl();
+            closeSongs(); source = 1; play(false);
+        });
+    }
+    void closeSongs() {
+        android.webkit.WebView w = songs; songs = null;
+        officialUrl = ""; ui.removeCallbacks(officialWatch);
+        if (w == null) return;
+        surfaceRoot.removeView(w); w.destroy();
+    }
+
+    // ------------------------------------------------------------------ the broadcaster's own web player
+
+    /** The page [songs] shows when it is a channel's official player; "" for channel 000's songs. */
+    String officialUrl = "";
+    private String officialTime = ""; private long officialMovedAt; private boolean officialPlayed;
+
+    /** Sources first tried here whose licence server said no: they wait behind the official player for a week. */
+    private java.util.Set<String> refused() {
+        if (System.currentTimeMillis() - prefs.getLong("refused_at", 0L) > 7 * 86_400_000L) return new java.util.HashSet<>();
+        return new java.util.HashSet<>(prefs.getStringSet("refused", new java.util.HashSet<>()));
+    }
+    private void refuse() {
+        if (source >= order.size() || !order.get(source).getLicensed()) return;
+        java.util.Set<String> s = refused();
+        android.content.SharedPreferences.Editor ed = prefs.edit();
+        if (s.isEmpty()) ed.putLong("refused_at", System.currentTimeMillis());
+        s.add(order.get(source).getUrl());
+        ed.putStringSet("refused", s).apply();
+    }
+    private List<M3u.Channel> withOfficial(LocalTv.Entry e, List<M3u.Channel> ranked) { return OfficialPlayer.place(e.getName(), ranked, refused()); }
+
+    /** Plays the channel in its broadcaster's own web player, adverts and all. The page is asked every 2 s whether the
+     *  picture moves: 40 s without one is a failed source like any other. */
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    void official(String url) {
+        if (songs != null && url.equals(officialUrl)) return;
+        closeSongs();
+        player.stop(); player.clearMediaItems(); player.setPlayWhenReady(true); // keeps the sound's turn: pauses for the adzan like a stream
+        everReady = false; readySince = -1L; timeshifted = false; retries = 0;
+        loading.channel(list.get(index).getChannel().getLogo(), list.get(index).getName());
+        loading.setText(""); loading.setVisibility(View.VISIBLE);
+        tech.kousozo.tahoetv.core.DiagLog.add("live", list.get(index).getName() + " pemutar resmi " + url + " · " + Lean.mem());
+        try {
+            android.webkit.WebView w = new android.webkit.WebView(this);
+            w.setBackgroundColor(Color.BLACK); w.setFocusable(false); w.setFocusableInTouchMode(false);
+            android.webkit.WebSettings ws = w.getSettings();
+            ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
+            ws.setUseWideViewPort(true); ws.setLoadWithOverviewMode(true); ws.setAllowFileAccess(false); ws.setAllowContentAccess(false);
+            w.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { return r.isForMainFrame(); } // the player, never another page
+                @Override public void onPageFinished(android.webkit.WebView v, String u) { v.evaluateJavascript(OfficialPlayer.FIT_JS, null); }
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { if (r.isForMainFrame()) officialFailed(v, "galat " + e.getErrorCode()); }
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) { if (r.isForMainFrame()) officialFailed(v, "HTTP " + e.getStatusCode()); }
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { officialFailed(v, "proses web berhenti"); return true; }
+            });
+            w.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
+            });
+            songs = w; officialUrl = url; officialTime = ""; officialPlayed = false; officialMovedAt = System.currentTimeMillis();
+            surfaceRoot.addView(w, 1, new FrameLayout.LayoutParams(-1, -1)); // over the video, under everything else
+            w.loadUrl(url);
+            ui.postDelayed(officialWatch, 2_000);
+        } catch (RuntimeException e) { closeSongs(); nextSource(); } // no WebView on this TV
+    }
+    final Runnable officialWatch = new Runnable() { @Override public void run() {
+        final android.webkit.WebView w = songs;
+        if (w == null || officialUrl.isEmpty() || isFinishing()) return;
+        ui.postDelayed(this, 2_000);
+        w.evaluateJavascript(OfficialPlayer.WATCH_JS, raw -> {
+            if (w != songs || isFinishing()) return;
+            String t = raw == null ? "" : raw.replace("\"", "");
+            long now = System.currentTimeMillis();
+            boolean moving = !t.isEmpty() && !t.equals("null") && !t.equals(officialTime);
+            if (moving || !player.getPlayWhenReady()) officialMovedAt = now;
+            officialTime = t;
+            if (moving && !officialPlayed) {
+                officialPlayed = true; everReady = true; playedThisTune = true; readySince = now;
+                loading.setVisibility(View.GONE); bStatus.setVisibility(View.GONE); hideSlate(); slateRetries = 0;
+                SourceHealth.report(officialUrl, true);
+                tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar resmi jalan · " + Lean.mem());
+            }
+            if (now - officialMovedAt > 40_000L) officialFailed(w, "gambar tidak jalan");
+        });
+    } };
+    void officialFailed(android.webkit.WebView w, String why) {
+        ui.post(() -> {
+            if (w != songs || officialUrl.isEmpty() || isFinishing()) return;
+            tech.kousozo.tahoetv.core.DiagLog.add("live", "pemutar resmi gagal (" + why + ") → sumber berikutnya");
+            closeSongs(); nextSource();
+        });
+    }
+
+    /** The phone's rule for a failed segment or playlist: 0.5 s, 1 s, 1.5 s … eight times once the channel plays. An
+     *  answer that says no (403, 404) is not asked again, and a source that never started gets two more tries: the next
+     *  one is up in seconds instead of half a minute. */
+    private class QuickRetry extends androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy {
+        QuickRetry() { super(8); }
+        @Override public long getRetryDelayMsFor(LoadErrorInfo info) {
+            java.io.IOException e = info.exception;
+            if (e instanceof androidx.media3.common.ParserException || (!everReady && info.errorCount > 2)) return C.TIME_UNSET;
+            for (Throwable t = e; t != null; t = t.getCause()) if (t instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) {
+                int code = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) t).responseCode;
+                if (code >= 400 && code < 500 && code != 408 && code != 429) return C.TIME_UNSET;
+            }
+            return Math.min(500L * info.errorCount, 2_500L);
+        }
+    }
+
+    // ------------------------------------------------------------------ Channel 000's lower third
+
+    /** What is on 000 and who it is courtesy of, once the banner is gone and then every 10 minutes. */
+    LinearLayout third; TextView tNow, tTitle, tSource;
+    final Runnable hideThird = () -> { hideThird(); thirdIn(600_000); };
+    final Runnable showThird = this::showThird;
+    /** The ONCE loop and the channel's own stream have their branding in the picture. */
+    static boolean branded(String url) { return ONCE_URL.equals(url) || String.valueOf(url).endsWith("/channel000/live.m3u8"); }
+    void showThird() {
+        if (isFinishing() || !started || index < 0 || index >= list.size() || list.get(index) != ONCE_CHANNEL) return;
+        String title = Channel000.programTitle(), from = Channel000.programSource();
+        if (songs != null || title.isEmpty() || source >= order.size() || branded(order.get(source).getUrl())) return; // the ONCE loop
+        if (!everReady || guide.getVisibility() == View.VISIBLE || slate.getVisibility() == View.VISIBLE || osdShown() || (band != null && band.getAlpha() > 0.05f)) { thirdIn(3_000); return; }
+        String lang = TvViewer.get(this).getLanguage();
+        tNow.setText((Channel000.programLive() ? "LIVE  ·  " : "") + I18n.get(lang, "tv.third_now"));
+        tTitle.setText(title);
+        tSource.setText(I18n.get(lang, "tv.third_source", from)); tSource.setVisibility(from.isEmpty() ? View.GONE : View.VISIBLE);
+        third.setTranslationX(dp(-24)); third.animate().alpha(1).translationX(0).setDuration(Ui.MED).start();
+        ui.postDelayed(hideThird, 12_000);
+    }
+    void thirdIn(long ms) { ui.removeCallbacks(showThird); ui.postDelayed(showThird, ms); }
+    void hideThird() { ui.removeCallbacks(hideThird); third.animate().alpha(0).setDuration(Ui.MED).start(); }
+
+    /** ONCE's logo and the clock in the corner of channel 000's films, whenever nothing else is up. Never over YouTube's
+     *  player, whose page has its own bar. */
+    LinearLayout bug; android.widget.ImageView bugLogo; TextView bugClock; String bugShown = "";
+    final Runnable bugTick = this::bugTick;
+    void bugTick() {
+        if (isFinishing() || !started) return;
+        boolean on = index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL && songs == null && everReady && !Channel000.programTitle().isEmpty()
+                && source < order.size() && !branded(order.get(source).getUrl())
+                && guide.getVisibility() != View.VISIBLE && slate.getVisibility() != View.VISIBLE && !osdShown() && (band == null || band.getAlpha() <= 0.05f);
+        if (on) {
+            bugClock.setText(hm().format(java.time.Instant.now()));
+            String url = Channel000.logo();
+            if (!url.equals(bugShown)) {
+                bugShown = url; bugLogo.setImageResource(R.mipmap.ic_launcher);
+                Logos.fetchAsync(url, b -> { if (url.equals(bugShown)) bugLogo.setImageBitmap(b); });
+            }
+        }
+        else bugShown = ""; // a logo that failed to load is asked for again next time
+        bug.setVisibility(on ? View.VISIBLE : View.GONE);
+        ui.postDelayed(bugTick, 1_000);
+    }
+    LinearLayout buildBug() {
+        LinearLayout box = new LinearLayout(this); box.setGravity(Gravity.CENTER_VERTICAL); box.setAlpha(0.85f); box.setVisibility(View.GONE);
+        bugLogo = new android.widget.ImageView(this); bugLogo.setImageResource(R.mipmap.ic_launcher); bugLogo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams((int) dp(44), (int) dp(30)); il.setMarginEnd((int) dp(10)); box.addView(bugLogo, il);
+        bugClock = Ui.text(this, Ui.HEADLINE, 700, Color.WHITE); bugClock.setShadowLayer(dp(4), 0, dp(1), 0xFF000000); box.addView(bugClock);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        lp.setMarginEnd((int) dp(Ui.SAFE_SIDE)); lp.topMargin = (int) dp(28); box.setLayoutParams(lp);
+        return box;
+    }
+
+    LinearLayout buildThird() {
+        LinearLayout box = new LinearLayout(this);
+        box.setBackground(Ui.solidRound(0xD90D1514, dp(12)));
+        box.setPadding((int) dp(14), (int) dp(12), (int) dp(24), (int) dp(12));
+        View bar = new View(this); bar.setBackground(Ui.solidRound(Ui.ACCENT, dp(2)));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams((int) dp(4), -1); bl.setMarginEnd((int) dp(14));
+        box.addView(bar, bl);
+        LinearLayout text = new LinearLayout(this); text.setOrientation(LinearLayout.VERTICAL);
+        tNow = Ui.text(this, Ui.CAPTION, 700, Ui.ACCENT); tTitle = Ui.text(this, Ui.HEADLINE, 700, Ui.TEXT); tSource = Ui.text(this, Ui.CAPTION, 500, Ui.TEXT_2);
+        for (TextView t : new TextView[]{tNow, tTitle, tSource}) { t.setMaxWidth((int) dp(560)); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setSingleLine(true); text.addView(t); }
+        box.addView(text);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+        lp.setMarginStart((int) dp(Ui.SAFE_SIDE)); lp.bottomMargin = (int) dp(48);
+        box.setLayoutParams(lp); box.setAlpha(0);
+        return box;
+    }
 
     void dismissBanner() {
         ui.removeCallbacks(hideBanner);
@@ -988,7 +1331,7 @@ public class LiveTv extends Activity {
         sNum.setText(String.valueOf(index == 0 ? 0 : index));
         sName.setText(e.getName());
         Instant now = Instant.now();
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         DateTimeFormatter fmt = hm();
         sNow.setText(p != null ? fmt.format(p.getStart()) + "–" + fmt.format(p.getStop()) + "   " + p.getTitle()
@@ -1000,7 +1343,10 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(hideBand); ui.postDelayed(hideBand, 8000);
     }
 
+    boolean onceTuned() { return index >= 0 && index < list.size() && list.get(index) == ONCE_CHANNEL; }
+
     void showBanner() {
+        if (third.getAlpha() > 0) { hideThird(); thirdIn(600_000); } // the banner takes its place
         if (simple) { showBand(); return; }
         if (index < 0) return;
         String lang = TvViewer.get(this).getLanguage();
@@ -1022,7 +1368,7 @@ public class LiveTv extends Activity {
         buildUpNext();
         Ui.bindLogo(e.getChannel().getLogo(), logo, logoText, e.getName());
         Instant now = Instant.now();
-        List<Epg.Programme> s = epg == null ? new ArrayList<>() : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         Epg.Programme n = s.size() > (p != null ? 1 : 0) ? s.get(p != null ? 1 : 0) : null;
         DateTimeFormatter fmt = hm();
@@ -1217,9 +1563,12 @@ public class LiveTv extends Activity {
         return o;
     }
 
+    private int upNextIndex = -1; private List<LocalTv.Entry> upNextList;
     /** The next four channels under the controls, each with a small logo tile. */
     void buildUpNext() {
         if (upNext == null) return;
+        if (upNextIndex == index && upNextList == list && upNext.getChildCount() > 0) return; // every arrow press on the controls comes here: same channel, same cards
+        upNextIndex = index; upNextList = list;
         upNext.removeAllViews();
         String lang = TvViewer.get(this).getLanguage();
         int n = list.size();
@@ -1256,11 +1605,13 @@ public class LiveTv extends Activity {
     List<String> recent() { String v = prefs.getString("recent", ""); return v.isEmpty() ? new ArrayList<>() : new ArrayList<>(java.util.Arrays.asList(v.split("\n"))); }
     int previous = -1;
     View[] allRows = new View[0]; // the "Semua saluran" row of each channel, for focusing
-    static final int ROW_WINDOW = 60, ROW_STEP = 40;
+    static final int ROW_ABOVE = 12, ROW_FIRST = 8, ROW_AHEAD = 24, ROW_STEP = 16;
     boolean guideDirty = true;
-    int renderedEnd = 0;
+    ScrollView guideScroll;
+    int renderedStart = 0, renderedEnd = 0, rowsAt = 0; // the channels that have a row, and where those rows begin in [rows]
 
-    /** Guide: favourites, Terakhir ditonton, then a windowed slice of every channel (expanded on scroll/focus). */
+    /** Guide: favourites, Terakhir ditonton, then a slice of every channel around the one playing, grown both ways on scroll/focus.
+     *  It used to build every channel up to the playing one in one go: thousands of views on one key press (ANRs on v4.0.7). */
     void buildRows() {
         rows.removeAllViews();
         guideDirty = false;
@@ -1276,8 +1627,33 @@ public class LiveTv extends Activity {
         if (!recentRows.isEmpty()) { section(I18n.get(lang, "tv.live_recent_section")); for (int k : recentRows) rows.addView(row(k, now, fav)); }
         if (!favRows.isEmpty() || !recentRows.isEmpty()) section(I18n.get(lang, "home.all_channels"));
         allRows = new View[list.size()];
-        renderedEnd = 0;
-        ensureRowsThrough(Math.max(ROW_WINDOW, index + 25), now, fav);
+        rowsAt = rows.getChildCount();
+        renderedStart = renderedEnd = Math.max(0, Math.min(index, list.size()) - ROW_ABOVE);
+        ensureRowsThrough(Math.max(0, index) + ROW_FIRST, now, fav); // a screenful now, the rest between frames
+        guideScroll.setSmoothScrollingEnabled(renderedStart == 0);
+        ui.removeCallbacks(fillRows); ui.post(fillRows);
+    }
+
+    final Runnable fillRows = new Runnable() { @Override public void run() {
+        int want = Math.min(list.size(), Math.max(0, index) + ROW_AHEAD);
+        if (isFinishing() || isDestroyed() || guide.getVisibility() != View.VISIBLE || renderedEnd >= want) return;
+        ensureRowsThrough(Math.min(want, renderedEnd + 4));
+        ui.postDelayed(this, 24);
+    } };
+
+    /** More channels above the slice. The rows on screen keep their place: the scroll moves by exactly what was added. */
+    void prependRows() {
+        if (renderedStart == 0 || renderedStart >= allRows.length) return;
+        Instant now = Instant.now(); java.util.Set<String> fav = favs();
+        final View anchor = allRows[renderedStart]; final int before = anchor == null || !anchor.isLaidOut() ? -1 : anchor.getTop();
+        for (int n = 0; n < ROW_STEP && renderedStart > 0; n++) { int k = --renderedStart; allRows[k] = row(k, now, fav); rows.addView(allRows[k], rowsAt); }
+        if (before >= 0) rows.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                v.removeOnLayoutChangeListener(this);
+                if (anchor.getParent() == v) guideScroll.scrollBy(0, anchor.getTop() - before);
+                guideScroll.setSmoothScrollingEnabled(renderedStart == 0); // an animated scroll would undo the correction
+            }
+        });
     }
 
     void ensureRowsThrough(int target) { ensureRowsThrough(target, Instant.now(), favs()); }
@@ -1307,7 +1683,7 @@ public class LiveTv extends Activity {
         TextView sub = rowView.findViewWithTag("sub");
         if (sub != null) {
             Instant now = Instant.now();
-            List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+            List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
             Epg.Programme p = s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
             boolean reminded = next != null && Reminder.isSet(this, e.getChannel().getUrl(), next.getStart().toEpochMilli());
             sub.setTextColor(reminded ? Ui.ACCENT : Ui.TEXT_3);
@@ -1341,7 +1717,7 @@ public class LiveTv extends Activity {
         r.addView(num, new LinearLayout.LayoutParams((int) dp(34), -2));
         FrameLayout tile = new FrameLayout(this);
         android.graphics.drawable.GradientDrawable tg = new android.graphics.drawable.GradientDrawable(); tg.setColor(0xF5FFFFFF); tg.setCornerRadius(dp(8));
-        tile.setBackground(tg);
+        tile.setBackground(tg); tile.setTag(Ui.TILE);
         android.widget.ImageView iv = new android.widget.ImageView(this); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         iv.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
         TextView it = Ui.text(this, Ui.CAPTION, 800, Ui.INK); it.setShadowLayer(0, 0, 0, 0); it.setGravity(Gravity.CENTER);
@@ -1350,7 +1726,7 @@ public class LiveTv extends Activity {
         r.addView(tile, new LinearLayout.LayoutParams((int) dp(54), (int) dp(36)));
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
         TextView name = Ui.text(this, TvViewer.simpleMode(this) ? 20 : Ui.BODY, 600, Ui.TEXT); name.setText(e.getName()); name.setShadowLayer(0, 0, 0, 0);
-        List<Epg.Programme> s = epg == null ? null : epg.schedule(e.getName(), now, e.getChannel().getTvgId());
+        List<Epg.Programme> s = Epg.of(epg).schedule(e.getName(), now, e.getChannel().getTvgId());
         Epg.Programme p = s != null && !s.isEmpty() && !s.get(0).getStart().isAfter(now) ? s.get(0) : null;
         Epg.Programme nx = null;
         if (s != null) for (Epg.Programme q : s) if (q.getStart().isAfter(now)) { nx = q; break; }
@@ -1369,7 +1745,10 @@ public class LiveTv extends Activity {
         r.addView(star);
         r.setContentDescription(k + ". " + e.getName() + ", " + sub.getText());
         r.setOnFocusChangeListener((v, f) -> {
-            if (f && k + 20 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
+            if (f && v == (k < allRows.length ? allRows[k] : null)) { // a ★ / recent copy says nothing about the slice
+                if (k + 10 >= renderedEnd && renderedEnd < list.size()) ensureRowsThrough(renderedEnd + ROW_STEP);
+                if (k - 8 <= renderedStart) prependRows();
+            }
             v.setBackground(f ? new GlassDrawable(dp(Ui.R_SMALL), Ui.GLASS_FOCUS, dp(1)) : null);
             v.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.FAST).start();
         });
@@ -1403,6 +1782,7 @@ public class LiveTv extends Activity {
     }
 
     void toggleFav(int k) {
+        if (k < 0 || k >= list.size()) return; // no channel yet
         String lang = TvViewer.get(this).getLanguage();
         String u = list.get(k).getChannel().getUrl();
         java.util.Set<String> f = favs();
@@ -1415,8 +1795,8 @@ public class LiveTv extends Activity {
     void openGuide() {
         pendingCenterKey = false;
         guide.setVisibility(View.VISIBLE);
-        if (guideDirty || allRows.length != list.size()) buildRows();
-        ensureRowsThrough(Math.max(ROW_WINDOW, index + 25));
+        if (guideDirty || allRows.length != list.size() || index < renderedStart || index >= renderedEnd + ROW_AHEAD) buildRows();
+        else ensureRowsThrough(index + ROW_FIRST);
         if (index >= 0 && index < allRows.length && allRows[index] != null) allRows[index].requestFocus();
     }
 
@@ -1852,16 +2232,14 @@ public class LiveTv extends Activity {
         TextView primary = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         primary.setSingleLine(false); primary.setGravity(Gravity.CENTER);
         primary.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? ("id".equals(lang) ? "Koneksi internet terputus. Periksa Wi-Fi atau jaringan TV Anda."
-                        : "Internet connection lost. Check your TV's Wi-Fi or network.")
+                ? I18n.get(lang, "offline.lost")
                 : tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries));
         slMessages.addView(primary);
         TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_3);
         sub.setSingleLine(false); sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, (int) dp(14), 0, 0);
         sub.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? ("id".equals(lang) ? "Siaran akan otomatis tersambung kembali begitu internet aktif, atau tekan OK untuk coba lagi."
-                        : "Broadcast will resume automatically once internet returns, or press OK to retry.")
+                ? I18n.get(lang, "offline.resume")
                 : (tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", "")));
         slMessages.addView(sub);
 
@@ -1946,7 +2324,7 @@ public class LiveTv extends Activity {
         final int seq = ++tuneSeq;
         final long zapGen = tech.kousozo.tahoetv.core.StreamSelector.newZapGeneration();
         if (raw.size() <= 1) {
-            order = SourceHealth.order(raw);
+            order = withOfficial(e, SourceHealth.order(raw));
             source = 0;
             play();
         } else {
@@ -1954,7 +2332,7 @@ public class LiveTv extends Activity {
                 List<M3u.Channel> ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, 2500, zapGen);
                 runOnUiThread(() -> {
                     if (seq == tuneSeq && !isFinishing()) {
-                        order = ranked;
+                        order = withOfficial(e, ranked);
                         source = 0;
                         play();
                     }
@@ -2053,12 +2431,13 @@ public class LiveTv extends Activity {
 
     private android.net.ConnectivityManager.NetworkCallback netCallback;
 
-    boolean started;
+    boolean started, songsLeft, officialLeft;
     int pendingTune = -1;
 
     @Override protected void onStop() {
         super.onStop();
-        started = false;
+        started = false; ui.removeCallbacks(bugTick); ui.removeCallbacks(c000Wait); ui.removeCallbacks(showThird); hideThird();
+        if (songs != null) { officialLeft = !officialUrl.isEmpty(); songsLeft = !officialLeft; closeSongs(); } // a web player never runs unseen
         if (netCallback != null) {
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCallback); } catch (Exception ignored) {}
             netCallback = null;
@@ -2081,7 +2460,8 @@ public class LiveTv extends Activity {
         ui.removeCallbacks(parkPlayer);
         if (!parked || player == null) return;
         parked = false; timeshifted = false; lastPos = -1; stuckSince = System.currentTimeMillis();
-        if (playOnStart) { playOnStart = false; play(); return; }
+        if (playOnStart) { playOnStart = false; songsLeft = officialLeft = false; play(); return; }
+        if (player.getMediaItemCount() == 0) return; // a web player was on: it comes back by itself, and an empty player would only report its end
         player.prepare(); if (player.isCurrentMediaItemLive()) player.seekToDefaultPosition();
     }
     @Override protected void onRestart() {
@@ -2096,10 +2476,12 @@ public class LiveTv extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
-        started = true;
-        live = this;
+        started = true; thirdIn(9_000); ui.removeCallbacks(bugTick); ui.post(bugTick); ui.removeCallbacks(c000Wait); ui.postDelayed(c000Wait, 15_000);
         unpark();
-        if (pendingTune >= 0 && player != null) { int i = pendingTune; pendingTune = -1; tune(i); recordWhenReady(getIntent()); }
+        if (songsLeft) { songsLeft = false; ui.post(c000Next); }
+        if (officialLeft) { officialLeft = false; if (player != null && pendingTune < 0) play(); }
+        live = this;
+        if (pendingTune >= 0 && player != null) { int i = pendingTune; String[] later = wantedLater; pendingTune = -1; tune(i); wantedLater = later; recordWhenReady(getIntent()); }
         try {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm != null && netCallback == null) {
@@ -2126,13 +2508,14 @@ public class LiveTv extends Activity {
         if (level < android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) return;
         Logos.trim(level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
         if (guide != null && guide.getVisibility() != View.VISIBLE && rows != null && allRows != null) {
-            rows.removeAllViews(); allRows = new View[allRows.length]; renderedEnd = 0; guideDirty = true;
+            rows.removeAllViews(); allRows = new View[allRows.length]; renderedStart = renderedEnd = 0; guideDirty = true;
         }
         tech.kousozo.tahoetv.core.DiagLog.add("live", "memori menipis (level " + level + ") → cache dilepas · " + Lean.mem());
     }
 
     @Override protected void onDestroy() {
-        Live.leaveGuide(this); Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
+        closeSongs();
+        Live.leaveGuide(this); Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).putString("smooth", smooth.save()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile
 

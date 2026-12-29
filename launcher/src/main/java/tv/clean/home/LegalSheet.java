@@ -19,7 +19,7 @@ final class LegalSheet extends FrameLayout implements Sheet {
     LegalSheet(Home h, String doc) {
         super(h);
         float d = Ui.dp(h, 1);
-        setBackgroundColor(0xFC080A10);
+        setBackground(Look.page(getContext(), 0xFC080A10));
         String lang = TvViewer.get(h).getLanguage();
         Ui.crumb(this, R.drawable.ic_info, I18n.get(lang, "legal." + doc + "_title"));
 

@@ -12,6 +12,7 @@ public interface Host {
     FrameLayout layer();            // the full-screen Home layer components add their views to
     float px(float dp);
     int screenW(); int screenH(); int margin();
+    int floor();                    // where the dock begins
     String lang();
     TextView label(float sizeSp, int weight, int color);
     JSONObject weatherNow();        // Open-Meteo "current", or null
@@ -21,4 +22,5 @@ public interface Host {
     String nextPrayerCountdown();   // "1 h 28 m", or ""
     JSONObject phoneMedia();        // what the paired phone is playing, or null
     java.util.TimeZone zone();
+    java.util.List<String[]> modules(); // what the widgets show, in order: {type, heading, large line, second line, more lines…}
 }

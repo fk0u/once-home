@@ -14,11 +14,13 @@ object M3u {
                        val catchup: String? = null, val catchupSource: String? = null) {
         /** Stable identifier across stream URL rotations: normalized tvg-id when available, otherwise name slug. */
         val channelId: String
-            get() = tvgId?.trim()?.lowercase()?.replace(Regex("[^a-z0-9._-]+"), "-")?.trim('-')?.takeIf { it.isNotEmpty() }
+            get() = tvgId?.trim()?.lowercase()?.replace(NOT_ID, "-")?.trim('-')?.takeIf { it.isNotEmpty() }
                 ?: slug(name)
 
         /** True when this stream points to an MPEG-DASH (`.mpd`) manifest. */
         val isDash: Boolean get() = Drm.isDash(url, drmType, manifestType)
+        /** Needs a licence server, which often refuses: a source without one goes first. A key in the playlist itself needs none. */
+        val licensed: Boolean get() = Drm.licenseUrl(drmKey) != null || (isDash && !drmType.isNullOrBlank() && drmKey.isNullOrBlank())
     }
 
     /** Metadata parsed from `#EXTM3U` header directives (EPG XMLTV guide URL, catchup mode, auto-refresh interval). */
@@ -130,8 +132,10 @@ object M3u {
 
     @JvmStatic
     fun slug(name: String): String =
-        LocalTv.cleanName(name).lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "ch" }
+        LocalTv.cleanName(name).lowercase().replace(NOT_SLUG, "-").trim('-').ifEmpty { "ch" }
 
+    private val NOT_ID = Regex("[^a-z0-9._-]+")
+    private val NOT_SLUG = Regex("[^a-z0-9]+")
     private val attr = Regex("""([\w-]+)="([^"]*)"""")
 
     /** `"https://x/"` → `https://x/`: some playlists quote option values, and the quotes then went out in the header. */

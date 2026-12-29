@@ -167,6 +167,7 @@ object PushHelper {
     }
 
     fun openUpdateModal(c: Context) {
+        if (!BuildConfig.SELF_UPDATE) return // the store's own app shows its updates
         if (latestRelease != null) {
             showUpdateModal = true
         } else {
@@ -389,7 +390,7 @@ fun NotificationInboxSheet(onDismiss: () -> Unit) {
                 Icon(Icons.Rounded.Notifications, null, tint = Tahoe.Accent)
                 Spacer(Modifier.width(8.dp))
                 Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "push.inbox_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                TextButton({ PushHelper.checkUpdateModal(c) }) {
+                if (BuildConfig.SELF_UPDATE) TextButton({ PushHelper.checkUpdateModal(c) }) {
                     Text(tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "update.check_btn"), color = Tahoe.Accent)
                 }
             }

@@ -10,7 +10,7 @@ VERSION = "0.460.0"
 ICONS = """sun moon cloud cloud-sun cloud-moon cloud-fog cloud-rain cloud-drizzle cloud-lightning snowflake
 sparkles smartphone settings house wifi bluetooth image volume-2 play pause skip-forward skip-back gamepad-2
 bell bell-off chevron-left calendar moon-star lightbulb power fan thermometer info trash-2 pin pin-off
-arrow-left-right music mic clock user users layout-grid tv""".split()
+arrow-left-right music mic clock user users layout-grid tv screen-share""".split()
 OUT = pathlib.Path(__file__).resolve().parent.parent / "launcher/src/main/res/drawable"
 
 
@@ -18,11 +18,16 @@ def num(v): return float(v or 0)
 def fmt(x): return ("%.3f" % x).rstrip("0").rstrip(".")
 
 
+def plain(d):
+    """"m7 7 10 10" -> "m7 7l10 10": Android 6 drops the lines that follow a move without a command of their own."""
+    return re.sub(r"([mM])(\s*-?[\d.]+?(?:\s*,\s*|\s+|(?=-))-?(?:\d+\.?\d*|\.\d+))\s*,?\s*(?=[-.\d])", lambda m: m[1] + m[2] + ("l" if m[1] == "m" else "L"), d)
+
+
 def to_path(el):
     tag = el.tag.split("}")[-1]
     a = el.attrib
     if tag == "path":
-        return a["d"]
+        return plain(a["d"])
     if tag == "circle":
         cx, cy, r = num(a.get("cx")), num(a.get("cy")), num(a["r"])
         return f"M{fmt(cx - r)},{fmt(cy)} a{fmt(r)},{fmt(r)} 0 1,0 {fmt(2 * r)},0 a{fmt(r)},{fmt(r)} 0 1,0 {fmt(-2 * r)},0"

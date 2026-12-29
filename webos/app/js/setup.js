@@ -137,23 +137,27 @@
     function onoff(v) { return v ? app.S.on : app.S.off; }
     function rows() {
       var S = app.S, c = app.cfg;
-      return [
+      return [ // a lone text is a group's heading
+        [S.grpYou],
         [S.setProfile, c.name || S.unset, function () { text(app, S.setProfile, c.name, false, function (v) { c.name = v; changed(); }); }],
         [S.switchProfile, app.profileName() || S.owner, function () { app.switchProfile(); }],
         [S.setLang, Text.NAMES[c.lang], function () { choose(app, S.setLang, Text.LANGS.map(function (l) { return [l, Text.NAMES[l]]; }), c.lang, function (l) { c.lang = l; app.saveCfg(); app.relabel(); }); }],
         [S.setCity, c.city || S.unset, function () { city(app, function (found) { setCity(app, found); changed(); app.ambient(); }); }],
         [S.setPrayer, onoff(c.prayer), function () { c.prayer = !c.prayer; changed(); app.ambient(); }],
+        [S.setAsk, onoff(c.askProfile), function () { c.askProfile = !c.askProfile; changed(); }],
+        [S.setPin, c.pin ? '••••' : S.unset, function () { var set = function () { pin(app, S.pinNew, function (v) { c.pin = v; changed(); app.toast(S.pinSaved); }); }; if (c.pin) pin(app, S.pin, function (v) { if (v === c.pin) set(); else app.toast(S.pinWrong); }); else set(); }],
+        [S.setKids, c.kidsMinutes ? Text.fill(S.minutes, c.kidsMinutes) : S.off, function () { app.withPin(function () { choose(app, S.setKids, [0, 30, 60, 90, 120, 180].map(function (m) { return [m, m ? Text.fill(S.minutes, m) : S.off]; }), c.kidsMinutes, function (m) { c.kidsMinutes = m; changed(); }); }); }],
+        [S.grpChannels],
         [S.setCountries, c.countries.join(', '), function () { choose(app, S.setCountries, countryOptions(), c.countries, function (v) { c.countries = v.length ? v : ['ID']; changed(true); }, true); }],
         [S.setCats, c.cats.map(function (x) { return S.cats[x]; }).join(', ') || S.unset, function () { choose(app, S.setCats, catOptions(app), c.cats, function (v) { c.cats = v; changed(); app.resort(); }, true); }],
         [S.setSort, S[c.sort === 'asc' ? 'sortAsc' : c.sort === 'desc' ? 'sortDesc' : 'sortPopularity'], function () { c.sort = c.sort === 'popularity' ? 'asc' : c.sort === 'asc' ? 'desc' : 'popularity'; changed(); app.resort(); }],
-        [S.setLatency, S.latency[c.latency] || S.latency.standard, function () { var o = ['low', 'standard', 'stable'], i = o.indexOf(c.latency); c.latency = o[((i < 0 ? 1 : i) + 1) % o.length]; changed(); }],
         [S.setPlaylist, c.playlist || S.builtIn, function () { text(app, S.setPlaylist, c.playlist, true, function (v) { if (v && !/^https?:\/\//i.test(v)) return app.toast(S.badUrl); c.playlist = v; changed(true); }); }],
         [S.setReload, null, function () { app.toast(S.reloading); app.reload(); }],
-        [S.setAsk, onoff(c.askProfile), function () { c.askProfile = !c.askProfile; changed(); }],
+        [S.grpWatching],
         [S.setPreview, onoff(c.preview), function () { c.preview = !c.preview; if (!c.preview) window.TahoePreview.clear(); changed(); }],
-        [S.setPin, c.pin ? '••••' : S.unset, function () { var set = function () { pin(app, S.pinNew, function (v) { c.pin = v; changed(); app.toast(S.pinSaved); }); }; if (c.pin) pin(app, S.pin, function (v) { if (v === c.pin) set(); else app.toast(S.pinWrong); }); else set(); }],
-        [S.setKids, c.kidsMinutes ? Text.fill(S.minutes, c.kidsMinutes) : S.off, function () { app.withPin(function () { choose(app, S.setKids, [0, 30, 60, 90, 120, 180].map(function (m) { return [m, m ? Text.fill(S.minutes, m) : S.off]; }), c.kidsMinutes, function (m) { c.kidsMinutes = m; changed(); }); }); }],
+        [S.setLatency, S.latency[c.latency] || S.latency.standard, function () { var o = ['low', 'standard', 'stable'], i = o.indexOf(c.latency); c.latency = o[((i < 0 ? 1 : i) + 1) % o.length]; changed(); }],
         [S.setHistory, null, function () { app.clearHistory(); app.toast(S.cleared); }],
+        [S.grpApp],
         [S.setUpdate, app.version + ' · ' + app.updateSource(), function () { app.checkUpdate(true); }],
         [S.setAuto, onoff(c.autoUpdate), function () { c.autoUpdate = !c.autoUpdate; changed(); }],
         [S.setReports, onoff(c.crashReports !== false), function () { c.crashReports = c.crashReports === false; changed(); }]
@@ -166,7 +170,8 @@
       mount: function (page) { head = add(el('div', 'head'), el('h1', null, app.S.settings)); add(page, head, add(el('div', 'viewport'), body)); },
       draw: function (show) {
         var r = nav.r; nav.reset(); clear(body);
-        rows().forEach(function (x, i) { option(nav, body, i, x[0], x[1], x[2]); });
+        var i = 0;
+        rows().forEach(function (x) { if (x.length === 1) body.appendChild(el('h2', null, x[0])); else option(nav, body, i++, x[0], x[1], x[2]); });
         nav.r = r; nav.focus(show);
       },
       key: function (k) { var r = nav.key(k); return r === 'up' ? true : r; }

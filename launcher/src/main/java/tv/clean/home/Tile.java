@@ -41,7 +41,7 @@ final class Tile extends FrameLayout {
         boolean tall = h > w * 0.6f; // Classic ribbon tiles: the whole logo on its own colour, never cropped
         image.setScaleType(tall ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         image.setImageDrawable(app.banner);
-        if (app.module != null) image.setAlpha(0.4f); // not installed yet: dimmed until OK installs it
+        if (app.module != null) image.setAlpha(0.6f); // not installed yet: dimmed until OK installs it
         image.setBackgroundColor(app.icon ? 0 : tall && app.banner != null ? (Ui.average(app.banner) | 0xFF000000) : 0xFF2C2C2E);
         if (app.icon) image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         Ui.clip(image, radius);
@@ -74,7 +74,7 @@ final class Tile extends FrameLayout {
         if (Cfg.lite(getContext())) { // no animators, no elevation shadow, no glow or shine: just the ring
             animate().cancel(); setScaleX(s); setScaleY(s); setTranslationZ(0);
             glow.setAlpha(0f);
-            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusRing(getContext(), radius));
+            if (focused && ring.getBackground() == null) ring.setBackground(Ui.focusFrame(getContext(), radius));
             ring.setAlpha(focused ? 1f : 0f);
             return;
         }
@@ -84,7 +84,7 @@ final class Tile extends FrameLayout {
         glow.animate().alpha(focused ? 1f : 0f).setDuration(d).setInterpolator(Ui.out()).start();
         if (focused) {
             boolean hc = Ui.highContrast(getContext()); // rebuilt only when the high-contrast setting flips
-            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusRing(getContext(), radius)); ring.setTag(hc); }
+            if (ring.getBackground() == null || !Boolean.valueOf(hc).equals(ring.getTag())) { ring.setBackground(Ui.focusFrame(getContext(), radius)); ring.setTag(hc); }
             ring.animate().alpha(1f).setDuration(d).setInterpolator(Ui.out()).start();
         } else {
             ring.animate().alpha(0f).setDuration(d).setInterpolator(Ui.out()).start();
@@ -187,6 +187,29 @@ final class Tile extends FrameLayout {
         }
         Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG); rim.setStyle(Paint.Style.STROKE); rim.setStrokeWidth(2); rim.setColor(0x33FFFFFF);
         cv.drawRoundRect(sq, r, r, rim);
+        return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+    }
+
+    /** Clean's dock: the app's icon filling a square to its edges; a round or small icon sits on its own colour. */
+    static Drawable square(Context c, Drawable icon) {
+        int S = 168;
+        Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bm);
+        if (icon == null) { cv.drawColor(0xFF3A3A3C); return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm); }
+        if (android.os.Build.VERSION.SDK_INT >= 26 && icon instanceof android.graphics.drawable.AdaptiveIconDrawable) { // both layers, without the launcher's mask
+            android.graphics.drawable.AdaptiveIconDrawable a = (android.graphics.drawable.AdaptiveIconDrawable) icon;
+            for (Drawable l : new Drawable[]{a.getBackground(), a.getForeground()}) if (l != null) { int o = S / 5; l.setBounds(-o, -o, S + o, S + o); l.draw(cv); }
+            return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+        }
+        icon.setBounds(0, 0, S, S); icon.draw(cv);
+        boolean full = Color.alpha(bm.getPixel(S / 12, S / 12)) > 200 && Color.alpha(bm.getPixel(S - S / 12, S - S / 12)) > 200;
+        if (!full) {
+            bm.eraseColor(0); int avg = Ui.average(icon) | 0xFF000000;
+            cv.drawColor(blend(avg, Ui.luminance(avg) > 0.6 ? 0xFFFFFFFF : 0xFF1C1C1E, 0.55f));
+            int w = icon.getIntrinsicWidth(), h = icon.getIntrinsicHeight(), box = Math.round(S * 0.72f), iw = box, ih = box;
+            if (w > 0 && h > 0 && w != h) { if (w > h) ih = box * h / w; else iw = box * w / h; }
+            icon.setBounds((S - iw) / 2, (S - ih) / 2, (S + iw) / 2, (S + ih) / 2); icon.draw(cv);
+        }
         return new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
     }
 

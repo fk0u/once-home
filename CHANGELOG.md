@@ -5,9 +5,173 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+### Tampilan TV
+- **TV: tema berlaku untuk seluruh ONCE.** Pengaturan, Pusat Kontrol, pilih profil, layar PIN, jadwal, cuaca, dan halaman lainnya kini punya tata letak dan warna sendiri di Material Flow, Clean, dan Classic.
+- **TV: Beranda Clean yang baru.** Isinya jam besar di tengah, satu tombol Pusat Kontrol di pojok, dan satu baris ikon aplikasi di atas wallpaper. Bilah atas yang lama sudah tidak ada: Wi-Fi ada di Pusat Kontrol, Pengaturan ada di dock.
+- **Tema saya.** Pilih tema siap pakai atau rancang sendiri di Setelan → Tampilan → Tema saya. Dari HP atau laptop, atur warna, sudut, huruf, dan bagian yang tampil, atau tulis CSS-nya dari template. Temanya bisa disimpan, diunduh, dan dibagikan sebagai berkas .css.
+- **TV: paket ikon dan banner ONCE.** 98 aplikasi populer, dari YouTube, Netflix, dan Vidio sampai VLC dan Plex, digambar ulang dengan satu gaya. Pilih ONCE Warna, Gelap, atau Terang di Setelan → Tampilan → Ikon dan banner, dan lihat contohnya langsung dengan aplikasi di TV-mu. Satu aplikasi juga bisa diatur sendiri: tahan OK di aplikasinya. Bawaannya tetap banner asli; paket ini mengisi aplikasi yang tidak punya.
+- TV: aplikasi yang sedang dipilih tampil dengan latar berwarna dan lambangnya yang besar, dan warna ubinnya tidak lagi memudar.
+- TV: aplikasi yang tidak punya banner mendapat banner dengan warna dan ikonnya sendiri. ONCE Live, Music, dan Karkade punya gambar khas masing-masing. Banner asli aplikasi tetap dipakai.
+- TV: Material Flow lebih rapi. Banner utama, kartu saluran, dan halaman detail memakai warna logo salurannya, dan banner aplikasi tampil utuh.
+- **Modul Beranda.** Tambah kartu ke Beranda TV: jam negara lain, hitung mundur, catatan, berita dari situs pilihanmu (RSS atau JSON), jadwal bola, acara yang sedang tayang, dan kurs. Urutkan, ubah, atau lepas dari TV atau dari HP. Berlaku di semua tema.
+- **Pilih tampilan dengan pratinjau besar.** Tema Beranda dan tampilan ONCE Live kini dipilih dari pratinjau sebesar layar, jadi hasilnya terlihat sebelum dipakai.
+- **TV: tema Nothing.** Hitam putih, huruf titik, dan satu warna merah. Beranda berisi jam analog, tanggal, jadwal sholat, status Wi-Fi, pintasan input, Timer tidur, dan satu deret aplikasi; tanpa rekomendasi film. Ada sisi gelap dan terang, dan ikon aplikasi bisa hitam putih atau asli. Pilih di Setelan → Tampilan → Tampilan Beranda, atau di awal pemasangan.
+- TV: tema Nothing punya jam layar penuh, yang juga jadi screensaver-nya. Jamnya bergeser tiap menit supaya layar OLED aman.
+- TV: tema Clean kini juga bisa dipilih di awal pemasangan.
+- TV: tombol **Gambar** di Pusat Kontrol membuka setelan layar TV, lengkap dengan resolusi yang sedang dipakai.
+
+### Dari HP ke TV
+- **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
+- **Foto dan video dari iPhone, iPad, atau Mac ke TV, tanpa aplikasi.** Pindai kode QR di TV (Setelan → Jaringan & HP → Transmisikan ke TV ini), lalu pilih foto dan video di Safari. Di Mac, buka alamat yang tampil di TV, ketik kodenya, dan bisa langsung taruh berkasnya di halaman itu. Tidak ada yang disimpan di TV, dan halamannya perlu tetap terbuka selama diputar. HP Android dan laptop Windows juga bisa.
+- TV: halaman **Transmisikan ke TV ini** di Setelan → Jaringan & HP. Isinya cara menampilkan foto dan video lewat ONCE, dan penerima yang ditemukan di TV itu, seperti Google Cast atau AirPlay, dengan langkah untuk iPhone, Android, dan laptop.
+- **Transmisi layar dari HP Android (beta).** Apa pun yang tampil di HP ikut tampil di TV, lengkap dengan suaranya di Android 10 ke atas. Buka dari tab Remote, atau dari Profil → Transmisi layar. Cukup masukkan kode dari TV sekali, dan tombol Kembali di TV selalu menghentikannya. Gambarnya terenkripsi dan tidak keluar dari Wi-Fi rumah. Netflix dan sejenisnya tampil hitam, dan suara Chrome tetap keluar dari HP, karena aplikasinya melarang. Tidak bisa di profil Anak.
+- **Foto profil dan wallpaper dari HP**, lewat aplikasi atau kode QR di TV tanpa memasang aplikasi.
+- **Skrip debloat yang aman** (`tools/debloat.sh`). Menampilkan dulu apa yang bisa dimatikan di TV-mu, lalu mematikannya kalau kamu minta. Paket penting selalu ditolak, dan semuanya bisa dinyalakan lagi dengan satu perintah.
+- **HP: Legakan TV.** Matikan aplikasi bawaan TV yang tidak pernah dibuka, langsung dari HP (Profil → Legakan TV). Yang aman dimatikan dipisah dari yang mungkin masih kamu pakai, tidak ada yang dihapus, dan semuanya bisa dinyalakan lagi di halaman yang sama. Bisa juga mengosongkan cache semua aplikasi. Butuh USB debugging di TV.
+
+- **Transmisi layar dari MacBook dan laptop (beta).** Di aplikasi komputer, buka Cast, pilih TV, lalu pilih layar, jendela, atau tab di browser. Gambar dan suaranya tampil di TV lewat Wi-Fi yang sama. Butuh Chrome atau Edge versi baru.
+- **Terima cast dari aplikasi lain (beta).** ONCE kini penerima DLNA: aplikasi di Android, iPhone, dan komputer yang bisa memutar ke DLNA menemukan TV-mu dan mengirim video, musik, atau foto. Bisa dimatikan di Setelan → Jaringan & HP.
+- **Aplikasi baru: ONCE Cast.** Satu layar penerima dengan nama TV, kode QR, dan alamat untuk mengirim dari HP atau komputer. Ada sebagai ubin di Beranda ONCE, dan sebagai APK sendiri untuk TV yang tetap memakai layar utama bawaannya. APK itu menerima selama aplikasinya terbuka.
+- **Kirim tautan ke TV.** Tempel tautan video atau halaman di aplikasi HP, aplikasi komputer, atau halaman kirim di browser. Di Android bisa juga lewat Bagikan → ONCE.
+- Layar iPhone belum bisa ditransmisikan lewat ONCE karena Apple hanya mengizinkannya lewat AirPlay; foto, video, dan tautan dari iPhone tetap bisa.
+
+### Remote dan kendali
+- **Sambungkan HP cukup dengan kode.** TV menampilkan kode, HP memasukkannya, dan HP itu langsung tersambung. Cukup sekali, tanpa menunggu izin di TV.
+- **Remote HP berfungsi di semua aplikasi (beta).** Di Android TV dan Google TV, HP dan layanan remote bawaan TV disambungkan sekali dengan kode. Setelah itu tombol arah, OK, Kembali, Home, volume, dan daya berfungsi di aplikasi mana pun, tanpa izin Aksesibilitas. Kursor touchpad tetap butuh izin itu sekali.
+- **Sumber TV di Beranda.** Port HDMI, konsol game, dekoder, dan antena tampil sebagai modul di Beranda beserta yang sedang tersambung, dan bisa dipilih dari remote HP. TV Box dan stick tidak punya port seperti ini.
+- **TV: Kenali remote.** ONCE mengenali perangkatmu dan menggambar remote aslinya, dari Xiaomi, Chromecast, TCL, Sony, dan Polytron sampai STB IndiHome dan TV box. Tekan tombolnya, dan tombol itu menyala di gambar beserta fungsinya di ONCE. Ada di Setelan → Perangkat, dan remote yang sama menyambut saat ONCE baru dipasang. Tombol yang belum dikenal tercatat di log TV.
+- **HP lebih cepat menemukan TV dan tersambung.** Di sebagian jaringan rumah, TV butuh lebih dari 4 detik untuk menjawab setiap permintaan dari HP, sampai kadang tidak ditemukan. Sekarang langsung dijawab.
+- Remote HP: tahan tombol arah untuk mengulang, tahan OK untuk opsi, dan mode geser.
+- **Cari remote yang hilang.** Dari HP, TV memancing remote dan memberi tahu begitu remotenya bergerak atau ditekan, dan HP mencatat di mana terakhir ditemukan. Remote inframerah tidak bisa dilacak; HP bisa dipakai sebagai gantinya. Sebaliknya, TV bisa membunyikan HP yang hilang.
+- **HP jadi touchpad untuk TV (beta).** Geser untuk menggerakkan kursor, ketuk untuk membuka, dan pakai dua jari untuk menggulir, ke samping juga bisa. Ketuk kolom teks di TV, dan papan ketik HP langsung terbuka. Cukup izinkan ONCE sekali di TV, tanpa opsi pengembang; HP membuka halaman izinnya dan lanjut sendiri. Bisa juga dari browser HP, tanpa memasang aplikasi. Butuh TV Android 7 ke atas. Aplikasi yang hanya dibuat untuk remote bisa mengabaikannya, dan kursor tidak bisa dipakai di profil Anak.
+- **HP jadi gamepad untuk TV (beta).** Berlaku di permainan yang menerima gamepad. Butuh debugging di TV.
+- HP: tombol Ketik di tab Remote langsung membuka papan ketik, dan tombol kirimnya menekan cari atau lanjut di TV.
+- **Remote Bluetooth (beta).** HP bisa mengendalikan TV tanpa Wi-Fi, di aplikasi apa pun. Pasangkan sekali lewat setelan Bluetooth TV. Butuh Android 9 ke atas, dan tidak semua merek HP mendukungnya.
+- HP: remote ONCE lebih cepat dibuka lewat widget, tombol di panel cepat, dan menu tahan di ikon aplikasi.
+- TV: **tombol Kembali mundur satu langkah.** Dari halaman di dalam halaman, Kembali membuka halaman sebelumnya, tidak lagi langsung ke Beranda.
+- TV: **port HDMI dan AV jadi ubin** di Semua aplikasi, jadi PS4 atau dekoder bisa disematkan ke Dock dan dibuka sekali tekan (#323). TV Box dan stick tidak punya port seperti ini.
+
+### ONCE di TV LG dan Samsung
+- **Pasang ONCE di TV LG dari HP (beta).** Aplikasi HP memandu langkah di TV satu per satu, lalu mengirim dan memasang ONCE sendiri. Tidak perlu komputer.
+- **Pasang ONCE alpha di TV Samsung dari HP.** Panduannya lengkap di aplikasi HP. Samsung mewajibkan sertifikat atas akunmu sendiri, yang dibuat sekali di komputer; setelah itu cukup dari HP. Belum dicoba di TV Samsung sungguhan.
+
+### Film, musik, dan info harian
+- **Tonton di mana.** Cari film atau serial dan lihat layanan resmi yang menayangkannya di negaramu: gratis, langganan, sewa, atau beli. Pilih layanannya, dan ONCE membuka aplikasinya. Ada di Pusat Kontrol, di Pustaka, dan di Pencarian TV. Di HP ada di Profil, dan judulnya bisa langsung dibuka di TV.
+- TV: **lirik lagu yang sedang diputar di HP**, berjalan mengikuti lagunya. Buka dari Pusat Kontrol saat HP memutar musik.
+- HP: halaman **Lagu dan lirik** untuk mencari lagu, membaca liriknya, dan mencarinya di YouTube TV.
+- TV dan HP: **Kurs dan pasar** berisi dolar AS, dolar Singapura, ringgit, riyal, dan Bitcoin dalam rupiah, serta angka IHSG. Hanya tampil kalau negaramu Indonesia.
+- **TV: Media saya.** Putar video, musik, dan foto yang ada di TV atau di USB, lengkap dengan antrean dan slide show. Ada di Pusat Kontrol. TV bertanya dulu sebelum ONCE boleh membaca berkasnya, dan tidak ada yang dikirim ke mana pun.
+- **TV: jadwal sholat tetap ada tanpa internet.** ONCE menghitungnya sendiri di TV, dengan metode Kemenag RI atau metode lain pilihanmu. Pilihan kota Indonesia bertambah jadi 40.
+
+### Bola
+- **Utamakan bola.** Kalau dinyalakan, pertandingan terdekat dan saluran yang menayangkannya tampil duluan di Beranda. Ada juga halaman Jadwal bola di Pusat Kontrol.
+- **Pengingat tayang.** TV mengingatkan 10 menit sebelum pertandingan mulai, lengkap dengan salurannya. Untuk film dan serial, TV memberi tahu saat judulnya sudah ada di layanan resmi, lengkap dengan nama layanannya.
+- **Jadwal dan hasil bola voli** di panel pertandingan: liga putri Korea, serta liga putra dan putri Italia (#272). Pertandingan selesai yang skornya belum ada tidak lagi ditampilkan sebagai hasil.
+
+### Saluran 000
+- Saluran 000: film dan dokumenter yang tidak bisa diputar kini diganti iklan, jadwal, dan musik ONCE sampai acara berikutnya. Layarnya tidak lagi kosong.
+- Saluran 000: sebelum setiap acara ada pengantar "Sesaat lagi Anda akan menyaksikan" dengan nama acaranya, suara penyiar, musik, dan beberapa detik cuplikan acaranya.
+
+### Bahasa
+- **16 bahasa.** Tambahan: Melayu, Thai, Vietnam, Prancis, Portugis (Brasil), Jerman, dan Turki. Bahasa Arab, Hindi, Korea, Jepang, Rusia, dan Spanyol kini lengkap, tidak lagi bercampur bahasa Inggris. Terjemahannya dibuat mesin; kalau ada yang janggal, laporkan ya.
+- TV: pesan saat memasang Musik dan Karkade, perangkat rumah, dan kiriman dari HP ikut bahasa TV, tidak lagi selalu bahasa Indonesia.
+- **TV dalam bahasa Arab: Beranda dan semua halaman kini tertata rapi.** Sebelumnya ubin aplikasi, Pengaturan, dan Pencarian bertumpuk di tepi kanan layar.
+- TV dan desktop: nama waktu sholat mengikuti bahasa yang dipilih, di 16 bahasa. Sebelumnya selalu Subuh, Dzuhur, Ashar.
+- Sapaan malam di bahasa lain sekarang sapaan saat bertemu, misalnya "Good evening", bukan ucapan sebelum tidur.
+- Jam 11 siang, sapaan di bahasa seperti Inggris masih "Good morning". Sebelumnya sudah "Good afternoon".
+
+### ONCE Live
+- **Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews punya cadangan baru: pemutar resmi stasiunnya.** Kalau sumber biasa tidak bisa diputar, ONCE pindah ke situ sendiri, di Android TV dan LG keluaran 2020 ke atas. RCTI+ membatasi lama menonton tanpa akun di sebagian acara, dan ONCE mengikuti batas itu.
+- **Daftar saluran ONCE sendiri (server-once.kousozo.tech) kini benar-benar diambil lebih dulu** di TV, HP, desktop, LG, dan Samsung. Sebelumnya server luar masih mendahuluinya. Server itu sekarang jadi cadangan. Kalau kamu memasukkan playlist sendiri, playlist-mu tetap yang pertama.
+- TV: sumber yang menolak TV-mu tidak lagi dicoba berulang-ulang. ONCE langsung ke sumber berikutnya, dan mengingatnya selama seminggu.
+- LG keluaran 2020 ke atas: keenam saluran itu selalu ada di daftar, juga saat salah satu server daftarnya sedang mati.
+- LG keluaran 2022 ke atas: pemutar resmi RCTI, MNCTV, GTV, dan iNews mulai tanpa suara. Arahkan pointer remote ke "CLICK TO UNMUTE" lalu tekan OK.
+
+### Samsung
+- **ONCE untuk TV Samsung, versi alpha.** Untuk TV keluaran 2018 ke atas, dipasang dari komputer dengan akun Samsung-mu sendiri (lihat `tizen/README.md`). Belum pernah dicoba di TV Samsung sungguhan, jadi belum ada di halaman rilis.
+
+### TV: perbaikan
+- **ONCE tidak lagi kehabisan memori di belakang aplikasi lain.** Saat kamu pindah dari ONCE Live ke aplikasi lain, saluran yang dijeda melepas memorinya setelah 30 detik (lebih cepat kalau memori TV menipis), lalu kembali ke siaran langsung saat kamu balik. Logo saluran yang tidak muat dilewati, tidak lagi menutup aplikasi.
+- **ONCE Live tidak lagi tersendat setelah beberapa menit di TV bermemori kecil.** Video yang sudah ditonton dulu bisa memenuhi seluruh penyangga siaran, sehingga tidak ada tempat untuk lanjutannya.
+- **TV: tombol Home kini bisa membuka ONCE di TV yang selalu kembali ke beranda bawaannya.** Di banyak TV Google dan Android TV, Android selalu mendahulukan beranda bawaan dan tidak pernah menampilkan pilihan. Buka Setelan → Tampilan → Jadikan ONCE layar utama. ONCE menjawab tombol Home sendiri lewat izin aksesibilitas, juga setelah TV dinyalakan. Bisa dimatikan di tempat yang sama.
+- TV Android 11 ke atas: ONCE tidak lagi mengira dirinya sudah jadi layar utama padahal belum.
+- TV: tidak lagi menutup saat menekan favorit sebelum daftar saluran siap, atau saat membuka aplikasi yang baru saja dihapus.
+- TV: daftar saluran disusun lebih ringan, supaya TV yang lambat tidak tersendat saat ONCE dibuka.
+- TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
+- TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.
+- TV: di Setelan, tombol atas dan bawah tidak lagi melompat ke daftar sebelah. Kanan selalu ke baris pertama.
+- TV: tanggal Hijriah di halaman Shalat kini ikut berganti setiap hari, sama dengan yang di Beranda.
+- TV: App library di tema Clean dirapikan. Ikon tidak lagi bertumpuk, dan setelah membuka aplikasi, Kembali membawamu ke App library lagi.
+- TV: halaman cuaca saat hujan tidak lagi tembus ke Beranda di belakangnya, dan warna langitnya kembali terang.
+- TV: roda mouse, dan geser dua jari di mouse HP, menggulir halaman semua aplikasi.
+- TV: setelah mencari di Jadwal TV, papan ketik TV menutup sendiri, jadi hasilnya langsung terlihat.
+- TV: tekanan arah gamepad yang cepat tetap terhitung di Beranda walau layarnya sedang sibuk, misalnya saat pratinjau saluran mulai tampil. Menahan arah atau stik sekarang terus bergerak, seperti di remote.
+- TV: hitungan mundur sholat dan cuaca di sapaan Beranda ikut berjalan saat TV didiamkan. Sebelumnya angkanya berhenti sampai tombol remote ditekan.
+- TV: pindah otomatis ke HDMI saat konsol dinyalakan kini juga jalan setelah TV baru dicolok atau dimulai ulang. Sebelumnya fitur ini mati kalau ONCE lebih dulu siap daripada port HDMI-nya (#323).
+- TV: kalau kota belum diatur, membuka Cuaca langsung mengajakmu memilih kota. Sebelumnya hanya muncul tulisan memuat yang tidak pernah selesai.
+- TV: sapaan di ONCE Live kini sama dengan yang di Beranda, termasuk lewat tengah malam.
+- **TV Android 6 dan 7: tulisan lebih tebal dan mudah dibaca.** Sebelumnya semua huruf tampil sangat tipis.
+- TV Android 6: ikon Bluetooth, centang, silang, panah kembali, dan sebelas ikon lain kini tampil utuh.
+- TV: di tema Nothing, tombol Wi-Fi dan Bluetooth langsung hilang dari Beranda begitu pindah ke profil Anak.
+- TV: kota yang dikirim dari aplikasi pemasang kini juga dipakai untuk jadwal sholat besok.
+- TV: di awal pemasangan, tombol kanan dari kolom pencarian langsung ke Lanjut.
+
+### HP: perbaikan
+- HP: saat memasang ONCE, beranda bawaan buatan merek TV juga dimatikan, tidak hanya buatan Google. Kalau TV menolak atau hasilnya tidak membantu, semuanya dinyalakan lagi, dan HP menunjukkan langkah berikutnya. Pulihkan TV mengembalikannya dari HP mana pun.
+- HP: TV yang ditemukan tampil dengan nama yang dikenal, misalnya Mi TV Stick, bukan MiTV-AESP0.
+- HP: tidak lagi crash saat TV dimatikan sewaktu ONCE punya akses notifikasi. Lagu yang diputar di HP dan pemberitahuan dari TV juga sampai lagi; sebelumnya TV menolak sambungannya.
+- HP sebagai gamepad: tekanan arah yang cepat tidak lagi hilang di Wi-Fi yang tersendat, termasuk tekanan pertama setelah halamannya dibuka.
+- HP: Profil terbuka jauh lebih cepat, dan daftar saluran yang panjang diurutkan lebih ringan di HP maupun TV.
+- HP: saat mengetik IP TV, tombol di papan ketik langsung menyambungkan.
+- HP: tombol **Kirim laporan** menunjukkan bahwa laporannya sedang dikirim, jadi satu laporan tidak lagi terkirim berkali-kali.
+- HP: pemberitahuan ONCE kini juga masuk saat aplikasinya tertutup. Sebelumnya pengecekannya di latar belakang tidak pernah berjalan.
+- HP Android 8: halaman Remote Bluetooth menampilkan keterangan bahwa HP-nya belum didukung, tidak lagi menutup aplikasi.
+
+## 4.0.9
+
+**ONCE v4.0.9** · Saluran 000 lebih jarang tersendat, dan TV pindah sendiri ke HDMI saat konsol dinyalakan.
+
+### Saluran 000
+- Jadwal baru: SpongeBob siang hari, Viral Hits, On The Spot, dan K-Pop ON dari playlist Apple Music yang sedang ramai.
+- **Video diputar sampai selesai.** Tidak ada lagi acara yang terpotong di tengah. Acara berikutnya menunggu, dan jam di jadwal mengikuti durasi video yang sebenarnya.
+- **Jeda iklan dengan musik.** Hitam Putih, On The Spot, dan acara lain yang punya beberapa sesi kini berhenti sebentar di antara sesinya. Iklannya milik ONCE sendiri: ONCE, Tipack, AortaLink, dan jasa kousozo.tech, dengan kode QR yang bisa dipindai. Sesudah itu sesi berikutnya langsung lanjut.
+- **Promo acara** tampil di antara dua acara dan saat ada waktu kosong: acara berikutnya, jadwal hari ini, dan acara nanti malam. Pergantian acara jadi lebih halus.
+- **Lebih jarang tersendat.** Di jaringan yang lambat, layar boleh tertinggal sampai 90 detik dari jadwal, tidak lagi meloncat dan memuat ulang videonya. Setelah tersendat, pemutar mengisi cadangan dulu, dan gambarnya diringankan kalau masih berulang.
+- Jadwal saluran 000 muncul di panduan acara TV dan HP, dan judulnya ikut berganti saat acara berikutnya mulai.
+
 ### TV
-- TV: **ONCE no longer runs out of memory behind another app.** When you leave ONCE Live for another app, the paused channel lets go of its buffer after 30 seconds (sooner when the TV is short of memory) and plays live again when you come back. The live buffer also stays within the app's memory limit, and a channel logo that can't load on a full memory is skipped instead of closing the app.
-- TV: **ONCE Live no longer starts to stutter after a few minutes on TVs with little memory.** In 4.0.7, video you had already watched could fill the whole live buffer, leaving no room for what comes next.
+- TV: **Pindah ke HDMI otomatis.** Saat konsol atau pemutar dinyalakan dan Home sedang tampil, TV membuka port HDMI-nya. Bisa dimatikan di Setelan → Tampilan. (#323)
+- TV: Port HDMI dan AV bisa dibuka dari Pusat Kontrol.
+- TV: Memperbaiki crash saat HP membuka aplikasi bawaan yang belum terpasang.
+- TV: Di panduan grid, pilihanmu tidak lagi berpindah saat jadwal dimuat ulang.
+
+### Semua siaran, lebih tahan jaringan lambat
+- **Pemutar belajar dari jaringanmu.** Kecepatan terakhir dan server yang sering tersendat diingat. Siaran berikutnya langsung mulai dengan kualitas yang pas dan cadangan video lebih banyak.
+- TV: Saluran tidak lagi dimulai ulang beberapa detik setelah TV dibuka.
+- TV dan webOS: Setelah tersendat, siaran tidak lagi buru-buru mengejar siaran langsung dan membuang video cadangan yang sudah dimuat.
+- TV dan HP: Kualitas turun sendiri **saat gambar masih tersendat**, tidak menunggu potongan video yang berat selesai dimuat, lalu naik lagi saat lancar. Saat cadangan menipis, siaran diputar sedikit lebih pelan supaya tidak berhenti.
+- TV dan HP: Saluran yang hanya punya satu kualitas dan terus tersendat pindah ke sumber lain.
+- webOS dan web: Siaran yang sering tersendat diputar sedikit lebih jauh dari siaran langsung.
+
+### TV dan HP
+- Trans TV, Trans7, dan saluran lain yang punya sumber terbuka langsung memakainya, tidak lagi menunggu sumber berlisensi yang gagal dulu.
+
+## 4.0.8
+
+**ONCE v4.0.8** · Saluran 000 kini siaran 24 jam, lengkap dengan lagu-lagu yang sedang populer hari ini.
+
+### Saluran 000
+- **Siaran 24 jam**: kartun, dokumenter, musik, dan film di malam hari. Film tiap malam berganti-ganti, selama pilihannya masih ada.
+- **K-Pop ON dan Indonesia Daily Hits** memutar lagu yang sedang populer hari ini lewat pemutar resmi YouTube, dengan judul dan sumbernya di bawah video. YouTube bisa menampilkan iklan. Di perangkat yang WebView-nya terlalu lama, yang tampil adalah putaran ONCE.
+- Keterangan acara dan sumbernya muncul di bagian bawah layar saat acara mulai, lalu setiap 10 menit.
+- TV dan HP pindah ke acara berikutnya tanpa kembali dulu ke pembuka.
+
+### TV
+- TV: Memperbaiki penyebab beberapa crash dan macet yang dilaporkan dari v4.0.7: Home yang dibuka saat layar mati, kota yang tercatat dua kali, panduan acara yang disusun sekaligus, dan catatan tontonan yang ditulis di jalur utama.
+- TV: Logo saluran yang sudah dihapus dari imgur diganti dari sumber berikutnya, dan panduan acara yang panjang dibaca lebih cepat.
+
+### webOS
+- webOS: Tampilan baru yang lebih tenang. Saluran 000 punya rak dan jadwal sendiri, dan mengetik 000 di remote langsung membukanya.
 
 ## 4.0.7
 

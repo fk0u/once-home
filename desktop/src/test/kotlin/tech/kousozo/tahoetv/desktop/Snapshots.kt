@@ -9,13 +9,17 @@ import kotlin.test.Test
 class Snapshots {
     @Test fun render() {
         val out = File(System.getProperty("snapshots.out")).apply { mkdirs() }
-        Screen.entries.forEach { s ->
+        val only = System.getProperty("snapshots.only").orEmpty()
+        val unknown = only.split(',').filter { it.isNotEmpty() && Screen.entries.none { s -> s.name == it } }
+        require(unknown.isEmpty()) { "-Ponly: no screen called $unknown, choose from ${Screen.entries}" }
+        Screen.entries.filter { only.isEmpty() || it.name in only.split(',') }.forEach { s ->
             val scene = ImageComposeScene(1280, 820, Density(1f)) { TahoeTheme { App(s, askRegion = false) } }
             var t = 0L
             repeat(300) { scene.render(t); Thread.sleep(100); t += 100_000_000 } // let images/APIs arrive, animations settle
             File(out, "${s.name}.png").writeBytes(scene.render(t).encodeToData()!!.bytes)
             scene.close()
         }
+        if (only.isNotEmpty()) return
         // C3: the ensō splash mid-stroke, settled, and fading out
         run {
             val scene = ImageComposeScene(1280, 820, Density(1f)) { TahoeTheme { OnceSplash(onDone = {}) } }

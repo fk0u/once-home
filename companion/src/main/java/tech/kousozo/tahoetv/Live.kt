@@ -31,6 +31,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -132,7 +134,7 @@ fun LiveScreen() {
 
     val list = entries
     val searchMinute = if (query.isBlank()) 0L else now.epochSecond / 60
-    val hits = remember(list, epg, query, searchMinute) { list?.let { Search.run(it, epg, query, now) } }
+    val hits = remember(list, epg, Channels.onceGuide, query, searchMinute) { list?.let { Search.run(it, epg, query, now) } }
     val favSet = Channels.favs.toSet()
     val shown = remember(hits, cat, Nav.favOnly, favSet) {
         hits?.filter { (cat == null || LocalTv.inCategory(it.entry, cat!!)) && (!Nav.favOnly || it.entry.channel.url in favSet || it.entry.channel.channelId in favSet) }
@@ -417,7 +419,7 @@ fun shareChannel(c: android.content.Context, e: LocalTv.Entry) {
 private fun NowPlayingInfo(e: LocalTv.Entry, epg: Epg?, now: Instant) {
     val c = LocalContext.current
     val lang = PhoneRegion.language
-    val schedule = remember(epg, e, now.epochSecond / 30) { epg?.schedule(e.name, now, e.channel.tvgId).orEmpty() }
+    val schedule = remember(epg, Channels.onceGuide, e, now.epochSecond / 30) { scheduleOf(epg, e, now) }
     val show = schedule.firstOrNull()?.takeIf { it.start <= now }
     val nextShow = schedule.firstOrNull { it.start > now }
     val fav = e.channel.url in Channels.favs
@@ -729,7 +731,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
     Box(Modifier.fillMaxSize().then(gestureMod).then(tapMod)) {
         val lang0 = PhoneRegion.language
         val nowInstant = remember(liveTick) { Instant.now() }
-        val showNow = remember(Channels.epg, e, nowInstant.epochSecond / 30) { nowOn(Channels.epg, e, nowInstant) }
+        val showNow = remember(Channels.epg, Channels.onceGuide, e, nowInstant.epochSecond / 30) { nowOn(Channels.epg, e, nowInstant) }
         val durMs = remember(liveTick, e.channel.url) { player.duration }
         val posMs = remember(liveTick, e.channel.url) { player.currentPosition }
         val liveOffMs = remember(liveTick, e.channel.url) { player.currentLiveOffset }
@@ -776,6 +778,43 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 }
             }
         }
+        // Channel 000's lower third: what is on and who it is courtesy of, when it starts and then every 10 minutes
+        val onAir = Playback.onAir.takeIf { Channel000.isOnce(e) }
+        var third by remember { mutableStateOf(false) }
+        LaunchedEffect(onAir?.title, onAir?.url, busy) {
+            third = false
+            if (onAir == null || busy || Channel000.isSong(onAir.url) || Channel000.isBranded(onAir.url)) return@LaunchedEffect // a song is named under its picture
+            delay(5000)
+            while (true) { third = true; delay(10_000); third = false; delay(600_000) }
+        }
+        AnimatedVisibility(
+            third && !visible && slate == null && !Nav.inPip, Modifier.align(Alignment.BottomStart).zIndex(2f),
+            enter = fadeIn(tween(200, easing = EaseOutTahoe)), exit = fadeOut(tween(180, easing = EaseOutTahoe)),
+        ) {
+            onAir?.let { on ->
+                Column(
+                    Modifier.let { if (full) it.displayCutoutPadding() else it }.padding(if (full) 24.dp else 12.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text((if (on.live) "LIVE  ·  " else "") + tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_now"), color = Tahoe.Accent, fontSize = TypeScale.Caption, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(on.title.orEmpty(), color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (on.source.isNotBlank()) Text(tech.kousozo.tahoetv.core.I18n.get(lang0, "tv.third_source", on.source), color = Color.White.copy(alpha = 0.75f), fontSize = TypeScale.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        // ONCE's logo and the clock over channel 000's films; its own stream has them in the picture. Never over YouTube's player, whose page has its own bar
+        if (onAir?.title != null && !Channel000.isSong(onAir.url) && !Channel000.isBranded(onAir.url) && !visible && !busy && slate == null && !Nav.inPip) {
+            var clock by remember { mutableStateOf(HM.format(Instant.now())) }
+            LaunchedEffect(Unit) { while (true) { clock = HM.format(Instant.now()); delay(1_000) } }
+            Row(
+                Modifier.align(Alignment.TopEnd).zIndex(2f).let { if (full) it.displayCutoutPadding() else it }.padding(if (full) 24.dp else 12.dp).alpha(0.85f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                rememberNetImage(Channel000.logo)?.let { Image(it, null, Modifier.height(if (full) 28.dp else 20.dp)) }
+                Text(clock, color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label, fontWeight = FontWeight.Bold,
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 8f)))
+            }
+        }
         feedbackPill?.let { msg ->
             Text(
                 msg,
@@ -790,7 +829,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        AndroidView({
+        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else AndroidView({
             PlayerView(it).apply {
                 this.player = player
                 useController = false
@@ -1094,7 +1133,12 @@ internal fun seekForward(player: ExoPlayer, ms: Long) {
     player.play()
 }
 
-internal fun nowOn(epg: Epg?, e: LocalTv.Entry, now: Instant) = epg?.schedule(e.name, now, e.channel.tvgId)?.firstOrNull()?.takeIf { it.start <= now }
+internal fun nowOn(epg: Epg?, e: LocalTv.Entry, now: Instant) = scheduleOf(epg, e, now).firstOrNull()?.takeIf { it.start <= now }
+/** Now and next on [e]; channel 000 answers from its own guide, also while [epg] is still loading. */
+internal fun scheduleOf(epg: Epg?, e: LocalTv.Entry, now: Instant): List<Epg.Programme> {
+    if (Channel000.isOnce(e)) Channels.onceGuide // read, so a screen showing it redraws when the schedule changes
+    return Epg.of(epg).schedule(e.name, now, e.channel.tvgId)
+}
 
 object HM {
     fun format(temporal: java.time.temporal.TemporalAccessor): String =
@@ -1105,6 +1149,10 @@ object HM {
 object Channels {
     var entries by mutableStateOf<List<LocalTv.Entry>?>(null); private set
     var epg by mutableStateOf<Epg?>(null); private set
+    /** Channel 000's own schedule, as last read: screens that show it redraw when it changes. */
+    var onceGuide by mutableStateOf<List<Epg.Programme>>(emptyList()); private set
+    /** Reads it now and every 10 minutes, for as long as the caller runs. */
+    suspend fun followOnce() { while (true) { withContext(Dispatchers.IO) { tech.kousozo.tahoetv.core.OnceGuide.refresh() }; onceGuide = tech.kousozo.tahoetv.core.OnceGuide.rows; delay(60_000) } }
     var failed by mutableStateOf(false); private set
     /** Movies and series (pixeldrain, film/series groups): never in [entries], so never in Live TV. */
     var library by mutableStateOf<List<tech.kousozo.tahoetv.core.FilmLibrary.Title>>(emptyList()); private set
@@ -1226,7 +1274,12 @@ object Channels {
 
 /** Cross-tab requests (Beranda / Kategori → TV Live). */
 object Nav {
-    var tab by mutableIntStateOf(0)
+    private var tabNow by mutableIntStateOf(0)
+    var tab: Int
+        get() = tabNow
+        set(v) { if (v != tabNow) { leave(); tabNow = v } }
+    /** A TV was just connected: on to its remote, and Back does not return to the connecting. */
+    fun remote() { pages = emptyList(); detail = null; tab = 2 }
     var liveCategory by mutableStateOf<LocalTv.Category?>(null)
     var playUrl by mutableStateOf<String?>(null)
     /** Live TV player is full screen: the tab bar hides. */
@@ -1239,22 +1292,40 @@ object Nav {
     var hero by mutableStateOf<LocalTv.Entry?>(null)
     /** TV Live list shows favourites only. */
     var favOnly by mutableStateOf(false)
-    /** A page pushed over the tabs (#179): "settings", "history", "explore", "setup", or null. */
-    var page by mutableStateOf<String?>(null)
-    fun play(e: LocalTv.Entry) { playUrl = e.channel.url; tab = 1; detail = null; page = null }
-    fun category(k: LocalTv.Category?, favourites: Boolean = false) { liveCategory = k; favOnly = favourites; tab = 1; detail = null; page = null }
+    /** The page on top of the tabs (#179): "settings", "history", "explore", "setup", or null. Opening one from another
+     *  stacks them: [back] returns to the page before; null closes them all. */
+    var page: String?
+        get() = pages.lastOrNull()
+        set(v) { pages = if (v == null) emptyList() else if (v in pages) pages.take(pages.indexOf(v) + 1) else pages + v }
+    private var pages by mutableStateOf(emptyList<String>())
+
+    /** Where the viewer was before: Back goes through these one at a time, and leaves the app only from the first tab. */
+    private data class Spot(val tab: Int, val pages: List<String>, val detail: LocalTv.Entry?)
+    private var trail by mutableStateOf(emptyList<Spot>())
+    private fun leave() { trail = (trail.filter { it.tab != tab || it.pages.isNotEmpty() } + Spot(tab, pages, detail)).takeLast(8) }
+    val canBack get() = pages.isNotEmpty() || trail.isNotEmpty() || tab != 0
+    fun back() {
+        if (pages.isNotEmpty()) { pages = pages.dropLast(1); return }
+        val s = trail.lastOrNull() ?: Spot(0, emptyList(), null)
+        trail = trail.dropLast(1); tabNow = s.tab; pages = s.pages; detail = s.detail
+    }
+
+    fun play(e: LocalTv.Entry) { playUrl = e.channel.url; open(1) }
+    fun category(k: LocalTv.Category?, favourites: Boolean = false) { liveCategory = k; favOnly = favourites; open(1) }
+    /** Another tab from inside a page or a channel's details: Back returns to exactly there. */
+    private fun open(t: Int) { if (tabNow != t || pages.isNotEmpty() || detail != null) leave(); tabNow = t; detail = null; pages = emptyList() }
 }
 
 /** The TV launcher's built-in Live TV (its pseudo package in the app list). */
 const val TV_LIVE = "tv.clean.home.livetv"
 
 @Composable
-fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) = Box(
-    modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.92f)), contentAlignment = Alignment.Center,
-) {
+fun ChannelLogo(e: LocalTv.Entry, modifier: Modifier) {
     val img = rememberChannelLogo(e)
-    if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(8.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-    else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = TypeScale.Label, fontWeight = FontWeight.Bold)
+    Box(modifier.clip(RoundedCornerShape(10.dp)).background(logoTile(img).copy(alpha = 0.92f)), contentAlignment = Alignment.Center) {
+        if (img != null) androidx.compose.foundation.Image(img, e.name, Modifier.padding(8.dp).fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else Text(e.name.take(3).uppercase(), color = Color(tech.kousozo.tahoetv.core.Brand.INK), fontSize = TypeScale.Label, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
@@ -1294,6 +1365,37 @@ private fun ChannelLoader(name: String, modifier: Modifier = Modifier) {
     }
 }
 
+
+/** Channel 000's songs: YouTube's own player in our page, which names the song under the picture. Leaving the screen ends it. */
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun SongPlayer(modifier: Modifier) {
+    val lang = PhoneRegion.language
+    val paused = Playback.paused
+    AndroidView({
+        android.webkit.WebView(it).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: android.webkit.WebView, r: android.webkit.WebResourceRequest) = r.isForMainFrame
+                override fun onReceivedError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onReceivedHttpError(v: android.webkit.WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceResponse) { if (r.isForMainFrame) Playback.songFailed(v.context) }
+                override fun onRenderProcessGone(v: android.webkit.WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { Playback.songFailed(v.context); return true }
+            }
+            webChromeClient = object : android.webkit.WebChromeClient() {
+                override fun onReceivedTitle(v: android.webkit.WebView, t: String?) { if (t == "once:up") Playback.songUp() else if (t == "once:fail" || t == "once:skip") Playback.songFailed(v.context, tooOld = t == "once:fail") }
+                override fun getDefaultVideoPoster(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            }
+            layoutParams = ViewGroup.LayoutParams(-1, -1)
+            loadUrl(Channel000.SONGS + "?lang=" + lang)
+        }
+    }, modifier, update = { it.evaluateJavascript("postMessage('once:${if (paused) "pause" else "play"}','*')", null) }, onRelease = { it.destroy() })
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) { // in the background: paused, as YouTube asks
+        val o = androidx.lifecycle.LifecycleEventObserver { _, ev -> if (ev == androidx.lifecycle.Lifecycle.Event.ON_STOP && Playback.song && !Nav.inPip) Playback.pause() }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
+}
 
 /** Setelan pemutar: highest video quality and distance from live, shared with the TV and desktop options. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1395,7 +1497,7 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
             }
             Text(
                 if (reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet)
-                    (if (lang == "id") "Koneksi internet terputus. Periksa Wi-Fi atau jaringan Anda." else "Internet connection lost. Check your Wi-Fi or network.")
+                    tech.kousozo.tahoetv.core.I18n.get(lang, "offline.lost")
                 else tech.kousozo.tahoetv.core.Slate.headline(lang, wording),
                 color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis,

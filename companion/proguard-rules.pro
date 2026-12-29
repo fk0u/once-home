@@ -8,6 +8,8 @@
 -keep class org.java_websocket.** { *; }
 -dontwarn org.slf4j.**
 -keep class dadb.** { *; }
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
 -dontwarn okio.**
 -dontwarn kotlin.**
 -dontwarn org.bouncycastle.**

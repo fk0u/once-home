@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import "./editorial.css";
 import { LangProvider, useT } from "./lang";
-import { Page, SectionHead } from "./parts";
+import { Page, SectionHead, Hero } from "./parts";
 import { latestDownload, RELEASES, REPO } from "@/lib/site";
 
 type L = { id: ReactNode; en: ReactNode };
@@ -10,14 +10,14 @@ type QA = { q: L; a: L };
 
 const DEVICES: QA[] = [
   { q: { id: "Perangkat apa saja yang bisa?", en: "Which devices work?" },
-    a: { id: <>Semua TV, TV box, TV stick dan proyektor yang memakai <b>Android TV</b> atau <b>Google TV</b>: Xiaomi Mi Box / Mi TV Stick, TCL, Changhong, Coocaa Android, STB Mola, STB IndiHome yang sudah Android, proyektor Android, dan stick merek Cina. Juga ada versi HP/tablet Android, macOS, Windows, Linux dan LG webOS.</>,
-         en: <>Any TV, box, stick or projector running <b>Android TV</b> or <b>Google TV</b>: Xiaomi Mi Box / Mi TV Stick, TCL, Changhong, Coocaa Android, Mola, Android-based IndiHome boxes, Android projectors and no-name sticks. There are also Android phone/tablet, macOS, Windows, Linux and LG webOS builds.</> } },
+    a: { id: <>Semua TV, TV box, TV stick dan proyektor yang memakai <b>Android TV</b> atau <b>Google TV</b>: Xiaomi Mi Box / Mi TV Stick, TCL, Changhong, Coocaa Android, STB Mola, STB IndiHome yang sudah Android, proyektor Android, dan stick merek Cina. Juga ada versi HP/tablet Android, macOS, Windows, Linux dan LG webOS.{" "}<a href={`https://github.com/${REPO}/blob/main/docs/DEVICES.md`}>Daftar lengkapnya ada di sini</a>.</>,
+         en: <>Any TV, box, stick or projector running <b>Android TV</b> or <b>Google TV</b>: Xiaomi Mi Box / Mi TV Stick, TCL, Changhong, Coocaa Android, Mola, Android-based IndiHome boxes, Android projectors and no-name sticks. There are also Android phone/tablet, macOS, Windows, Linux and LG webOS builds.{" "}<a href={`https://github.com/${REPO}/blob/main/docs/DEVICES.md`}>See the full list</a>.</> } },
   { q: { id: "Minimal Android berapa? RAM berapa?", en: "Minimum Android version and RAM?" },
     a: { id: <><b>Android 9 ke atas dengan RAM 1–2 GB</b> disarankan supaya stabil. Pemasangan lewat HP butuh TV <b>Android 8+</b>. TV/STB <b>Android 6–7</b> (mis. HG680P) tetap bisa, tapi APK-nya dipasang langsung di TV (flashdisk atau adb), bukan lewat HP. RAM 512 MB otomatis memakai Mode Ringan.</>,
          en: <><b>Android 9+ with 1–2 GB RAM</b> is recommended. Installing from the phone needs <b>Android 8+</b> on the TV. <b>Android 6–7</b> boxes (e.g. HG680P) still work, but install the APK on the TV directly (USB stick or adb). 512 MB boxes switch to Lite mode automatically.</> } },
   { q: { id: "Yang belum didukung?", en: "What isn't supported yet?" },
-    a: { id: <>TV yang <b>bukan Android</b>: Hisense VIDAA, Samsung Tizen, Coocaa Coolita/Cocoalite, dan STB yang dikunci dari pemasangan aplikasi luar (mis. Luby). Untuk LG, pakai versi webOS.</>,
-         en: <>TVs that <b>aren’t Android</b>: Hisense VIDAA, Samsung Tizen, Coocaa Coolita, and boxes locked against outside apps (e.g. Luby). For LG, use the webOS build.</> } },
+    a: { id: <>TV yang <b>bukan Android</b>: Hisense VIDAA, Coocaa Coolita/Cocoalite, dan STB yang dikunci dari pemasangan aplikasi luar (mis. Luby). Versi <b>Samsung Tizen sedang dalam pengembangan</b>. Untuk LG, pakai versi webOS.</>,
+         en: <>TVs that <b>aren’t Android</b>: Hisense VIDAA, Coocaa Coolita, and boxes locked against outside apps (e.g. Luby). <b>Samsung Tizen is under development</b>. For LG, use the webOS build.</> } },
   { q: { id: "Bisa nonton TV tanpa antena?", en: "Can I watch TV without an antenna?" },
     a: { id: "Bisa. Saluran TV Indonesia diputar lewat internet, jadi cukup Wi-Fi. Tidak perlu antena atau parabola.", en: "Yes. Channels stream over the internet, so Wi-Fi is enough. No antenna or dish needed." } },
   { q: { id: "Remote Google TV di HP masih bisa dipakai?", en: "Does the Google TV phone remote still work?" },
@@ -86,11 +86,7 @@ function Body() {
   const t = useT();
   return (
     <>
-      <section className="ed-hero ed-wrap">
-        <div className="ed-issue"><span>{t({ id: "Bantuan", en: "Help" })}</span><span>FAQ</span></div>
-        <h1>{t({ id: <>Pertanyaan yang <em>paling sering</em>.</>, en: <>The questions people <em>ask most</em>.</> })}</h1>
-        <div className="ed-hero-row"><p>{t({ id: "Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke bagian 03.", en: "Collected from hundreds of user comments. Black screen on Google TV? Jump to section 03." })}</p></div>
-      </section>
+      <Hero issue={<><span>{t({ id: "Bantuan", en: "Help" })}</span><span>FAQ</span></>} title={t({ id: <>Pertanyaan yang <em>paling sering</em>.</>, en: <>The questions people <em>ask most</em>.</> })}>{t({ id: <>Dikumpulkan dari ratusan komentar pengguna. Layar hitam di Google TV? Langsung ke <a href="#masalah">Kalau ada yang macet</a>.</>, en: <>Collected from hundreds of user comments. Black screen on Google TV? Jump to <a href="#masalah">When something gets stuck</a>.</> })}</Hero>
       <section className="ed-section ed-wrap"><SectionHead n="01" kicker={t({ id: "Perangkat", en: "Devices" })} title={t({ id: <>Bisa di TV-ku <em>nggak</em>?</>, en: <>Will it run on <em>my TV</em>?</> })} /><List items={DEVICES} /></section>
       <section className="ed-section ed-wrap"><SectionHead n="02" kicker={t({ id: "Unduh", en: "Download" })} title={t({ id: <>Cara <em>dapetinnya</em>.</>, en: <>How to <em>get it</em>.</> })} /><List items={GET} /></section>
       <section className="ed-section ed-wrap" id="masalah"><SectionHead n="03" kicker={t({ id: "Masalah umum", en: "Troubleshooting" })} title={t({ id: <>Kalau ada yang <em>macet</em>.</>, en: <>When something <em>gets stuck</em>.</> })} /><List items={FIX} /></section>

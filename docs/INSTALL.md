@@ -74,6 +74,9 @@ You need an Android phone or tablet on the same Wi-Fi as the TV.
 
 Result: ONCE Home is installed and set as the home screen, the screensaver is on, and the phone is paired.
 
+Does the Home button still open the TV's own home screen? On a TV that refuses to switch that off, open ONCE → Settings →
+Display → **Use ONCE as the home screen**. ONCE then answers the Home button itself, with Android's accessibility permission.
+
 To change settings later, turn debugging back on and open the **Install** tab again. **Restore TV to stock…** puts everything
 back to stock.
 
@@ -135,6 +138,12 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
 
    ```bash
    tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx
+   ```
+
+   Some makers ship their own instead. This names the one that answers the Home button; turn that one off the same way:
+
+   ```bash
+   $T 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
    ```
 
 Already have the APK? Install it, then run steps 4 and 5 to make it the home screen:
@@ -205,15 +214,30 @@ its feature.
 
 ## Debloat
 
-The list of safe-to-disable packages is in [`debloat-list.txt`](../debloat-list.txt). Disable a few at a time and
-check the TV between batches:
+**From your phone:** in the phone app open **Profile → Make room on the TV**. It lists the built-in apps ONCE knows, with the
+ones that are safe to switch off apart from the ones you may still use, and it can empty the apps' caches. Nothing is
+removed, and every switch goes back on the same page. The TV needs USB debugging, as for the install.
+
+**From a computer:**
+
+`tools/debloat.sh` makes room on a TV without root and without removing anything. It only knows the packages in
+[`debloat-list.txt`](../debloat-list.txt), and it needs nothing but `adb`:
 
 ```bash
-tools/disable.sh com.miui.tv.analytics tv.alphonso.alphonso_eula
+tools/debloat.sh --en                  # look: what of the list is on this TV. Changes nothing
+tools/debloat.sh --en apply            # reports, ads and promos: nothing you open goes away
+tools/debloat.sh --en apply optional   # apps such as YouTube Music, Play Games or PatchWall
+tools/debloat.sh --en restore          # everything back on
+tools/debloat.sh --en trim             # empty the apps' caches; logins stay
 ```
 
-`tools/disable.sh` refuses core Android packages (permission controller, package installer, providers, systemui,
-settings). Assistant, Chromecast, Miracast, firmware updates, Play Store and setup wizard are left alone on purpose.
+- **It asks before it changes anything** and writes down what it switched off, per TV, in `backup/`.
+- **It refuses what a TV needs**, whatever the list says: Play services, Play Store, Settings, the keyboard, Bluetooth, HDMI
+  inputs, updates, TalkBack, and the keyboard or accessibility service in use on that TV.
+- `apply home` switches off the stock Home. It needs ONCE on the TV, and if ONCE does not take over it switches it straight back on.
+- Assistant, Chromecast, Miracast, firmware updates and the setup wizard are not on the script's list, on purpose.
+
+A firmware update may switch packages back on; run it again. On Windows, use Git Bash.
 
 ## Troubleshooting
 
@@ -222,7 +246,7 @@ settings). Assistant, Chromecast, Miracast, firmware updates, Play Store and set
 | The phone finds no TV | Different Wi-Fi, or debugging off | Join the same Wi-Fi; check USB debugging; type the IP |
 | "Allow USB debugging?" never appears | The TV is asleep or the prompt is behind an app | Wake the TV and press Home, then retry |
 | `adb: device offline` | A stale connection | `adb disconnect && adb connect <ip>:5555` |
-| The stock launcher comes back | A firmware update re-enabled it | Run `tools/disable.sh com.google.android.tvlauncher com.google.android.apps.tv.launcherx` again |
+| The stock launcher comes back | A firmware update re-enabled it | Run `tools/debloat.sh apply home` again |
 | My TV box has no debugging option | Firmware limitation | See [#26](https://github.com/fk0u/once-home/issues/26) and [#36](https://github.com/fk0u/once-home/issues/36) |
 
 ## Restore the TV

@@ -10,9 +10,14 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -95,7 +100,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (b == null) pairFrom(intent)
+        if (b == null) { pairFrom(intent); shareFrom(intent); Shortcuts.open(intent) }
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
             != android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -107,11 +112,14 @@ class MainActivity : ComponentActivity() {
         }
         Channels.loadFavs(this)
         Playback.loadPrefs(this)
+        MirrorService.unhush(this)
         tech.kousozo.tahoetv.core.Sources.initCache(cacheDir)
         PhoneRegion.load(this)
         applyDebugExtras(intent)
         TvDiscovery.start(applicationContext)
+        Shortcuts.publish(applicationContext)
         PushHelper.start(applicationContext)
+        lifecycleScope.launch { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { Channels.followOnce() } } // channel 000's schedule, only while the app is on screen
         setContent {
             TahoeTheme {
                 val darkBars = ThemePrefs.dark
@@ -128,12 +136,13 @@ class MainActivity : ComponentActivity() {
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.watchlist") to Icons.Rounded.Bookmark,
                     tech.kousozo.tahoetv.core.I18n.get(lang0, "nav.profile") to Icons.Rounded.Person,
                 )
-                val rail = wide && !Nav.full && !Nav.inPip
+                val rail = wide && !Nav.full && !Nav.inPip && Nav.page != "gamepad"
+                androidx.activity.compose.BackHandler(Nav.canBack && !Nav.full && !Nav.inPip) { Nav.back() } // one step; only the first tab leaves the app
                 Row(Modifier.fillMaxSize()) {
                 if (rail) {
                     androidx.compose.material3.NavigationRail(
-                        Modifier.width(if (board) 104.dp else 88.dp).fillMaxHeight().systemBarsPadding(),
-                        containerColor = Tahoe.Surface.copy(alpha = 0.92f),
+                        Modifier.width(if (board) 104.dp else 88.dp).fillMaxHeight().background(Tahoe.Surface.copy(alpha = 0.92f)).systemBarsPadding(),
+                        containerColor = Color.Transparent,
                         contentColor = Tahoe.Text,
                         header = {
                             Column(
@@ -141,14 +150,7 @@ class MainActivity : ComponentActivity() {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Box(
-                                    Modifier.size(if (board) 44.dp else 40.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(Tahoe.Accent),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text("T", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (board) TypeScale.Headline else TypeScale.Headline)
-                                }
+                                BrandTile(if (board) 44.dp else 40.dp)
                                 Text("ONCE", color = Tahoe.Dim, fontSize = TypeScale.Caption, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp)
                             }
                         },
@@ -215,6 +217,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     // pages pushed over the tabs (settings, history, categories, install on TV): slide in like a sheet
+                    val kept = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     var lastPage by remember { mutableStateOf<String?>(null) }
                     if (Nav.page != null) lastPage = Nav.page
                     OverlayVisibility(
@@ -223,7 +226,7 @@ class MainActivity : ComponentActivity() {
                         else slideInHorizontally(tween(tech.kousozo.tahoetv.core.Brand.MOTION_SHEET, easing = EaseDrawerTahoe)) { rtlDir * it },
                         exit = if (ThemePrefs.reduceMotion) fadeOut(tween(200))
                         else slideOutHorizontally(tween(280, easing = EaseDrawerTahoe)) { rtlDir * it },
-                    ) { lastPage?.let { NavPage(it) } }
+                    ) { lastPage?.let { p -> kept.SaveableStateProvider(p) { NavPage(p) } } } // Back finds a page where it was left
                     // ≥ 840 dp: the details open as a side pane next to the list instead of covering it (#41)
                     if (!twoPane) {
                         OverlayVisibility(
@@ -243,7 +246,7 @@ class MainActivity : ComponentActivity() {
                     PushBannerBar(onOpenInbox = { Nav.page = "notifications" }, modifier = Modifier.align(Alignment.TopCenter))
                     UpdateModalDialog()
                     WhatsNewDialog()
-                    NoCodePairDialog()
+                    CodePairDialog()
                 }
                 if (twoPane) {
                     AnimatedVisibility(
@@ -322,6 +325,8 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         pairFrom(intent)
+        shareFrom(intent)
+        Shortcuts.open(intent)
         applyDebugExtras(intent)
         if (intent.getBooleanExtra("open_update_modal", false)) PushHelper.openUpdateModal(this)
     }
@@ -365,6 +370,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Photos or videos shared from another app: show them on the TV. Also the "Showing on TV" notification. */
+    private fun shareFrom(i: Intent?) {
+        if (i == null) return
+        val uris: List<Uri> = when (i.action) {
+            Intent.ACTION_SEND -> listOfNotNull(androidx.core.content.IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            else -> emptyList()
+        }.filter { it.scheme == "content" && it.authority != "$packageName.fileprovider" } // never ONCE's own private files on another app's word
+        val link = if (i.action == Intent.ACTION_SEND && uris.isEmpty()) i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } else null
+        if (uris.isEmpty() && link == null && !i.getBooleanExtra("open_show", false)) return
+        Nav.detail = null; Nav.full = false; Nav.page = "showtv"
+        if (uris.isNotEmpty()) ShowOnTv.start(this, uris) else if (link != null) LinkToTv.send(this, link)
+    }
+
     /** Opened from the TV's pairing QR (http://<tv-ip>:8765/?code=123456): pair with that TV right away. */
     private fun pairFrom(i: Intent?) {
         val u = i?.data ?: return
@@ -379,7 +398,7 @@ class MainActivity : ComponentActivity() {
                 Sync.recordPaired(this, host, res); null
             }, { it.message ?: "gagal" })
             runOnUiThread {
-                if (err == null) { Nav.tab = 2 } // straight to the remote
+                if (err == null) { Nav.remote() } // straight to the remote
                 val msg = if (err == null) tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.connected")
                     else tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "pair.connect_failed", err)
                 Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
@@ -503,7 +522,8 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
 
     val L = { k: String -> tech.kousozo.tahoetv.core.I18n.get(lang, k) }
     val wideHome = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
-    val heroHeight = if (wideHome) 430.dp else 520.dp
+    // nothing to show yet: a calm placeholder; nothing to show at all (offline): only room for the greeting
+    val heroHeight = if (hero == null && Channels.failed) 112.dp else if (wideHome) 430.dp else 520.dp
     Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = TabInset),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
         // hero (Figma "Mobile / Home", 390 × 520; proportional 430 dp on tablets & smartboards)
@@ -514,7 +534,8 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 animationSpec = tween(if (ThemePrefs.reduceMotion) 200 else tech.kousozo.tahoetv.core.Brand.MOTION_SLOW, easing = EaseInOutTahoe),
                 label = "hero",
             ) { curHero ->
-            if (curHero != null) ChannelArt(curHero, Modifier.fillMaxSize(), logoScale = 0.8f, logoTop = 128.dp, programme = nowOn(Channels.epg, curHero, now)?.title)
+            if (curHero != null) ChannelArt(curHero, Modifier.fillMaxSize(), logoScale = if (wideScreen) 1.7f else if (wideHome) 1.1f else 0.8f, logoTop = 128.dp, logoEnd = if (wideHome) 96.dp else null, // beside the text on a tablet, above it on a phone
+                programme = nowOn(Channels.epg, curHero, now)?.title)
             }
             // ONE preview surface for the hero channel, edge to edge: the picture fills the whole hero (cropped at the sides), not a letterboxed strip
             if (hero != null) Box(Modifier.fillMaxSize()) {
@@ -542,10 +563,12 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 label = "hero-copy",
             ) { curHero ->
             Box(Modifier.fillMaxSize()) {
+                if (curHero == null && !Channels.failed) HeroPlaceholder(Modifier.align(Alignment.BottomStart).padding(horizontal = if (wideHome) 36.dp else 20.dp, vertical = 40.dp))
                 if (curHero != null) Column(
                     Modifier.align(Alignment.TopStart)
-                        .widthIn(max = if (wideHome) 680.dp else androidx.compose.ui.unit.Dp.Unspecified)
-                        .padding(start = if (wideHome) 36.dp else 20.dp, end = 20.dp, top = if (wideHome) 156.dp else 236.dp),
+                        // the logo stands at the right on a tablet: its width + 96 dp from the edge + some air stays free
+                        .padding(start = if (wideHome) 36.dp else 20.dp, end = if (wideScreen) 344.dp else if (wideHome) 264.dp else 20.dp, top = if (wideHome) 156.dp else 236.dp)
+                        .widthIn(max = if (wideHome) 624.dp else androidx.compose.ui.unit.Dp.Unspecified),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     val prog = nowOn(Channels.epg, curHero, now)
@@ -632,8 +655,15 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
             }
         }
 
+        // no TV yet, or pairing: first thing under the hero
+        if (showPair || !paired) TvCard(host, { host = it }, paired, code, { code = it }, showPair, { showPair = it }, granted, notif, { notif = it; p.edit().putBoolean("notif", it).apply() },
+            media, { media = it; p.edit().putBoolean("media", it).apply(); Sync.inst?.sendMedia() }, onScanQr = { showQrScanner = true }) { res ->
+            Sync.recordPaired(c, host, res); code = ""; paired = true; showPair = false
+        }
+
         // ONCE Arcade entertainment banner (built-in WebView games + Phone web controller/camera)
-        Surface(
+        // (tablets have Arcade in the side rail)
+        if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600) Surface(
             Modifier.padding(horizontal = 20.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .clickable(role = Role.Button) { Nav.page = "arcade" },
@@ -658,7 +688,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("ONCE Arcade", color = Color.White, fontWeight = FontWeight.Bold, fontSize = TypeScale.Headline)
                     Text(
-                        "ONCE Dance (Kamera HP) · Lucky Grab · Reflex Party — hubungkan HP lewat web Wi-Fi!",
+                        L("home.arcade_sub"),
                         color = Color.White.copy(alpha = 0.78f),
                         fontSize = TypeScale.Label,
                         maxLines = 2,
@@ -722,10 +752,7 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
             host = pickedHost
             showPair = true
         }
-        if (showPair || !paired) TvCard(host, { host = it }, paired, code, { code = it }, showPair, { showPair = it }, granted, notif, { notif = it; p.edit().putBoolean("notif", it).apply() },
-            media, { media = it; p.edit().putBoolean("media", it).apply(); Sync.inst?.sendMedia() }, onScanQr = { showQrScanner = true }) { res ->
-            Sync.recordPaired(c, host, res); code = ""; paired = true; showPair = false
-        }
+
 
 
         if (paired && !showPair) Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -752,6 +779,15 @@ fun HomeScreen(resumeTick: Int, onOpenInbox: () -> Unit = {}) {
     }
 }
 
+/** Where the hero's badge, title and buttons will be, while the channel list loads. */
+@Composable
+private fun HeroPlaceholder(modifier: Modifier) {
+    val a = if (ThemePrefs.reduceMotion) 0.12f else rememberInfiniteTransition(label = "wait").animateFloat(0.07f, 0.16f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "wait").value
+    @Composable fun bone(w: Float, h: androidx.compose.ui.unit.Dp) = Box(Modifier.fillMaxWidth(w).height(h).clip(RoundedCornerShape(h / 2)).background(Tahoe.Text.copy(alpha = a)))
+    Column(modifier.widthIn(max = 520.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) { bone(0.35f, 22.dp); bone(0.85f, 36.dp); bone(0.6f, 18.dp); bone(0.42f, 48.dp) }
+}
+
 /** Pairing + notification settings (was the "TV kamu" card). */
 @Composable
 private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, code: String, setCode: (String) -> Unit, open: Boolean, setOpen: (Boolean) -> Unit,
@@ -762,15 +798,46 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
     val lang = PhoneRegion.language
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(tech.kousozo.tahoetv.core.I18n.get(lang, if (paired) "home.your_tv" else "tv.connect_title"), fontSize = TypeScale.Headline, fontWeight = FontWeight.Bold, modifier = Modifier.a11yHeading())
-        GlassCard {
-            if (!paired && !open) {
-                Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.connect_desc"), color = Tahoe.Dim, fontSize = TypeScale.Body)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    RoundGlass(Icons.Rounded.Tv, tech.kousozo.tahoetv.core.I18n.get(lang, "profile.connect_tv"), filled = true) { Nav.page = "connect" }
-                    RoundGlass(Icons.Rounded.QrCodeScanner, tech.kousozo.tahoetv.core.I18n.get(lang, "qr.scan_btn")) { onScanQr() }
+        if (!paired && !open) {
+            // a TV on this Wi-Fi is one tap away, no code and no typing
+            TvDiscovery.discovered.take(3).forEach { f ->
+                GlassCard(onClick = { CodePair.start(c, f.ip, f.name ?: "ONCE") { setHost(it); setOpen(true) } }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Icon(Icons.Rounded.Tv, null, tint = Tahoe.Accent, modifier = Modifier.size(28.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(f.name ?: "ONCE", fontSize = TypeScale.Body, fontWeight = FontWeight.Bold)
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "link.found_tv") + " · " + tech.kousozo.tahoetv.core.I18n.get(lang, "remote.tap_connect"), color = Tahoe.Dim, fontSize = TypeScale.Label)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint)
+                    }
                 }
-                return@GlassCard
             }
+            // first visit: the two things people come for, in words
+            val connect = @Composable {
+                GlassCard {
+                    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.connect_desc"), color = Tahoe.Dim, fontSize = TypeScale.Label, lineHeight = 18.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SecondaryButton(tech.kousozo.tahoetv.core.I18n.get(lang, "profile.connect_tv"), Icons.Rounded.Tv) { Nav.page = "connect" } }
+                        RoundGlass(Icons.Rounded.QrCodeScanner, tech.kousozo.tahoetv.core.I18n.get(lang, "qr.scan_btn"), size = 50.dp) { onScanQr() }
+                    }
+                }
+            }
+            if (!BuildConfig.TV_INSTALL) connect() else TwoColumns(spacing = 12.dp, left = {
+                GlassCard {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { Nav.page = "setup" }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        TvArt(TvScene.Done, width = 104.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.install_on_tv"), color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold)
+                            Text(tech.kousozo.tahoetv.core.I18n.get(lang, "home.install_sub"), color = Tahoe.Dim, fontSize = TypeScale.Label, lineHeight = 18.sp)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint)
+                    }
+                }
+            }, right = { connect() })
+            return@Column
+        }
+        GlassCard {
             Text(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.pair_hint"), color = Tahoe.Dim, fontSize = TypeScale.Label)
             RoundGlass(Icons.Rounded.QrCodeScanner, tech.kousozo.tahoetv.core.I18n.get(lang, "qr.scan_btn")) { onScanQr() }
             Field(host, setHost, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.host_hint"), KeyboardType.Uri)
@@ -804,13 +871,14 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
 /** Artwork for a channel: a real photo of the show on now (when the web has one), else the channel's colour as a deep gradient;
  *  the logo (playlist, Wikipedia or web) sits on a white tile. */
 @Composable
-fun ChannelArt(e: LocalTv.Entry, modifier: Modifier, logoScale: Float = 1f, logoTop: androidx.compose.ui.unit.Dp? = null, programme: String? = null) {
+fun ChannelArt(e: LocalTv.Entry, modifier: Modifier, logoScale: Float = 1f, logoTop: androidx.compose.ui.unit.Dp? = null, programme: String? = null,
+               logoEnd: androidx.compose.ui.unit.Dp? = null) {
     val logo = rememberChannelLogo(e)
     val snapshot = rememberSnapshot(e)
     val photo = snapshot ?: rememberProgrammePhoto(e, programme)
     val tint = logo?.let { dominantColor(it) } ?: categoryTint(e.category)
     Box(modifier.background(Brush.linearGradient(listOf(tint.copy(alpha = 0.95f), Color(Brand.LAKE_DEEP), Tahoe.Stage))),
-        contentAlignment = if (logoTop != null) Alignment.TopCenter else Alignment.Center) {
+        contentAlignment = if (logoEnd != null) Alignment.CenterEnd else if (logoTop != null) Alignment.TopCenter else Alignment.Center) {
         androidx.compose.animation.AnimatedVisibility(photo != null, enter = androidx.compose.animation.fadeIn(tween(tech.kousozo.tahoetv.core.Brand.MOTION_SLOW)),
             exit = androidx.compose.animation.fadeOut(tween(200)), modifier = Modifier.matchParentSize()) {
             if (photo != null) Box(Modifier.fillMaxSize()) {
@@ -820,8 +888,8 @@ fun ChannelArt(e: LocalTv.Entry, modifier: Modifier, logoScale: Float = 1f, logo
         }
         // with a photo the logo shrinks into a small badge so the picture is the star
         val size = if (photo != null) 0.5f else logoScale
-        val tileMod = if (photo != null) Modifier.align(Alignment.BottomEnd).padding(12.dp) else Modifier.then(if (logoTop != null) Modifier.padding(top = logoTop) else Modifier)
-        Box(tileMod.size(132.dp * size, 88.dp * size).clip(RoundedCornerShape(18.dp * size.coerceAtLeast(0.6f))).background(Color.White), contentAlignment = Alignment.Center) {
+        val tileMod = if (photo != null) Modifier.align(Alignment.BottomEnd).padding(12.dp) else if (logoEnd != null) Modifier.padding(end = logoEnd) else if (logoTop != null) Modifier.padding(top = logoTop) else Modifier
+        Box(tileMod.size(132.dp * size, 88.dp * size).clip(RoundedCornerShape(18.dp * size.coerceAtLeast(0.6f))).background(logoTile(logo)), contentAlignment = Alignment.Center) {
             if (logo != null) Image(logo, null, Modifier.padding(16.dp * size).fillMaxSize(), contentScale = ContentScale.Fit)
             else Text(e.name.take(3).uppercase(), color = Color(Brand.CANVAS), fontSize = (22 * size).sp, fontWeight = FontWeight.Bold)
         }
@@ -1016,7 +1084,7 @@ fun TvDevicesSheet(onDismiss: () -> Unit, onScanQr: (() -> Unit)? = null, onPick
             if (extra.isNotEmpty()) {
                 Text(tech.kousozo.tahoetv.core.I18n.get(lang, "connect.discovered"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = Tahoe.Dim, modifier = Modifier.padding(top = 8.dp))
                 extra.forEach { f ->
-                    GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "ONCE") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
+                    GlassCard(onClick = { CodePair.start(c, f.ip, f.name ?: "ONCE") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.Rounded.WifiFind, null, tint = Tahoe.Accent, modifier = Modifier.size(20.dp))
                             Column(Modifier.weight(1f)) {

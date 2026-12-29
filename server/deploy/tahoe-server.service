@@ -9,14 +9,25 @@ Group=tahoe
 WorkingDirectory=/opt/tahoe/server
 EnvironmentFile=/etc/tahoe-server.env
 ExecStart=/usr/bin/node --no-warnings src/index.mjs
-Restart=on-failure
+Restart=always
 RestartSec=3
 # the server only writes to its data folder
 StateDirectory=tahoe-server
+StateDirectoryMode=0750
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0077
+# the channel 000 encoder counts too
+MemoryMax=600M
 ReadWritePaths=/var/lib/tahoe-server
 
 [Install]

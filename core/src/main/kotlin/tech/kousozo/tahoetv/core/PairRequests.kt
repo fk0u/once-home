@@ -3,13 +3,13 @@ package tech.kousozo.tahoetv.core
 import java.security.SecureRandom
 
 /**
- * Code-free pairing on the same Wi-Fi (#180). A phone on the TV's local network asks to connect; the TV shows the
- * request on screen and the viewer approves it once with OK. Only then does the phone get a token, so nobody on the
+ * Pairing on the same Wi-Fi (#180). A phone on the TV's local network asks to connect; the TV shows a code to type on
+ * the phone, or the viewer approves the request with OK. Only then does the phone get a token, so nobody on the
  * network can take control silently. The TV keeps the requests here (pure logic, unit-tested).
  *
- * Limits: a request lives [ttlMs] (60 s); one open request per address; at most [maxOpen] open at once.
+ * Limits: a request lives [ttlMs] (2 minutes); one open request per address, the newest; at most [maxOpen] open at once.
  */
-class PairRequests(private val ttlMs: Long = 60_000, private val maxOpen: Int = 3, private val rnd: SecureRandom = SecureRandom()) {
+class PairRequests(private val ttlMs: Long = 120_000, private val maxOpen: Int = 3, private val rnd: SecureRandom = SecureRandom()) {
     sealed class Status {
         object Pending : Status()
         data class Approved(val token: String) : Status()
@@ -22,11 +22,11 @@ class PairRequests(private val ttlMs: Long = 60_000, private val maxOpen: Int = 
     private class Entry(val req: Request, var status: Status)
     private val entries = LinkedHashMap<String, Entry>()
 
-    /** A new request from [ip], or null when this address already waits or too many are open. */
+    /** A new request from [ip], in place of the one it may have open; null when too many are open. */
     @Synchronized fun request(ip: String, deviceName: String, now: Long = System.currentTimeMillis()): Request? {
         sweep(now)
-        val open = entries.values.filter { it.status == Status.Pending }
-        if (open.size >= maxOpen || open.any { it.req.ip == ip }) return null
+        entries.values.removeAll { it.status == Status.Pending && it.req.ip == ip }
+        if (entries.values.count { it.status == Status.Pending } >= maxOpen) return null
         val id = ByteArray(9).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
         val req = Request(id, ip, deviceName.trim().take(40).ifBlank { "HP" }, now)
         entries[id] = Entry(req, Status.Pending)
@@ -45,6 +45,9 @@ class PairRequests(private val ttlMs: Long = 60_000, private val maxOpen: Int = 
         if (e.status != Status.Pending) return false
         e.status = Status.Denied; return true
     }
+
+    /** Settled another way: by its code, or it can't be any more. */
+    @Synchronized fun close(id: String) { entries.remove(id) }
 
     /** Status for the phone polling [id]. An approved token is handed out once, then the entry is gone. */
     @Synchronized fun status(id: String, now: Long = System.currentTimeMillis()): Status {

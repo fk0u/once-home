@@ -184,7 +184,11 @@ object Web {
     data class City(val name: String, val label: String, val lat: Double, val lon: Double, val region: String, val country: String, val timeZone: String)
 
     /** Cities, sub-districts, and villages (kecamatan/kelurahan, #48) matching [q], names in [language]: for onboarding & adhan setup. */
-    fun searchPlaces(q: String, language: String = "en", country: String? = null): List<City> {
+    fun searchPlaces(q: String, language: String = "en", country: String? = null): List<City> =
+        findPlaces(q, language, country).ifEmpty { CountryCatalog.find(q, country).map { City(it.city, it.label(), it.lat, it.lon, it.region, country.orEmpty(), it.zoneId) } } // no internet: the places ONCE knows itself
+            .distinctBy { it.label } // the same place twice looks like one, and crashed the phone's list (v4.0.7)
+
+    private fun findPlaces(q: String, language: String, country: String?): List<City> {
         val ccParam = country?.takeIf { it.isNotBlank() }?.let { "&countryCode=" + enc(it) } ?: ""
         val openMeteo = runCatching {
             val a = JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=15&language=" + enc(language) + "&name=" + enc(q) + ccParam))
@@ -243,7 +247,7 @@ object Web {
                     lon = lon,
                     region = admin1.ifBlank { subDistrict },
                     country = cc,
-                    timeZone = CountryCatalog.defaultZone(cc.ifBlank { country.orEmpty() }),
+                    timeZone = CountryCatalog.usualZone(cc.ifBlank { country.orEmpty() }),
                 )
             }
         }.getOrDefault(emptyList())
@@ -282,12 +286,7 @@ object Web {
     fun prayer(lat: Double, lon: Double, method: Int = 20, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(), lang: String = "id"): List<Pair<String, String>> = runCatching {
         val t = JSONObject(get("https://api.aladhan.com/v1/timings/" + LocalDate.now(zone).format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) +
             "?latitude=$lat&longitude=$lon&method=$method&timezonestring=" + enc(zone.id))).getJSONObject("data").getJSONObject("timings")
-        val names = when (lang) {
-            "en" -> listOf("Fajr" to "Fajr", "Dhuhr" to "Dhuhr", "Asr" to "Asr", "Maghrib" to "Maghrib", "Isha" to "Isha")
-            "zh" -> listOf("晨礼" to "Fajr", "晌礼" to "Dhuhr", "晡礼" to "Asr", "昏礼" to "Maghrib", "宵礼" to "Isha")
-            else -> listOf("Subuh" to "Fajr", "Dzuhur" to "Dhuhr", "Ashar" to "Asr", "Maghrib" to "Maghrib", "Isya" to "Isha")
-        }
-        names.map { (label, key) -> label to t.getString(key).take(5) }
+        listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha").map { I18n.get(lang, "prayer." + it.lowercase()) to t.getString(it).take(5) }
     }.getOrDefault(emptyList())
 
     data class Hero(val title: String, val sub: String, val image: String, val url: String, val source: String)

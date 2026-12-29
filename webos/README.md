@@ -16,6 +16,10 @@ Aplikasi web (HTML/JS tanpa dependensi, ES5) yang mengutamakan TV langsung. Atur
 - **Riwayat** tontonan, **rasio layar** (Pas/Penuh/Zoom), pilihan audio dan subtitel bila siarannya punya, kartu cuaca
   (prakiraan 5 hari) dan waktu salat dengan pemberitahuan saat masuk waktunya.
 
+- **Pemutar resmi stasiun** untuk Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews bila sumber lain tidak bisa diputar, di LG keluaran 2020 ke atas (webOS 5). Di LG
+  keluaran 2022 ke atas pemutar RCTI, MNCTV, GTV, dan iNews mulai tanpa suara; arahkan pointer remote ke tombol
+  "CLICK TO UNMUTE" di layar lalu tekan OK. RCTI+ sendiri membatasi lama menonton tanpa akun di sebagian acara.
+
 Perbandingan dengan Android TV: [docs/archive/id/WEBOS-PARITAS.md](../docs/archive/id/WEBOS-PARITAS.md).
 
 ## Pembaruan otomatis (OTA)
@@ -43,7 +47,12 @@ Mulai versi yang berisi `boot.js`, aplikasi memperbarui dirinya sendiri tanpa ko
 | Merah | favorit | favorit |
 
 ## Pasang ke TV
-Mulai rilis berikutnya, `ONCE-webOS.ipk` ikut di halaman rilis GitHub. Memasangnya tetap dari komputer dengan Developer
+
+Paling mudah dari HP Android: aplikasi ONCE → pasang ke TV → **LG webOS**. Aplikasinya memandu langkah Developer Mode,
+lalu membuat paketnya dan memasangnya lewat Wi-Fi (`core/WebosTv.kt`). Sudah diuji dengan TV tiruan, belum di TV LG sungguhan.
+LG menghapus aplikasi yang dipasang seperti ini saat sesi Developer Mode habis; tekan **Extend** sebelum itu.
+
+Mulai rilis berikutnya, `ONCE-webOS.ipk` juga ikut di halaman rilis GitHub. Dari komputer, pasang dengan Developer
 Mode (`ares-install --device <nama> ONCE-webOS.ipk`), atau langsung dari kode sumber seperti di bawah.
 
 1. Di TV, pasang aplikasi **Developer Mode** (LG Content Store), masuk dengan akun developer LG,

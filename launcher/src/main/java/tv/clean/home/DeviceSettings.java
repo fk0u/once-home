@@ -340,6 +340,7 @@ final class DeviceSettings {
             p.link(t("dev.storage"), t("dev.storage_free", Formatter.formatShortFileSize(h, fs.getAvailableBytes()), Formatter.formatShortFileSize(h, fs.getTotalBytes())),
                     () -> h.start(new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
         } catch (RuntimeException ignored) {}
+        p.link(t("rk.title"), t("rk.open_sub"), () -> h.openSheet(new RemoteSheet(h)));
     }
 
     private void more(String action, String key) { p.link(t(key), "", () -> h.start(new Intent(action))); }
