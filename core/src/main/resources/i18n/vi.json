@@ -2246,5 +2246,9 @@
  "tz.note": "Tệp ở lại trên điện thoại này và mật khẩu không được lưu.",
  "tz.err_cert": "Không mở được chứng chỉ. Kiểm tra tệp và mật khẩu.",
  "tz.err_connect": "Không kết nối được. Kiểm tra Developer mode đã bật và có địa chỉ điện thoại này, rồi khởi động lại TV.",
- "tz.err_signed": "TV không nhận chứng chỉ này. Chứng chỉ phải có DUID của TV này."
+ "tz.err_signed": "TV không nhận chứng chỉ này. Chứng chỉ phải có DUID của TV này.",
+ "tv.oc_ready": "Sẵn sàng nhận",
+ "tv.oc_name": "Trong ứng dụng khác, TV này tên là %s",
+ "tv.oc_busy": "Ứng dụng khác trên TV này đang nhận. Hãy đóng nó rồi mở lại ONCE Cast.",
+ "tv.oc_more": "OK: từng bước · Quay lại: đóng"
 }

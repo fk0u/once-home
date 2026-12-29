@@ -612,7 +612,7 @@ final class Sheets {
         @Override void fill() {
             Home h = home;
             String lang = TvViewer.get(h).getLanguage();
-            header(I18n.get(lang, app.port ? "tv.clean_inputs" : app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
+            header(I18n.get(lang, app.port && !HomeDock.cast(app) ? "tv.clean_inputs" : app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
             add(new Item(app.module != null ? R.drawable.ic_download : R.drawable.ic_play, I18n.get(lang, app.module != null ? "common.install" : "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, tile ? h.focusedTile() : null); }).wide());
             if (h.kids()) return;
             if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {

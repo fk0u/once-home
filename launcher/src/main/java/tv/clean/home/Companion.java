@@ -53,6 +53,9 @@ final class Companion extends NanoWSD {
         JSONObject applySettings(JSONObject patch);
     }
 
+    /** A screen that is not Home but owns a Companion (the ONCE Cast app): it shows the code a phone asked for, and takes it away again. */
+    interface Host { void asked(String device, String code, String id); void answered(); }
+
     final Context ctx;
     /** The Home that owns us (ctx is the application context, which is never a Home). */
     private final java.lang.ref.WeakReference<Context> screen;
@@ -342,7 +345,7 @@ final class Companion extends NanoWSD {
         boolean hex = types && sys.ask(req.getId());
         tech.kousozo.tahoetv.core.DiagLog.add("pair", "permintaan dari " + ip + " (" + req.getDeviceName() + "), " + (hex ? "kode TV" : types ? "kode ONCE" : "tanpa kode"));
         if (in && !hex) { requests.close(req.getId()); return json(Response.Status.OK, new JSONObject().put("state", "none")); }
-        if (!hex) { asking = req; askingCode = types; home(h -> h.bring("pair")); }
+        if (!hex) { asking = req; askingCode = types; home(h -> h.bring("pair")); String shown = types ? guard.current(150_000) : null; host(o -> o.asked(req.getDeviceName(), shown, req.getId())); }
         JSONObject o = new JSONObject().put("id", req.getId()).put("expiresIn", 120);
         if (types) o.put("kind", hex ? "hex" : "digits");
         return json(Response.Status.OK, o);
@@ -368,6 +371,7 @@ final class Companion extends NanoWSD {
         return new JSONObject().put("inputs", a);
     }
 
+    private void host(Cb<Host> then) { Context o = screen.get(); if (o instanceof Host) ui.post(() -> then.accept((Host) o)); }
     private void home(Cb<Home> then) { Context o = screen.get(); if (o instanceof Home) { Home h = (Home) o; h.runOnUiThread(() -> then.accept(h)); } }
 
     /** POST /pair/code {id, code}: what was typed on the phone for that request. 403 = wrong, 410 = that code is no longer on the TV. */
@@ -385,7 +389,7 @@ final class Companion extends NanoWSD {
             right = r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Ok;
             over |= r instanceof tech.kousozo.tahoetv.core.PairGuard.Result.Locked;
         }
-        if (over || right) { requests.close(id); home(h -> { if (h.sheet instanceof Sheets.PairApprove) h.closeSheet(); }); }
+        if (over || right) { requests.close(id); home(h -> { if (h.sheet instanceof Sheets.PairApprove) h.closeSheet(); }); host(Host::answered); }
         if (!right) return json(over ? Response.Status.GONE : Response.Status.FORBIDDEN, new JSONObject().put("error", over ? "over" : "wrong"));
         String mine = token(s);
         tech.kousozo.tahoetv.core.DiagLog.add("pair", (mine == null ? "HP baru dipasangkan: " : "tombol di semua aplikasi dibuka oleh ") + req.getDeviceName());

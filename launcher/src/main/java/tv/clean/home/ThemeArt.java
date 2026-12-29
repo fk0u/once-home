@@ -36,6 +36,7 @@ final class ThemeArt {
         if (a == null) return null;
         String p = a.pkg == null ? "" : a.pkg.toLowerCase(Locale.ROOT), l = a.label == null ? "" : a.label.toLowerCase(Locale.ROOT);
         if (LiveTv.PKG.equals(a.pkg)) return new Brand(0xFF8A5A3B, R.drawable.ic_tv, 0xFFFFFFFF);
+        if (HomeDock.cast(a)) return new Brand(0xFF0F766E, R.drawable.ic_screen_share, 0xFFFFFFFF);
         if (a.port) return new Brand(0xFF475569, R.drawable.clean_ic_input, 0xFFFFFFFF); // before the names: a port can be called "PlayStation" or "Chromecast"
         AppPack.Art art = a.builtin ? null : AppPack.find(a.pkg, a.label);
         if (art != null) return new Brand(art);

@@ -2172,5 +2172,9 @@
  "tz.note": "Los archivos se quedan en este móvil y la contraseña no se guarda.",
  "tz.err_cert": "No se puede abrir el certificado. Comprueba el archivo y la contraseña.",
  "tz.err_connect": "No se puede conectar. Comprueba que Developer mode esté activo y tenga la dirección de este móvil, y reinicia la TV.",
- "tz.err_signed": "La TV no acepta este certificado. Debe incluir el DUID de esta TV."
+ "tz.err_signed": "La TV no acepta este certificado. Debe incluir el DUID de esta TV.",
+ "tv.oc_ready": "Listo para recibir",
+ "tv.oc_name": "En otras apps, esta TV se llama %s",
+ "tv.oc_busy": "Otra app de esta TV ya está recibiendo. Ciérrala y abre ONCE Cast otra vez.",
+ "tv.oc_more": "OK: paso a paso · Atrás: cerrar"
 }

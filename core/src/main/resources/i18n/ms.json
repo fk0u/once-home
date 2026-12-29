@@ -2246,5 +2246,9 @@
  "tz.note": "Fail kekal pada telefon ini dan kata laluan tidak disimpan.",
  "tz.err_cert": "Sijil tidak dapat dibuka. Semak fail dan kata laluan.",
  "tz.err_connect": "Tidak dapat bersambung. Pastikan Developer mode hidup dan mengandungi alamat telefon ini, kemudian mulakan semula TV.",
- "tz.err_signed": "TV tidak menerima sijil ini. Sijil mesti mengandungi DUID TV ini."
+ "tz.err_signed": "TV tidak menerima sijil ini. Sijil mesti mengandungi DUID TV ini.",
+ "tv.oc_ready": "Sedia menerima",
+ "tv.oc_name": "Dalam aplikasi lain, TV ini bernama %s",
+ "tv.oc_busy": "Aplikasi lain di TV ini sedang menerima. Tutup dahulu, kemudian buka ONCE Cast semula.",
+ "tv.oc_more": "OK: langkah demi langkah · Kembali: tutup"
 }
