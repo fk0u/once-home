@@ -100,6 +100,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     @Override protected void onCreate(Bundle b) {
+        if (Rescue.needed(this)) { super.onCreate(b); startActivity(new Intent(this, Rescue.class)); finish(); return; } // kept closing: a plain page instead of a black screen
         Ui.applyTheme(this); // accent, focus ring and corner radius of the chosen look, for every screen
         if (Skin.on(this) == null) GlassDrawable.skin(skinFor(this)); // only the default tvOS look is liquid glass; the others (and Lite) draw flat
         super.onCreate(b);
@@ -274,6 +275,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override protected void onStop() {
         super.onStop();
+        Rescue.fine(this);
         if (hero != null) hero.releasePreview(); // behind an app: give the video decoder and its buffers back (1 GB sticks)
         // Home is hidden now: the launch overlay becomes the app's card, ready to shrink back into its tile on return
         if (launchOverlay != null && transition != null) transition.setAlpha(1f);

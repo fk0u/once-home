@@ -44,8 +44,8 @@ const FIX: QA[] = [
     a: { id: <>Wajar untuk aplikasi di luar Play Store. Pilih <b>Detail lainnya → Tetap instal</b>. Kalau tombolnya tidak ada: Play Store → foto profil → Play Protect → ⚙️ → matikan pemindaian, pasang ONCE, lalu <b>nyalakan lagi</b>. <a href="/install#play-protect">Detail</a>.</>,
          en: <>Normal for apps outside the Play Store. Choose <b>More details → Install anyway</b>. No button? Play Store → profile photo → Play Protect → ⚙️ → turn scanning off, install ONCE, then <b>turn it back on</b>. <a href="/install#play-protect">Details</a>.</> } },
   { q: { id: "Layar hitam setelah pasang lewat HP (Google TV, mis. Xiaomi TV Box S Gen 3, TCL)", en: "Black screen after installing from the phone (Google TV, e.g. Xiaomi TV Box S Gen 3, TCL)" },
-    a: { id: <>Sudah diperbaiki di <b>v4.0.6</b>: setelah pasang, HP memeriksa ONCE benar-benar tampil dan mengembalikan launcher bawaan otomatis kalau tidak. Kalau masih memakai versi lama dan layar sudah hitam, ikuti langkah di bawah.</>,
-         en: <>Fixed in <b>v4.0.6</b>: after installing, the phone checks ONCE really shows and gives the TV its own launcher back if not. On an older version with a black screen already, follow the steps below.</> } },
+    a: { id: <>Launcher bawaan TV dimatikan, tetapi ONCE tidak bisa tampil. Diperbaiki di <b>v4.1</b>: launcher bawaan langsung dinyalakan lagi, juga kalau HP terputus di tengah pemasangan. Kalau layar sudah hitam, ikuti langkah di bawah, dan <b>jangan hapus ONCE dulu</b> sebelum launcher bawaan menyala lagi.</>,
+         en: <>The TV’s own launcher was switched off, but ONCE could not show. Fixed in <b>v4.1</b>: the TV’s launcher is switched back on at once, also when the phone loses the connection halfway. If the screen is black already, follow the steps below, and <b>don’t uninstall ONCE</b> before the TV’s own launcher is back on.</> } },
   { q: { id: "Tombol Home macet / launcher bawaan tidak muncul lagi", en: "Home button hangs / stock launcher won’t come back" },
     a: { id: <ol>
         <li><b>Lewat HP:</b> buka aplikasi ONCE → tab Pasang → pilih TV → <b>Pulihkan TV ke bawaan</b>.</li>

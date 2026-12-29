@@ -60,6 +60,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
         if (home) stage(Stage.Verify, warn = { !it }) {
             retry { runs(it) }.also { ok -> works = ok; if (!ok) returned = retry { giveBackStock(it) } }
         } else events.stage(Stage.Verify, State.Skipped)
+        retry { it.settled() }
         val token = stage(Stage.Personal) {
             val r = retry { it.configure(plan.config, plan.pair) }
             events.log("${r.optInt("updated")} setelan tersimpan")
@@ -136,10 +137,10 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
 
     private fun giveBackStock(t: TvAdb): Boolean {
         val have = t.packages(); val stock = t.ownHomes().filter { it in have }
-        stock.forEach { t.sh("pm enable $it") }
+        (stock + off).distinct().forEach { t.sh("pm enable $it") } // the tidied apps too: on some TVs one of them is part of Home
         val comp = stock.firstNotNullOfOrNull { t.homeActivity(it) } ?: return false.also { events.log("! launcher bawaan tidak ditemukan") }
         t.setHome(comp); t.sh("input keyevent KEYCODE_HOME")
-        off -= stock.toSet()
+        off.clear()
         events.log("! ONCE belum bisa tampil di TV ini, launcher bawaan dikembalikan")
         return true
     }

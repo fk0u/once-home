@@ -104,6 +104,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **ONCE untuk TV Samsung, versi alpha.** Untuk TV keluaran 2018 ke atas, dipasang dari komputer dengan akun Samsung-mu sendiri (lihat `tizen/README.md`). Belum pernah dicoba di TV Samsung sungguhan, jadi belum ada di halaman rilis.
 
 ### TV: perbaikan
+- **Layar TV hitam setelah ONCE dipasang dari HP.** Di sebagian TV, launcher bawaan dimatikan padahal ONCE tidak berhasil jadi layar utama, jadi yang tersisa layar hitam, juga setelah TV dimulai ulang. Sekarang launcher bawaan langsung dinyalakan lagi. Kalau HP terputus di tengah pemasangan, TV menyalakannya sendiri dalam 4 menit.
+- **Kalau ONCE terus menutup sendiri, TV menampilkan halaman bantuan**, bukan layar hitam. Dari situ kamu bisa mencoba lagi atau menyalakan layar utama bawaan TV.
 - TV yang kotanya diatur dari aplikasi HP: mengganti bahasa saluran tidak lagi menghapus kota dan memulai pengaturan awal dari nol.
 - ONCE bisa menerima kiriman dari aplikasi lain begitu TV menyala. Sebelumnya menunggu daftar saluran dan jadwal selesai dimuat.
 - Panel Input di Pusat Kontrol memberi tahu kalau TV tidak punya port HDMI, antena, atau drive. Sebelumnya kosong.
