@@ -66,6 +66,7 @@ class Installer(private var tv: TvAdb, private val reconnect: () -> TvAdb, priva
             dns(plan)
             r.optString("token").takeIf { t -> t.isNotEmpty() }
         }
+        if (!home) retry { it.sh("am start -n ${TvAdb.PKG}/${TvAdb.CLS}.Home") } // the TV keeps its own Home: ONCE offers there to answer the Home button instead, one OK
         return Result(off, works, returned, token, tv)
     }
 
