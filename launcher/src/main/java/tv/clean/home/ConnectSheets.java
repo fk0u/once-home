@@ -125,25 +125,24 @@ final class ConnectSheets {
 
     static final class Devices extends Sheets.Grid {
         List<HomeControl.Device> list;
-        String status = "Memuat…";
+        String status;
 
         Devices(Home h) {
             super(h, 520, Gravity.CENTER);
             rebuild();
             if (HomeControl.enabled()) Net.bg.execute(() -> {
-                try { List<HomeControl.Device> l = HomeControl.devices(); post(() -> { list = l; status = l.isEmpty() ? "Tidak ada perangkat" : null; rebuild(); }); }
-                catch (Exception e) { post(() -> { status = "Gagal: " + e.getMessage(); rebuild(); }); }
+                try { List<HomeControl.Device> l = HomeControl.devices(); post(() -> { list = l; status = null; rebuild(); }); }
+                catch (Exception e) { post(() -> { status = tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(h).getLanguage(), "update.failed", e.getMessage()); rebuild(); }); }
             });
         }
 
         @Override void fill() {
-            header("Rumah", HomeControl.enabled() ? "Perangkat" : "Kontrol rumah");
+            header("ONCE", tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(getContext()).getLanguage(), "tv.cc_smart_home"));
             if (!HomeControl.enabled()) {
-                add(new Sheets.Item(R.drawable.ic_mic, "Pakai tombol mic remote", "\"Hey Google, matikan lampu\" — Google Assistant bawaan TV", null).wide());
                 add(new Sheets.Item(R.drawable.ic_house, "Home Assistant", tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(getContext()).getLanguage(), "tv.experimental_off"), null).wide());
                 return;
             }
-            if (list == null || list.isEmpty()) { add(new Sheets.Item(R.drawable.ic_clock, status == null ? "" : status, null, null).wide()); return; }
+            if (list == null || list.isEmpty()) { add(new Sheets.Item(R.drawable.ic_clock, status != null ? status : list == null ? tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(getContext()).getLanguage(), "common.loading") : "—", null, null).wide()); return; }
             for (int i = 0; i < list.size(); i += 2) {
                 HomeControl.Device a = list.get(i);
                 if (i + 1 < list.size()) add(item(a), item(list.get(i + 1))); else add(item(a).wide());
@@ -167,7 +166,7 @@ final class ConnectSheets {
             String lang = TvViewer.get(h).getLanguage();
             DeviceProfile.Profile prof = DeviceProfiler.current(h);
             DeviceProfile.Specs sp = prof.getSpecs();
-            header(I18n.get(lang, "device.title"), I18n.get(lang, "device.sub"));
+            header(I18n.get(lang, "device.sub"), I18n.get(lang, "device.title"));
             add(new Sheets.Item(R.drawable.ic_tv, tech.kousozo.tahoetv.core.DeviceBook.name(android.os.Build.MANUFACTURER, android.os.Build.MODEL),
                     android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " · Android " + android.os.Build.VERSION.RELEASE, null).wide());
             String tierVal = (prof.getManualOverride() == null

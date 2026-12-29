@@ -36,9 +36,9 @@ adb logcat -c || true; adb logcat -b crash -c || true
 start 14; adb exec-out screencap -p > "$out/00-home.png"; crashed home
 adb shell input keyevent 22 22 20 22 21 20 19 19; sleep 1; adb exec-out screencap -p > "$out/01-home-keys.png"; crashed "home (keys)"
 
-for p in Pengaturan About Bola:flag Cari CastSheet Film Kurs Lirik ModuleBoard 'ModulSheets$Add' MyMedia PhotoSheet Rekaman RemoteSheet SendSheet ThemeSheet Tonton \
+for p in Pengaturan About Bola:flag Cari CastSheet Film Kurs Lirik ModuleBoard 'ModulSheets$Add' MyMedia PhotoSheet Rekaman RemoteSheet SendSheet Tonton \
     'ConnectSheets$Pair' 'ConnectSheets$Phones' 'ConnectSheets$Devices' 'ConnectSheets$DeviceInfo' 'Sheets$Control' 'Sheets$ChannelLanguages' 'Sheets$Popup:0' 'Sheets$Popup:1' 'Sheets$Popup:2' 'Sheets$Popup:3' \
-    'Prayer$Panel' 'Weather$Panel' 'ParentalSheets$KidsSetup' 'ParentalSheets$Recap' FindRemote:flag LookPicker:flag LookPicker:live PackSheet:none AppKeysSheet:flag AppKeysSheet:live LegalSheet:text 'Calm$Page'; do
+    'Prayer$Panel' 'Weather$Panel' 'ParentalSheets$KidsSetup' 'ParentalSheets$Recap' FindRemote:flag PackSheet:none AppKeysSheet:flag AppKeysSheet:live LegalSheet:text 'Calm$Page'; do
     n=${p%%:*}; how=${p#*:}; [ "$how" != "$p" ] || how=
     pic=$(echo "$n" | tr '$' '-')${how:+-$how}; q="'$n'"
     case "$how" in
@@ -53,6 +53,9 @@ done
 
 # every group of Settings, by its place in the list
 for g in 0 1 2 3 4 5 6 7; do visit "settings-$g" Pengaturan --ei arg "$g"; done
+
+# last: OK on these changes the look every other page is drawn in
+visit LookPicker-live LookPicker --ez flag true; visit LookPicker-flag LookPicker --ez flag false; visit ThemeSheet ThemeSheet
 
 adb exec-out screencap -p > "$out/99-end.png"; adb logcat -d > "$out/log.txt"
 [ $bad = 0 ] || { echo "$look: $bad problem(s)"; exit 1; }

@@ -31,7 +31,7 @@ final class TvViewer {
         if (v.getLat() != null && v.getLon() != null) {
             e.putString("city", v.getCity()).putString("latitude", String.valueOf(v.getLat())).putString("longitude", String.valueOf(v.getLon()))
                     .putString("province", v.getRegion());
-        } else e.remove("city").remove("latitude").remove("longitude").remove("province"); // no city: nothing left over
+        } else if (before.getLat() != null || v.getDone() && !before.getDone()) e.remove("city").remove("latitude").remove("longitude").remove("province"); // the place was given up. One that only the phone app wrote stays: without it Home would start the setup again
         e.apply();
         if (!prayer(c)) { // off (or no city): drop today's and tomorrow's times and cancel alarms
             Prayer.prefs(c).edit().remove("prayer2").remove("prayer2_date")

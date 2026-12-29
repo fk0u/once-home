@@ -287,6 +287,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override protected void onDestroy() {
         Live.leaveGuide(this);
+        if (sheet != null) sheet.onClose(); // what a page listens to ends with it
         if (timeTickReceiver != null) { try { unregisterReceiver(timeTickReceiver); } catch (IllegalArgumentException ignored) {} timeTickReceiver = null; }
         if (hdmi != null) { hdmi.stop(); hdmi = null; }
         if (packageReceiver != null) { try { unregisterReceiver(packageReceiver); } catch (IllegalArgumentException ignored) {} packageReceiver = null; }

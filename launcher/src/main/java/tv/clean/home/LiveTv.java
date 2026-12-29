@@ -2202,11 +2202,11 @@ public class LiveTv extends Activity {
 
     void checkOrOpenNetwork() {
         if (hasInternet()) {
-            Toast.makeText(this, "Jaringan terhubung — mencoba menyambungkan siaran...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.net_back"), Toast.LENGTH_SHORT).show();
             retryChannel();
             return;
         }
-        Toast.makeText(this, "Tidak ada koneksi internet — membuka pengaturan jaringan TV...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.net_open"), Toast.LENGTH_SHORT).show();
         android.content.Intent[] tries = {
             new android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS),
             new android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
@@ -2489,7 +2489,7 @@ public class LiveTv extends Activity {
                     @Override public void onAvailable(android.net.Network network) {
                         ui.post(() -> {
                             if (!isFinishing() && slate != null && slate.getVisibility() == View.VISIBLE) {
-                                Toast.makeText(LiveTv.this, "Koneksi internet kembali aktif — menyambungkan siaran...", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(LiveTv.this, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(LiveTv.this).getLanguage(), "tv.net_back"), Toast.LENGTH_SHORT).show();
                                 retryChannel();
                             }
                         });
