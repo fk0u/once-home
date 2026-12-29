@@ -19,6 +19,7 @@ import {
   getFleetOverview,
   listAudit,
   listDevices,
+  getDevice,
   listNotifications,
   notificationMatchesDevice,
   pendingNotificationsForDevice,
@@ -426,6 +427,8 @@ export function createTahoeServer({
   }
   const limiter = new LoginLimiter();
   const sseClients = new Set();
+  /** Devices with an open push connection, and since when. */
+  const online = () => new Map([...sseClients].map((c) => [c.device?.device_id, c.since]));
   /** One push stream per device (a reconnect replaces the old one), and a ceiling for all of them. */
   const MAX_SSE = 5000;
   /** Heartbeats per address: a home with a few TVs and phones stays far below; a script inventing device ids does not. */
@@ -903,7 +906,7 @@ export function createTahoeServer({
           ...cors,
         });
 
-        const client = { res, device: dev };
+        const client = { res, device: dev, since: Date.now() };
         for (const old of sseClients) { // the same device reconnecting: drop the stream it left behind
           if (old.device?.device_id !== deviceId) continue;
           sseClients.delete(old);
@@ -1107,8 +1110,19 @@ export function createTahoeServer({
           search: sanitizeStr(u.searchParams.get("q"), 80),
           limit: Number(u.searchParams.get("limit") || 100),
           offset: Number(u.searchParams.get("offset") || 0),
+          ids: u.searchParams.get("online") === "1" ? [...online().keys()] : null,
         });
-        return sendJson(res, 200, result, cors);
+        const on = online();
+        return sendJson(res, 200, { ...result, devices: result.devices.map((d) => ({ ...d, online_since: on.get(d.device_id) || 0 })) }, cors);
+      }
+
+      // One device: what it told us about itself, whether its push connection is open now, and its reports (the log: /reports/:id).
+      if (method === "GET" && /^\/api\/admin\/devices\/[^/]+$/.test(path)) {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const d = getDevice(db, decodeURIComponent(path.slice("/api/admin/devices/".length)));
+        if (!d) return sendJson(res, 404, { error: "Not found" }, cors);
+        return sendJson(res, 200, { ...d, device: { ...d.device, online_since: online().get(d.device.device_id) || 0 } }, cors);
       }
 
       if (method === "GET" && path === "/api/admin/device-auth") {

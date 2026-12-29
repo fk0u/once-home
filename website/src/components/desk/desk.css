@@ -25,7 +25,7 @@
 .desk .nav .links a { color: inherit; font-weight: 600; } .desk .lang button { color: inherit; min-height: 34px; } .desk .lang button.on { background: var(--ember); color: var(--ember-ink); }
 
 .desk .admin-wrap { padding-top: 18px; }
-.desk .admin-head { color: var(--sky-ink); } .desk .admin-head h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -.035em; }
+.desk .admin-head { color: var(--sky-ink); } .desk .card .admin-head { color: inherit; } .desk .admin-head h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -.035em; }
 .desk .admin-head .dl-sub { color: inherit; font-size: 15px; font-weight: 600; } .desk .admin-head .pill { background: var(--sky-glass); border-color: transparent; color: inherit; font-weight: 600; }
 .desk .admin-tabs { gap: 4px; margin: 26px 0 22px; padding: 5px; width: fit-content; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 99px; background: rgba(248,250,246,.92); box-shadow: 0 10px 34px rgba(20,40,32,.12); }
 .desk .admin-tabs::-webkit-scrollbar { display: none; }

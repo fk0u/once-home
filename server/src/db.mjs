@@ -135,6 +135,7 @@ export function openDb(dbPath) {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS device_reports_created ON device_reports (created_at);
+    CREATE INDEX IF NOT EXISTS device_reports_device ON device_reports (device_id, created_at);
     CREATE INDEX IF NOT EXISTS device_reports_sig ON device_reports (signature);
 
     CREATE TABLE IF NOT EXISTS audit_logs (
@@ -302,9 +303,24 @@ export function getFleetOverview(db, onlineSseCount = 0) {
   };
 }
 
-export function listDevices(db, { platform = "", role = "", search = "", limit = 100, offset = 0 } = {}) {
+/** What the admin sees of a device: everything but the hash of its address, which only serves the server itself. */
+const DEVICE = "device_id, app_role, platform, os_version, device_model, app_version, version_code, arch, country, lang, first_seen_at, last_seen_at, heartbeats";
+
+/** One device and its newest reports, or null. */
+export function getDevice(db, id) {
+  const device = db.prepare(`SELECT ${DEVICE} FROM devices WHERE device_id = ?`).get(id);
+  if (!device) return null;
+  const reports = db.prepare("SELECT id, kind, app_version, message, signature, status, created_at FROM device_reports WHERE device_id = ? ORDER BY created_at DESC LIMIT 50").all(id);
+  return { device, reports };
+}
+
+export function listDevices(db, { platform = "", role = "", search = "", ids = null, limit = 100, offset = 0 } = {}) {
   const where = [];
   const args = [];
+  if (ids) {
+    where.push("device_id IN (SELECT value FROM json_each(?))");
+    args.push(JSON.stringify(ids));
+  }
   if (platform) {
     where.push("platform = ?");
     args.push(platform);
@@ -321,7 +337,8 @@ export function listDevices(db, { platform = "", role = "", search = "", limit =
   const sqlWhere = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const totalRow = db.prepare(`SELECT COUNT(*) AS c FROM devices ${sqlWhere}`).get(...args);
   const rows = db
-    .prepare(`SELECT * FROM devices ${sqlWhere} ORDER BY last_seen_at DESC LIMIT ? OFFSET ?`)
+    .prepare(`SELECT ${DEVICE}, (SELECT COUNT(*) FROM device_reports r WHERE r.device_id = devices.device_id AND r.status = 'open') AS open_reports
+              FROM devices ${sqlWhere} ORDER BY last_seen_at DESC LIMIT ? OFFSET ?`)
     .all(...args, Math.min(250, Math.max(1, Number(limit) || 100)), Math.max(0, Number(offset) || 0));
   return { total: Number(totalRow?.c || 0), devices: rows };
 }

@@ -54,7 +54,7 @@ The old address `tahoe.kousozo.tech` answers every request with a `301` to the s
 | Overview | Installed devices; active in the last 1 h, 24 h, 7 and 30 days; online now; active time | `/api/admin/overview`, `/api/admin/analytics` |
 | Downloads | Downloads per product, release and file | GitHub `download_count` (public API, read in the browser). Counts repeats |
 | Usage | Active time per day and platform, sessions, new installs per day | `/api/admin/analytics` |
-| Devices | Platforms, models, OS and app versions; searchable device list | `/api/admin/overview`, `/api/admin/devices` |
+| Devices | Platforms, models, OS and app versions; searchable device list, who is online now, and one page per device with its reports and logs | `/api/admin/overview`, `/api/admin/devices`, `/api/admin/devices/<id>` |
 | Countries | Countries and world regions, from the country chosen in each app | `/api/admin/overview` |
 | Health | Control plane latency, push connections, catalogue, stream servers | `/api/health`, `/api/public/catalog`, `data/health/status.json` |
 | Live | The `/watch` player | `/api/public/channels/preview` |
@@ -133,7 +133,7 @@ Accepted values (anything else falls back to the default):
 | `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me` | Session |
 | `POST /api/admin/password` | Change your password (min. 12 characters) |
 | `GET /api/admin/overview`, `GET /api/admin/analytics` | Fleet numbers |
-| `GET /api/admin/devices`, `DELETE /api/admin/devices/<id>` | Device list; remove a device |
+| `GET /api/admin/devices` (`?online=1`: connected now), `GET /api/admin/devices/<id>`, `DELETE /api/admin/devices/<id>` | Device list; one device with its newest 50 reports; remove a device |
 | `GET`/`POST /api/admin/notifications`, `DELETE /api/admin/notifications/<id>` | Push notifications |
 | `GET`/`PUT /api/admin/config` | Version policy, feature flags, update policy, overrides. Saving pushes a `config` event to online apps |
 | `GET /api/admin/audit` | Last 100 audit entries |

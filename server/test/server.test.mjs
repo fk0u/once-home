@@ -949,3 +949,35 @@ test("/api/public/project works with the server's own GitHub reader, not only a 
     assert.equal((await r.json()).stars, 7);
   } finally { globalThis.fetch = real; await srv.close(); }
 });
+
+test("the admin sees one device: online or not, and its reports", async () => {
+  const srv = await startTestServer();
+  try {
+    const id = "tv-detail-0001", json = { "Content-Type": "application/json" };
+    assert.equal((await hb(srv.base, id)).status, 200);
+    assert.equal((await hb(srv.base, "tv-detail-0002")).status, 200);
+    await fetch(`${srv.base}/api/devices/report`, { method: "POST", headers: json, body: JSON.stringify({ device_id: id, kind: "user", message: "no sound", log: "the log" }) });
+    assert.equal((await fetch(`${srv.base}/api/admin/devices/${id}`)).status, 401);
+    const auth = { Authorization: `Bearer ${await adminToken(srv.base)}` };
+    const get = async (p) => (await fetch(`${srv.base}/api/admin/devices${p}`, { headers: auth })).json();
+    assert.equal((await fetch(`${srv.base}/api/admin/devices/nobody-here`, { headers: auth })).status, 404);
+
+    let d = await get(`/${id}`);
+    assert.equal(d.device.online_since, 0);
+    assert.equal(d.reports.length, 1);
+    assert.equal(d.reports[0].message, "no sound");
+    assert.ok(!("last_ip_hash" in d.device), "the address hash stays on the server");
+    assert.equal((await get("?online=1")).total, 0);
+
+    const stop = new AbortController();
+    const stream = await fetch(`${srv.base}/api/push/stream?device_id=${id}`, { signal: stop.signal });
+    await stream.body.getReader().read();
+    d = await get(`/${id}`);
+    assert.ok(d.device.online_since > 0);
+    const on = await get("?online=1");
+    assert.deepEqual(on.devices.map((x) => [x.device_id, x.open_reports]), [[id, 1]]);
+    assert.ok(!("last_ip_hash" in on.devices[0]));
+    assert.equal((await get("")).total, 2);
+    stop.abort();
+  } finally { await srv.close(); }
+});
