@@ -21,6 +21,10 @@ object Report {
     fun crashReportsOn(c: Context) = Sync.prefs(c).getBoolean("crash_reports", true)
     fun setCrashReports(c: Context, on: Boolean) = Sync.prefs(c).edit().putBoolean("crash_reports", on).apply()
 
+    /** "Share what's on": off until switched on. */
+    fun shareOn(c: Context) = Sync.prefs(c).getBoolean(tech.kousozo.tahoetv.core.ActivityShare.PREF, false)
+    fun setShare(c: Context, on: Boolean) { Sync.prefs(c).edit().putBoolean(tech.kousozo.tahoetv.core.ActivityShare.PREF, on).apply(); tech.kousozo.tahoetv.core.ActivityShare.changed() }
+
     private fun version(c: Context) = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull() ?: "?"
 
     fun phone(c: Context): String = DiagLog.report("ONCE (HP)", version(c), linkedMapOf(

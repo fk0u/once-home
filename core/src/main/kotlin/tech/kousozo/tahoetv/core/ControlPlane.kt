@@ -250,6 +250,13 @@ object ControlPlane {
         deviceRequest("POST", "/api/devices/report", payload, profile.deviceId, profile.appRole).optBoolean("ok", false)
     }.getOrDefault(false)
 
+    /** What this device is doing now ([ActivityShare]: only with the viewer's consent), or null to delete what the server kept. */
+    internal fun sendActivity(profile: DeviceProfile, now: ActivityShare.Now?): Boolean = runCatching {
+        val payload = JSONObject().put("device_id", profile.deviceId).put("share", now != null)
+        if (now != null) payload.put("kind", now.kind).put("title", now.title.take(80))
+        deviceRequest("POST", "/api/devices/activity", payload, profile.deviceId, profile.appRole).optBoolean("ok", false)
+    }.getOrDefault(false)
+
     /** If the previous run crashed, sends that crash once (in the background) and forgets it. */
     @JvmStatic
     fun flushCrash(profile: DeviceProfile) {

@@ -507,12 +507,12 @@
  "latency.standard.note": "±20 s, équilibré",
  "legal.about_points": "•  ONCE (One Calm Experience) : un écran d'accueil apaisé et la TV en direct pour Android TV.\n•  Applis compagnons pour téléphones, macOS, Windows, Linux et LG webOS.\n•  Gratuit, sans pub et open source (GPL-3.0) sur GitHub : fk0u/once-home.\n•  Assez léger pour les clés TV de 1 Go.\n•  Créé par kousozo en Indonésie, avec les contributeurs et tous ceux qui envoient leurs retours.",
  "legal.about_title": "À propos de ONCE",
- "legal.privacy_points": "•  Aucune pub, aucun traceur publicitaire et vos données ne sont jamais vendues.\n•  Aucun compte requis. Un compte est facultatif et synchronise uniquement votre profil, photo et choix d'affichage.\n•  L'appli envoie un identifiant d'appareil aléatoire, le modèle, la version d'Android et de l'appli, la langue, le pays et les rapports d'erreur afin de compter les appareils et corriger les bugs.\n•  L'historique, les favoris, le profil Enfants et son PIN, les enregistrements et les rappels restent sur cette TV.\n•  Les flux, le guide TV, la météo, les horaires de prière et les affiches proviennent directement de services externes qui peuvent voir votre adresse IP.\n•  Vous pouvez demander une copie ou la suppression de vos données à tout moment (UU PDP No. 27/2022).",
+ "legal.privacy_points": "•  Aucune pub, aucun traceur publicitaire et vos données ne sont jamais vendues.\n•  Aucun compte requis. Un compte est facultatif et synchronise uniquement votre profil, photo et choix d'affichage.\n•  L'appli envoie un identifiant d'appareil aléatoire, le modèle, la version d'Android et de l'appli, la langue, le pays et les rapports d'erreur afin de compter les appareils et corriger les bugs.\n•  L'historique, les favoris, le profil Enfants et son PIN, les enregistrements et les rappels restent sur cette TV.\n•  Les flux, le guide TV, la météo, les horaires de prière et les affiches proviennent directement de services externes qui peuvent voir votre adresse IP.\n•  Vous pouvez demander une copie ou la suppression de vos données à tout moment (UU PDP No. 27/2022).\n•  Partager la lecture en cours avec l'équipe ONCE: Désactivé tant que vous ne l'activez pas. Envoie la chaîne en cours ou ce que fait ONCE, votre adresse IP et votre ville approximative pour aider à trouver les problèmes. Jamais l'historique ni le profil Enfants. La désactivation efface ces données.",
  "legal.privacy_title": "Politique de confidentialité",
  "legal.scan": "Scannez pour le texte complet",
  "legal.terms_points": "•  ONCE est gratuit et open source sous licence GPL-3.0.\n•  ONCE ne possède ni n'héberge aucun programme TV. Il lit des flux publics qui peuvent changer ou disparaître.\n•  N'utilisez pas ONCE pour enfreindre la loi ou les droits d'auteur, ni pour attaquer le serveur ONCE.\n•  Téléchargez ONCE uniquement depuis once.kousozo.tech ou les versions officielles sur GitHub.\n•  Chaque modification apportée à la TV par ONCE peut être annulée via Restaurer.\n•  ONCE est fourni tel quel, sans garantie. La loi indonésienne s'applique.",
  "legal.terms_title": "Conditions d'utilisation",
- "legal.updated": "Mis à jour le 11 décembre 2026",
+ "legal.updated": "Mis à jour le 29 décembre 2026",
  "link.add_tile": "Télécommande dans les réglages rapides",
  "link.found_tv": "TV trouvée à proximité",
  "link.quick": "Accès rapide",
@@ -2264,5 +2264,7 @@
  "tv.oc_ready": "Prêt à recevoir",
  "tv.oc_name": "Dans les autres applis, cette TV s'appelle %s",
  "tv.oc_busy": "Une autre appli de cette TV reçoit déjà. Ferme-la, puis rouvre ONCE Cast.",
- "tv.oc_more": "OK : étape par étape · Retour : fermer"
+ "tv.oc_more": "OK : étape par étape · Retour : fermer",
+ "priv.share": "Partager la lecture en cours avec l'équipe ONCE",
+ "priv.share_sub": "Désactivé tant que vous ne l'activez pas. Envoie la chaîne en cours ou ce que fait ONCE, votre adresse IP et votre ville approximative pour aider à trouver les problèmes. Jamais l'historique ni le profil Enfants. La désactivation efface ces données."
 }

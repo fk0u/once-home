@@ -1213,6 +1213,19 @@ fun ReportPage() {
             }
             FigmaSwitch(crashOn, { crashOn = it; Report.setCrashReports(c, it) })
         }
+        var shareOn by remember { mutableStateOf(Report.shareOn(c)) }
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).background(Tahoe.Surface)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(I18n.get(lang, "priv.share"), fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
+                Text(I18n.get(lang, "priv.share_sub"), fontSize = TypeScale.Caption, color = Tahoe.Dim)
+            }
+            FigmaSwitch(shareOn, { shareOn = it; Report.setShare(c, it) })
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import { ensureBootstrapAdmin, resetAdminPassword } from "./auth.mjs";
 import { createTahoeServer } from "./app.mjs";
 import { createAccounts } from "./accounts.mjs";
 import { createChannel000 } from "./channel000.mjs";
+import { openGeo } from "./geo.mjs";
 import { dirname } from "node:path";
 
 const HOST = process.env.HOST || "127.0.0.1";
@@ -44,8 +45,14 @@ console.log(`[tahoe-server] channel 000 stream: ${channel000.stream?.start() ? "
 process.on("exit", () => channel000.stream?.stop());
 console.log(`[tahoe-server] channel 000 studio: ${process.env.CHANNEL000_TOKEN ? "on" : "off (no CHANNEL000_TOKEN)"}`);
 
+// City and country of devices that share what they are doing: off without a file.
+let geo = null;
+try { geo = openGeo(process.env.ONCE_GEO_DB || ""); } catch (e) { console.warn(`[tahoe-server] ${e.message}`); }
+console.log(`[tahoe-server] city lookup: ${geo ? "on" : "off (no ONCE_GEO_DB)"}`);
+
 const server = createTahoeServer({
   db,
+  geo,
   accounts,
   channel000,
   sessionSecret: SESSION_SECRET,

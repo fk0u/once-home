@@ -507,12 +507,12 @@
  "latency.standard.note": "±20 sn, dengeli",
  "legal.about_points": "•  ONCE (One Calm Experience): Android TV için sakin bir ana ekran ve canlı TV.\n•  Telefonlar, macOS, Windows, Linux ve LG webOS için yardımcı uygulamalar.\n•  Ücretsiz, reklamsız ve açık kaynaklı (GPL-3.0), GitHub'da: fk0u/once-home.\n•  1 GB TV stick cihazları için yeterince hafif.\n•  Endonezya'da kousozo tarafından, katkıda bulunanlar ve geri bildirim gönderen herkesle birlikte yapıldı.",
  "legal.about_title": "ONCE hakkında",
- "legal.privacy_points": "•  Reklam yok, reklam izleyicisi yok ve verileriniz asla satılmaz.\n•  Hesap gerekmez. Hesap isteğe bağlıdır ve yalnızca profilinizi, fotoğrafınızı ve görünüm seçimlerinizi eşitler.\n•  Uygulama, cihaz sayısını görebilmek ve sorunları çözebilmek için rastgele bir cihaz kimliği, cihaz modeli, Android ve uygulama sürümü, dil, ülke ve çökme raporlarını gönderir.\n•  İzleme geçmişi, favoriler, Çocuk profili ve PIN, kayıtlar ve hatırlatıcılar bu TV'de kalır.\n•  Yayınlar, yayın akışı, hava durumu, namaz vakitleri ve afişler doğrudan dış hizmetlerden gelir; bu hizmetler IP adresinizi görebilir.\n•  Verilerinizin kopyalanmasını veya silinmesini istediğiniz zaman talep edebilirsiniz (UU PDP No. 27/2022).",
+ "legal.privacy_points": "•  Reklam yok, reklam izleyicisi yok ve verileriniz asla satılmaz.\n•  Hesap gerekmez. Hesap isteğe bağlıdır ve yalnızca profilinizi, fotoğrafınızı ve görünüm seçimlerinizi eşitler.\n•  Uygulama, cihaz sayısını görebilmek ve sorunları çözebilmek için rastgele bir cihaz kimliği, cihaz modeli, Android ve uygulama sürümü, dil, ülke ve çökme raporlarını gönderir.\n•  İzleme geçmişi, favoriler, Çocuk profili ve PIN, kayıtlar ve hatırlatıcılar bu TV'de kalır.\n•  Yayınlar, yayın akışı, hava durumu, namaz vakitleri ve afişler doğrudan dış hizmetlerden gelir; bu hizmetler IP adresinizi görebilir.\n•  Verilerinizin kopyalanmasını veya silinmesini istediğiniz zaman talep edebilirsiniz (UU PDP No. 27/2022).\n•  Şu an oynatılanı ONCE ekibiyle paylaş: Siz açmadıkça kapalıdır. Sorunları bulmaya yardımcı olmak için şu an açık olan kanalı veya ONCE'ın ne yaptığını, IP adresinizi ve yaklaşık şehrinizi gönderir. İzleme geçmişi ve Çocuk profili asla gönderilmez. Kapatınca veriler silinir.",
  "legal.privacy_title": "Gizlilik politikası",
  "legal.scan": "Tam metin için tarayın",
  "legal.terms_points": "•  ONCE, GPL-3.0 lisansı altında ücretsiz ve açık kaynaklıdır.\n•  ONCE hiçbir TV programının sahibi değildir ve bunları barındırmaz. Herkese açık yayınları oynatır; kanallar değişebilir veya kapanabilir.\n•  ONCE'ı yasaları veya telif haklarını ihlal etmek ya da ONCE sunucusuna saldırmak için kullanmayın.\n•  ONCE'ı yalnızca once.kousozo.tech adresinden veya resmi GitHub Releases sayfasından indirin.\n•  ONCE'ın TV'de yaptığı her değişiklik Geri Yükle ile geri alınabilir.\n•  ONCE olduğu gibi, garanti olmaksızın sunulur. Endonezya yasaları geçerlidir.",
  "legal.terms_title": "Kullanım koşulları",
- "legal.updated": "Güncelleme: 11 Aralık 2026",
+ "legal.updated": "Güncelleme: 29 Aralık 2026",
  "link.add_tile": "Hızlı ayarlarda kumanda düğmesi",
  "link.found_tv": "Yakında TV bulundu",
  "link.quick": "Hızlı erişim",
@@ -2264,5 +2264,7 @@
  "tv.oc_ready": "Almaya hazır",
  "tv.oc_name": "Diğer uygulamalarda bu TV'nin adı: %s",
  "tv.oc_busy": "Bu TV'de başka bir uygulama zaten alıyor. Onu kapatıp ONCE Cast'i yeniden aç.",
- "tv.oc_more": "OK: adım adım · Geri: kapat"
+ "tv.oc_more": "OK: adım adım · Geri: kapat",
+ "priv.share": "Şu an oynatılanı ONCE ekibiyle paylaş",
+ "priv.share_sub": "Siz açmadıkça kapalıdır. Sorunları bulmaya yardımcı olmak için şu an açık olan kanalı veya ONCE'ın ne yaptığını, IP adresinizi ve yaklaşık şehrinizi gönderir. İzleme geçmişi ve Çocuk profili asla gönderilmez. Kapatınca veriler silinir."
 }

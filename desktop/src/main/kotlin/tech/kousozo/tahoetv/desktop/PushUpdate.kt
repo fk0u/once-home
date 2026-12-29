@@ -45,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tech.kousozo.tahoetv.core.ActivityShare
 import tech.kousozo.tahoetv.core.ControlPlane
 import tech.kousozo.tahoetv.core.DiagLog
 import tech.kousozo.tahoetv.core.I18n
@@ -124,6 +125,10 @@ object DesktopPush {
             }
         }
         streamHandle = ControlPlane.startPushStream(storageDir, profile(), listener)
+        ActivityShare.start(storageDir, profile(), object : ActivityShare.Source {
+            override fun enabled() = Settings.shareActivity
+            override fun now() = PlayerWindow.nowPlaying?.let { ActivityShare.Now("live", it) } ?: ActivityShare.Now("app")
+        })
         checkUpdateModal(manual = false)
     }
 

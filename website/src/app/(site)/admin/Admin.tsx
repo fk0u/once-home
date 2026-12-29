@@ -41,7 +41,12 @@ const VERSION_LIST = String.raw`\s*\d{1,5}(\.\d{1,5}){0,3}(\s*,\s*\d{1,5}(\.\d{1
 const nl = (v: FormDataEntryValue | null) => String(v || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const lines = (v: FormDataEntryValue | null) => String(v || "").split(/[\r\n,]+/).map((x) => x.trim()).filter(Boolean);
 type AdminOverview = { overview: Overview; config: Config; recent_notifications: Notification[] };
-type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number; first_seen_at?: number; heartbeats?: number; arch?: string; lang?: string; online_since?: number; open_reports?: number };
+type Device = { device_id: string; platform: string; app_role: string; device_model?: string; app_version: string; version_code: number; country?: string; os_version?: string; last_seen_at: number; first_seen_at?: number; heartbeats?: number; arch?: string; lang?: string; online_since?: number; open_reports?: number; activity?: Activity | null };
+/** Only from devices whose viewer switched "Share what's on" on. kind is empty once it is no longer now. */
+type Activity = { kind: string; title: string; ip: string; city: string; country: string; at: number };
+const DOING: Record<string, string> = { recording: "Playing a recording", cast: "Showing something from a phone", app: "In ONCE", away: "ONCE not in front" };
+const doing = (a?: Activity | null) => (!a ? "Not shared" : a.kind === "live" ? `Watching ${a.title || "Live TV"}` : DOING[a.kind] || "Not known now");
+const place = (a: Activity) => [a.city, a.country].filter(Boolean).join(", ");
 type Audit = { created_at: number; actor: string; action: string; details: string };
 type GhRelease = { tag_name: string; published_at: string; draft: boolean; assets: { name: string; download_count: number }[] };
 type Health = {
@@ -386,15 +391,15 @@ function DevicesTab({ ov, an }: { ov?: Overview; an: Analytics | null }) {
         </div>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Open reports</th><th>Last seen</th><th></th></tr></thead>
+            <thead><tr><th>Anonymous id</th><th>Platform</th><th>App</th><th>Model</th><th>Version</th><th>Country</th><th>Now</th><th>Open reports</th><th>Last seen</th><th></th></tr></thead>
             <tbody>
-              {devices === null ? <tr><td colSpan={9} className="dl-sub">Loading…</td></tr>
-                : devErr ? <tr><td colSpan={9} className="dl-sub admin-err">Could not load devices: {devErr}</td></tr>
-                : !devices.length ? <tr><td colSpan={9} className="dl-sub">No matching devices.</td></tr>
+              {devices === null ? <tr><td colSpan={10} className="dl-sub">Loading…</td></tr>
+                : devErr ? <tr><td colSpan={10} className="dl-sub admin-err">Could not load devices: {devErr}</td></tr>
+                : !devices.length ? <tr><td colSpan={10} className="dl-sub">No matching devices.</td></tr>
                 : devices.map((d) => (
                   <tr key={d.device_id}>
                     <td><code>{d.device_id}</code></td><td>{d.platform}</td><td>{d.app_role}</td><td>{d.device_model || "—"}</td>
-                    <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{n(d.open_reports)}</td>
+                    <td>{d.app_version} ({d.version_code})</td><td>{d.country || "—"}</td><td>{doing(d.activity)}</td><td>{n(d.open_reports)}</td>
                     <td title={new Date(d.last_seen_at).toLocaleString()}>{d.online_since ? <span className="pill"><span className="dot" />Online</span> : ago(d.last_seen_at)}</td>
                     <td><button className="nav-pill" type="button" onClick={() => setPicked(d.device_id)}>Details</button></td>
                   </tr>
@@ -728,13 +733,16 @@ function DevicePanel({ id, close, removed }: { id: string; close: () => void; re
       {!v ? !err && <Empty>Loading…</Empty> : (
         <>
           <div className="kpi-grid">
-            <Kpi label="Status" value={v.online_since ? "Online" : "Offline"} hint={v.online_since ? `connected for ${dur((Date.now() - v.online_since) / 1000)}` : `last seen ${ago(v.last_seen_at)}`} />
+            <Kpi label="Status" value={v.online_since ? "Online" : "Offline"} hint={v.online_since ? `connected for ${dur(Math.round((Date.now() - v.online_since) / 1000))}` : `last seen ${ago(v.last_seen_at)}`} />
             <Kpi label="App" value={v.app_version || "?"} hint={`${v.app_role} · build ${v.version_code}`} />
             <Kpi label="System" value={v.os_version || "?"} hint={[v.platform, v.arch].filter(Boolean).join(" · ")} />
             <Kpi label="Country · language" value={[v.country, v.lang].filter(Boolean).join(" · ") || "—"} hint="as set in the app" />
             <Kpi label="First seen" value={new Date(v.first_seen_at || 0).toLocaleDateString()} hint={`${n(v.heartbeats)} check-ins`} />
             <Kpi label="Open reports" value={n(d.reports.filter((r) => r.status === "open").length)} hint={`${n(d.reports.length)} kept in all`} />
+            <Kpi label="Now" value={doing(v.activity)} hint={v.activity ? `told ${ago(v.activity.at)}` : "the viewer has not switched sharing on"} />
+            {v.activity && <Kpi label="Address" value={v.activity.ip || "—"} hint={place(v.activity) ? `about ${place(v.activity)}` : "place not known"} />}
           </div>
+          {v.activity && place(v.activity) && <p className="dl-sub"><a href="https://db-ip.com" rel="noreferrer" target="_blank">IP Geolocation by DB-IP</a></p>}
           <p className="dl-sub">Device <code>{v.device_id}</code></p>
           {!d.reports.length ? <Empty>This device has sent no reports.</Empty> : d.reports.map((r) => (
             <button key={r.id} type="button" className="issue-row" onClick={() => show(r.id)}>

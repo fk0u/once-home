@@ -6,7 +6,7 @@ export type Para = { id: string; en: string };
 export type Section = { h: Para; p: Para[]; list?: Para[] };
 export type Doc = { title: Para; lead: Para; sections: Section[] };
 
-export const UPDATED = { id: "11 Desember 2026", en: "11 December 2026" };
+export const UPDATED = { id: "29 Desember 2026", en: "29 December 2026" };
 export const CONTACT_URL = "https://github.com/fk0u/once-home/issues/new/choose";
 
 export const PRIVACY: Doc = {
@@ -37,6 +37,18 @@ export const PRIVACY: Doc = {
       ],
     },
     {
+      h: { id: "Berbagi yang sedang diputar (hanya kalau Anda nyalakan)", en: "Sharing what's on (only if you turn it on)" },
+      p: [{
+        id: "Di pengaturan aplikasi TV, HP, dan desktop ada sakelar \"Bagikan yang sedang diputar ke tim ONCE\". Sakelar ini mati kecuali Anda menyalakannya. Selama menyala, aplikasi mengirim keadaan saat itu saja: nama saluran yang sedang diputar, atau bahwa ONCE sedang memutar rekaman, menampilkan kiriman dari HP, dibuka, atau tidak di depan. Server juga menyimpan alamat IP Anda serta kota dan negara yang diperkirakan dari alamat itu. Perkiraan ini dihitung di server kami sendiri. Data ini hanya dilihat pengelola ONCE untuk mencari dan memperbaiki masalah.",
+        en: "The TV, phone and desktop apps have a switch in their settings, \"Share what's on with the ONCE team\". It is off unless you turn it on. While it is on, the app sends only the present state: the name of the channel that is on, or that ONCE is playing a recording, showing something sent from a phone, open, or not in front. The server also keeps your IP address, and the city and country estimated from it. The estimate is made on our own server. Only the people who run ONCE see this, to find and fix problems.",
+      }],
+      list: [
+        { id: "Hanya keadaan terakhir yang disimpan, bukan riwayat. Nama saluran dihapus dari server setelah sekitar 15 menit tanpa kabar, alamat IP dan kota setelah 7 hari.", en: "Only the latest state is kept, never a history. The channel name is removed from the server after about 15 minutes without news, the IP address and city after 7 days." },
+        { id: "Tidak ada yang dikirim selama profil Anak dipakai.", en: "Nothing is sent while the Kids profile is in use." },
+        { id: "Mematikan sakelar menghapus data ini dari server.", en: "Turning the switch off deletes this data from the server." },
+      ],
+    },
+    {
       h: { id: "Akun ONCE (opsional)", en: "ONCE account (optional)" },
       p: [{
         id: "Akun tidak wajib. Kalau Anda membuat akun, kami menyimpan email, kata sandi dalam bentuk hash (scrypt, bukan teks asli), nama profil, foto profil, wallpaper, dan pilihan tampilan, agar sama di HP dan TV. Profil dan gambar dienkripsi (AES-256-GCM) di server. Enkripsi ini dilakukan di sisi server, jadi pengelola server secara teknis bisa membukanya. Akun dan datanya bisa dihapus kapan saja dengan meminta lewat kontak di bawah.",
@@ -46,8 +58,8 @@ export const PRIVACY: Doc = {
     {
       h: { id: "Data yang tetap di perangkat Anda", en: "What stays on your device" },
       p: [{
-        id: "Riwayat tontonan, saluran favorit, profil Anak dan PIN-nya, rekaman, pengingat acara, dan sebagian besar pengaturan disimpan hanya di perangkat Anda. Semuanya tidak dikirim ke kami. Pemasangan dan remote lewat HP berjalan langsung di jaringan rumah Anda, antara HP dan TV. Begitu juga transmisi layar: layar HP, dan suara aplikasinya kalau Anda mengizinkan, dikirim terenkripsi hanya ke TV Anda, dan tidak disimpan di mana pun. Kalau Anda menyalakan izin aksesibilitas ONCE di TV, ONCE menekan tombol, menggerakkan kursor, dan mengetik di aplikasi lain saat HP Anda memintanya. Untuk itu ONCE mencari tombol, daftar, dan kolom teks di layar, di TV itu saja. Isi layarnya tidak disimpan dan tidak dikirim. Halaman Media saya di TV hanya membaca video, musik, dan foto di TV atau di USB setelah Anda mengizinkannya, dan tidak mengirimnya ke mana pun.",
-        en: "Watch history, favourite channels, the Kids profile and its PIN, recordings, programme reminders and most settings stay on your device only. None of it is sent to us. Installing and remote control from the phone work directly between your phone and TV on your home network. So does screen mirroring: the phone's screen, and the sound of its apps if you allow it, goes encrypted to your TV only and is not kept anywhere. If you turn on ONCE's accessibility permission on the TV, ONCE presses buttons, moves a cursor and types in other apps when your phone asks for it. For that it looks for buttons, lists and text fields on the screen, on that TV only. What is on the screen is not kept or sent. The My media page on the TV reads the videos, music and photos on the TV or a USB drive only after you allow it, and sends them nowhere.",
+        id: "Riwayat tontonan, saluran favorit, profil Anak dan PIN-nya, rekaman, pengingat acara, dan sebagian besar pengaturan disimpan hanya di perangkat Anda. Semuanya tidak dikirim ke kami. Satu-satunya pengecualian adalah saluran yang sedang diputar, itu pun hanya kalau Anda menyalakan sakelar berbagi di atas. Pemasangan dan remote lewat HP berjalan langsung di jaringan rumah Anda, antara HP dan TV. Begitu juga transmisi layar: layar HP, dan suara aplikasinya kalau Anda mengizinkan, dikirim terenkripsi hanya ke TV Anda, dan tidak disimpan di mana pun. Kalau Anda menyalakan izin aksesibilitas ONCE di TV, ONCE menekan tombol, menggerakkan kursor, dan mengetik di aplikasi lain saat HP Anda memintanya. Untuk itu ONCE mencari tombol, daftar, dan kolom teks di layar, di TV itu saja. Isi layarnya tidak disimpan dan tidak dikirim. Halaman Media saya di TV hanya membaca video, musik, dan foto di TV atau di USB setelah Anda mengizinkannya, dan tidak mengirimnya ke mana pun.",
+        en: "Watch history, favourite channels, the Kids profile and its PIN, recordings, programme reminders and most settings stay on your device only. None of it is sent to us. The one exception is the channel that is on right now, and only if you turn on the sharing switch above. Installing and remote control from the phone work directly between your phone and TV on your home network. So does screen mirroring: the phone's screen, and the sound of its apps if you allow it, goes encrypted to your TV only and is not kept anywhere. If you turn on ONCE's accessibility permission on the TV, ONCE presses buttons, moves a cursor and types in other apps when your phone asks for it. For that it looks for buttons, lists and text fields on the screen, on that TV only. What is on the screen is not kept or sent. The My media page on the TV reads the videos, music and photos on the TV or a USB drive only after you allow it, and sends them nowhere.",
       }],
     },
     {
