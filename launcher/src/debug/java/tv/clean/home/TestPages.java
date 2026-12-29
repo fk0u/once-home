@@ -26,6 +26,7 @@ public final class TestPages extends BroadcastReceiver {
     }
 
     private static View make(Home h, String page, Intent i) throws ReflectiveOperationException {
+        if (page.equals("Weather$Panel")) return new Weather.Panel(h, h.weather == null ? new org.json.JSONObject() : h.weather); // Home opens it only once there is an answer
         Class<?> k = Class.forName("tv.clean.home." + page);
         for (Constructor<?> n : k.getDeclaredConstructors()) {
             Class<?>[] p = n.getParameterTypes();

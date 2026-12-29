@@ -24,12 +24,12 @@ visit() { # name of the picture, then how TestPages opens it
     adb exec-out screencap -p > "$out/$name.png"
     adb shell input keyevent 20 20 22 20 19 21; crashed "$name (arrows)"
     adb shell input keyevent 23; sleep 1; crashed "$name (OK)"
-    left=0; for n in 1 2 3 4 5; do adb shell input keyevent 4; sleep 1; if front | grep -q "$home/tv.clean.home.Home" && [ "$(page)" = "sheet=none" ]; then left=$n; break; fi; done
+    left=0; for n in 1 2 3 4 5 6; do if front | grep -q "$home/tv.clean.home.Home" && [ "$(page)" = "sheet=none" ]; then left=$n; break; fi; adb shell input keyevent 4; sleep 1; done # OK may have closed it already: a look that is chosen draws Home anew
     crashed "$name (Back)"
-    if [ $left = 0 ]; then adb exec-out screencap -p > "$out/$name-stuck.png"; wrong "Back does not leave $name (still $(page), $(front))"; page --es open close > /dev/null; start 2; else echo "ok: $name (Back x$left)"; fi
+    if [ $left = 0 ]; then adb exec-out screencap -p > "$out/$name-stuck.png"; wrong "Back does not leave $name (still $(page), $(front))"; page --es open close > /dev/null; start 2; else echo "ok: $name (Back x$((left - 1)))"; fi
 }
 
-adb install -r launcher/build/outputs/apk/debug/launcher-debug.apk
+adb install -r -g launcher/build/outputs/apk/debug/launcher-debug.apk
 adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 8; adb shell am force-stop $home
 echo '<map><string name="city">Jakarta</string><string name="province">DKI Jakarta</string><string name="latitude">-6.2</string><string name="longitude">106.8</string><string name="home_style">'"$look"'</string><boolean name="default_home_asked" value="true" /><boolean name="home_key_asked" value="true" /></map>' | adb shell "run-as $home sh -c 'cat > shared_prefs/cfg.xml'"
 adb logcat -c || true; adb logcat -b crash -c || true
@@ -38,7 +38,7 @@ adb shell input keyevent 22 22 20 22 21 20 19 19; sleep 1; adb exec-out screenca
 
 for p in Pengaturan About Bola:flag Cari CastSheet Film Kurs Lirik ModuleBoard 'ModulSheets$Add' MyMedia PhotoSheet Rekaman RemoteSheet SendSheet ThemeSheet Tonton \
     'ConnectSheets$Pair' 'ConnectSheets$Phones' 'ConnectSheets$Devices' 'ConnectSheets$DeviceInfo' 'Sheets$Control' 'Sheets$ChannelLanguages' 'Sheets$Popup:0' 'Sheets$Popup:1' 'Sheets$Popup:2' 'Sheets$Popup:3' \
-    'Prayer$Panel' 'Weather$Panel:none' 'ParentalSheets$KidsSetup' 'ParentalSheets$Recap' FindRemote:flag LookPicker:flag LookPicker:live PackSheet:none AppKeysSheet:flag AppKeysSheet:live LegalSheet:text 'Calm$Page'; do
+    'Prayer$Panel' 'Weather$Panel' 'ParentalSheets$KidsSetup' 'ParentalSheets$Recap' FindRemote:flag LookPicker:flag LookPicker:live PackSheet:none AppKeysSheet:flag AppKeysSheet:live LegalSheet:text 'Calm$Page'; do
     n=${p%%:*}; how=${p#*:}; [ "$how" != "$p" ] || how=
     pic=$(echo "$n" | tr '$' '-')${how:+-$how}; q="'$n'"
     case "$how" in
