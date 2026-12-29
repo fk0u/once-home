@@ -3,17 +3,22 @@
 // hls.js (loaded only when a channel starts) where Media Source Extensions exist, the browser's own HLS on iPhone.
 import { useEffect, useRef } from "react";
 import type HlsType from "hls.js";
+import L from "@/lib/tv-lineup";
 import { $, $$, I18N, onLangButtons, pickLang, setDocLang } from "@/lib/dom";
 
-type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; drm?: boolean; format?: string; once?: boolean };
+type Channel = { name: string; group: string; source?: string; logo?: string; stream?: string; streams?: string[]; site?: string; once?: boolean };
 // Channel 000: ONCE's own broadcast, programmed in ONCE Studio. The browser joins the programme on air at the same second as
 // the TVs; nothing on air: the ONCE intro loop.
 type OnAir = { title: string; source?: string; live?: boolean; url: string; offset: number; end: string; category?: string } | null;
+const LISTS = ["https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u", "https://server-once.kousozo.tech/live.m3u"];
 const ONCE_INTRO = "https://once.kousozo.tech/channel/once-000.mp4";
 
 const EN_EXTRA: Record<string, string> = {
   "w.cant": "This channel doesn't play in the browser. Try another one, or watch it in the ONCE app.",
   "w.loading": "Connecting…", "w.none": "No channels match.", "w.offline": "The channel directory is not reachable right now.",
+  "w.site": "Its broadcaster only lets it play on its own site, free of charge.", "w.onsite": "official site", "w.inapp": "app",
+  "cat.national": "National", "cat.sports": "Sports", "cat.movies": "Movies & Cinema", "cat.entertainment": "Entertainment", "cat.news": "News", "cat.kids": "Kids", "cat.documentary": "Documentary",
+  "cat.music": "Music", "cat.lifestyle": "Lifestyle", "cat.religious": "Religious", "cat.tvri": "TVRI Regional", "cat.local": "Local TV", "cat.other": "Other",
   "w.search": "Search channels", "w.all": "All", "w.player": "Player", "w.onair": "Now playing", "w.courtesy": "Courtesy: ",
 };
 
@@ -136,74 +141,125 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     });
   }
 
-  let loadReq = 0;
+  /** The app's own channel list, put together by the rules the LG app uses (webos/app/js/lib.js): one row per channel with
+   *  its backup sources, national channels first. A browser may only play open https HLS, so the rest is named, not played. */
+  function lineup(m3u: string): Channel[] {
+    const rows = L.arrange(L.parseM3u(m3u).filter(L.isFree).concat(L.officialChannels()));
+    return rows.map((e) => {
+      const site = e.streams.find((u) => L.isOfficial(u)), streams = e.streams.filter((u) => /^https:/i.test(u) && !/\.mpd(\?|$)/i.test(u) && !L.isOfficial(u) && !closed(u));
+      return { name: e.name, group: e.cat, logo: e.logos[0]?.replace(/^http:/, "https:"), stream: streams[0] || "", streams, site };
+    });
+  }
+  /** Sources that answer only their own page or app: known, so the visitor need not wait for the refusal. */
+  let blocked: string[] = [];
+  const closed = (u: string) => {
+    let host = ""; try { host = new URL(u).hostname.toLowerCase(); } catch { return true; }
+    return ["pluto.tv", "ezdrm.detik.com", "live.cnnindonesia.com", "live.cnbcindonesia.com", "video.detik.com", "linier-gtv.rctiplus.id", "allcutv.rctiplus.id", ...blocked].some((b) => host === b || host.endsWith("." + b));
+  };
+
+  let every: Channel[] | null = null, asking = false;
+  /** ONCE's list as the apps read it: first the copy that arrives compressed, then our own server's. */
+  async function list(): Promise<Channel[]> {
+    fetch("/api/public/channels/preview?q=000", { signal }).then((r) => (r.ok ? r.json() : null)).then((d) => { // hosts the admin has blocked
+      if (!Array.isArray(d?.blocked_hosts) || !d.blocked_hosts.length) return;
+      blocked = d.blocked_hosts;
+      every?.forEach((c) => { c.streams = c.streams?.filter((u) => !closed(u)); if (c.streams) c.stream = c.streams[0] || ""; });
+      if (every) show();
+    }).catch(() => {});
+    for (const u of LISTS) {
+      try {
+        const r = await fetch(u, { signal }); if (!r.ok) continue;
+        const rows = lineup(await r.text()); if (rows.length) return rows;
+      } catch { if (signal.aborted) break; }
+    }
+    throw new Error("no list");
+  }
+
   function load() {
-    const mine = ++loadReq; // only the latest search may fill the list
-    const s = encodeURIComponent(q<HTMLInputElement>(".w-search").value.trim());
-    fetch(`/api/public/channels/preview?q=${s}&group=${encodeURIComponent(group)}`, { signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data) => {
-        if (mine !== loadReq) return;
-        groups = data.groups || [];
-        // channels the browser can play first; the rest stay visible but marked "app only"
-        channels = ((data.items || []) as Channel[]).slice().sort((a, b) => (b.stream ? 1 : 0) - (a.stream ? 1 : 0));
-        if (!group && (!s || "000 once".includes(decodeURIComponent(s).toLowerCase()))) channels.unshift(onceChannel);
-        q(".w-list").classList.remove("busy"); renderGroups(); renderList();
-        const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
-        if (!current && want) {
-          const hit = channels.find((c) => c.name.toLowerCase() === want.toLowerCase());
-          if (hit) select(hit, false);
-        }
-      })
-      .catch(() => { if (signal.aborted || mine !== loadReq) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
+    if (every) { show(); return; }
+    if (asking) return;
+    asking = true;
+    list().then((l) => {
+      every = l; asking = false;
+      if (signal.aborted) return;
+      groups = L.CATS.filter((c) => l.some((x) => x.group === c));
+      show();
+      const want = opts.syncUrl ? new URLSearchParams(location.search).get("ch") : null;
+      if (!current && want) {
+        const plain = (n: string) => L.cleanName(n).toLowerCase(), hit = [onceChannel, ...l].find((c) => c.name.toLowerCase() === want.toLowerCase() || plain(c.name) === plain(want));
+        if (hit) select(hit, false);
+      }
+    }).catch(() => { asking = false; if (signal.aborted) return; const l = q(".w-list"); l.classList.remove("busy"); l.textContent = ""; l.append(li(t("w.offline"))); });
+  }
+
+  /** The rows for the search and the category. In each category, what plays here comes before what needs the app. */
+  function show() {
+    const s = q<HTMLInputElement>(".w-search").value.trim().toLowerCase(), order = (c: Channel) => groups.indexOf(c.group) * 2 + (c.stream || c.site ? 0 : 1);
+    channels = (every || []).filter((c) => (!group || c.group === group) && (!s || c.name.toLowerCase().includes(s) || t("cat." + c.group).toLowerCase().includes(s)));
+    channels = channels.map((c, i) => [c, i] as const).sort((a, b) => order(a[0]) - order(b[0]) || a[1] - b[1]).map(([c]) => c);
+    if (!group && "000 once".includes(s)) channels.unshift(onceChannel);
+    q(".w-list").classList.remove("busy"); renderGroups(); renderList(true);
   }
 
   function renderGroups() {
     const box = q(".w-groups");
     box.textContent = "";
-    ["", ...groups.slice(0, 20)].forEach((g) => {
+    ["", ...groups].forEach((g) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "chip-btn" + (g === group ? " on" : "");
-      b.textContent = g || t("w.all");
+      b.textContent = g ? t("cat." + g) : t("w.all");
       b.setAttribute("aria-pressed", String(g === group));
-      b.addEventListener("click", () => { group = g; load(); });
+      b.addEventListener("click", () => { group = g; show(); });
       box.appendChild(b);
     });
   }
 
-  function renderList() {
+  // the list is long: a hundred rows at a time, the next ones when the end comes near
+  let shown = 100;
+  const more = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { const at = shown; shown += 100; rows(at); } }, { rootMargin: "600px" });
+  signal.addEventListener("abort", () => more.disconnect());
+  function renderList(fresh = false) {
     const list = q(".w-list");
     if (list.classList.contains("busy")) return; // still loading: channel 000 may answer before the directory
+    const top = fresh ? 0 : list.scrollTop;
+    if (fresh) shown = 100;
     wanted.disconnect(); waiting.clear(); list.textContent = "";
     if (!channels.length) { list.append(li(t("w.none"))); return; }
-    channels.forEach((c) => {
+    rows(0); list.scrollTop = top;
+  }
+  function rows(from: number) {
+    const list = q(".w-list"); more.disconnect();
+    channels.slice(from, shown).forEach((c) => {
       const item = document.createElement("li");
       const b = document.createElement("button");
-      b.type = "button"; b.className = "w-row" + (c.name === current?.name ? " on" : "") + (c.stream ? "" : " off");
+      b.type = "button"; b.className = "w-row" + (c.name === current?.name ? " on" : "") + (c.stream || c.site ? "" : " off");
       if (c.name === current?.name) b.setAttribute("aria-current", "true");
       const logo = document.createElement("span"); logo.className = "ch-logo";
       showLogo(logo, c);
       const meta = document.createElement("span"); meta.className = "ch-meta";
       const name = document.createElement("b"); name.textContent = c.name;
-      const sub = document.createElement("small"); sub.textContent = c.group + (c.stream ? "" : " · " + (c.drm ? "DRM" : c.format) + " · app");
+      const sub = document.createElement("small"); sub.textContent = label(c) + (c.stream ? "" : " · " + t(c.site ? "w.onsite" : "w.inapp"));
       meta.append(name, sub);
       b.append(logo, meta);
       b.addEventListener("click", () => select(c, true));
       item.appendChild(b); list.appendChild(item);
     });
+    if (shown < channels.length && list.lastElementChild) more.observe(list.lastElementChild);
   }
 
   // ------------------------------------------------------------ playback
+  const label = (c: Channel) => (c.once ? c.group : t("cat." + c.group));
   function message(text: string, showApp: boolean) {
     q(".screen-msg").hidden = !text;
     const p = q(".msg-text"); p.dataset.dynamic = "1"; p.textContent = text;
     q(".msg-app").hidden = !showApp;
+    const site = q<HTMLAnchorElement>(".msg-site"); site.hidden = !showApp || !current?.site; if (current?.site) site.href = current.site;
   }
 
   function select(c: Channel, user: boolean) {
     current = c;
     const name = q(".w-name"); name.dataset.dynamic = "1"; name.textContent = c.name;
-    const grp = q(".w-group"); grp.dataset.dynamic = "1"; grp.textContent = c.group + (c.source ? " · " + c.source : "");
+    const grp = q(".w-group"); grp.dataset.dynamic = "1"; grp.textContent = label(c);
     const logo = q(".w-logo"); logo.textContent = "";
     showLogo(logo, c, true);
     if (opts.syncUrl) {
@@ -212,7 +268,8 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     }
     renderList();
     stop();
-    if (!c.stream) { q(".w-live").hidden = true; message(t("w.cant"), true); return; }
+    feed = 0;
+    if (!c.stream) { q(".w-live").hidden = true; message(t(c.site ? "w.site" : "w.cant"), true); return; }
     message(t("w.loading"), false);
     if (c.once) { playOnce(user); return; }
     play(c.stream, user);
@@ -264,7 +321,13 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
     }).catch(fail);
     if (user) video.focus({ preventScroll: true });
   }
-  function fail() { stop(); q(".w-live").hidden = true; message(t("w.cant"), true); }
+  let feed = 0; // the source of the channel now being tried; the next one takes over when it fails
+  function fail() {
+    stop(); q(".w-live").hidden = true;
+    const next = current?.streams?.[++feed];
+    if (next) { message(t("w.loading"), false); play(next, false); return; }
+    message(t(current?.site ? "w.site" : "w.cant"), true);
+  }
 
   on(video, "playing", () => { message("", false); q(".w-live").hidden = false; });
   on(video, "error", () => { if (video.getAttribute("src")) fail(); });
@@ -291,7 +354,7 @@ function init(root: HTMLElement, signal: AbortSignal, opts: { i18n: boolean; syn
   });
 
   let typing = 0;
-  on(q(".w-search"), "input", () => { clearTimeout(typing); typing = window.setTimeout(load, 250); });
+  on(q(".w-search"), "input", () => { clearTimeout(typing); typing = window.setTimeout(load, 150); });
 
   applyLang(opts.i18n ? pickLang() : "en");
   load();
@@ -317,6 +380,7 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
           </div>
           <div className="screen-msg">
             <p className="msg-text" data-i18n="w.pick">Pick a channel to start watching.</p>
+            <a className="btn small msg-site" target="_blank" rel="noopener noreferrer" href="/watch" hidden data-i18n="w.opensite">Watch on the official site</a>
             <a className="btn ghost small msg-app" href="/#start" hidden data-i18n="w.app">Get the ONCE app</a>
           </div>
         </div>
@@ -332,7 +396,7 @@ export default function WatchPlayer({ i18n = false, syncUrl = false, heading = "
             <button className="round w-next" type="button" data-i18n-label="w.next" aria-label="Next channel"><span aria-hidden="true">›</span></button>
           </div>
         </div>
-        <p className="dl-sub" data-i18n="w.note">The browser plays open HLS channels only. Channels with DRM, DASH or special headers play in the ONCE app for TV, phone and desktop.</p>
+        <p className="dl-sub" data-i18n="w.note">The same channels as in the ONCE app. A browser can only play open streams: the ones marked “app” need ONCE on a TV, phone or computer.</p>
       </section>
       <aside className="guide" aria-label="Channels">
         <input className="input w-search" type="search" placeholder="Search channels" aria-label="Search channels" />

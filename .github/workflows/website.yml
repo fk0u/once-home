@@ -12,7 +12,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["website/**", "docs/screenshots/**", "docs/readme/**", "docs/brand/**", ".github/workflows/website.yml"]
+    paths: ["website/**", "webos/app/js/lib.js", "docs/screenshots/**", "docs/readme/**", "docs/brand/**", ".github/workflows/website.yml"]
   workflow_dispatch:
 
 permissions:

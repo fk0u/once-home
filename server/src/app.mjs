@@ -752,6 +752,7 @@ export function createTahoeServer({
             groups: [...new Set(channels.map((c) => c.group))].sort(),
             items: filtered.slice(0, 120).map((c) => withPlayableStream(c, cfg.channel_overrides.blocked_hosts)),
             featured_notice: cfg.channel_overrides.featured_notice || "",
+            blocked_hosts: cfg.channel_overrides.blocked_hosts, // /watch builds its list itself and leaves these out
           },
           cors
         );

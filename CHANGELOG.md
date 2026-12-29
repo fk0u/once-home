@@ -84,6 +84,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Jam 11 siang, sapaan di bahasa seperti Inggris masih "Good morning". Sebelumnya sudah "Good afternoon".
 
 ### ONCE Live
+- **Live TV di browser: semua saluran yang ada di aplikasi.** Daftar di [once.kousozo.tech/watch](https://once.kousozo.tech/watch) kini sama dengan TV, dari saluran nasional sampai TV daerah, dengan sumber cadangan yang dicoba otomatis. Saluran yang tidak bisa diputar di browser diberi tanda, dan yang punya pemutar resmi langsung diarahkan ke situsnya.
 - **Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews punya cadangan baru: pemutar resmi stasiunnya.** Kalau sumber biasa tidak bisa diputar, ONCE pindah ke situ sendiri, di Android TV dan LG keluaran 2020 ke atas. RCTI+ membatasi lama menonton tanpa akun di sebagian acara, dan ONCE mengikuti batas itu.
 - **Daftar saluran ONCE sendiri (server-once.kousozo.tech) kini benar-benar diambil lebih dulu** di TV, HP, desktop, LG, dan Samsung. Sebelumnya server luar masih mendahuluinya. Server itu sekarang jadi cadangan. Kalau kamu memasukkan playlist sendiri, playlist-mu tetap yang pertama.
 - TV: sumber yang menolak TV-mu tidak lagi dicoba berulang-ulang. ONCE langsung ke sumber berikutnya, dan mengingatnya selama seminggu.
