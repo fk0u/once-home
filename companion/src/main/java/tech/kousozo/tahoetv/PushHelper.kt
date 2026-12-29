@@ -53,6 +53,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
+import tech.kousozo.tahoetv.core.ActivityShare
 import tech.kousozo.tahoetv.core.ControlPlane
 import tech.kousozo.tahoetv.core.DiagLog
 import tech.kousozo.tahoetv.core.TahoeVersion
@@ -137,6 +138,14 @@ object PushHelper {
         }
 
         streamHandle = ControlPlane.startPushStream(appCtx.filesDir, profile(appCtx), listener)
+        ActivityShare.start(appCtx.filesDir, profile(appCtx), object : ActivityShare.Source {
+            override fun enabled() = Report.shareOn(appCtx)
+            override fun now(): ActivityShare.Now {
+                Playback.entry?.takeIf { !Playback.paused }?.let { return ActivityShare.Now("live", it.name) }
+                val p = android.app.ActivityManager.RunningAppProcessInfo().also { android.app.ActivityManager.getMyMemoryState(it) }
+                return ActivityShare.Now(if (p.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) "app" else "away")
+            }
+        })
         checkUpdateModal(appCtx)
     }
 

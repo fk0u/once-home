@@ -507,12 +507,12 @@
  "latency.standard.note": "±20 giây, cân bằng",
  "legal.about_points": "•  ONCE (One Calm Experience): màn hình chính gọn gàng và truyền hình trực tiếp cho Android TV.\n•  Ứng dụng đồng hành cho điện thoại, macOS, Windows, Linux và LG webOS.\n•  Miễn phí, không quảng cáo và mã nguồn mở (GPL-3.0) trên GitHub: fk0u/once-home.\n•  Đủ nhẹ cho TV stick 1 GB RAM.\n•  Được phát triển bởi kousozo tại Indonesia, cùng các cộng tác viên và mọi người gửi phản hồi.",
  "legal.about_title": "Giới thiệu ONCE",
- "legal.privacy_points": "•  Không quảng cáo, không trình theo dõi quảng cáo và không bao giờ bán dữ liệu của bạn.\n•  Không cần tài khoản. Tài khoản là tùy chọn và chỉ dùng để đồng bộ hồ sơ, ảnh đại diện và tùy chọn hiển thị.\n•  Ứng dụng gửi mã thiết bị ngẫu nhiên, mẫu thiết bị, phiên bản Android và ứng dụng, ngôn ngữ, quốc gia và báo cáo sự cố để đếm số thiết bị và sửa lỗi.\n•  Lịch sử xem, mục yêu thích, hồ sơ Trẻ em, mã PIN, bản ghi và lời nhắc đều lưu tại TV này.\n•  Luồng phát, lịch phát sóng, thời tiết, giờ cầu nguyện và áp phích được tải trực tiếp từ dịch vụ bên ngoài, nên các dịch vụ đó có thể thấy địa chỉ IP của bạn.\n•  Bạn có thể yêu cầu sao chép hoặc xóa dữ liệu bất cứ lúc nào (UU PDP số 27/2022).",
+ "legal.privacy_points": "•  Không quảng cáo, không trình theo dõi quảng cáo và không bao giờ bán dữ liệu của bạn.\n•  Không cần tài khoản. Tài khoản là tùy chọn và chỉ dùng để đồng bộ hồ sơ, ảnh đại diện và tùy chọn hiển thị.\n•  Ứng dụng gửi mã thiết bị ngẫu nhiên, mẫu thiết bị, phiên bản Android và ứng dụng, ngôn ngữ, quốc gia và báo cáo sự cố để đếm số thiết bị và sửa lỗi.\n•  Lịch sử xem, mục yêu thích, hồ sơ Trẻ em, mã PIN, bản ghi và lời nhắc đều lưu tại TV này.\n•  Luồng phát, lịch phát sóng, thời tiết, giờ cầu nguyện và áp phích được tải trực tiếp từ dịch vụ bên ngoài, nên các dịch vụ đó có thể thấy địa chỉ IP của bạn.\n•  Bạn có thể yêu cầu sao chép hoặc xóa dữ liệu bất cứ lúc nào (UU PDP số 27/2022).\n•  Chia sẻ nội dung đang phát với nhóm ONCE: Tắt cho đến khi bạn bật. Gửi kênh đang phát hoặc việc ONCE đang làm, địa chỉ IP và thành phố gần đúng của bạn để giúp tìm lỗi. Không bao giờ gửi lịch sử xem hay hồ sơ Trẻ em. Khi tắt, dữ liệu sẽ bị xóa.",
  "legal.privacy_title": "Chính sách quyền riêng tư",
  "legal.scan": "Quét để xem toàn văn",
  "legal.terms_points": "•  ONCE miễn phí và mã nguồn mở theo giấy phép GPL-3.0.\n•  ONCE không sở hữu hay lưu trữ bất kỳ chương trình TV nào. Ứng dụng phát các luồng công khai, và các kênh có thể thay đổi hoặc ngừng phát.\n•  Không sử dụng ONCE để vi phạm pháp luật, bản quyền hoặc tấn công máy chủ ONCE.\n•  Chỉ tải ONCE từ once.kousozo.tech hoặc trang GitHub Releases chính thức.\n•  Mọi thay đổi ONCE thực hiện trên TV đều có thể hoàn tác bằng tính năng Khôi phục.\n•  ONCE được cung cấp nguyên trạng, không bảo hành. Áp dụng theo pháp luật Indonesia.",
  "legal.terms_title": "Điều khoản sử dụng",
- "legal.updated": "Cập nhật ngày 11 tháng 12 năm 2026",
+ "legal.updated": "Cập nhật ngày 29 tháng 12 năm 2026",
  "link.add_tile": "Nút điều khiển trong cài đặt nhanh",
  "link.found_tv": "Tìm thấy TV ở gần",
  "link.quick": "Truy cập nhanh",
@@ -2264,5 +2264,7 @@
  "tv.oc_ready": "Sẵn sàng nhận",
  "tv.oc_name": "Trong ứng dụng khác, TV này tên là %s",
  "tv.oc_busy": "Ứng dụng khác trên TV này đang nhận. Hãy đóng nó rồi mở lại ONCE Cast.",
- "tv.oc_more": "OK: từng bước · Quay lại: đóng"
+ "tv.oc_more": "OK: từng bước · Quay lại: đóng",
+ "priv.share": "Chia sẻ nội dung đang phát với nhóm ONCE",
+ "priv.share_sub": "Tắt cho đến khi bạn bật. Gửi kênh đang phát hoặc việc ONCE đang làm, địa chỉ IP và thành phố gần đúng của bạn để giúp tìm lỗi. Không bao giờ gửi lịch sử xem hay hồ sơ Trẻ em. Khi tắt, dữ liệu sẽ bị xóa."
 }

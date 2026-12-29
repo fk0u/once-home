@@ -20,6 +20,11 @@ import {
   listAudit,
   listDevices,
   getDevice,
+  ACTIVITY_KINDS,
+  setActivity,
+  clearActivity,
+  purgeActivity,
+  activityOf,
   listNotifications,
   notificationMatchesDevice,
   pendingNotificationsForDevice,
@@ -388,6 +393,7 @@ export function createTahoeServer({
   channelsTtlMs = 15 * 60_000,
   secureCookies = true,
   accounts = null,
+  geo = null, // address → { city, country } (geo.mjs)
   fetchPosters = defaultFetchPosters,
   channel000 = createChannel000(), // index.mjs passes the data folder and CHANNEL000_TOKEN
   postersTtlMs = 6 * 60 * 60_000,
@@ -433,6 +439,7 @@ export function createTahoeServer({
   const MAX_SSE = 5000;
   /** Heartbeats per address: a home with a few TVs and phones stays far below; a script inventing device ids does not. */
   const heartbeatIp = new RateWindow(120, 10 * 60_000);
+  const activityIp = new RateWindow(300, 10 * 60_000);
   /** Crash and log reports per address (the per-device daily cap is in insertReport). */
   const reportIp = new RateWindow(30, 60 * 60_000);
   let projectCache = { at: 0, value: null };
@@ -609,6 +616,8 @@ export function createTahoeServer({
 
   const hospitality = createHospitality({ db, sendJson, readJsonBody, requireAdmin, addAudit });
   const tunnel = createTunnel();
+  const activityPurge = setInterval(() => { try { purgeActivity(db); } catch { /* next time */ } }, 10 * 60_000);
+  activityPurge.unref?.();
   const tunnelPing = setInterval(() => tunnel.ping(), 25_000);
   tunnelPing.unref();
   const arcade = createArcade();
@@ -825,6 +834,21 @@ export function createTahoeServer({
           },
           cors
         );
+      }
+
+      // What this device is doing now. Sent only while the viewer has switched it on; { share: false } deletes what was kept.
+      if (method === "POST" && path === "/api/devices/activity") {
+        const body = await readJsonBody(req);
+        const deviceId = sanitizeStr(body.device_id, 80).replace(/[^a-zA-Z0-9._:-]/g, "");
+        if (deviceId.length < 8) return sendJson(res, 400, { error: "Valid device_id required" }, cors);
+        if (!deviceGate(req, res, cors, deviceId)) return;
+        const ip = clientIp(req);
+        if (!activityIp.hit(ip)) return sendJson(res, 429, { error: "Too many requests" }, { ...cors, "Retry-After": "600" });
+        if (body.share !== true) { clearActivity(db, deviceId); return sendJson(res, 200, { ok: true }, cors); }
+        if (!ACTIVITY_KINDS.includes(body.kind)) return sendJson(res, 400, { error: "Bad kind" }, cors);
+        if (!getDevice(db, deviceId)) return sendJson(res, 404, { error: "Unknown device" }, cors);
+        setActivity(db, { device_id: deviceId, kind: body.kind, title: sanitizeStr(body.title, 80), ip, ...(geo?.(ip) || {}) });
+        return sendJson(res, 200, { ok: true }, cors);
       }
 
       if (method === "POST" && path === "/api/devices/report") {
@@ -1112,8 +1136,8 @@ export function createTahoeServer({
           offset: Number(u.searchParams.get("offset") || 0),
           ids: u.searchParams.get("online") === "1" ? [...online().keys()] : null,
         });
-        const on = online();
-        return sendJson(res, 200, { ...result, devices: result.devices.map((d) => ({ ...d, online_since: on.get(d.device_id) || 0 })) }, cors);
+        const on = online(), act = activityOf(db, result.devices.map((d) => d.device_id));
+        return sendJson(res, 200, { ...result, devices: result.devices.map((d) => ({ ...d, online_since: on.get(d.device_id) || 0, activity: act.get(d.device_id) || null })) }, cors);
       }
 
       // One device: what it told us about itself, whether its push connection is open now, and its reports (the log: /reports/:id).
@@ -1122,7 +1146,7 @@ export function createTahoeServer({
         if (!admin) return;
         const d = getDevice(db, decodeURIComponent(path.slice("/api/admin/devices/".length)));
         if (!d) return sendJson(res, 404, { error: "Not found" }, cors);
-        return sendJson(res, 200, { ...d, device: { ...d.device, online_since: online().get(d.device.device_id) || 0 } }, cors);
+        return sendJson(res, 200, { ...d, device: { ...d.device, online_since: online().get(d.device.device_id) || 0, activity: activityOf(db, [d.device.device_id]).get(d.device.device_id) || null } }, cors);
       }
 
       if (method === "GET" && path === "/api/admin/device-auth") {
@@ -1151,6 +1175,7 @@ export function createTahoeServer({
         if (!admin) return;
         const targetId = decodeURIComponent(path.slice("/api/admin/devices/".length));
         const info = db.prepare("DELETE FROM devices WHERE device_id = ?").run(targetId);
+        clearActivity(db, targetId);
         addAudit(db, admin.username, "device_deleted", `device_id=${targetId}`);
         return sendJson(res, 200, { ok: true, deleted: Number(info.changes || 0) }, cors);
       }
@@ -1327,7 +1352,7 @@ export function createTahoeServer({
   });
 
   server.closeAll = () => {
-    tunnel.closeAll(); clearInterval(tunnelPing);
+    tunnel.closeAll(); clearInterval(activityPurge); clearInterval(tunnelPing);
     arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);
     hospitality.close();

@@ -116,6 +116,18 @@ export function openDb(dbPath) {
       PRIMARY KEY (day, platform, app_role)
     );
 
+    -- What a device is doing right now, only from devices whose viewer switched sharing on. One row per device, overwritten:
+    -- never a history. Switching it off deletes the row; purgeActivity forgets the rest by itself.
+    CREATE TABLE IF NOT EXISTS device_activity (
+      device_id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      ip TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      at INTEGER NOT NULL
+    );
+
     -- Crash reports and "send log" reports from apps. The log text is redacted on the device (no stream URLs,
     -- tokens or query strings). signature groups the same crash across devices.
     CREATE TABLE IF NOT EXISTS device_reports (
@@ -301,6 +313,32 @@ export function getFleetOverview(db, onlineSseCount = 0) {
     by_country: byCountry,
     top_models: topModels,
   };
+}
+
+export const ACTIVITY_KINDS = ["live", "recording", "cast", "app", "away"];
+const ACTIVITY_NOW_MS = 15 * 60_000; // apps repeat it every 5 minutes: older than this is no longer "now"
+const ACTIVITY_KEEP_MS = 7 * 86_400_000;
+
+/** The viewer's consent is the caller's to check: this only stores. */
+export function setActivity(db, a, now = Date.now()) {
+  db.prepare(`INSERT INTO device_activity (device_id, kind, title, ip, city, country, at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(device_id) DO UPDATE SET kind = excluded.kind, title = excluded.title, ip = excluded.ip, city = excluded.city, country = excluded.country, at = excluded.at`)
+    .run(a.device_id, a.kind, a.kind === "live" ? a.title || "" : "", a.ip || "", a.city || "", a.country || "", now);
+}
+
+export function clearActivity(db, id) { db.prepare("DELETE FROM device_activity WHERE device_id = ?").run(id); }
+
+/** What was on is forgotten once it is no longer now; the address and city after 7 days without news. */
+export function purgeActivity(db, now = Date.now()) {
+  db.prepare("DELETE FROM device_activity WHERE at < ?").run(now - ACTIVITY_KEEP_MS);
+  db.prepare("UPDATE device_activity SET kind = '', title = '' WHERE at < ? AND kind != ''").run(now - ACTIVITY_NOW_MS);
+}
+
+/** device_id → what it shares. Devices that share nothing are not in it. */
+export function activityOf(db, ids) {
+  purgeActivity(db);
+  return new Map(db.prepare("SELECT * FROM device_activity WHERE device_id IN (SELECT value FROM json_each(?))").all(JSON.stringify(ids))
+    .map(({ device_id, ...a }) => [device_id, a]));
 }
 
 /** What the admin sees of a device: everything but the hash of its address, which only serves the server itself. */

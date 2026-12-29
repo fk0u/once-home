@@ -214,6 +214,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         toggleRow(I18n.get(lang, "tv.lite_mode"), I18n.get(lang, "tv.lite_mode_sub"), "lite_mode", false);
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
         toggleRow(I18n.get(lang, "diag.crash_reports"), I18n.get(lang, "diag.crash_reports_sub"), "crash_reports", true);
+        toggleRow(I18n.get(lang, "priv.share"), I18n.get(lang, "priv.share_sub"), tech.kousozo.tahoetv.core.ActivityShare.PREF, false);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);
         if (!Cfg.lite(home)) toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false); // a light device draws its clock once a minute
         toggleRow(AccountText.get(lang, "greeting"), "", "greeting_on", true);
@@ -297,6 +298,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
             else if ("lite_mode".equals(key) || "high_contrast".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else if ("cast_in".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); if (home.companion != null) CastIn.start(home.companion); }
+            else if (tech.kousozo.tahoetv.core.ActivityShare.PREF.equals(key)) { cfg.edit().putBoolean(key, !on).apply(); tech.kousozo.tahoetv.core.ActivityShare.changed(); }
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }

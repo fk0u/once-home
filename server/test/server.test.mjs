@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openDb, getConfig, reportSignature, insertReport, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
+import { openDb, getConfig, reportSignature, insertReport, setActivity, purgeActivity, activityOf, notificationMatchesDevice, recordUsage, getAnalytics, upsertDevice } from "../src/db.mjs";
 import { ensureBootstrapAdmin, LoginLimiter, parseCookies } from "../src/auth.mjs";
 import { clientIp, RateWindow } from "../src/net.mjs";
+import { openGeo } from "../src/geo.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createTahoeServer, parseM3uSummary, withPlayableStream, summarizeCatalog, appNotes, summarizeDownloads } from "../src/app.mjs";
 
 async function startTestServer(opts = {}) {
@@ -314,9 +318,6 @@ test("catalogue counts are real: unique channels and the countries in their ids,
 
 // ------------------------------------------------------------------------------------------------ accounts
 import { createAccounts, sniffImage, seal, open as unseal } from "../src/accounts.mjs";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 async function startAccountServer(extra = {}) {
   const db = openDb(":memory:");
@@ -980,4 +981,73 @@ test("the admin sees one device: online or not, and its reports", async () => {
     assert.equal((await get("")).total, 2);
     stop.abort();
   } finally { await srv.close(); }
+});
+
+/** A tiny .mmdb: 203.0.113.0/24 (as IPv4 in an IPv6 tree) is Samarinda, ID; nothing else is in it. */
+function tinyGeo(bits) {
+  const str = (x) => { const b = Buffer.from(x); return Buffer.concat([Buffer.from([0x40 | b.length]), b]); };
+  const map = (o) => Buffer.concat([Buffer.from([0xe0 | Object.keys(o).length]), ...Object.entries(o).flatMap(([k, v]) => [str(k), v])]);
+  const num = (v) => Buffer.from([0xc4, v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+  // the country code is a pointer to the string at the start of the data
+  const data = Buffer.concat([str("ID"), map({ city: map({ names: map({ en: str("Samarinda") }) }), country: map({ iso_code: Buffer.from([0x20, 0]) }) })]);
+  const path = [...Array(96).fill(0), ...[203, 0, 113].flatMap((b) => [...b.toString(2).padStart(8, "0")].map(Number))];
+  const N = path.length, tree = [];
+  path.forEach((bit, i) => {
+    const next = i === N - 1 ? N + 16 + 3 : i + 1, [l, r] = bit ? [N, next] : [next, N];
+    if (bits === 28) tree.push(Buffer.from([l >> 16, l >> 8, l, ((l >> 24) << 4) | (r >> 24), r >> 16, r >> 8, r].map((x) => x & 255)));
+    else for (const v of [l, r]) { const b = Buffer.alloc(bits / 8); b.writeUIntBE(v, 0, bits / 8); tree.push(b); }
+  });
+  const file = join(mkdtempSync(join(tmpdir(), "geo-")), "t.mmdb");
+  writeFileSync(file, Buffer.concat([...tree, Buffer.alloc(16), data, Buffer.from("\xab\xcd\xefMaxMind.com", "latin1"),
+    map({ node_count: num(N), record_size: num(bits), ip_version: num(6) })]));
+  return openGeo(file);
+}
+
+test("city lookup reads .mmdb files of every record size, and shrugs at the rest", () => {
+  for (const bits of [24, 28, 32]) {
+    const geo = tinyGeo(bits);
+    assert.deepEqual(geo("203.0.113.77"), { city: "Samarinda", country: "ID" });
+    assert.deepEqual(geo("::ffff:203.0.113.5"), { city: "Samarinda", country: "ID" });
+    for (const none of ["198.51.100.1", "127.0.0.1", "2001:db8::1", "", "unknown", undefined]) assert.equal(geo(none), null);
+  }
+  assert.equal(openGeo(""), null);
+  assert.throws(() => openGeo(new URL("../package.json", import.meta.url).pathname), /mmdb/);
+});
+
+test("activity is kept only with consent, as one present state, and deleted when it is switched off", async () => {
+  const srv = await startTestServer({ geo: () => ({ city: "Samarinda", country: "ID" }) });
+  try {
+    const id = "tv-activity-01", json = { "Content-Type": "application/json" };
+    const say = async (b) => (await fetch(`${srv.base}/api/devices/activity`, { method: "POST", headers: json, body: JSON.stringify({ device_id: id, ...b }) })).status;
+    const auth = { Authorization: `Bearer ${await adminToken(srv.base)}` };
+    const seen = async () => (await (await fetch(`${srv.base}/api/admin/devices/${id}`, { headers: auth })).json()).device.activity;
+    assert.equal(await say({ share: true, kind: "live", title: "RCTI" }), 404, "a device that never checked in");
+    await hb(srv.base, id);
+    assert.equal(await seen(), null, "a check-in alone shares nothing");
+    assert.equal(await say({ kind: "live", title: "RCTI" }), 200);
+    assert.equal(await say({ share: "true", kind: "live", title: "RCTI" }), 200);
+    assert.equal(await seen(), null, "no clear consent, nothing kept");
+    assert.equal(await say({ share: true, kind: "spying" }), 400);
+
+    assert.equal(await say({ share: true, kind: "live", title: "RCTI" }), 200);
+    const a = await seen();
+    assert.deepEqual([a.kind, a.title, a.city, a.country], ["live", "RCTI", "Samarinda", "ID"]);
+    assert.ok(a.ip);
+    assert.equal((await (await fetch(`${srv.base}/api/admin/devices`, { headers: auth })).json()).devices[0].activity.title, "RCTI");
+    await say({ share: true, kind: "app", title: "RCTI" });
+    assert.deepEqual([(await seen()).kind, (await seen()).title], ["app", ""], "only a channel has a name");
+    assert.equal(await say({ share: false }), 200);
+    assert.equal(await seen(), null);
+  } finally { await srv.close(); }
+});
+
+test("what was on is forgotten after 15 minutes, the address after 7 days", () => {
+  const db = openDb(":memory:"), t = Date.now(), min = 60_000;
+  setActivity(db, { device_id: "d1", kind: "live", title: "RCTI", ip: "203.0.113.7", city: "Samarinda", country: "ID" }, t - 14 * min);
+  assert.equal(activityOf(db, ["d1"]).get("d1").title, "RCTI");
+  purgeActivity(db, t + 2 * min);
+  const a = activityOf(db, ["d1"]).get("d1");
+  assert.deepEqual([a.kind, a.title, a.city], ["", "", "Samarinda"]);
+  purgeActivity(db, t + 7 * 1440 * min);
+  assert.equal(activityOf(db, ["d1"]).size, 0);
 });

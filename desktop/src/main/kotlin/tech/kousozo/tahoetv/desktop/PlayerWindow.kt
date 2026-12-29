@@ -877,6 +877,8 @@ object PlayerWindow {
     }
 
     fun show() { if (WebPlayer.preferred) { Thread { WebPlayer.reopen() }.start(); return }; fx { stage?.let { it.show(); it.toFront(); reveal() } } }
+    /** The channel in this window, or null. The browser's web player does not say when it is closed, so it is not counted. */
+    val nowPlaying: String? get() = recapChannelName.takeIf { it.isNotBlank() && player != null && stage?.isShowing == true }
     fun stop() { flushRecap(); if (WebPlayer.preferred) { WebPlayer.stop(); return }; fx { generation++; watchdog?.stop(); release(); stage?.hide() } }
     fun close() { flushRecap(); WebPlayer.stop(); if (started) Platform.runLater { watchdog?.stop(); release(); stage?.close(); Platform.exit() } }
 

@@ -134,6 +134,7 @@ Accepted values (anything else falls back to the default):
 | `POST /api/admin/password` | Change your password (min. 12 characters) |
 | `GET /api/admin/overview`, `GET /api/admin/analytics` | Fleet numbers |
 | `GET /api/admin/devices` (`?online=1`: connected now), `GET /api/admin/devices/<id>`, `DELETE /api/admin/devices/<id>` | Device list; one device with its newest 50 reports; remove a device |
+| `POST /api/devices/activity` (from the apps) | What a device is doing now, only while its viewer has "Share what's on" switched on; `{ "share": false }` deletes it. One row per device: what is on is forgotten after 15 minutes, address and city after 7 days. City and country need an `.mmdb` city file on the server (`ONCE_GEO_DB=/path/to/file`, e.g. DB-IP City Lite, CC BY 4.0); without it they stay empty |
 | `GET`/`POST /api/admin/notifications`, `DELETE /api/admin/notifications/<id>` | Push notifications |
 | `GET`/`PUT /api/admin/config` | Version policy, feature flags, update policy, overrides. Saving pushes a `config` event to online apps |
 | `GET /api/admin/audit` | Last 100 audit entries |

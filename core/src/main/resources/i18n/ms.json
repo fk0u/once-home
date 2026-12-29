@@ -507,12 +507,12 @@
  "latency.standard.note": "±20s, seimbang",
  "legal.about_points": "•  ONCE (One Calm Experience): skrin utama yang tenang dan TV langsung untuk Android TV.\n•  Apl pendamping untuk telefon, macOS, Windows, Linux dan LG webOS.\n•  Percuma, tanpa iklan dan sumber terbuka (GPL-3.0) di GitHub: fk0u/once-home.\n•  Cukup ringan untuk TV stick 1 GB.\n•  Dibina oleh kousozo di Indonesia, bersama penyumbang dan semua yang memberi maklum balas.",
  "legal.about_title": "Perihal ONCE",
- "legal.privacy_points": "•  Tiada iklan, tiada penjejak iklan, dan data anda tidak pernah dijual.\n•  Tiada akaun diperlukan. Akaun adalah pilihan dan hanya menyegerakkan profil, foto serta pilihan paparan anda.\n•  Apl menghantar ID peranti rawak, model peranti, versi Android dan apl, bahasa, negara dan laporan ranap, supaya kami dapat mengira peranti dan membaiki masalah.\n•  Sejarah tontonan, kegemaran, profil kanak-kanak dan PIN, rakaman serta peringatan kekal pada TV ini.\n•  Strim, panduan rancangan, cuaca, waktu solat dan poster datang terus daripada perkhidmatan luar yang boleh melihat alamat IP anda.\n•  Anda boleh meminta data anda disalin atau dipadam pada bila-bila masa (UU PDP No. 27/2022).",
+ "legal.privacy_points": "•  Tiada iklan, tiada penjejak iklan, dan data anda tidak pernah dijual.\n•  Tiada akaun diperlukan. Akaun adalah pilihan dan hanya menyegerakkan profil, foto serta pilihan paparan anda.\n•  Apl menghantar ID peranti rawak, model peranti, versi Android dan apl, bahasa, negara dan laporan ranap, supaya kami dapat mengira peranti dan membaiki masalah.\n•  Sejarah tontonan, kegemaran, profil kanak-kanak dan PIN, rakaman serta peringatan kekal pada TV ini.\n•  Strim, panduan rancangan, cuaca, waktu solat dan poster datang terus daripada perkhidmatan luar yang boleh melihat alamat IP anda.\n•  Anda boleh meminta data anda disalin atau dipadam pada bila-bila masa (UU PDP No. 27/2022).\n•  Kongsi yang sedang dimainkan dengan pasukan ONCE: Dimatikan melainkan anda menghidupkannya. Menghantar saluran yang sedang dimainkan atau apa yang ONCE lakukan, alamat IP dan anggaran bandar anda, untuk membantu mencari masalah. Bukan sejarah tontonan, dan tidak pernah daripada profil kanak-kanak. Mematikannya akan memadam data itu.",
  "legal.privacy_title": "Dasar privasi",
  "legal.scan": "Imbas untuk teks penuh",
  "legal.terms_points": "•  ONCE adalah percuma dan sumber terbuka di bawah GPL-3.0.\n•  ONCE tidak memiliki atau mengehoskan mana-mana rancangan TV. Ia memainkan strim yang tersedia secara awam, dan saluran boleh berubah atau ditamatkan.\n•  Jangan gunakan ONCE untuk melanggar undang-undang atau hak cipta, atau menyerang pelayan ONCE.\n•  Muat turun ONCE hanya daripada once.kousozo.tech atau GitHub Releases rasmi.\n•  Setiap perubahan yang dibuat oleh ONCE pada TV boleh dikembalikan dengan Pulihkan.\n•  ONCE disediakan seadanya, tanpa jaminan. Undang-undang Indonesia terpakai.",
  "legal.terms_title": "Terma penggunaan",
- "legal.updated": "Dikemas kini 11 Disember 2026",
+ "legal.updated": "Dikemas kini 29 Disember 2026",
  "link.add_tile": "Butang alat kawalan dalam tetapan pantas",
  "link.found_tv": "TV ditemui berdekatan",
  "link.quick": "Akses pantas",
@@ -2264,5 +2264,7 @@
  "tv.oc_ready": "Sedia menerima",
  "tv.oc_name": "Dalam aplikasi lain, TV ini bernama %s",
  "tv.oc_busy": "Aplikasi lain di TV ini sedang menerima. Tutup dahulu, kemudian buka ONCE Cast semula.",
- "tv.oc_more": "OK: langkah demi langkah · Kembali: tutup"
+ "tv.oc_more": "OK: langkah demi langkah · Kembali: tutup",
+ "priv.share": "Kongsi yang sedang dimainkan dengan pasukan ONCE",
+ "priv.share_sub": "Dimatikan melainkan anda menghidupkannya. Menghantar saluran yang sedang dimainkan atau apa yang ONCE lakukan, alamat IP dan anggaran bandar anda, untuk membantu mencari masalah. Bukan sejarah tontonan, dan tidak pernah daripada profil kanak-kanak. Mematikannya akan memadam data itu."
 }

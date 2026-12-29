@@ -30,6 +30,10 @@ object Settings {
     var crashReports: Boolean
         get() = pref("crash_reports", "true").state.value == "true"
         set(v) { pref("crash_reports", "true").set(v.toString()) }
+    /** "Share what's on": off until switched on. */
+    var shareActivity: Boolean
+        get() = pref(tech.kousozo.tahoetv.core.ActivityShare.PREF, "false").state.value == "true"
+        set(v) { pref(tech.kousozo.tahoetv.core.ActivityShare.PREF, "false").set(v.toString()); tech.kousozo.tahoetv.core.ActivityShare.changed() }
     fun applyAppearance() { ThemePrefs.mode = themeMode; ThemePrefs.highContrast = highContrast; ThemePrefs.reduceMotion = reduceMotion }
 
     /** TVs this computer has been let into, as JSON: see [ScreenCast]. */

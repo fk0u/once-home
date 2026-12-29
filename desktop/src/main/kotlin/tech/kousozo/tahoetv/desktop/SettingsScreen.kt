@@ -216,6 +216,9 @@ private fun SendLog() {
     var crashOn by remember { mutableStateOf(Settings.crashReports) }
     SwitchRow(tech.kousozo.tahoetv.core.I18n.get(lang, "diag.crash_reports"), crashOn) { crashOn = !crashOn; Settings.crashReports = crashOn }
     Text(tech.kousozo.tahoetv.core.I18n.get(lang, "diag.crash_reports_sub"), color = Tahoe.Dim, fontSize = 12.sp)
+    var shareOn by remember { mutableStateOf(Settings.shareActivity) }
+    SwitchRow(tech.kousozo.tahoetv.core.I18n.get(lang, "priv.share"), shareOn) { shareOn = !shareOn; Settings.shareActivity = shareOn }
+    Text(tech.kousozo.tahoetv.core.I18n.get(lang, "priv.share_sub"), color = Tahoe.Dim, fontSize = 12.sp)
 }
 
 private fun desktopReport(): String = tech.kousozo.tahoetv.core.DiagLog.report(

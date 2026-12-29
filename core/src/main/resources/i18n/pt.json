@@ -507,12 +507,12 @@
  "latency.standard.note": "±20s, equilibrado",
  "legal.about_points": "•  ONCE (One Calm Experience): uma tela inicial tranquila e TV ao vivo para Android TV.\n•  Apps complementares para celulares, macOS, Windows, Linux e LG webOS.\n•  Gratuito, sem anúncios e código aberto (GPL-3.0) no GitHub: fk0u/once-home.\n•  Leve o suficiente para TV sticks de 1 GB.\n•  Feito pela kousozo na Indonésia, com colaboradores e todos que enviam feedback.",
  "legal.about_title": "Sobre o ONCE",
- "legal.privacy_points": "•  Sem anúncios, sem rastreadores publicitários e seus dados nunca são vendidos.\n•  Não exige conta. A conta é opcional e sincroniza apenas seu perfil, foto e preferências de exibição.\n•  O app envia um ID aleatório do dispositivo, modelo, versão do Android e do app, idioma, país e relatórios de erro, para contarmos dispositivos e corrigirmos problemas.\n•  Histórico, favoritos, perfil infantil e PIN, gravações e lembretes ficam nesta TV.\n•  Transmissões, guia de programação, clima, horários de oração e pôsteres vêm direto de serviços externos, que podem ver seu endereço IP.\n•  Você pode pedir cópia ou exclusão dos seus dados a qualquer momento (UU PDP No. 27/2022).",
+ "legal.privacy_points": "•  Sem anúncios, sem rastreadores publicitários e seus dados nunca são vendidos.\n•  Não exige conta. A conta é opcional e sincroniza apenas seu perfil, foto e preferências de exibição.\n•  O app envia um ID aleatório do dispositivo, modelo, versão do Android e do app, idioma, país e relatórios de erro, para contarmos dispositivos e corrigirmos problemas.\n•  Histórico, favoritos, perfil infantil e PIN, gravações e lembretes ficam nesta TV.\n•  Transmissões, guia de programação, clima, horários de oração e pôsteres vêm direto de serviços externos, que podem ver seu endereço IP.\n•  Você pode pedir cópia ou exclusão dos seus dados a qualquer momento (UU PDP No. 27/2022).\n•  Compartilhar o que está passando com a equipe ONCE: Desativado, a menos que você ative. Envia o canal em exibição ou o que o ONCE está fazendo, seu endereço IP e sua cidade aproximada para ajudar a encontrar problemas. Nunca o histórico nem o perfil infantil. Ao desativar, os dados são apagados.",
  "legal.privacy_title": "Política de privacidade",
  "legal.scan": "Escaneie para ver o texto completo",
  "legal.terms_points": "•  O ONCE é gratuito e código aberto sob a licença GPL-3.0.\n•  O ONCE não é dono nem hospeda nenhum programa de TV. Ele reproduz transmissões públicas, e os canais podem mudar ou sair do ar.\n•  Não use o ONCE para violar leis ou direitos autorais, nem para atacar o servidor do ONCE.\n•  Baixe o ONCE apenas em once.kousozo.tech ou nos lançamentos oficiais do GitHub.\n•  Toda alteração feita pelo ONCE na TV pode ser desfeita com Restaurar.\n•  O ONCE é fornecido como está, sem garantia. Aplica-se a lei indonésia.",
  "legal.terms_title": "Termos de uso",
- "legal.updated": "Atualizado em 11 de dezembro de 2026",
+ "legal.updated": "Atualizado em 29 de dezembro de 2026",
  "link.add_tile": "Botão do controle nas configurações rápidas",
  "link.found_tv": "TV encontrada por perto",
  "link.quick": "Acesso rápido",
@@ -2264,5 +2264,7 @@
  "tv.oc_ready": "Pronto para receber",
  "tv.oc_name": "Em outros apps, esta TV se chama %s",
  "tv.oc_busy": "Outro app desta TV já está recebendo. Feche-o e abra o ONCE Cast de novo.",
- "tv.oc_more": "OK: passo a passo · Voltar: fechar"
+ "tv.oc_more": "OK: passo a passo · Voltar: fechar",
+ "priv.share": "Compartilhar o que está passando com a equipe ONCE",
+ "priv.share_sub": "Desativado, a menos que você ative. Envia o canal em exibição ou o que o ONCE está fazendo, seu endereço IP e sua cidade aproximada para ajudar a encontrar problemas. Nunca o histórico nem o perfil infantil. Ao desativar, os dados são apagados."
 }

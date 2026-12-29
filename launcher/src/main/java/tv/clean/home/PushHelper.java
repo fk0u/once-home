@@ -52,6 +52,27 @@ final class PushHelper {
         );
     }
 
+    /** What this TV shares when the viewer has switched "Share what's on" on (Settings). Nothing in the Kids profile. */
+    static void shareActivity(Context context) {
+        Context c = context.getApplicationContext();
+        tech.kousozo.tahoetv.core.ActivityShare.start(c.getFilesDir(), profile(c), new tech.kousozo.tahoetv.core.ActivityShare.Source() {
+            @Override public boolean enabled() { return Cfg.p(c).getBoolean(tech.kousozo.tahoetv.core.ActivityShare.PREF, false); }
+            @Override public tech.kousozo.tahoetv.core.ActivityShare.Now now() {
+                if (Kids.on(c)) return null;
+                if (!Foreground.visible()) return is("away", "");
+                LiveTv l = LiveTv.live;
+                if (l != null) {
+                    int i = l.index;
+                    java.util.List<tech.kousozo.tahoetv.core.LocalTv.Entry> all = l.list;
+                    return is("live", i >= 0 && i < all.size() ? all.get(i).getName() : "");
+                }
+                android.app.Activity a = Foreground.get();
+                return is(a instanceof RecordingPlayer ? "recording" : a instanceof ShowActivity ? "cast" : "app", "");
+            }
+            private tech.kousozo.tahoetv.core.ActivityShare.Now is(String kind, String title) { return new tech.kousozo.tahoetv.core.ActivityShare.Now(kind, title); }
+        });
+    }
+
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

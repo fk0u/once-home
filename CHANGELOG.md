@@ -23,6 +23,9 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - TV: kontras tinggi langsung berlaku begitu dinyalakan.
 - TV: tombol **Gambar** di Pusat Kontrol membuka setelan layar TV, lengkap dengan resolusi yang sedang dipakai.
 
+### Privasi
+- **Bagikan yang sedang diputar, kalau Anda mau.** Sakelar baru di pengaturan TV, HP, dan desktop, mati dari awal. Kalau dinyalakan, tim ONCE bisa melihat saluran yang sedang diputar, alamat IP, dan perkiraan kota untuk membantu mencari masalah. Tidak ada riwayat, tidak ada data dari profil Anak, dan datanya dihapus begitu sakelar dimatikan.
+
 ### Dari HP ke TV
 - **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
 - **Foto dan video dari iPhone, iPad, atau Mac ke TV, tanpa aplikasi.** Pindai kode QR di TV (Setelan → Jaringan & HP → Transmisikan ke TV ini), lalu pilih foto dan video di Safari. Di Mac, buka alamat yang tampil di TV, ketik kodenya, dan bisa langsung taruh berkasnya di halaman itu. Tidak ada yang disimpan di TV, dan halamannya perlu tetap terbuka selama diputar. HP Android dan laptop Windows juga bisa.
