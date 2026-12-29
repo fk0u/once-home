@@ -12,23 +12,26 @@ expect() { # package, seconds, what is tried
     i=0; while [ $i -lt "$2" ]; do [ "$(front)" = "$1" ] && { echo "ok: $3 (${i}s)"; return 0; }; sleep 1; i=$((i + 1)); done; fail "$3"
 }
 booted() { adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done; }
-remote_home() { adb shell "sendevent $dev 1 172 1; sendevent $dev 0 0 0; sleep 0.1; sendevent $dev 1 172 0; sendevent $dev 0 0 0"; }
+remote_home() { for v in 1 0; do adb emu event send EV_KEY:$key:$v EV_SYN:0:0 > /dev/null || true; sleep 0.1; done; } # the emulator's console: the same way in as its own Home button
 other() { adb shell am start -W -a android.settings.SETTINGS > /dev/null; sleep 3; [ "$(front)" != $home ] || fail "the TV's settings do not open"; }
 fresh() { # as someone who is set up; nothing asked yet
     adb shell pm clear $home > /dev/null; adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 8; adb shell am force-stop $home
     echo '<map><string name="city">Jakarta</string></map>' | adb shell "run-as $home sh -c 'cat > shared_prefs/cfg.xml'"
 }
 
-adb root > /dev/null; sleep 3; booted
-dev=$(adb shell getevent -pl | awk '/^add device/ {d = $4} /KEY_HOMEPAGE/ {print d; exit}' | tr -d '\r')
-[ -n "$dev" ] || fail "this emulator has no Home key"
-echo "Android $(adb shell getprop ro.build.version.release), Home key on $dev; Home screens:"
+booted
+echo "Android $(adb shell getprop ro.build.version.release); Home screens:"
 adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME || true
 adb install -r launcher/build/outputs/apk/debug/launcher-debug.apk
 adb logcat -c || true
 
 echo "--- before"
-fresh; other; remote_home; sleep 4; own=$(front); echo "Home opens $own"
+fresh; own=
+for key in KEY_HOME KEY_HOMEPAGE 102 172; do
+    other; was=$(front); remote_home; sleep 4; own=$(front); [ "$own" = "$was" ] || break; own=
+done
+[ -n "$own" ] || fail "no Home key reaches this emulator"
+echo "Home ($key) opens $own"
 
 echo "--- the page that asks"
 adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 14; shot asked
@@ -46,7 +49,7 @@ other; adb shell input keyevent 3; expect $home 12 "ONCE comes back when the TV 
 for n in 1 2 3; do other; remote_home; expect $home 6 "Home again, $n"; done
 
 echo "--- after a restart"
-adb reboot; sleep 10; booted; adb root > /dev/null || true; sleep 5; booted
+adb reboot; sleep 10; booted
 expect $home 90 "ONCE is in front after a restart"
 other; remote_home; expect $home 6 "the Home button after a restart"
 shot restarted
