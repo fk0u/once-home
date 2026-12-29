@@ -220,6 +220,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         HomeDock.flushKidsAppUsage(this);
         awake(); tick(); checkGamepad(); markRunning();
         warmChannels();
+        DefaultHome.back(this);
         if (classicTv) ui.postDelayed(() -> { if (resumed && classicTv) classicPlay(); }, 300); // onPause stopped the TV: pick the channel up again
         if (TvViewer.done(this) && profiles == null && sheet == null) ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 4000);
         if (kids()) HomeSettingsBridge.enforceKidsAllowance(this);

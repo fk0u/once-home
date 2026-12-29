@@ -14,12 +14,12 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
     private final Home home;
     private boolean down; // the OK that opened this sheet is released here: only a press that began here counts
 
-    private final boolean homeKey, on = Keys.inst != null; // on: the permission is there already
+    private final boolean homeKey, on = Keys.inst != null, self; // on: the permission is there already; self: ONCE may switch it on itself
 
     AppKeysSheet(Home h) { this(h, false); }
     AppKeysSheet(Home h, boolean homeKey) {
         super(h);
-        home = h; this.homeKey = homeKey;
+        home = h; this.homeKey = homeKey; self = homeKey && !on && DefaultHome.canAllow(h);
         String lang = TvViewer.get(h).getLanguage();
         float d = Ui.dp(h, 1);
         setBackground(Look.page(getContext(), 0xF2080A10));
@@ -29,9 +29,9 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
         TextView ti = Ui.text(h, Ui.TITLE, 600, Ui.TEXT); ti.setText(title); ti.setSingleLine(false);
         TextView body = Ui.text(h, Ui.BODY, 400, Ui.TEXT_2); body.setSingleLine(false); body.setLineSpacing(0, 1.3f);
         body.setText(I18n.get(lang, homeKey ? "tv.home_key_why" : "tv.remote_apps_why"));
-        if (homeKey && !on) body.append("\n\n" + I18n.get(lang, "tv.home_key_how"));
-        if (!(homeKey && on) && !h.opens(PAGE)) body.append("\n\n" + I18n.get(lang, "tv.remote_apps_path")); // the general settings open instead
-        TextView go = Ui.text(h, Ui.BODY, 600, 0xFF1C1613); go.setText(I18n.get(lang, homeKey && on ? "tv.home_key_do" : "tv.remote_apps_open"));
+        if (homeKey && !on && !self) body.append("\n\n" + I18n.get(lang, "tv.home_key_how"));
+        if (!(homeKey && on) && !self && !h.opens(PAGE)) body.append("\n\n" + I18n.get(lang, "tv.remote_apps_path")); // the general settings open instead
+        TextView go = Ui.text(h, Ui.BODY, 600, 0xFF1C1613); go.setText(I18n.get(lang, homeKey && on || self ? "tv.home_key_do" : "tv.remote_apps_open"));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setCornerRadius(24 * d); bg.setColor(Ui.TEXT);
         go.setBackground(bg); go.setPadding((int) (24 * d), (int) (12 * d), (int) (24 * d), (int) (12 * d));
         go.setOnClickListener(v -> open());
@@ -47,7 +47,9 @@ final class AppKeysSheet extends FrameLayout implements Sheet {
     private void open() {
         home.closeSheet();
         if (homeKey) DefaultHome.want(home, true); // counts from the moment the permission is on
-        if (homeKey && on) home.toast(I18n.get(TvViewer.get(home).getLanguage(), "tv.default_home_sub"));
+        String done = I18n.get(TvViewer.get(home).getLanguage(), "tv.default_home_sub");
+        if (homeKey && on) home.toast(done);
+        else if (self && DefaultHome.allow(home)) home.ui.postDelayed(() -> { if (Keys.inst != null) home.toast(done); else home.start(new Intent(PAGE)); }, 2500);
         else home.start(new Intent(PAGE));
     }
 
