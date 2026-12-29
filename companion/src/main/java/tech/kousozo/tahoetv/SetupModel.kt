@@ -25,7 +25,7 @@ import tech.kousozo.tahoetv.core.Web
  *  launcher, make it Home, pair this phone → optionally switch debugging off. Also "restore" for a TV running Tahoe.
  *  Lives in a ViewModel so rotating the phone mid-install doesn't lose anything. */
 class SetupModel(app: Application) : AndroidViewModel(app) {
-    enum class Step { Scan, Guide, Connect, Info, Personal, Apply, Done, Restore, Tidy }
+    enum class Step { Scan, Guide, Connect, Info, Personal, Apply, Done, Restore, Tidy, Other }
 
     private val ctx get() = getApplication<Application>()
     private val prefs = app.getSharedPreferences("setup", 0)
@@ -99,6 +99,31 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---------------------------------------------------------------- LG and Samsung: a guide, then the phone installs it
+    var otherKind by mutableStateOf(Scan.Kind.Lg); private set
+    /** "", or the step it is at: "pack", "send", "install", "open", "done". */
+    var otherAt by mutableStateOf(""); private set
+    /** An I18n key and what the TV said. */
+    var otherError by mutableStateOf<Pair<String, String>?>(null); private set
+    var duid by mutableStateOf(""); private set
+
+    fun other(kind: Scan.Kind, ip: String = "") { otherKind = kind; otherAt = ""; otherError = null; duid = ""; host = ip; step = Step.Other }
+
+    private fun work(what: () -> Unit) {
+        if (busy) return
+        busy = true; otherError = null; otherAt = "pack"
+        viewModelScope.launch(Dispatchers.IO) {
+            val e = try { what(); null } catch (e: tech.kousozo.tahoetv.core.WebosTv.Failed) { e.code to e.detail } catch (e: tech.kousozo.tahoetv.core.TizenTv.Failed) { e.code to e.detail }
+                catch (e: Exception) { tech.kousozo.tahoetv.core.DiagLog.error("othertv", "pasang", e); "lg.err_lost" to "" }
+            withContext(Dispatchers.Main) { busy = false; otherError = e; if (e != null) otherAt = "" }
+        }
+    }
+    private fun at(s: String) { viewModelScope.launch(Dispatchers.Main) { otherAt = s } }
+
+    fun installLg(code: String) { val h = host.trim(); work { OtherTv.lg(ctx, h, code.trim(), ::at); at("done") } }
+    fun installSamsung(password: String, second: String) { val h = host.trim(); work { OtherTv.samsung(ctx, h, password, second, ::at); at("done") } }
+    fun readDuid() { val h = host.trim(); work { val d = tech.kousozo.tahoetv.core.TizenTv.duid(h); viewModelScope.launch(Dispatchers.Main) { duid = d; otherAt = "" } } }
+
     /** Shows how to turn debugging on, and moves on by itself the moment the TV's port opens. */
     fun guide(h: String = "") {
         step = Step.Guide; problem = null; guideJob?.cancel()
@@ -145,7 +170,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
 
     private fun open(h: String) = Installer.connect(h, java.io.File(ctx.filesDir, "adb"))
 
-    fun back() { when (step) { Step.Personal -> step = Step.Info; Step.Info, Step.Connect, Step.Guide, Step.Tidy -> scan(); else -> {} } }
+    fun back() { when (step) { Step.Personal -> step = Step.Info; Step.Info, Step.Connect, Step.Guide, Step.Tidy, Step.Other -> scan(); else -> {} } }
     fun next() { personalised = true; step = Step.Personal }
     fun review() { step = Step.Info }
 

@@ -72,7 +72,7 @@ import tech.kousozo.tahoetv.core.TvShow
 
 /** "Screen mirroring" as the page sees it; [MirrorService] does the work. Main thread only. */
 object MirrorTv {
-    enum class At { OFF, CONNECTING, ASKING, LIVE }
+    enum class At { OFF, CONNECTING, LIVE }
     var at by mutableStateOf(At.OFF); internal set
     /** An [I18n] key to tell the viewer, "" for none. */
     var note by mutableStateOf(""); internal set
@@ -147,8 +147,8 @@ class MirrorService : Service() {
     /** Asks the TV, then sends whatever is in [queue] until it is over. */
     private fun talk(l: Mirror.Link, size: Point) {
         try {
-            val ask = l.ask(size.x, size.y)
-            ui.post { if (ended) l.close() else { link = l; if (ask) MirrorTv.at = MirrorTv.At.ASKING; ready(l.fps) } }
+            l.ask(size.x, size.y)
+            ui.post { if (ended) l.close() else { link = l; ready(l.fps) } }
             heard = SystemClock.elapsedRealtime()
             l.connect(::on)
         } catch (e: IOException) { ui.post { end((e as? TvShow.Refused)?.code ?: "mirror.lan") }; return }
@@ -193,7 +193,7 @@ class MirrorService : Service() {
         }
     }
 
-    /** Everything but the capture itself, while the TV opens its screen or asks: the picture is there sooner. */
+    /** Everything but the capture itself, while the TV opens its screen: the picture is there sooner. */
     private fun ready(fps: Int) {
         screen = ScreenFeed(this, fps, pace.bitrate, { shape -> put(Mirror.SHAPE, micros(), shape.put("rate", SoundFeed.RATE).toString().toByteArray()) }, ::put) { ui.post { end("mirror.err") } }.also { it.prepare() }
     }
@@ -503,7 +503,7 @@ fun MirrorPage() {
             return@PageScaffold
         }
         Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(t(when (at) { MirrorTv.At.LIVE -> "mirror.live"; MirrorTv.At.ASKING -> "mirror.ask"; else -> "mirror.connecting" }), color = Tahoe.Text, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold)
+            Text(t(if (at == MirrorTv.At.LIVE) "mirror.live" else "mirror.connecting"), color = Tahoe.Text, fontSize = TypeScale.Headline, fontWeight = FontWeight.SemiBold)
             if (at == MirrorTv.At.LIVE) Text(t("mirror.live_sub"), color = Tahoe.Dim, fontSize = TypeScale.Body)
         }
         if (at == MirrorTv.At.LIVE && MirrorTv.delayMs >= 0) Fact(Icons.Rounded.Speed, t("mirror.delay", (MirrorTv.delayMs + 5) / 10 * 10)) // outside the live region: it changes twice a second

@@ -47,7 +47,12 @@ Mulai versi yang berisi `boot.js`, aplikasi memperbarui dirinya sendiri tanpa ko
 | Merah | favorit | favorit |
 
 ## Pasang ke TV
-Mulai rilis berikutnya, `ONCE-webOS.ipk` ikut di halaman rilis GitHub. Memasangnya tetap dari komputer dengan Developer
+
+Paling mudah dari HP Android: aplikasi ONCE → pasang ke TV → **LG webOS**. Aplikasinya memandu langkah Developer Mode,
+lalu membuat paketnya dan memasangnya lewat Wi-Fi (`core/WebosTv.kt`). Sudah diuji dengan TV tiruan, belum di TV LG sungguhan.
+LG menghapus aplikasi yang dipasang seperti ini saat sesi Developer Mode habis; tekan **Extend** sebelum itu.
+
+Mulai rilis berikutnya, `ONCE-webOS.ipk` juga ikut di halaman rilis GitHub. Dari komputer, pasang dengan Developer
 Mode (`ares-install --device <nama> ONCE-webOS.ipk`), atau langsung dari kode sumber seperti di bawah.
 
 1. Di TV, pasang aplikasi **Developer Mode** (LG Content Store), masuk dengan akun developer LG,

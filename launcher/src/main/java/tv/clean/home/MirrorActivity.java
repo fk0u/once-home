@@ -36,8 +36,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import tech.kousozo.tahoetv.core.I18n;
 
-/** A paired phone's screen: upright it stands on the TV as a phone, on its side it takes the whole screen. Asks first when this
- *  phone is new here. Back, Home and standby all end it. */
+/** A paired phone's screen: upright it stands on the TV as a phone, on its side it takes the whole screen. Back, Home and standby all end it. */
 public class MirrorActivity extends Activity implements MirrorSession.Screen, SurfaceHolder.Callback {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private MirrorSession session;
@@ -51,7 +50,6 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
     private Glow glow;
     private LinearLayout words;
     private TextView head, sub, keys, pill;
-    private View buttons;
     private ProgressBar busy;
     private WifiManager.WifiLock wifi;
     private Bitmap tiny;
@@ -71,7 +69,7 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
         setContentView(root);
         session.screen(this);
         root.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> { if (r - l != or - ol || bt - t != ob - ot) ui.post(this::place); });
-        if (session.stage == MirrorSession.ASKING) question(); else open();
+        open();
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
         if (wm != null) { // a Wi-Fi chip that naps between packets adds up to a tenth of a second
             wifi = wm.createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "once:mirror");
@@ -108,27 +106,7 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
     private static void lines(TextView t, int max) { t.setSingleLine(false); t.setMaxLines(max); }
     private LinearLayout.LayoutParams under(int dp) { LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2); l.topMargin = px(dp); return l; }
 
-    // ---- the first time
-
-    private void question() {
-        head.setText(t("tv.mirror_ask", session.phone)); sub.setText(t("tv.mirror_ask_sub")); keys.setVisibility(View.GONE);
-        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
-        View yes = button(t("tv.pair_allow"), () -> { head.setText(session.phone); sub.setText(t("mirror.safe")); keys.setVisibility(View.VISIBLE); words.removeView(buttons); session.allow(); open(); });
-        box.addView(yes, under(0)); box.addView(button(t("tv.pair_deny"), () -> { session.refuse(); finish(); }), under(8));
-        buttons = box; words.addView(box, under(20));
-        yes.requestFocus();
-    }
-
-    private TextView button(String label, Runnable then) {
-        TextView b = Ui.text(this, Ui.BODY, 600, Ui.TEXT);
-        Look.Face face = Look.face(this, Ui.dp(this, 18)).base(0x24FFFFFF);
-        b.setText(label); b.setGravity(Gravity.CENTER); b.setPadding(px(16), px(11), px(16), px(11)); b.setBackground(face); b.setFocusable(true); b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> { face.set(f, false); b.setTextColor(Look.ink(this, f, false)); });
-        b.setOnClickListener(v -> then.run());
-        return b;
-    }
-
-    /** Allowed: a surface for the picture right away, so that the phone can start. It gets its size once the phone drawn around it has
+    /** A surface for the picture right away, so that the phone can start. It gets its size once the phone drawn around it has
      *  come to a rest (a surface can't move along on old Android). */
     private void open() {
         busy.setVisibility(View.VISIBLE); picture.setVisibility(View.VISIBLE);
@@ -195,7 +173,6 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
         boolean lost = session.why.equals("lost");
         if (!lost && !session.why.equals("tv_codec") || isFinishing()) { finish(); return; }
         phone.cover(1); busy.setVisibility(View.GONE); zoom = false; place();
-        if (buttons != null) words.removeView(buttons);
         head.setText(t(lost ? "tv.mirror_lost" : "tv.mirror_codec")); sub.setText(""); keys.setText("");
         words.animate().cancel(); words.setVisibility(View.VISIBLE); words.setAlpha(1);
         ui.postDelayed(this::finish, 3000);
@@ -217,7 +194,7 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
     @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations()) finish(); }
 
     @Override public void finish() {
-        if (session != null) { if (session.stage == MirrorSession.ASKING) session.refuse(); else session.end("tv_stopped"); }
+        if (session != null) session.end("tv_stopped");
         super.finish();
     }
 

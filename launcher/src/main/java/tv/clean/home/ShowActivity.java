@@ -37,7 +37,7 @@ import tech.kousozo.tahoetv.core.FilePull;
 import tech.kousozo.tahoetv.core.I18n;
 
 /** Photos and videos from a phone or laptop, full screen. They stay there: this reads them from the ONCE app's {@code ShareServer},
- *  or out of a web page through {@link SendSession}, while they are shown. Leaving the screen ends the show, and the phone stops offering the files. */
+ *  or out of a web page through {@link SendSession}, while they are shown. Or one thing at an address another app sent ({@link CastIn}). Leaving the screen ends the show, and the phone stops offering the files. */
 public class ShowActivity extends Activity {
     private static final long STILL_MS = 10 * 60_000L; // a photo or a paused film keeps the screen on this long
     private static final int MAX_PHOTO = 12 * 1024 * 1024;
@@ -47,6 +47,8 @@ public class ShowActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Pools.single("show");
     private volatile String key = ""; private String base = "", error = "", lang;
+    private boolean one, song; private String mime = "", title = "", artist = "", art = ""; // something another app sent
+    private final Runnable over = this::finish;
     private boolean[] videos = {};
     private int index;
     private volatile int turn; // which photo load is still wanted
@@ -69,6 +71,12 @@ public class ShowActivity extends Activity {
                 .putExtra("base", base).putExtra("key", key).putExtra("videos", videos).putExtra("index", index);
     }
 
+    /** One video, song or picture at its own address. */
+    static Intent cast(android.content.Context c, String key, tech.kousozo.tahoetv.core.Dlna.Item i) {
+        return intent(c, i.url, key, new boolean[]{!"image".equals(i.kind)}, 0).putExtra("one", true).putExtra("mime", i.mime).putExtra("song", "audio".equals(i.kind))
+                .putExtra("title", i.title).putExtra("artist", i.artist).putExtra("art", i.art);
+    }
+
     /** What the phone sees; an ended show is {"active":false}. */
     static JSONObject state() {
         JSONObject o = new JSONObject();
@@ -79,6 +87,7 @@ public class ShowActivity extends Activity {
                 boolean v = a.video() && a.player != null;
                 o.put("key", a.key).put("index", a.index).put("loading", a.loading).put("error", a.error)
                         .put("playing", v && a.error.isEmpty() && a.player.getPlayWhenReady() && a.player.getPlaybackState() != Player.STATE_ENDED)
+                        .put("ended", v && a.player.getPlaybackState() == Player.STATE_ENDED).put("photo", !a.video())
                         .put("pos", v ? a.player.getCurrentPosition() : 0).put("dur", v ? Math.max(0, a.player.getDuration()) : 0);
             }
         } catch (org.json.JSONException ignored) {}
@@ -95,6 +104,8 @@ public class ShowActivity extends Activity {
         if (a == null) return;
         switch (action) {
             case "toggle": a.toggle(); break;
+            case "play": if (!a.error.isEmpty() || a.player != null && a.player.getPlaybackState() == Player.STATE_ENDED) a.toggle(); else if (a.player != null) a.player.play(); break;
+            case "pause": if (a.player != null) a.player.pause(); break;
             case "next": a.go(1); break;
             case "prev": a.go(-1); break;
             case "seek": a.seek(pos); break;
@@ -141,7 +152,10 @@ public class ShowActivity extends Activity {
         base = String.valueOf(i.getStringExtra("base")); key = String.valueOf(i.getStringExtra("key"));
         boolean[] v = i.getBooleanArrayExtra("videos");
         videos = v == null ? new boolean[0] : v;
-        if (videos.length == 0 || !base.startsWith("http://") && !web()) { finish(); return; }
+        one = i.getBooleanExtra("one", false); song = i.getBooleanExtra("song", false); mime = String.valueOf(i.getStringExtra("mime"));
+        title = one ? String.valueOf(i.getStringExtra("title")) : ""; artist = one ? String.valueOf(i.getStringExtra("artist")) : ""; art = one ? String.valueOf(i.getStringExtra("art")) : "";
+        if (videos.length == 0 || !base.startsWith("http://") && !web() && !(one && base.startsWith("https://"))) { finish(); return; }
+        ui.removeCallbacks(over); cutAt = -1;
         now = this;
         io.execute(this::sweep);
         show(Math.max(0, Math.min(videos.length - 1, i.getIntExtra("index", 0))));
@@ -149,6 +163,7 @@ public class ShowActivity extends Activity {
 
     private boolean web() { return base.startsWith(SendSession.SCHEME + "://"); }
     private boolean video() { return index < videos.length && videos[index]; }
+    private String address(int i) { return one ? base : base + i; }
 
     private void show(int i) {
         index = i; turn++; error = ""; loading = true;
@@ -156,13 +171,31 @@ public class ShowActivity extends Activity {
         count.setText(I18n.get(lang, "show.count", i + 1, videos.length));
         hint.setText(I18n.get(lang, video() ? "tv.show_keys_video" : "tv.show_keys_photo"));
         if (video()) { photo.setVisibility(View.GONE); photo.setImageDrawable(null); film(); } else { free(); photo(); }
-        awake(true); peek();
+        if (song) cover();
+        awake(true); peek(); CastIn.changed();
     }
+
+    /** A song has no picture of its own: its cover, name and singer. */
+    private void cover() {
+        surface.setVisibility(View.GONE);
+        int mine = turn; String a = art;
+        if (a.startsWith("http://") || a.startsWith("https://")) io.execute(() -> {
+            if (mine != turn) return;
+            File f = file(0); Bitmap b = null;
+            try { fetch(a, f); b = Pictures.forView(f.getPath(), 720, 720); } catch (IOException ignored) {} finally { f.delete(); }
+            Bitmap got = b;
+            ui.post(() -> { if (got == null || mine != turn || isFinishing()) return; int in = px(120); photo.setPadding(in, px(56), in, px(150)); photo.setImageBitmap(got); photo.setVisibility(View.VISIBLE); named(); });
+        });
+        named();
+    }
+
+    /** Under the cover, or in the middle when there is none. */
+    private void named() { if (song && error.isEmpty()) tell(artist.isEmpty() ? title : title.isEmpty() ? artist : title + "\n" + artist, photo.getVisibility() == View.VISIBLE ? 150 : 0); }
 
     // ---- video
 
     private void film() {
-        size = VideoSize.UNKNOWN;
+        size = VideoSize.UNKNOWN; photo.setPadding(0, 0, 0, 0);
         surface.setVisibility(View.VISIBLE);
         if (player == null) {
             // a phone's 4K film fills the default buffer (over 100 MB) in seconds: too much for a 1 GB stick
@@ -176,9 +209,10 @@ public class ShowActivity extends Activity {
                 @Override public void onPlaybackStateChanged(int st) {
                     if (!video()) return;
                     loading = st == Player.STATE_BUFFERING; busy.setVisibility(loading ? View.VISIBLE : View.GONE);
-                    if (st == Player.STATE_ENDED) { if (index + 1 < videos.length) go(1); else { awake(false); bars(true); } }
+                    if (st == Player.STATE_ENDED) { if (index + 1 < videos.length) go(1); else { awake(false); bars(true); if (one) ui.postDelayed(over, 12_000); } } // the other app may have a next one
+                    CastIn.changed();
                 }
-                @Override public void onPlayWhenReadyChanged(boolean on, int why) { if (video()) { awake(on); peek(); } }
+                @Override public void onPlayWhenReadyChanged(boolean on, int why) { if (video()) { awake(on); peek(); CastIn.changed(); } }
                 @Override public void onPlayerError(PlaybackException e) {
                     String why = "format"; // a film cut short is an IOException too: only the connection's own errors mean "can't reach"
                     for (Throwable t = e; t != null; t = t.getCause())
@@ -191,11 +225,16 @@ public class ShowActivity extends Activity {
             ui.post(tick);
         }
         long from = cutAt == index ? cutPos : 0; cutAt = -1;
-        MediaItem film = MediaItem.fromUri(base + index);
+        MediaItem film = one && mime.contains("/") ? new MediaItem.Builder().setUri(base).setMimeType(streamed(mime)).build() : MediaItem.fromUri(address(index));
         if (web()) player.setMediaSource(new androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(SendSession.Source::new).createMediaSource(film), from);
         else player.setMediaItem(film, from);
         player.prepare();
         player.play();
+    }
+
+    /** Only what says how it is cut up helps the player; for a plain file it looks for itself, and senders often name the wrong kind. */
+    private static String streamed(String m) {
+        return m.contains("mpegurl") ? androidx.media3.common.MimeTypes.APPLICATION_M3U8 : m.contains("dash") ? androidx.media3.common.MimeTypes.APPLICATION_MPD : null;
     }
 
     /** The picture keeps its own shape: an upright phone film gets black sides, not a stretched face. */
@@ -231,8 +270,8 @@ public class ShowActivity extends Activity {
     // ---- photos
 
     private void photo() {
-        photo.setVisibility(View.VISIBLE);
-        int mine = turn, i = index; String url = base + i, ahead = i + 1 < videos.length && !videos[i + 1] ? base + (i + 1) : null;
+        photo.setPadding(0, 0, 0, 0); photo.setVisibility(View.VISIBLE);
+        int mine = turn, i = index; String url = address(i), ahead = i + 1 < videos.length && !videos[i + 1] ? base + (i + 1) : null;
         io.execute(() -> {
             if (mine != turn) return; // already past it
             Bitmap b = null; String why = "";
@@ -288,13 +327,15 @@ public class ShowActivity extends Activity {
         DiagLog.add("show", code + " " + detail);
         error = code; loading = false; busy.setVisibility(View.GONE); photo.setImageDrawable(null); surface.setVisibility(View.GONE); bars(false);
         tell(I18n.get(lang, code.equals("reach") && web() ? "send.closed" : "show.err_" + code), 0);
-        awake(false);
+        awake(false); CastIn.changed();
+        if (one) ui.postDelayed(over, 20_000); // nobody has to find the remote for a film that never came
     }
 
     /** The counter, the keys and the progress line, for a few seconds (for as long as a film is paused). */
     private void peek() {
         ui.removeCallbacks(hide);
-        count.setVisibility(videos.length > 1 ? View.VISIBLE : View.GONE);
+        if (one && !song) count.setText(title);
+        count.setVisibility(videos.length > 1 || one && !song && !title.isEmpty() ? View.VISIBLE : View.GONE);
         hint.setVisibility(View.VISIBLE);
         bars(video() && error.isEmpty());
         if (!video() || player == null || player.getPlayWhenReady()) ui.postDelayed(hide, 4000);
@@ -350,7 +391,7 @@ public class ShowActivity extends Activity {
     /** Another app, Home or standby: the show is over, and the phone is told by its next question. */
     @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations()) finish(); }
 
-    @Override public void finish() { if (now == this) now = null; super.finish(); }
+    @Override public void finish() { if (now == this) { now = null; CastIn.changed(); } super.finish(); }
 
     @Override protected void onDestroy() {
         if (now == this) now = null;

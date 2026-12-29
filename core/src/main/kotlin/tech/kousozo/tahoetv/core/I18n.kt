@@ -26,7 +26,7 @@ object I18n {
 
         "home.search_hint" to "Search channels or shows…",
 
-        "remote.found_fmt" to "Wi-Fi · %d TV found automatically", "remote.nocode_note" to "One phone can control every TV on the same Wi-Fi, no code needed.", "remote.controlling" to "Controlling", "remote.connected" to "Connected", "remote.tap_control" to "Tap to control", "remote.tap_connect" to "Tap to connect", "remote.other_net_title" to "TV on another network?", "remote.other_net_desc" to "On a different Wi-Fi, connect once with the QR or the 6-digit PIN from the TV.", "remote.qr_short" to "Scan QR", "remote.enter_pin" to "Enter PIN", "remote.install_sub" to "Over Wi-Fi, no cable or laptop", "remote.type" to "Type", "remote.speak" to "Speak to the TV",
+        "remote.found_fmt" to "Wi-Fi · %d TV found automatically", "remote.nocode_note" to "One phone can control every TV on the same Wi-Fi. The code is needed only once.", "remote.controlling" to "Controlling", "remote.connected" to "Connected", "remote.tap_control" to "Tap to control", "remote.tap_connect" to "Tap to connect", "remote.other_net_title" to "TV on another network?", "remote.other_net_desc" to "On a different Wi-Fi, connect once with the QR or the 6-digit PIN from the TV.", "remote.qr_short" to "Scan QR", "remote.enter_pin" to "Enter PIN", "remote.install_sub" to "Over Wi-Fi, no cable or laptop", "remote.type" to "Type", "remote.speak" to "Speak to the TV",
 
         "watchlist.channels" to "Channels", "watchlist.channel" to "Channel",
 
@@ -523,8 +523,8 @@ object I18n {
         "report.share_title" to "Send ONCE logs",
         "report.no_app" to "No app available to share logs.",
         "scan.debug_off" to "Android TV · debugging is off, tap to see how",
-        "scan.samsung" to "Samsung (Tizen) · ONCE is not available here yet",
-        "scan.lg" to "LG webOS · install ONCE for webOS from the website",
+        "scan.samsung" to "Samsung (Tizen) · alpha, tap for the guide",
+        "scan.lg" to "LG webOS · tap to install from this phone",
         "fix.unreachable" to "The TV does not answer",
         "fix.unreachable_do" to "Turn the TV on and check that both devices use the same Wi-Fi, not a guest network.",
         "fix.debug_off" to "Debugging is still off",
@@ -981,7 +981,7 @@ object I18n {
         "tv.cc_on_phone" to "%s · on phone · ◀ ▶ track",
         "tv.cc_sleep_timer" to "Sleep timer",
         "tv.cc_power_off" to "Turn off",
-        "tv.cc_power_off_need" to "Turn on ONCE in Accessibility settings to turn the TV off from here",
+        "tv.cc_power_off_need" to "Connect the phone remote with the code on the TV, or turn on ONCE in Accessibility settings",
         "tv.cc_power_off_unsupported" to "Turning off from here needs Android 9 or newer",
         "audio.title" to "Audio output",
         "audio.tv" to "TV speaker (HDMI)",
@@ -1592,7 +1592,7 @@ object I18n {
         "tv.lock_who_title" to "Who's watching?",
         "tv.lock_who_sub" to "Each profile has its own dock and history.",
         "tv.onboarding_phone_hint" to "Easier from your phone: open ONCE on a paired phone → Region & language. Your choices are sent to this TV.",
-    ) + I18nPhone.EN + I18nMore.EN + I18nMirror.EN + I18nSend.EN + I18nTv.EN
+    ) + I18nPhone.EN + I18nMore.EN + I18nMirror.EN + I18nSend.EN + I18nTv.EN + I18nCast.EN
 
     private val ID = mapOf(
         "nav.home" to "Beranda",
@@ -1614,7 +1614,7 @@ object I18n {
 
         "home.search_hint" to "Cari saluran atau acara…",
 
-        "remote.found_fmt" to "Wi-Fi · %d TV ditemukan otomatis", "remote.nocode_note" to "Satu HP bisa mengontrol semua TV di Wi-Fi yang sama, tanpa kode.", "remote.controlling" to "Mengontrol", "remote.connected" to "Terhubung", "remote.tap_control" to "Ketuk untuk kontrol", "remote.tap_connect" to "Ketuk untuk sambungkan", "remote.other_net_title" to "TV di jaringan lain?", "remote.other_net_desc" to "Kalau beda Wi-Fi, sambungkan sekali dengan QR atau PIN 6 digit dari TV.", "remote.qr_short" to "Scan QR", "remote.enter_pin" to "Masukkan PIN", "remote.install_sub" to "Lewat Wi-Fi, tanpa kabel atau laptop", "remote.type" to "Ketik", "remote.speak" to "Bicara ke TV",
+        "remote.found_fmt" to "Wi-Fi · %d TV ditemukan otomatis", "remote.nocode_note" to "Satu HP bisa mengontrol semua TV di Wi-Fi yang sama. Kodenya cukup sekali.", "remote.controlling" to "Mengontrol", "remote.connected" to "Terhubung", "remote.tap_control" to "Ketuk untuk kontrol", "remote.tap_connect" to "Ketuk untuk sambungkan", "remote.other_net_title" to "TV di jaringan lain?", "remote.other_net_desc" to "Kalau beda Wi-Fi, sambungkan sekali dengan QR atau PIN 6 digit dari TV.", "remote.qr_short" to "Scan QR", "remote.enter_pin" to "Masukkan PIN", "remote.install_sub" to "Lewat Wi-Fi, tanpa kabel atau laptop", "remote.type" to "Ketik", "remote.speak" to "Bicara ke TV",
 
         "watchlist.channels" to "Saluran", "watchlist.channel" to "Saluran",
 
@@ -2111,8 +2111,8 @@ object I18n {
         "report.share_title" to "Kirim log ONCE",
         "report.no_app" to "Tidak ada aplikasi untuk mengirim log.",
         "scan.debug_off" to "Android TV · debugging masih mati, ketuk untuk caranya",
-        "scan.samsung" to "Samsung (Tizen) · ONCE belum tersedia di sini",
-        "scan.lg" to "LG webOS · pasang ONCE untuk webOS dari situs web",
+        "scan.samsung" to "Samsung (Tizen) · alpha, ketuk untuk panduannya",
+        "scan.lg" to "LG webOS · ketuk untuk memasang dari HP ini",
         "fix.unreachable" to "TV tidak menjawab",
         "fix.unreachable_do" to "Nyalakan TV, lalu pastikan keduanya memakai Wi-Fi yang sama, bukan jaringan tamu.",
         "fix.debug_off" to "Debugging di TV masih mati",
@@ -2569,7 +2569,7 @@ object I18n {
         "tv.cc_on_phone" to "%s · di HP · ◀ ▶ lagu",
         "tv.cc_sleep_timer" to "Timer tidur",
         "tv.cc_power_off" to "Matikan",
-        "tv.cc_power_off_need" to "Aktifkan ONCE di setelan Aksesibilitas untuk mematikan TV dari sini",
+        "tv.cc_power_off_need" to "Sambungkan remote HP dengan kode di TV, atau nyalakan ONCE di setelan Aksesibilitas",
         "tv.cc_power_off_unsupported" to "Mematikan dari sini perlu Android 9 atau lebih baru",
         "audio.title" to "Output audio",
         "audio.tv" to "Speaker TV (HDMI)",
@@ -3180,7 +3180,7 @@ object I18n {
         "tv.lock_who_title" to "Siapa yang menonton?",
         "tv.lock_who_sub" to "Setiap profil punya dock dan riwayatnya sendiri.",
         "tv.onboarding_phone_hint" to "Lebih mudah dari HP: buka app ONCE di HP yang tersambung → Wilayah & bahasa. Pilihannya langsung dikirim ke TV ini.",
-    ) + I18nPhone.ID + I18nMore.ID + I18nMirror.ID + I18nSend.ID + I18nTv.ID
+    ) + I18nPhone.ID + I18nMore.ID + I18nMirror.ID + I18nSend.ID + I18nTv.ID + I18nCast.ID
 
     private val ZH = mapOf(
         "nav.home" to "首页",
@@ -3202,7 +3202,7 @@ object I18n {
 
         "home.search_hint" to "搜索频道或节目…",
 
-        "remote.found_fmt" to "Wi-Fi · 自动发现 %d 台电视", "remote.nocode_note" to "同一 Wi-Fi 下，一部手机即可控制所有电视，无需输入代码。", "remote.controlling" to "正在控制", "remote.connected" to "已连接", "remote.tap_control" to "点按以控制", "remote.tap_connect" to "点按以连接", "remote.other_net_title" to "电视在其他网络？", "remote.other_net_desc" to "不在同一 Wi-Fi 时，用电视上的二维码或 6 位 PIN 连接一次即可。", "remote.qr_short" to "扫描二维码", "remote.enter_pin" to "输入 PIN", "remote.install_sub" to "通过 Wi-Fi，无需数据线或电脑", "remote.type" to "输入", "remote.speak" to "对电视说话",
+        "remote.found_fmt" to "Wi-Fi · 自动发现 %d 台电视", "remote.nocode_note" to "一部手机即可控制同一 Wi-Fi 下的所有电视，代码只需输入一次。", "remote.controlling" to "正在控制", "remote.connected" to "已连接", "remote.tap_control" to "点按以控制", "remote.tap_connect" to "点按以连接", "remote.other_net_title" to "电视在其他网络？", "remote.other_net_desc" to "不在同一 Wi-Fi 时，用电视上的二维码或 6 位 PIN 连接一次即可。", "remote.qr_short" to "扫描二维码", "remote.enter_pin" to "输入 PIN", "remote.install_sub" to "通过 Wi-Fi，无需数据线或电脑", "remote.type" to "输入", "remote.speak" to "对电视说话",
 
         "watchlist.channels" to "频道", "watchlist.channel" to "频道",
 
@@ -3699,8 +3699,8 @@ object I18n {
         "report.share_title" to "发送 ONCE 日志",
         "report.no_app" to "没有可用于分享日志的应用。",
         "scan.debug_off" to "Android TV · 调试未开启，点按查看方法",
-        "scan.samsung" to "三星 (Tizen) · ONCE 暂不支持",
-        "scan.lg" to "LG webOS · 请从网站安装 webOS 版 ONCE",
+        "scan.samsung" to "三星 (Tizen) · alpha，点按查看指南",
+        "scan.lg" to "LG webOS · 点按即可从此手机安装",
         "fix.unreachable" to "电视没有响应",
         "fix.unreachable_do" to "打开电视，并确认两台设备连接同一个 Wi-Fi，而不是访客网络。",
         "fix.debug_off" to "电视调试尚未开启",
@@ -4157,7 +4157,7 @@ object I18n {
         "tv.cc_on_phone" to "%s · 手机播放中 · ◀ ▶ 切歌",
         "tv.cc_sleep_timer" to "睡眠定时",
         "tv.cc_power_off" to "关机",
-        "tv.cc_power_off_need" to "在无障碍设置中开启 ONCE 即可从这里关机",
+        "tv.cc_power_off_need" to "用电视上的代码连接手机遥控器，或在无障碍设置中开启 ONCE",
         "tv.cc_power_off_unsupported" to "从这里关机需要 Android 9 或更高版本",
         "audio.title" to "音频输出",
         "audio.tv" to "电视扬声器 (HDMI)",
@@ -4768,7 +4768,7 @@ object I18n {
         "tv.lock_who_title" to "谁在看电视？",
         "tv.lock_who_sub" to "每个档案都有各自的程序坞和观看历史。",
         "tv.onboarding_phone_hint" to "用手机更方便：在已连接的手机上打开 ONCE → 地区与语言，选择会直接发送到这台电视。",
-    ) + I18nPhone.ZH + I18nMore.ZH + I18nMirror.ZH + I18nSend.ZH + I18nTv.ZH
+    ) + I18nPhone.ZH + I18nMore.ZH + I18nMirror.ZH + I18nSend.ZH + I18nTv.ZH + I18nCast.ZH
 
     /** Built-in, always-complete tables. */
     internal val BUILT_IN = mapOf("en" to EN, "id" to ID, "zh" to ZH)

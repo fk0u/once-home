@@ -32,6 +32,7 @@ final class CompanionHttp {
             if (uri.equals("/manifest.webmanifest")) return c.asset("web/manifest.webmanifest", "application/manifest+json");
             if (uri.equals("/pair") && s.getMethod() == NanoHTTPD.Method.POST) return c.pair(s);
             if (uri.equals("/pair/request") && s.getMethod() == NanoHTTPD.Method.POST) return c.pairRequest(s);
+            if (uri.equals("/pair/code") && s.getMethod() == NanoHTTPD.Method.POST) return c.pairCode(s);
             if (uri.equals("/pair/status") && s.getMethod() == NanoHTTPD.Method.GET) return c.pairStatus(s);
             if (uri.equals("/info")) {
                 return Companion.json(NanoHTTPD.Response.Status.OK, new JSONObject()
@@ -52,10 +53,26 @@ final class CompanionHttp {
             if (uri.equals("/show") && s.getMethod() == NanoHTTPD.Method.POST) return handleShow(c, s);
             if (uri.equals("/mirror") && s.getMethod() == NanoHTTPD.Method.POST) return kids(c) ? kidsOn() : MirrorSession.ask(c, s, c.token(s));
             if (uri.equals("/open") && s.getMethod() == NanoHTTPD.Method.POST) return handleOpen(c, s);
+            if (uri.equals("/show/link") && s.getMethod() == NanoHTTPD.Method.POST) {
+                JSONObject o;
+                try { o = small(s, 8192); } catch (Companion.TooLarge e) { return tooLargeResponse(); }
+                if (o == null) return badRequest();
+                if (kids(c)) return kidsOn();
+                JSONObject how = ask(c, () -> new JSONObject().put("how", CastIn.link(c, o.optString("url"), "link_" + System.nanoTime())));
+                return how == null ? busy() : Companion.json(how.optString("how").isEmpty() ? NanoHTTPD.Response.Status.CONFLICT : NanoHTTPD.Response.Status.OK, how);
+            }
+            if (uri.equals("/inputs")) { // what is plugged into the TV; POST {id} goes there
+                if (kids(c)) return kidsOn();
+                JSONObject o = s.getMethod() == NanoHTTPD.Method.POST ? small(s, 1024) : new JSONObject();
+                if (o == null) return badRequest();
+                JSONObject a = ask(c, () -> c.inputs(o.optString("id")));
+                return a == null ? busy() : Companion.json(NanoHTTPD.Response.Status.OK, a);
+            }
             if (uri.equals("/show")) return onUi(c, () -> { });
             if (uri.equals("/pad")) { // may the phone be a mouse or gamepad now? touch: ONCE's own cursor works, or would once allowed
                 if (kids(c)) return kidsOn();
-                JSONObject o = new JSONObject().put("ok", true);
+                SystemRemote sys = SystemRemote.get(c.ctx);
+                JSONObject o = new JSONObject().put("ok", true).put("keys", sys.ready() || Keys.inst != null).put("code", sys.canAsk()); // in every app; a code would open them
                 if (android.os.Build.VERSION.SDK_INT >= 24) o.put("touch", Keys.inst != null);
                 return Companion.json(NanoHTTPD.Response.Status.OK, o);
             }
@@ -114,7 +131,7 @@ final class CompanionHttp {
 
     private static final String[] SEND_WORDS = {"send.title", "send.sub", "send.drop", "send.code", "send.code_go", "send.code_bad", "send.code_many", "send.expired", "send.keep", "send.closed",
             "send.lost", "show.pick", "show.more", "show.now", "show.starting", "show.prev", "show.next", "show.play", "show.pause", "show.stop", "show.count", "show.seek",
-            "show.ended", "show.err_format", "show.err_reach", "show.err_kids", "show.err_open", "mirror.hidden", "photo.err_failed"};
+            "show.ended", "send.link", "send.link_go", "send.link_app", "send.link_bad", "show.err_format", "show.err_reach", "show.err_kids", "show.err_open", "mirror.hidden", "photo.err_failed"};
 
     /** POST /send/code {code}: the short code on the TV for the ticket in its QR code. */
     private static NanoHTTPD.Response sendCode(Companion c, NanoHTTPD.IHTTPSession s) throws Exception {
@@ -187,6 +204,16 @@ final class CompanionHttp {
     static NanoHTTPD.Response badRequest() throws Exception {
         return Companion.json(NanoHTTPD.Response.Status.BAD_REQUEST, new JSONObject().put("error", "permintaan tidak valid"));
     }
+
+    /** An answer that only the main thread knows; null when it has no time or can't say. */
+    private static JSONObject ask(Companion c, java.util.concurrent.Callable<JSONObject> what) throws InterruptedException {
+        JSONObject[] out = new JSONObject[1];
+        CountDownLatch done = new CountDownLatch(1);
+        c.ui.post(() -> { try { out[0] = what.call(); } catch (Exception e) { DiagLog.add("http", e.getClass().getSimpleName()); } finally { done.countDown(); } });
+        return done.await(3, TimeUnit.SECONDS) ? out[0] : null;
+    }
+
+    private static NanoHTTPD.Response busy() throws org.json.JSONException { return Companion.json(NanoHTTPD.Response.Status.SERVICE_UNAVAILABLE, new JSONObject().put("error", "TV busy")); }
 
     /** Runs [what] on the main thread and answers with what the TV is showing after it. */
     private static NanoHTTPD.Response onUi(Companion c, Runnable what) throws Exception {

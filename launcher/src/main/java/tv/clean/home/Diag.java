@@ -20,6 +20,8 @@ final class Diag {
         tech.kousozo.tahoetv.core.DeviceBook.Device known = tech.kousozo.tahoetv.core.DeviceBook.find(Build.MANUFACTURER, Build.MODEL);
         d.put("Perangkat", Build.MANUFACTURER + " " + Build.MODEL + (known == null ? "" : " (" + known.name + ")"));
         d.put("Remote", RemoteSheet.log(c));
+        d.put("Remote HP", SystemRemote.get(c).state() + (Keys.inst != null ? ", aksesibilitas" : ""));
+        d.put("Cast", CastIn.running() ? "siap" : "mati");
         d.put("Android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         d.put("ABI", String.join(", ", Build.SUPPORTED_ABIS));
         d.put("Memori", Runtime.getRuntime().maxMemory() / (1 << 20) + " MB heap");

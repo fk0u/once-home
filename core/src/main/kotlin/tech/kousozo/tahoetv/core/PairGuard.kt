@@ -42,11 +42,14 @@ class PairGuard @JvmOverloads constructor(
         return code
     }
 
-    /** The code to show (renewed when expired). */
-    @Synchronized fun current(): String {
-        if (clock() - issuedAt >= ttlMs) newCode()
+    /** The code to show (renewed when it expires within [leastMs]). */
+    @JvmOverloads @Synchronized fun current(leastMs: Long = 0): String {
+        if (clock() - issuedAt >= ttlMs - leastMs) newCode()
         return code
     }
+
+    /** Seconds until codes are taken again, 0 = now. */
+    @Synchronized fun locked(): Long = maxOf(0, (lockedUntil - clock() + 999) / 1000)
 
     @Synchronized fun check(given: String?): Result {
         val now = clock()

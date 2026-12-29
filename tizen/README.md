@@ -13,6 +13,12 @@ Belum ada di halaman rilis maupun di toko aplikasi Samsung.
 - Saluran yang disorot tidak diputar di latar Beranda, supaya pemutar TV tidak dipakai dua kali.
 
 ## Memasang di TV
+
+Kalau sudah punya sertifikat Samsung (`author.p12` dan `distributor.p12` yang memuat DUID TV), pemasangan dan pembaruan bisa dari HP Android:
+aplikasi ONCE → pasang ke TV → **Samsung Tizen**. HP menandatangani paketnya dan mengirimnya sendiri (`core/TizenTv.kt`);
+di Developer mode TV, isi alamat IP HP itu. Sudah diuji dengan TV tiruan, belum di TV Samsung sungguhan.
+
+Dari komputer, sekaligus cara membuat sertifikatnya:
 TV Samsung hanya menerima paket yang ditandatangani dengan sertifikat dari akun Samsung-mu sendiri, untuk TV itu saja.
 
 1. Di komputer, pasang [Tizen Studio dan TV Extension](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html).

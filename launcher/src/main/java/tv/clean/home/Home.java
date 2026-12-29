@@ -710,6 +710,14 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         musicChip = phoneMedia == null ? null : addChip(R.drawable.ic_music, "", this::openControl);
         if (musicChip != null) musicChip.setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_music"));
         if (gamepad) addChip(R.drawable.ic_gamepad_2, null, () -> { if (row == 0) lastDockCol = col; openPad(); }).setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_chip_gamepad"));
+        if (!kids()) { // a console or player that is on: its name, one press away
+            List<CleanHome.Inputs.Input> on = CleanHome.Inputs.live(this);
+            if (!on.isEmpty()) {
+                String nm = on.get(0).title(); if (on.size() > 1) nm += " +" + (on.size() - 1);
+                addChip(on.get(0).icon(), nm.length() > 18 ? nm.substring(0, 17) + "…" : nm, () -> CleanHome.Inputs.pick(this))
+                        .setContentDescription(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.clean_inputs") + ", " + on.get(0).label);
+            }
+        }
         { // another device of the account was watching something: offer to carry on here
             tech.kousozo.tahoetv.core.Handoff h = kids() || guest() ? null : Acct.pending;
             if (h != null) {
@@ -1699,6 +1707,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     private final Runnable modulesDraw = () -> { themeUpdate(); if (sheetView instanceof ModuleBoard) ((ModuleBoard) sheetView).fill(); };
+    private final Runnable sourcesDraw = () -> { if (row != -2 && sheet == null && profiles == null) buildChips(); modulesChanged(); }; // not while the chip row is being navigated
+    /** Something at the TV's sockets was switched on or off; a port can flicker while a device starts. */
+    void sourcesChanged() { ui.removeCallbacks(sourcesDraw); ui.postDelayed(sourcesDraw, 1500); }
+
     /** News, scores or rates came in: draw the modules again, once for all that came together. */
     void modulesChanged() { ui.removeCallbacks(modulesDraw); ui.postDelayed(modulesDraw, 150); }
 
@@ -2344,8 +2356,14 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     }
 
     void openFindRemote() { closeSheet(); openSheet(new FindRemote(this, false)); }
-    /** A page the phone asks for: the search for the real remote (its first key means it was found), or why the phone's keys and cursor need Android's permission. */
+    /** Shows the page [key] ({@link #openFor}), over another app too: opened once Home is in front, as coming back closes what is open. */
+    void bring(String key) {
+        if (isResumedNow()) openFor(key);
+        else startActivity(new Intent(this, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra("open_for", key));
+    }
+    /** A page the phone asks for: the search for the real remote (its first key means it was found), the code that lets it in, or why its cursor needs Android's permission. */
     void openFor(String key) {
+        if (key.equals("pair")) { Sheets.PairApprove p = companion == null ? null : companion.approval(this); if (p != null) { closeSheet(); openSheet(p); } return; }
         if (key.equals("find_remote")) { closeSheet(); openSheet(new FindRemote(this, true)); }
         else if (key.equals("app_keys") && !guest() && !kids()) { closeSheet(); openSheet(new AppKeysSheet(this)); }
     }
@@ -2520,12 +2538,9 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     int sleepLeft() { return remote.sleepLeft(); }
     void stepSleep(int dir) { remote.stepSleep(dir); }
 
-    /** Sleeps the TV the way the sleep timer does (the ONCE accessibility service); without it, says how to turn it on. */
+    /** Sleeps the TV the way the sleep timer does; when ONCE may not, says how to allow it. */
     void powerOff() {
-        String lang = TvViewer.get(this).getLanguage();
-        if (android.os.Build.VERSION.SDK_INT < 28) { toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_unsupported")); return; }
-        boolean done = Keys.inst != null && Keys.inst.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-        if (!done) toast(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.cc_power_off_need"));
+        if (!SystemRemote.standby(this)) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), android.os.Build.VERSION.SDK_INT < 28 ? "tv.cc_power_off_unsupported" : "tv.cc_power_off_need"));
     }
     void pushState() { remote.pushState(); }
     void sendLog() { remote.sendLog(); }

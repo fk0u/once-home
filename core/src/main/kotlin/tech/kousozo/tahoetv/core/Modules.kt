@@ -13,7 +13,7 @@ import java.util.Locale
  *  list, the phone edits the same one through the settings it already shares. */
 object Modules {
     /** The ones there can be only one of, then the ones that can be added again and again. */
-    @JvmField val SINGLE = listOf("weather", "calendar", "prayer", "media", "football", "rates", "onnow")
+    @JvmField val SINGLE = listOf("weather", "calendar", "prayer", "media", "football", "rates", "onnow", "sources")
     @JvmField val MANY = listOf("countdown", "note", "feed")
     @JvmField val TYPES = SINGLE + MANY
     const val MAX = 12

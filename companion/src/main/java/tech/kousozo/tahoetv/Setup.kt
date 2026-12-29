@@ -51,7 +51,7 @@ private val STEPS @Composable get() = LocalSteps.current
 /** Phone: one scrolling page with the main button always under the thumb. From 840 dp: the TV and the steps stay on the
  *  left, the current step is on the right. */
 @Composable
-private fun Frame(
+internal fun Frame(
     index: Int, scene: TvScene, title: String, sub: String?, progress: Float = 0f, onBack: (() -> Unit)?,
     action: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -121,7 +121,7 @@ private fun StepLine(i: Int, index: Int, label: String) = Row(
 
 /** A card row that leads somewhere: icon, two lines, arrow. */
 @Composable
-private fun LinkRow(icon: ImageVector, title: String, sub: String? = null, tint: Color = Tahoe.Accent, trailing: ImageVector = Icons.Rounded.ChevronRight, onClick: () -> Unit) = GlassCard(onClick = onClick) {
+internal fun LinkRow(icon: ImageVector, title: String, sub: String? = null, tint: Color = Tahoe.Accent, trailing: ImageVector = Icons.Rounded.ChevronRight, onClick: () -> Unit) = GlassCard(onClick = onClick) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {
@@ -164,6 +164,7 @@ fun SetupScreen(onExit: () -> Unit, tidy: Boolean = false, m: SetupModel = viewM
     CompositionLocalProvider(LocalSteps provides if (tidy) TIDY else INSTALL) { when (m.step) {
         SetupModel.Step.Scan -> Find(m, exit)
         SetupModel.Step.Guide -> Guide(m, back)
+        SetupModel.Step.Other -> OtherTvGuide(m) { if (!m.busy) m.back() }
         SetupModel.Step.Connect -> Connect(m, back)
         SetupModel.Step.Info -> Choose(m, back)
         SetupModel.Step.Personal -> Personal(m, back)
@@ -192,7 +193,7 @@ private fun Find(m: SetupModel, exit: () -> Unit) {
         if (m.scanning) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Tahoe.Accent, trackColor = Tahoe.Glass)
         m.found.forEach { f ->
             val tv = f.kind == Scan.Kind.AndroidTv
-            GlassCard(onClick = if (!tv) null else ({ if (f.adb) m.connect(f.ip) else m.guide(f.ip) })) {
+            GlassCard(onClick = { if (!tv) m.other(f.kind, f.ip) else if (f.adb) m.connect(f.ip) else m.guide(f.ip) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (f.adb) Tahoe.Accent.copy(alpha = 0.18f) else Tahoe.Glass), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Tv, null, tint = if (f.adb) Tahoe.Accent else Tahoe.Dim)
@@ -202,12 +203,16 @@ private fun Find(m: SetupModel, exit: () -> Unit) {
                         Text(f.status(PhoneRegion.language), color = Tahoe.Dim, fontSize = TypeScale.Label, lineHeight = 18.sp)
                         Text(f.ip, color = Tahoe.Faint, fontSize = TypeScale.Label)
                     }
-                    if (tv) Icon(Icons.Rounded.ChevronRight, null, tint = Tahoe.Faint)
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Tahoe.Faint)
                 }
             }
         }
         if (!m.scanning && m.found.isEmpty() && !m.noWifi) Text(t("setup.type_ip_hint"), color = Tahoe.Dim, fontSize = TypeScale.Body, lineHeight = 21.sp)
         LinkRow(Icons.Rounded.HelpOutline, t("setup.guide_help")) { m.guide() }
+        if (!m.tidying) {
+            LinkRow(Icons.Rounded.Tv, "LG webOS", t("lg.link")) { m.other(Scan.Kind.Lg) }
+            LinkRow(Icons.Rounded.Tv, "Samsung Tizen (alpha)", t("tz.link")) { m.other(Scan.Kind.Samsung) }
+        }
         LinkRow(Icons.Rounded.Dialpad, t("setup.or_ip"), trailing = if (typing) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore) { typing = !typing }
         AnimatedVisibility(typing) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

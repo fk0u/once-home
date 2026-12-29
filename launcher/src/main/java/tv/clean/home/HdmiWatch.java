@@ -48,18 +48,22 @@ final class HdmiWatch extends TvInputManager.TvInputCallback {
     }
 
     @Override public void onInputAdded(String id) {
-        for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.id.equals(id)) { // not a device behind a port: those are not in the list
+        CleanHome.Inputs.stale();
+        for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) if (in.id.equals(id)) { // a device behind a port is not in the list: it gives its port a name
             if (in.hdmi) ports.listed(id, in.state, SystemClock.elapsedRealtime());
-            tiles(); return;
+            break;
         }
+        tiles();
     }
 
     @Override public void onInputRemoved(String id) { ports.gone(id); tiles(); }
+    @Override public void onInputUpdated(String id) { tiles(); }
 
-    /** The ports are tiles in the App library and on the Dock. */
-    private void tiles() { h.ui.removeCallbacks(h.reload); h.ui.postDelayed(h.reload, 2000); }
+    /** The ports are tiles in the App library and on the Dock, and what is on is named on Home. */
+    private void tiles() { CleanHome.Inputs.stale(); h.ui.removeCallbacks(h.reload); h.ui.postDelayed(h.reload, 2000); h.sourcesChanged(); }
 
     @Override public void onInputStateChanged(String id, int state) {
+        CleanHome.Inputs.stale(); h.sourcesChanged();
         if (!ports.changed(id, state, SystemClock.elapsedRealtime())) return;
         h.ui.postDelayed(() -> { // a port can flicker while the device starts
             if (!ports.connected(id) || !on(h) || !h.isResumedNow() || h.kids() || h.profiles != null || h.sheet != null) return;

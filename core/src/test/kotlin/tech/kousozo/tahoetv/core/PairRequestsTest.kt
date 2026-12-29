@@ -29,10 +29,18 @@ class PairRequestsTest {
 
     @Test fun oneOpenRequestPerAddressAndCapped() {
         val r = PairRequests(maxOpen = 2)
-        assertNotNull(r.request("192.168.1.2", "A", now = 0))
-        assertNull(r.request("192.168.1.2", "A again", now = 1))
+        val a = assertNotNull(r.request("192.168.1.2", "A", now = 0))
+        val again = assertNotNull(r.request("192.168.1.2", "A again", now = 1)) // cancelled there and tried again: no waiting
+        assertNull(r.pending(a.id)); assertNotNull(r.pending(again.id))
         assertNotNull(r.request("192.168.1.3", "B", now = 2))
         assertNull(r.request("192.168.1.4", "C", now = 3))
+    }
+
+    @Test fun aRequestSettledByItsCodeGivesNothingMore() {
+        val r = PairRequests()
+        val a = r.request("192.168.1.2", "A", now = 0)!!
+        r.close(a.id)
+        assertNull(r.pending(a.id)); assertFalse(r.approve(a.id, "x", now = 1)); assertEquals(PairRequests.Status.Expired, r.status(a.id, now = 1))
     }
 
     @Test fun onlyLocalAddressesMayAsk() {

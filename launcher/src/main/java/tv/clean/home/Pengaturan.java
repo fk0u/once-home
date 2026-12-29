@@ -207,6 +207,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         toggleRow(I18n.get(lang, "tv.cc_simple_mode"), I18n.get(lang, "tv.st_simple_sub"), null, false);
         toggleRow(I18n.get(lang, "ui.high_contrast"), I18n.get(lang, "tv.st_contrast_sub"), "high_contrast", false);
         if (HdmiWatch.hasHdmi(home)) toggleRow(I18n.get(lang, "tv.hdmi_auto"), I18n.get(lang, "tv.hdmi_auto_sub"), "hdmi_auto", true);
+        toggleRow(I18n.get(lang, "tv.cast_in"), I18n.get(lang, "tv.cast_in_sub"), "cast_in", true);
         boolean isHome = DefaultHome.isDefault(home), byKey = !isHome && DefaultHome.works(home);
         linkRow(I18n.get(lang, isHome || byKey ? "tv.default_home_on" : "tv.default_home"), I18n.get(lang, byKey ? "tv.home_key_off" : "tv.default_home_sub"), () -> {
             if (byKey) { DefaultHome.want(home, false); refill(); } else if (!isHome) DefaultHome.ask(home); });
@@ -283,6 +284,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
             else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
             else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
+            else if ("cast_in".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); if (home.companion != null) CastIn.start(home.companion); }
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
             else { cfg.edit().putBoolean(key, !on).apply(); if (SYNCED.contains(key)) { Acct.push(home); if (!"reduce_motion".equals(key)) home.recreate(); } }
@@ -346,7 +348,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     /** The phone remote inside other apps needs Android's accessibility permission: say what it does, then open the system's own screen. */
     private void otherAppsRow() {
         if (home.guest() || home.kids()) return;
-        boolean on = Keys.inst != null;
+        boolean on = Keys.inst != null || SystemRemote.get(home).ready();
         linkRow(I18n.get(lang, "tv.remote_apps"), I18n.get(lang, on ? "tv.remote_apps_on" : "tv.remote_apps_off"), () -> { home.closeSheet(); home.openSheet(new AppKeysSheet(home)); });
     }
 

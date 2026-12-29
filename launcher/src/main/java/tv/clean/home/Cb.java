@@ -4,5 +4,8 @@ package tv.clean.home;
  *  core library desugaring does not rewrite in this build. */
 interface Cb<T> { void accept(T value); }
 
+/** A value when it is asked for (java.util.function.Supplier is API 24). */
+interface Get<T> { T get(); }
+
 /** Function of an int, for the same reason (java.util.function.IntFunction is API 24). */
 interface IntFn<R> { R apply(int value); }

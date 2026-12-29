@@ -203,18 +203,17 @@ object Mirror {
         /** How many pictures a second the TV can draw. */
         var fps = 30; private set
 
-        /** Asks the TV to show a [w] × [h] screen. True: the viewer still has to allow it there. Blocks; throws [TvShow.Refused] with the reason. */
-        fun ask(w: Int, h: Int): Boolean {
+        /** Asks the TV to show a [w] × [h] screen. Blocks; throws [TvShow.Refused] with the reason. */
+        fun ask(w: Int, h: Int) {
             val key = Key()
             val o = try {
                 TvShow.call(host, token, "POST", "/mirror", JSONObject().put("pub", key.offer).put("name", name).put("w", w).put("h", h)) {
-                    when (it) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; 409 -> "mirror.busy"; 429 -> "mirror.denied"; else -> "mirror.err" }
+                    when (it) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; 409 -> "mirror.busy"; else -> "mirror.err" }
                 }
             } catch (e: TvShow.Refused) { throw if (e.code == "photo.lan") TvShow.Refused("mirror.lan") else e }
             fps = o.optInt("fps", 30).coerceIn(15, 60)
             id = o.optString("id")
             box = key.box(o.optString("pub"), token, true) ?: throw TvShow.Refused("mirror.err")
-            return o.optBoolean("ask")
         }
 
         /** Opens the socket. [on] gets every message from the TV, then null once when it is over; on the network thread. Blocks. */

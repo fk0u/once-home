@@ -213,7 +213,7 @@ class MirrorTest {
             val heard = LinkedBlockingQueue<Mirror.Message>(); val told = LinkedBlockingQueue<String>()
             shortTempered(door, heard)
             val link = Mirror.Link("127.0.0.1:${door.localPort}", "secret", "HP")
-            assertTrue(link.ask(1080, 2400), "the viewer has to allow it"); assertEquals(60, link.fps)
+            link.ask(1080, 2400); assertEquals(60, link.fps)
             link.connect { told += if (it == null) "over" else it.type + it.text() }
             link.send(Mirror.PING, 5)
             assertEquals(5, heard.poll(5, TimeUnit.SECONDS)?.time)

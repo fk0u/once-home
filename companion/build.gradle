@@ -77,6 +77,7 @@ dependencies {
     implementation "androidx.activity:activity-compose:1.10.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1"
     implementation "com.google.zxing:core:3.5.3"
+    implementation "com.github.mwiede:jsch:2.28.10" // SSH, for LG TVs in Developer Mode
     implementation project(":core")
     implementation "androidx.media3:media3-exoplayer:1.5.1"   // TV Live player (HLS + DASH)
     implementation "androidx.media3:media3-exoplayer-hls:1.5.1"
@@ -95,7 +96,15 @@ tasks.register("bundleLauncher", Sync) {
     into(bundled)
     rename { "ONCE-Android-TV.apk" }
 }
+// ONCE for LG and Samsung TVs is a web app of a few hundred KB: the phone packs it itself (WebosTv, TizenTv in core).
+def others = layout.buildDirectory.dir("generated/otherTvs")
+tasks.register("bundleOtherTvs", Sync) {
+    into(others)
+    from(rootProject.file("webos/app")) { into "webos" }
+    from(rootProject.file("tizen/app")) { into "tizen" }
+}
 if (!store) {
     android.sourceSets.main.assets.srcDir(bundled)
-    preBuild.dependsOn("bundleLauncher")
+    android.sourceSets.main.assets.srcDir(others)
+    preBuild.dependsOn("bundleLauncher", "bundleOtherTvs")
 }

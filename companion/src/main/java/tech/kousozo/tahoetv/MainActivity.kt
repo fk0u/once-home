@@ -246,7 +246,7 @@ class MainActivity : ComponentActivity() {
                     PushBannerBar(onOpenInbox = { Nav.page = "notifications" }, modifier = Modifier.align(Alignment.TopCenter))
                     UpdateModalDialog()
                     WhatsNewDialog()
-                    NoCodePairDialog()
+                    CodePairDialog()
                 }
                 if (twoPane) {
                     AnimatedVisibility(
@@ -378,9 +378,10 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
             else -> emptyList()
         }.filter { it.scheme == "content" && it.authority != "$packageName.fileprovider" } // never ONCE's own private files on another app's word
-        if (uris.isEmpty() && !i.getBooleanExtra("open_show", false)) return
+        val link = if (i.action == Intent.ACTION_SEND && uris.isEmpty()) i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } else null
+        if (uris.isEmpty() && link == null && !i.getBooleanExtra("open_show", false)) return
         Nav.detail = null; Nav.full = false; Nav.page = "showtv"
-        if (uris.isNotEmpty()) ShowOnTv.start(this, uris)
+        if (uris.isNotEmpty()) ShowOnTv.start(this, uris) else if (link != null) LinkToTv.send(this, link)
     }
 
     /** Opened from the TV's pairing QR (http://<tv-ip>:8765/?code=123456): pair with that TV right away. */
@@ -800,7 +801,7 @@ private fun TvCard(host: String, setHost: (String) -> Unit, paired: Boolean, cod
         if (!paired && !open) {
             // a TV on this Wi-Fi is one tap away, no code and no typing
             TvDiscovery.discovered.take(3).forEach { f ->
-                GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "ONCE") { setHost(it); setOpen(true) } }) {
+                GlassCard(onClick = { CodePair.start(c, f.ip, f.name ?: "ONCE") { setHost(it); setOpen(true) } }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Icon(Icons.Rounded.Tv, null, tint = Tahoe.Accent, modifier = Modifier.size(28.dp))
                         Column(Modifier.weight(1f)) {
@@ -1083,7 +1084,7 @@ fun TvDevicesSheet(onDismiss: () -> Unit, onScanQr: (() -> Unit)? = null, onPick
             if (extra.isNotEmpty()) {
                 Text(tech.kousozo.tahoetv.core.I18n.get(lang, "connect.discovered"), fontSize = TypeScale.Body, fontWeight = FontWeight.SemiBold, color = Tahoe.Dim, modifier = Modifier.padding(top = 8.dp))
                 extra.forEach { f ->
-                    GlassCard(onClick = { NoCodePair.start(c, f.ip, f.name ?: "ONCE") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
+                    GlassCard(onClick = { CodePair.start(c, f.ip, f.name ?: "ONCE") { ip -> onPickUnpaired(ip) }; onDismiss() }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.Rounded.WifiFind, null, tint = Tahoe.Accent, modifier = Modifier.size(20.dp))
                             Column(Modifier.weight(1f)) {

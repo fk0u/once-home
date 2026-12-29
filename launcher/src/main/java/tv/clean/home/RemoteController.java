@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -27,6 +26,7 @@ final class RemoteController implements Companion.Listener, Tools {
     static final int[] SLEEP = {0, 15, 30, 60, 90, 120};
 
     private final Home home;
+    final SystemRemote sys;
     private long stateRev = 0L;
     private long sleepAt; // 0 = off
 
@@ -34,14 +34,14 @@ final class RemoteController implements Companion.Listener, Tools {
     private final Runnable sleepNow = () -> {
         sleepAt = 0;
         pushState();
-        if (Keys.inst != null && Build.VERSION.SDK_INT >= 28) {
-            Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-        }
+        standby();
     };
     private final Runnable sleepWarn;
+    private boolean standby() { return SystemRemote.standby(home); }
 
     RemoteController(Home home) {
         this.home = home;
+        this.sys = SystemRemote.get(home);
         this.held = new HeldKey(home, this);
         this.sleepWarn = () -> {
             String lang = TvViewer.get(home).getLanguage();
@@ -61,29 +61,26 @@ final class RemoteController implements Companion.Listener, Tools {
 
     @Override public void onKey(String key) {
         if (key.equals("find_remote") || key.equals("app_keys")) { // "Lost your remote?", or the permission for other apps: bring Home forward with that page
-            home.ui.post(() -> {
-                if (home.isResumedNow()) home.openFor(key);
-                else home.startActivity(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra("open_for", key)); // opened once Home is in front: coming back closes what was open
-            });
+            home.ui.post(() -> home.bring(key));
             return;
         }
         if (globalKey(key)) return;
         if (key.equals("enter")) { enter(); return; }
         if (key.equals("home")) {
-            home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            return;
-        }
-        if (key.equals("back") && !home.hasWindowFocus() && Keys.inst != null) {
-            Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
+            // Android may not let ONCE open itself over another app; its own Home key always does
+            if (Foreground.get() == null && sys.ready() && DefaultHome.isDefault(home)) sys.tap(KeyEvent.KEYCODE_HOME);
+            else home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
             return;
         }
         int code = code(key);
         if (code == 0) return;
-        // A ONCE screen in front → press it there; any other app → via the accessibility helper.
+        // A ONCE screen in front → press it there; any other app → the TV's own remote service, else the accessibility helper.
         android.app.Activity a = Foreground.get();
         if (a != null) Home.tap(a, code);
-        else if (Keys.inst != null) Keys.inst.press(code);
-        else blocked();
+        else if (sys.ready()) sys.tap(code);
+        else if (Keys.inst == null) blocked();
+        else if (code == KeyEvent.KEYCODE_BACK) Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
+        else Keys.inst.press(code);
     }
 
     /** Enter on the phone's keyboard: search, next or done, whatever the field on the TV asks for. */
@@ -92,6 +89,7 @@ final class RemoteController implements Companion.Listener, Tools {
         View f = a == null ? null : a.getCurrentFocus();
         if (f instanceof EditText) ((EditText) f).onEditorAction(((EditText) f).getImeOptions() & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
         else if (a == null && Keys.inst != null) Keys.inst.enter();
+        else if (a == null && sys.ready()) sys.tap(KeyEvent.KEYCODE_ENTER);
     }
 
     private final HeldKey held;
@@ -129,7 +127,7 @@ final class RemoteController implements Companion.Listener, Tools {
         long now = android.os.SystemClock.uptimeMillis();
         if (home.companion == null || (blockedAt != 0 && now - blockedAt < 20_000)) return;
         blockedAt = now;
-        try { home.companion.broadcast(new JSONObject().put("t", "input_blocked")); } catch (Exception ignored) {}
+        try { home.companion.broadcast(new JSONObject().put("t", "input_blocked").put("code", sys.canAsk())); } catch (Exception ignored) {}
     }
 
     @Override public void onLaunch(String pkg) {
@@ -177,6 +175,7 @@ final class RemoteController implements Companion.Listener, Tools {
             case "0": case "1": case "2": case "3": case "4": case "5": case "6": case "7": case "8": case "9":
                 LiveTv d = LiveTv.live; // channel number entry in Live TV
                 if (d != null) d.ui.post(() -> d.digit(key.charAt(0) - '0'));
+                else if (Foreground.get() == null && sys.ready()) sys.tap(KeyEvent.KEYCODE_0 + key.charAt(0) - '0');
                 return true;
             case "settings":
                 if (home.kids()) return true;
@@ -213,17 +212,16 @@ final class RemoteController implements Companion.Listener, Tools {
         if (home.hasWindowFocus() && f instanceof EditText) {
             ((EditText) f).setText(text);
             ((EditText) f).setSelection(text.length());
-        } else if (Keys.inst != null) Keys.inst.type(text);
+        } else if (Keys.inst != null) Keys.inst.type(text); // it can type every letter there is
+        else if (sys.ready()) sys.type(text);
+        else blocked();
     }
 
-    /** Screen on → standby (Android 9+ accessibility action); asleep → wake it. */
+    /** Screen on → standby; asleep → wake it. */
     @Override public void onPower() {
         PowerManager pm = (PowerManager) home.getSystemService(Context.POWER_SERVICE);
-        if (pm.isInteractive()) {
-            if (Keys.inst != null && Build.VERSION.SDK_INT >= 28) {
-                Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN);
-            }
-        } else {
+        if (pm.isInteractive()) { if (!standby()) blocked(); }
+        else {
             @SuppressWarnings("deprecation") PowerManager.WakeLock w = pm.newWakeLock(
                     PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "tahoe:remote");
             w.acquire(3000);

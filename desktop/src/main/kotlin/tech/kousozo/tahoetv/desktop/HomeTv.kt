@@ -167,7 +167,7 @@ fun HomeTvScreen(onRemote: () -> Unit) {
 }
 
 @Composable
-private fun TwoPane(left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScope.() -> Unit) = Row(
+internal fun TwoPane(left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScope.() -> Unit) = Row(
     Modifier.fillMaxSize().padding(start = 12.dp, end = 28.dp, top = 12.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp),
 ) {
     Column(Modifier.weight(0.42f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp), content = left)
@@ -335,7 +335,7 @@ private fun StageLine(stage: Installer.Stage) {
 }
 
 @Composable
-private fun Busy(text: String) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+internal fun Busy(text: String) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
     CircularProgressIndicator(Modifier.size(20.dp), color = Tahoe.Accent, strokeWidth = 2.5.dp)
     Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 }
