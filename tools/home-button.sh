@@ -39,8 +39,8 @@ adb shell input keyevent 23; sleep 5; shot permission; echo "OK opens $(front)"
 [ "$(front)" != $home ] || fail "OK on the page leads nowhere"
 
 echo "--- with the grant the phone app gives while it installs"
-adb shell pm grant $home android.permission.WRITE_SECURE_SETTINGS
-fresh; adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 14; shot asked-granted
+fresh; adb shell pm grant $home android.permission.WRITE_SECURE_SETTINGS # after: clearing the data may take it back
+adb shell am start -W -n $home/tv.clean.home.Home > /dev/null; sleep 14; shot asked-granted
 adb shell input keyevent 23; sleep 5; shot granted
 adb shell settings get secure enabled_accessibility_services | grep -q "$home" || fail "the helper is not on"
 echo "ok: one press switches the helper on"
