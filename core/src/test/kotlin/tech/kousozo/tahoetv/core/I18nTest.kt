@@ -106,6 +106,9 @@ class I18nTest {
     @Test fun greetingsAndUnknownLanguageFallback() {
         assertEquals("Good morning", I18n.greeting("en", 7))
         assertEquals("Selamat siang", I18n.greeting("id", 12))
+        assertEquals("Selamat siang", I18n.greeting("id", 11))
+        assertEquals("Good morning", I18n.greeting("en", 11))
+        assertEquals("Good afternoon", I18n.greeting("en", 12))
         assertEquals("晚上好", I18n.greeting("zh", 21))
         assertEquals("Good evening, Ani", I18n.greeting("en", 21, "Ani")) // "Good night" is a goodbye
         assertEquals("こんばんは", I18n.greeting("ja", 21, ""))
