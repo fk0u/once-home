@@ -68,7 +68,7 @@ final class NothingHome extends CleanHome {
     @Override void buildClock() {
         board = new FrameLayout(h); board.setClipChildren(false); addView(board, new LayoutParams(-1, -1));
         boxes = new ArrayList<>(); acts = new ArrayList<>(); names = new ArrayList<>(); cutText = new ArrayList<>(); cutIcon = new ArrayList<>(); cutKind = new ArrayList<>();
-        time = text(30, 700, 0xFFFFFFFF, 0); one(time); time.setGravity(Gravity.CENTER_VERTICAL); at(time, EDGE, 26, -1, 44);
+        time = text(30 * Acct.clockScale(h), 700, 0xFFFFFFFF, 0); one(time); time.setGravity(Gravity.CENTER_VERTICAL); at(time, EDGE, 26, -1, 44);
         hello = text(15, 500, 0xB3FFFFFF, 0); one(hello); hello.setGravity(Gravity.CENTER_VERTICAL); at(hello, EDGE, 31, 420, 34);
 
         dial = new Dial(h, own.getSurface(), ink(), red(), !Cfg.lite(h) && Ui.motion(h) > 0);
@@ -310,14 +310,20 @@ final class NothingHome extends CleanHome {
 
     // ------------------------------------------------------------------ what the widgets say
 
+    @Override void drawTime() {
+        if (nextIn == null) return;
+        Locale loc = Locale.forLanguageTag(lang);
+        time.setText(form(Acct.clockPattern(h, !Cfg.lite(h)), loc, Prayer.tz(h), System.currentTimeMillis()).toUpperCase(loc));
+        time.measure(0, 0); ((LayoutParams) hello.getLayoutParams()).leftMargin = (int) px(EDGE + 14) + time.getMeasuredWidth(); hello.requestLayout();
+    }
+
     @Override void refresh() {
         if (nextIn == null) return;
         if (mono != null && mono != mono()) { setApps(h.dock); if (library != null) { closeLibrary(); } }
         android.content.SharedPreferences c = Cfg.p(h); TimeZone tz = Prayer.tz(h); Locale loc = Locale.forLanguageTag(lang); Calendar now = Calendar.getInstance(tz);
-        String pat = Acct.clockPattern(h, false); time.setText(form(pat, loc, tz, now.getTimeInMillis()).toUpperCase(loc));
-        time.measure(0, 0); ((LayoutParams) hello.getLayoutParams()).leftMargin = (int) px(EDGE + 14) + time.getMeasuredWidth(); hello.requestLayout();
+        drawTime();
         String who = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name), hi = I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY), who);
-        hello.setText(hi); hello.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
+        hello.setText(hi); hello.setVisibility(Acct.greeting(h) && c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
 
         fit(day, form("EEEE", loc, tz, now.getTimeInMillis()).toUpperCase(loc)); fit(number, String.valueOf(now.get(Calendar.DAY_OF_MONTH))); fit(month, form("MMMM yyyy", loc, tz, now.getTimeInMillis()));
         String hj = c.getBoolean("min_hijri", true) ? Hijri.today(lang, tz) : ""; hijri.setText(hj);
@@ -329,7 +335,7 @@ final class NothingHome extends CleanHome {
         if (n != null) {
             boolean islam = Prayer.islam(h);
             nextHead.setText(I18n.get(lang, islam ? "tv.min_prayer" : "faith.schedule")); fit(nextName, Prayer.label(h, n[0]).toUpperCase(loc));
-            fit(nextAt, form(pat, loc, tz, (Long) n[1]).toUpperCase(loc)); nextIn.setText(Prayer.countdown(h, (Long) n[1]));
+            fit(nextAt, form(Acct.clockPattern(h, false), loc, tz, (Long) n[1]).toUpperCase(loc)); nextIn.setText(Prayer.countdown(h, (Long) n[1]));
             List<Long> all = new ArrayList<>(); for (Map.Entry<String, Long> t : Prayer.times(h).entrySet()) if (!islam || Prayer.adzanCapable(t.getKey())) all.add(t.getValue());
             beads.set(all, (Long) n[1]); act(2, "tv.home_chip_prayer", h::openPrayer);
         } else {

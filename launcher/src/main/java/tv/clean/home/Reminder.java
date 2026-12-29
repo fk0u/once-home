@@ -143,7 +143,7 @@ public final class Reminder extends BroadcastReceiver {
         final boolean[] said = {false};
         final Runnable say = () -> {
             if (said[0]) return; said[0] = true;
-            String lang = TvViewer.get(c).getLanguage(), at = Sports.when(lang, it.at, Prayer.tz(c));
+            String lang = TvViewer.get(c).getLanguage(), at = Sports.when(c, lang, it.at, Prayer.tz(c));
             String where = it.place.isEmpty() ? I18n.get(lang, "ball.unknown") : I18n.get(lang, "ball.on", it.place);
             tell(c, it.key, it.title, at + "  ·  " + where, it.place, it.title);
             r.finish();
@@ -187,9 +187,9 @@ public final class Reminder extends BroadcastReceiver {
         if (it.kind.equals("match")) { // the guide may know more now than when it was set
             List<Football.Match> m = Football.parse(it.extra);
             List<Football.Where> w = m.isEmpty() ? new ArrayList<>() : Bola.where(c, m.get(0));
-            if (!w.isEmpty()) return Sports.when(lang, it.at, Prayer.tz(c)) + "  ·  " + Bola.place(c, w);
+            if (!w.isEmpty()) return Sports.when(c, lang, it.at, Prayer.tz(c)) + "  ·  " + Bola.place(c, w);
         }
-        return Sports.when(lang, it.at, Prayer.tz(c)) + "  ·  " + (it.place.isEmpty() ? I18n.get(lang, "ball.unknown") : I18n.get(lang, "ball.on", it.place));
+        return Sports.when(c, lang, it.at, Prayer.tz(c)) + "  ·  " + (it.place.isEmpty() ? I18n.get(lang, "ball.unknown") : I18n.get(lang, "ball.on", it.place));
     }
 
     static LocalTv.Entry channel(Item it) {

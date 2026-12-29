@@ -665,7 +665,7 @@ final class FirstHome extends FrameLayout {
             TextView none = tv(I18n.get(lang, "tv.v2_no_games"), 24, 500, ink2); games.addView(none);
             return;
         }
-        SimpleDateFormat hm = new SimpleDateFormat("HH.mm", Locale.ROOT); hm.setTimeZone(Prayer.tz(h));
+        SimpleDateFormat hm = new SimpleDateFormat(Acct.hm(h), Locale.ROOT); hm.setTimeZone(Prayer.tz(h));
         for (int i = 0; i < Math.min(4, list.size()); i++) {
             Sports.Game g = list.get(i);
             FrameLayout row = panel(surface, 0, 20);
@@ -1195,7 +1195,7 @@ final class FirstHome extends FrameLayout {
     private String nextTime(LocalTv.Entry e) {
         Epg.Programme p = onAir(e);
         if (p == null) return "";
-        SimpleDateFormat f = new SimpleDateFormat("HH.mm", Locale.ROOT); f.setTimeZone(Prayer.tz(h));
+        SimpleDateFormat f = new SimpleDateFormat(Acct.hm(h), Locale.ROOT); f.setTimeZone(Prayer.tz(h));
         return " · " + f.format(new Date(p.getStop().toEpochMilli()));
     }
 

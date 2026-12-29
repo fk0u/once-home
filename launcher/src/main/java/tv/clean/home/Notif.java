@@ -38,8 +38,8 @@ final class Notif {
         lp.gravity = Gravity.TOP | Gravity.END; lp.x = (int) (24 * d); lp.y = (int) (40 * d);
         try { wm.addView(v, lp); } catch (Exception e) { return; }
         v.setTranslationX(400 * d); v.setAlpha(0);
-        v.animate().translationX(0).alpha(1).setDuration(380).setInterpolator(new android.view.animation.DecelerateInterpolator(2)).start();
-        v.postDelayed(() -> v.animate().translationX(400 * d).alpha(0).setDuration(300)
+        v.animate().translationX(0).alpha(1).setDuration(Ui.fade(v.getContext(), 380)).setInterpolator(new android.view.animation.DecelerateInterpolator(2)).start();
+        v.postDelayed(() -> v.animate().translationX(400 * d).alpha(0).setDuration(Ui.fade(v.getContext(), 300))
                 .withEndAction(() -> { try { wm.removeView(v); } catch (Exception ignored) {} }).start(), 5500);
     }
 

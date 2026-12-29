@@ -162,6 +162,8 @@ final class Ui {
     static float textScale(Context c) {
         switch (Cfg.p(c).getString("text_size", "normal")) { case "large": return 1.15f; case "xlarge": return 1.3f; default: return 1f; }
     }
+    /** The text size on pages laid out to fixed places: larger, but never so large that a line leaves its place. */
+    static float pageScale(Context c) { return Math.min(1.15f, textScale(c)); }
 
     static TextView text(Context c, float sp, int wght, int color) {
         TextView t = new TextView(c);
@@ -205,7 +207,7 @@ final class Ui {
         lp.setMarginStart((int) dp(c, SAFE_SIDE - 16)); lp.topMargin = (int) dp(c, SAFE_TOP);
         parent.addView(pill, lp);
         TextView clock = text(c, 18, 500, TEXT);
-        java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()); hm.setTimeZone(Prayer.tz(c)); // the clock of the viewer's city, as on the Home
+        java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat(Acct.clockPattern(c, false), java.util.Locale.getDefault()); hm.setTimeZone(Prayer.tz(c)); // the clock of the viewer's city, as on the Home
         clock.setText(hm.format(new java.util.Date()));
         clock.setBackground(Look.panel(c, dp(c, 20), GLASS));
         clock.setPadding((int) dp(c, 14), (int) dp(c, 7), (int) dp(c, 14), (int) dp(c, 7));
@@ -229,6 +231,9 @@ final class Ui {
 
     /** Animation duration scaled by [motion]: 0 when motion is reduced. */
     static long dur(Context c, long ms) { return (long) (ms * Math.min(1f, motion(c))); }
+
+    /** A short fade or slide that light devices keep: only "reduce motion" switches it off. */
+    static long fade(Context c, long ms) { return Cfg.p(c).getBoolean("reduce_motion", false) ? 0 : ms; }
 
     /** High-contrast toggle (#41): solid focus ring and darker card backgrounds. */
     static boolean highContrast(Context c) { return Cfg.p(c).getBoolean("high_contrast", false); }

@@ -129,9 +129,9 @@ final class PushHelper {
         root.addView(card, lp);
         card.setTranslationX(400 * d);
         card.setAlpha(0f);
-        card.animate().translationX(0).alpha(1f).setDuration(350).start();
+        card.animate().translationX(0).alpha(1f).setDuration(Ui.fade(card.getContext(), 350)).start();
         card.setOnClickListener(v -> root.removeView(card));
-        card.postDelayed(() -> card.animate().translationX(400 * d).alpha(0f).setDuration(280)
+        card.postDelayed(() -> card.animate().translationX(400 * d).alpha(0f).setDuration(Ui.fade(card.getContext(), 280))
                 .withEndAction(() -> root.removeView(card)).start(), 6000);
     }
 }

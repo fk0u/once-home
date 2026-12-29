@@ -246,13 +246,13 @@ final class Assistant extends FrameLayout implements Sheet {
     static final class Orb extends View {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final ValueAnimator anim = ValueAnimator.ofFloat(0, 1);
-        float t, lvl, mode;
+        float t, lvl, mode; private final boolean still;
 
         Orb(Context c) {
-            super(c);
+            super(c); still = Cfg.p(c).getBoolean("reduce_motion", false); // it then only answers the voice
             anim.setDuration(3000); anim.setRepeatCount(ValueAnimator.INFINITE);
             anim.setInterpolator(new android.view.animation.LinearInterpolator());
-            anim.addUpdateListener(v -> { t = (float) v.getAnimatedValue(); lvl *= 0.9f; invalidate(); });
+            anim.addUpdateListener(v -> { t = still ? 0 : (float) v.getAnimatedValue(); lvl *= 0.9f; invalidate(); });
             anim.start();
         }
 

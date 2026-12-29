@@ -43,6 +43,8 @@ final class Acct {
     static String clockPattern(Context c) { return clockPattern(c, true); }
     /** [withSeconds] false for screens that only redraw once in a while (the player overlay). */
     static String clockPattern(Context c, boolean withSeconds) { return (clock24(c) ? "HH.mm" : "h.mm") + (withSeconds && clockSeconds(c) ? ".ss" : ""); }
+    /** A time in a schedule: "15.30" or "3.30 PM" (one word: the space in it does not break), as chosen for the clock. */
+    static String hm(Context c) { return clock24(c) ? "HH.mm" : "h.mm\u00a0a"; }
     /** How often a clock must redraw. */
     static long clockTickMs(Context c) { return clockSeconds(c) ? 1000 : 20_000; }
 

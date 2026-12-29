@@ -415,7 +415,7 @@ final class FlowDetail extends FrameLayout implements Sheet {
     }
 
     private String hm(Instant t) {
-        SimpleDateFormat f = new SimpleDateFormat("HH.mm", Locale.ROOT); f.setTimeZone(Prayer.tz(h));
+        SimpleDateFormat f = new SimpleDateFormat(Acct.hm(h), Locale.ROOT); f.setTimeZone(Prayer.tz(h));
         return f.format(new Date(t.toEpochMilli()));
     }
 

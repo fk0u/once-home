@@ -124,7 +124,7 @@ public class LiveTv extends Activity {
     float dp(float v) { return Ui.dp(this, v); }
 
     DateTimeFormatter hm() {
-        return DateTimeFormatter.ofPattern("HH.mm").withZone(TvViewer.get(this).getZone());
+        return DateTimeFormatter.ofPattern(Acct.hm(this)).withZone(TvViewer.get(this).getZone());
     }
 
     private void fitVideoSurface() {
@@ -735,7 +735,7 @@ public class LiveTv extends Activity {
     void digit(int n) {
         typed = typed >= 100 ? n : typed * 10 + n; typedAny = true;
         String txt = String.format(java.util.Locale.ROOT, "%03d", typed);
-        bNum.setText(txt); osd.animate().alpha(1).setDuration(Ui.FAST).start();
+        bNum.setText(txt); osd.animate().alpha(1).setDuration(Ui.fade(this, Ui.FAST)).start();
         if (numOverlay != null) {
             numOverlay.setText(txt);
             numOverlay.setContentDescription(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_channel_num", String.valueOf(typed)));
@@ -1055,7 +1055,7 @@ public class LiveTv extends Activity {
 
     // ------------------------------------------------------------------ banner + list
 
-    final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.MED).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
+    final Runnable hideBanner = () -> { if (bStatus.getVisibility() != View.VISIBLE) { osd.animate().alpha(0).setDuration(Ui.fade(this, Ui.MED)).start(); if (this.ctrlFocus >= 0) setCtrlFocus(-1); } };
 
     // ------------------------------------------------------------------ Channel 000's songs
 
@@ -1226,11 +1226,11 @@ public class LiveTv extends Activity {
         tNow.setText((Channel000.programLive() ? "LIVE  ·  " : "") + I18n.get(lang, "tv.third_now"));
         tTitle.setText(title);
         tSource.setText(I18n.get(lang, "tv.third_source", from)); tSource.setVisibility(from.isEmpty() ? View.GONE : View.VISIBLE);
-        third.setTranslationX(dp(-24)); third.animate().alpha(1).translationX(0).setDuration(Ui.MED).start();
+        third.setTranslationX(dp(-24)); third.animate().alpha(1).translationX(0).setDuration(Ui.fade(this, Ui.MED)).start();
         ui.postDelayed(hideThird, 12_000);
     }
     void thirdIn(long ms) { ui.removeCallbacks(showThird); ui.postDelayed(showThird, ms); }
-    void hideThird() { ui.removeCallbacks(hideThird); third.animate().alpha(0).setDuration(Ui.MED).start(); }
+    void hideThird() { ui.removeCallbacks(hideThird); third.animate().alpha(0).setDuration(Ui.fade(this, Ui.MED)).start(); }
 
     /** ONCE's logo and the clock in the corner of channel 000's films, whenever nothing else is up. Never over YouTube's
      *  player, whose page has its own bar. */
@@ -1282,7 +1282,7 @@ public class LiveTv extends Activity {
 
     void dismissBanner() {
         ui.removeCallbacks(hideBanner);
-        if (osd != null) osd.animate().alpha(0).setDuration(Ui.MED).start();
+        if (osd != null) osd.animate().alpha(0).setDuration(Ui.fade(this, Ui.MED)).start();
         if (ctrlFocus >= 0) setCtrlFocus(-1);
     }
 
@@ -1293,7 +1293,7 @@ public class LiveTv extends Activity {
     LinearLayout band;
     TextView sNum, sName, sNow;
     FrameLayout sTrack; View sFill;
-    final Runnable hideBand = () -> { if (band != null) band.animate().alpha(0).setDuration(Ui.MED).start(); };
+    final Runnable hideBand = () -> { if (band != null) band.animate().alpha(0).setDuration(Ui.fade(this, Ui.MED)).start(); };
 
     LinearLayout buildBand() {
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
@@ -1428,7 +1428,7 @@ public class LiveTv extends Activity {
 
     TextView otv(String text, float sizePx, int wght, int color) {
         TextView t = new TextView(this);
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : B));
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(this) * (sizePx >= 40 ? 1.08f : B));
         t.setTypeface(Ui.font(this, wght)); t.setTextColor(color); t.setText(text);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
@@ -1464,7 +1464,7 @@ public class LiveTv extends Activity {
             boolean on = k == i, primary = k == 0;
             t.setBackground(obox(on ? Ui.ACCENT : primary ? Ui.PRIMARY : 0x1FFFFFFF, Ui.R_BTN));
             t.setTextColor(on ? Ui.ON_ACCENT : primary ? Ui.ON_PRIMARY : 0xFFFFFFFF);
-            t.animate().scaleX(on ? 1.08f : 1f).scaleY(on ? 1.08f : 1f).setDuration(Ui.FAST).start();
+            t.animate().scaleX(on ? 1.08f : 1f).scaleY(on ? 1.08f : 1f).setDuration(Ui.fade(this, Ui.FAST)).start();
         }
     }
 
@@ -1750,7 +1750,7 @@ public class LiveTv extends Activity {
                 if (k - 8 <= renderedStart) prependRows();
             }
             v.setBackground(f ? new GlassDrawable(dp(Ui.R_SMALL), Ui.GLASS_FOCUS, dp(1)) : null);
-            v.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.FAST).start();
+            v.animate().scaleX(f ? 1.03f : 1f).scaleY(f ? 1.03f : 1f).setDuration(Ui.fade(this, Ui.FAST)).start();
         });
         r.setOnClickListener(v -> { closeGuide(); tune(k); });
         Epg.Programme next = nx;

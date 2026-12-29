@@ -23,7 +23,8 @@ public class Lock extends DreamService {
         setInteractive(true); // OK unlocks; other keys just nudge the hint
         setFullscreen(true);
         setScreenBright(false); // low-energy: the system dims the panel while the screensaver runs
-        if (Look.dot(this)) setContentView(new NothingHome.Clock(this)); // the Nothing look: its clock, on black
+        if (Calm.chosen(this)) setContentView(new Calm(this));
+        else if (Look.dot(this)) setContentView(new NothingHome.Clock(this)); // the Nothing look: its clock, on black
         else { view = new LockView(this); setContentView(view); }
         getSharedPreferences("home", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(offWatch);
     }
@@ -127,11 +128,11 @@ public class Lock extends DreamService {
         LockView(Context c) {
             // Low-energy look: heavy scrim (dim photo), slow slideshow with long fades.
             super(c, new int[]{0xD9000000, 0x99000000, 0x99000000, 0xD9000000});
-            interval = 120_000; fadeMs = 3000;
+            interval = 120_000; fadeMs = (int) Ui.fade(c, 3000);
             float d = Ui.dp(c, 1);
             LinearLayout top = new LinearLayout(c); top.setOrientation(LinearLayout.VERTICAL); top.setGravity(Gravity.CENTER_HORIZONTAL);
             date = Ui.text(c, 22, 500, 0xE6FFFFFF); date.setGravity(Gravity.CENTER);
-            clock = Ui.text(c, 112, 600, Color.WHITE);
+            clock = Ui.text(c, 112 * Acct.clockScale(c), 600, Color.WHITE);
             clock.setGravity(Gravity.CENTER); clock.setEllipsize(null); // full width + no ellipsis: "00.25" was cut to "00.2"
             date.setAlpha(0.7f); clock.setAlpha(0.8f); // low-energy: dimmer type
             top.addView(date, new LinearLayout.LayoutParams(-1, -2));
@@ -162,8 +163,7 @@ public class Lock extends DreamService {
             Locale loc = Locale.forLanguageTag(tv.getLanguage());
             TimeZone tz = TimeZone.getTimeZone(tv.getZone().getId());
             Date now = new Date();
-            boolean h24 = android.text.format.DateFormat.is24HourFormat(getContext());
-            SimpleDateFormat tf = new SimpleDateFormat(h24 ? "HH.mm" : "h.mm", loc);
+            SimpleDateFormat tf = new SimpleDateFormat(Acct.clockPattern(getContext(), false), loc);
             tf.setTimeZone(tz);
             SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM", loc);
             df.setTimeZone(tz);
@@ -312,7 +312,7 @@ public class Lock extends DreamService {
         private TextClock time(Context c, float sizePx, int wght, int color) {
             String pat = Acct.clockPattern(c, false).replace("a", "").trim();
             TextClock t = new TextClock(c); t.setFormat12Hour(pat); t.setFormat24Hour(pat); t.setTimeZone(Prayer.tz(c).getID());
-            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S); t.setTypeface(Ui.font(c, wght)); t.setTextColor(color); t.setIncludeFontPadding(false); t.setMaxLines(1); t.setHorizontallyScrolling(true);
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * Acct.clockScale(c)); t.setTypeface(Ui.font(c, wght)); t.setTextColor(color); t.setIncludeFontPadding(false); t.setMaxLines(1); t.setHorizontallyScrolling(true);
             return t;
         }
 
@@ -335,7 +335,7 @@ public class Lock extends DreamService {
         /** Text drawn from the Figma sizes, a touch larger for the sofa. */
         TextView txt(Context c, String s, float sizePx, int wght, int color) {
             TextView t = new TextView(c);
-            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(c) * (sizePx >= 40 ? 1.08f : 1.15f));
             t.setTypeface(Ui.face(c, sizePx, wght)); t.setTextColor(color); t.setText(s);
             t.setSingleLine(); t.setIncludeFontPadding(false);
             return t;

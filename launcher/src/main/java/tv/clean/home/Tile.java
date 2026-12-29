@@ -111,7 +111,7 @@ final class Tile extends FrameLayout {
         if (ring.getBackground() instanceof android.graphics.drawable.GradientDrawable) ((android.graphics.drawable.GradientDrawable) ring.getBackground()).setCornerRadius(r);
     }
 
-    void running(boolean on) { dot.animate().alpha(on ? 1 : 0).setDuration(Ui.FAST).start(); }
+    void running(boolean on) { dot.animate().alpha(on ? 1 : 0).setDuration(Ui.fade(dot.getContext(), Ui.FAST)).start(); }
 
     /** A diagonal band of light that crosses the tile once. */
     static final class Shine extends View {

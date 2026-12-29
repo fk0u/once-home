@@ -218,7 +218,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (!TvViewer.done(this) && Onboarding.open == null && !prefs.getBoolean("must_update", false)) startActivity(new android.content.Intent(this, Onboarding.class)); // a pending fix release comes first
         if (hero == null) return;
         HomeDock.flushKidsAppUsage(this);
-        tick(); checkGamepad(); markRunning();
+        awake(); tick(); checkGamepad(); markRunning();
         warmChannels();
         if (classicTv) ui.postDelayed(() -> { if (resumed && classicTv) classicPlay(); }, 300); // onPause stopped the TV: pick the channel up again
         if (TvViewer.done(this) && profiles == null && sheet == null) ui.postDelayed(() -> { if (resumed && sheet == null && profiles == null) DefaultHome.maybeAskOnce(this); }, 4000);
@@ -249,12 +249,12 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 } else {
                     if (ov != null) ov.cancelAnim();
                     t.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-                    t.animate().alpha(0f).setDuration(Ui.MED).withEndAction(() -> {
+                    t.animate().alpha(0f).setDuration(Ui.fade(this, Ui.MED)).withEndAction(() -> {
                         t.setLayerType(View.LAYER_TYPE_NONE, null);
                         root.removeView(t);
                     }).start();
                     dockLayer.setTranslationY(Ui.dp(this, 24)); dockLayer.setAlpha(0f);
-                    dockLayer.animate().translationY(0f).alpha(1f).setDuration(Ui.SLOW).setInterpolator(Ui.out()).start();
+                    dockLayer.animate().translationY(0f).alpha(1f).setDuration(Ui.fade(this, Ui.SLOW)).setInterpolator(Ui.out()).start();
                 }
             }
         }
@@ -280,7 +280,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     @Override protected void onPause() {
         resumed = false;
         if (hero != null) hero.stopPreview();
-        ui.removeCallbacks(secondTick); ui.removeCallbacks(trendTick); // no clock or carousel redraws behind an app
+        ui.removeCallbacks(quiet); ui.removeCallbacks(secondTick); ui.removeCallbacks(trendTick); // no clock or carousel redraws behind an app
         if (mediaHome != null) mediaHome.pause(); // behind an app or LiveTv: no clock/greeting work off screen
         super.onPause();
     }
@@ -845,8 +845,8 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String lang = TvViewer.get(this).getLanguage();
         java.util.TimeZone tz = Prayer.tz(this);
         minClock.setText(clock.getText());
-        boolean greet = c.getBoolean("min_greet", false);
-        if (greet) { // its own switch, independent of the classic greeting setting
+        boolean greet = Acct.greeting(this) && c.getBoolean("min_greet", false);
+        if (greet) { // its own switch, under the one for every theme
             minGreet.setText(tech.kousozo.tahoetv.core.I18n.greeting(lang, Calendar.getInstance(tz).get(Calendar.HOUR_OF_DAY), guest() || kids() ? "" : Cfg.s(this, "user_name", R.string.user_name)));
         }
         minGreet.setVisibility(greet ? View.VISIBLE : View.GONE);
@@ -881,7 +881,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         String lang = TvViewer.get(this).getLanguage();
         Object[] n = Prayer.next(this);
         if (n == null) return "";
-        SimpleDateFormat pf = new SimpleDateFormat("HH.mm", Locale.forLanguageTag(lang));
+        SimpleDateFormat pf = new SimpleDateFormat(Acct.hm(this), Locale.forLanguageTag(lang));
         pf.setTimeZone(Prayer.tz(this));
         return Prayer.label(this, n[0]) + "  " + pf.format(new Date((Long) n[1]));
     }
@@ -919,6 +919,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         if (bigClock != null) bigClock.setText(clock.getText());
         if (minClock != null) minClock.setText(clock.getText());
         if (first != null) first.tick();
+        if (clean != null) clean.drawTime();
         themeUpdate();
         if (Cfg.plain(this) && classicLine != null) classicInfo(); // Classic's time and weather line follows the clock
     }
@@ -1208,7 +1209,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) ft.getLayoutParams();
             float x = lp.leftMargin + tileW / 2 - tooltip.getMeasuredWidth() / 2f, y = lp.topMargin + tileH - tileH * 1.25f - dp(40);
             tooltip.animate().alpha(1).x(x).y(y).setDuration(ms).setInterpolator(Ui.out()).start();
-        } else tooltip.animate().alpha(0).setDuration(Ui.FAST).start();
+        } else tooltip.animate().alpha(0).setDuration(Ui.fade(this, Ui.FAST)).start();
 
         // Launchpad tiles: lift + label for the focused one.
         for (List<Tile> rr : padTiles) for (Tile t : rr) {
@@ -1871,7 +1872,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             java.util.List<tech.kousozo.tahoetv.core.Football.Match> lead = row == STRIP && !Cfg.plain(this) ? stripLead() : new java.util.ArrayList<>();
             if (row == STRIP && col < lead.size()) { // a match: who plays, when, and where it airs
                 tech.kousozo.tahoetv.core.Football.Match m = lead.get(col);
-                hero.text(m.getLeague(), m.getName(), Sports.when(lang, m.getAt(), Prayer.tz(this)) + "  ·  " + Bola.place(this, Bola.where(this, m)));
+                hero.text(m.getLeague(), m.getName(), Sports.when(this, lang, m.getAt(), Prayer.tz(this)) + "  ·  " + Bola.place(this, Bola.where(this, m)));
                 String act = tech.kousozo.tahoetv.core.I18n.get(lang, Bola.playing(m) ? "home.watch" : Reminder.has(this, "match|" + m.getId()) ? "remind.on" : "remind.me");
                 heroActionIcon.setImageResource(Bola.playing(m) ? R.drawable.ic_play : R.drawable.ic_bell); heroActionText.setText(act); heroAction.setContentDescription(act);
                 hero.stopPreview();
@@ -2386,7 +2387,13 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         }
     }
 
+    /** Nothing pressed on Home for a while: the quiet clock, when that is the chosen screensaver. */
+    private final Runnable quiet = () -> { if (resumed && sheet == null && profiles == null && !classicTv && TvViewer.done(this) && Calm.on(this)) openSheet(new Calm.Page(this)); else awake(); };
+    private void awake() { ui.removeCallbacks(quiet); if (resumed) ui.postDelayed(quiet, Calm.AFTER_MS); }
+    @Override public void onUserInteraction() { super.onUserInteraction(); awake(); }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        awake(); // the phone's keys come this way too
         boolean real = RemoteWatch.pressed(this, e);
         if (real && sheet instanceof FindRemote && ((FindRemote) sheet).found()) return true;
         if (sheet instanceof RemoteSheet) ((RemoteSheet) sheet).seen(e, real);

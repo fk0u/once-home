@@ -215,7 +215,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         toggleRow(I18n.get(lang, "ui.reduce_motion"), I18n.get(lang, "tv.reduce_motion_sub"), "reduce_motion", false);
         toggleRow(I18n.get(lang, "diag.crash_reports"), I18n.get(lang, "diag.crash_reports_sub"), "crash_reports", true);
         toggleRow(AccountText.get(lang, "clock24"), "", "clock24", true);
-        toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false);
+        if (!Cfg.lite(home)) toggleRow(AccountText.get(lang, "seconds"), "", "clock_seconds", false); // a light device draws its clock once a minute
         toggleRow(AccountText.get(lang, "greeting"), "", "greeting_on", true);
         toggleRow(AccountText.get(lang, "handoff_on"), AccountText.get(lang, "handoff_sub"), "handoff_on", true);
         String size = Acct.clockSize(home);
@@ -223,7 +223,19 @@ final class Pengaturan extends FrameLayout implements Sheet {
             cfg.edit().putString("clock_size", size.equals("s") ? "m" : size.equals("m") ? "l" : "s").apply();
             Acct.push(home); home.recreate();
         });
+        saverRows();
         dev.display();
+    }
+
+    /** The screensaver: the theme's own, the quiet clock ({@link Calm}) or none, and the quiet clock now. */
+    private void saverRows() {
+        android.content.SharedPreferences p = home.getSharedPreferences("home", android.content.Context.MODE_PRIVATE);
+        boolean on = p.getBoolean("dream_enabled", true), calm = Calm.chosen(home);
+        linkRow(I18n.get(lang, "tv.saver"), I18n.get(lang, !on ? "common.off" : calm ? "tv.calm" : "tv.saver_theme") + "  ·  " + I18n.get(lang, "tv.saver_sub"), () -> {
+            p.edit().putBoolean("dream_enabled", !on || !calm).putString("dream_style", on && !calm ? "calm" : "theme").apply(); // theme → calm → off
+            refill();
+        });
+        linkRow(I18n.get(lang, "tv.calm"), I18n.get(lang, "tv.calm_sub"), () -> { home.closeSheet(); home.openSheet(new Calm.Page(home)); });
     }
 
     /** Account status: signed in (OK signs out) or how to sign in. Signing in happens on the phone. */
@@ -283,7 +295,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
             else if (ball) { TvViewer.setFootball(home, !on); home.render(false); }
             else if (tunnel) { if (home.companion != null) home.companion.setTunnelOn(!on); }
             else if ("content_first".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // a different Home layout: rebuild it
-            else if ("lite_mode".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
+            else if ("lite_mode".equals(key) || "high_contrast".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); home.closeSheet(); home.recreate(); return; } // the recreated Home refreshes the profiler
             else if ("cast_in".equals(key)) { cfg.edit().putBoolean(key, !on).apply(); if (home.companion != null) CastIn.start(home.companion); }
             else if (key.startsWith("w_")) { cfg.edit().putBoolean(key, !on).apply(); home.themeSync(); }
             else if (key.startsWith("part_")) { cfg.edit().putBoolean(key, !on).apply(); home.render(false); home.themeSync(); } // the Home behind follows at once
@@ -506,7 +518,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(home) * (sizePx >= 40 ? 1.08f : 1.15f));
         t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;

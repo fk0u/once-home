@@ -524,7 +524,7 @@ final class Prayer {
             title.setText(noFaith ? tech.kousozo.tahoetv.core.I18n.get(lang, "faith.none_state")
                     : n == null ? tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_until_tomorrow") : label(c, n[0]));
             TextView big = Ui.text(c, Ui.DISPLAY, 200, Ui.TEXT); big.setEllipsize(null);
-            SimpleDateFormat hmFmt = new SimpleDateFormat("HH.mm", loc);
+            SimpleDateFormat hmFmt = new SimpleDateFormat(Acct.hm(c), loc);
             hmFmt.setTimeZone(tz(c));
             big.setText(n == null ? "" : hmFmt.format(new Date((Long) n[1])));
             TextView meta = Ui.text(c, Ui.BODY, 400, Ui.TEXT_2);
@@ -585,7 +585,7 @@ final class Prayer {
             LinearLayout txt = new LinearLayout(c); txt.setOrientation(LinearLayout.VERTICAL); txt.setPadding((int) (8 * d), 0, 0, 0);
             TextView nm = Ui.text(c, 15, next ? 700 : 500, past ? Ui.TEXT_3 : Ui.TEXT); nm.setText(label(c, name)); nm.setTag("n");
             TextView sub = Ui.text(c, 12.5f, 400, Ui.TEXT_3); sub.setTag("s");
-            SimpleDateFormat rowFmt = new SimpleDateFormat("HH:mm", Locale.US);
+            SimpleDateFormat rowFmt = new SimpleDateFormat(Acct.hm(c), Locale.forLanguageTag(lang));
             rowFmt.setTimeZone(tz(c));
             sub.setText(rowFmt.format(new Date(time)) + (next ? "  ·  " + tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_next")
                     : past ? "  ·  " + tech.kousozo.tahoetv.core.I18n.get(lang, "tv.prayer_past") : ""));

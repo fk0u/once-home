@@ -170,7 +170,7 @@ final class Sheets {
 
         TextView ptv(Context ctx, String text, float sizePx, int wght, int color) {
             TextView t = new TextView(ctx);
-            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * 1.15f); // a little larger than the design, for the sofa
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(ctx) * 1.15f); // a little larger than the design, for the sofa
             t.setTypeface(Ui.face(ctx, sizePx, wght)); t.setTextColor(color); t.setText(text);
             t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
             return t;
@@ -457,6 +457,7 @@ final class Sheets {
             android.view.Display d = h.getWindowManager().getDefaultDisplay(); android.graphics.Point px = new android.graphics.Point(); d.getRealSize(px);
             more.add(new Item(R.drawable.ic_sun, I18n.get(lang, "tv.picture"), px.y + "p · " + Math.round(d.getRefreshRate()) + " Hz",
                 () -> { h.closeSheet(); h.start(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS)); }).pill());
+            more.add(new Item(R.drawable.ic_moon, I18n.get(lang, "tv.calm"), null, () -> { h.closeSheet(); h.openSheet(new Calm.Page(h)); }).pill());
             pairs(more);
             addInputs(h, lang);
         }
@@ -493,7 +494,7 @@ final class Sheets {
         private void addProfileHeader(Home h, String lang) {
             LinearLayout who = new LinearLayout(h); who.setGravity(Gravity.CENTER_VERTICAL);
             who.setContentDescription(I18n.get(lang, "tv.control_center")); // tvOS 26: no title, the controls speak for themselves
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH.mm", java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(Acct.hm(h), java.util.Locale.US); f.setTimeZone(Prayer.tz(h));
             String prayer = h.prayerLine();
             if (look == Look.FLOW) { // a large clock heads the sheet
                 String pat = Acct.clockPattern(h, false).replace("a", "").trim();

@@ -322,7 +322,7 @@ final class Tonton extends FrameLayout implements Sheet {
 
     static TextView text(Home h, float scale, String s, float sizePx, int wght, int color) {
         TextView t = new TextView(h);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * scale * (sizePx >= 40 ? 1.08f : 1.15f));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * scale * Ui.pageScale(h) * (sizePx >= 40 ? 1.08f : 1.15f));
         t.setTypeface(Ui.face(h, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;

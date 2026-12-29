@@ -83,7 +83,7 @@ final class FindRemote extends Sheets.Grid {
         int b = battery(h, n);
         add(new Sheets.Item(R.drawable.ic_gamepad_2, I18n.get(lang, "findremote.battery"),
                 b < 0 ? I18n.get(lang, "findremote.unknown") : b <= LOW ? I18n.get(lang, "findremote.battery_low", b) : b + "%", null).wide());
-        add(new Sheets.Item(R.drawable.ic_clock, I18n.get(lang, "findremote.last"), last(lang), null).wide());
+        add(new Sheets.Item(R.drawable.ic_clock, I18n.get(lang, "findremote.last"), last(home, lang), null).wide());
         if (!hunting) add(new Sheets.Item(R.drawable.ic_gamepad_2, I18n.get(lang, "rk.title"), I18n.get(lang, "rk.open_sub"), () -> h.openSheet(new RemoteSheet(h))).wide());
         if (h.companion != null && h.companion.pairedCount() > 0) // the other way round: the phone is what is missing
             add(new Sheets.Item(R.drawable.ic_bell, I18n.get(lang, "findremote.ring_phone"), I18n.get(lang, "findremote.ring_sub"), () -> {
@@ -93,12 +93,12 @@ final class FindRemote extends Sheets.Grid {
         else add(new Sheets.Item(R.drawable.ic_smartphone, I18n.get(lang, "findremote.phone"), I18n.get(lang, "findremote.phone_sub"), () -> { h.closeSheet(); h.openPair(); }).wide());
     }
 
-    private static String last(String lang) {
+    private static String last(Context c, String lang) {
         if (RemoteWatch.lastAt == 0) return I18n.get(lang, "findremote.never");
         long min = (System.currentTimeMillis() - RemoteWatch.lastAt) / 60000;
         if (min < 1) return I18n.get(lang, "findremote.just_now", RemoteWatch.lastFrom);
         if (min < 180) return I18n.get(lang, "findremote.min_ago", min, RemoteWatch.lastFrom);
-        return new java.text.SimpleDateFormat("EEEE HH:mm", java.util.Locale.forLanguageTag(lang)).format(new java.util.Date(RemoteWatch.lastAt)) + " · " + RemoteWatch.lastFrom;
+        return new java.text.SimpleDateFormat("EEEE " + Acct.hm(c), java.util.Locale.forLanguageTag(lang)).format(new java.util.Date(RemoteWatch.lastAt)) + " · " + RemoteWatch.lastFrom;
     }
 
     private void beat() {

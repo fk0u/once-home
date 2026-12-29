@@ -124,7 +124,7 @@ final class Bola extends FrameLayout implements Sheet {
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Tile.blend(p[0], 0xFF0B0F14, 0.45f), Tile.blend(q[0], 0xFF0B0F14, 0.45f)});
         bg.setCornerRadius(r * s); c.setBackground(bg); Ui.clip(c, r * s);
         if (w / hgt > 2.2f) { // the low cards of the tvOS strip: badges at the sides, the time between them, the place under it
-            String[] dt = split(Sports.when(lang, m.getAt(), Prayer.tz(h)));
+            String[] dt = split(Sports.when(h, lang, m.getAt(), Prayer.tz(h)));
             float bs = hgt * 0.5f;
             c.addView(badge(h, m.getHomeBadge(), m.getHome(), s, bs), at(s, w * 0.06f, hgt * 0.14f, bs, bs));
             c.addView(badge(h, m.getAwayBadge(), m.getAway(), s, bs), at(s, w * 0.94f - bs, hgt * 0.14f, bs, bs));
@@ -142,12 +142,12 @@ final class Bola extends FrameLayout implements Sheet {
         c.addView(vs, at(s, w * 0.4f, hgt * 0.24f, w * 0.2f, hgt * 0.14f));
         TextView n = text(h, s, m.getName(), hgt * 0.096f, 700, 0xFFFFFFFF); n.setGravity(Gravity.CENTER);
         c.addView(n, at(s, w * 0.05f, hgt * 0.53f, w * 0.9f, hgt * 0.15f));
-        TextView when = text(h, s, Sports.when(lang, m.getAt(), Prayer.tz(h)) + "  ·  " + m.getLeague(), hgt * 0.078f, 500, 0xD9FFFFFF); when.setGravity(Gravity.CENTER);
+        TextView when = text(h, s, Sports.when(h, lang, m.getAt(), Prayer.tz(h)) + "  ·  " + m.getLeague(), hgt * 0.078f, 500, 0xD9FFFFFF); when.setGravity(Gravity.CENTER);
         c.addView(when, at(s, w * 0.05f, hgt * 0.68f, w * 0.9f, hgt * 0.13f));
         String place = place(h, where(h, m));
         TextView on = text(h, s, (Reminder.has(h, "match|" + m.getId()) ? "●  " : "") + place, hgt * 0.078f, 700, 0xFFFFD27A); on.setGravity(Gravity.CENTER);
         c.addView(on, at(s, w * 0.05f, hgt * 0.81f, w * 0.9f, hgt * 0.13f));
-        c.setContentDescription(m.getName() + ". " + Sports.when(lang, m.getAt(), Prayer.tz(h)) + ". " + place);
+        c.setContentDescription(m.getName() + ". " + Sports.when(h, lang, m.getAt(), Prayer.tz(h)) + ". " + place);
         return c;
     }
 
@@ -238,7 +238,7 @@ final class Bola extends FrameLayout implements Sheet {
             if (l.isEmpty()) say(done ? "ball.none" : "common.loading");
             String day = "";
             for (Football.Match m : l) {
-                String[] dt = split(Sports.when(lang, m.getAt(), Prayer.tz(home))); String d = dt[0];
+                String[] dt = split(Sports.when(home, lang, m.getAt(), Prayer.tz(home))); String d = dt[0];
                 if (!d.equals(day)) { body.addView(text(home, S, d, 26, 700, Ui.a(0xE6, Ui.TEXT)), gap(day.isEmpty() ? 4 : 30)); day = d; }
                 body.addView(row(m, dt[1]), gap(12));
             }

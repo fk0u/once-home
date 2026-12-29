@@ -73,7 +73,7 @@ public class Live extends Activity {
 
     TextView t(String text, float sizePx, int wght, int color) {
         TextView v = new TextView(this);
-        v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f)); // a little larger than the design: this is read from the sofa
+        v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * S * Ui.pageScale(this) * (sizePx >= 40 ? 1.08f : 1.15f)); // a little larger than the design: this is read from the sofa
         v.setTypeface(Ui.font(this, wght)); v.setTextColor(color); v.setText(text);
         v.setSingleLine(); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setIncludeFontPadding(false);
         return v;
@@ -105,7 +105,7 @@ public class Live extends Activity {
         prefs = getSharedPreferences("live", MODE_PRIVATE);
         Viewer vw = TvViewer.get(this);
         String lang = vw.getLanguage();
-        hm = DateTimeFormatter.ofPattern("HH.mm").withZone(vw.getZone());
+        hm = DateTimeFormatter.ofPattern(Acct.hm(this)).withZone(vw.getZone());
         S = getResources().getDisplayMetrics().widthPixels / 1920f;
         if (LiveSetup.needed(this)) { startActivity(new Intent(this, LiveSetup.class)); finish(); return; } // first open: pick a look, or skip
         String look = layout(this);
