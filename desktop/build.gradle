@@ -87,7 +87,7 @@ compose.desktop {
             }
             linux {
                 packageName = "once"
-                debMaintainer = "kousozo <support@kousozo.tech>"
+                debMaintainer = "support@kousozo.tech" // jpackage adds the vendor name itself
                 menuGroup = "AudioVideo;Video;TV;"
                 appCategory = "Video"
                 shortcut = true

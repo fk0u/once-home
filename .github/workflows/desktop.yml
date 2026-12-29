@@ -111,7 +111,9 @@ jobs:
           if dpkg-deb -R "$deb" "$d"; then
             c="$d/DEBIAN/control"; echo "--- control before ---"; cat "$c"
             body=$(sed '/^[[:space:]]*$/d' "$c") # no blank lines: a blank line would start a second package entry
-            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\nProvides: tahoe-tv\n' "$body" > "$c"
+            # jpackage already writes "Provides: once": extend that line (a second Provides field is invalid)
+            if printf '%s\n' "$body" | grep -q '^Provides:'; then body=$(printf '%s\n' "$body" | sed 's/^Provides: \(.*\)$/Provides: \1, tahoe-tv/'); else body="$body"$'\n'"Provides: tahoe-tv"; fi
+            printf '%s\nReplaces: tahoe-tv\nConflicts: tahoe-tv\n' "$body" > "$c"
             echo "--- control after ---"; cat "$c"
             if fakeroot dpkg-deb -b "$d" "$deb.new" || dpkg-deb --root-owner-group -b "$d" "$deb.new"; then mv "$deb.new" "$deb"; dpkg-deb -f "$deb" Package Replaces
             else echo "::warning::could not repackage the deb; shipping it without Replaces: tahoe-tv"; fi
