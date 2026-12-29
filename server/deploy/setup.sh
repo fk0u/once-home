@@ -74,6 +74,7 @@ if [ -d "$src/website/out" ]; then
 fi
 install -m 644 "$here/nginx-once-site.conf" "$here/nginx-once-proxy.conf" /etc/nginx/snippets/
 live=/etc/letsencrypt/live/once
+https_open() { [ -n "$(ss -ltnH 'sport = :443')" ]; }
 write_site() {
   local names="$domain ${also[*]-}" tls=0; [ ! -f $live/fullchain.pem ] || tls=1
   {
@@ -88,7 +89,12 @@ write_site() {
     fi
   } > /etc/nginx/sites-available/once
   ln -sf /etc/nginx/sites-available/once /etc/nginx/sites-enabled/once; rm -f /etc/nginx/sites-enabled/default
-  nginx -t -q && systemctl reload-or-restart nginx
+  nginx -t -q; systemctl reload-or-restart nginx
+  [ $tls = 1 ] || return 0
+  # a reload returns before nginx listens, and now and then it never opens the new port: then start it afresh
+  for _ in $(seq 10); do https_open && return 0; sleep 0.5; done
+  echo "nginx did not open port 443 after a reload: restarting it" >&2; tail -n 5 /var/log/nginx/error.log >&2 || true
+  systemctl restart nginx; https_open || { echo "nginx does not listen on port 443" >&2; return 1; }
 }
 write_site
 if [ $cert = 1 ]; then
