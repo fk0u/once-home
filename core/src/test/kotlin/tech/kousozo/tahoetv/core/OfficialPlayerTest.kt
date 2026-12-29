@@ -33,6 +33,14 @@ class OfficialPlayerTest {
         assertEquals(listOf(page, licensed.url, free.url), OfficialPlayer.place("Trans TV", listOf(licensed, free), setOf(licensed.url)).map { it.url })
     }
 
+    @Test fun `RCTI+ stations try every direct source first, also one that just failed`() {
+        val rcti = OfficialPlayer.page("MNCTV")!!
+        SourceHealth.report(free.url, false)
+        assertEquals(listOf(free.url, rcti, licensed.url), OfficialPlayer.place("MNCTV", listOf(free, licensed), setOf(licensed.url)).map { it.url })
+        SourceHealth.ban(free.url)
+        assertEquals(listOf(rcti, free.url), OfficialPlayer.place("MNCTV", listOf(free), emptySet()).map { it.url })
+    }
+
     @Test fun `a page that failed goes last, and other channels keep their order`() {
         SourceHealth.report(page, false)
         assertEquals(listOf(free.url, licensed.url, page), OfficialPlayer.place("Trans TV", listOf(free, licensed), setOf(licensed.url)).map { it.url })
