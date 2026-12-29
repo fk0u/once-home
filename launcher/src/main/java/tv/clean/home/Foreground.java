@@ -14,6 +14,10 @@ import java.lang.ref.WeakReference;
 final class Foreground implements Application.ActivityLifecycleCallbacks {
     private static WeakReference<Activity> front = new WeakReference<>(null);
     private static boolean on;
+    private static int started;
+
+    /** One of our screens can be seen. */
+    static boolean visible() { return started > 0; }
 
     static void watch(Activity a) {
         if (on) return;
@@ -56,8 +60,8 @@ final class Foreground implements Application.ActivityLifecycleCallbacks {
     @Override public void onActivityResumed(Activity a) { front = new WeakReference<>(a); }
     @Override public void onActivityPaused(Activity a) { if (front.get() == a) front = new WeakReference<>(null); }
     @Override public void onActivityCreated(Activity a, Bundle b) {}
-    @Override public void onActivityStarted(Activity a) {}
-    @Override public void onActivityStopped(Activity a) {}
+    @Override public void onActivityStarted(Activity a) { started++; }
+    @Override public void onActivityStopped(Activity a) { started--; }
     @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
     @Override public void onActivityDestroyed(Activity a) {}
 }

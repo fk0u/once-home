@@ -2246,5 +2246,9 @@
  "tz.note": "Die Dateien bleiben auf diesem Handy, das Passwort wird nicht gespeichert.",
  "tz.err_cert": "Das Zertifikat lässt sich nicht öffnen. Prüfe Datei und Passwort.",
  "tz.err_connect": "Keine Verbindung. Prüfe Developer mode und ob dort die Adresse dieses Handys steht, dann starte den TV neu.",
- "tz.err_signed": "Der TV akzeptiert dieses Zertifikat nicht. Es muss die DUID dieses TVs enthalten."
+ "tz.err_signed": "Der TV akzeptiert dieses Zertifikat nicht. Es muss die DUID dieses TVs enthalten.",
+ "tv.oc_ready": "Bereit zum Empfangen",
+ "tv.oc_name": "In anderen Apps heißt dieser TV %s",
+ "tv.oc_busy": "Eine andere App auf diesem TV empfängt bereits. Schließe sie und öffne ONCE Cast erneut.",
+ "tv.oc_more": "OK: Schritt für Schritt · Zurück: schließen"
 }

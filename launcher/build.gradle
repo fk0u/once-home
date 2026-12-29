@@ -76,6 +76,11 @@ android {
             buildConfigField "boolean", "SELF_UPDATE", "false"
             matchingFallbacks = ["release"]
         }
+        // ONCE Cast: only the receiver (src/cast), for TVs that keep their own Home.
+        cast {
+            initWith release
+            matchingFallbacks = ["release"]
+        }
         // ONCE+ Hospitality: hotel / guest-house home screen (GuestHome) with install-on-tap Karkade and OnMusic.
         hospitality {
             initWith release
@@ -95,6 +100,7 @@ android {
 // The standalone build is ONCE Live, its own app for people who keep their own launcher (GitHub releases).
 androidComponents {
     onVariants(selector().withBuildType("standalone")) { it.applicationId.set("tech.kousozo.once.live") }
+    onVariants(selector().withBuildType("cast")) { it.applicationId.set("tech.kousozo.once.cast") }
     onVariants(selector().withBuildType("hospitality")) { it.applicationId.set("tech.kousozo.once.hospitality") }
 }
 

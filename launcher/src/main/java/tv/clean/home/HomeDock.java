@@ -21,6 +21,7 @@ final class HomeDock {
 
     /** The TV's own ports among the apps (#323): "input:" and the input's id. */
     static final String PORT = "input:";
+    static boolean cast(Home.App a) { return CastStage.PKG.equals(a.pkg); }
 
     static String dockKey(Home h) { return h.guest() ? "dock_guest" : "dock"; }
 
@@ -73,7 +74,7 @@ final class HomeDock {
     private static List<String> savedPackages(Home h) {
         String saved = h.prefs.getString(dockKey(h), null);
         List<String> defaults = new ArrayList<>(Arrays.asList(h.getResources().getStringArray(R.array.dock_apps)));
-        defaults.add(0, LiveTv.PKG);
+        defaults.add(0, LiveTv.PKG); defaults.add(1, CastStage.PKG);
         if (saved == null) return defaults;
         List<String> l = saved.isEmpty() ? new ArrayList<>() : new ArrayList<>(Arrays.asList(saved.split(",")));
         if (!h.guest() && !h.prefs.getBoolean("dock_v2", false)) {
@@ -84,6 +85,10 @@ final class HomeDock {
             l.remove(LiveTv.PKG); l.add(0, LiveTv.PKG);
             h.prefs.edit().putBoolean("dock_live", true).putString("dock", TextUtils.join(",", l)).apply();
         }
+        if (!h.guest() && !h.prefs.getBoolean("dock_cast", false)) { // new in 4.1: once, at the end, after everything the owner put there
+            if (!l.contains(CastStage.PKG)) l.add(CastStage.PKG);
+            h.prefs.edit().putBoolean("dock_cast", true).putString("dock", TextUtils.join(",", l)).apply();
+        }
         return l;
     }
 
@@ -92,7 +97,7 @@ final class HomeDock {
         List<String> off = new ArrayList<>();
         for (AppInstaller.App m : MODULES) if (Collections.disjoint(Arrays.asList(m.pkgs), pkgs)) off.add(m.id); // left out on purpose: it stays off
         ed.putString(offKey(h), TextUtils.join(",", off));
-        if (!h.guest()) ed.putBoolean("dock_live", true); // the owner's order: no migration may move ONCE Live back (a guest dock is separate)
+        if (!h.guest()) ed.putBoolean("dock_live", true).putBoolean("dock_cast", true); // the owner's order: no migration may move ONCE Live back (a guest dock is separate)
         ed.apply();
         loadApps(h);
     }
@@ -115,6 +120,7 @@ final class HomeDock {
         try {
             if (LiveTv.PKG.equals(a.pkg)) return h.getApplicationInfo().loadIcon(pm);
             if (a.module != null) return Identity.icon(h, a.module == AppInstaller.KARKADE);
+            if (cast(a)) return Identity.castIcon(h);
             if (a.port) return Identity.portIcon(h);
             return pm.getApplicationIcon(a.pkg);
         } catch (Exception ignored) { return null; }
@@ -150,6 +156,11 @@ final class HomeDock {
             live.launch = new Intent(h, LiveTv.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             live.banner = LiveTv.banner(h); live.color = Ui.average(live.banner);
             found.put(live.pkg, live);
+            Home.App cs = new Home.App();
+            cs.pkg = CastStage.PKG; cs.label = "ONCE Cast"; cs.port = true; cs.system = true; // a page of ONCE itself, like a port: no app info, nothing to suspend
+            Drawable ci = Identity.castIcon(h);
+            cs.banner = cls ? Tile.classicBanner(h, ci) : Tile.iconBanner(h, ci, cs.label); cs.color = Ui.average(cs.banner);
+            found.put(cs.pkg, cs);
             for (CleanHome.Inputs.Input in : CleanHome.Inputs.list(h)) {
                 if (in.id.indexOf(',') >= 0) continue; // the dock is saved as a comma-separated list
                 Home.App a = new Home.App();

@@ -125,7 +125,7 @@ final class Pack {
     }
 
     /** The picture of ONCE's own pages and of a port, 0 for any other app. */
-    private static int glyph(Home.App a) { return LiveTv.PKG.equals(a.pkg) ? R.drawable.ic_launcher_mono : a.port ? R.drawable.clean_ic_input : !a.builtin ? 0 : Identity.karkade(a) ? R.drawable.ic_gamepad_2 : R.drawable.ic_music; }
+    private static int glyph(Home.App a) { return LiveTv.PKG.equals(a.pkg) ? R.drawable.ic_launcher_mono : HomeDock.cast(a) ? R.drawable.ic_screen_share : a.port ? R.drawable.clean_ic_input : !a.builtin ? 0 : Identity.karkade(a) ? R.drawable.ic_gamepad_2 : R.drawable.ic_music; }
 
     private static Typeface heavy(Context c) { return Ui.font(c, 800); }
 
@@ -141,7 +141,7 @@ final class Pack {
             return k;
         }
         int glyph = glyph(a);
-        int hue = LiveTv.PKG.equals(a.pkg) ? 0xFFF28A3C : a.port ? 0xFF8FA3BF : a.builtin ? Identity.karkade(a) ? 0xFF35A8EE : 0xFFFF5470 : icon == null ? 0 : Identity.vivid(icon);
+        int hue = LiveTv.PKG.equals(a.pkg) ? 0xFFF28A3C : HomeDock.cast(a) ? 0xFF14B8A6 : a.port ? 0xFF8FA3BF : a.builtin ? Identity.karkade(a) ? 0xFF35A8EE : 0xFFFF5470 : icon == null ? 0 : Identity.vivid(icon);
         k.paint = AppPack.paint(hue == 0 ? 0xFF7C8596 : hue | 0xFF000000, style);
         if (glyph != 0) { k.mark = tinted(c, glyph, k.paint.ink); k.big = tinted(c, glyph, k.paint.ink); if (glyph == R.drawable.ic_launcher_mono) { k.mark = new InsetDrawable(k.mark, 0, 0, 0, 0) { @Override public void setBounds(int l, int t, int r, int b) { int o = (r - l) / 3; super.setBounds(l - o, t - o, r + o, b + o); } }; k.big = null; } }
         else { k.mark = icon; k.own = true; }

@@ -2246,5 +2246,9 @@
  "tz.note": "Dosyalar bu telefonda kalır, parola kaydedilmez.",
  "tz.err_cert": "Sertifika açılamıyor. Dosyayı ve parolayı kontrol et.",
  "tz.err_connect": "Bağlanılamadı. Developer mode'un açık ve bu telefonun adresini içerdiğini kontrol et, sonra TV'yi yeniden başlat.",
- "tz.err_signed": "TV bu sertifikayı kabul etmiyor. Bu TV'nin DUID'sini içermeli."
+ "tz.err_signed": "TV bu sertifikayı kabul etmiyor. Bu TV'nin DUID'sini içermeli.",
+ "tv.oc_ready": "Almaya hazır",
+ "tv.oc_name": "Diğer uygulamalarda bu TV'nin adı: %s",
+ "tv.oc_busy": "Bu TV'de başka bir uygulama zaten alıyor. Onu kapatıp ONCE Cast'i yeniden aç.",
+ "tv.oc_more": "OK: adım adım · Geri: kapat"
 }

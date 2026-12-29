@@ -27,13 +27,17 @@ final class CastIn implements Dlna.Player {
 
     private CastIn(Companion c) {
         ctx = c.ctx;
-        String id = c.deviceId();
-        called = () -> { String n = c.tvName(); return "ONCE".equals(n) ? "ONCE (" + id.substring(0, 4).toUpperCase(java.util.Locale.ROOT) + ")" : n; };
-        dlna = new Dlna(id, called::get, this, Dlna.PORT, Dlna.SSDP);
+        called = () -> called(c);
+        dlna = new Dlna(c.deviceId(), called::get, this, Dlna.PORT, Dlna.SSDP);
     }
 
     /** How this TV is called in the other apps' lists. */
     static synchronized String name() { return inst == null ? "ONCE" : inst.called.get(); }
+
+    static String called(Companion c) {
+        String n = c.tvName();
+        return "ONCE".equals(n) ? "ONCE (" + c.deviceId().substring(0, 4).toUpperCase(java.util.Locale.ROOT) + ")" : n;
+    }
 
     static boolean on(Context c) { return Cfg.p(c).getBoolean("cast_in", true); }
 

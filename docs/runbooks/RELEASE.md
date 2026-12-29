@@ -13,6 +13,7 @@ then offer the update.
 | Artifact | Platform |
 |---|---|
 | `ONCE-Android-TV.apk` | Android TV launcher |
+| `ONCE-Cast-Android-TV.apk` | Cast receiver only, installed next to the stock launcher (`tech.kousozo.once.cast`); no self-update yet |
 | `ONCE-Live-Android-TV.apk` | Live TV only, installed next to the stock launcher (`tech.kousozo.once.live`) |
 | `ONCE-TV-Suite-Bundle.zip` | All APKs in one zip |
 | `ONCE-Phone-and-Tablet.apk` | Android phone and tablet |
@@ -28,7 +29,7 @@ then offer the update.
 
 - All PRs for the release are merged and CI on `main` is green.
 - Android signing secrets are set: `ANDROID_KEYSTORE_B64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD`. Each
-  package (launcher, standalone, companion) must keep the same key as its previous release, or updates fail.
+  package (launcher, standalone, cast, companion) must keep the same key as its previous release, or updates fail.
 - The release has been tested on a Mi TV Stick (Android 9, 1 GB RAM).
 
 ## Steps

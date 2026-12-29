@@ -161,6 +161,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             refreshData(false);
             companion = new Companion(this, remote);
             companion.startAll();
+            if ("cast".equals(getIntent().getStringExtra("open_for"))) { getIntent().removeExtra("open_for"); openCast(); } // the ONCE Cast app started this Home
         });
         timeTickReceiver = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { tick(); Reminder.checkFilms(Home.this); RemoteWatch.minute(Home.this); } }; // looks once a day, however long the TV stays on Home
         registerReceiver(timeTickReceiver, new IntentFilter(Intent.ACTION_TIME_TICK));
@@ -1912,7 +1913,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         hero.stopPreview();
         if (a != null) {
             String lang = TvViewer.get(this).getLanguage();
-            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.port ? "tv.clean_inputs" : a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
+            hero.text(tech.kousozo.tahoetv.core.I18n.get(lang, a.port && !HomeDock.cast(a) ? "tv.clean_inputs" : a.system ? "tv.home_sys_app" : "tv.home_dock_app"), a.label, tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_hold_ok_opts"));
             String openApp = tech.kousozo.tahoetv.core.I18n.get(lang, "tv.home_open_app", a.label);
             heroActionIcon.setImageResource(R.drawable.ic_play); heroActionText.setText(openApp); heroAction.setContentDescription(openApp);
             return;
@@ -2103,6 +2104,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
             }
         }
         if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
+        if (HomeDock.cast(a)) { openCast(); return; }
         if (a.port) { CleanHome.Inputs.open(this, a.pkg.substring(HomeDock.PORT.length())); return; } // the TV app shows it: nothing to shrink back or to suspend
         String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started
         if (from == null || from.image == null || Ui.motion(this) == 0) { start(intent, reapable); return; }
@@ -2294,6 +2296,10 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         renderHero(); // FirstHome notices the new photo
     }
 
+    void openCast() {
+        if (kids()) { toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); return; }
+        openSheet(new CastStage(this, () -> companion, () -> openSheet(new CastSheet(this))));
+    }
     void openPair() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new ConnectSheets.Pair(this)); }
     void openAssistant() { if (kids()) toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.home_kids_unavailable")); else openSheet(new Assistant(this, remote)); }
     void openAppMenu() { App a = focusedApp(); if (a != null) openSheet(new Sheets.AppMenu(this, a, clean != null ? null : focusedTile())); }
@@ -2364,6 +2370,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
     /** A page the phone asks for: the search for the real remote (its first key means it was found), the code that lets it in, or why its cursor needs Android's permission. */
     void openFor(String key) {
         if (key.equals("pair")) { Sheets.PairApprove p = companion == null ? null : companion.approval(this); if (p != null) { closeSheet(); openSheet(p); } return; }
+        if (key.equals("cast")) { closeSheet(); openCast(); return; } // from the ONCE Cast app: this Home receives already
         if (key.equals("find_remote")) { closeSheet(); openSheet(new FindRemote(this, true)); }
         else if (key.equals("app_keys") && !guest() && !kids()) { closeSheet(); openSheet(new AppKeysSheet(this)); }
     }

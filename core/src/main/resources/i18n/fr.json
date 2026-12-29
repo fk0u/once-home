@@ -2246,5 +2246,9 @@
  "tz.note": "Les fichiers restent sur ce téléphone et le mot de passe n'est pas enregistré.",
  "tz.err_cert": "Impossible d'ouvrir le certificat. Vérifie le fichier et le mot de passe.",
  "tz.err_connect": "Connexion impossible. Vérifie Developer mode et qu'il contient l'adresse de ce téléphone, puis redémarre la TV.",
- "tz.err_signed": "La TV n'accepte pas ce certificat. Il doit contenir le DUID de cette TV."
+ "tz.err_signed": "La TV n'accepte pas ce certificat. Il doit contenir le DUID de cette TV.",
+ "tv.oc_ready": "Prêt à recevoir",
+ "tv.oc_name": "Dans les autres applis, cette TV s'appelle %s",
+ "tv.oc_busy": "Une autre appli de cette TV reçoit déjà. Ferme-la, puis rouvre ONCE Cast.",
+ "tv.oc_more": "OK : étape par étape · Retour : fermer"
 }

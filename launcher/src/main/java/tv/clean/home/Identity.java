@@ -103,6 +103,7 @@ final class Identity {
         if (LiveTv.PKG.equals(a.pkg)) { ground(cv, 0xFFF28A3C, 0xFF7A1F3D); rings(cv); }
         else if (karkade(a)) { ground(cv, KARKADE[0], KARKADE[1]); pads(cv); icon = glyph(c, R.drawable.ic_gamepad_2); }
         else if (a.builtin) { ground(cv, MUSIC[0], MUSIC[1]); bars(cv); icon = glyph(c, R.drawable.ic_music); }
+        else if (HomeDock.cast(a)) { ground(cv, CAST[0], CAST[1]); rings(cv); icon = glyph(c, R.drawable.ic_screen_share); }
         else if (a.port) { ground(cv, PORT[0], PORT[1]); icon = glyph(c, R.drawable.clean_ic_input); }
         else {
             ThemeArt.Brand b = ThemeArt.brand(a);
@@ -127,7 +128,7 @@ final class Identity {
         return new BitmapDrawable(c.getResources(), bm);
     }
 
-    private static final int[] KARKADE = {0xFF23B7E5, 0xFF4338CA}, MUSIC = {0xFFFF5470, 0xFF6D28D9}, PORT = {0xFF64748B, 0xFF1E293B};
+    private static final int[] KARKADE = {0xFF23B7E5, 0xFF4338CA}, MUSIC = {0xFFFF5470, 0xFF6D28D9}, PORT = {0xFF64748B, 0xFF1E293B}, CAST = {0xFF14B8A6, 0xFF1D4ED8};
 
     static boolean karkade(Home.App a) { return a.builtin && (a.module == AppInstaller.KARKADE || java.util.Arrays.asList(AppInstaller.KARKADE.pkgs).contains(a.pkg)); }
 
@@ -135,6 +136,7 @@ final class Identity {
     static Drawable icon(Context c, boolean karkade) { return karkade ? icon(c, KARKADE, R.drawable.ic_gamepad_2) : icon(c, MUSIC, R.drawable.ic_music); }
 
     /** The icon of one of the TV's own HDMI or AV ports. */
+    static Drawable castIcon(Context c) { return icon(c, CAST, R.drawable.ic_screen_share); }
     static Drawable portIcon(Context c) { return icon(c, PORT, R.drawable.clean_ic_input); }
 
     private static Drawable icon(Context c, int[] k, int glyph) {
@@ -182,7 +184,7 @@ final class Identity {
         icon.setBounds(keep);
     }
 
-    /** ONCE Live: a signal going out from the corner. */
+    /** ONCE Live and ONCE Cast: a signal at the corner. */
     private static void rings(Canvas cv) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(20);
         for (int i = 0; i < 5; i++) { p.setColor((0x3A - i * 8) << 24 | 0xFFFFFF); cv.drawCircle(W - 18, H - 6, 44 + i * 46, p); }
