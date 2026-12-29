@@ -37,14 +37,14 @@ final class HeldKey {
         end(true);
         int c = RemoteController.code(key);
         Activity a = Foreground.get();
-        sys = a == null && remote.sys.ready();
+        sys = a == null && remote.sys().ready();
         if (c == 0 || !sys && !KeyHold.repeats(key)) { remote.onKey(key); return; }
         if (a == null && !sys && Keys.inst == null) { remote.blocked(); return; }
         code = c; name = key; repeats = 0; longDone = doubt = false;
         downAt = heardAt = SystemClock.uptimeMillis();
         target = new WeakReference<>(a);
         app = a == null && !sys ? Keys.inst.front() : "";
-        if (sys) remote.sys.key(c, TvRemote.DOWN);
+        if (sys) remote.sys().key(c, TvRemote.DOWN);
         else if (a != null) send(a, KeyEvent.ACTION_DOWN, 0, 0);
         else if (c != KeyEvent.KEYCODE_DPAD_CENTER) Keys.inst.press(c); // OK elsewhere waits: a press and a hold are different actions there
         nextAt = downAt + KeyHold.FIRST_REPEAT_MS;
@@ -79,7 +79,7 @@ final class HeldKey {
         home.ui.removeCallbacks(tick);
         Activity a = target.get();
         int c = code; code = 0; name = "";
-        if (sys) remote.sys.key(c, TvRemote.UP);
+        if (sys) remote.sys().key(c, TvRemote.UP);
         else if (a != null) { if (!a.isDestroyed()) { long t = SystemClock.uptimeMillis(); a.dispatchKeyEvent(new KeyEvent(downAt, t, KeyEvent.ACTION_UP, c, 0, 0, -1, 0, cancelled ? KeyEvent.FLAG_CANCELED : 0)); } }
         else if (c == KeyEvent.KEYCODE_DPAD_CENTER && !longDone && !cancelled && Keys.inst != null && Keys.inst.inFront(app)) Keys.inst.press(c);
         target = new WeakReference<>(null);

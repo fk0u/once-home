@@ -26,7 +26,8 @@ final class RemoteController implements Companion.Listener, Tools {
     static final int[] SLEEP = {0, 15, 30, 60, 90, 120};
 
     private final Home home;
-    final SystemRemote sys;
+    /** Asked for each time: this is made together with its Home, before that has a context (Home crashed on every start). */
+    SystemRemote sys() { return SystemRemote.get(home); }
     private long stateRev = 0L;
     private long sleepAt; // 0 = off
 
@@ -41,7 +42,6 @@ final class RemoteController implements Companion.Listener, Tools {
 
     RemoteController(Home home) {
         this.home = home;
-        this.sys = SystemRemote.get(home);
         this.held = new HeldKey(home, this);
         this.sleepWarn = () -> {
             String lang = TvViewer.get(home).getLanguage();
@@ -68,7 +68,7 @@ final class RemoteController implements Companion.Listener, Tools {
         if (key.equals("enter")) { enter(); return; }
         if (key.equals("home")) {
             // Android may not let ONCE open itself over another app; its own Home key always does
-            if (Foreground.get() == null && sys.ready() && DefaultHome.isDefault(home)) sys.tap(KeyEvent.KEYCODE_HOME);
+            if (Foreground.get() == null && sys().ready() && DefaultHome.isDefault(home)) sys().tap(KeyEvent.KEYCODE_HOME);
             else home.start(new Intent(home, Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
             return;
         }
@@ -77,7 +77,7 @@ final class RemoteController implements Companion.Listener, Tools {
         // A ONCE screen in front → press it there; any other app → the TV's own remote service, else the accessibility helper.
         android.app.Activity a = Foreground.get();
         if (a != null) Home.tap(a, code);
-        else if (sys.ready()) sys.tap(code);
+        else if (sys().ready()) sys().tap(code);
         else if (Keys.inst == null) blocked();
         else if (code == KeyEvent.KEYCODE_BACK) Keys.inst.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
         else Keys.inst.press(code);
@@ -89,7 +89,7 @@ final class RemoteController implements Companion.Listener, Tools {
         View f = a == null ? null : a.getCurrentFocus();
         if (f instanceof EditText) ((EditText) f).onEditorAction(((EditText) f).getImeOptions() & android.view.inputmethod.EditorInfo.IME_MASK_ACTION);
         else if (a == null && Keys.inst != null) Keys.inst.enter();
-        else if (a == null && sys.ready()) sys.tap(KeyEvent.KEYCODE_ENTER);
+        else if (a == null && sys().ready()) sys().tap(KeyEvent.KEYCODE_ENTER);
     }
 
     private final HeldKey held;
@@ -127,7 +127,7 @@ final class RemoteController implements Companion.Listener, Tools {
         long now = android.os.SystemClock.uptimeMillis();
         if (home.companion == null || (blockedAt != 0 && now - blockedAt < 20_000)) return;
         blockedAt = now;
-        try { home.companion.broadcast(new JSONObject().put("t", "input_blocked").put("code", sys.canAsk())); } catch (Exception ignored) {}
+        try { home.companion.broadcast(new JSONObject().put("t", "input_blocked").put("code", sys().canAsk())); } catch (Exception ignored) {}
     }
 
     @Override public void onLaunch(String pkg) {
@@ -175,7 +175,7 @@ final class RemoteController implements Companion.Listener, Tools {
             case "0": case "1": case "2": case "3": case "4": case "5": case "6": case "7": case "8": case "9":
                 LiveTv d = LiveTv.live; // channel number entry in Live TV
                 if (d != null) d.ui.post(() -> d.digit(key.charAt(0) - '0'));
-                else if (Foreground.get() == null && sys.ready()) sys.tap(KeyEvent.KEYCODE_0 + key.charAt(0) - '0');
+                else if (Foreground.get() == null && sys().ready()) sys().tap(KeyEvent.KEYCODE_0 + key.charAt(0) - '0');
                 return true;
             case "settings":
                 if (home.kids()) return true;
@@ -213,7 +213,7 @@ final class RemoteController implements Companion.Listener, Tools {
             ((EditText) f).setText(text);
             ((EditText) f).setSelection(text.length());
         } else if (Keys.inst != null) Keys.inst.type(text); // it can type every letter there is
-        else if (sys.ready()) sys.type(text);
+        else if (sys().ready()) sys().type(text);
         else blocked();
     }
 
