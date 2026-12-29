@@ -97,6 +97,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ### TV: perbaikan
 - TV yang kotanya diatur dari aplikasi HP: mengganti bahasa saluran tidak lagi menghapus kota dan memulai pengaturan awal dari nol.
+- ONCE bisa menerima kiriman dari aplikasi lain begitu TV menyala. Sebelumnya menunggu daftar saluran dan jadwal selesai dimuat.
 - Panel Input di Pusat Kontrol memberi tahu kalau TV tidak punya port HDMI, antena, atau drive. Sebelumnya kosong.
 - Kode QR di Kebijakan privasi tidak lagi menempel di tepi layar.
 - Pesan jaringan, Kirim log, Rumah pintar, dan ONCE Arcade kini mengikuti bahasa yang dipilih.

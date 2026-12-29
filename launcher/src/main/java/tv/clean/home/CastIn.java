@@ -41,17 +41,20 @@ final class CastIn implements Dlna.Player {
 
     static boolean on(Context c) { return Cfg.p(c).getBoolean("cast_in", true); }
 
+    /** Its own line: in Net.bg it waited behind every channel list and guide ONCE loads as it starts. One at a time, so off and on keep their order. */
+    private static final java.util.concurrent.ExecutorService line = Pools.single("cast");
+
     /** With the settings as they are now. */
     static synchronized void start(Companion c) {
         stop();
         if (!on(c.ctx)) return;
         CastIn i = inst = new CastIn(c);
-        Net.bg.execute(() -> { synchronized (CastIn.class) { if (inst == i) i.up(); } }); // opens sockets
+        line.execute(() -> { synchronized (CastIn.class) { if (inst == i) i.up(); } }); // opens sockets
     }
 
     static synchronized void stop() {
         CastIn i = inst; inst = null;
-        if (i != null) Net.bg.execute(i::down);
+        if (i != null) line.execute(i::down);
     }
 
     static synchronized boolean running() { return inst != null && inst.dlna.getAt() > 0; }
