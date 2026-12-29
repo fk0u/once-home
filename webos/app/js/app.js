@@ -318,12 +318,12 @@
     if (modals.length) modals[modals.length - 1].draw();
     app.redraw();
   };
-  app.toast = function (text) { var t = $('toast'); t.textContent = text; t.className = 'show'; clearTimeout(app.toast.h); app.toast.h = setTimeout(function () { t.className = ''; }, 2400); };
+  app.toast = function (text, ms) { var t = $('toast'); t.textContent = text; t.className = 'show'; clearTimeout(app.toast.h); app.toast.h = setTimeout(function () { t.className = ''; }, ms || 2400); };
 
   // ---------------------------------------------------------------- remote
 
   function onKey(ev) {
-    var k = ev.keyCode;
+    var k = window.TahoeTV ? window.TahoeTV.key(ev.keyCode) : ev.keyCode;
     if (k === KEY.ESC || k === KEY.BKSP) k = KEY.BACK;
     if ((k >= 37 && k <= 40) || k === KEY.OK || k === KEY.BACK || k === KEY.CH_UP || k === KEY.CH_DOWN) ev.preventDefault();
     var top = modals[modals.length - 1];
@@ -343,7 +343,7 @@
       if (k === KEY.RIGHT || k === KEY.OK) { if (items[menuAt] === 'profile') return app.switchProfile(); zone = 'page'; return app.redraw(); }
       if (k === KEY.BACK) {
         if (screenId !== 'home') { menuAt = 0; return open('home'); }
-        return Setup.ask(app, app.S.exitAsk, '', [[app.S.exit, function () { window.close(); }], [app.S.cancel]]);
+        return Setup.ask(app, app.S.exitAsk, '', [[app.S.exit, function () { if (window.TahoeTV) window.TahoeTV.exit(); else window.close(); }], [app.S.cancel]]);
       }
       return;
     }

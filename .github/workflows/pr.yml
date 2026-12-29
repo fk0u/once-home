@@ -29,6 +29,14 @@ jobs:
         run: npm install -g --ignore-scripts @webos-tools/cli@3.2.6
       - name: Package
         run: sh webos/package.sh
+      # The Samsung alpha is the webOS app plus tizen/app; unsigned, only a computer with the owner's certificate installs it.
+      - name: Test and package the Tizen alpha
+        run: sh tizen/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ONCE-Tizen-alpha-unsigned
+          path: tizen/dist/ONCE-Tizen-alpha-unsigned.wgt
+          retention-days: 14
 
   checks:
     runs-on: ubuntu-latest

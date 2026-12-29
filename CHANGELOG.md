@@ -66,6 +66,16 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - Sapaan malam di bahasa lain sekarang sapaan saat bertemu, misalnya "Good evening", bukan ucapan sebelum tidur.
 - Jam 11 siang, sapaan di bahasa seperti Inggris masih "Good morning". Sebelumnya sudah "Good afternoon".
 
+### ONCE Live
+- **Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews punya cadangan baru: pemutar resmi stasiunnya.** Kalau sumber biasa tidak bisa diputar, ONCE pindah ke situ sendiri, di Android TV dan LG keluaran 2020 ke atas. RCTI+ membatasi lama menonton tanpa akun di sebagian acara, dan ONCE mengikuti batas itu.
+- **Daftar saluran ONCE sendiri (server-once.kousozo.tech) kini benar-benar diambil lebih dulu** di TV, HP, desktop, LG, dan Samsung. Sebelumnya server luar masih mendahuluinya. Server itu sekarang jadi cadangan. Kalau kamu memasukkan playlist sendiri, playlist-mu tetap yang pertama.
+- TV: sumber yang menolak TV-mu tidak lagi dicoba berulang-ulang. ONCE langsung ke sumber berikutnya, dan mengingatnya selama seminggu.
+- LG keluaran 2020 ke atas: keenam saluran itu selalu ada di daftar, juga saat salah satu server daftarnya sedang mati.
+- LG keluaran 2022 ke atas: pemutar resmi RCTI, MNCTV, GTV, dan iNews mulai tanpa suara. Arahkan pointer remote ke "CLICK TO UNMUTE" lalu tekan OK.
+
+### Samsung
+- **ONCE untuk TV Samsung, versi alpha.** Untuk TV keluaran 2018 ke atas, dipasang dari komputer dengan akun Samsung-mu sendiri (lihat `tizen/README.md`). Belum pernah dicoba di TV Samsung sungguhan, jadi belum ada di halaman rilis.
+
 ### TV: perbaikan
 - TV: Music dan Karkade sekarang bisa dilepas dari Dock, dan tidak kembali sendiri. Pasang lagi kapan saja dari Semua aplikasi.
 - TV: tahan OK di aplikasi untuk melepas, menggeser, atau melihat infonya, sekarang juga di tema Material Flow dan Classic.

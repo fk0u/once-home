@@ -32,8 +32,31 @@ test('parses options and headers', () => {
 test('live list merges feeds, keeps film files and DRM out', () => {
   const live = L.arrange(L.parseM3u(m3u));
   assert.deepStrictEqual(live.map(e => e.name), ['Trans7', 'AMC Europe']);
-  assert.deepStrictEqual(live[0].streams, ['https://b.example/trans7.m3u8', 'https://a.example/trans7.m3u8']); // a feed needing a Referer goes last
+  assert.deepStrictEqual(live[0].streams, ['https://b.example/trans7.m3u8', L.officialPage('Trans7'), 'https://a.example/trans7.m3u8']); // a feed needing a Referer goes last
   assert.deepStrictEqual(live[0].logos, ['https://x/logo.png']);
+});
+
+test('a national channel has its own web player: after free feeds, before those a web app cannot open', () => {
+  const list = L.parseM3u([
+    '#EXTM3U',
+    '#EXTINF:-1,RCTI (R+)', '#EXTVLCOPT:http-referrer=https://ref.example/', 'https://needs-referer.example/rcti.m3u8',
+    '#EXTINF:-1,RCTI HD', 'https://free.example/rcti.m3u8',
+    '#EXTINF:-1,Trans TV', '#KODIPROP:inputstream.adaptive.license_key=https://licence.example/', 'https://a.example/transtv.mpd',
+    '#EXTINF:-1,Trans TV', 'https://live.cnnindonesia.com/x/transtv/chunklist.m3u8',
+    '#EXTINF:-1,HBO', '#KODIPROP:inputstream.adaptive.license_key=https://licence.example/', 'https://a.example/hbo.mpd'
+  ].join('\n'));
+  const live = L.arrange(list), by = n => live.filter(e => e.name === n)[0];
+  assert.deepStrictEqual(by('RCTI').streams, ['https://free.example/rcti.m3u8', L.officialPage('RCTI'), 'https://needs-referer.example/rcti.m3u8']);
+  assert.deepStrictEqual(by('Trans TV').streams, [L.officialPage('Trans TV'), 'https://live.cnnindonesia.com/x/transtv/chunklist.m3u8']); // locked feeds stay out
+  assert.strictEqual(by('HBO'), undefined);
+  assert.strictEqual(L.isOfficial(by('RCTI').streams[1]), true);
+  assert.strictEqual(L.isOfficial('https://m.rctiplus.com/'), false);
+  assert.strictEqual(L.officialPage('SCTV'), null);
+  assert.deepStrictEqual(L.officialFrame(L.officialPage('Trans7')).src, L.officialPage('Trans7'));
+  assert.strictEqual(L.officialFrame(L.officialPage('GTV')).src, 'https://www.rctiplus.com/tv/gtv');
+  const none = L.arrange(list.concat(L.officialChannels()));
+  assert.deepStrictEqual(none.filter(e => e.name === 'MNCTV').map(e => [e.cat, e.streams]), [['national', [L.officialPage('MNCTV')]]]); // in no list: still there
+  assert.strictEqual(none.filter(e => e.name === 'RCTI')[0].streams.length, 3); // listed already: once
 });
 
 test('films and series are grouped like on Android', () => {

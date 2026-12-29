@@ -33,7 +33,7 @@ Tahun 2026 menghasilkan launcher, siaran langsung, saluran 000, remote HP, deskt
 
 ### April-Juni: platform
 
-- **Tizen (Samsung), beta.** Mulai dari kode web webOS: siaran langsung, panduan acara, dan saluran 000. Belum ada kode Tizen di repo ini, jadi langkah pertamanya percobaan dua minggu di satu TV Samsung.
+- **Tizen (Samsung), beta.** Mulai dari kode web webOS: siaran langsung, panduan acara, dan saluran 000. Versi alphanya sudah ada di `tizen/`, tetapi belum pernah dicoba di TV Samsung, jadi langkah berikutnya percobaan dua minggu di satu TV Samsung.
 - **webOS (LG), sisanya.** Beranda, jadwal, favorit, dan profil anak sudah ada. Yang belum: remote dari HP, akun dan pindah tontonan, notifikasi server, serta pembaruan otomatis.
 - **Sinkron antarperangkat.** Akun sudah menyamakan profil, wallpaper, dan tampilan. Tambah favorit, saluran terakhir, dan urutan aplikasi.
 - **ONCE Connect, diperluas.** Kendali siaran dari HP sudah ada ([#88](https://github.com/fk0u/once-home/issues/88)) untuk Android TV dan desktop. Tambah LG dan Samsung.
