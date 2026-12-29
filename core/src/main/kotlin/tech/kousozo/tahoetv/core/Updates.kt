@@ -18,6 +18,8 @@ object Updates {
 
     /** ONCE Live (the launcher's standalone build, tech.kousozo.once.live) updates from its own APK. */
     @JvmField val LIVE_ASSETS = listOf("ONCE-Live-Android-TV.apk")
+    /** ONCE Cast (tech.kousozo.once.cast): from its own asset only. */
+    @JvmField val CAST_ASSETS = listOf("ONCE-Cast-Android-TV.apk")
     /** ONCE+ Hospitality (tech.kousozo.once.hospitality): updates only from its own asset, never the home launcher. */
     @JvmField val HOSPITALITY_ASSETS = listOf("ONCE-Hospitality-Android-TV.apk")
     /** Plain-language APK filenames for distinct device roles first, with fallback to earlier release asset names. */
