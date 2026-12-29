@@ -214,6 +214,20 @@ TV. On Android 10 or earlier, Send needs Google's keyboard on the TV.
 Apps made only for a remote may ignore the cursor: use the TV's own remote there.
 **Remote → Gamepad** (beta) is for games that take a gamepad. It needs USB debugging on the TV.
 
+**Connecting a phone (from 4.1):** the TV shows a code, you type it on the phone, and that phone stays connected. On Android TV and
+Google TV the same code opens the TV's own remote service, so the keys work in every app without the accessibility permission. Only
+the touchpad's cursor still needs that permission, once.
+
+**Sources (from 4.1):** on a TV with HDMI ports, **Remote → Sources** lists them with what is connected, such as a game console, and
+goes to the one you pick. On the TV, add **TV sources** to Home as a module.
+
+**Playing to the TV from other apps (beta, from 4.1):** apps on Android, iPhone or a computer that can play to DLNA find the TV by its
+name on the same Wi-Fi. No code is asked, so anyone on your Wi-Fi can do it; switch it off in **Settings → Network & phone**.
+An iPhone's *screen* needs AirPlay, which ONCE can't receive. A link can be sent from the phone app, the desktop app or the send page.
+
+**LG and Samsung TVs (from 4.1):** the Android phone app guides you through the steps on the TV and then installs ONCE itself. LG needs
+its free Developer Mode; Samsung (alpha) also needs a certificate made once on a computer with your own Samsung account.
+
 **Casting from other apps:** on the TV, **Settings → Network & phone → Cast to this TV** lists the receivers your TV has,
 such as Google Cast or AirPlay, and how to reach each one.
 
@@ -236,6 +250,7 @@ photo, and uploading an adhan sound.
 - **Live TV** with the same channels and stream picker as the TV.
 - **Recording (DVR):** schedule or record now. Files go to `~/Movies/ONCE` (macOS) or `~/Videos/ONCE`.
 - **IPTV server:** start it in Settings → IPTV Server, or turn on auto-start there (off by default). Then point VLC, Kodi or TiviMate at `http://<computer-ip>:8088/playlist.m3u`.
+- **Cast (beta, from 4.1):** shows this computer's screen, a window or a browser tab with its sound on a TV with ONCE. Needs a recent Chrome or Edge.
 - **Home TVs:** remote control and screen mirroring for TVs on your network.
 - App data lives in `~/.tahoetv/`.
 

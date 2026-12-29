@@ -24,12 +24,20 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **Tampilkan foto dan video dari HP di TV.** Pilih di aplikasi HP (Profil → Tampilkan di TV), atau tekan Bagikan di galeri lalu pilih ONCE. Berkasnya diputar langsung dari HP lewat Wi-Fi yang sama, tidak disalin ke TV. Jeda, geser, dan pindah berkas bisa dari HP maupun remote TV, dan HP boleh dikunci.
 - **Foto dan video dari iPhone, iPad, atau Mac ke TV, tanpa aplikasi.** Pindai kode QR di TV (Setelan → Jaringan & HP → Transmisikan ke TV ini), lalu pilih foto dan video di Safari. Di Mac, buka alamat yang tampil di TV, ketik kodenya, dan bisa langsung taruh berkasnya di halaman itu. Tidak ada yang disimpan di TV, dan halamannya perlu tetap terbuka selama diputar. HP Android dan laptop Windows juga bisa.
 - TV: halaman **Transmisikan ke TV ini** di Setelan → Jaringan & HP. Isinya cara menampilkan foto dan video lewat ONCE, dan penerima yang ditemukan di TV itu, seperti Google Cast atau AirPlay, dengan langkah untuk iPhone, Android, dan laptop.
-- **Transmisi layar dari HP Android (beta).** Apa pun yang tampil di HP ikut tampil di TV, lengkap dengan suaranya di Android 10 ke atas. Buka dari tab Remote, atau dari Profil → Transmisi layar. TV bertanya dulu saat pertama kali, dan tombol Kembali di TV selalu menghentikannya. Gambarnya terenkripsi dan tidak keluar dari Wi-Fi rumah. Netflix dan sejenisnya tampil hitam, dan suara Chrome tetap keluar dari HP, karena aplikasinya melarang. Tidak bisa di profil Anak.
+- **Transmisi layar dari HP Android (beta).** Apa pun yang tampil di HP ikut tampil di TV, lengkap dengan suaranya di Android 10 ke atas. Buka dari tab Remote, atau dari Profil → Transmisi layar. Cukup masukkan kode dari TV sekali, dan tombol Kembali di TV selalu menghentikannya. Gambarnya terenkripsi dan tidak keluar dari Wi-Fi rumah. Netflix dan sejenisnya tampil hitam, dan suara Chrome tetap keluar dari HP, karena aplikasinya melarang. Tidak bisa di profil Anak.
 - **Foto profil dan wallpaper dari HP**, lewat aplikasi atau kode QR di TV tanpa memasang aplikasi.
 - **Skrip debloat yang aman** (`tools/debloat.sh`). Menampilkan dulu apa yang bisa dimatikan di TV-mu, lalu mematikannya kalau kamu minta. Paket penting selalu ditolak, dan semuanya bisa dinyalakan lagi dengan satu perintah.
 - **HP: Legakan TV.** Matikan aplikasi bawaan TV yang tidak pernah dibuka, langsung dari HP (Profil → Legakan TV). Yang aman dimatikan dipisah dari yang mungkin masih kamu pakai, tidak ada yang dihapus, dan semuanya bisa dinyalakan lagi di halaman yang sama. Bisa juga mengosongkan cache semua aplikasi. Butuh USB debugging di TV.
 
+- **Transmisi layar dari MacBook dan laptop (beta).** Di aplikasi komputer, buka Cast, pilih TV, lalu pilih layar, jendela, atau tab di browser. Gambar dan suaranya tampil di TV lewat Wi-Fi yang sama. Butuh Chrome atau Edge versi baru.
+- **Terima cast dari aplikasi lain (beta).** ONCE kini penerima DLNA: aplikasi di Android, iPhone, dan komputer yang bisa memutar ke DLNA menemukan TV-mu dan mengirim video, musik, atau foto. Bisa dimatikan di Setelan → Jaringan & HP.
+- **Kirim tautan ke TV.** Tempel tautan video atau halaman di aplikasi HP, aplikasi komputer, atau halaman kirim di browser. Di Android bisa juga lewat Bagikan → ONCE.
+- Layar iPhone belum bisa ditransmisikan lewat ONCE karena Apple hanya mengizinkannya lewat AirPlay; foto, video, dan tautan dari iPhone tetap bisa.
+
 ### Remote dan kendali
+- **Sambungkan HP cukup dengan kode.** TV menampilkan kode, HP memasukkannya, dan HP itu langsung tersambung. Cukup sekali, tanpa menunggu izin di TV.
+- **Remote HP berfungsi di semua aplikasi (beta).** Di Android TV dan Google TV, HP dan layanan remote bawaan TV disambungkan sekali dengan kode. Setelah itu tombol arah, OK, Kembali, Home, volume, dan daya berfungsi di aplikasi mana pun, tanpa izin Aksesibilitas. Kursor touchpad tetap butuh izin itu sekali.
+- **Sumber TV di Beranda.** Port HDMI, konsol game, dekoder, dan antena tampil sebagai modul di Beranda beserta yang sedang tersambung, dan bisa dipilih dari remote HP. TV Box dan stick tidak punya port seperti ini.
 - **TV: Kenali remote.** ONCE mengenali perangkatmu dan menggambar remote aslinya, dari Xiaomi, Chromecast, TCL, Sony, dan Polytron sampai STB IndiHome dan TV box. Tekan tombolnya, dan tombol itu menyala di gambar beserta fungsinya di ONCE. Ada di Setelan → Perangkat, dan remote yang sama menyambut saat ONCE baru dipasang. Tombol yang belum dikenal tercatat di log TV.
 - Remote HP: tahan tombol arah untuk mengulang, tahan OK untuk opsi, dan mode geser.
 - **Cari remote yang hilang.** Dari HP, TV memancing remote dan memberi tahu begitu remotenya bergerak atau ditekan, dan HP mencatat di mana terakhir ditemukan. Remote inframerah tidak bisa dilacak; HP bisa dipakai sebagai gantinya. Sebaliknya, TV bisa membunyikan HP yang hilang.
@@ -40,6 +48,10 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - HP: remote ONCE lebih cepat dibuka lewat widget, tombol di panel cepat, dan menu tahan di ikon aplikasi.
 - TV: **tombol Kembali mundur satu langkah.** Dari halaman di dalam halaman, Kembali membuka halaman sebelumnya, tidak lagi langsung ke Beranda.
 - TV: **port HDMI dan AV jadi ubin** di Semua aplikasi, jadi PS4 atau dekoder bisa disematkan ke Dock dan dibuka sekali tekan (#323). TV Box dan stick tidak punya port seperti ini.
+
+### ONCE di TV LG dan Samsung
+- **Pasang ONCE di TV LG dari HP (beta).** Aplikasi HP memandu langkah di TV satu per satu, lalu mengirim dan memasang ONCE sendiri. Tidak perlu komputer.
+- **Pasang ONCE alpha di TV Samsung dari HP.** Panduannya lengkap di aplikasi HP. Samsung mewajibkan sertifikat atas akunmu sendiri, yang dibuat sekali di komputer; setelah itu cukup dari HP. Belum dicoba di TV Samsung sungguhan.
 
 ### Film, musik, dan info harian
 - **Tonton di mana.** Cari film atau serial dan lihat layanan resmi yang menayangkannya di negaramu: gratis, langganan, sewa, atau beli. Pilih layanannya, dan ONCE membuka aplikasinya. Ada di Pusat Kontrol, di Pustaka, dan di Pencarian TV. Di HP ada di Profil, dan judulnya bisa langsung dibuka di TV.

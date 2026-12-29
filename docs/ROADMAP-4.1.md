@@ -25,6 +25,11 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Mouse | **Beta**. Kursor ONCE tanpa ADB lulus di emulator (Android 9 dan 16), belum diuji di TV asli. Mouse lewat ADB bekerja di Mi TV Stick (24 Des) | Butuh satu izin di TV Android 7 ke atas, atau ADB. Aplikasi yang hanya dibuat untuk remote bisa mengabaikannya |
 | Gamepad dari HP | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Butuh ADB. Hanya permainan yang menerima gamepad |
 | Transmisi layar HP Android ke TV | **Beta**, kodenya selesai, belum diuji di TV asli | Jeda kecil tetap ada, targetnya paling lama 200 ms |
+| Sambungan HP dengan kode, dan remote di semua aplikasi | **Beta**, kodenya selesai, belum diuji di TV asli | Memakai layanan remote bawaan Android TV; kursor touchpad tetap butuh izin Aksesibilitas sekali |
+| Transmisi layar dari Mac atau laptop | **Beta**, diuji dari Chrome ke TV tiruan | Butuh Chrome atau Edge versi baru |
+| Penerima DLNA dan kirim tautan | **Beta**, kodenya selesai, belum diuji dengan aplikasi asli | Tidak termasuk layar iPhone, yang butuh AirPlay |
+| Sumber TV (HDMI, konsol, antena) di Beranda | **Beta**, belum diuji di TV yang punya port | Mi TV Stick tidak punya port |
+| Pasang ONCE di LG dan Samsung dari HP | **Beta** (LG) dan **alpha** (Samsung), diuji dengan TV tiruan | LG butuh Developer Mode, Samsung butuh sertifikat atas akun sendiri |
 | Remote lewat Bluetooth, tanpa Wi-Fi | **Beta**, kodenya selesai, belum diuji di TV asli | HP Android 9 ke atas, dan tidak semua merek |
 
 Beta berarti mati secara bawaan, diberi label, dan **ditarik dari rilis kalau tidak lulus uji di TV asli**. Isi yang sudah ada di `main` sejak 4.0.9 (tema Clean, pemasangan dari HP, saluran 000 tanpa layar kosong) ikut dirilis.
@@ -144,8 +149,7 @@ Banyak aplikasi TV mengabaikan mouse. Rilisnya harus menulis "di aplikasi yang m
 
 ## Sesudah 4.1
 
-- Tombol di semua aplikasi tanpa ADB dan tanpa aksesibilitas, lewat layanan remote Google TV yang sudah ada di TV.
-- Penerima DLNA milik ONCE, transmisi dari laptop, dan jalur BLE ke ONCE.
+- Jalur BLE ke ONCE.
 - Foto dan wallpaper berbeda untuk setiap profil.
 
 ## Sumber
