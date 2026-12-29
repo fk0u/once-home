@@ -17,7 +17,7 @@ Use this runbook to put a new website build or control-plane version live on `on
 
 > **Shared server.** The VPS also hosts other sites. Touch only the paths above.
 >
-> This production server uses pm2. [`server/deploy/`](../../server/deploy/README.md) describes an alternative systemd
+> This production server uses pm2, with a memory limit of 200 MB for `tahoe-server` (normal use is about 110 MB; 120 MB restarted it many times a day). [`server/deploy/`](../../server/deploy/README.md) describes an alternative systemd
 > layout (`/opt/tahoe/server`, `/etc/tahoe-server.env`) for new installs.
 
 Automatic deploys (`website.yml`) run only when the `DEPLOY_*` repository secrets exist.

@@ -16,6 +16,7 @@ object FilmLibrary {
 
     private val HOSTS = listOf("pixeldrain.com", "pixeldrain.net", "pixeldra.in")
     private val GROUP = Regex("""(?<![a-z])(film|films|movie|movies|sinema|cinema|bioskop|series|serial|drama|vod|tv\s*show|anime)(?![a-z])""")
+    private val GROUP_HINT = arrayOf("film", "movie", "sinema", "cinema", "bioskop", "seri", "drama", "vod", "show", "anime") // a look first: a search per channel is slow on a TV
     private val SERIES_GROUP = Regex("""(?<![a-z])(series|serial|drama|tv\s*show|anime)(?![a-z])""")
     private val EPISODE = Regex("""(?i)\bS(\d{1,2})\s*[ ._-]?\s*E(\d{1,3})\b|\b(\d{1,2})x(\d{2,3})\b|\b(?:eps?|episode|ep)\s*\.?\s*(\d{1,3})\b""")
     private val YEAR = Regex("""[\s.(\[_-]((?:19|20)\d{2})(?=[\s.)\]_-]|$)""")
@@ -25,13 +26,13 @@ object FilmLibrary {
 
     fun host(url: String): String = runCatching { URI(url.trim()).host.orEmpty().lowercase().removePrefix("www.") }.getOrDefault("")
 
-    fun isPixeldrain(url: String): Boolean = host(url).let { h -> HOSTS.any { h == it || h.endsWith(".$it") } }
+    fun isPixeldrain(url: String): Boolean = "pixeldra" in url.lowercase() && host(url).let { h -> HOSTS.any { h == it || h.endsWith(".$it") } }
 
     /** True for what belongs in Film & Series and must not appear in Live TV: pixeldrain, or a film/series group holding a file or release-named title. */
     fun isLibrary(c: M3u.Channel): Boolean {
         if (isPixeldrain(c.url)) return true
         val g = c.group?.lowercase().orEmpty()
-        if (g.isEmpty() || !GROUP.containsMatchIn(g)) return false
+        if (GROUP_HINT.none { it in g } || !GROUP.containsMatchIn(g)) return false
         // a "Movies" group on a playlist is often a 24/7 channel (AMC, BBC First): only a file or a release-style title is a film
         val p = parse(c.name)
         return LocalTv.isVod(c) || p.year != null || p.episode != null
