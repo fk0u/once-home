@@ -1,16 +1,22 @@
-# Mi TV Stick (MiTV-AESP0, Android 9) - packages disabled with: tools/disable.sh $(grep -v '^#' debloat-list.txt)
-# Check each against your own device first (dumpsys package <name>); restore.sh re-enables them.
-com.miui.tv.analytics
-tv.alphonso.alphonso_eula
-com.google.android.feedback
-com.google.android.tv.bugreportsender
-com.mitv.tvhome.atv
-com.mitv.tvhome.michannel
-com.google.android.tvrecommendations
-com.xm.webcontent
-com.google.android.youtube.tvmusic
-com.google.android.videos
-com.google.android.play.games
-com.mitv.videoplayer
-com.mitv.download.service
-com.google.android.tvlauncher
+# What tools/debloat.sh may switch off on a TV: package | level | Bahasa Indonesia | English
+#   safe      sends reports, ads or promos: nothing you open goes away
+#   optional  an app of its own: you lose that app, nothing else
+#   home      the TV's own Home; only with ONCE installed, and it comes straight back if ONCE does not take over
+# A package that is not on your TV is skipped. Not sure what one does? Leave it out: the script only touches this list.
+com.miui.tv.analytics | safe | pengirim data pemakaian Xiaomi | Xiaomi usage reports
+tv.alphonso.alphonso_eula | safe | pengenal tontonan untuk iklan (Alphonso) | recognises what you watch, for ads (Alphonso)
+com.google.android.feedback | safe | pengirim masukan ke Google | sends feedback to Google
+com.google.android.tv.bugreportsender | safe | pengirim laporan gangguan ke Google | sends bug reports to Google
+com.google.android.tvrecommendations | safe | baris rekomendasi di Beranda bawaan | recommendation rows of the stock Home
+com.mitv.tvhome.michannel | safe | baris promosi Xiaomi | Xiaomi promo rows
+com.xm.webcontent | safe | konten web promosi Xiaomi | Xiaomi web promos
+com.mitv.tvhome.atv | optional | PatchWall, halaman film Xiaomi | PatchWall, Xiaomi's film page
+com.mitv.videoplayer | optional | pemutar video Xiaomi | Xiaomi's video player
+com.mitv.download.service | optional | pengunduh Xiaomi | Xiaomi's downloader
+com.google.android.youtube.tvmusic | optional | YouTube Music | YouTube Music
+com.google.android.videos | optional | Google TV (dulu Play Film) | Google TV (was Play Movies)
+com.google.android.play.games | optional | Google Play Game | Google Play Games
+com.google.android.backdrop | optional | screensaver foto Google; ONCE punya screensaver jam | Google's photo screensaver; ONCE has a clock one
+com.google.android.apps.tv.dreamx | optional | screensaver foto Google TV; ONCE punya screensaver jam | Google TV's photo screensaver; ONCE has a clock one
+com.google.android.tvlauncher | home | Beranda bawaan Android TV | the stock Android TV Home
+com.google.android.apps.tv.launcherx | home | Beranda bawaan Google TV | the stock Google TV Home

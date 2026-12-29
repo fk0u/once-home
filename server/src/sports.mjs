@@ -6,6 +6,7 @@
 export const SPORTS_LEAGUES = [
   ["4790", "Liga 1"], ["4328", "Premier League"], ["4335", "La Liga"], ["4332", "Serie A"],
   ["4331", "Bundesliga"], ["4480", "Liga Champions"], ["4387", "NBA"], ["5646", "BWF World Tour"],
+  ["5756", "V-League Women"], ["4544", "SuperLega"], ["4584", "Serie A1 Women"],
 ];
 
 const API = "https://www.thesportsdb.com/api/v1/json/123/";

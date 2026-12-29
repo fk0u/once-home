@@ -7,7 +7,7 @@ object OnboardingText {
     val LANGUAGE_NAMES = mapOf("en" to "English", "id" to "Bahasa Indonesia", "zh" to "中文（简体）", "ar" to "العربية", "hi" to "हिन्दी", "ko" to "한국어", "ja" to "日本語", "ru" to "Русский", "es" to "Español",
         "ms" to "Bahasa Melayu", "th" to "ไทย", "vi" to "Tiếng Việt", "fr" to "Français", "pt" to "Português (Brasil)", "de" to "Deutsch", "tr" to "Türkçe")
 
-    fun get(lang: String, key: String): String = (T[lang] ?: T.getValue("en"))[key] ?: T.getValue("en")[key] ?: key
+    fun get(lang: String, key: String): String = perLang[lang][key] ?: EN[key] ?: key
     fun category(lang: String, c: LocalTv.Category): String = get(lang, "cat." + c.name)
 
     private val EN = mapOf(
@@ -354,5 +354,6 @@ object OnboardingText {
 
     private val WRITTEN = mapOf("en" to EN, "id" to ID, "zh" to ZH, "ar" to AR, "hi" to HI, "ko" to KO, "ja" to JA, "ru" to RU, "es" to ES)
     /** Languages without a table above keep these texts in their community JSON file, as "onboarding.<key>". */
-    internal val T: Map<String, Map<String, String>> by lazy { Region.LANGUAGES.associateWith { l -> WRITTEN[l] ?: (EN + I18n.section(l, "onboarding").filterKeys { it in EN }) } }
+    private val perLang = PerLanguage { l -> WRITTEN[l] ?: (EN + I18n.section(l, "onboarding").filterKeys { it in EN }) }
+    internal val T: Map<String, Map<String, String>> get() = perLang.all()
 }

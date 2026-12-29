@@ -271,7 +271,7 @@ final class About extends FrameLayout implements Sheet {
             LinearLayout card = new LinearLayout(h);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding((int) (26 * d), (int) (24 * d), (int) (26 * d), (int) (24 * d));
-            card.setBackground(new GlassDrawable(28 * d, Ui.GLASS_STRONG, d));
+            card.setBackground(new GlassDrawable(28 * d, Ui.glass(), d));
             card.setClickable(true);
             card.setFocusable(false); card.setFocusableInTouchMode(false);
 
@@ -310,7 +310,7 @@ final class About extends FrameLayout implements Sheet {
             card.addView(statusView, stl);
 
             FrameLayout track = new FrameLayout(h);
-            track.setBackground(new GlassDrawable(4 * d, 0x33FFFFFF, 0));
+            track.setBackground(new GlassDrawable(4 * d, Ui.w(0x33FFFFFF), 0));
             progFill = new View(h);
             progFill.setBackgroundColor(Ui.ACCENT);
             track.addView(progFill, new FrameLayout.LayoutParams(0, -1));
@@ -328,7 +328,7 @@ final class About extends FrameLayout implements Sheet {
             laterBtn = Ui.text(h, 15, 600, Ui.TEXT);
             laterBtn.setText(tech.kousozo.tahoetv.core.I18n.get(lang, "tv.about_modal_later"));
             laterBtn.setPadding((int) (18 * d), (int) (12 * d), (int) (18 * d), (int) (12 * d));
-            laterBtn.setBackground(new GlassDrawable(16 * d, 0x22FFFFFF, d));
+            laterBtn.setBackground(new GlassDrawable(16 * d, Ui.w(0x22FFFFFF), d));
             laterBtn.setClickable(true);
             laterBtn.setFocusable(false); laterBtn.setFocusableInTouchMode(false);
             laterBtn.setOnClickListener(v -> { later(); home.closeSheet(); });
@@ -355,7 +355,7 @@ final class About extends FrameLayout implements Sheet {
         void renderBtns() {
             ((GlassDrawable) primaryBtn.getBackground()).fill(selectedBtn == 0 ? Ui.TEXT : Ui.ACCENT);
             primaryBtn.setTextColor(Ui.INK);
-            ((GlassDrawable) laterBtn.getBackground()).fill(selectedBtn == 1 ? Ui.TEXT : 0x22FFFFFF);
+            ((GlassDrawable) laterBtn.getBackground()).fill(selectedBtn == 1 ? Ui.TEXT : Ui.w(0x22FFFFFF));
             laterBtn.setTextColor(selectedBtn == 1 ? Ui.INK : Ui.TEXT);
         }
 

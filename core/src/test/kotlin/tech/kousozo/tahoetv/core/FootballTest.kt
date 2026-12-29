@@ -17,7 +17,7 @@ class FootballTest {
 
     @Test fun footballChannelsComeBeforeOtherSports() {
         assertEquals(0, Football.rank(entry("beIN Sports 1"))); assertEquals(0, Football.rank(entry("Soccer Channel"))); assertEquals(0, Football.rank(entry("Champions TV 3")))
-        assertEquals(1, Football.rank(entry("Fight Sports"))); assertEquals(1, Football.rank(entry("SPOTV Golf"))); assertEquals(2, Football.rank(entry("Champions of News", LocalTv.Category.News)))
+        assertEquals(1, Football.rank(entry("Fight Sports"))); assertEquals(1, Football.rank(entry("SPOTV Golf"))); assertEquals(1, Football.rank(entry("SPOTV Voli"))); assertEquals(2, Football.rank(entry("Champions of News", LocalTv.Category.News)))
         val v = Viewer(country = "ID", favorites = listOf("http://x/RCTI"))
         val list = listOf(entry("RCTI", LocalTv.Category.National), entry("SCTV", LocalTv.Category.National), entry("Golf Sport"), entry("beIN Sports 1"))
         assertEquals("beIN Sports 1", v.copy(football = true).arrange(list)[1].name) // favourites keep the first places

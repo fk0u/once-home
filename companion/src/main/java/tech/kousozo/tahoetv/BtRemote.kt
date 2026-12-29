@@ -32,6 +32,7 @@ import java.util.concurrent.Executors
 
 /** The phone as a plain Bluetooth keyboard and mouse: works on any TV, in any app, with no Wi-Fi and without ONCE taking part.
  *  Android gives this role only to the app in front, so it lives exactly as long as its page. Android 9 and up, and not every maker leaves it in. */
+@androidx.annotation.RequiresApi(28) // the class alone stops Android 8
 @SuppressLint("MissingPermission") // BtRemotePage asks before it makes one
 private class BtRemote(private val c: Context, private val onChange: (BtRemote) -> Unit) {
     enum class State { STARTING, READY, CONNECTING, CONNECTED, UNSUPPORTED }
@@ -123,6 +124,13 @@ private class BtRemote(private val c: Context, private val onChange: (BtRemote) 
 @SuppressLint("MissingPermission")
 @Composable
 fun BtRemotePage() {
+    if (Build.VERSION.SDK_INT >= 28) BtPage()
+    else PageScaffold(I18n.get(PhoneRegion.language, "bt.title"), I18n.get(PhoneRegion.language, "bt.sub")) { Note(I18n.get(PhoneRegion.language, "bt.unsupported"), Icons.Rounded.Info) }
+}
+
+@androidx.annotation.RequiresApi(28)
+@Composable
+private fun BtPage() {
     val c = LocalContext.current; val lang = PhoneRegion.language
     fun t(k: String, vararg a: Any) = I18n.get(lang, k, *a)
     val need = if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE) else emptyArray()
@@ -150,7 +158,7 @@ fun BtRemotePage() {
     val state = remember(tick, bt) { bt?.state }
     PageScaffold(t("bt.title"), t("bt.sub")) {
         when {
-            adapter == null || Build.VERSION.SDK_INT < 28 || state == BtRemote.State.UNSUPPORTED -> {
+            adapter == null || state == BtRemote.State.UNSUPPORTED -> {
                 Note(t("bt.unsupported"), Icons.Rounded.Info)
                 if (bt != null) PrimaryButton(t("common.retry"), icon = Icons.Rounded.Refresh) { round++ }
             }
@@ -169,6 +177,7 @@ fun BtRemotePage() {
 }
 
 @SuppressLint("MissingPermission")
+@androidx.annotation.RequiresApi(28)
 @Composable
 private fun Controls(bt: BtRemote) {
     val lang = PhoneRegion.language

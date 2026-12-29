@@ -99,7 +99,7 @@ final class ModuleBoard extends FrameLayout implements Sheet {
     private void paint() {
         for (int i = 0; i < views.size(); i++) {
             FrameLayout f = views.get(i); boolean on = i == sel;
-            if (!(f.getBackground() instanceof Look.Face)) f.setBackground(Look.face(h, px(look == Look.FLOW ? 44 : 34)).base(0x1FFFFFFF));
+            if (!(f.getBackground() instanceof Look.Face)) f.setBackground(Look.face(h, px(look == Look.FLOW ? 44 : 34)).base(Ui.w(0x1FFFFFFF)));
             ((Look.Face) f.getBackground()).set(on, false);
             Look.repaint(f, Look.ink(h, on, false), Look.ink2(h, on, false));
             f.animate().scaleX(on && look != Look.CLASSIC ? 1.03f : 1f).scaleY(on && look != Look.CLASSIC ? 1.03f : 1f).setDuration(Ui.dur(h, 140)).start();

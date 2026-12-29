@@ -29,6 +29,7 @@ echo "--- with a certificate"
 mkdir -p /etc/letsencrypt/live/once
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=once.test -keyout /etc/letsencrypt/live/once/privkey.pem -out /etc/letsencrypt/live/once/fullchain.pem 2>/dev/null
 bash server/deploy/setup.sh --domain once.test --also old.test --no-cert > /dev/null
+for _ in $(seq 20); do curl -sk -o /dev/null --resolve once.test:443:127.0.0.1 https://once.test/ && break; sleep 0.5; done # a reload returns before nginx listens on the new port
 is "site" "$(code https://once.test/)" 200
 is "API through nginx" "$(code https://once.test/api/health)" 200
 is "admin API refuses strangers" "$(code https://once.test/api/admin/devices)" 401

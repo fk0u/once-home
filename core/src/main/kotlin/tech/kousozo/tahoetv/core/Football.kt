@@ -31,7 +31,7 @@ object Football {
     // ------------------------------------------------------------------ channels
 
     private val CHANNEL = Regex("bein|spotv|soccer|futbol|fútbol|football|futebol|champions|premier league|la ?liga|serie a|bundesliga|\\bliga\\b|\\bgoal?l?\\b|k-ball|mola|tnt sports|sky sports|supersport|sportstars|\\bdazn\\b|\\bespn|eurosport", RegexOption.IGNORE_CASE)
-    private val OTHER_SPORT = Regex("golf|tennis|tenis|nba|basket|motogp|\\bf1\\b|racing|fight|ufc|wwe|cricket|kriket|hockey|poker|fishing|billiard|chess|nfl|rugby|badminton|bulu ?tangkis", RegexOption.IGNORE_CASE)
+    private val OTHER_SPORT = Regex("golf|tennis|tenis|nba|basket|motogp|\\bf1\\b|racing|fight|ufc|wwe|cricket|kriket|hockey|poker|fishing|billiard|chess|nfl|rugby|badminton|bulu ?tangkis|volley|\\bvoli\\b", RegexOption.IGNORE_CASE)
 
     /** 0 = a football channel, 1 = other sports, 2 = the rest. Clubs' and leagues' names in a news or film channel don't count. */
     @JvmStatic fun rank(e: LocalTv.Entry): Int = when {

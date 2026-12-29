@@ -101,7 +101,7 @@ final class CastSheet extends FrameLayout implements Sheet {
     private void pick(int i) {
         at = i;
         for (int n = 0; n < rows.size(); n++) {
-            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(Ui.dp(home, 18)); g.setColor(n == i ? 0x26FFFFFF : 0x0DFFFFFF);
+            GradientDrawable g = new GradientDrawable(); g.setCornerRadius(Ui.dp(home, 18)); g.setColor(n == i ? Ui.w(0x26FFFFFF) : Ui.w(0x0DFFFFFF));
             if (n == i) g.setStroke((int) Ui.dp(home, 1.5f), Ui.ACCENT);
             rows.get(n).setBackground(g);
         }

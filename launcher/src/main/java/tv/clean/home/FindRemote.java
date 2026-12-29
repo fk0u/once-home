@@ -84,6 +84,7 @@ final class FindRemote extends Sheets.Grid {
         add(new Sheets.Item(R.drawable.ic_gamepad_2, I18n.get(lang, "findremote.battery"),
                 b < 0 ? I18n.get(lang, "findremote.unknown") : b <= LOW ? I18n.get(lang, "findremote.battery_low", b) : b + "%", null).wide());
         add(new Sheets.Item(R.drawable.ic_clock, I18n.get(lang, "findremote.last"), last(lang), null).wide());
+        if (!hunting) add(new Sheets.Item(R.drawable.ic_gamepad_2, I18n.get(lang, "rk.title"), I18n.get(lang, "rk.open_sub"), () -> h.openSheet(new RemoteSheet(h))).wide());
         if (h.companion != null && h.companion.pairedCount() > 0) // the other way round: the phone is what is missing
             add(new Sheets.Item(R.drawable.ic_bell, I18n.get(lang, "findremote.ring_phone"), I18n.get(lang, "findremote.ring_sub"), () -> {
                 try { h.companion.broadcast(new org.json.JSONObject().put("t", "ring_phone")); } catch (org.json.JSONException ignored) { }

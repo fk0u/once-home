@@ -113,6 +113,7 @@ final class Hero extends FrameLayout {
     /** Where Home's wallpaper comes from: "theme" (the look's own background, the default), "mine" (photos sent from
      *  the phone, else the theme's) or "daily" (the free daily photo plus the phone's photos, the old behaviour). */
     static String wallPick(Context c) {
+        if (Look.dot(c)) return "theme"; // nothing behind that Home: no photo is read, or kept in memory
         SharedPreferences p = c.getSharedPreferences("home", Context.MODE_PRIVATE);
         String prof = p.getString("profile", "main"), v = p.getString("wall_pick", "theme");
         if ("guest".equals(prof)) return "theme";
@@ -192,7 +193,7 @@ final class Hero extends FrameLayout {
             case "tvos/default": return -2; // drawn: the navy and amber aurora
             case "material/default": return -3; // drawn: Material Flow's plum with blobs
             case "minimal/light": return -8; // paper white
-            default: return t.equals("minimal") && !cleanWall ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
+            default: return t.equals("minimal") && !cleanWall || t.equals("nothing") ? -7 : 0; // Clean: today's ONCE photo; with its glow background near black
         }
     }
 
@@ -449,7 +450,7 @@ final class Hero extends FrameLayout {
     void context(android.graphics.drawable.Drawable art, String key) {
         if (Cfg.plain(getContext())) return;
         if (art == null) { context(null); return; }
-        String k = "app:" + key;
+        String k = artKey(key);
         contextual = k;
         prefetching = null; // focus landed: any queued prefetch is now stale
         updateAttributionView();
@@ -459,13 +460,16 @@ final class Hero extends FrameLayout {
         render(art, k, true);
     }
 
+    /** The same app looks different once its icons and banners are changed. */
+    private String artKey(String pkg) { return "app:" + pkg + ' ' + Pack.choice(getContext(), pkg); }
+
     private volatile String prefetching; // only the newest prefetch is worth doing
 
     /** Predictive focus (Lean Engine B3): prepare the next tile's background in the direction the viewer is moving,
      *  so the crossfade starts the moment focus lands there. Only fills the cache; never shows anything. */
     void prefetch(android.graphics.drawable.Drawable art, String key) {
         if (art == null || key == null || LiveTv.PKG.equals(key) || Cfg.plain(getContext())) return;
-        String k = "app:" + key;
+        String k = artKey(key);
         if (artCache.get(k) == null) { prefetching = k; render(art, k, false); }
     }
 
@@ -485,9 +489,9 @@ final class Hero extends FrameLayout {
 
     private void render(android.graphics.drawable.Drawable source, String k, boolean show) {
         // A private, mutated copy: drawing the dock tile's own banner on this thread while the UI thread draws it races.
-        android.graphics.drawable.Drawable.ConstantState cs = source.getConstantState();
-        if (cs == null) return; // cannot copy it safely off the UI thread: keep the current backdrop
-        final android.graphics.drawable.Drawable art = cs.newDrawable(getResources()).mutate();
+        android.graphics.drawable.Drawable.ConstantState cs = source.getConstantState(); final boolean drawn = source instanceof Pack.Stage; // made for this, and only here
+        if (cs == null && !drawn) return; // cannot copy it safely off the UI thread: keep the current backdrop
+        final android.graphics.drawable.Drawable art = drawn ? source : cs.newDrawable(getResources()).mutate();
         decoder.execute(() -> {
             if (show && !k.equals(contextual)) return;    // focus moved on while this waited: skip stale work
             if (!show && !k.equals(prefetching)) return;  // a newer prefetch replaced this one
@@ -497,6 +501,13 @@ final class Hero extends FrameLayout {
                 return;
             }
             tech.kousozo.tahoetv.core.DeviceProfile.Profile prof = DeviceProfiler.current(getContext());
+            if (drawn) { // sharp, and light: 0.9 MB, or 0.25 MB on small devices
+                boolean full = prof.getEnableHeroBlur(); Bitmap bm = Bitmap.createBitmap(full ? 640 : 480, full ? 360 : 270, full ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565);
+                art.setBounds(0, 0, bm.getWidth(), bm.getHeight()); art.draw(new android.graphics.Canvas(bm));
+                artCache.put(k, bm);
+                if (show) ui.post(() -> { if (k.equals(contextual)) crossfade(bm, k, prof.getHeroAnimMs() > 0); });
+                return;
+            }
             int sw = prof.getEnableHeroBlur() ? 160 : 240;
             int sh = prof.getEnableHeroBlur() ? 90 : 135;
             Bitmap b = Bitmap.createBitmap(sw, sh, prof.getEnableHeroBlur() ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565);

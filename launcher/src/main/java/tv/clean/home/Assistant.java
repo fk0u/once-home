@@ -46,7 +46,7 @@ final class Assistant extends FrameLayout implements Sheet {
         setBackgroundColor(0x99000000);
         LinearLayout bar = new LinearLayout(c);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackground(new GlassDrawable(Ui.dp(c, 34), Ui.GLASS_STRONG, d));
+        bar.setBackground(new GlassDrawable(Ui.dp(c, 34), Ui.glass(), d));
         bar.setPadding((int) (22 * d), (int) (20 * d), (int) (28 * d), (int) (20 * d));
         orb = new Orb(c);
         bar.addView(orb, new LinearLayout.LayoutParams((int) (64 * d), (int) (64 * d)));

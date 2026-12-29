@@ -20,8 +20,8 @@ final class Cfg {
     }
     private static boolean styleChecked;
 
-    /** The looks that can be picked for now: tvOS, Material Flow, Klasik and Clean. Ringkas and Mac show as "not available yet". */
-    static boolean styleOpen(String id) { return "tvos".equals(id) || "material".equals(id) || "classic".equals(id) || "minimal".equals(id); }
+    /** The looks that can be picked for now: tvOS, Material Flow, Klasik, Clean and Nothing. Ringkas and Mac show as "not available yet". */
+    static boolean styleOpen(String id) { return "tvos".equals(id) || "material".equals(id) || "classic".equals(id) || "minimal".equals(id) || "nothing".equals(id); }
 
     /** Clean's background: the wallpaper alone (the default), or black with a glow in the focused app's colour. */
     static boolean cleanWall(Context c) { return "wall".equals(p(c).getString("clean_bg", "wall")); }

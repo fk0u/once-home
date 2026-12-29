@@ -33,6 +33,7 @@ public abstract class Theme {
             case "compact": return new tv.clean.home.theme.compact.CompactTheme();
             case "mac": return new tv.clean.home.theme.mac.MacTheme();
             case "minimal": return new tv.clean.home.theme.minimal.MinimalTheme();
+            case "nothing": return new tv.clean.home.theme.nothing.NothingTheme();
             default: return new tv.clean.home.theme.tvos.TvosTheme();
         }
     }

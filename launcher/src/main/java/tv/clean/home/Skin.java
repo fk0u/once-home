@@ -18,8 +18,27 @@ final class Skin {
     private static final String CSS = "my_theme", UNDO = "my_theme_undo", ALL = "my_themes";
     private static String readCss = ""; private static MyTheme read;
 
-    /** The theme that is on, or null. */
+    private static MyTheme dark, light;
+    private static boolean picture;
+
+    /** ONCE Live is open inside Home: it lies over a picture, so it keeps the dark side. Says whether the colours have to be read again. */
+    static boolean picture(boolean on) { boolean turn = picture != on; picture = on; return turn && Ui.DOT; }
+
+    /** The colours every screen draws in when they are not the look's usual ones: the viewer's own theme, or those of the
+     *  Nothing look. Its light side is for Home and Home's pages; a screen over a picture (ONCE Live, the players) stays dark. */
     static MyTheme on(Context c) {
+        if (!"nothing".equals(Cfg.p(c).getString("home_style", "tvos"))) return mine(c);
+        if (!picture && home(c) && "light".equals(tv.clean.home.theme.Variant.of(c, "nothing"))) return light != null ? light : (light = MyTheme.nothing(true));
+        return dark != null ? dark : (dark = MyTheme.nothing(false));
+    }
+
+    private static boolean home(Context c) {
+        while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) c = ((android.content.ContextWrapper) c).getBaseContext();
+        return c instanceof Home;
+    }
+
+    /** The theme the viewer wrote or picked, or null. */
+    static MyTheme mine(Context c) {
         SharedPreferences p = Cfg.p(c);
         String css = p.getString(CSS, "");
         if (css.isEmpty()) return null;

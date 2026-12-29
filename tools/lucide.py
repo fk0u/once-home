@@ -18,11 +18,16 @@ def num(v): return float(v or 0)
 def fmt(x): return ("%.3f" % x).rstrip("0").rstrip(".")
 
 
+def plain(d):
+    """"m7 7 10 10" -> "m7 7l10 10": Android 6 drops the lines that follow a move without a command of their own."""
+    return re.sub(r"([mM])(\s*-?[\d.]+?(?:\s*,\s*|\s+|(?=-))-?(?:\d+\.?\d*|\.\d+))\s*,?\s*(?=[-.\d])", lambda m: m[1] + m[2] + ("l" if m[1] == "m" else "L"), d)
+
+
 def to_path(el):
     tag = el.tag.split("}")[-1]
     a = el.attrib
     if tag == "path":
-        return a["d"]
+        return plain(a["d"])
     if tag == "circle":
         cx, cy, r = num(a.get("cx")), num(a.get("cy")), num(a["r"])
         return f"M{fmt(cx - r)},{fmt(cy)} a{fmt(r)},{fmt(r)} 0 1,0 {fmt(2 * r)},0 a{fmt(r)},{fmt(r)} 0 1,0 {fmt(-2 * r)},0"

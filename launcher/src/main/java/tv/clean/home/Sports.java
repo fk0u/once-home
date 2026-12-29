@@ -21,15 +21,16 @@ final class Sports {
     static final long TTL = 30 * 60_000L;
     static final String API = "https://www.thesportsdb.com/api/v1/json/123/";
 
-    /** Leagues the free API answers for (checked 13 Dec 2026). Volleyball has no league there yet. */
+    /** Leagues the free API answers for (checked 24 Dec 2026). Volleyball: the Korean and Italian leagues; Proliga is not there. */
     static final String[][] LEAGUES = {
             {"4790", "Liga 1", "soccer"}, {"4328", "Premier League", "soccer"}, {"4335", "La Liga", "soccer"},
             {"4332", "Serie A", "soccer"}, {"4331", "Bundesliga", "soccer"}, {"4480", "Liga Champions", "soccer"},
             {"4387", "NBA", "basketball"}, {"5646", "BWF World Tour", "badminton"},
+            {"5756", "V-League Women", "volleyball"}, {"4544", "SuperLega", "volleyball"}, {"4584", "Serie A1 Women", "volleyball"},
     };
-    /** On until switched off: the home league, the most watched one abroad, basketball and badminton. */
+    /** On until switched off: the home league, the most watched one abroad, basketball, badminton and one volleyball league. */
     static boolean on(Context c, String id) {
-        boolean dflt = "4790".equals(id) || "4328".equals(id) || "4387".equals(id) || "5646".equals(id);
+        boolean dflt = "4790".equals(id) || "4328".equals(id) || "4387".equals(id) || "5646".equals(id) || "5756".equals(id);
         return Cfg.p(c).getBoolean("sport_" + id, dflt);
     }
 
@@ -52,6 +53,7 @@ final class Sports {
                 g.league = o.optString("league"); g.home = o.optString("home"); g.away = o.optString("away");
                 g.homeScore = o.optString("hs"); g.awayScore = o.optString("as"); g.event = o.optString("event");
                 g.at = o.optLong("at"); g.done = o.optBoolean("done");
+                if (g.done && !g.home.isEmpty() && g.homeScore.isEmpty()) continue; // over, but the source has no score (yet): nothing to tell
                 if (!g.done && g.at < System.currentTimeMillis() - 3 * 3_600_000L) continue; // "next" from an old answer is long over; one with no time cannot be told apart
                 out.add(g);
             }

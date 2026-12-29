@@ -86,7 +86,7 @@ public class MirrorActivity extends Activity implements MirrorSession.Screen, Su
     private String t(String key, Object... a) { return I18n.get(lang, key, a); }
 
     private void build() {
-        root = new FrameLayout(this); Ui.direction(root);
+        root = new FrameLayout(this); Ui.mirror(root);
         if (root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) root.setTextDirection(View.TEXT_DIRECTION_RTL); // "OK: …" and a phone's name in Latin letters start at the right too
         glow = new Glow(Ui.ACCENT); root.setBackground(glow);
         picture = new SurfaceView(this); picture.setVisibility(View.INVISIBLE); picture.getHolder().addCallback(this);

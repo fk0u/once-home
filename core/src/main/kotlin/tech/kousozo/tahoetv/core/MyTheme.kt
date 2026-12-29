@@ -75,6 +75,14 @@ data class MyTheme(
         val LAYOUTS = linkedMapOf("dock" to "tvos", "flow" to "material", "clean" to "minimal")
         val PARTS = listOf("greeting", "hero", "channels", "clock", "widgets")
         val FONTS = listOf("quicksand", "outfit", "system", "serif")
+
+        /** The colours of the built-in Nothing look, on every screen: black or paper white, and one red. */
+        @JvmStatic fun nothing(light: Boolean): MyTheme {
+            val page = if (light) 0xFFEFEFED.toInt() else 0xFF shl 24; val ink = if (light) 0xFF111112.toInt() else WHITE; val red = 0xFFD71921.toInt()
+            return MyTheme("Nothing", "nothing", red, WHITE, ink, 1.08f, listOf(page), surface = if (light) WHITE else 0xFF1B1B1D.toInt(), radius = 28, buttonRadius = 36,
+                button = ink, onButton = if (light) WHITE else 0xFF111112.toInt(), text = ink, live = red, font = "outfit")
+        }
+
         private const val WHITE = 0xFFFFFFFF.toInt(); private const val DARK = 0xFF15100D.toInt()
 
         @JvmStatic fun parse(css: String?): Result {

@@ -27,6 +27,36 @@ object CountryCatalog {
             CityOption("Balikpapan", "Kalimantan Timur", -1.2379, 116.8529, "Asia/Makassar"),
             CityOption("Yogyakarta", "DI Yogyakarta", -7.7956, 110.3695, "Asia/Jakarta"),
             CityOption("Jayapura", "Papua", -2.5916, 140.6690, "Asia/Jayapura"),
+            CityOption("Samarinda", "Kalimantan Timur", -0.5022, 117.1536, "Asia/Makassar"),
+            CityOption("Banda Aceh", "Aceh", 5.5483, 95.3238, "Asia/Jakarta"),
+            CityOption("Padang", "Sumatera Barat", -0.9471, 100.4172, "Asia/Jakarta"),
+            CityOption("Pekanbaru", "Riau", 0.5071, 101.4478, "Asia/Jakarta"),
+            CityOption("Batam", "Kepulauan Riau", 1.1301, 104.0529, "Asia/Jakarta"),
+            CityOption("Tanjungpinang", "Kepulauan Riau", 0.9188, 104.4665, "Asia/Jakarta"),
+            CityOption("Jambi", "Jambi", -1.6101, 103.6131, "Asia/Jakarta"),
+            CityOption("Palembang", "Sumatera Selatan", -2.9761, 104.7754, "Asia/Jakarta"),
+            CityOption("Pangkalpinang", "Kepulauan Bangka Belitung", -2.1316, 106.1169, "Asia/Jakarta"),
+            CityOption("Bengkulu", "Bengkulu", -3.7928, 102.2608, "Asia/Jakarta"),
+            CityOption("Bandar Lampung", "Lampung", -5.4500, 105.2667, "Asia/Jakarta"),
+            CityOption("Serang", "Banten", -6.1201, 106.1503, "Asia/Jakarta"),
+            CityOption("Tangerang", "Banten", -6.1783, 106.6319, "Asia/Jakarta"),
+            CityOption("Depok", "Jawa Barat", -6.4025, 106.7942, "Asia/Jakarta"),
+            CityOption("Bekasi", "Jawa Barat", -6.2383, 106.9756, "Asia/Jakarta"),
+            CityOption("Bogor", "Jawa Barat", -6.5971, 106.8060, "Asia/Jakarta"),
+            CityOption("Surakarta", "Jawa Tengah", -7.5755, 110.8243, "Asia/Jakarta"),
+            CityOption("Malang", "Jawa Timur", -7.9666, 112.6326, "Asia/Jakarta"),
+            CityOption("Pontianak", "Kalimantan Barat", -0.0263, 109.3425, "Asia/Jakarta"),
+            CityOption("Palangka Raya", "Kalimantan Tengah", -2.2161, 113.9135, "Asia/Jakarta"),
+            CityOption("Banjarmasin", "Kalimantan Selatan", -3.3186, 114.5944, "Asia/Makassar"),
+            CityOption("Tanjung Selor", "Kalimantan Utara", 2.8375, 117.3653, "Asia/Makassar"),
+            CityOption("Mataram", "Nusa Tenggara Barat", -8.5833, 116.1167, "Asia/Makassar"),
+            CityOption("Kupang", "Nusa Tenggara Timur", -10.1772, 123.6070, "Asia/Makassar"),
+            CityOption("Manado", "Sulawesi Utara", 1.4748, 124.8421, "Asia/Makassar"),
+            CityOption("Gorontalo", "Gorontalo", 0.5435, 123.0568, "Asia/Makassar"),
+            CityOption("Palu", "Sulawesi Tengah", -0.8917, 119.8707, "Asia/Makassar"),
+            CityOption("Kendari", "Sulawesi Tenggara", -3.9985, 122.5130, "Asia/Makassar"),
+            CityOption("Ambon", "Maluku", -3.6954, 128.1814, "Asia/Jayapura"),
+            CityOption("Sorong", "Papua Barat Daya", -0.8762, 131.2558, "Asia/Jayapura"),
         ),
         "US" to listOf(
             CityOption("New York", "New York", 40.7128, -74.0060, "America/New_York"),
@@ -238,6 +268,12 @@ object CountryCatalog {
     fun suggestedCities(country: String, language: String = "en"): List<CityOption> {
         val cc = Region.country(country) ?: Region.HOME
         return CITIES[cc].orEmpty()
+    }
+
+    /** The places above whose name or region has [q] in it: what a search still finds without internet. */
+    fun find(q: String, country: String?): List<CityOption> {
+        val word = q.trim().lowercase(); if (word.length < 2) return emptyList()
+        return suggestedCities(country.orEmpty()).filter { word in it.city.lowercase() || word in it.region.lowercase() }
     }
 
     /** The first city on the [device]'s clock, e.g. Makassar for a phone set to +8 in Indonesia. Null when we know none there

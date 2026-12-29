@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.TimeZone;
 import org.json.JSONObject;
 import tech.kousozo.tahoetv.core.I18n;
+
 /**
  * Clean: the wallpaper, a large clock in the middle and one dock of app icons. Everything else is one step away: Control
  * Center behind the single button at the top right, ONCE's settings and the App library at the end of the dock, and, when
@@ -51,9 +52,9 @@ import tech.kousozo.tahoetv.core.I18n;
  * model, like the rest of Home: the remote's keys come here from Home while this look is on and no sheet, profile picker
  * or ONCE Live screen is open.
  */
-final class CleanHome extends FrameLayout {
+class CleanHome extends FrameLayout {
     static final int MAX = 10; // apps in the dock; the App library has them all
-    private float grow() { return own != null ? own.getFocusScale() : 1.2f; } // of the focused icon
+    float grow() { return own != null ? own.getFocusScale() : 1.2f; } // of the focused icon
 
     final Home h;
     final float u;
@@ -87,11 +88,12 @@ final class CleanHome extends FrameLayout {
         u = W / 960f;
         lang = TvViewer.get(h).getLanguage();
         setClipChildren(false);
-        variant = tv.clean.home.theme.Variant.of(h, "minimal");
-        light = "light".equals(variant); own = Skin.on(h);
-        plain = Cfg.cleanWall(h) && !"kids".equals(variant);
-        wall = plain && !light;
-        if (!wall) setBackgroundColor(light ? 0xFFF3F2EF : "kids".equals(variant) ? 0xFF0D1A2E : Color.BLACK); // Light: paper white; Kids: night blue
+        boolean dot = this instanceof NothingHome;
+        variant = tv.clean.home.theme.Variant.of(h, dot ? "nothing" : "minimal");
+        light = "light".equals(variant) && !dot; own = Skin.on(h);
+        plain = dot || Cfg.cleanWall(h) && !"kids".equals(variant);
+        wall = plain && !light && !dot;
+        if (!wall) setBackgroundColor(dot ? own.getBase().get(0) : light ? 0xFFF3F2EF : "kids".equals(variant) ? 0xFF0D1A2E : Color.BLACK); // Light: paper white; Kids: night blue
         ambient = new View(h);
         ambient.setAlpha(0f);
         if (wall) { // an even, light shade: enough for the clock and the dock on a bright picture
@@ -121,7 +123,7 @@ final class CleanHome extends FrameLayout {
 
     TextView text(float sp, int wght, int color, float spacing) {
         TextView t = new TextView(h);
-        t.setTypeface(Ui.font(h, wght));
+        t.setTypeface(Ui.face(h, sp * 2, wght));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u * Ui.textScale(h));
         t.setTextColor(ink(color));
         t.setLetterSpacing(spacing);
@@ -130,7 +132,7 @@ final class CleanHome extends FrameLayout {
     }
     // ------------------------------------------------------------------ the clock
 
-    private void buildClock() {
+    void buildClock() {
         mid = new LinearLayout(h); mid.setOrientation(LinearLayout.VERTICAL); mid.setGravity(Gravity.CENTER_HORIZONTAL); mid.setClipChildren(false);
         greet = text(16, 500, 0xE6FFFFFF, 0.01f); greet.setSingleLine(true); greet.setEllipsize(TextUtils.TruncateAt.END);
         mid.addView(greet, new LinearLayout.LayoutParams(-2, -2));
@@ -157,7 +159,7 @@ final class CleanHome extends FrameLayout {
 
     // ------------------------------------------------------------------ top right
 
-    private void buildTop() {
+    void buildTop() {
         pills = new LinearLayout(h); pills.setClipChildren(false); pills.setClipToPadding(false);
         LayoutParams lp = new LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT); lp.topMargin = (int) px(28); lp.rightMargin = (int) px(40);
         addView(pills, lp);
@@ -174,7 +176,7 @@ final class CleanHome extends FrameLayout {
         for (TextView t : pillViews) stylePill(t, false);
     }
 
-    private TextView pill(int icon, Runnable action) {
+    TextView pill(int icon, Runnable action) {
         TextView t = text(15, 500, 0xFFFFFFFF, 0f);
         if (icon != 0) {
             Drawable d = h.getDrawable(icon).mutate(); int s = (int) px(19); d.setBounds(0, 0, s, s);
@@ -191,7 +193,7 @@ final class CleanHome extends FrameLayout {
     }
 
     ImageView avatar;
-    private void avatarPill() {
+    void avatarPill() {
         TextView t = pill(0, h::showProfiles); // a button for focus; the photo sits on it
         t.setContentDescription(I18n.get(lang, "tv.cc_switch_profile"));
         avatar = Avatar.view(h, (int) (34 * u / h.getResources().getDisplayMetrics().density), !h.guest() && !h.kids());
@@ -199,7 +201,7 @@ final class CleanHome extends FrameLayout {
     }
 
     /** A round frosted button, solid when focused. */
-    private void stylePill(TextView t, boolean focused) {
+    void stylePill(TextView t, boolean focused) {
         GradientDrawable g = new GradientDrawable();
         int c = own != null ? (focused ? own.getButtonInk() : own.getText()) : light ? (focused ? 0xFFFFFFFF : 0xFF15171C) : focused ? 0xFF111111 : 0xFFFFFFFF;
         g.setColor(focused ? (own != null ? own.getButtonFill() : light ? 0xFF15171C : 0xF5FFFFFF) : light ? 0xCCFFFFFF : own != null ? Ui.a(own.getGlass() ? 0x99 : 0xFF, own.getSurface()) : 0x4D1C1C20);
@@ -212,7 +214,7 @@ final class CleanHome extends FrameLayout {
 
     // ------------------------------------------------------------------ Game Day: one line over the dock
 
-    private void buildSports() {
+    void buildSports() {
         sportPanel = new LinearLayout(h); sportPanel.setGravity(Gravity.CENTER_VERTICAL); sportPanel.setVisibility(GONE);
         sportPanel.setPadding((int) px(14), (int) px(7), (int) px(18), (int) px(7));
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(18)); g.setColor(light ? 0xB3FFFFFF : 0x40101014); sportPanel.setBackground(g);
@@ -227,7 +229,7 @@ final class CleanHome extends FrameLayout {
 
     // ------------------------------------------------------------------ the dock
 
-    private void buildDock() {
+    void buildDock() {
         dock = new FrameLayout(h); dock.setClipChildren(false);
         addView(dock, new LayoutParams(-1, -1));
         band = new View(h);
@@ -236,18 +238,25 @@ final class CleanHome extends FrameLayout {
         dockTop = H - px(110);
     }
 
-    private App extra(String key, int icon, Runnable act) { App x = new App(); x.name = I18n.get(lang, key); x.icon = icon; x.act = act; x.color = 0xFF6E7781; return x; }
+    App extra(String key, int icon, Runnable act) { App x = new App(); x.name = I18n.get(lang, key); x.icon = icon; x.act = act; x.color = 0xFF6E7781; return x; }
 
-    /** The home apps (Home's dock list) in their saved order, then Settings and the App library. Called whenever Home reloads its apps. */
-    void setApps(List<Home.App> list) {
+    /** Reads the places of the dock from [list]; returns the package that had the focus. */
+    String read(List<Home.App> list) {
         String keep = index < apps.size() && apps.get(index).a != null ? apps.get(index).a.pkg : null;
         apps.clear();
         for (Home.App a : list) {
-            if (apps.size() == MAX) break;
+            if (apps.size() == most()) break;
             App x = new App(); x.a = a; x.color = vivid(a); x.name = a.module == null ? a.label : a.label + "  ·  " + I18n.get(lang, "common.install"); apps.add(x);
         }
+        if (this instanceof NothingHome && MyMedia.offered(h)) apps.add(extra("media.title", R.drawable.ic_image, () -> h.openSheet(new MyMedia(h))));
         if (!h.kids()) apps.add(extra("tv.clean_settings", R.drawable.ic_settings, () -> h.openSheet(new Pengaturan(h))));
         apps.add(extra("tv.clean_library", R.drawable.ic_layout_grid, this::openLibrary));
+        return keep;
+    }
+
+    /** The home apps (Home's dock list) in their saved order, then Settings and the App library. Called whenever Home reloads its apps. */
+    void setApps(List<Home.App> list) {
+        String keep = read(list);
         dock.removeAllViews(); cards.clear(); raised.clear();
         int n = apps.size();
         float pad = px(13), gap = px(13);
@@ -287,18 +296,18 @@ final class CleanHome extends FrameLayout {
         post(() -> render(false));
     }
 
-    private void put(View v, float x, float y, float w, float hgt) {
+    void put(View v, float x, float y, float w, float hgt) {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(w), Math.round(hgt), Gravity.TOP | Gravity.LEFT); lp.leftMargin = Math.round(x); lp.topMargin = Math.round(y); dock.addView(v, lp);
     }
 
     private static final Map<String, Drawable> SQUARES = new HashMap<>();
     /** The app's own icon filling a square, drawn off the main thread and kept. */
-    private void square(Home.App a, ImageView into) {
-        Drawable d = SQUARES.get(a.pkg);
+    void square(Home.App a, ImageView into) {
+        String key = a.pkg + ' ' + Pack.style(h, a.pkg); Drawable d = SQUARES.get(key);
         if (d != null) { into.setImageDrawable(d); return; }
         Net.local.execute(() -> {
             Drawable raw = HomeDock.rawIcon(h, h.getPackageManager(), a), s = Tile.square(h, raw == null ? a.banner : raw);
-            h.ui.post(() -> { SQUARES.put(a.pkg, s); into.setImageDrawable(s); });
+            h.ui.post(() -> { SQUARES.put(key, s); into.setImageDrawable(s); });
         });
     }
 
@@ -328,8 +337,8 @@ final class CleanHome extends FrameLayout {
     }
 
     /** Views currently raised. A move of the focus changes two of them; animating all would cost most of the frame on slow boxes. */
-    private final java.util.Set<View> raised = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
-    private boolean turned(View v, boolean on) { return on ? raised.add(v) : raised.remove(v); }
+    final java.util.Set<View> raised = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    boolean turned(View v, boolean on) { return on ? raised.add(v) : raised.remove(v); }
 
     int glowColor = 0; ValueAnimator glowAnim;
     /** A 480 x 270 white radial mask stretched over the screen and tinted, like the reference: one texture, recoloured. */
@@ -406,10 +415,10 @@ final class CleanHome extends FrameLayout {
         render(true);
     }
 
-    private void launch(int i) { App x = apps.get(i); if (x.act != null) x.act.run(); else h.launch(x.a.launch, x.a, null); }
+    void launch(int i) { App x = apps.get(i); if (x.act != null) x.act.run(); else h.launch(x.a.launch, x.a, null); }
 
     /** Home's app menu (move, remove from Home, app info) for this app. */
-    private void appMenu(int i) {
+    void appMenu(int i) {
         int di = apps.get(i).a == null ? -1 : h.dock.indexOf(apps.get(i).a);
         if (di < 0) return;
         h.row = 0; h.col = di;
@@ -427,8 +436,8 @@ final class CleanHome extends FrameLayout {
         Locale loc = Locale.forLanguageTag(lang);
         Calendar now = Calendar.getInstance(tz);
         String name = h.guest() || h.kids() ? "" : Cfg.s(h, "user_name", R.string.user_name);
-        String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY));
-        greet.setText(name.isEmpty() || "kids".equals(variant) ? hello : hello + ", " + name);
+        String hello = "kids".equals(variant) ? I18n.get(lang, "tv.greet_kids") : I18n.greeting(lang, now.get(Calendar.HOUR_OF_DAY), name);
+        greet.setText(hello);
         greet.setVisibility(c.getBoolean("min_greet", true) ? VISIBLE : INVISIBLE);
         String pat = Acct.clockPattern(h, false);
         boolean twelve = pat.contains("h") && !pat.contains("H");
@@ -542,8 +551,16 @@ final class CleanHome extends FrameLayout {
         h.themeShow(false);
     }
 
+    View[] parts() { return new View[]{mid, pills, sportPanel, dock}; }
+    /** The colour of the App library's page. */
+    int paper() { return light ? 0xF7F3F2EF : own != null ? Ui.a(0xF2, own.getSurface()) : 0xE00B0B0E; }
+    /** The most apps that fit beside the pages of its own. */
+    int most() { return MAX; }
+    /** The corner of an icon [size] wide. */
+    float corner(float size) { return size * 0.25f; }
+
     /** The Home steps aside while the library is open. */
-    private void rest(float a) { for (View v : new View[]{mid, pills, sportPanel, dock}) v.animate().alpha(a).setDuration(Ui.motion(h) > 0 ? 180 : 0).start(); }
+    private void rest(float a) { for (View v : parts()) v.animate().alpha(a).setDuration(Ui.motion(h) > 0 ? 180 : 0).start(); }
 
     void closeLibrary() {
         if (library == null) return;
@@ -569,18 +586,18 @@ final class CleanHome extends FrameLayout {
             float u = c.u, big = Math.min(1.25f, Ui.textScale(c.h));
             left = 56 * u; top = 88 * u; cw = (c.W - 2 * left) / COLS; icon = 68 * u; ch = icon + (26 + 34 * big) * u;
             panel = new FrameLayout(c.h);
-            panel.setBackgroundColor(c.light ? 0xF7F3F2EF : c.own != null ? Ui.a(0xF2, c.own.getSurface()) : 0xE00B0B0E);
+            panel.setBackgroundColor(c.paper());
             panel.setClickable(true); // a click between the icons never reaches the dock underneath
             TextView title = c.text(26, 600, 0xFFFFFFFF, -0.01f); title.setText(I18n.get(c.lang, "tv.clean_library"));
             FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2); tl.leftMargin = (int) (left + 12 * u); tl.topMargin = (int) (28 * u); panel.addView(title, tl);
             TextView hint = c.text(13, 400, 0x99FFFFFF, 0f); hint.setText(I18n.get(c.lang, "tv.clean_lib_hint"));
-            FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2); nl.leftMargin = tl.leftMargin; nl.topMargin = (int) (60 * u); panel.addView(hint, nl);
+            FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2); nl.leftMargin = tl.leftMargin; nl.topMargin = (int) ((Ui.DOTS ? 64 : 60) * u); panel.addView(hint, nl);
             count = c.text(14, 500, 0xB3FFFFFF, 0f);
             FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT); ol.rightMargin = (int) (left + 12 * u); ol.topMargin = (int) (38 * u); panel.addView(count, ol);
             view = new FrameLayout(c.h); // what is off the page is cut under the title
             FrameLayout.LayoutParams vl = new FrameLayout.LayoutParams(-1, -1); vl.topMargin = (int) top; panel.addView(view, vl);
             grid = new FrameLayout(c.h); grid.setClipChildren(false);
-            hl = new Glass(c.h, u); hl.setRadius(icon * 0.25f * 1.12f);
+            hl = new Glass(c.h, u); hl.setRadius(c.corner(icon) * 1.12f);
             empty = c.text(16, 500, 0xB3FFFFFF, 0f); empty.setText(I18n.get(c.lang, "tv.clean_lib_empty")); empty.setVisibility(GONE);
             panel.addView(empty, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             c.addView(panel, new LayoutParams(-1, -1));
@@ -609,7 +626,7 @@ final class CleanHome extends FrameLayout {
         private void item(int i) {
             Home.App a = all.get(i); float u = c.u, x = left + (i % COLS) * cw, y = (i / COLS) * ch + 14 * u;
             FrameLayout card = new FrameLayout(c.h); ImageView img = new ImageView(c.h); img.setScaleType(ImageView.ScaleType.FIT_XY);
-            card.addView(img, new FrameLayout.LayoutParams(-1, -1)); card.setBackgroundColor(0x1FFFFFFF); Ui.clip(card, icon * 0.25f);
+            card.addView(img, new FrameLayout.LayoutParams(-1, -1)); card.setBackgroundColor(c.ink(0x1FFFFFFF)); Ui.clip(card, c.corner(icon));
             if (a.module != null) card.setAlpha(0.6f); // not on the TV yet
             c.square(a, img); // drawn off the main thread, kept for the dock too
             card.setContentDescription(a.label);
@@ -719,15 +736,16 @@ final class CleanHome extends FrameLayout {
             try {
                 TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
                 if (tim == null) return out;
+                boolean named = android.os.Build.VERSION.SDK_INT >= 24; // Android 6 has no names or hiding of the viewer's own
                 for (TvInputInfo info : tim.getTvInputList()) {
-                    if (!info.isPassthroughInput() || info.isHidden(c) || info.getParentId() != null) continue;
+                    if (!info.isPassthroughInput() || info.getParentId() != null || named && info.isHidden(c)) continue;
                     Input in = new Input();
                     in.id = info.getId();
                     in.hdmi = info.getType() == TvInputInfo.TYPE_HDMI;
                     CharSequence l = info.loadLabel(c);
                     String label = l == null ? info.getId() : l.toString();
                     if (in.hdmi && !label.toUpperCase(Locale.ROOT).contains("HDMI")) label = "HDMI " + label;
-                    CharSequence custom = info.loadCustomLabel(c);
+                    CharSequence custom = named ? info.loadCustomLabel(c) : null;
                     if (custom != null && custom.length() > 0 && !"null".equals(custom.toString()) && !custom.toString().equals(label)) label = custom + " · " + label;
                     in.label = label;
                     in.state = in.hdmi ? tim.getInputState(in.id) : -1;

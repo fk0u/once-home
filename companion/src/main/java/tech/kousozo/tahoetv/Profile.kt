@@ -460,7 +460,10 @@ fun ProfileScreen() {
                             .onSuccess { open(c, it) }.onFailure { Toast.makeText(c, it.message, Toast.LENGTH_LONG).show() }
                     }
                 }
-                if (BuildConfig.TV_INSTALL) MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                if (BuildConfig.TV_INSTALL) {
+                    MenuRow(Icons.Rounded.Download, I18n.get(lang, "tv.install_on_tv")) { Nav.page = "setup" }
+                    MenuRow(Icons.Rounded.CleaningServices, I18n.get(lang, "tidy.title")) { Nav.page = "tidy" }
+                }
             }
             // always shown: in a public build (no address compiled in) the Account screen is where the owner types the server address
             MenuGroup(tech.kousozo.tahoetv.core.AccountText.get(lang, "title")) {
@@ -1488,7 +1491,7 @@ fun NavPage(page: String) {
         "gamepad" -> PadPage(gamepad = true)
         "recap" -> RecapPage()
         "explore" -> { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { CategoriesScreen() } }
-        "setup" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }) } }
+        "setup", "tidy" -> if (!BuildConfig.TV_INSTALL) LaunchedEffect(Unit) { Nav.back() } else { BackHandler { Nav.back() }; Box(Modifier.fillMaxSize().background(Tahoe.Bg)) { SetupScreen(onExit = { Nav.back() }, tidy = Nav.page == "tidy") } }
         "arcade" -> { BackHandler { Nav.back() }; ArcadeScreen(onClose = { Nav.back() }) }
     }
 }

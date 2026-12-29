@@ -63,7 +63,7 @@ flowchart TB
 | `server/` | Node.js 22, SQLite, no npm dependencies | n/a | Control plane at `once.kousozo.tech/api` |
 | `website/` | Next.js (TypeScript), static export | n/a | Landing page, `/watch`, `/play`, `/admin` |
 | `data/` | JSON, M3U | n/a | Curated channels, `health/status.json` |
-| `tools/` | Python, shell | n/a | `tv.py` (ADB), `disable.sh` (safe debloat), `health_sentinel.py`, `lean-budget.sh`, art scripts |
+| `tools/` | Python, shell | n/a | `tv.py` (ADB), `debloat.sh` (safe debloat), `health_sentinel.py`, `lean-budget.sh`, art scripts |
 
 Logic used by more than one app belongs in `:core`, with tests. `:core` has no Android APIs.
 

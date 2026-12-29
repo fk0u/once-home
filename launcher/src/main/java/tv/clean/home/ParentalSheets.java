@@ -164,7 +164,7 @@ final class ParentalSheets {
             t.setText(it.title); t.setTag("t"); t.setGravity(Gravity.CENTER);
             t.setMinHeight((int) (52 * d));
             t.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
-            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(0x1FFFFFFF));
+            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(Ui.w(0x1FFFFFFF)));
             return t;
         }
 
@@ -288,7 +288,7 @@ final class ParentalSheets {
             t.setText(it.title); t.setTag("t"); t.setGravity(Gravity.CENTER);
             t.setMinHeight((int) (48 * d));
             t.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
-            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(0x1FFFFFFF));
+            t.setBackground(Look.face(getContext(), Ui.dp(getContext(), 20)).base(Ui.w(0x1FFFFFFF)));
             return t;
         }
 

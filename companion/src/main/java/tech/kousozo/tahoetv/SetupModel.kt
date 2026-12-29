@@ -17,6 +17,7 @@ import org.json.JSONObject
 import tech.kousozo.tahoetv.core.InstallProblem
 import tech.kousozo.tahoetv.core.Installer
 import tech.kousozo.tahoetv.core.Scan
+import tech.kousozo.tahoetv.core.Tidy
 import tech.kousozo.tahoetv.core.TvAdb
 import tech.kousozo.tahoetv.core.Web
 
@@ -24,7 +25,7 @@ import tech.kousozo.tahoetv.core.Web
  *  launcher, make it Home, pair this phone → optionally switch debugging off. Also "restore" for a TV running Tahoe.
  *  Lives in a ViewModel so rotating the phone mid-install doesn't lose anything. */
 class SetupModel(app: Application) : AndroidViewModel(app) {
-    enum class Step { Scan, Guide, Connect, Info, Personal, Apply, Done, Restore }
+    enum class Step { Scan, Guide, Connect, Info, Personal, Apply, Done, Restore, Tidy }
 
     private val ctx get() = getApplication<Application>()
     private val prefs = app.getSharedPreferences("setup", 0)
@@ -71,6 +72,16 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
     var tvLogSending by mutableStateOf(false); private set
     var tvLogResult by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
+
+    // "Make room on the TV": the same finding and connecting, then [Tidy] instead of an install
+    /** The page was opened to make room, not to install. */
+    var tidying by mutableStateOf(false); private set
+    val tidyApps = mutableStateListOf<Tidy.App>()
+    var room by mutableStateOf<Tidy.Room?>(null); private set
+    /** The app (or "" for the caches, "*" for all) being worked on. */
+    var tidyBusy by mutableStateOf<String?>(null); private set
+    /** What to say under an app, by package; "" is the caches row. */
+    val tidyNote = mutableStateMapOf<String, String>()
 
     init { scan() }
 
@@ -120,7 +131,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
                     dock.clear()
                     dock.addAll(prefs.getString("dock", "com.google.android.youtube.tv,com.netflix.ninja,com.spotify.tv.android")!!
                         .split(',').filter { it in apps })
-                    step = Step.Info
+                    if (tidying) { step = Step.Tidy; readTidy() } else step = Step.Info
                 }
             } catch (e: Exception) {
                 val why = InstallProblem.of(e)
@@ -134,7 +145,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
 
     private fun open(h: String) = Installer.connect(h, java.io.File(ctx.filesDir, "adb"))
 
-    fun back() { when (step) { Step.Personal -> step = Step.Info; Step.Info, Step.Connect, Step.Guide -> scan(); else -> {} } }
+    fun back() { when (step) { Step.Personal -> step = Step.Info; Step.Info, Step.Connect, Step.Guide, Step.Tidy -> scan(); else -> {} } }
     fun next() { personalised = true; step = Step.Personal }
     fun review() { step = Step.Info }
 
@@ -239,6 +250,40 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
             finally { withContext(Dispatchers.Main) { tvLogSending = false } }
         }
     }
+
+    // ---------------------------------------------------------------- make room
+    /** Straight to the TV this phone already knows; any other TV is one Back away. */
+    fun openTidy() { tidying = true; Sync.devices(ctx).active()?.host?.takeIf { it.isNotBlank() }?.let(::connect) ?: scan() }
+    fun leaveTidy() { tidying = false; scan() }
+
+    private fun tidy(what: String, work: suspend (Tidy) -> Unit) {
+        val t = tv ?: return
+        if (tidyBusy != null) return
+        tidyBusy = what; problem = null
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val d = Tidy(t); work(d)
+                val apps = d.apps(); val r = d.room()
+                withContext(Dispatchers.Main) { tidyApps.clear(); tidyApps.addAll(apps); room = r }
+            } catch (e: Exception) { withContext(Dispatchers.Main) { problem = InstallProblem.of(e) } }
+            finally { withContext(Dispatchers.Main) { tidyBusy = null } }
+        }
+    }
+
+    fun readTidy() { tidyApps.clear(); tidyNote.clear(); room = null; tidy("*") {} }
+
+    /** Off or on, one after the other; what ONCE switched off is remembered per TV, so Restore TV brings it back too. */
+    fun setTidy(pkgs: List<String>, on: Boolean) = tidy(pkgs.singleOrNull() ?: "*") { d ->
+        val key = "disabled_" + tv!!.serial
+        for (p in pkgs) {
+            val say = if (on) { if (d.on(p)) null else "tidy.refused" } else when (d.off(p)) { Tidy.Off.Done -> null; Tidy.Off.Needed -> "tidy.needed"; Tidy.Off.Refused -> "tidy.refused" }
+            val was = prefs.getStringSet(key, emptySet())!!
+            if (say == null) prefs.edit().putStringSet(key, if (on) was - p else was + p).apply()
+            withContext(Dispatchers.Main) { if (say == null) tidyNote.remove(p) else tidyNote[p] = say }
+        }
+    }
+
+    fun trimCaches() = tidy("") { d -> d.trim(); withContext(Dispatchers.Main) { tidyNote[""] = "tidy.trimmed" } }
 
     // ---------------------------------------------------------------- restore
     fun restore() {

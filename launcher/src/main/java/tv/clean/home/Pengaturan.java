@@ -76,8 +76,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
         panel.setPadding(px(44), px(boxed ? 44 : 6), px(44), px(44)); panel.setClipChildren(false);
         ScrollView sv = new ScrollView(h); sv.setVerticalScrollBarEnabled(false);
         if (boxed) {
-            GradientDrawable pb = new GradientDrawable(); pb.setColor(look == Look.CLEAN ? 0x33000000 : 0x0FFFFFFF); pb.setCornerRadius(px(40));
-            if (look == Look.TVOS) pb.setStroke(Math.max(1, px(1)), 0x1AFFFFFF);
+            GradientDrawable pb = new GradientDrawable(); pb.setColor(Look.dot(h) ? 0 : look == Look.CLEAN ? 0x33000000 : Ui.w(0x0FFFFFFF)); pb.setCornerRadius(px(40));
+            if (look == Look.TVOS) pb.setStroke(Math.max(1, px(1)), Ui.w(0x1AFFFFFF));
             sv.setBackground(pb); Ui.clip(sv, px(40));
         }
         sv.addView(panel, new ScrollView.LayoutParams(-1, -2));
@@ -106,7 +106,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
         for (int i = 0; i < navItems.length; i++) {
             TextView t = navItems[i]; boolean f = t.isFocused(), sel = i == section;
             Look.Face face = (Look.Face) t.getBackground();
-            if (look == Look.TVOS) face.base(sel ? 0x24FFFFFF : 0); // tvOS: a quiet grey, no tint
+            if (look == Look.TVOS) face.base(sel ? Ui.w(0x24FFFFFF) : 0); // tvOS: a quiet grey, no tint
             face.set(f, sel && look != Look.CLASSIC && look != Look.TVOS);
             int ink = f ? Look.ink(home, true, false) : Ui.a(sel ? 0xFF : 0xC4, Ui.TEXT);
             t.setTextColor(ink);
@@ -182,8 +182,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
             boolean sel = id.equals(cur);
             LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
             c.setPadding(px(8), px(28), px(8), px(28));
-            TextView a = tv("Aa", aa[i], 600, sel ? 0xFF1C1613 : Ui.TEXT);
-            TextView n = tv(I18n.get(lang, names[i]), 24, 400, sel ? 0xFF1C1613 : Ui.TEXT);
+            TextView a = tv("Aa", aa[i], 600, sel ? Ui.w(0xFF1C1613) : Ui.TEXT);
+            TextView n = tv(I18n.get(lang, names[i]), 24, 400, sel ? Ui.w(0xFF1C1613) : Ui.TEXT);
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); c.addView(a, al); LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.topMargin = px(12); c.addView(n, nl);
             c.setBackground(card(sel, false));
             c.setFocusable(true); c.setFocusableInTouchMode(true); c.setClickable(true);
@@ -196,10 +196,11 @@ final class Pengaturan extends FrameLayout implements Sheet {
         lookCards();
         themeRow(); // the viewer's own theme, over any of the looks
         if (!Home.minimal(home)) dockRow(); // Clean shows every Home app in its grid: no dock size to pick
-        if (!"material".equals(cfg.getString("home_style", "tvos"))) toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first (Material Flow has one Home)
+        if (Look.dot(home)) toggleRow(I18n.get(lang, "tv.clean_mono"), I18n.get(lang, "tv.clean_mono_sub"), "clean_mono", true);
+        if (!"material".equals(cfg.getString("home_style", "tvos")) && !Look.dot(home)) toggleRow(I18n.get(lang, "tv.content_first"), I18n.get(lang, "tv.content_first_sub"), "content_first", false); // v2 Home: what's on first (Material Flow has one Home)
         photoRow();
         appArtRow(); // app icons drawn in the look's style, or the apps' own banners
-        if (Home.minimal(home)) minimalRows(); // Minimal's own options, only while that look is on
+        if (Home.minimal(home) && !Look.dot(home)) minimalRows(); // Minimal's own options, only while that look is on
         if (!home.kids()) linkRow(I18n.get(lang, "mod.title"), I18n.get(lang, "mod.row_sub"), () -> { home.closeSheet(); home.openSheet(new ModuleBoard(home)); });
         widgetRows(); // which side, what size: only while the theme shows widgets
         // simple mode lives in the viewer settings, the rest in the shared prefs
@@ -259,8 +260,8 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private GradientDrawable card(boolean selected, boolean focused) {
         GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(28));
-        g.setColor(selected ? look == Look.FLOW ? Flow.LILAC : 0xFFFFFFFF : look == Look.FLOW ? Flow.SURFACE : 0x14FFFFFF); if (look == Look.CLASSIC) g.setCornerRadius(px(6));
-        if (focused) g.setStroke(px(5), look == Look.FLOW ? selected ? 0xFFFFFFFF : Flow.LILAC : look == Look.CLASSIC ? 0xFF3E8BE4 : selected ? Ui.ACCENT : 0xFFFFFFFF);
+        g.setColor(selected ? look == Look.FLOW ? Flow.LILAC : Ui.w(0xFFFFFFFF) : look == Look.FLOW ? Flow.SURFACE : Ui.w(0x14FFFFFF)); if (look == Look.CLASSIC) g.setCornerRadius(px(6));
+        if (focused) g.setStroke(px(5), look == Look.FLOW ? selected ? Ui.w(0xFFFFFFFF) : Flow.LILAC : look == Look.CLASSIC ? 0xFF3E8BE4 : selected ? Ui.ACCENT : Ui.w(0xFFFFFFFF));
         return g;
     }
 
@@ -305,7 +306,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     /** The look of Home and of ONCE Live, as they are now: OK opens the picker with large previews. */
     private void lookCards() {
         LinearLayout both = new LinearLayout(home);
-        both.addView(lookCard(I18n.get(lang, "tv.look_home"), Skin.on(home) != null ? "own" : cfg.getString("home_style", "tvos"), false), new LinearLayout.LayoutParams(0, -2, 1));
+        both.addView(lookCard(I18n.get(lang, "tv.look_home"), Skin.mine(home) != null ? "own" : cfg.getString("home_style", "tvos"), false), new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(0, -2, 1); r.setMarginStart(px(16)); both.addView(lookCard(I18n.get(lang, "tv.look_live"), Live.layout(home), true), r);
         panel.addView(both, lpTop(px(20)));
     }
@@ -331,7 +332,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private void themeRow() {
         if (home.guest() || home.kids()) return;
-        tech.kousozo.tahoetv.core.MyTheme t = Skin.on(home);
+        tech.kousozo.tahoetv.core.MyTheme t = Skin.mine(home);
         linkRow(I18n.get(lang, "theme.title"), t == null ? I18n.get(lang, "theme.row_sub") : String.format(I18n.get(lang, "theme.on"), t.getName().isEmpty() ? "CSS" : t.getName()), () -> { home.closeSheet(); home.openSheet(new ThemeSheet(home)); });
     }
 
@@ -348,15 +349,11 @@ final class Pengaturan extends FrameLayout implements Sheet {
         linkRow(I18n.get(lang, "tv.remote_apps"), I18n.get(lang, on ? "tv.remote_apps_on" : "tv.remote_apps_off"), () -> { home.closeSheet(); home.openSheet(new AppKeysSheet(home)); });
     }
 
-    /** App icons in the look's own style (Figma drafts) or the apps' own banners. */
+    /** Icons and banners: the theme's own, one of the pack's styles, or the apps' own banners. */
     private void appArtRow() {
-        if ("material".equals(cfg.getString("home_style", "tvos"))) return; // Material Flow (also in Simple mode) always shows the apps' real icons and banners
-        boolean own = "own".equals(cfg.getString("app_art", "theme"));
-        linkRow(I18n.get(lang, "tv.app_art"), I18n.get(lang, own ? "tv.app_art_own" : "tv.app_art_theme"), () -> {
-            cfg.edit().putString("app_art", own ? "theme" : "own").commit();
-            home.loadApps();
-            refill();
-        });
+        if (home.guest() || home.kids()) return;
+        String v = Pack.choice(home, null);
+        linkRow(I18n.get(lang, "tv.pack_title"), I18n.get(lang, "own".equals(v) ? "tv.app_art_own" : "tv.pack_" + v), () -> { mark(); home.openSheet(new PackSheet(home, null)); });
     }
 
     /** Widget options, shared by every theme with widgets. Side and size step on OK; each widget has a switch. */
@@ -421,7 +418,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private LinearLayout rowBase() {
         LinearLayout row = new LinearLayout(home); row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(px(28), px(look == Look.CLASSIC ? 20 : 24), px(28), px(look == Look.CLASSIC ? 20 : 24));
-        Look.Face face = Look.face(home, px(look == Look.CLEAN ? 32 : look == Look.FLOW ? 40 : 24)).base(0x0DFFFFFF); row.setBackground(face);
+        Look.Face face = Look.face(home, px(look == Look.CLEAN ? 32 : look == Look.FLOW ? 40 : 24)).base(Ui.w(0x0DFFFFFF)); row.setBackground(face);
         row.setFocusable(true); row.setFocusableInTouchMode(true); row.setClickable(true);
         row.setOnFocusChangeListener((v, f) -> { face.set(f, false); Look.repaint(row, Look.ink(home, f, false), Look.ink2(home, f, false)); });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); View above = panel.getChildAt(panel.getChildCount() - 1);
@@ -432,7 +429,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
 
     private View sw(boolean on) {
         FrameLayout f = new FrameLayout(home);
-        GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(28)); track.setColor(on ? look == Look.CLEAN ? 0xFF34C759 : look == Look.CLASSIC ? 0xFF3E8BE4 : Ui.ACCENT : 0xFF6A6D77);
+        GradientDrawable track = new GradientDrawable(); track.setCornerRadius(px(28)); track.setColor(on ? Look.dot(home) ? Ui.ACCENT : look == Look.CLEAN ? 0xFF34C759 : look == Look.CLASSIC ? 0xFF3E8BE4 : Ui.ACCENT : 0xFF6A6D77);
         f.setBackground(track);
         View knob = new View(home);
         GradientDrawable kd = new GradientDrawable(); kd.setShape(GradientDrawable.OVAL); kd.setColor(on && (look == Look.TVOS || look == Look.FLOW) ? 0xFF1C1613 : 0xFFFFFFFF);
@@ -463,10 +460,18 @@ final class Pengaturan extends FrameLayout implements Sheet {
         if (f == null) { navItems[section].requestFocus(); return true; } // focus was lost (a row rebuilt): take it back
         int dir = code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : code == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN
                 : code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : code == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : 0;
-        if (dir != 0 && f != null) { View n = f.focusSearch(dir); if (n != null) n.requestFocus(); return true; }
+        if (dir != 0) { // up and down never leave the list they are in; sideways goes to the section's first row, or back to its name
+            boolean rows = panel.findFocus() != null; View n = f.focusSearch(dir);
+            if (!rows && dir == View.FOCUS_RIGHT) { for (int i = 1; i < panel.getChildCount(); i++) if (panel.getChildAt(i).requestFocus()) break; }
+            else if (n != null && inside(panel, n) == rows) n.requestFocus();
+            else if (rows && dir == View.FOCUS_LEFT) navItems[section].requestFocus();
+            return true;
+        }
         if ((code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) && f != null) { if (e.getRepeatCount() == 0) { mark(); f.performClick(); } return true; }
         return true;
     }
+
+    private static boolean inside(View group, View v) { for (Object p = v; p instanceof View; p = ((View) p).getParent()) if (p == group) return true; return false; }
 
     private int rowAt = -1, colAt; // the row (and the card in it) that opened the next screen: Back returns to it
     private void mark() { rowAt = indexOfFocus(); View f = findFocus(); colAt = f != null && rowAt >= 0 && panel.getChildAt(rowAt) != f ? ((LinearLayout) panel.getChildAt(rowAt)).indexOfChild(f) : 0; }
@@ -499,7 +504,7 @@ final class Pengaturan extends FrameLayout implements Sheet {
     private TextView tv(String s, float sizePx, int wght, int color) {
         TextView t = new TextView(home);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * S * (sizePx >= 40 ? 1.08f : 1.15f));
-        t.setTypeface(Ui.font(home, wght)); t.setTextColor(color); t.setText(s);
+        t.setTypeface(Ui.face(home, sizePx, wght)); t.setTextColor(color); t.setText(s);
         t.setSingleLine(); t.setEllipsize(android.text.TextUtils.TruncateAt.END); t.setIncludeFontPadding(false);
         return t;
     }

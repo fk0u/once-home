@@ -133,7 +133,7 @@ final class ModulSheets {
             if (l == null || l.isEmpty()) { list.addView(Tonton.text(h, S, I18n.get(lang, l == null ? "common.loading" : "mod.offline"), 28, 500, Ui.TEXT)); return; }
             for (int i = 0; i < l.size(); i++) {
                 Modules.Story s = l.get(i); final int at = i;
-                LinearLayout r = new LinearLayout(h); r.setOrientation(LinearLayout.VERTICAL); r.setPadding(px(34), px(22), px(34), px(22)); r.setBackground(Look.face(h, px(30)).base(0x14FFFFFF));
+                LinearLayout r = new LinearLayout(h); r.setOrientation(LinearLayout.VERTICAL); r.setPadding(px(34), px(22), px(34), px(22)); r.setBackground(Look.face(h, px(30)).base(Ui.w(0x14FFFFFF)));
                 TextView t = Tonton.text(h, S, s.getTitle(), 28, 600, Ui.TEXT); t.setSingleLine(false); t.setMaxLines(2); t.setEllipsize(TextUtils.TruncateAt.END); r.addView(t);
                 if (s.getAt() > 0) { TextView w = Tonton.text(h, S, android.text.format.DateUtils.getRelativeTimeSpanString(s.getAt()).toString(), 20, 500, Ui.TEXT); w.setTag("2"); r.addView(w, gap(6)); }
                 if (!s.getText().isEmpty() && !s.getText().equals(s.getTitle())) { TextView x = Tonton.text(h, S, s.getText(), 23, 400, Ui.TEXT); x.setSingleLine(false); x.setMaxLines(5); x.setEllipsize(TextUtils.TruncateAt.END); x.setLineSpacing(0, 1.15f); x.setVisibility(GONE); x.setTag("body"); r.addView(x, gap(12)); }

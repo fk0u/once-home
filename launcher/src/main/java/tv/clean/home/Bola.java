@@ -194,9 +194,9 @@ final class Bola extends FrameLayout implements Sheet {
         state = text(h, S, "", 22, 500, Ui.a(0xCC, Ui.TEXT));
         put(state, 112, 150, 1080, -1);
         other = text(h, S, "", 24, 600, Ui.TEXT); other.setGravity(Gravity.CENTER); other.setPadding(px(36), 0, px(36), 0); other.setTag("other");
-        focusable(other, 38, 0x1AFFFFFF); other.setOnClickListener(v -> { this.reminders = !this.reminders; keep = "other"; draw(); });
+        focusable(other, 38, Ui.w(0x1AFFFFFF)); other.setOnClickListener(v -> { this.reminders = !this.reminders; keep = "other"; draw(); });
         wish = text(h, S, "", 24, 600, Ui.TEXT); wish.setGravity(Gravity.CENTER); wish.setPadding(px(36), 0, px(36), 0); wish.setTag("wish");
-        focusable(wish, 38, 0x1AFFFFFF); wish.setOnClickListener(v -> { TvViewer.setFootball(h, !first(h)); h.render(false); keep = "wish"; draw(); });
+        focusable(wish, 38, Ui.w(0x1AFFFFFF)); wish.setOnClickListener(v -> { TvViewer.setFootball(h, !first(h)); h.render(false); keep = "wish"; draw(); });
         LinearLayout tops = new LinearLayout(h);
         tops.addView(wish, new LinearLayout.LayoutParams(-2, px(76)));
         LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, px(76)); ol.setMarginStart(px(18)); tops.addView(other, ol);
@@ -270,7 +270,7 @@ final class Bola extends FrameLayout implements Sheet {
         String act = I18n.get(lang, live ? channel(w) != null ? "home.watch" : "tv.mh_live" : on ? "remind.on" : "remind.me");
         r.addView(chip(act, live || on));
         r.setTag("m" + m.getId()); r.setContentDescription(m.getName() + ". " + time + ". " + place + ". " + act);
-        focusable(r, 24, 0x0DFFFFFF);
+        focusable(r, 24, Ui.w(0x0DFFFFFF));
         r.setOnClickListener(v -> { press(home, m); if (isAttachedToWindow()) draw(); });
         return r;
     }
@@ -284,19 +284,19 @@ final class Bola extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(26)); cl.setMarginEnd(px(20)); r.addView(c, cl);
         r.addView(chip(I18n.get(lang, "remind.cancel"), false));
         r.setTag("r" + it.key); r.setContentDescription(it.title + ". " + Reminder.line(home, it));
-        focusable(r, 24, 0x0DFFFFFF);
+        focusable(r, 24, Ui.w(0x0DFFFFFF));
         r.setOnClickListener(v -> { Reminder.remove(home, it.key); home.toast(I18n.get(lang, "tv.live_remind_removed", it.title)); draw(); });
         return r;
     }
 
     private TextView chip(String s, boolean on) {
         TextView t = text(home, S, s, 21, 700, on ? Ui.ON_ACCENT : Ui.TEXT); t.setPadding(px(24), px(10), px(24), px(10));
-        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(40)); g.setColor(on ? Ui.ACCENT : 0x1AFFFFFF); t.setBackground(g);
+        GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(40)); g.setColor(on ? Ui.ACCENT : Ui.w(0x1AFFFFFF)); t.setBackground(g);
         return t;
     }
 
     private void focusable(View v, int radius, int idle) {
-        Runnable look = () -> { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(radius)); g.setColor(v.isFocused() ? 0x26FFFFFF : idle);
+        Runnable look = () -> { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(px(radius)); g.setColor(v.isFocused() ? Ui.w(0x26FFFFFF) : idle);
             if (v.isFocused()) g.setStroke(px(4), Ui.highContrast(home) ? tech.kousozo.tahoetv.core.Brand.HC_FOCUS : Ui.ACCENT); v.setBackground(g); };
         v.setFocusable(true); v.setFocusableInTouchMode(true); v.setClickable(true); look.run();
         v.setOnFocusChangeListener((x, on) -> look.run());

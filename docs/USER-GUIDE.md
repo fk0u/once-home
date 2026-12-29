@@ -47,13 +47,20 @@ The home screen has three parts, top to bottom:
 
 ### Home looks
 
-Choose a look in Control Center → **Settings**, in the row of cards below the text size cards:
+Choose a look in Control Center → **Settings** → **Display & text** → **Home look**. The preview is as large as the screen:
 
 | Look | Description |
 |---|---|
-| **Modern** | Glass tiles, like tvOS. The default. |
-| **Compact** (*Ringkas*) | More apps per row. |
-| **Classic** | Bigger tiles with solid backgrounds. Easiest to read. |
+| **tvOS** | Glass tiles. The default. |
+| **Material Flow** | Organic shapes and soft colours; channels first. |
+| **Clean** | A large clock, one button and one row of icons on the wallpaper. |
+| **Nothing** | Black, white and one red, in dot letters: an analog clock, the date, prayer times, short cuts for Wi-Fi, inputs and the sleep timer, and one row of apps. No film suggestions. It has a dark and a light side, its icons can be black and white or their own, and its clock is also the screensaver. |
+| **Classic** | Flat and square, like the 2013 Apple TV. |
+
+### My media
+
+Control Center → **My media** plays the videos, music and photos on the TV or on a USB drive. The TV asks once whether ONCE may read
+them. Files play one after the other, and photos can run as a slide show.
 
 ### Wallpaper
 
@@ -93,8 +100,9 @@ Press **Menu**. Control Center holds:
 - **Where to watch**: find a film or series and see which official services in your country have it. Pick one to open its app, or the store when that app isn't on the TV. Also in **Library** and in the TV's **Search**.
 - **Lyrics**, under the song playing on your phone. The lines follow the song when its lyrics have times.
 - **Rates and markets**, shown when your country is Indonesia.
+- **Picture**: the resolution in use. Opens the TV's own display settings, or its main settings when it has no such page.
 
-Where to watch, lyrics and rates come with the next release (4.1).
+Where to watch, lyrics, rates and Picture come with the next release (4.1).
 
 Tips:
 
@@ -215,6 +223,10 @@ the music that is playing, with play/pause/next in Control Center.
 **Films, songs and lyrics:** **Profile → Where to watch** (from 4.1) opens a title at its service on the
 phone, or in that service's app on the TV when the app is there. **Profile → Songs and lyrics** finds a song, shows its
 lyrics and searches for it in the TV's YouTube app, where you pick the video.
+
+**Make room on the TV (from 4.1):** **Profile → Make room on the TV** switches off built-in apps nobody opens and empties the
+apps' caches. Nothing is removed, and every switch goes back on the same page. The TV needs USB debugging; see
+[Debloat](INSTALL.md#debloat).
 
 **No app?** Any phone can open the web address shown on the TV for a remote, touchpad, gamepad, app list, sending a link or
 photo, and uploading an adhan sound.

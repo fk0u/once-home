@@ -281,7 +281,7 @@ private fun ManageTv(tv: TvAdb, onRemote: () -> Unit) {
             items.forEach { b ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = !s.busy) { s.pick[b.pkg] = s.pick[b.pkg] != true }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(s.pick[b.pkg] == true, { s.pick[b.pkg] = it }, enabled = !s.busy, colors = CheckboxDefaults.colors(checkedColor = Tahoe.Accent, checkmarkColor = Tahoe.Bg))
-                    Column { Text(b.what, fontSize = 14.sp); Text(b.pkg, fontSize = 11.sp, color = Tahoe.Faint) }
+                    Column { Text(b.what(Settings.lang), fontSize = 14.sp); Text(b.pkg, fontSize = 11.sp, color = Tahoe.Faint) }
                 }
             }
         }

@@ -66,7 +66,7 @@ final class LookPicker extends FrameLayout implements Sheet, LookStage.Look {
 
         String id() { return ids.get(sel); }
         String label(String id) {
-            if ("own".equals(id)) { String n = Skin.on(h).getName(); return n.isEmpty() ? I18n.get(lang, "theme.title") : n; }
+            if ("own".equals(id)) { String n = Skin.mine(h).getName(); return n.isEmpty() ? I18n.get(lang, "theme.title") : n; }
             return I18n.get(lang, (isLive ? "tv.live_layout_" : "tv.style_") + id);
         }
 
@@ -93,9 +93,9 @@ final class LookPicker extends FrameLayout implements Sheet, LookStage.Look {
         cfg = Cfg.p(h); home = h.getSharedPreferences("home", Context.MODE_PRIVATE); live = h.getSharedPreferences("live", Context.MODE_PRIVATE);
         setBackgroundColor(0xFF09090B); setClickable(true); setFocusable(true); setFocusableInTouchMode(true); setClipChildren(false);
         board = new FrameLayout(h); board.setClipChildren(false); addView(board, new LayoutParams(-1, px(2200)));
-        List<String> looks = new ArrayList<>(Arrays.asList("tvos", "material", "minimal", "classic", "compact", "mac"));
+        List<String> looks = new ArrayList<>(Arrays.asList("tvos", "material", "minimal", "nothing", "classic", "compact", "mac"));
         String cur = cfg.getString("home_style", "tvos");
-        if (Skin.on(h) != null) { looks.add(0, "own"); cur = "own"; }
+        if (Skin.mine(h) != null) { looks.add(0, "own"); cur = "own"; }
         shelves = new Shelf[]{new Shelf(false, looks.toArray(new String[0]), cur), new Shelf(true, Live.LAYOUTS, Live.layout(h))};
         for (int i = 0; i < 2; i++) { LayoutParams lp = new LayoutParams(-1, px(NEXT)); lp.topMargin = px(TOP - 100 + i * NEXT); board.addView(shelves[i].box, lp); }
         View fade = new View(h); fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF09090B, 0xE609090B, 0x0009090B})); addView(fade, new LayoutParams(-1, px(130)));
@@ -122,7 +122,7 @@ final class LookPicker extends FrameLayout implements Sheet, LookStage.Look {
     private void save() {
         Shelf hs = shelves[0], ls = shelves[1];
         if (!shelves[shelf].cards.get(shelves[shelf].sel).open) { android.widget.Toast.makeText(h, I18n.get(lang, "tv.style_locked"), android.widget.Toast.LENGTH_SHORT).show(); return; }
-        if (hs.cards.get(hs.sel).open && !"own".equals(hs.id()) && (Skin.on(h) != null || !hs.id().equals(cfg.getString("home_style", "tvos")))) { if (Skin.on(h) != null) Skin.off(h); draft.put("home_style", hs.id()); }
+        if (hs.cards.get(hs.sel).open && !"own".equals(hs.id()) && (Skin.mine(h) != null || !hs.id().equals(cfg.getString("home_style", "tvos")))) { if (Skin.mine(h) != null) Skin.off(h); draft.put("home_style", hs.id()); }
         if (!ls.id().equals(Live.layout(h))) draft.put("live:live_layout", ls.id());
         boolean redraw = false;
         for (SharedPreferences sp : new SharedPreferences[]{cfg, home, live}) {
@@ -166,13 +166,16 @@ final class LookPicker extends FrameLayout implements Sheet, LookStage.Look {
         } else {
             choice("tv.variant_label", "variant_" + id, "default", Variant.ids(id), "tv.variant_" + id + "_");
             if ("minimal".equals(id)) choice("tv.clean_bg", "clean_bg", "wall", new String[]{"wall", "glow"}, "tv.clean_bg_");
-            if (!"classic".equals(id) && !h.guest() && !h.kids()) {
+            boolean dot = "nothing".equals(id);
+            if (dot) toggle("tv.clean_mono", "clean_mono", true);
+            if (!"classic".equals(id) && !dot && !h.guest() && !h.kids()) {
                 List<String> w = new ArrayList<>(); w.add("theme"); if (Hero.chosen(h) != null) w.add("one"); if (Hero.hasMine(h)) w.add("mine"); w.add("daily");
                 choice("tv.wall_pick", "home:wall_pick", "theme", w.toArray(new String[0]), "tv.wall_pick_");
             }
-            choice("tv.font_label", "ui_font", "minimal".equals(id) || "material".equals(id) ? "outfit" : "quicksand", new String[]{"quicksand", "outfit", "system", "serif"}, "tv.font_");
+            choice("tv.font_label", "ui_font", "minimal".equals(id) || dot || "material".equals(id) ? "outfit" : "quicksand", new String[]{"quicksand", "outfit", "system", "serif"}, "tv.font_");
             choice("tv.text_size", "text_size", "normal", new String[]{"normal", "large", "xlarge"}, "tv.text_");
             Theme t = Theme.of(id);
+            if (dot) { toggle("tv.min_greet", "min_greet", true); toggle("tv.min_hijri", "min_hijri", true); toggle("tv.min_weather", "min_weather", true); toggle("tv.min_prayer", "min_prayer", true); }
             if ("minimal".equals(id)) { toggle("tv.min_greet", "min_greet", true); toggle("tv.min_hijri", "min_hijri", true); toggle("tv.min_weather", "min_weather", true); toggle("tv.min_prayer", "min_prayer", true); toggle("tv.clean_sports", "clean_sports", true); }
             for (Part q : t.offered()) if (!"minimal".equals(id) || q == Part.WIDGETS) toggle("tv.part_" + q.key, "part_" + id + "_" + q.key, t.defaults().contains(q));
         }

@@ -1,6 +1,6 @@
 # Rencana ONCE 4.1: HP jadi remote, mouse, dan layar kedua
 
-> **Terakhir diubah:** 2026-12-23 · **Pemilik:** [@fk0u](https://github.com/fk0u) · **Target rilis:** 30 Desember 2026
+> **Terakhir diubah:** 2026-12-25 · **Pemilik:** [@fk0u](https://github.com/fk0u) · **Target rilis:** 30 Desember 2026
 
 [← Roadmap](ROADMAP.md) · Status: **usulan**. Rencana jangka panjangnya di [ROADMAP-2027.md](ROADMAP-2027.md).
 
@@ -17,6 +17,10 @@ Tujuannya satu: **semua yang ingin dilakukan di TV bisa dilakukan dari HP**, ter
 | Foto dan video dari Safari di iPhone, iPad, atau Mac ke TV, tanpa aplikasi | **Siap**, belum diuji dengan iPhone asli | Halamannya harus tetap terbuka. Hanya berkas milik sendiri, bukan layar atau aplikasi lain |
 | Tonton di mana, lirik, dan kurs | **Siap** | Datanya dari layanan luar yang bisa berubah atau berhenti. Kurs hanya tampil untuk Indonesia |
 | Tema di semua halaman, tema buatan sendiri, bola dan pengingat, 16 bahasa | **Siap** | Terjemahan mesin, belum dicek penutur asli |
+| Tema Nothing, dan Media saya (video, musik, foto di TV atau USB) | **Siap**, diuji di emulator | Belum diuji di TV asli dan dengan USB asli. Nama temanya perlu dipilih ulang sebelum masuk toko aplikasi |
+| Paket ikon dan banner, gambar remote per perangkat | **Siap**, diuji di emulator | 98 aplikasi. Banner asli tetap jadi bawaan |
+| Jadwal sholat tanpa internet | **Siap** | Dihitung di TV, dan cocok sampai ke menit dengan jadwal daring yang biasa dipakai ONCE |
+| Legakan TV dari HP, dan skrip debloat | **Siap**, diuji di emulator | Butuh USB debugging. Pembaruan firmware bisa menyalakan aplikasinya lagi |
 | Google Cast, AirPlay, Miracast | **Siap sebagai pintasan** | Memakai penerima yang sudah ada di TV |
 | Mouse | **Beta**. Kursor ONCE tanpa ADB lulus di emulator (Android 9 dan 16), belum diuji di TV asli. Mouse lewat ADB bekerja di Mi TV Stick (24 Des) | Butuh satu izin di TV Android 7 ke atas, atau ADB. Aplikasi yang hanya dibuat untuk remote bisa mengabaikannya |
 | Gamepad dari HP | **Beta**, bekerja di Mi TV Stick (24 Des), belum diuji dengan HP asli | Butuh ADB. Hanya permainan yang menerima gamepad |

@@ -67,7 +67,7 @@ final class Kurs extends FrameLayout implements Sheet {
         list.removeAllViews();
         for (Discover.Quote q : quotes) {
             LinearLayout r = new LinearLayout(home); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(px(36), px(24), px(36), px(24));
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(28)); g.setColor(0x12FFFFFF); r.setBackground(g);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setCornerRadius(px(28)); g.setColor(Ui.w(0x12FFFFFF)); r.setBackground(g);
             r.addView(tv(tech.kousozo.tahoetv.core.Money.name(q.getId()), 30, 600, Ui.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
             r.addView(tv(tech.kousozo.tahoetv.core.Money.price(q, lang), 34, 700, Ui.TEXT));
             TextView p = tv(tech.kousozo.tahoetv.core.Money.percent(q, lang), 24, 600, q.getPercent() >= 0 ? 0xFF8BE0A4 : 0xFFFF9C8F); p.setGravity(Gravity.END);
