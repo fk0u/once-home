@@ -39,18 +39,19 @@ class OtherTvTest {
         assertEquals("lg.err_send", assertFailsWith<WebosTv.Failed> { WebosTv.install(tv("", 1), ByteArray(3)) {} }.code)
     }
 
+    private val word = java.util.UUID.randomUUID().toString() // for certificates that live as long as the test
     private fun p12(name: String): ByteArray {
         val f = File.createTempFile("once", ".p12").apply { delete() }
         val k = File(System.getProperty("java.home"), "bin/keytool").path
-        assertEquals(0, ProcessBuilder(k, "-genkeypair", "-alias", "a", "-keyalg", "RSA", "-keysize", "2048", "-dname", "CN=$name", "-storetype", "PKCS12", "-storepass", "rahasia", "-keystore", f.path).redirectErrorStream(true).start().also { it.inputStream.readBytes() }.waitFor())
+        assertEquals(0, ProcessBuilder(k, "-genkeypair", "-alias", "a", "-keyalg", "RSA", "-keysize", "2048", "-dname", "CN=$name", "-storetype", "PKCS12", "-storepass", word, "-keystore", f.path).redirectErrorStream(true).start().also { it.inputStream.readBytes() }.waitFor())
         return f.readBytes().also { f.delete() }
     }
 
     @Test fun `the Samsung package carries two signatures that hold`() {
         val f = TizenTv.files(dir("webos/app"), dir("tizen/app"), "4.1.0-dev")
         assertTrue("version=\"4.1.0\"" in String(f.getValue("config.xml"))); assertTrue(String(f.getValue("index.html")).let { it.indexOf("tizen.js") in 1 until it.indexOf("\"boot.js") }); assertFalse("largeIcon.png" in f)
-        val a = p12("Author"); assertEquals("tz.err_cert", assertFailsWith<TizenTv.Failed> { TizenTv.signer(a, "salah") }.code)
-        val z = HashMap<String, ByteArray>(); ZipInputStream(ByteArrayInputStream(TizenTv.wgt(f, TizenTv.signer(a, "rahasia"), TizenTv.signer(p12("Dist"), "rahasia")))).use { s -> while (true) { val e = s.nextEntry ?: break; z[e.name] = s.readBytes() } }
+        val a = p12("Author"); assertEquals("tz.err_cert", assertFailsWith<TizenTv.Failed> { TizenTv.signer(a, word.reversed() + "x") }.code)
+        val z = HashMap<String, ByteArray>(); ZipInputStream(ByteArrayInputStream(TizenTv.wgt(f, TizenTv.signer(a, word), TizenTv.signer(p12("Dist"), word)))).use { s -> while (true) { val e = s.nextEntry ?: break; z[e.name] = s.readBytes() } }
         assertEquals(f.keys + setOf("author-signature.xml", "signature1.xml"), z.keys)
         for ((n, count) in listOf("author-signature.xml" to f.size + 1, "signature1.xml" to f.size + 2)) assertEquals(count, holds(z, n), n)
         z["boot.js"] = "x".toByteArray(); assertEquals(-1, holds(z, "signature1.xml"), "a changed file breaks it")
