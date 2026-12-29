@@ -24,11 +24,15 @@ object OfficialPlayer {
     /**
      * [ranked] (best first) with the channel's official player in it: after the sources that need no licence, before the
      * ones [refused] a licence here and the ones known dead. A licensed source nobody refused yet is tried first, once.
+     * RCTI+ stations: "dead" is not enough to go before them. Their direct streams do play here, one slow answer or a
+     * network cut marks them dead for 15 minutes, and their page stops guests after a while.
      */
     @JvmStatic fun place(channelName: String, ranked: List<M3u.Channel>, refused: Set<String>): List<M3u.Channel> {
         val page = page(channelName) ?: return ranked
         fun dead(c: M3u.Channel) = SourceHealth.status(c.url)?.live == false
-        val (out, usable) = ranked.filterNot { it.url == page }.partition { it.url in refused || dead(it) }
+        val lastResort = "rctiplus.com" in page
+        val (out, usable) = ranked.filterNot { it.url == page }
+            .partition { it.url in refused || SourceHealth.isBanned(it.url) || (!lastResort && dead(it)) }
         val own = M3u.Channel(channelName, page, ranked.firstOrNull()?.logo, null, drm = true) // drm: it can't be recorded
         return if (dead(own)) usable + out + own else usable + own + out
     }
