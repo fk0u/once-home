@@ -32,5 +32,19 @@ class HdmiPorts(now: Long) {
         const val SETTLE_MS = 20_000L
         /** TvInputManager's INPUT_STATE_CONNECTED; standby is 1, disconnected 2. */
         const val CONNECTED = 0
+
+        /** What a device calls itself over HDMI (or what the viewer named its port) says what it is: "console", "player", "box", "computer", "sound", else "". */
+        @JvmStatic fun kind(name: String): String {
+            val s = name.lowercase()
+            return KINDS.firstOrNull { (_, words) -> words.containsMatchIn(s) }?.first.orEmpty()
+        }
+
+        private val KINDS = listOf(
+            "console" to Regex("play ?station|\\bps ?[1-5]\\b|xbox|nintendo|switch|\\bwii|steam ?deck|konsol|console"),
+            "sound" to Regex("sound ?bar|receiver|\\bavr\\b|sonos|bose|home ?theat"),
+            "computer" to Regex("\\bpc\\b|laptop|computer|komputer|macbook|\\bmac\\b|notebook"),
+            "player" to Regex("blu-?ray|\\bbd\\b|\\bdvd\\b|player|\\bvcr\\b"),
+            "box" to Regex("chromecast|apple ?tv|fire ?tv|roku|mi ?box|shield|set-?top|\\bstb\\b|decoder|dekoder|indihome|first ?media|android ?tv|google ?tv|\\bbox\\b|stick"),
+        )
     }
 }

@@ -40,4 +40,9 @@ class HdmiPortsTest {
         p.gone("hw1")
         assertFalse(p.changed("hw1", 0, later + 2))
     }
+
+    @Test fun `what a port is called says what is on it`() {
+        mapOf("PlayStation 5" to "console", "PS4" to "console", "Xbox" to "console", "Nintendo Switch" to "console", "Apple TV" to "box", "Chromecast" to "box", "Dekoder" to "box",
+            "MacBook Pro" to "computer", "Soundbar" to "sound", "Blu-ray" to "player", "HDMI 1" to "", "AV" to "", "" to "").forEach { (name, kind) -> kotlin.test.assertEquals(kind, HdmiPorts.kind(name), name) }
+    }
 }

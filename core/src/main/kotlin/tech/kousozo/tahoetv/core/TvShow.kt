@@ -24,6 +24,20 @@ class TvShow(private val host: String, private val token: String) {
     /** [action]: toggle | next | prev | seek (to [posMs]) | stop. */
     fun control(action: String, posMs: Long = 0) { call("POST", "/show/control", JSONObject().put("a", action).put("pos", posMs)) }
 
+    /** Opens a shared link on the TV; true when the TV plays it itself, false when it opened in its app there. */
+    fun link(text: String): Boolean = call(host, token, "POST", "/show/link", JSONObject().put("url", text)) {
+        when (it) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; 409 -> "send.link_bad"; else -> "photo.err_failed" }
+    }.optString("how") == "show"
+
+    /** What is plugged into the TV. [kind]: "console", "player", "box", "computer", "sound", "antenna" or "". */
+    data class Input(val id: String, val name: String, val port: String, val on: Boolean, val kind: String)
+
+    /** The TV's sockets, those with something on first; with [open] it goes there. */
+    fun inputs(open: String? = null): List<Input> {
+        val a = call(if (open == null) "GET" else "POST", "/inputs", open?.let { JSONObject().put("id", it) }).optJSONArray("inputs") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { Input(it.optString("id"), it.optString("name"), it.optString("port"), it.optBoolean("on"), it.optString("kind")) }
+    }
+
     private fun call(method: String, path: String, body: JSONObject?) = call(host, token, method, path, body) {
         when (it) { 401 -> "pair.not_paired"; 403 -> "show.err_kids"; 404 -> "photo.old_tv"; else -> "photo.err_failed" }
     }

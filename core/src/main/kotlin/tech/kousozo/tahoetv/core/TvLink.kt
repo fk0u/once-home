@@ -271,6 +271,13 @@ class TvLink(
      *  works there without network debugging: false = once allowed on the TV, null = never. */
     class PadState(val why: String?, val touch: Boolean? = null)
 
+    /** What the TV shows for a phone that asked to connect: [HEX] is the code of the TV's own remote service, six of 0–9 and A–F, [DIGITS]
+     *  is ONCE's. [NONE]: an older ONCE, which only takes OK on the TV. */
+    enum class Code { NONE, DIGITS, HEX }
+    class Asked(val id: String, val code: Code)
+    /** The code is not on the TV any more: too many wrong ones, or it took too long. */
+    class CodeGone : java.io.IOException()
+
     data class PairResult(val token: String, val id: String, val name: String, val role: String)
 
     data class QrPayload(
@@ -371,22 +378,36 @@ class TvLink(
             )
         }
 
-        /** Code-free pairing on the same Wi-Fi (#180), step 1: asks the TV to show an approval prompt. Returns the
-         *  request id to poll with [pairStatus], or throws (TV unreachable, too many requests, or not on its network). Blocks. */
+        /** Pairing on the same Wi-Fi (#180), step 1: the TV shows a code for [typeCode], or a question to answer with OK. With the [token] of a
+         *  phone that is in already, it is about the keys in other apps, and null means there is nothing to type for them.
+         *  Throws when the TV can't be reached, is not on this network, or has too many phones asking. Blocks. */
         @JvmStatic @JvmOverloads
-        fun requestPair(host: String, deviceName: String, lang: String = "id"): String {
-            val body = JSONObject().put("deviceName", deviceName.trim()).toString()
-            val res = JSONObject(runCatching { Web.request("POST", "${httpBase(host)}/pair/request", body, 5000) }
+        fun requestPair(host: String, deviceName: String, lang: String = "id", token: String? = null): Asked? {
+            val body = JSONObject().put("deviceName", deviceName.trim()).put("code", true).toString()
+            val res = JSONObject(runCatching { Web.request("POST", "${httpBase(host)}/pair/request", body, 15_000, token?.let { mapOf("Authorization" to "Bearer $it") }) }
                 .getOrElse { throw java.io.IOException(if ("HTTP 4" in "${it.message}") I18n.get(lang, "pair.too_many") else I18n.get(lang, "pair.unreachable")) })
-            return res.optString("id").ifEmpty { throw java.io.IOException(res.optString("error", I18n.get(lang, "pair.failed"))) }
+            if (res.has("state")) return null
+            val id = res.optString("id").ifEmpty { throw java.io.IOException(res.optString("error", I18n.get(lang, "pair.failed"))) }
+            return Asked(id, when (res.optString("kind")) { "hex" -> Code.HEX; "digits" -> Code.DIGITS; else -> Code.NONE })
         }
 
-        /** Step 2: "pending", "denied", "expired", or a [PairResult] once the viewer pressed OK on the TV. Blocks. */
+        /** Step 2, with the code from the TV; null = a wrong one. Throws [CodeGone], or when the TV can't be reached. Blocks. */
+        @JvmStatic @JvmOverloads
+        fun typeCode(host: String, id: String, code: String, token: String? = null): PairResult? {
+            val res = try { JSONObject(Web.request("POST", "${httpBase(host)}/pair/code", JSONObject().put("id", id).put("code", code.trim().uppercase()).toString(), 10_000, token?.let { mapOf("Authorization" to "Bearer $it") })) }
+                catch (e: java.io.IOException) { if ("HTTP 403" in "${e.message}") return null; if ("HTTP 410" in "${e.message}") throw CodeGone(); throw e }
+            return result(res, host)
+        }
+
+        private fun result(o: JSONObject, host: String) =
+            PairResult(o.optString("token"), o.optString("id").ifBlank { host.trim() }, o.optString("name").ifBlank { "ONCE" }, o.optString("role").ifBlank { "owner" })
+
+        /** Or step 2 without it: "pending", "denied", "expired", or a [PairResult] once the viewer pressed OK on the TV. Blocks. */
         @JvmStatic
         fun pairStatus(host: String, id: String): Any {
             val res = JSONObject(Web.request("GET", "${httpBase(host)}/pair/status?id=" + java.net.URLEncoder.encode(id, "UTF-8"), null, 5000))
             return when (val st = res.optString("state")) {
-                "approved" -> PairResult(res.optString("token"), res.optString("id").ifBlank { host.trim() }, res.optString("name").ifBlank { "ONCE" }, res.optString("role").ifBlank { "owner" })
+                "approved" -> result(res, host)
                 else -> st.ifBlank { "expired" }
             }
         }
