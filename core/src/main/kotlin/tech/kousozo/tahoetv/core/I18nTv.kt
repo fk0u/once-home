@@ -3,6 +3,13 @@ package tech.kousozo.tahoetv.core
 /** More of [I18n]'s built-in tables: the icon and banner pack, and the TV's own device guide (4.1). */
 internal object I18nTv {
     val EN = mapOf(
+        "tv.net_back" to "Internet is back. Reconnecting…",
+        "tv.net_open" to "No internet. Opening the TV's network settings…",
+        "tv.inputs_none" to "No HDMI port, antenna or drive found on this TV",
+        "tv.arcade_soon" to "ONCE Arcade is coming soon",
+        "tv.arcade_text" to "Games are being made as a separate app, so ONCE stays light and stable on this TV.",
+        "tv.log_pair" to "Connect a phone first (Control Centre → Phone). Then on the phone: ONCE → Remote → Send log.",
+        "tv.log_send" to "On the phone: ONCE → Remote → Send log. The TV's log goes with it.",
         "tv.calm" to "Calm mode",
         "tv.calm_sub" to "A dim clock on black that moves a little every minute. Any button closes it.",
         "tv.saver" to "Screensaver",
@@ -96,6 +103,13 @@ internal object I18nTv {
     )
 
     val ID = mapOf(
+        "tv.net_back" to "Internet kembali tersambung. Menyambungkan siaran…",
+        "tv.net_open" to "Tidak ada internet. Membuka pengaturan jaringan TV…",
+        "tv.inputs_none" to "Tidak ada port HDMI, antena, atau drive di TV ini",
+        "tv.arcade_soon" to "ONCE Arcade segera hadir",
+        "tv.arcade_text" to "Game sedang dibuat sebagai aplikasi terpisah, supaya ONCE tetap ringan dan stabil di TV ini.",
+        "tv.log_pair" to "Sambungkan HP dulu (Pusat Kontrol → HP), lalu di HP: ONCE → Remote → Kirim log.",
+        "tv.log_send" to "Di HP: ONCE → Remote → Kirim log. Log TV ikut terkirim.",
         "tv.calm" to "Mode tenang",
         "tv.calm_sub" to "Jam redup di layar hitam yang bergeser sedikit tiap menit. Tekan tombol apa saja untuk menutup.",
         "tv.saver" to "Screensaver",
@@ -189,6 +203,13 @@ internal object I18nTv {
     )
 
     val ZH = mapOf(
+        "tv.net_back" to "网络已恢复，正在重新连接…",
+        "tv.net_open" to "没有网络，正在打开电视的网络设置…",
+        "tv.inputs_none" to "此电视上未找到 HDMI 接口、天线或存储设备",
+        "tv.arcade_soon" to "ONCE Arcade 即将推出",
+        "tv.arcade_text" to "游戏正在作为独立应用开发，让 ONCE 在这台电视上保持轻快稳定。",
+        "tv.log_pair" to "请先连接手机（控制中心 → 手机），然后在手机上打开 ONCE → 遥控器 → 发送日志。",
+        "tv.log_send" to "在手机上：ONCE → 遥控器 → 发送日志。电视日志会一并发送。",
         "tv.calm" to "静谧模式",
         "tv.calm_sub" to "黑色背景上的柔和时钟，每分钟轻微移动。按任意键关闭。",
         "tv.saver" to "屏保",

@@ -386,6 +386,10 @@ final class Sheets {
             }
             if (mode == INPUT && MyMedia.offered(home)) for (String drive : CleanHome.Inputs.drives(home))
                 add(new Item(R.drawable.ic_usb, drive, I18n.get(lang, "media.title"), () -> { home.closeSheet(); home.openSheet(new MyMedia(home)); }).pill());
+            if (mode == INPUT && rows.isEmpty()) {
+                TextView none = ptv(home, I18n.get(lang, "tv.inputs_none"), 24, 400, Ui.TEXT_2); none.setSingleLine(false);
+                panel.addView(none, new LinearLayout.LayoutParams(-1, -2));
+            }
         }
 
         @Override public void onClose() { dev.stop(); }

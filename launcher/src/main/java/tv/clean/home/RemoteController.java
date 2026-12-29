@@ -282,12 +282,12 @@ final class RemoteController implements Companion.Listener, Tools {
         DiagLog.add("user", "--- pengguna menekan Kirim log ---");
         DiagLog.save();
         if (home.companion == null || home.companion.pairedCount() == 0) {
-            Toast.makeText(home, "Sambungkan HP dulu (Pusat Kontrol → HP), lalu di HP: ONCE → Remote → Kirim log.", Toast.LENGTH_LONG).show();
+            Toast.makeText(home, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.log_pair"), Toast.LENGTH_LONG).show();
             return;
         }
         // a phone with the Remote open offers to share right away; otherwise the user starts it there
         try { home.companion.broadcast(new JSONObject().put("t", "send_log")); } catch (Exception ignored) {}
-        Toast.makeText(home, "Di HP: buka ONCE → Remote → Kirim log (jika Remote sudah terbuka, HP langsung menawarkannya). Log TV ikut terkirim.", Toast.LENGTH_LONG).show();
+        Toast.makeText(home, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "tv.log_send"), Toast.LENGTH_LONG).show();
     }
 
     @Override public void onKidsPin() { home.toast(tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(home).getLanguage(), "remote.pin_saved")); }

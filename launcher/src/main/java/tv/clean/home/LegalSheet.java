@@ -46,7 +46,7 @@ final class LegalSheet extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-2, -2); ql.setMarginStart((int) (40 * d));
         row.addView(qrCol, ql);
 
-        int widthPx = (int) Math.min(1000 * d, Math.max(280 * d, h.W - 64 * d));
+        int widthPx = (int) Math.min(1000 * d, Math.max(280 * d, h.W - (h.W < 700 * d ? 48 : 128) * d));
         LayoutParams cl = new LayoutParams(widthPx, -2, Gravity.CENTER_VERTICAL); cl.leftMargin = h.W < 700 * d ? (int) (24 * d) : (int) (64 * d);
         addView(row, cl);
         post(sv::requestFocus);
