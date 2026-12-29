@@ -1080,3 +1080,31 @@ test("a new release is announced once, to devices on an older version", async ()
   assert.equal(count(), 1, "going back is not news");
   server.closeAll();
 });
+
+test("channel monitor: remembers changes and tells only the chosen device", async () => {
+  const db = openDb(":memory:");
+  const server = createTahoeServer({ db, sessionSecret: "test-secret-0123456789abcdef0123456789abcdef" });
+  const m = server.monitor;
+  const doc = (min, over = {}) => ({ checked_at_utc: new Date(Date.UTC(2026, 11, 30, 1, min)).toISOString(),
+    channels: ["rcti", "sctv", "transtv", "trans7", "gtv", "mnctv", "indosiar", "local"].map((id) => ({ id, name: id.toUpperCase(), national: id !== "local", state: over[id] || "up", up: 1, limited: 0, down: 0 })) });
+  const sent = () => db.prepare("SELECT title, body, target_device FROM notifications ORDER BY id").all().map((r) => ({ ...r }));
+  m.setAlerts("my-phone-0001", true);
+  assert.equal(m.apply(doc(0, { gtv: "down" })).died, 0, "the first report is the starting point");
+  assert.deepEqual(sent(), []);
+  m.apply(doc(30, { gtv: "down", rcti: "down", local: "down", sctv: "limited" }));
+  assert.deepEqual(sent(), [{ title: "Saluran mati", body: "RCTI", target_device: "my-phone-0001" }]);
+  assert.equal(m.apply(doc(30, {})), null, "the same check is not read twice");
+  assert.throws(() => m.apply(doc(40, Object.fromEntries(["rcti", "sctv", "transtv", "trans7", "mnctv", "indosiar"].map((x) => [x, "down"])))), /at once/);
+  m.apply(doc(50, { gtv: "down" }));
+  assert.deepEqual(sent()[1], { title: "Saluran hidup lagi", body: "RCTI", target_device: "my-phone-0001" });
+  assert.equal(m.report().channels[0].id, "gtv", "dead national channels first");
+  const { notificationMatchesDevice } = await import("../src/db.mjs");
+  const one = db.prepare("SELECT * FROM notifications LIMIT 1").get();
+  assert.ok(notificationMatchesDevice(one, { device_id: "my-phone-0001" }));
+  assert.ok(!notificationMatchesDevice(one, { device_id: "someone-else-1" }));
+  m.setAlerts("my-phone-0001", false);
+  m.apply(doc(55, { rcti: "down" }));
+  assert.equal(sent().length, 2, "switched off: silence");
+  assert.throws(() => m.apply({ channels: [] }), /unreadable/);
+  server.closeAll();
+});
