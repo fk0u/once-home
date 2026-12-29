@@ -438,6 +438,64 @@ function CountriesTab({ an, ov }: { an: Analytics | null; ov?: Overview }) {
 }
 
 const RAW_STATUS = `https://raw.githubusercontent.com/${REPO}/main/data/health/status.json`;
+type ChannelRow = { id: string; name: string; national: boolean; state: "up" | "limited" | "down" | "unknown"; since: number; up: number; limited: number; down: number };
+type ChannelReport = { checked_at: number; error: string; channels: ChannelRow[]; events: { id: number; name: string; national: number; was: string; now: string; at: number }[] };
+const STATE: Record<string, [string, string]> = { up: ["online", "Live"], limited: ["degraded", "Indonesia only"], down: ["offline", "Down"], unknown: ["", "Not checked yet"] };
+
+/** Every channel in the lists the apps use, with one state over all its sources. */
+function ChannelMonitor() {
+  const [r, setR] = useState<ChannelReport | null>(null);
+  const [err, setErr] = useState("");
+  const [q, setQ] = useState("");
+  const [state, setState] = useState("");
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    const load = () => api<ChannelReport>("/api/admin/channels").then((x) => { setR(x); setErr(""); }).catch((e: Error) => setErr(e.message));
+    load(); const t = setInterval(load, 60_000); return () => clearInterval(t);
+  }, []);
+  const count = (s: string) => (r?.channels || []).filter((c) => c.state === s && (all || c.national)).length;
+  const rows = (r?.channels || []).filter((c) => (all || c.national) && (!state || c.state === state) && c.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const old = !!r?.checked_at && Date.now() - r.checked_at > 2 * 3600_000;
+  return (
+    <div className="card" style={{ marginTop: 20 }}>
+      <div className="admin-head">
+        <h3>Channels</h3>
+        <div className="toolbar">
+          <input aria-label="Search channels" placeholder="Search channels" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select aria-label="State" value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="">Every state</option>{Object.entries(STATE).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}
+          </select>
+          <select aria-label="Which channels" value={all ? "all" : "national"} onChange={(e) => setAll(e.target.value === "all")}>
+            <option value="national">National</option><option value="all">All channels</option>
+          </select>
+        </div>
+      </div>
+      <p className="dl-sub">{r?.checked_at ? `Checked ${ago(r.checked_at)}, every half hour from abroad. “Indonesia only” means the source answers but refuses other countries, so it can’t be played from the check.` : "No check has been read yet."}</p>
+      {old && <p className="dl-sub admin-err">The last check is old: the scheduled check may have stopped.</p>}
+      {(err || r?.error) && <p className="dl-sub admin-err">{err || r?.error}</p>}
+      <div className="kpi-grid">
+        <Kpi label="Live" value={n(count("up"))} /><Kpi label="Indonesia only" value={n(count("limited"))} />
+        <Kpi label="Down" value={n(count("down"))} /><Kpi label="Not checked yet" value={n(count("unknown"))} />
+      </div>
+      {!rows.length ? <Empty>{r ? "No channel matches." : "Loading…"}</Empty> : (
+        <div className="table-wrap" style={{ maxHeight: 520, overflow: "auto" }}>
+          <table className="data">
+            <thead><tr><th>Channel</th><th>State</th><th>Since</th><th>Sources: live · Indonesia only · down</th></tr></thead>
+            <tbody>{rows.slice(0, 400).map((c) => (
+              <tr key={c.id}><td>{c.name}</td><td><span className={`status-dot ${STATE[c.state][0]}`} />{STATE[c.state][1]}</td><td>{ago(c.since)}</td><td>{c.up} · {c.limited} · {c.down}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      {rows.length > 400 && <p className="dl-sub">Showing 400 of {n(rows.length)}. Search to narrow it down.</p>}
+      <h3 style={{ marginTop: 20 }}>What changed</h3>
+      {!r?.events.length ? <Empty>No changes yet.</Empty> : r.events.filter((e) => all || e.national).slice(0, 20).map((e) => (
+        <p key={e.id} className="dl-sub"><span className={`status-dot ${STATE[e.now]?.[0] || ""}`} />{e.name}: {STATE[e.was]?.[1] || e.was} → {STATE[e.now]?.[1] || e.now} · {ago(e.at)}</p>
+      ))}
+    </div>
+  );
+}
+
 function HealthTab() {
   const [h, setH] = useState<Health>({ api: null, catalog: null, bot: null });
   const [loading, setLoading] = useState(true);
@@ -464,6 +522,7 @@ function HealthTab() {
         <Kpi label="Stream servers online" value={s ? `${s.servers_online}/${s.servers_total}` : "—"} hint={h.bot ? `checked ${h.bot.checked_at_utc}` : undefined} />
         <Kpi label="Channels live (probed)" value={s ? `${s.channels_live}/${s.channels_probed}` : "—"} hint={s ? `avg ${s.avg_live_latency_ms} ms` : undefined} />
       </div>
+      <ChannelMonitor />
       <div className="card" style={{ marginTop: 20 }}>
         <h3>Stream servers</h3>
         <p className="dl-sub" style={{ margin: "4px 0 12px" }}>From the scheduled health check (<code>data/health/status.json</code>).</p>
@@ -710,10 +769,10 @@ function LogView({ open, close, changed }: { open: Report; close: () => void; ch
 
 /** Everything one device has told us: what it is, whether it is connected now, and its reports with their logs. */
 function DevicePanel({ id, close, removed }: { id: string; close: () => void; removed: () => void }) {
-  const [d, setD] = useState<{ device: Device; reports: Report[] } | null>(null);
+  const [d, setD] = useState<{ device: Device; reports: Report[]; channel_alerts?: boolean } | null>(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<Report | null>(null);
-  const load = useCallback(() => api<{ device: Device; reports: Report[] }>(`/api/admin/devices/${encodeURIComponent(id)}`)
+  const load = useCallback(() => api<{ device: Device; reports: Report[]; channel_alerts?: boolean }>(`/api/admin/devices/${encodeURIComponent(id)}`)
     .then((x) => { setD(x); setErr(""); }).catch((e: Error) => setErr(e.message)), [id]);
   useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
   const show = async (r: number) => { try { setOpen(await api<Report>(`/api/admin/reports/${r}`)); } catch (e) { window.alert((e as Error).message); } };
@@ -725,6 +784,7 @@ function DevicePanel({ id, close, removed }: { id: string; close: () => void; re
       <div className="admin-head">
         <h3>{v ? v.device_model || v.platform : "Device"}</h3>
         <div className="toolbar">
+          {d && <button className="btn ghost small" type="button" aria-pressed={!!d.channel_alerts} onClick={() => api(`/api/admin/devices/${encodeURIComponent(id)}/channel-alerts`, { method: "PUT", body: JSON.stringify({ on: !d.channel_alerts }) }).then(load).catch((e: Error) => setErr(e.message))}>{d.channel_alerts ? "Stop channel alerts" : "Send channel alerts here"}</button>}
           <button className="btn danger small" type="button" onClick={() => act(`Remove device ${id}?`, () => api(`/api/admin/devices/${encodeURIComponent(id)}`, { method: "DELETE" }), removed)}>Remove</button>
           <button className="nav-pill" type="button" onClick={close}>Close</button>
         </div>

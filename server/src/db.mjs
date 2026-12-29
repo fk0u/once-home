@@ -166,6 +166,9 @@ export function openDb(dbPath) {
   seedCfg.run("update_policy", JSON.stringify(DEFAULT_UPDATE_POLICY), now);
   seedCfg.run("channel_overrides", JSON.stringify(DEFAULT_CHANNEL_OVERRIDES), now);
 
+  // one device only (channel alerts for the admin's phone); older databases get the column here
+  if (!db.prepare("PRAGMA table_info(notifications)").all().some((c) => c.name === "target_device")) db.exec("ALTER TABLE notifications ADD COLUMN target_device TEXT");
+
   return db;
 }
 
@@ -384,6 +387,7 @@ export function listDevices(db, { platform = "", role = "", search = "", ids = n
 export function notificationMatchesDevice(notif, dev) {
   const now = Date.now();
   if (notif.expires_at && notif.expires_at < now) return false;
+  if (notif.target_device && notif.target_device !== dev.device_id) return false;
   if (notif.target_platform && notif.target_platform !== dev.platform) return false;
   if (notif.target_role && notif.target_role !== dev.app_role) return false;
   if (
@@ -408,8 +412,8 @@ export function createNotification(db, input, actor = "admin") {
     .prepare(
       `INSERT INTO notifications (
         title, body, kind, target_platform, target_role, target_max_version_code,
-        target_country, action_url, action_label, force_modal, created_by, created_at, expires_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        target_country, action_url, action_label, force_modal, created_by, created_at, expires_at, target_device
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       input.title,
@@ -424,7 +428,8 @@ export function createNotification(db, input, actor = "admin") {
       input.force_modal ? 1 : 0,
       actor,
       now,
-      input.expires_at ? Number(input.expires_at) : null
+      input.expires_at ? Number(input.expires_at) : null,
+      input.target_device || null
     );
   return db.prepare("SELECT * FROM notifications WHERE id = ?").get(Number(res.lastInsertRowid));
 }

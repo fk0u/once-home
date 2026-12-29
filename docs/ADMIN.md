@@ -203,3 +203,14 @@ An admin can remove a device with `DELETE /api/admin/devices/<id>`.
 Run the server tests with `cd server && npm test`.
 
 Production deployment: [runbooks/DEPLOY.md](runbooks/DEPLOY.md).
+
+## Channel monitor
+
+**Health → Channels** lists every channel in the playlists the apps use, with one state over all its sources: *Live*, *Indonesia only*
+(a source answers but refuses other countries; the check runs abroad), *Down* (every source failed twice in a row, or is gone) or *Not checked yet*.
+The check runs on GitHub every half hour ([`health_sentinel.py`](../tools/health_sentinel.py)): national channels every time, the others in turn, about three hours
+for the whole list. A channel is not called *Down* because one source or one check failed.
+
+To be told, open **Devices → Details** of your own phone or TV and press **Send channel alerts here**. That device, and no other, gets a push when a national
+channel goes down or comes back. When half of the national channels fail at once, the check itself is taken to be the problem and nothing is sent.
+`ONCE_WATCH_CHANNELS=0` turns the reading off.

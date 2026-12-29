@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "health"
 STATUS_JSON = OUT_DIR / "status.json"
 STATUS_MD = OUT_DIR / "STATUS.md"
+CHANNELS_JSON = OUT_DIR / "channels.json"  # one state per channel over all its sources (the admin's Channels page)
 # Phase I, one server: the merged playlist the apps fetch first (served from GitHub Pages / server-once.kousozo.tech)
 ONCE_DIR = ROOT / "data" / "once"
 LIVE_M3U = ONCE_DIR / "live.m3u"
@@ -265,7 +266,7 @@ def is_priority_channel(name: str) -> bool:
     return any(p == low or low.startswith(p + " ") for p in PRIORITY_NAMES)
 
 
-def select_probe_batch(all_channels: list[dict], slot: int, max_total: int = 80) -> list[dict]:
+def select_probe_batch(all_channels: list[dict], slot: int, max_total: int = 600) -> list[dict]:
     # Deduplicate by URL
     seen: set[str] = set()
     unique: list[dict] = []
@@ -277,8 +278,8 @@ def select_probe_batch(all_channels: list[dict], slot: int, max_total: int = 80)
     priority = [c for c in unique if is_priority_channel(c["name"])]
     others = [c for c in unique if not is_priority_channel(c["name"])]
 
-    # Always include up to 45 priority national streams, plus rotating batch from the rest
-    selected = priority[:45]
+    # Every national stream each time (about 100), plus a rotating batch: the whole list takes about three hours
+    selected = list(priority)
     rem = max(0, max_total - len(selected))
     if others and rem > 0:
         start = (slot * rem) % len(others)
@@ -391,6 +392,58 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
     print(f"[sentinel] one-server: live.m3u {kept} channels ({dropped} recently dead or replay-only left out)")
 
 
+CLEAN_RE = re.compile(r"\[[^\]]*\]|\([^)]*\)|\b(?:hd|fhd|uhd|sd|4k)\b", re.IGNORECASE)
+
+
+def channel_name(name: str) -> str:
+    return re.sub(r"\s+", " ", CLEAN_RE.sub(" ", name)).strip(" -|.")
+
+
+def channel_id(name: str) -> str:
+    """The same channel in different lists: "Trans TV HD (720p)" and "TransTV" are one. "" when nothing is left."""
+    return re.sub(r"[^a-z0-9]", "", channel_name(name).lower())
+
+
+def channel_states(channels: list[dict], probes: dict) -> list[dict]:
+    """One state per channel. up: a source plays. limited: none plays from here, but one answers "not in your country" (this
+    check runs abroad). down: every source failed twice in a row or is gone. unknown: not checked yet, or not sure yet."""
+    groups: dict[str, dict] = {}
+    seen: set[tuple[str, str]] = set()
+    for ch in channels:
+        cid = channel_id(ch["name"])
+        if not cid or "://" in ch["name"] or (len(cid) > 30 and " " not in ch["name"]) or (cid, ch["url"]) in seen:
+            continue
+        seen.add((cid, ch["url"]))
+        g = groups.setdefault(cid, {"id": cid, "name": channel_name(ch["name"]), "national": False, "up": 0, "limited": 0, "down": 0, "unsure": 0})
+        g["national"] = g["national"] or is_priority_channel(channel_name(ch["name"]))
+        p = probes.get(probe_key(ch["url"]))
+        status = p["status"] if p else ""
+        if status == "live":
+            g["up"] += 1
+        elif status == "blocked" or (status == "dead" and "geo-blocked" in ch["name"].lower()):
+            g["limited"] += 1
+        elif status == "replay" or (status == "dead" and (p.get("n", 1) >= 2 or p.get("code") in (404, 410))):
+            g["down"] += 1
+        else:
+            g["unsure"] += 1
+    out = []
+    for cid in sorted(groups):
+        g = groups[cid]
+        unsure = g.pop("unsure")
+        g["state"] = "up" if g["up"] else "limited" if g["limited"] else "unknown" if unsure else "down"
+        out.append({k: v for k, v in g.items() if v})  # zeros and false are left out
+    return out
+
+
+def write_channels(channels: list[dict], now: datetime.datetime) -> None:
+    if not channels:  # every list failed this run: keep the last report
+        return
+    states = channel_states(channels, json.loads(PROBES_JSON.read_text(encoding="utf-8")))
+    # one line per channel, without times: a commit only holds what changed
+    rows = ",\n".join(json.dumps(c, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for c in states)
+    CHANNELS_JSON.write_text('{"schema_version": 1, "checked_at_utc": "%s", "channels": [\n%s\n]}\n' % (now.strftime("%Y-%m-%dT%H:%M:%SZ"), rows), encoding="utf-8")
+
+
 def main() -> int:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     wib = datetime.timezone(datetime.timedelta(hours=7))
@@ -408,11 +461,15 @@ def main() -> int:
             server_results.append(res)
             collected_channels.extend(chs)
 
-    batch = select_probe_batch(collected_channels, batch_slot, max_total=80)
+    batch = select_probe_batch(collected_channels, batch_slot)
     channel_results: list[dict] = []
     if batch:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
             channel_results = list(pool.map(probe_stream, batch))
+            again = [i for i, r in enumerate(channel_results) if r["status"] == "dead" and r["http_code"] not in (404, 410)]
+            for i, r in zip(again, pool.map(probe_stream, [batch[i] for i in again])):  # one slow answer is not a dead stream
+                if r["status"] != "dead":
+                    channel_results[i] = r
 
     live_latencies = [c["latency_ms"] for c in channel_results if c["status"] == "live"]
     avg_latency = int(sum(live_latencies) / len(live_latencies)) if live_latencies else 0
@@ -436,7 +493,7 @@ def main() -> int:
             "avg_live_latency_ms": avg_latency,
         },
         "servers": server_results,
-        "channels": [{**c, "url": redact_url(c["url"])} for c in channel_results],
+        "channels": [{**c, "url": redact_url(c["url"])} for c in channel_results if is_priority_channel(c["name"])],
     }
 
     try:  # the playlist step must never stop status.json from being written
@@ -444,6 +501,10 @@ def main() -> int:
     except Exception as e:
         print(f"[sentinel] one-server failed: {e!r}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        write_channels(collected_channels, now_utc)
+    except Exception as e:
+        print(f"[sentinel] channels failed: {e!r}")
     STATUS_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     STATUS_MD.write_text(render_markdown(payload), encoding="utf-8")
 

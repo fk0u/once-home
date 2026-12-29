@@ -1,5 +1,6 @@
 import { createTunnel } from "./tunnel.mjs";
 import { createArcade } from "./arcade.mjs";
+import { createMonitor } from "./monitor.mjs";
 import { createHospitality } from "./hospitality.mjs";
 import { createChannel000 } from "./channel000.mjs";
 import { defaultFetchMatches, defaultFetchSports } from "./sports.mjs";
@@ -68,6 +69,12 @@ export function releaseHeadline(notes) {
 async function defaultFetchVersionCode(tag) {
   const r = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(tag)}/gradle.properties`, { signal: AbortSignal.timeout(8000) });
   return r.ok ? Number(/^tahoe\.versionCode=(\d+)/m.exec(await r.text())?.[1] || 0) : 0;
+}
+
+async function defaultFetchChannels() {
+  const r = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/data/health/channels.json`, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`channel report HTTP ${r.status}`);
+  return r.json();
 }
 
 const ALLOWED_ROLES = new Set(["tv_home", "phone_remote", "desktop"]);
@@ -400,6 +407,8 @@ export function createTahoeServer({
   sessionSecret,
   fetchRelease = defaultFetchRelease,
   fetchVersionCode = defaultFetchVersionCode,
+  fetchChannels = defaultFetchChannels,
+  watchChannels = false, // read the channel health report every 10 minutes (index.mjs turns it on)
   fetchChannelPreview = defaultFetchChannelPreview,
   fetchCatalog = defaultFetchCatalog,
   releaseTtlMs = 5 * 60_000,
@@ -660,6 +669,13 @@ export function createTahoeServer({
       return created;
     } catch { return null; /* next time */ } finally { announcing = false; }
   }
+  const monitor = createMonitor({ db, fetchChannels, notify: (device, title, body) => {
+    const created = createNotification(db, { title, body, kind: "warning", target_device: device, expires_at: Date.now() + 86400_000 }, "auto");
+    broadcastSseEvent("push", created, (dev) => notificationMatchesDevice(created, dev));
+  } });
+  const channelWatch = watchChannels ? setInterval(() => monitor.sync(), 10 * 60_000) : null;
+  channelWatch?.unref();
+  if (watchChannels) monitor.sync();
   const releaseWatch = announceReleases ? setInterval(announceRelease, 10 * 60_000) : null;
   releaseWatch?.unref();
   if (announceReleases) announceRelease();
@@ -1191,7 +1207,23 @@ export function createTahoeServer({
         if (!admin) return;
         const d = getDevice(db, decodeURIComponent(path.slice("/api/admin/devices/".length)));
         if (!d) return sendJson(res, 404, { error: "Not found" }, cors);
-        return sendJson(res, 200, { ...d, device: { ...d.device, online_since: online().get(d.device.device_id) || 0, activity: activityOf(db, [d.device.device_id]).get(d.device.device_id) || null } }, cors);
+        return sendJson(res, 200, { ...d, channel_alerts: monitor.alertsOn(d.device.device_id), device: { ...d.device, online_since: online().get(d.device.device_id) || 0, activity: activityOf(db, [d.device.device_id]).get(d.device.device_id) || null } }, cors);
+      }
+
+      if (method === "GET" && path === "/api/admin/channels") {
+        if (!requireAdmin(req, res, cors)) return;
+        return sendJson(res, 200, monitor.report(), cors);
+      }
+
+      if (method === "PUT" && /^\/api\/admin\/devices\/[^/]+\/channel-alerts$/.test(path)) {
+        const admin = requireAdmin(req, res, cors);
+        if (!admin) return;
+        const id = decodeURIComponent(path.split("/")[4]);
+        if (!getDevice(db, id)) return sendJson(res, 404, { error: "Not found" }, cors);
+        const on = (await readJsonBody(req)).on === true;
+        monitor.setAlerts(id, on);
+        addAudit(db, admin.username, "channel_alerts", `device_id=${id} on=${on}`);
+        return sendJson(res, 200, { ok: true, on }, cors);
       }
 
       if (method === "GET" && path === "/api/admin/device-auth") {
@@ -1221,6 +1253,7 @@ export function createTahoeServer({
         const targetId = decodeURIComponent(path.slice("/api/admin/devices/".length));
         const info = db.prepare("DELETE FROM devices WHERE device_id = ?").run(targetId);
         clearActivity(db, targetId);
+        monitor.setAlerts(targetId, false);
         addAudit(db, admin.username, "device_deleted", `device_id=${targetId}`);
         return sendJson(res, 200, { ok: true, deleted: Number(info.changes || 0) }, cors);
       }
@@ -1397,8 +1430,9 @@ export function createTahoeServer({
   });
 
   server.announceRelease = announceRelease;
+  server.monitor = monitor;
   server.closeAll = () => {
-    clearInterval(releaseWatch);
+    clearInterval(releaseWatch); clearInterval(channelWatch);
     tunnel.closeAll(); clearInterval(activityPurge); clearInterval(tunnelPing);
     arcade.closeAll(); clearInterval(arcadePing);
     clearInterval(keepalive);
