@@ -48,7 +48,7 @@ final class CastStage extends FrameLayout implements Sheet {
         right.addView(qr, new LinearLayout.LayoutParams((int) (210 * d), (int) (210 * d)));
         TextView address = Ui.text(a, Ui.BODY, 600, Ui.ACCENT); address.setText(SendCode.address());
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2); al.topMargin = (int) (14 * d); right.addView(address, al);
-        TextView code = Ui.text(a, 34, 300, Ui.TEXT); code.setLetterSpacing(0.2f); right.addView(code);
+        TextView code = Ui.text(a, 34, 300, Ui.TEXT); code.setLetterSpacing(0.2f); right.addView(code, new LinearLayout.LayoutParams(-2, -2));
         LayoutParams rl = new LayoutParams((int) (280 * d), -2, Gravity.CENTER_VERTICAL | Gravity.END); rl.setMarginEnd((int) (64 * d));
         addView(right, rl);
 
