@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-30T13:01:20Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-30T13:31:22Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -2178,7 +2178,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"unknown"},
+{"down":1,"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"down"},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
@@ -2379,7 +2379,7 @@
 {"id":"tinyhousenation","name":"Tiny House Nation","state":"up","up":1},
 {"id":"tipik","name":"Tipik","state":"up","up":1},
 {"id":"titipsuratuntuktuhan","name":"Titip Surat Untuk Tuhan","state":"up","up":1},
-{"id":"tjktv","name":"TJK TV","state":"unknown"},
+{"id":"tjktv","name":"TJK TV","state":"up","up":1},
 {"id":"tlc","name":"TLC","state":"up","up":1},
 {"id":"tlfilmsdenolbyplutotv","name":"Téléfilms de Noël by Pluto TV","state":"up","up":1},
 {"id":"tnawrestling","name":"TNA Wrestling","state":"up","up":1},
@@ -2519,7 +2519,7 @@
 {"down":1,"id":"tvtabalong","name":"TV Tabalong","state":"down"},
 {"id":"tvtokyo","name":"TV Tokyo","state":"up","up":1},
 {"id":"tvuyamagata","name":"TV-U Yamagata","state":"up","up":1},
-{"id":"tycsports","name":"TyC Sports","state":"up","up":1},
+{"id":"tycsports","name":"TyC Sports","state":"unknown"},
 {"id":"uchannel","name":"U Channel","state":"up","up":1},
 {"id":"uefachampionsleague","name":"UEFA Champions League","state":"up","up":1},
 {"id":"ufc","name":"UFC","state":"up","up":1},
