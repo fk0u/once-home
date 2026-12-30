@@ -5210,18 +5210,8 @@ http://ar.imamhossaintv.com/live/ih2.m3u8
 https://ranapkz.site/RANAPKX73/MAXCDN9/play.php?id=936778
 #EXTINF:-1 tvg-id="NourTV.ae@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/8/8c/Nourtv_logo.jpg" group-title="UAE & Arab",Nour TV
 https://cdn.bestream.io:19360/elfaro4/elfaro4.m3u8
-#EXTINF:-1 tvg-id="4seven.uk@SD" tvg-logo="https://i.imgur.com/Fpaxyop.png" group-title="United Kingdom",4seven (1080p)
-http://94.130.33.171:8089/29/index.m3u8
-#EXTINF:-1 tvg-id="5Cops.us@UK" tvg-logo="https://i.imgur.com/QFPRaXK.png" group-title="United Kingdom",5 Cops
-http://94.130.33.171:8089/33/index.m3u8
 #EXTINF:-1 tvg-id="6606" tvg-name="5 on Pluto TV" tvg-logo="https://images.pluto.tv/channels/623c492627cb540007ca55c7/colorLogoPNG.png" group-title="United Kingdom",5 on Pluto TV
 https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/623c492627cb540007ca55c7/master.m3u8?deviceModel=web&deviceType=web&deviceDNT=0&deviceVersion=120.0.0&deviceMake=chrome&appName=web&appVersion=5.0.0
-#EXTINF:-1 tvg-id="5Action.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/d/d4/5Action_logo.svg/960px-5Action_logo.svg.png" group-title="United Kingdom",5Action (1080p)
-http://94.130.33.171:8089/54/index.m3u8
-#EXTINF:-1 tvg-id="5STAR.uk@SD" tvg-logo="https://i.imgur.com/PI11s9s.png" group-title="United Kingdom",5STAR (1080p)
-http://94.130.33.171:8089/31/index.m3u8
-#EXTINF:-1 tvg-id="5USA.uk@SD" tvg-logo="https://i.imgur.com/Pi7so2l.png" group-title="United Kingdom",5USA (1080p)
-http://94.130.33.171:8089/32/index.m3u8
 #EXTINF:-1 tvg-id="AasthaInternational.in@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/8/86/Aastha_international.png/960px-Aastha_international.png" group-title="United Kingdom",Aastha International (576p)
 https://aasthaott.akamaized.net/110923/smil:aasthausa.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="Aastha.in@UK" tvg-logo="https://i.imgur.com/IqgrV92.png" group-title="United Kingdom",Aastha UK (576p)
