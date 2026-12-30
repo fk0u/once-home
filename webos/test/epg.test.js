@@ -36,6 +36,8 @@ test('earlier guide wins', () => {
 test('slate texts and tone', () => {
   assert.ok(S.headline('id', 5).length > 20);
   assert.strictEqual(S.others('id').length, 2);
+  assert.strictEqual(S.down('id', 'RCTI'), 'Siaran RCTI sedang gangguan.');
+  assert.ok(/internet/.test(S.tip('id')) && /mati/.test(S.off('id')) && S.offNote('en').length > 20);
   const t = S.tone();
   assert.strictEqual(t.length, 22050 * 11);
   assert.ok(Math.max.apply(null, Array.from(t.slice(0, 60000))) <= 0.621);

@@ -620,6 +620,8 @@ final class Sheets {
             header(I18n.get(lang, app.port && !HomeDock.cast(app) ? "tv.clean_inputs" : app.system ? "tv.home_sys_app" : "tv.app_label"), app.label);
             add(new Item(app.module != null ? R.drawable.ic_download : R.drawable.ic_play, I18n.get(lang, app.module != null ? "common.install" : "tv.open"), null, () -> { h.closeSheet(); h.launch(app.launch, app, tile ? h.focusedTile() : null); }).wide());
             if (h.kids()) return;
+            if (LiveTv.PKG.equals(app.pkg) && h.mediaHome != null) // opening ONCE Live goes straight to the TV; its page with films and recordings is here
+                add(new Item(R.drawable.ic_layout_grid, I18n.get(lang, "tv.mh_tab_film") + " · " + I18n.get(lang, "tv.mh_tab_rec") + " · " + I18n.get(lang, "tv.mh_tab_schedule"), null, () -> { h.closeSheet(); h.openMediaCenter(); }).wide());
             if (app.pkg.equals(Trending.YT) && !h.trending.isEmpty()) {
                 Trending.Video v = h.trending.get(h.trendIndex % h.trending.size());
                 add(new Item(R.drawable.ic_tv, I18n.get(lang, "tv.play_trending"), v.title, () -> { h.closeSheet(); h.start(Trending.watch(v.id)); }).wide());

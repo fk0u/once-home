@@ -214,6 +214,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
         super.onResume();
         resumed = true;
         if (!TvGuard.isAndroidTv(this)) return;
+        if (LiveTv.made != null) LiveTv.made.finishAndRemoveTask(); // the Home button left it behind in its own task: let go of its player and memory
         updateFocusBlocking();
         Acct.checkHandoff(this, this::buildChips);
         // first run (#77): onboarding until it's done, also after Home was pressed in the middle of it
@@ -2110,7 +2111,6 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
                 launchedKidsAtMs = System.currentTimeMillis();
             }
         }
-        if (LiveTv.PKG.equals(a.pkg) && mediaHome != null) { openMediaCenter(); return; } // the ONCE Live app has its own home
         if (HomeDock.cast(a)) { openCast(); return; }
         if (a.port) { CleanHome.Inputs.open(this, a.pkg.substring(HomeDock.PORT.length())); return; } // the TV app shows it: nothing to shrink back or to suspend
         String reapable = LiveTv.PKG.equals(a.pkg) ? null : a.pkg; // recorded only once the app really started

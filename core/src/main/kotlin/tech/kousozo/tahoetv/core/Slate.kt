@@ -82,6 +82,11 @@ object Slate {
         "retrying" to mapOf("id" to "Mencoba lagi dalam %s detik", "en" to "Trying again in %s s", "zh" to "%s 秒后重试", "ar" to "إعادة المحاولة خلال %s ث"),
         "trying" to mapOf("id" to "Mencoba lagi otomatis…", "en" to "Trying automatically…", "zh" to "自动重试中…", "ar" to "نعيد المحاولة تلقائيًا…"),
         "waiting" to mapOf("id" to "Tekan Coba lagi kapan saja.", "en" to "Press Try again any time.", "zh" to "随时可按重试。", "ar" to "اضغط حاول مجددًا في أي وقت."),
+        // Which channel is down and what the viewer can check; and the page in place of ONCE Live while there is no internet
+        "down" to mapOf("id" to "Siaran %s sedang gangguan.", "en" to "%s is having trouble right now.", "zh" to "%s 的直播目前出现故障。", "ar" to "بث %s متعطل حاليًا."),
+        "tip" to mapOf("id" to "Jangan lupa cek juga koneksi internetmu.", "en" to "Don't forget to check your internet connection too.", "zh" to "也别忘了检查你的网络连接。", "ar" to "لا تنسَ التحقق من اتصالك بالإنترنت أيضًا."),
+        "off" to mapOf("id" to "Internetmu mati", "en" to "Your internet is off", "zh" to "你的网络已断开", "ar" to "الإنترنت لديك مقطوع"),
+        "off_note" to mapOf("id" to "Nyalakan dulu Wi-Fi atau jaringanmu. ONCE Live terbuka sendiri begitu internetnya nyala.", "en" to "Turn on your Wi-Fi or network first. ONCE Live opens by itself as soon as the internet is back.", "zh" to "请先打开 Wi-Fi 或网络。网络恢复后，ONCE Live 会自动打开。", "ar" to "شغّل Wi-Fi أو الشبكة أولًا، وسيفتح ONCE Live تلقائيًا فور عودة الإنترنت."),
     )
 
     /** Several ways to say it, per language, so a channel that stays down doesn't repeat one sentence. */
@@ -110,6 +115,8 @@ object Slate {
         val l = HEADLINES[lang] ?: HEADLINES.getValue("en").mapIndexed { i, en -> own(lang, "headline_$i") ?: en }
         return l[Math.floorMod(n, l.size)]
     }
+    /** "RCTI is having trouble right now." */
+    @JvmStatic fun down(viewerLanguage: String?, channel: String): String = label(viewerLanguage, "down").replace("%s", channel)
     /** "Follow our WhatsApp channel" in the viewer's language; the link itself is [Brand.WHATSAPP_CHANNEL]. */
     @JvmStatic fun follow(viewerLanguage: String?): String =
         Region.language(viewerLanguage).let { FOLLOW[it] ?: own(it, "follow") } ?: FOLLOW.getValue("en")

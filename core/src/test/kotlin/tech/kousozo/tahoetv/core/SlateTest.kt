@@ -69,6 +69,28 @@ class SlateTest {
         assertTrue(Slate.reason("ar", Slate.Reason.Offline).isNotBlank())
     }
 
+    @Test fun namesTheChannelAndRemindsOfTheInternetInEveryLanguage() {
+        for (l in Region.LANGUAGES) {
+            assertTrue(Slate.down(l, "RCTI").contains("RCTI") && !Slate.down(l, "RCTI").contains("%"), l)
+            for (k in listOf("tip", "off", "off_note")) {
+                assertTrue(Slate.label(l, k).isNotBlank(), "$l $k")
+                if (l != "en") assertFalse(Slate.label(l, k) == Slate.label("en", k), "$l $k is still English")
+            }
+        }
+        assertEquals("Siaran RCTI sedang gangguan.", Slate.down("id", "RCTI"))
+    }
+
+    @Test fun anAnswerFromAnyHostMeansInternet() {
+        val s = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        s.createContext("/") { it.sendResponseHeaders(503, -1); it.close() }
+        s.start()
+        try {
+            val up = "http://127.0.0.1:${s.address.port}/"
+            assertTrue(Online.probe(1000, listOf("http://127.0.0.1:1/", up)))
+            assertFalse(Online.probe(1000, listOf("http://127.0.0.1:1/")))
+        } finally { s.stop(0) }
+    }
+
     @Test fun toneIsQuietShortAndAValidWav() {
         val p = SlateTone.pcm()
         assertTrue(p.size in SlateTone.RATE * 6..SlateTone.RATE * 12) // a long tone, not a blip

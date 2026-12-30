@@ -68,6 +68,8 @@ import tech.kousozo.tahoetv.core.OnboardingText;
 public class LiveTv extends Activity {
     /** The running player, so the phone remote's CH+/CH− can zap it. */
     static LiveTv live;
+    /** The player that exists, on screen or behind Home. It is a task of its own (the ONCE Live app), so Home closes it on coming back. */
+    static LiveTv made;
     final Handler ui = new Handler(Looper.getMainLooper());
     ExoPlayer player;
     androidx.media3.exoplayer.upstream.DefaultBandwidthMeter bwMeter;
@@ -147,6 +149,7 @@ public class LiveTv extends Activity {
         Channel000.refresh(this, null);
         Channel000.guide(this::onceGuide);
         super.onCreate(b);
+        made = this;
         Diag.install(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("live", MODE_PRIVATE);
@@ -364,6 +367,12 @@ public class LiveTv extends Activity {
             }
         });
 
+        loadChannels();
+        ui.post(watchdog);
+        if (Kids.on(this)) ui.postDelayed(kidsQuotaTick, 30_000L);
+    }
+
+    void loadChannels() {
         Live.fetch(this, all -> {
             if (isFinishing() || isDestroyed() || player == null) return;
             List<LocalTv.Entry> l = Kids.channels(this, all); // kids profile: kids' and documentary channels only
@@ -398,9 +407,7 @@ public class LiveTv extends Activity {
             if (!started) { pendingTune = i; wantedLater = missing; return; } // arrived while hidden: tune when the activity is visible again
             tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
-        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); });
-        ui.post(watchdog);
-        if (Kids.on(this)) ui.postDelayed(kidsQuotaTick, 30_000L);
+        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); checkInternet(); });
     }
 
     @Override protected void onNewIntent(android.content.Intent intent) {
@@ -451,6 +458,7 @@ public class LiveTv extends Activity {
 
     void tune(int i) {
         if (list.isEmpty()) return;
+        if (noNet()) { pendingTune = i; return; } // no way in without internet: this one opens when it is back
         wantedLater = null;
         flushRecapSession();
         if (Kids.on(this)) {
@@ -574,6 +582,7 @@ public class LiveTv extends Activity {
     void play(boolean resetLiveEdge) {
         if (parked && !started) { playOnStart = true; return; } // a retry, or a channel tuned while hidden: loaded when the viewer is back
         if (isFinishing() || isDestroyed() || player == null) return;
+        if (!hasInternet()) { player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet); return; } // said at once, not after every source has timed out
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false;
             behindLiveCount = 0;
@@ -2118,7 +2127,7 @@ public class LiveTv extends Activity {
     // ------------------------------------------------------------------ slate (#76)
 
     FrameLayout slate; TextView slName, slStatus; LinearLayout slMessages, slPills;
-    android.widget.ImageView slArt; View slCol; // the designed ONCE Live card (with the support QR) for a channel that can't play
+    TextView slNote; android.widget.ImageView slArt; View slCol; // the designed ONCE Live card (with the support QR) for a channel that can't play
     int slateRetries, slateGen, slateLeft;
     tech.kousozo.tahoetv.core.Slate.Reason lastSlateReason = tech.kousozo.tahoetv.core.Slate.Reason.Offline;
 
@@ -2154,6 +2163,11 @@ public class LiveTv extends Activity {
             slArt.setContentDescription("ONCE Live");
             slArt.setVisibility(View.GONE);
             f.addView(slArt, new FrameLayout.LayoutParams(-1, -1));
+            slNote = Ui.text(this, Ui.BODY, 600, Ui.TEXT); // over the card's empty corner: which channel, and the reminder
+            slNote.setSingleLine(false); slNote.setMaxLines(3); slNote.setVisibility(View.GONE);
+            FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams((int) dp(640), -2, Gravity.BOTTOM | Gravity.LEFT); // left like the card itself, whatever the language
+            nl.leftMargin = (int) dp(81); nl.bottomMargin = (int) dp(36);
+            f.addView(slNote, nl);
         }
         f.setVisibility(View.GONE);
         return f;
@@ -2203,8 +2217,53 @@ public class LiveTv extends Activity {
         } catch (Exception ignored) { return true; }
     }
 
+    /** The page without internet is up: nothing plays, and nothing can be opened, until it is back. */
+    boolean noNet() { return slate != null && slate.getVisibility() == View.VISIBLE && lastSlateReason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet; }
+
+    private int netGen;
+    /** Is the internet really there? Connected Wi-Fi says little when the line behind it is dead, so ONCE asks
+     *  each time it opens. Android's own word is no help: it can call a dead line good for many minutes, and the screen stayed black. */
+    void checkInternet() {
+        final int my = ++netGen;
+        if (!hasInternet()) { if (player != null) player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet); return; }
+        new Thread(() -> {
+            boolean ok = tech.kousozo.tahoetv.core.Online.probe();
+            ui.post(() -> {
+                if (ok || my != netGen || !started || isFinishing() || player == null || player.isPlaying()) return; // a source inside the house plays without internet
+                if (songs != null && "once:up".equals(songs.getTitle())) return; // a song is playing
+                closeSongs(); player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
+            });
+        }, "once-net").start();
+    }
+
+    static final long NET_EVERY_MS = 5_000L;
+    private boolean netAsking;
+    /** Without internet: asks again every few seconds and goes in by itself. */
+    final Runnable netWait = new Runnable() { @Override public void run() {
+        ui.removeCallbacks(this);
+        if (!started || isFinishing() || !noNet() || netAsking) return;
+        if (!hasInternet()) { ui.postDelayed(this, NET_EVERY_MS); return; }
+        netAsking = true;
+        new Thread(() -> {
+            boolean ok = tech.kousozo.tahoetv.core.Online.probe();
+            ui.post(() -> {
+                netAsking = false;
+                if (!started || isFinishing() || !noNet()) return;
+                if (ok) netBack(); else ui.postDelayed(this, NET_EVERY_MS);
+            });
+        }, "once-net").start();
+    } };
+
+    void netBack() {
+        Toast.makeText(this, I18n.get(TvViewer.get(this).getLanguage(), "tv.net_back"), Toast.LENGTH_SHORT).show();
+        hideSlate(); slateRetries = 0; lastSlateReason = tech.kousozo.tahoetv.core.Slate.Reason.Offline;
+        if (list.isEmpty()) { loading.setText(""); loading.setVisibility(View.VISIBLE); loadChannels(); }
+        else if (pendingTune >= 0) { int i = pendingTune; pendingTune = -1; tune(i); }
+        else retryChannel();
+    }
+
     void checkOrOpenNetwork() {
-        if (hasInternet()) {
+        if (hasInternet() && !noNet()) {
             Toast.makeText(this, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(this).getLanguage(), "tv.net_back"), Toast.LENGTH_SHORT).show();
             retryChannel();
             return;
@@ -2228,29 +2287,31 @@ public class LiveTv extends Activity {
         loading.setVisibility(View.GONE);
 
         String lang = TvViewer.get(this).getLanguage();
-        if (index >= 0 && index < list.size()) slName.setText(list.get(index).getName());
+        boolean off = reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet;
+        String name = index >= 0 && index < list.size() ? list.get(index).getName() : "ONCE Live";
+        slName.setText(off ? tech.kousozo.tahoetv.core.Slate.label(lang, "off") : tech.kousozo.tahoetv.core.Slate.down(lang, name));
+        if (slNote != null) slNote.setText(tech.kousozo.tahoetv.core.Slate.down(lang, name) + "\n" + tech.kousozo.tahoetv.core.Slate.label(lang, "tip") + "  ◀ " + tech.kousozo.tahoetv.core.Slate.label(lang, "check_net"));
         slMessages.removeAllViews();
 
         // the announcement in the viewer's own language, worded differently on each retry
         TextView primary = Ui.text(this, Ui.HEADLINE, 600, Ui.TEXT);
         primary.setSingleLine(false); primary.setGravity(Gravity.CENTER);
         primary.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? I18n.get(lang, "offline.lost")
+                ? tech.kousozo.tahoetv.core.Slate.label(lang, "off_note")
                 : tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries));
         slMessages.addView(primary);
         TextView sub = Ui.text(this, Ui.BODY, 400, Ui.TEXT_3);
         sub.setSingleLine(false); sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, (int) dp(14), 0, 0);
-        sub.setText(reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
-                ? I18n.get(lang, "offline.resume")
-                : (tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", "")));
+        sub.setVisibility(off ? View.GONE : View.VISIBLE);
+        sub.setText(off ? "" : (tech.kousozo.tahoetv.core.Slate.label(lang, "tip") + "\n" + tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL.replace("https://", "")));
         slMessages.addView(sub);
 
         if (slPills != null) {
             slPills.removeAllViews();
             slPills.addView(pill("OK", tech.kousozo.tahoetv.core.Slate.label(lang, "retry"), this::retryChannel));
             slPills.addView(pill("◀", tech.kousozo.tahoetv.core.Slate.label(lang, "check_net"), this::checkOrOpenNetwork));
-            slPills.addView(pill("▼", tech.kousozo.tahoetv.core.Slate.label(lang, "next"), () -> tune(index + 1)));
+            if (!off) slPills.addView(pill("▼", tech.kousozo.tahoetv.core.Slate.label(lang, "next"), () -> tune(index + 1)));
         }
 
         showSlateArt(reason != tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
@@ -2258,6 +2319,8 @@ public class LiveTv extends Activity {
         slate.setVisibility(View.VISIBLE);
         if (fresh) Chime.noSignal(index >= 0 && index < list.size() ? list.get(index).getName() : ""); // once when the slate appears, not on every background retry
         int my = ++slateGen;
+        if (off) { slStatus.setText(tech.kousozo.tahoetv.core.Slate.label(lang, "trying")); ui.removeCallbacks(netWait); ui.postDelayed(netWait, NET_EVERY_MS); return; }
+        checkInternet(); // the channel, or this TV's own line?
         if (slateRetries >= tech.kousozo.tahoetv.core.Slate.MAX_RETRIES) { slateLeft = 0; slateStatus(lang, reason); return; }
         slateLeft = tech.kousozo.tahoetv.core.Slate.RETRY_SECONDS;
         slateStatus(lang, reason);
@@ -2291,7 +2354,7 @@ public class LiveTv extends Activity {
             }
         } else slArt.setImageDrawable(null);
         if (slArt.getDrawable() == null) on = false;
-        slArt.setVisibility(on ? View.VISIBLE : View.GONE);
+        slArt.setVisibility(on ? View.VISIBLE : View.GONE); slNote.setVisibility(on ? View.VISIBLE : View.GONE);
         slateFilm(on);
         slCol.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
     }
@@ -2316,6 +2379,7 @@ public class LiveTv extends Activity {
 
     /** Every source of this channel again, best first (OK on the slate, or the background retry). */
     void retryChannel() {
+        if (noNet()) { netWait.run(); return; }
         if (index < 0 || list.isEmpty()) return;
         sawRecording = false;
         hideSlateKeepSound();
@@ -2491,6 +2555,7 @@ public class LiveTv extends Activity {
                 netCallback = new android.net.ConnectivityManager.NetworkCallback() {
                     @Override public void onAvailable(android.net.Network network) {
                         ui.post(() -> {
+                            if (noNet()) { netWait.run(); return; }
                             if (!isFinishing() && slate != null && slate.getVisibility() == View.VISIBLE) {
                                 Toast.makeText(LiveTv.this, tech.kousozo.tahoetv.core.I18n.get(TvViewer.get(LiveTv.this).getLanguage(), "tv.net_back"), Toast.LENGTH_SHORT).show();
                                 retryChannel();
@@ -2501,6 +2566,7 @@ public class LiveTv extends Activity {
                 if (android.os.Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(netCallback); // Android 6: no auto-retry on reconnect
             }
         } catch (Exception ignored) {}
+        if (noNet()) netWait.run(); else checkInternet();
         if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
     }
     /** Memory pressure while the player is on screen (a 1 GB stick was killed here at 230–600 MB): drop what can be rebuilt,
@@ -2517,7 +2583,7 @@ public class LiveTv extends Activity {
     }
 
     @Override protected void onDestroy() {
-        closeSongs();
+        closeSongs(); if (made == this) made = null;
         Live.leaveGuide(this); Chime.stop(); tech.kousozo.tahoetv.core.SourceHealth.yieldToPlayback = false; if (activeRecorder != null) { activeRecorder.cancel(); activeRecorder = null; } flushRecapSession(); ui.removeCallbacksAndMessages(null); if (loading != null) loading.stop(); if (bwMeter != null && bwMeter.getBitrateEstimate() > 0) prefs.edit().putLong("bw_estimate", bwMeter.getBitrateEstimate()).putString("smooth", smooth.save()).apply(); if (player != null) player.release(); player = null; super.onDestroy(); }
 
     // ------------------------------------------------------------------ app tile

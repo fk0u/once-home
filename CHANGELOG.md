@@ -5,10 +5,14 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 - **Trans TV dan Trans7 lebih tajam.** Di HP, siaran yang mulai dari kualitas rendah kini naik sendiri begitu jaringan sanggup. Di TV, pemutar resminya tidak lagi tertahan di 480p setelah jaringan sempat tersendat: gambarnya kembali ke 720p, kualitas tertinggi yang disediakan stasiunnya.
+- **HP: Trans TV dan Trans7 tidak lagi berakhir di "belum ada sinyal".** Kalau alamat siarannya menolak, HP kini memutar pemutar resmi stasiunnya, seperti di TV. RCTI, MNCTV, GTV, dan iNews punya cadangan yang sama.
 - HP dan TV: setelah kualitas diturunkan karena jaringan tersendat, kualitasnya kembali naik lebih cepat.
 - **LG: saluran nasional kembali terisi.** Indosiar, tvOne, Kompas TV, MDTV, Moji, dan RTV kini ada di LG, dan daftar saluran punya alamat cadangan untuk TV lama yang menolak alamat utamanya.
 - LG keluaran 2021 ke bawah: RCTI, MNCTV, dan GTV tidak lagi membuka layar hitam. Pemutar resminya membutuhkan LG keluaran 2022 ke atas.
 - Garuda TV tidak lagi memutar siaran RTV.
+- **TV: ONCE Live kini aplikasi sendiri.** Ada di daftar aplikasi TV, dan memilihnya langsung membuka siaran, bukan lapisan di atas Beranda. Halaman Film, Rekaman, dan Jadwal ada di menu tahan OK pada ONCE Live.
+- **Pesan saat siaran gangguan lebih jelas.** Layarnya menyebut saluran yang bermasalah dan mengingatkan untuk mengecek koneksi internet, di TV, HP, LG, Samsung, dan komputer.
+- **Internet mati? ONCE bilang.** Membuka siaran tanpa internet kini menampilkan "Internetmu mati", dan siarannya terbuka sendiri begitu internet menyala. Wi-Fi yang tersambung tetapi tidak ada internetnya juga ketahuan.
 
 ## 4.1.0
 

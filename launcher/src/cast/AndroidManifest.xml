@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" tools:ignore="ProtectedPermissions" />
     <application android:label="ONCE Cast" android:banner="@drawable/cast_banner" tools:replace="android:label,android:banner">
         <activity android:name=".Home" tools:node="remove" />
+        <activity android:name=".LiveApp" tools:node="remove" />
         <service android:name=".Keys" tools:node="remove" />
         <service android:name=".Lock" tools:node="remove" />
         <service android:name=".PushJobService" tools:node="remove" />

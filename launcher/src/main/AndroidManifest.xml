@@ -69,8 +69,18 @@
         </activity>
         <!-- Jadwal TV: what's on now/next (EPG), local channels first; choosing one opens BitTV. -->
         <!-- Built-in Live TV player (opened from its dock tile / app grid, or from Jadwal TV). -->
-        <activity android:name=".LiveTv" android:exported="false" android:screenOrientation="sensorLandscape"
+        <activity android:name=".LiveTv" android:exported="false" android:label="ONCE Live" android:icon="@drawable/tahoe_live_logo"
+            android:launchMode="singleTask" android:taskAffinity="${applicationId}.livetv" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+        <!-- ONCE Live in the TV's own app list. Priority -1: "open ONCE" by package name still opens Home. -->
+        <activity android:name=".LiveApp" android:exported="true" android:label="ONCE Live" android:icon="@drawable/tahoe_live_logo" android:banner="@drawable/tahoe_live_banner"
+            android:theme="@android:style/Theme.NoDisplay" android:taskAffinity="${applicationId}.livetv"> <!-- no fixed orientation: Android 8 refuses it on a see-through page -->
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
         <activity android:name=".RecordingPlayer" android:exported="false" android:screenOrientation="sensorLandscape"
             android:theme="@style/HomeTheme" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
         <!-- Photos and videos a paired phone is showing; the phone starts it, so it may have to wake the screen. -->
