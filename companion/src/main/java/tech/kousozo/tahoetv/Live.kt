@@ -661,6 +661,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 onDoubleTap = { offset ->
                     val w = size.width.toFloat().coerceAtLeast(1f)
                     when {
+                        Playback.official != null -> poke() // always live, always whole
                         offset.x < w / 3f -> {
                             player.seekTo(maxOf(0L, player.currentPosition - 10_000L))
                             player.play()
@@ -829,7 +830,8 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else AndroidView({
+        val official = Playback.official
+        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else if (official != null) OfficialStage(official, Modifier.align(Alignment.Center).aspectRatio(16f / 9f)) else AndroidView({
             PlayerView(it).apply {
                 this.player = player
                 useController = false
@@ -942,7 +944,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                     IconButton({ poke(); zap(-1) }, Modifier.size(48.dp)) {
                         Icon(Icons.Rounded.SkipPrevious, tech.kousozo.tahoetv.core.I18n.get(lang, "player.prev_channel"), tint = Color.White, modifier = Modifier.size(28.dp))
                     }
-                    IconButton({ poke(); player.seekTo(maxOf(0L, player.currentPosition - 10_000)); player.play() }, Modifier.size(48.dp)) {
+                    if (official == null) IconButton({ poke(); player.seekTo(maxOf(0L, player.currentPosition - 10_000)); player.play() }, Modifier.size(48.dp)) {
                         Icon(Icons.Rounded.Replay10, tech.kousozo.tahoetv.core.I18n.get(lang, "player.rewind10"), tint = Color.White, modifier = Modifier.size(30.dp))
                     }
                     Box(
@@ -958,7 +960,7 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
                             tint = Color.White, modifier = Modifier.size(34.dp),
                         )
                     }
-                    IconButton({ poke(); seekForward(player, 10_000) }, Modifier.size(48.dp)) {
+                    if (official == null) IconButton({ poke(); seekForward(player, 10_000) }, Modifier.size(48.dp)) {
                         Icon(Icons.Rounded.Forward10, tech.kousozo.tahoetv.core.I18n.get(lang, "player.forward10"), tint = Color.White, modifier = Modifier.size(30.dp))
                     }
                     IconButton({ poke(); zap(1) }, Modifier.size(48.dp)) {

@@ -324,6 +324,7 @@ object Playback {
                     }
                     p.seekToDefaultPosition(); p.prepare(); p.play(); return
                 }
+                if (error.errorCode in 6000..6999) streams.getOrNull(source)?.takeIf { it.licensed }?.let { refuse(c, it.url) }
                 if (!everReady || retries >= 3) { next(c); return }
                 retries++; message = ""
                 p.prepare(); p.play()
@@ -453,7 +454,7 @@ object Playback {
         recapChannelId = e.channel.channelId
         recapChannelName = e.name
         recapShow = nowOn(Channels.epg, e, java.time.Instant.now())?.title.orEmpty()
-        entry = e; onAir = null; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
+        entry = e; official = null; onAir = null; slate = null; autoRetries = 0; retryIn = 0; sawRecording = false
         MobileLivePreview.syncProbeGate()
         Channels.remember(c, e)
         Account.publishNowPlaying(c, e.channel.channelId, e.channel.url, e.name)
@@ -462,7 +463,7 @@ object Playback {
         val raw = (listOf(e.channel) + e.alternates + listOfNotNull(fallbackStream)).distinctBy { it.url }
         val app = c.applicationContext
         if (raw.size <= 1) {
-            streams = SourceHealth.order(raw)
+            streams = withOfficial(c, e, SourceHealth.order(raw))
             source = 0
             start(app)
         } else {
@@ -472,7 +473,7 @@ object Playback {
                 val ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, generation = zapGen)
                 ui.post {
                     if (entry?.channel?.url == e.channel.url && attempt == my) {
-                        streams = ranked
+                        streams = withOfficial(app, e, ranked)
                         source = 0
                         start(app)
                     }
@@ -526,12 +527,17 @@ object Playback {
     fun songFailed(c: Context, tooOld: Boolean = false) { val e = entry ?: return; if (!song) return; if (tooOld) songsBad++; badSong = onAir?.url.orEmpty(); playOnce(c.applicationContext, e) }
     /** Channel 000 has a song on: it plays in YouTube's own player, only while that is on screen. */
     val song get() = Channel000.isOnce(entry) && Channel000.isSong(onAir?.url)
-    fun toggle() { if (song) { paused = !paused; return }; val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
-    fun pause() { player?.pause(); paused = true }
-    fun resume() { player?.play(); paused = false }
+    fun toggle() { if (song) { paused = !paused; return }
+        if (official != null) { // only on screen: from the mini-player it opens there
+            if (!officialOnScreen) { Nav.tab = 1; Nav.detail = null; Nav.page = null; resume() } else if (paused) resume() else pause()
+            return
+        }
+        val p = player ?: return; if (p.playWhenReady) p.pause() else p.play(); paused = !p.playWhenReady }
+    fun pause() { player?.pause(); paused = true; if (official != null) officialPlay(false) }
+    fun resume() { player?.play(); paused = false; if (official != null) officialPlay(true) }
 
     /** Stop and forget the channel (the mini-player's ✕). */
-    fun stop() { flushRecap(); attempt++; player?.stop(); appCtx?.let { c -> runCatching { c.stopService(android.content.Intent(c, PlaybackService::class.java)) } }; entry = null; message = null; format = null; paused = false; slate = null; retryIn = 0; MobileLivePreview.syncProbeGate() }
+    fun stop() { flushRecap(); attempt++; player?.stop(); appCtx?.let { c -> runCatching { c.stopService(android.content.Intent(c, PlaybackService::class.java)) } }; entry = null; official = null; message = null; format = null; paused = false; slate = null; retryIn = 0; MobileLivePreview.syncProbeGate() }
 
     /** "Coba lagi" on the slate, or the background retry: every source again, best first. */
     fun retry(c: Context) {
@@ -542,7 +548,7 @@ object Playback {
         val raw = (listOf(e.channel) + e.alternates + listOfNotNull(fallbackStream)).distinctBy { it.url }
         val app = c.applicationContext
         if (raw.size <= 1) {
-            streams = SourceHealth.order(raw)
+            streams = withOfficial(c, e, SourceHealth.order(raw))
             source = 0
             start(app)
         } else {
@@ -552,13 +558,67 @@ object Playback {
                 val ranked = tech.kousozo.tahoetv.core.StreamSelector.rankOnOpen(raw, generation = zapGen)
                 ui.post {
                     if (entry?.channel?.url == e.channel.url && attempt == my) {
-                        streams = ranked
+                        streams = withOfficial(app, e, ranked)
                         source = 0
                         start(app)
                     }
                 }
             }, "tahoe-rank").apply { isDaemon = true }.start()
         }
+    }
+
+    /** The broadcaster's own web player ([OfficialStage]) in place of a stream; null = the app's player. */
+    var official by mutableStateOf<String?>(null); private set
+    private var officialOnScreen = false
+    private var officialTime = ""
+    private var officialMovedAt = 0L
+
+    /** The broadcaster's page among the sources, before those whose licence server refused this phone in the past week. */
+    private fun withOfficial(c: Context, e: LocalTv.Entry, ranked: List<M3u.Channel>) =
+        tech.kousozo.tahoetv.core.OfficialPlayer.place(e.name, ranked, refused(c))
+    private fun refused(c: Context): Set<String> {
+        val lp = c.getSharedPreferences("live", 0)
+        return if (System.currentTimeMillis() - lp.getLong("refused_at", 0L) > 7 * 86_400_000L) emptySet() else lp.getStringSet("refused", null).orEmpty()
+    }
+    private fun refuse(c: Context, url: String) {
+        val old = refused(c)
+        val ed = c.getSharedPreferences("live", 0).edit().putStringSet("refused", old + url)
+        if (old.isEmpty()) ed.putLong("refused_at", System.currentTimeMillis())
+        ed.apply()
+    }
+
+    fun officialSeen(on: Boolean) {
+        officialOnScreen = on
+        if (official == null) return
+        if (on) { if (paused) resume() } else pause()
+        everReady = false; message = if (on) "" else null // back on screen the page loads again
+        officialTime = ""; officialMovedAt = System.currentTimeMillis()
+    }
+
+    /** [time]: how far the page's picture has run, "" while there is none. 40 s without one is a failed source like any other. */
+    fun officialTick(url: String, time: String) {
+        if (url != official || slate != null) return
+        val now = System.currentTimeMillis()
+        val moving = time.isNotEmpty() && time != officialTime
+        if (moving || paused) officialMovedAt = now
+        officialTime = time
+        if (moving && !everReady) {
+            everReady = true; message = null; autoRetries = 0; retryIn = 0
+            SourceHealth.report(url, true)
+            DiagLog.add("live", "pemutar resmi jalan")
+        }
+        if (now - officialMovedAt > 40_000L) officialFailed(url, "gambar tidak jalan")
+    }
+
+    fun officialHeight(url: String, height: Int) {
+        if (url != official || format == "${height}p") return
+        format = "${height}p"; DiagLog.add("live", "pemutar resmi ${height}p")
+    }
+
+    fun officialFailed(url: String, why: String) = ui.post {
+        if (url != official) return@post
+        DiagLog.add("live", "pemutar resmi gagal ($why) → sumber berikutnya")
+        appCtx?.let { next(it) }
     }
 
     /** Counts down to the next background retry; stops after [Slate.MAX_RETRIES] (the slate then waits for the viewer). */
@@ -592,6 +652,7 @@ object Playback {
         val e = entry ?: return
         val s = streams.getOrNull(source)
         val my = ++attempt
+        official = s?.url?.takeIf { tech.kousozo.tahoetv.core.OfficialPlayer.isPage(it) }
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false
             behindLiveCount = 0
@@ -610,6 +671,11 @@ object Playback {
         everReady = false; retries = 0; message = ""; format = null; paused = false
         rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; loadingBitrate = 0; droppedFramesCount = 0L
         statsVideoDecoder = ""; statsAudioDecoder = ""
+        if (official != null) { // PlayerStage shows its page and tells when the picture moves
+            p.stop(); p.clearMediaItems(); p.play()
+            officialTime = ""; officialMovedAt = System.currentTimeMillis()
+            return
+        }
         val chKey = tech.kousozo.tahoetv.core.PlayPrefs.channelTrackKey(e.channel.channelId, e.name)
         val lp = c.applicationContext.getSharedPreferences("live", 0)
         val tsp = p.trackSelectionParameters.buildUpon()

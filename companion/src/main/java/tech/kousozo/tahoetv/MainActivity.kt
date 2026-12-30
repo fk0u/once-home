@@ -346,6 +346,16 @@ class MainActivity : ComponentActivity() {
             Nav.tab = i.getIntExtra("tab", 0).coerceIn(0, 4)
             Nav.page = null; Nav.detail = null; Nav.full = false; WelcomeDebug.step = 0; Channels.debugOffline = false
         }
+        i.getStringExtra("play")?.let { name -> // a channel by its name, once the list is there
+            WelcomeDebug.step = 0; Nav.tab = 1; Nav.page = null; Nav.detail = null; Nav.full = i.getBooleanExtra("full", false)
+            var tries = 0
+            fun go() {
+                val e = Channels.entries?.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                if (e != null) Playback.play(this, e) else if (++tries < 60) window.decorView.postDelayed(::go, 1_000)
+                else tech.kousozo.tahoetv.core.DiagLog.error("live", "tidak ada di daftar: $name")
+            }
+            go()
+        }
         i.getStringExtra("page")?.let { pg ->
             WelcomeDebug.step = 0; Channels.debugOffline = false; Nav.detail = null; Nav.full = false
             when (pg) {
