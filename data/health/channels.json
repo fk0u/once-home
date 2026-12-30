@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-30T04:01:25Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-30T04:31:38Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -2445,7 +2445,7 @@
 {"id":"tvclube","name":"TV Clube","state":"up","up":1},
 {"id":"tvcultura","name":"TV Cultura","state":"up","up":1},
 {"id":"tvdeonews","name":"TVídeoNews","state":"up","up":1},
-{"id":"tvguarapar","name":"TV Guaraparí","state":"up","up":1},
+{"id":"tvguarapar","name":"TV Guaraparí","state":"unknown"},
 {"down":1,"id":"tvku","name":"TVKU","state":"down"},
 {"id":"tvlanddrama","name":"TV Land Drama","state":"up","up":1},
 {"id":"tvlandsitcoms","name":"TV Land Sitcoms","state":"up","up":1},
