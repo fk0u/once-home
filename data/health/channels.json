@@ -1,6 +1,6 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-30T03:31:31Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-30T04:01:25Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
-{"down":1,"id":"100news","name":"100% News","state":"down"},
+{"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
 {"id":"111tv","name":"111 TV","state":"up","up":1},
