@@ -73,11 +73,12 @@ says() { # a text that must come up on the screen within about half a minute
         if adb shell cat /sdcard/once.xml 2> /dev/null | grep -q "$1"; then return 0; fi; sleep 2
     done; return 1
 }
-net() { # the emulator's TV hangs on a cable that no shell command may pull, so Android's own per-app switch cuts ONCE off instead
-    adb shell cmd connectivity set-chain3-enabled "$([ "$1" = enable ] && echo false || echo true)" || true
-    adb shell cmd connectivity set-package-networking-enabled "$([ "$1" = enable ] && echo true || echo false)" $home || true
-    sleep 3; now=$(adb shell cmd connectivity get-chain3-enabled 2>&1) || true
-    echo "network $1: blocked apps $now, $(adb shell cmd connectivity get-package-networking-enabled $home 2>&1 || true)"
+net() { # the emulator's TV hangs on a cable that only root may pull; ONCE's own traffic is refused as well, in case the cable comes back up
+    adb root > /dev/null 2>&1 || true; sleep 2; adb wait-for-device
+    uid=$(adb shell dumpsys package $home | grep -m1 -oE "(userId|appId)=[0-9]+" | cut -d= -f2)
+    for t in iptables ip6tables; do adb shell $t "$([ "$1" = enable ] && echo -D || echo -I)" OUTPUT -m owner --uid-owner "$uid" -j REJECT || true; done
+    adb shell ip link set eth0 "$([ "$1" = enable ] && echo up || echo down)" || true
+    sleep 4; echo "network $1: $(adb shell id -un), rule $(adb shell iptables -S OUTPUT 2> /dev/null | grep -c "uid-owner $uid" || true), $(adb shell dumpsys connectivity | grep -m1 'Active default network')"
 }
 adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -q "$home/tv.clean.home.LiveApp" || fail "ONCE Live is not in the TV's app list"
 adb shell am force-stop $home
