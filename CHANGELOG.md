@@ -4,6 +4,11 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 (TV: Pusat Kontrol → Tentang · HP: Setelan · Desktop: Setelan → Tentang & pembaruan).
 
 ## Unreleased
+
+## 4.1.1
+
+**ONCE v4.1.1** · Trans TV dan Trans7 lebih tajam dan terbuka lagi di HP, saluran nasional kembali di TV LG, dan ONCE Live kini aplikasi sendiri di TV.
+
 - **Trans TV dan Trans7 lebih tajam.** Di HP, siaran yang mulai dari kualitas rendah kini naik sendiri begitu jaringan sanggup. Di TV, pemutar resminya tidak lagi tertahan di 480p setelah jaringan sempat tersendat: gambarnya kembali ke 720p, kualitas tertinggi yang disediakan stasiunnya.
 - **HP: Trans TV dan Trans7 tidak lagi berakhir di "belum ada sinyal".** Kalau alamat siarannya menolak, HP kini memutar pemutar resmi stasiunnya, seperti di TV. RCTI, MNCTV, GTV, dan iNews punya cadangan yang sama.
 - HP dan TV: setelah kualitas diturunkan karena jaringan tersendat, kualitasnya kembali naik lebih cepat.
