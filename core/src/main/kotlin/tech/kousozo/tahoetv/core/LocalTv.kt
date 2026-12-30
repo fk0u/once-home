@@ -292,6 +292,7 @@ object LocalTv {
 
     fun isMismatchedSource(channelName: String, url: String): Boolean {
         val norm = cleanName(channelName).lowercase()
+        if (norm == "garuda tv" && ".dens.tv/h/h10/" in url) return true // that is RTV
         val expected = BRAND_SLUG_MAP[norm] ?: return false
         val u = url.substringBefore('?').lowercase()
         if (norm == "indosiar" && "dens.tv" in u && Regex("""/h207(/|\.|$)""").containsMatchIn(u)) return true

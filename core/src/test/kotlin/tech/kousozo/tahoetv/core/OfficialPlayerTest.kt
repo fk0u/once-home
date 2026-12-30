@@ -48,6 +48,12 @@ class OfficialPlayerTest {
         assertEquals(listOf(page), OfficialPlayer.place("Trans TV", emptyList(), emptySet()).map { it.url })
     }
 
+    @Test fun `the quality hook runs on Detik's page only and keeps automatic quality`() {
+        assertTrue("detik\\.com" in OfficialPlayer.BEST_JS)
+        assertTrue("abrBandWidthUpFactor=0.95" in OfficialPlayer.BEST_JS)
+        assertFalse("Level" in OfficialPlayer.BEST_JS) // a level set by hand would fix the quality for good
+    }
+
     @Test fun `the TV web app lists the same pages`() {
         val js = java.io.File("../webos/app/js/lib.js").readText()
         for (n in listOf("Trans TV", "Trans7", "RCTI", "MNCTV", "GTV", "iNews")) assertTrue(OfficialPlayer.page(n)!! in js, n)

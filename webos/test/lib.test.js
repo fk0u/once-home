@@ -147,3 +147,28 @@ test('a feed that keeps running dry is played further back, and no jump follows 
   assert.strictEqual(L.lateBy(late, 'a', t + 20 * 60000), 30); assert.strictEqual(L.lateBy(late, 'a', t + 8 * 3600000), 0);
   assert.strictEqual(L.mayJump(st, 70, 20, t + 20 * 60000, 65), false); assert.strictEqual(L.mayJump(st, 111, 20, t + 20 * 60000, 5), true); assert.strictEqual(L.mayJump({}, 70, 20, t, 65), true); assert.strictEqual(L.mayJump({}, 33, 20, t, 14), false);
 });
+
+test('an old TV gets no official page its browser cannot run', () => {
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '../app/js/lib.js'), 'utf8');
+  const names = v => {
+    const m = { exports: {} };
+    vm.runInNewContext(src, { module: m, navigator: { userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/' + v + '.0.0.0 Safari/537.36' } });
+    return Array.from(m.exports.officialChannels(), c => c.name).join();
+  };
+  assert.strictEqual(names(53), ''); // webOS 4
+  assert.strictEqual(names(68), 'Trans TV,Trans7'); // webOS 5
+  assert.strictEqual(names(79), 'Trans TV,Trans7'); // webOS 6
+  assert.strictEqual(names(87), 'Trans TV,Trans7,RCTI,MNCTV,GTV,iNews'); // webOS 22
+});
+
+test("national stations on Dens.TV's servers are let in, nothing else from there", () => {
+  const url = 'https://op-flashcon-digdayahd-1.dens.tv/h/h40/index.m3u8', ok = (name, o) => L.isNationalDens(Object.assign({ name, url }, o));
+  assert.strictEqual(ok('TV One (dens)'), true);
+  assert.strictEqual(ok('TVRI NASIONAL (dens)'), true);
+  assert.strictEqual(ok('Love Nature V+'), false);
+  assert.strictEqual(ok('tvOne', { drm: true }), false);
+  assert.strictEqual(ok('tvOne', { url: 'https://dens.tv.example/h/h40/index.m3u8' }), false);
+  const live = L.arrange([{ name: 'Garuda TV (Flashcon)', url: 'https://op-flashcon-digdayahd-1.dens.tv/h/h10/01.m3u8' }, { name: 'rtv (dens)', url: 'https://op-flashcon-digdayahd-1.dens.tv/h/h10/index.m3u8' }]);
+  assert.deepStrictEqual(live.map(e => e.name.toLowerCase()), ['rtv']); // the "Garuda TV" one shows RTV
+});

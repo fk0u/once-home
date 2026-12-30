@@ -12,6 +12,8 @@ class IssueEnhancementsTest {
     @Test fun indosiarRejectsDensTvMojiAndBrandMismatch() {
         assertTrue(LocalTv.isMismatchedSource("Indosiar HD", "https://op-group1-swiftservehd-1.dens.tv/h/h207/01.m3u8"))
         assertTrue(LocalTv.isMismatchedSource("Indosiar", "https://cdn.example.com/moji/live.m3u8"))
+        assertTrue(LocalTv.isMismatchedSource("Garuda TV (Flashcon)", "https://op-flashcon-digdayahd-1.dens.tv/h/h10/01.m3u8"))
+        assertFalse(LocalTv.isMismatchedSource("rtv (dens)", "https://op-flashcon-digdayahd-1.dens.tv/h/h10/index.m3u8"))
         assertFalse(LocalTv.isMismatchedSource("Moji TV", "https://op-group1-swiftservehd-1.dens.tv/h/h207/01.m3u8"))
         assertFalse(LocalTv.isMismatchedSource("MNCTV", "https://cdn.rctiplus.id/mnctv/live.m3u8"))
 

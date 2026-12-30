@@ -16,8 +16,9 @@ Aplikasi web (HTML/JS tanpa dependensi, ES5) yang mengutamakan TV langsung. Atur
 - **Riwayat** tontonan, **rasio layar** (Pas/Penuh/Zoom), pilihan audio dan subtitel bila siarannya punya, kartu cuaca
   (prakiraan 5 hari) dan waktu salat dengan pemberitahuan saat masuk waktunya.
 
-- **Pemutar resmi stasiun** untuk Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews bila sumber lain tidak bisa diputar, di LG keluaran 2020 ke atas (webOS 5). Di LG
-  keluaran 2022 ke atas pemutar RCTI, MNCTV, GTV, dan iNews mulai tanpa suara; arahkan pointer remote ke tombol
+- **Pemutar resmi stasiun** untuk Trans TV, Trans7, RCTI, MNCTV, GTV, dan iNews bila sumber lain tidak bisa diputar. Trans TV dan
+  Trans7 di LG keluaran 2020 ke atas (webOS 5); RCTI, MNCTV, GTV, dan iNews di LG keluaran 2022 ke atas (webOS 22), karena
+  halamannya tidak jalan di peramban yang lebih lama. Pemutar RCTI, MNCTV, GTV, dan iNews mulai tanpa suara; arahkan pointer remote ke tombol
   "CLICK TO UNMUTE" di layar lalu tekan OK. RCTI+ sendiri membatasi lama menonton tanpa akun di sebagian acara.
 
 Perbandingan dengan Android TV: [docs/archive/id/WEBOS-PARITAS.md](../docs/archive/id/WEBOS-PARITAS.md).
