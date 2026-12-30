@@ -73,14 +73,19 @@ says() { # a text that must come up on the screen within about half a minute
         if adb shell cat /sdcard/once.xml 2> /dev/null | grep -q "$1"; then return 0; fi; sleep 2
     done; return 1
 }
-net() { adb shell svc wifi "$1"; adb shell svc data "$1"; }
+net() { # a TV image has no mobile data, and may be on a cable: each way that isn't there just says no
+    adb shell cmd connectivity airplane-mode "$([ "$1" = enable ] && echo disable || echo enable)" || true
+    adb shell svc wifi "$1" || true; adb shell svc data "$1" || true; adb shell svc ethernet "$1" || true
+    adb shell su 0 ip link set eth0 "$([ "$1" = enable ] && echo up || echo down)" || true
+    sleep 4; echo "network $1: $(adb shell dumpsys connectivity | grep -m1 'Active default network')"
+}
 adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -q "$home/tv.clean.home.LiveApp" || fail "ONCE Live is not in the TV's app list"
 adb shell am force-stop $home
 adb shell am start -W -n $home/tv.clean.home.LiveApp; sleep 12
 check $home live-app
 adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "LiveTv" || fail "ONCE Live opens something else than the player"
 adb shell input keyevent 4; sleep 2
-net disable; sleep 4
+net disable
 adb shell am start -W -n $home/tv.clean.home.LiveApp; sleep 5
 says "Your internet is off" || { check $home live-offline; fail "ONCE Live does not say that the internet is off"; }
 check $home live-offline
