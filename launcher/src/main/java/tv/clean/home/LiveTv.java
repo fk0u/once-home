@@ -407,7 +407,7 @@ public class LiveTv extends Activity {
             if (!started) { pendingTune = i; wantedLater = missing; return; } // arrived while hidden: tune when the activity is visible again
             tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
-        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); checkInternet(true); });
+        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); checkInternet(); });
     }
 
     @Override protected void onNewIntent(android.content.Intent intent) {
@@ -2221,27 +2221,19 @@ public class LiveTv extends Activity {
     boolean noNet() { return slate != null && slate.getVisibility() == View.VISIBLE && lastSlateReason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet; }
 
     private int netGen;
-    /** Is the internet really there? Connected Wi-Fi says little when the line behind it is dead, so ONCE asks.
-     *  [ask] false: only when Android itself has doubts (opening ONCE Live must not cost a request each time). */
-    void checkInternet(boolean ask) {
+    /** Is the internet really there? Connected Wi-Fi says little when the line behind it is dead, so ONCE asks
+     *  each time it opens. Android's own word is no help: it can call a dead line good for many minutes, and the screen stayed black. */
+    void checkInternet() {
         final int my = ++netGen;
         if (!hasInternet()) { if (player != null) player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet); return; }
-        if (!ask && netValidated()) return;
         new Thread(() -> {
             boolean ok = tech.kousozo.tahoetv.core.Online.probe();
             ui.post(() -> {
                 if (ok || my != netGen || !started || isFinishing() || player == null || player.isPlaying()) return; // a source inside the house plays without internet
-                player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
+                if (songs != null && "once:up".equals(songs.getTitle())) return; // a song is playing
+                closeSongs(); player.stop(); showSlate(tech.kousozo.tahoetv.core.Slate.Reason.NoInternet);
             });
         }, "once-net").start();
-    }
-
-    boolean netValidated() {
-        try {
-            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
-            return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-        } catch (Exception e) { return true; }
     }
 
     static final long NET_EVERY_MS = 5_000L;
@@ -2328,7 +2320,7 @@ public class LiveTv extends Activity {
         if (fresh) Chime.noSignal(index >= 0 && index < list.size() ? list.get(index).getName() : ""); // once when the slate appears, not on every background retry
         int my = ++slateGen;
         if (off) { slStatus.setText(tech.kousozo.tahoetv.core.Slate.label(lang, "trying")); ui.removeCallbacks(netWait); ui.postDelayed(netWait, NET_EVERY_MS); return; }
-        checkInternet(true); // the channel, or this TV's own line?
+        checkInternet(); // the channel, or this TV's own line?
         if (slateRetries >= tech.kousozo.tahoetv.core.Slate.MAX_RETRIES) { slateLeft = 0; slateStatus(lang, reason); return; }
         slateLeft = tech.kousozo.tahoetv.core.Slate.RETRY_SECONDS;
         slateStatus(lang, reason);
@@ -2574,7 +2566,7 @@ public class LiveTv extends Activity {
                 if (android.os.Build.VERSION.SDK_INT >= 24) cm.registerDefaultNetworkCallback(netCallback); // Android 6: no auto-retry on reconnect
             }
         } catch (Exception ignored) {}
-        if (noNet()) netWait.run(); else checkInternet(false);
+        if (noNet()) netWait.run(); else checkInternet();
         if (player != null && index >= 0) player.play(); if (Home.live != null) Home.live.pushState();
     }
     /** Memory pressure while the player is on screen (a 1 GB stick was killed here at 230–600 MB): drop what can be rebuilt,
