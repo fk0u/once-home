@@ -859,6 +859,8 @@ https://livestream.lumpentv.com.ar/hls/lumpen.m3u8
 https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8
 #EXTINF:-1 tvg-id="7124" tvg-name="CDN Deportes" tvg-logo="" group-title="Sports",CDN Deportes
 https://hls.tvabierta.net/hls/036.m3u8
+#EXTINF:-1 tvg-id="7126" tvg-name="Cricket Gold" tvg-logo="" group-title="Sports",Cricket Gold
+https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8
 #EXTINF:-1 tvg-id="7127" tvg-name="CRTV" tvg-logo="" group-title="Sports",CRTV
 https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8
 #EXTINF:-1 tvg-id="4444" tvg-name="CTV Sport" tvg-logo="https://raw.githubusercontent.com/movietrailersxxi-pixel/newalpha/main/dt/uploads/gambar_c4a3dd8c9cbd1426c540cad5cc134457446cc274.png" group-title="Sports",CTV Sport
@@ -1144,8 +1146,6 @@ https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8
 #KODIPROP:inputstreamaddon=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.manifest_type=mpd
 https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/32/32.mpd
-#EXTINF:-1 tvg-id="7219" tvg-name="TJK TV" tvg-logo="" group-title="Sports",TJK TV
-https://tjktv-live.tjk.org/tjktv.m3u8
 #EXTINF:-1 tvg-id="7221" tvg-name="TRT Spor Yildiz" tvg-logo="" group-title="Sports",TRT Spor Yildiz
 https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
 #EXTINF:-1 tvg-id="TSN 1" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/TSN1.svg/2560px-TSN1.svg.png" group-title="Sports",TSN 1
