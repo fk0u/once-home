@@ -901,7 +901,16 @@ fun NotificationsPage() {
 fun OfflineState(modifier: Modifier = Modifier) {
     val c = LocalContext.current
     val lang = PhoneRegion.language
-    val scope = rememberCoroutineScope()
+    val gone = tech.kousozo.tahoetv.core.Slate.label(lang, "off")
+    var off by remember { mutableStateOf(Channels.debugOffline || !Playback.hasInternet(c)) }
+    LaunchedEffect(Unit) { // back by itself once the internet is
+        while (!Channels.debugOffline) {
+            val ok = Playback.hasInternet(c) && withContext(kotlinx.coroutines.Dispatchers.IO) { tech.kousozo.tahoetv.core.Online.probe() }
+            if (ok && off) { Channels.again(c); break }
+            off = !ok
+            kotlinx.coroutines.delay(5000)
+        }
+    }
     Column(modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
             listOf(180.dp to 0.06f, 128.dp to 0.11f, 76.dp to 0.16f).forEach { (d, a) ->
@@ -909,10 +918,10 @@ fun OfflineState(modifier: Modifier = Modifier) {
             }
             Icon(Icons.Rounded.WifiOff, null, tint = Tahoe.Warm, modifier = Modifier.size(56.dp))
         }
-        Text(I18n.get(lang, "offline.no_internet"), fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.56).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Text(I18n.get(lang, "home.channels_failed"), fontSize = TypeScale.Body, color = Tahoe.Dim, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(if (off) gone else I18n.get(lang, "offline.title"), fontSize = TypeScale.Title, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.56).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(if (off) tech.kousozo.tahoetv.core.Slate.label(lang, "off_note") else I18n.get(lang, "home.channels_failed"), fontSize = TypeScale.Body, color = Tahoe.Dim, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            PillButton(I18n.get(lang, "common.retry"), Icons.Rounded.Refresh) { Channels.reload(c); scope.launch { Channels.load(c) } }
+            PillButton(I18n.get(lang, "common.retry"), Icons.Rounded.Refresh) { Channels.again(c) }
             RoundGlass(Icons.Rounded.Bookmarks, I18n.get(lang, "offline.watch_saved")) { Nav.tab = 3; Nav.page = null }
         }
     }

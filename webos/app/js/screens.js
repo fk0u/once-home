@@ -39,7 +39,7 @@
   /** "18.00 – 19.00 · 20 min left" for a programme on now. */
   function span(app, p) { return U.clock(p[0]) + ' – ' + U.clock(p[1]) + '   ·   ' + Text.fill(app.S.left, Math.max(1, Math.ceil((p[1] - now()) / 60000))); }
   function count(app) { return app.live.filter(function (e) { return !e.once; }).length; }
-  function note(app) { return count(app) ? '' : app.loading ? app.S.loading : app.S.failed; }
+  function note(app) { return count(app) ? '' : app.loading ? app.S.loading : app.offline ? root.TahoeSlate.off(app.cfg.lang) + '. ' + root.TahoeSlate.offNote(app.cfg.lang) : app.S.failed; }
 
   // ---------------------------------------------------------------- Home
 

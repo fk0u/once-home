@@ -76,6 +76,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import tech.kousozo.tahoetv.core.Epg
@@ -1166,6 +1167,10 @@ object Channels {
     /** Country changed: forget the list; the next screen that shows loads the new one. */
     fun reload(@Suppress("UNUSED_PARAMETER") c: android.content.Context) { generation++; loading = false; entries = null; all = null; epg = null; failed = false; debugOffline = false }
 
+    private val again = kotlinx.coroutines.MainScope()
+    /** Loads the list anew. Its own scope: the note that asks for it leaves the screen at once, and would take the load with it. */
+    fun again(c: android.content.Context) { reload(c); again.launch { load(c.applicationContext) } }
+
     suspend fun load(c: android.content.Context) {
         if (entries != null || loading) return
         loading = true
@@ -1480,6 +1485,7 @@ fun PlayerStatsSheet(onDismiss: () -> Unit) {
 private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Slate.Reason, full: Boolean, zap: (Int) -> Unit) {
     val c = LocalContext.current
     val lang = PhoneRegion.language
+    val off = reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet
     val logo = rememberNetImage(e.channel.logo)
     var wording by remember { mutableIntStateOf(0) }
     LaunchedEffect(Playback.retryIn) { if (Playback.retryIn == tech.kousozo.tahoetv.core.Slate.RETRY_SECONDS) wording++ } // new wording on each retry
@@ -1495,20 +1501,21 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
                     if (logo != null) androidx.compose.foundation.Image(logo, null, Modifier.fillMaxSize().padding(3.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                     else BrandMark(if (full) 28.dp else 16.dp)
                 }
-                Text(e.name, color = Color.White, fontSize = if (full) TypeScale.Headline else TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (off) tech.kousozo.tahoetv.core.Slate.label(lang, "off") else tech.kousozo.tahoetv.core.Slate.down(lang, e.name), color = Color.White, fontSize = if (full) TypeScale.Headline else TypeScale.Body, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Text(
-                if (reason == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet)
-                    tech.kousozo.tahoetv.core.I18n.get(lang, "offline.lost")
+                if (off) tech.kousozo.tahoetv.core.Slate.label(lang, "off_note")
                 else tech.kousozo.tahoetv.core.Slate.headline(lang, wording),
                 color = Color.White, fontSize = if (full) TypeScale.Body else TypeScale.Label,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (full) 4 else 2, overflow = TextOverflow.Ellipsis,
             )
+            if (!off) Text(tech.kousozo.tahoetv.core.Slate.label(lang, "tip"), color = Color.White, fontSize = TypeScale.Label, fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (full) Text(tech.kousozo.tahoetv.core.Slate.follow(lang), color = Color.White.copy(alpha = 0.7f), fontSize = TypeScale.Label,
                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.clickable(role = Role.Button) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL))) } }.padding(vertical = 8.dp))
-            val whenText = if (Playback.retryIn > 0) tech.kousozo.tahoetv.core.Slate.label(lang, "trying") else tech.kousozo.tahoetv.core.Slate.label(lang, "waiting")
-            Text(tech.kousozo.tahoetv.core.Slate.reason(lang, reason) + "  ·  " + whenText,
+            val whenText = if (Playback.retryIn > 0 || off) tech.kousozo.tahoetv.core.Slate.label(lang, "trying") else tech.kousozo.tahoetv.core.Slate.label(lang, "waiting")
+            if (full || off) Text(if (off) whenText else tech.kousozo.tahoetv.core.Slate.reason(lang, reason) + "  ·  " + whenText,
                 color = Color.White.copy(alpha = 0.62f), fontSize = if (full) TypeScale.Label else TypeScale.Caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = if (full) 6.dp else 2.dp)) {
                 SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "retry"), Icons.Rounded.Refresh, full, primary = true) { Playback.retry(c) }
@@ -1516,7 +1523,7 @@ private fun ChannelSlate(e: LocalTv.Entry, reason: tech.kousozo.tahoetv.core.Sla
                     runCatching { c.startActivity(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         .onFailure { runCatching { c.startActivity(android.content.Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
                 }
-                SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "next"), Icons.Rounded.SkipNext, full) { zap(1) }
+                if (!off) SlateButton(tech.kousozo.tahoetv.core.Slate.label(lang, "next"), Icons.Rounded.SkipNext, full) { zap(1) }
             }
         }
     }

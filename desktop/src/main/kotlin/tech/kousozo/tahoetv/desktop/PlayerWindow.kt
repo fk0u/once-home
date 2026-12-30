@@ -486,13 +486,18 @@ object PlayerWindow {
             }, "tahoe-web-fallback").apply { isDaemon = true }.start()
             return
         }
-        val head = "ONCE\n\n" + tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries) + "\n\n" + tech.kousozo.tahoetv.core.Slate.reason(lang, reason) +
+        val head = tech.kousozo.tahoetv.core.Slate.down(lang, titleLabel.text) + "\n\n" + tech.kousozo.tahoetv.core.Slate.headline(lang, slateRetries) + "\n" + tech.kousozo.tahoetv.core.Slate.label(lang, "tip") + "\n\n" + tech.kousozo.tahoetv.core.Slate.reason(lang, reason) +
             "\n\n" + tech.kousozo.tahoetv.core.Slate.follow(lang) + "\n" + tech.kousozo.tahoetv.core.Brand.WHATSAPP_CHANNEL
         Chime.noSignal(titleLabel.text)
         fail(head)
         retryBtn.text = tech.kousozo.tahoetv.core.Slate.label(lang, "retry") + " ↻"; retryBtn.isVisible = true; retryBtn.isManaged = true
         slateTimer?.stop()
         if (slateRetries >= tech.kousozo.tahoetv.core.Slate.MAX_RETRIES) { statusLabel.text = head + "\n\n" + tech.kousozo.tahoetv.core.Slate.label(lang, "waiting"); return }
+        Thread({ // the channel, or this computer's own line?
+            if (!tech.kousozo.tahoetv.core.Online.probe()) javafx.application.Platform.runLater {
+                if (gen == generation) statusLabel.text = tech.kousozo.tahoetv.core.Slate.label(lang, "off") + "\n\n" + tech.kousozo.tahoetv.core.Slate.label(lang, "off_note")
+            }
+        }, "once-net").apply { isDaemon = true }.start()
         var left = tech.kousozo.tahoetv.core.Slate.RETRY_SECONDS
         statusLabel.text = head + "\n\n" + tech.kousozo.tahoetv.core.Slate.label(lang, "trying")
         slateTimer = Timeline(KeyFrame(Duration.seconds(1.0), {

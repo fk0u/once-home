@@ -27,6 +27,7 @@
     clearTimeout(recentTimer);
     if (!entry.vod) { U.store.set('last', entry.key); recentTimer = setTimeout(function () { if (open && playing === entry) app.watched(entry.key); }, 6000); }
     tune();
+    if (!failed) D.online(function (ok) { if (!ok && open && playing === entry && !failed && !moving()) offline(); });
     if (entry.once) onceCheck();
   }
 
@@ -36,7 +37,8 @@
     feed.end = 0; feed.since = Date.now(); dry = {}; playingAt = 0; loaded = 0; slow = 0;
     if (playing.once) { onceRow = L.onceAt(playing.rows, Date.now()); playing.streams = D.onceStreams(); source = Math.min(source, playing.streams.length - 1); }
     if (playing.vod && position > resumeAt) resumeAt = position; // a reconnected film goes on where it was
-    $('slate').hidden = true;
+    $('slate').hidden = true; off = false;
+    if (navigator.onLine === false) return offline();
     if (playing.once && D.isSong(playing.streams[source])) return songs();
     if (L.isOfficial(playing.streams[source])) return official(playing.streams[source]);
     noSongs();
@@ -158,10 +160,31 @@
     fail();
   }
 
+  function moving() { return !video.paused && video.currentTime > 0; }
+
+  /** No internet: says so instead of blaming the channel, asks every few seconds and opens the channel once it is back. */
+  var off = false, netTimer = 0;
+  function offline() {
+    failed = true; off = true; clearTimeout(timer); clearInterval(slateTimer); clearTimeout(netTimer); silence(); noSongs(); release(); status(''); closePanel();
+    $('slate').hidden = false; drawSlate(); $('osd').className = ''; $('osdTop').className = '';
+    netTimer = setTimeout(askNet, 5000);
+  }
+  function askNet() {
+    clearTimeout(netTimer);
+    if (!open || !off || document.hidden) return; // back on screen it tunes anyway
+    D.online(function (ok) {
+      if (!open || !off) return;
+      if (!ok) { clearTimeout(netTimer); netTimer = setTimeout(askNet, 5000); return; }
+      tries = 0; attempts = 0; tune();
+    });
+  }
+
   function fail() {
     failed = true; clearTimeout(timer); noSongs(); release(); status(''); closePanel();
     seconds = Slate.RETRY_SECONDS;
     $('slate').hidden = false;
+    var entry = playing;
+    D.online(function (ok) { if (!ok && open && failed && !off && playing === entry) offline(); }); // the channel, or this TV's own line?
     drawSlate(); $('osd').className = ''; $('osdTop').className = ''; chime(); // the slate names the channel itself
     clearInterval(slateTimer);
     slateTimer = setInterval(function () {
@@ -171,8 +194,15 @@
     }, 1000);
   }
   function drawSlate() {
-    $('slateTitle').textContent = playing.name;
-    $('slateText').textContent = Slate.headline(app.cfg.lang, tries);
+    var lang = app.cfg.lang;
+    if (off) {
+      $('slateTitle').textContent = Slate.off(lang); $('slateText').textContent = Slate.offNote(lang);
+      $('slateOthers').textContent = $('slateRetry').textContent = $('slateFollow').textContent = '';
+      $('slateKeys').textContent = S().offKeys;
+      return;
+    }
+    $('slateTitle').textContent = Slate.down(lang, playing.name);
+    $('slateText').textContent = Slate.headline(lang, tries) + ' ' + Slate.tip(lang);
     $('slateOthers').textContent = Slate.others(app.cfg.lang).join('   ·   ');
     $('slateRetry').textContent = tries >= Slate.MAX_RETRIES ? S().waiting : Text.fill(S().retryIn, seconds);
     $('slateFollow').textContent = Slate.follow(app.cfg.lang) + ' · ' + Slate.CHANNEL;
@@ -322,6 +352,7 @@
       return;
     }
     if (k === KEY.BACK || k === KEY.STOP) return stop();
+    if (off) return k === KEY.OK ? askNet() : undefined; // no way in without internet
     if (k === KEY.CH_UP || k === KEY.UP) return zap(playing.vod ? -1 : 1);
     if (k === KEY.CH_DOWN || k === KEY.DOWN) return zap(playing.vod ? 1 : -1);
     if (k === KEY.OK) {

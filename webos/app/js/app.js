@@ -33,8 +33,18 @@
       if (live) { all = live; allFilms = films; derive(); }
       app.redraw();
       if (done && all.length) loadGuide();
+      if (done && !all.length) waitForNet();
     });
   };
+  /** Without a list and without internet: says so, and loads it once the internet is back. */
+  function waitForNet() {
+    D.online(function (ok) {
+      if (all.length || app.loading) return;
+      if (ok && app.offline) { app.offline = false; return app.reload(); }
+      if (ok) return;
+      app.offline = true; app.redraw(); setTimeout(waitForNet, 5000);
+    });
+  }
   function loadGuide() {
     app.guideLoading = true;
     D.guide(app.cfg, all, function (guide, done) { app.guide = guide; app.onceChanged(); if (done) app.guideLoading = false; app.redraw(); });

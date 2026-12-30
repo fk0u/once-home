@@ -623,13 +623,31 @@ object Playback {
 
     /** Counts down to the next background retry; stops after [Slate.MAX_RETRIES] (the slate then waits for the viewer). */
     private fun scheduleRetry(c: Context, my: Int) {
+        if (slate == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet) { waitForInternet(c, my); return }
+        Thread { // the channel, or this phone's own line?
+            if (tech.kousozo.tahoetv.core.Online.probe()) return@Thread
+            ui.post { if (my == attempt && slate != null) { slate = tech.kousozo.tahoetv.core.Slate.Reason.NoInternet; retryIn = 0; waitForInternet(c, my) } }
+        }.start()
         if (autoRetries >= tech.kousozo.tahoetv.core.Slate.MAX_RETRIES) { retryIn = 0; return }
         retryIn = tech.kousozo.tahoetv.core.Slate.RETRY_SECONDS
         fun tick() {
-            if (my != attempt || slate == null) return
+            if (my != attempt || slate == null || slate == tech.kousozo.tahoetv.core.Slate.Reason.NoInternet) return
             if (--retryIn <= 0) { autoRetries++; retry(c) } else ui.postDelayed(::tick, 1000)
         }
         ui.postDelayed(::tick, 1000)
+    }
+
+    /** Asks every few seconds and plays by itself once the internet is back. */
+    private fun waitForInternet(c: Context, my: Int) {
+        retryIn = 0
+        ui.postDelayed({
+            if (my != attempt || slate == null) return@postDelayed
+            if (!hasInternet(c)) { waitForInternet(c, my); return@postDelayed }
+            Thread {
+                val ok = tech.kousozo.tahoetv.core.Online.probe()
+                ui.post { if (my == attempt && slate != null) { if (ok) { autoRetries = 0; retry(c) } else waitForInternet(c, my) } }
+            }.start()
+        }, 5000)
     }
 
     fun release() { stop(); player?.release(); player = null }
@@ -640,7 +658,7 @@ object Playback {
         start(c)
     }
 
-    private fun hasInternet(c: Context): Boolean = runCatching {
+    fun hasInternet(c: Context): Boolean = runCatching {
         val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return true
         val net = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(net) ?: return false
@@ -652,6 +670,10 @@ object Playback {
         val e = entry ?: return
         val s = streams.getOrNull(source)
         val my = ++attempt
+        if (!hasInternet(c)) { // said at once, not after every source has timed out
+            official = null; p.stop(); message = tech.kousozo.tahoetv.core.I18n.get(PhoneRegion.language, "player.unavailable")
+            slate = tech.kousozo.tahoetv.core.Slate.Reason.NoInternet; scheduleRetry(c, my); return
+        }
         official = s?.url?.takeIf { tech.kousozo.tahoetv.core.OfficialPlayer.isPage(it) }
         if (resetLiveEdge) {
             forcedNativeLiveEdge = false

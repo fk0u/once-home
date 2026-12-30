@@ -65,5 +65,28 @@ keys 23; sleep 3; check $home shot-settings
 keys 22 20 23; sleep 3; check $home shot-look
 keys 20 23; sleep 2; check $home shot-customise
 open; check $home shot-end
+
+# ONCE Live from the TV's own app list: the player itself, not Home. Then without internet: it says so, and goes in by itself once it is back.
+says() { # a text that must come up on the screen within about half a minute
+    for i in 1 2 3 4 5 6 7 8; do
+        adb shell uiautomator dump /sdcard/once.xml > /dev/null 2>&1 || true
+        if adb shell cat /sdcard/once.xml 2> /dev/null | grep -q "$1"; then return 0; fi; sleep 2
+    done; return 1
+}
+net() { adb shell svc wifi "$1"; adb shell svc data "$1"; }
+adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -q "$home/tv.clean.home.LiveApp" || fail "ONCE Live is not in the TV's app list"
+adb shell am force-stop $home
+adb shell am start -W -n $home/tv.clean.home.LiveApp; sleep 12
+check $home live-app
+adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "LiveTv" || fail "ONCE Live opens something else than the player"
+adb shell input keyevent 4; sleep 2
+net disable; sleep 4
+adb shell am start -W -n $home/tv.clean.home.LiveApp; sleep 5
+says "Your internet is off" || { check $home live-offline; fail "ONCE Live does not say that the internet is off"; }
+check $home live-offline
+net enable; sleep 25
+check $home live-back
+if says "Your internet is off"; then fail "ONCE Live stays out although the internet is back"; fi
+adb shell input keyevent 4; sleep 2
 adb logcat -d > "$out/log.txt"
 echo "no crash"

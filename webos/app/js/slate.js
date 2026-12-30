@@ -12,6 +12,10 @@
     en: "Sorry, this channel is currently unavailable. We'll keep trying other sources automatically.",
     zh: '抱歉，该频道暂时无法播放。我们会自动尝试其他信号源。'
   };
+  var DOWN = { id: 'Siaran %1 sedang gangguan.', en: '%1 is having trouble right now.', zh: '%1 的直播目前出现故障。' };
+  var TIP = { id: 'Jangan lupa cek juga koneksi internetmu.', en: "Don't forget to check your internet connection too.", zh: '也别忘了检查你的网络连接。' };
+  var OFF = { id: 'Internetmu mati', en: 'Your internet is off', zh: '你的网络已断开' };
+  var OFF_NOTE = { id: 'Nyalakan dulu Wi-Fi atau jaringanmu. ONCE Live terbuka sendiri begitu internetnya nyala.', en: 'Turn on your Wi-Fi or network first. ONCE Live opens by itself as soon as the internet is back.', zh: '请先打开 Wi-Fi 或网络。网络恢复后，ONCE Live 会自动打开。' };
   var FOLLOW = { id: 'Ikuti saluran ONCE OFFICIAL di WhatsApp untuk kabar layanan', en: 'Follow ONCE OFFICIAL on WhatsApp for service updates', zh: '在 WhatsApp 关注 ONCE OFFICIAL 频道获取服务动态' };
   var CHANNEL = 'whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n';
   var RETRY_SECONDS = 30, MAX_RETRIES = 20;
@@ -38,6 +42,10 @@
   var api = {
     RETRY_SECONDS: RETRY_SECONDS, MAX_RETRIES: MAX_RETRIES, RATE: RATE, REPEATS: REPEATS, CHANNEL: CHANNEL, tone: tone,
     headline: function (lang, n) { var l = HEADLINES[lang] || HEADLINES.en; return l[((n % l.length) + l.length) % l.length]; },
+    down: function (lang, name) { return (DOWN[lang] || DOWN.en).split('%1').join(name); },
+    tip: function (lang) { return TIP[lang] || TIP.en; },
+    off: function (lang) { return OFF[lang] || OFF.en; },
+    offNote: function (lang) { return OFF_NOTE[lang] || OFF_NOTE.en; },
     follow: function (lang) { return FOLLOW[lang] || FOLLOW.en; },
     /** The other two languages, shown smaller under the viewer's own. */
     others: function (lang) { return ['id', 'en', 'zh'].filter(function (l) { return l !== lang; }).map(function (l) { return MESSAGE[l]; }); }

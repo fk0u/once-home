@@ -38,6 +38,17 @@
     x.onerror = x.ontimeout = x.onabort = function () { end(null); };
     try { x.send(); } catch (e) { end(null); }
   }
+  /** Does the internet answer? "Connected" isn't enough: the Wi-Fi may be up with a dead line behind it. Any answer counts,
+   *  so it asks without reading one (no-cors); a TV too old for that is taken as online. */
+  function online(done) {
+    if (navigator.onLine === false) return done(false);
+    if (!window.fetch) return done(true);
+    var urls = ['http://connectivitycheck.gstatic.com/generate_204', 'https://server-once.kousozo.tech/live.m3u', 'https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u'];
+    var left = urls.length, over = false;
+    function end(ok) { left--; if (!over && (ok || left === 0)) { over = true; done(ok); } }
+    setTimeout(function () { left = 0; if (!over) { over = true; done(false); } }, 8000);
+    urls.forEach(function (u) { fetch(u, { method: 'HEAD', mode: 'no-cors', cache: 'no-store' }).then(function () { end(true); }, function () { end(false); }); });
+  }
   function json(url, done) { get(url, function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } done(j); }); }
 
   var generation = 0;
@@ -231,5 +242,5 @@
   function isSong(url) { return /^https:\/\/www\.youtube\.com\/watch/.test(url || ''); }
   var SONGS = 'https://once.kousozo.tech/channel/music.html';
 
-  root.TahoeData = { isSong: isSong, SONGS: SONGS, once: once, refreshOnce: refreshOnce, onceStreams: onceStreams, onceOffset: onceOffset, ONCE_LOOP: ONCE_LOOP, DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
+  root.TahoeData = { isSong: isSong, SONGS: SONGS, once: once, refreshOnce: refreshOnce, onceStreams: onceStreams, onceOffset: onceOffset, ONCE_LOOP: ONCE_LOOP, DEFAULT_PLAYLIST: DEFAULT_PLAYLIST, COUNTRIES: COUNTRIES, get: get, online: online, channels: channels, sorted: sorted, guide: guide, poster: poster, weather: weather, forecast: forecast, sky: sky, prayer: prayer, cities: cities, newer: newer, version: version, latest: latest };
 })(this);
