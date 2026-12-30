@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-30T22:01:17Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-30T22:31:20Z", "channels": [
 {"id":"00sreplay","name":"00s Replay","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -531,7 +531,7 @@
 {"id":"c31melbourne","name":"C31 Melbourne","state":"up","up":1},
 {"id":"c4enalerta","name":"C4 en Alerta","state":"up","up":1},
 {"id":"caadoresdevnis","name":"Caçadores de Óvnis","state":"up","up":1},
-{"id":"cablenoticias","name":"Cablenoticias","state":"unknown"},
+{"id":"cablenoticias","name":"Cablenoticias","state":"up","up":1},
 {"id":"cafetv24","name":"CafeTV24","state":"up","up":1},
 {"id":"cagneyamplacey","name":"Cagney &amp; Lacey","state":"up","up":1},
 {"id":"calabriatv","name":"Calabria TV","state":"up","up":1},
@@ -1328,7 +1328,7 @@
 {"id":"madeinbotv","name":"MadeinBO TV","state":"up","up":1},
 {"id":"madre","name":"Madre","state":"up","up":1},
 {"id":"madutv","name":"Madu TV","state":"up","up":1},
-{"down":1,"id":"magnachannel","name":"Magna Channel","state":"up","up":1},
+{"down":1,"id":"magnachannel","name":"Magna Channel","state":"up","up":2},
 {"id":"magnatv","name":"Magna TV","state":"up","up":1},
 {"id":"maismasterchefbrasil","name":"Mais MasterChef Brasil","state":"up","up":1},
 {"id":"maisum","name":"+MaisUm","state":"up","up":1},
@@ -1549,7 +1549,7 @@
 {"id":"nosannespensions","name":"Nos années pensions","state":"up","up":1},
 {"id":"nosey","name":"Nosey","state":"up","up":1},
 {"id":"nourtv","name":"Nour TV","state":"up","up":1},
-{"down":1,"id":"novaeratv","name":"Nova Era TV","state":"down"},
+{"id":"novaeratv","name":"Nova Era TV","state":"up","up":1},
 {"id":"novelssima","name":"Novelíssima","state":"up","up":1},
 {"id":"novotempo","name":"Novo Tempo","state":"up","up":1},
 {"id":"nrtsport","name":"NRT Sport","state":"up","up":1},
