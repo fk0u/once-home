@@ -73,12 +73,14 @@ says() { # a text that must come up on the screen within about half a minute
         if adb shell cat /sdcard/once.xml 2> /dev/null | grep -q "$1"; then return 0; fi; sleep 2
     done; return 1
 }
-net() { # the emulator's TV hangs on a cable that only root may pull; ONCE's own traffic is refused as well, in case the cable comes back up
-    adb root > /dev/null 2>&1 || true; sleep 2; adb wait-for-device
-    uid=$(adb shell dumpsys package $home | grep -m1 -oE "(userId|appId)=[0-9]+" | cut -d= -f2)
-    for t in iptables ip6tables; do adb shell $t "$([ "$1" = enable ] && echo -D || echo -I)" OUTPUT -m owner --uid-owner "$uid" -j REJECT || true; done
-    adb shell ip link set eth0 "$([ "$1" = enable ] && echo up || echo down)" || true
-    sleep 4; echo "network $1: $(adb shell id -un), rule $(adb shell iptables -S OUTPUT 2> /dev/null | grep -c "uid-owner $uid" || true), $(adb shell dumpsys connectivity | grep -m1 'Active default network')"
+net() { # the emulator lets no shell cut its line, so the computer it runs on refuses its traffic: Wi-Fi up, internet gone, as with a dead router
+    box=/sys/fs/cgroup/once-offline; op=-I; [ "$1" = enable ] && op=-D
+    if [ $op = -I ]; then sudo mkdir -p $box; for p in $(pgrep -f qemu-system); do echo "$p" | sudo tee $box/cgroup.procs > /dev/null; done; fi
+    for t in iptables ip6tables; do
+        [ $op = -D ] && sudo $t -vnL OUTPUT | grep once-offline || true # how much was refused
+        for m in "! -o lo" "-p udp --dport 53" "-p tcp --dport 53"; do sudo $t $op OUTPUT $m -m cgroup --path once-offline -j REJECT; done
+    done
+    sleep 2; echo "network $1: $(sudo iptables -S OUTPUT | grep -c once-offline || true) rules, emulator in $(tail -n1 "/proc/$(pgrep -f qemu-system | head -n1)/cgroup")"
 }
 adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep -q "$home/tv.clean.home.LiveApp" || fail "ONCE Live is not in the TV's app list"
 adb shell am force-stop $home
