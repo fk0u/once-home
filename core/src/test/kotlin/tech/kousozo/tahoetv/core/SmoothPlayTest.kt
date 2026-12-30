@@ -79,5 +79,35 @@ class SmoothPlayTest {
         assertTrue((SmoothPlay.believed(9_000_000, 1_400_000) * 0.7).toLong() in 1_400_000L..1_400_001L) // just enough for that quality
     }
 
+    @Test fun aLowStartReachesForTheBestQuality() {
+        val s = fresh()
+        s.tick(t0 + 4_000, 12_000, 1_400_000, 1_500_000, false); assertEquals(0, s.reach) // just started
+        s.tick(t0 + 10_000, 5_000, 1_400_000, 1_500_000, false); assertEquals(0, s.reach) // nothing in hand yet
+        s.tick(t0 + 12_000, 12_000, 1_400_000, 1_500_000, false); assertEquals(1_500_000, s.reach)
+        assertTrue((SmoothPlay.believed(1_400_000, 0, s.reach) * 0.7).toLong() >= 1_500_000L)
+        assertEquals(9_000_000L, SmoothPlay.believed(9_000_000, 0, s.reach)) // never less than measured
+        s.tick(t0 + 14_000, 12_000, 1_000_000, 12_000_000, false); assertEquals(2_500_000, s.reach) // a far heavier one: step by step
+    }
+
+    @Test fun reachingTooFarStopsAndRestsLongerEachTime() {
+        val s = fresh()
+        fun tick(at: Long, buffer: Long) { s.tick(t0 + at, buffer, 1_000_000, 1_500_000, false) }
+        tick(10_000, 9_000); assertEquals(1_500_000, s.reach)
+        tick(20_000, 3_500); assertEquals(0, s.reach)
+        tick(60_000, 9_000); assertEquals(0, s.reach)
+        tick(82_000, 9_000); assertEquals(1_500_000, s.reach)
+        s.stalled(t0 + 90_000, 1_500_000, 1_000_000, true, true); assertEquals(0, s.reach)
+        for (i in 1..5) s.stalled(t0 + 90_000 + i, 0, 0, false, false) // one long stall is one failure
+        tick(200_000, 9_000); assertEquals(0, s.reach)
+        tick(330_100, 9_000); assertEquals(1_500_000, s.reach)
+    }
+
+    @Test fun underACapItDoesNotReach() {
+        val s = fresh()
+        s.stalled(t0, 4_000_000, 2_000_000, true, false); s.stalled(t0 + 20_000, 4_000_000, 2_000_000, true, false)
+        s.tick(t0 + 100_000, 15_000, 1_500_000, 4_000_000, false)
+        assertEquals(1_400_000, s.bitrateCap); assertEquals(0, s.reach)
+    }
+
     @Test fun damagedMemoryIsIgnored() { assertEquals("", SmoothPlay("x|a,b|,,,").save()); assertEquals(300_000L, SmoothPlay.startBitrate(90_000)) }
 }

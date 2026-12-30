@@ -254,7 +254,7 @@ public class LiveTv extends Activity {
         player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON))
                 .setLoadControl(loadControl)
-                .setBandwidthMeter(new CappedMeter(bwMeter, () -> smooth.getBitrateCap()))
+                .setBandwidthMeter(new CappedMeter(bwMeter, () -> smooth.getBitrateCap(), () -> smooth.getReach()))
                 .setLivePlaybackSpeedControl(new androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setTargetLiveOffsetIncrementOnRebufferMs(5_000).build()) // a stall: stay that much further behind
                 .build();
         player.addAnalyticsListener(new AnalyticsListener() {
@@ -1150,7 +1150,10 @@ public class LiveTv extends Activity {
             ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setUseWideViewPort(true); ws.setLoadWithOverviewMode(true); ws.setAllowFileAccess(false); ws.setAllowContentAccess(false);
             w.setWebViewClient(new android.webkit.WebViewClient() {
+                private boolean best;
                 @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { return r.isForMainFrame(); } // the player, never another page
+                @Override public void onPageStarted(android.webkit.WebView v, String u, Bitmap icon) { v.evaluateJavascript(OfficialPlayer.BEST_JS, null); }
+                @Override public void onLoadResource(android.webkit.WebView v, String u) { if (!best && u.contains("detikVideo")) { best = true; v.evaluateJavascript(OfficialPlayer.BEST_JS, null); } } // the page is there, its player not yet
                 @Override public void onPageFinished(android.webkit.WebView v, String u) { v.evaluateJavascript(OfficialPlayer.FIT_JS, null); }
                 @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { if (r.isForMainFrame()) officialFailed(v, "galat " + e.getErrorCode()); }
                 @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) { if (r.isForMainFrame()) officialFailed(v, "HTTP " + e.getStatusCode()); }

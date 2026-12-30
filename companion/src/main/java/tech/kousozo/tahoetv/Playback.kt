@@ -271,7 +271,7 @@ object Playback {
             DefaultRenderersFactory(c).setEnableDecoderFallback(true)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON),
         ).setLoadControl(loadControl)
-            .setBandwidthMeter(CappedMeter(bandwidth(c)) { smooth?.bitrateCap ?: 0 })
+            .setBandwidthMeter(CappedMeter(bandwidth(c), { smooth?.bitrateCap ?: 0 }, { smooth?.reach ?: 0 }))
             .setLivePlaybackSpeedControl(androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setTargetLiveOffsetIncrementOnRebufferMs(5_000).build()) // a stall: stay that much further behind
             .build().also { p ->
         p.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {

@@ -10,14 +10,17 @@
     'https://raw.githubusercontent.com/windozalmi/Playlist_IPTV_Pribadi/m3u-ipvt/IPTV%20Indonesia%20by%20WINDO%20ZALMI',
     'https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u'
   ];
-  /** Phase I, one server: the hourly Sentinel's merged, live-only playlist. Tried in order; the old sources only if both fail. */
-  var ONE_URLS = ['https://server-once.kousozo.tech/live.m3u', 'https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u'];
+  /** Phase I, one server: the hourly Sentinel's merged, live-only playlist. Tried in order; the old sources only
+   *  if all fail. The third is the same file with a certificate from another authority: older TVs refuse the one the first two
+   *  use, and the old sources hardly have a national channel that still plays. */
+  var ONE_URLS = ['https://server-once.kousozo.tech/live.m3u', 'https://raw.githubusercontent.com/fk0u/once-home/main/data/once/live.m3u',
+    'https://cdn.jsdelivr.net/gh/fk0u/once-home@main/data/once/live.m3u'];
   function isM3u(t) { return !!t && (/^\s*#EXTM3U/.test(t) || (/^\s*\{/.test(t) && t.indexOf('"channels"') >= 0)); } // M3U or the OTT JSON lib.js reads
   function getOne(done) {
     var i = 0;
     (function next() {
       if (i >= ONE_URLS.length) return getOld(done);
-      get(ONE_URLS[i++], function (t) { if (isM3u(t) && L.parseM3u(t).length) done(t); else next(); }, 6000); // needs real channels
+      get(ONE_URLS[i++], function (t) { if (isM3u(t) && L.parseM3u(t).length) done(t); else next(); }, i > 1 ? 20000 : 8000); // needs real channels
     })();
   }
   function getOld(done) { // fallback: every old Indonesian source, joined into one playlist
@@ -53,7 +56,7 @@
         left--;
         if (text && !/^\s*<(!doctype|html)/i.test(text)) {
           var list = L.parseM3u(text);
-          got[i] = url === cfg.playlist || url === DEFAULT_PLAYLIST ? list : list.filter(L.isFree);
+          got[i] = url === cfg.playlist || url === DEFAULT_PLAYLIST ? list : list.filter(function (c) { return L.isFree(c) || (url === 'ONE' && L.isNationalDens(c)); });
           if (url === primary) got[i].forEach(function (c) { c.primary = true; });
         }
         if (i !== 0 && left !== 0) return;

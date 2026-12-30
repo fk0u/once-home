@@ -42,6 +42,14 @@ object OfficialPlayer {
         "s.textContent='.rplus-jw-container,#jwplayer-rctiplus{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important}';" +
         "(document.head||document.documentElement).appendChild(s)})()"
 
+    /** Detik's player (Trans TV, Trans7) goes down when the line stutters, but back up to its best quality (720p, 0.74
+     *  Mbit/s; there is no 1080p) only on a line that measures 1.06 Mbit/s, so a TV on 0.9 stayed at 480p for good.
+     *  Through its own hook: up as soon as the line carries it. Its automatic quality still goes down on a slower one.
+     *  Run as early as possible; more than once is fine. */
+    const val BEST_JS = "(function(){if(window.__onceBest||!/(^|\\.)detik\\.com$/.test(location.hostname))return;window.__onceBest=1;var n=0,t=setInterval(function(){" +
+        "var h=window.videojs&&videojs.Html5Hlsjs;if(h&&h.addHook){clearInterval(t);h.addHook('beforeinitialize',function(p,s){try{s.config.abrBandWidthUpFactor=0.95}catch(e){}})}" +
+        "else if(++n>1500)clearInterval(t)},20)})()"
+
     /** Seconds the picture has run, "" while there is none. Turns the sound on: pages start silent when they fear the
      *  browser would block them, and the viewer chose this channel. */
     const val WATCH_JS = "(function(){var a=document.getElementsByTagName('video'),b=null,i;for(i=0;i<a.length;i++)if(!a[i].paused&&a[i].videoWidth>0&&a[i].readyState>1)b=a[i];" +

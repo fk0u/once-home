@@ -128,6 +128,11 @@
   var RESTREAM = /workers\.dev|dens\.tv|masterplayer|sedot|maling|\.top(:|\/|$)|\.pw(:|\/|$)|cloudns|ngebutz|pages\.dev|tunnel\.my\.id|inisemar|beetv\.my\.id|biz\.id|nextgenz|ottc\.pro|lancartech|indihometv\.com|mikrofast|verspective/i;
   var PAID = /\b(hbo|cinemax|bein|spotv|champions tv|galaxy|hits|celestial|axn|dreamworks|cartoon network|disney|nat ?geo|fox(?! weather)|warner|vision ?prime|mola|nickelodeon|animax|sportstars|motogp|f1 tv|love nature)\b|\((v\+|r\+|maxstream|vidio|biz)\)/i;
   var FILE = /\.(mp4|mkv|avi|mov|webm|mp3|m4a)(\?|$)/i;
+  /** Free-to-air national stations on Dens.TV's own servers, which answer without a Referer. The other apps get them from
+   *  the default list, whose server turns web apps away; ONCE's own list has them too. */
+  function isNationalDens(c) {
+    return /^https?:\/\/[a-z0-9-]+\.dens\.tv\//i.test(c.url) && !c.drm && !FILE.test(c.url) && NATIONAL.indexOf(cleanName(c.name).toLowerCase()) >= 0;
+  }
   function isFree(c) { return !FILE.test(c.url) && !c.drm && !RESTREAM.test(c.url) && !PAID.test(c.name); }
 
   // ---------------------------------------------------------------- film & series
@@ -205,12 +210,14 @@
   /** A feed filed under one national brand whose address clearly belongs to another one. */
   function mismatched(name, url) {
     var own_ = name.toLowerCase().replace(/ /g, ''), u = url.split('?')[0].toLowerCase();
+    if (own_ === 'garudatv' && /dens\.tv\/h\/h10\//.test(u)) return true; // that is RTV
     if (BRANDS.indexOf(own_) < 0 || u.indexOf(own_) >= 0) return false;
     return BRANDS.some(function (b) { return b !== own_ && new RegExp('(^|[^a-z0-9])' + b + '([^a-z0-9]|$)').test(u); });
   }
 
   /** The broadcaster's own web player as one more feed: the page it puts on its site for everyone, adverts included. The
-   *  same list as OfficialPlayer.kt. Their scripts are not made for browsers as old as webOS 4's (Chrome 53). */
+   *  same list as OfficialPlayer.kt. On a browser too old for their scripts the page stays black without an error, so it is
+   *  not offered there: Detik's need Chrome 63 (webOS 5), RCTI+'s Chrome 80 (webOS 22). */
   var OFFICIAL = {
     transtv: 'https://20.detik.com/watch/livestreaming-transtv?smartautoplay=true',
     trans7: 'https://20.detik.com/watch/livestreaming-trans7?smartautoplay=true',
@@ -218,7 +225,8 @@
   };
   function officialPage(name) {
     var ua = root.navigator && root.navigator.userAgent, v = /Chrome\/(\d+)/.exec(ua || '');
-    return v && +v[1] < 60 ? null : own(OFFICIAL, name.toLowerCase().replace(/[^a-z0-9]/g, '')) || null;
+    var page = own(OFFICIAL, name.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    return !page || (v && +v[1] < (/rctiplus/.test(page) ? 80 : 63)) ? null : page;
   }
   /** Those channels, for a list whose servers left them out or could not be reached. */
   function officialChannels() {
@@ -226,13 +234,10 @@
   }
   function isOfficial(url) { for (var k in OFFICIAL) if (OFFICIAL[k] === url) return true; return false; }
   /** How to show the page in a frame: its address, the frame's size, and the player's place and width in it, which are
-   *  enlarged to the whole screen. RCTI+'s phone page starts with sound, but newer browsers refuse the visitor's pass
-   *  (a cookie) inside another site's frame; there it is the desktop page, which starts silent until its own button is
-   *  clicked. */
+   *  enlarged to the whole screen. RCTI+'s phone page can't be framed (browsers refuse the visitor's pass, a
+   *  cookie, inside another site's); here it is the desktop page, which starts silent until its own button is clicked. */
   function officialFrame(url) {
     if (!/m\.rctiplus\.com/.test(url)) return { src: url, width: 1920, height: 1080, x: 0, y: 0, scale: 1 };
-    var v = /Chrome\/(\d+)/.exec((root.navigator && root.navigator.userAgent) || '');
-    if (v && +v[1] < 80) return { src: url, width: 480, height: 274, x: 0, y: 2, scale: 4 };
     return { src: url.replace('//m.', '//www.'), width: 1920, height: 800, x: 80, y: 81, scale: 1920 / 1203, silent: true };
   }
 
@@ -240,7 +245,7 @@
   function streamRank(c, primary) {
     var u = c.url.toLowerCase(), r = 100;
     if (/\.mpd/.test(u)) r += 40;
-    if (c.referer && !(c.ua && root.TahoeTV)) r += 60; // Samsung's player can send the User-Agent, which is enough for these
+    if (c.referer && !/\/\/[a-z0-9-]+\.dens\.tv\//.test(u) && !(c.ua && root.TahoeTV)) r += 60; // Samsung's player can send the User-Agent, which is enough for these
     if (/tvri\.go\.id|kompas\.tv/.test(u)) r -= 50;
     if (/\/\/((live\.(cnn|cnbc)indonesia|video\.detik)\.com|(allcutv|linier-gtv)\.rctiplus\.id)\//.test(u)) r += 300; // they turn away anyone but their own page
     if (primary) r -= 10;
@@ -372,7 +377,7 @@
     return null;
   }
 
-  var api = { officialPage: officialPage, officialChannels: officialChannels, isOfficial: isOfficial, officialFrame: officialFrame, onceRows: onceRows, onceGuide: onceGuide, onceAt: onceAt, CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteStall: noteStall, lateBy: lateBy, mayJump: mayJump, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
+  var api = { isNationalDens: isNationalDens, officialPage: officialPage, officialChannels: officialChannels, isOfficial: isOfficial, officialFrame: officialFrame, onceRows: onceRows, onceGuide: onceGuide, onceAt: onceAt, CATS: CATS, LATENCY: LATENCY, liveSeek: liveSeek, feedFrozen: feedFrozen, noteStall: noteStall, lateBy: lateBy, mayJump: mayJump, noteFreeze: noteFreeze, startFeed: startFeed, BATCH_LAG: BATCH_LAG, trimMap: trimMap, parseM3u: parseM3u, cleanName: cleanName, isFree: isFree, isLibrary: isLibrary, parseTitle: parseTitle,
     library: library, arrange: arrange, category: category, titleMatches: titleMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TahoeLib = api;
 })(this);
