@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-30T16:31:44Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-30T17:01:26Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -1119,7 +1119,7 @@
 {"id":"hunantv","limited":1,"name":"Hunan TV","state":"limited"},
 {"id":"hundehviskeren","name":"Hundehviskeren","state":"up","up":1},
 {"id":"hunterxhunter","name":"Hunter x Hunter","state":"up","up":1},
-{"id":"huntfishtv","name":"Hunt Fish TV","state":"unknown"},
+{"down":1,"id":"huntfishtv","name":"Hunt Fish TV","state":"down"},
 {"down":1,"id":"iamchannel","name":"I Am Channel","state":"down"},
 {"id":"icarly","name":"iCarly","state":"up","up":1},
 {"id":"icarlytv","name":"iCarly TV","state":"up","up":1},
