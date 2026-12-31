@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T11:41:52Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T12:01:19Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -684,7 +684,7 @@
 {"id":"classictvcrimedrama","name":"Classic TV Crime Drama","state":"up","up":1},
 {"id":"classictvdrama","name":"Classic TV Drama","state":"up","up":1},
 {"id":"classictvfamilies","name":"Classic TV: Families","state":"up","up":1},
-{"id":"clicktv","name":"Click TV","state":"up","up":1},
+{"id":"clicktv","name":"Click TV","state":"unknown"},
 {"id":"closedcaptiontest3","name":"Closed Caption Test 3","state":"up","up":1},
 {"id":"cloveworldtv","name":"cLoveworld TV","state":"up","up":1},
 {"id":"clubedoterror","name":"Clube do Terror","state":"up","up":1},
@@ -1204,7 +1204,7 @@
 {"id":"judgejudy","name":"Judge Judy","state":"up","up":1},
 {"id":"judgenosey","name":"Judge Nosey","state":"up","up":1},
 {"id":"justepourriregags","name":"Juste pour Rire GAGS","state":"up","up":1},
-{"id":"justfishing","name":"Just fishing","state":"up","up":1},
+{"id":"justfishing","limited":1,"name":"Just fishing","state":"limited"},
 {"id":"justforlaughsgags","name":"Just for Laughs GAGS","state":"up","up":1},
 {"id":"justgospeltv","name":"JustGospel TV","state":"up","up":1},
 {"id":"justshootme","name":"Just Shoot Me","state":"up","up":1},
