@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T02:31:19Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T03:01:14Z", "channels": [
 {"id":"00sreplay","name":"00s Replay","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -2177,7 +2177,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"down":1,"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"down"},
+{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"up","up":1},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
@@ -2378,7 +2378,7 @@
 {"id":"tinyhousenation","name":"Tiny House Nation","state":"up","up":1},
 {"id":"tipik","name":"Tipik","state":"up","up":1},
 {"id":"titipsuratuntuktuhan","name":"Titip Surat Untuk Tuhan","state":"up","up":1},
-{"id":"tjktv","name":"TJK TV","state":"up","up":1},
+{"down":1,"id":"tjktv","name":"TJK TV","state":"down"},
 {"id":"tlc","name":"TLC","state":"up","up":1},
 {"id":"tlfilmsdenolbyplutotv","name":"Téléfilms de Noël by Pluto TV","state":"up","up":1},
 {"id":"tnawrestling","name":"TNA Wrestling","state":"up","up":1},
@@ -2472,7 +2472,7 @@
 {"id":"tvrigorontalo","name":"TVRI Gorontalo","national":true,"state":"up","up":1},
 {"id":"tvrijabar","name":"TVRI Jabar","national":true,"state":"up","up":1},
 {"id":"tvrijakarta","name":"TVRI Jakarta","national":true,"state":"up","up":1},
-{"id":"tvrijambi","name":"TVRI Jambi","national":true,"state":"unknown"},
+{"id":"tvrijambi","name":"TVRI Jambi","national":true,"state":"up","up":1},
 {"id":"tvrijateng","name":"TVRI Jateng","national":true,"state":"up","up":1},
 {"id":"tvrijatim","name":"TVRI Jatim","national":true,"state":"up","up":1},
 {"id":"tvrikalbar","name":"TVRI Kalbar","national":true,"state":"up","up":1},
