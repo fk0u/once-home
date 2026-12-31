@@ -4159,8 +4159,6 @@ https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/6
 http://79.127.238.228:14551
 #EXTINF:-1 tvg-id="5761" tvg-name="Acumuladores Obsessivos" tvg-logo="https://images.pluto.tv/channels/656e2a4b4261ca00083aa99e/colorLogoPNG.png" group-title="Brazil",Acumuladores Obsessivos
 https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/656e2a4b4261ca00083aa99e/master.m3u8?deviceModel=web&deviceType=web&deviceDNT=0&deviceVersion=120.0.0&deviceMake=chrome&appName=web&appVersion=5.0.0
-#EXTINF:-1 tvg-id="AdessoTV.br@SD" tvg-logo="https://i.imgur.com/KgetM8j.png" group-title="Brazil",Adesso TV (720p)
-https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8
 #EXTINF:-1 tvg-id="5801" tvg-name="AdoroCinema" tvg-logo="https://images.pluto.tv/channels/698392af0cca0cc3458666ab/colorLogoPNG_1772734593144.png" group-title="Brazil",AdoroCinema
 https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/stitch/hls/channel/698392af0cca0cc3458666ab/master.m3u8?deviceModel=web&deviceType=web&deviceDNT=0&deviceVersion=120.0.0&deviceMake=chrome&appName=web&appVersion=5.0.0
 #EXTINF:-1 tvg-id="AgroCanal.br@SD" tvg-logo="https://i.imgur.com/5XyopHf.png" group-title="Brazil",AgroCanal (720p)
