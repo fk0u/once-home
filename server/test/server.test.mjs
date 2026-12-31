@@ -1108,3 +1108,25 @@ test("channel monitor: remembers changes and tells only the chosen device", asyn
   assert.throws(() => m.apply({ channels: [] }), /unreadable/);
   server.closeAll();
 });
+
+test("only TV and phone apps 4.1.0 and 4.1.1 are told to skip the 160x90 Trans TV and Trans7 address", async () => {
+  const srv = await startTestServer();
+  try {
+    const blocked = async (id, app_role, app_version) => {
+      const r = await fetch(`${srv.base}/api/devices/heartbeat`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: id, app_role, platform: app_role === "tv_home" ? "android_tv" : "android_phone", app_version }),
+      });
+      assert.equal(r.status, 200);
+      return (await r.json()).channel_overrides.blocked_urls;
+    };
+    const tiny = ["transtv", "trans7"].map((c) => `https://dsgtq5sngxkde.cloudfront.net/${c}/index.m3u8`);
+    assert.deepEqual(await blocked("trans-tv-411", "tv_home", "4.1.1"), tiny);
+    assert.deepEqual(await blocked("trans-phone-410", "phone_remote", "4.1.0-dev"), tiny);
+    assert.deepEqual(await blocked("trans-tv-409", "tv_home", "4.0.9"), []);
+    assert.deepEqual(await blocked("trans-tv-4110", "tv_home", "4.1.10"), []);
+    assert.deepEqual(await blocked("trans-desktop", "desktop", "4.1.1"), []);
+  } finally {
+    await srv.close();
+  }
+});
