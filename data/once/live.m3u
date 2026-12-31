@@ -5964,3 +5964,7 @@ http://op-flashcon-digdayahd-1.dens.tv/h/h233/index.m3u8
 http://op-flashcon-digdayahd-1.dens.tv/h/h15/index.m3u8
 #EXTINF:-1 group-title="Suplemen",Magna Channel
 https://edge.medcom.id/live-edge/smil:magna.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="TransTV.id" group-title="Indonesia Channels",Trans TV
+https://20.detik.com/watch/livestreaming-transtv?smartautoplay=true
+#EXTINF:-1 tvg-id="Trans7.id" group-title="Indonesia Channels",Trans7
+https://20.detik.com/watch/livestreaming-trans7?smartautoplay=true
