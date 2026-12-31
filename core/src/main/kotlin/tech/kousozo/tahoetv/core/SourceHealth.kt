@@ -113,6 +113,8 @@ object SourceHealth {
     @JvmStatic fun ban(url: String) { banned += url; saveBans() }
     @JvmStatic fun unban(url: String) { banned -= url; saveBans() }
     @JvmStatic fun isBanned(url: String) = url in banned
+    /** The best quality this source offers is known, and it is under 360 lines. */
+    @JvmStatic fun isBlurry(url: String): Boolean = status(url)?.height in 1 until 360
     /** Undo for "not live": every marked source of this channel (main + backups) is played again. Returns how many. */
     @JvmStatic fun unbanAll(streams: List<M3u.Channel>): Int {
         val n = streams.count { banned.remove(it.url) }
@@ -190,7 +192,7 @@ object SourceHealth {
             // the probe reads a DRM manifest without its licence, so it looks fine and then fails after 5 s (Trans TV, Trans7)
             st.live -> (if (s.licensed) 2_000_000.0 else 0.0) + if (st.score > 0.0) (1000.0 - st.score) + (st.ms.coerceAtMost(9999L) / 10000.0) else st.ms.toDouble()
             else -> 10_000_000.0
-        }
+        } + if (LocalTv.isDeprioritizedSource(s.url)) 5_000_000.0 else 0.0
     }
 
     /** true = some source live, false = every source checked and dead, null = not known yet. */

@@ -300,11 +300,14 @@ object LocalTv {
         return BRAND_SLUGS.any { it.first != norm && it.second.containsMatchIn(u) }
     }
 
-    /** Legacy dead/stale endpoints from #33 (SCTV timeout IP / stale DensTV feeds) ranked after healthy backups. */
+    /** Trans TV and Trans7 at this address exist only as a 160x90 picture. */
+    private val THUMBNAIL = Regex("""//dsgtq5sngxkde\.cloudfront\.net/trans(tv|7)/""")
+
+    /** Legacy dead/stale endpoints from #33 (SCTV timeout IP / stale DensTV feeds) and thumbnail-sized pictures, ranked after healthy backups. */
     @JvmStatic
     fun isDeprioritizedSource(url: String): Boolean {
         val u = url.substringBefore('?').lowercase()
-        return "202.150.172.59" in u || ("dens.tv" in u && ("/h217" in u || "/h207" in u))
+        return THUMBNAIL.containsMatchIn(u) || "202.150.172.59" in u || ("dens.tv" in u && ("/h217" in u || "/h207" in u))
     }
 
     /** Trans Media's servers: since late 2026 they hang up on anyone without the pass their own web page gets. */
