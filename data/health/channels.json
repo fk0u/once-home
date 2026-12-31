@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T12:31:18Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T13:01:14Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -213,7 +213,7 @@
 {"id":"alicenevers","name":"Alice Nevers","state":"up","up":1},
 {"id":"alienfilesunsealed","name":"Alien Files Unsealed","state":"up","up":1},
 {"id":"aliennationbydust","name":"Alien Nation by DUST","state":"up","up":1},
-{"down":1,"id":"alimantv","name":"Al-Iman TV","state":"down"},
+{"id":"alimantv","name":"Al-Iman TV","state":"up","up":1},
 {"id":"alitopan","name":"Ali Topan","state":"up","up":1},
 {"id":"aljazeera","name":"ALJAZEERA","state":"up","up":1},
 {"id":"aljazeeraarabic","name":"Al Jazeera Arabic","state":"up","up":1},
@@ -1260,7 +1260,7 @@
 {"id":"lastortugasninja","name":"Las Tortugas Ninja","state":"up","up":1},
 {"id":"lawamporder","name":"Law &amp; Order","state":"up","up":1},
 {"id":"layanganputusthemovie","name":"Layangan Putus: The Movie","state":"up","up":1},
-{"id":"laziostylechannel","name":"Lazio Style Channel","state":"up","up":1},
+{"id":"laziostylechannel","name":"Lazio Style Channel","state":"unknown"},
 {"id":"lbc","limited":1,"name":"LBC","state":"limited"},
 {"id":"lead","name":"LEAD","state":"up","up":1},
 {"id":"leaveittobryan","name":"Leave it to Bryan","state":"up","up":1},
@@ -1988,7 +1988,7 @@
 {"id":"racerinternational","name":"RACER International","state":"up","up":1},
 {"id":"racerselect","name":"Racer Select","state":"up","up":1},
 {"id":"radarlampungtv","name":"Radar Lampung TV","state":"up","up":1},
-{"id":"radartasikmalayatv","name":"Radar Tasikmalaya TV","state":"up","up":1},
+{"down":1,"id":"radartasikmalayatv","name":"Radar Tasikmalaya TV","state":"down"},
 {"id":"radiocanadainfo","name":"Radio-Canada INFO","state":"up","up":1},
 {"id":"raiitalia","name":"Rai Italia","state":"up","up":1},
 {"id":"rallytv","name":"Rally TV","state":"up","up":1},
