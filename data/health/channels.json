@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T13:01:14Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T13:31:17Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -384,7 +384,7 @@
 {"id":"badgirlsclub","name":"Bad Girls Club","state":"up","up":1},
 {"id":"bahrainsports2","name":"Bahrain Sports 2","state":"up","up":1},
 {"id":"balapan","name":"Balapan","state":"up","up":1},
-{"id":"balapaninternational","name":"Balapan International","state":"up","up":1},
+{"id":"balapaninternational","name":"Balapan International","state":"unknown"},
 {"id":"balikpapantv","name":"Balikpapan TV","state":"up","up":1},
 {"id":"balitv","limited":2,"name":"Bali TV","state":"limited"},
 {"id":"band","limited":1,"name":"Band","state":"limited"},
@@ -2181,7 +2181,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"unknown"},
+{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"up","up":1},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
