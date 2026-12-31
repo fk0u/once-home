@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T00:01:21Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T00:31:21Z", "channels": [
 {"id":"00sreplay","name":"00s Replay","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
