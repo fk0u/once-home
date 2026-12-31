@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T15:31:19Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T16:01:21Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -384,7 +384,7 @@
 {"id":"badgirlsclub","name":"Bad Girls Club","state":"up","up":1},
 {"id":"bahrainsports2","name":"Bahrain Sports 2","state":"up","up":1},
 {"id":"balapan","name":"Balapan","state":"up","up":1},
-{"id":"balapaninternational","name":"Balapan International","state":"unknown"},
+{"down":1,"id":"balapaninternational","name":"Balapan International","state":"down"},
 {"id":"balikpapantv","name":"Balikpapan TV","state":"up","up":1},
 {"id":"balitv","limited":2,"name":"Bali TV","state":"limited"},
 {"id":"band","limited":1,"name":"Band","state":"limited"},
@@ -1260,7 +1260,7 @@
 {"id":"lastortugasninja","name":"Las Tortugas Ninja","state":"up","up":1},
 {"id":"lawamporder","name":"Law &amp; Order","state":"up","up":1},
 {"id":"layanganputusthemovie","name":"Layangan Putus: The Movie","state":"up","up":1},
-{"id":"laziostylechannel","name":"Lazio Style Channel","state":"unknown"},
+{"down":1,"id":"laziostylechannel","name":"Lazio Style Channel","state":"down"},
 {"id":"lbc","limited":1,"name":"LBC","state":"limited"},
 {"id":"lead","name":"LEAD","state":"up","up":1},
 {"id":"leaveittobryan","name":"Leave it to Bryan","state":"up","up":1},
@@ -1504,7 +1504,7 @@
 {"id":"natgeosharks","name":"Nat Geo Sharks","state":"up","up":1},
 {"id":"naturescape","name":"Naturescape","state":"up","up":1},
 {"id":"naturetime","name":"NatureTime","state":"up","up":1},
-{"id":"nauticalchannel","name":"Nautical Channel","state":"up","up":1},
+{"down":1,"id":"nauticalchannel","name":"Nautical Channel","state":"down"},
 {"id":"nbaantenaplay","name":"NBA AntenaPlay","state":"up","up":1},
 {"id":"nbaphilippines","limited":1,"name":"NBA PHILIPPINES","state":"limited"},
 {"id":"nbatv","name":"NBA TV","state":"up","up":1},
