@@ -33,6 +33,19 @@ class OfficialPlayerTest {
         assertEquals(listOf(page, licensed.url, free.url), OfficialPlayer.place("Trans TV", listOf(licensed, free), setOf(licensed.url)).map { it.url })
     }
 
+    @Test fun `a thumbnail-sized picture never goes before the official player`() {
+        val tiny = ch("https://dsgtq5sngxkde.cloudfront.net/transtv/index.m3u8")
+        SourceHealth.report(tiny.url, true) // it answers, and it plays
+        assertEquals(listOf(page, tiny.url), OfficialPlayer.place("Trans TV", listOf(tiny), emptySet()).map { it.url })
+        assertEquals(listOf(free.url, tiny.url), SourceHealth.order(listOf(tiny, free)).map { it.url })
+        assertFalse(LocalTv.isDeprioritizedSource("https://dsgtq5sngxkde.cloudfront.net/tv5/index.m3u8"))
+        // any other address, once its best quality is known
+        SourceHealth.reportMetrics(free.url, StreamSelector.Metrics(live = true, latencyMs = 100, height = 90))
+        assertEquals(listOf(page, free.url), OfficialPlayer.place("Trans TV", listOf(free), emptySet()).map { it.url })
+        SourceHealth.reportMetrics(free.url, StreamSelector.Metrics(live = true, latencyMs = 100, height = 720))
+        assertEquals(listOf(free.url, page), OfficialPlayer.place("Trans TV", listOf(free), emptySet()).map { it.url })
+    }
+
     @Test fun `RCTI+ stations try every direct source first, also one that just failed`() {
         val rcti = OfficialPlayer.page("MNCTV")!!
         SourceHealth.report(free.url, false)

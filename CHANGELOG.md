@@ -5,6 +5,8 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
+
 ## 4.1.1
 
 **ONCE v4.1.1** · Trans TV dan Trans7 lebih tajam dan terbuka lagi di HP, saluran nasional kembali di TV LG, dan ONCE Live kini aplikasi sendiri di TV.

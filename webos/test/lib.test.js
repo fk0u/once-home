@@ -169,6 +169,9 @@ test("national stations on Dens.TV's servers are let in, nothing else from there
   assert.strictEqual(ok('Love Nature V+'), false);
   assert.strictEqual(ok('tvOne', { drm: true }), false);
   assert.strictEqual(ok('tvOne', { url: 'https://dens.tv.example/h/h40/index.m3u8' }), false);
+  const trans = L.arrange([{ name: 'Trans7 (trial)', url: 'https://dsgtq5sngxkde.cloudfront.net/trans7/index.m3u8' }]);
+  assert.match(trans[0].streams[0], /20\.detik\.com/); // the 160x90 picture waits behind the official player
+  assert.strictEqual(trans[0].streams.length, 2);
   const live = L.arrange([{ name: 'Garuda TV (Flashcon)', url: 'https://op-flashcon-digdayahd-1.dens.tv/h/h10/01.m3u8' }, { name: 'rtv (dens)', url: 'https://op-flashcon-digdayahd-1.dens.tv/h/h10/index.m3u8' }]);
   assert.deepStrictEqual(live.map(e => e.name.toLowerCase()), ['rtv']); // the "Garuda TV" one shows RTV
 });

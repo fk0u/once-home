@@ -248,6 +248,7 @@
     if (c.referer && !/\/\/[a-z0-9-]+\.dens\.tv\//.test(u) && !(c.ua && root.TahoeTV)) r += 60; // Samsung's player can send the User-Agent, which is enough for these
     if (/tvri\.go\.id|kompas\.tv/.test(u)) r -= 50;
     if (/\/\/((live\.(cnn|cnbc)indonesia|video\.detik)\.com|(allcutv|linier-gtv)\.rctiplus\.id)\//.test(u)) r += 300; // they turn away anyone but their own page
+    if (/\/\/dsgtq5sngxkde\.cloudfront\.net\/trans(tv|7)\//.test(u)) r += 300; // a 160x90 picture
     if (primary) r -= 10;
     if (/202\.150\.172\.59|dens\.tv.*\/h2(17|07)/.test(u)) r += 80;
     return r;
