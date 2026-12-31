@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T01:31:21Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T02:01:18Z", "channels": [
 {"id":"00sreplay","name":"00s Replay","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -361,7 +361,7 @@
 {"id":"axmen","name":"Ax Men","state":"up","up":1},
 {"id":"axmendieholzfller","name":"Ax Men - Die Holzfäller","state":"up","up":1},
 {"id":"axn","limited":2,"name":"AXN","state":"limited"},
-{"id":"axnasiavietnam","limited":1,"name":"AXN Asia Vietnam","state":"limited"},
+{"id":"axnasiavietnam","name":"AXN Asia Vietnam","state":"unknown"},
 {"id":"axnlatinamericaandes","name":"AXN Latin America Andes","state":"up","up":1},
 {"down":1,"id":"axnlatinamericasouth","name":"AXN Latin America South","state":"down"},
 {"id":"aymsports3","name":"AYM Sports 3","state":"up","up":1},
@@ -470,7 +470,7 @@
 {"id":"bigtimeplus","name":"Big Time Plus","state":"up","up":1},
 {"id":"bigtimerush","name":"Big Time Rush","state":"up","up":1},
 {"id":"bilyonaryonewschannel","name":"Bilyonaryo News Channel","state":"up","up":1},
-{"id":"binhthuantv","name":"Binh Thuan TV","state":"up","up":1},
+{"id":"binhthuantv","limited":1,"name":"Binh Thuan TV","state":"limited"},
 {"id":"bitme","limited":1,"name":"bitMe","state":"limited"},
 {"id":"bizarrefoodswithandrewzimmern","name":"Bizarre Foods with Andrew Zimmern","state":"up","up":1},
 {"down":1,"id":"biznetadventure","name":"Biznet Adventure","state":"down"},
