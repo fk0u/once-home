@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T18:01:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T18:31:22Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -1505,7 +1505,7 @@
 {"id":"naturescape","name":"Naturescape","state":"up","up":1},
 {"id":"naturetime","name":"NatureTime","state":"up","up":1},
 {"down":1,"id":"nauticalchannel","name":"Nautical Channel","state":"down"},
-{"id":"nbaantenaplay","name":"NBA AntenaPlay","state":"up","up":1},
+{"down":1,"id":"nbaantenaplay","name":"NBA AntenaPlay","state":"down"},
 {"id":"nbaphilippines","limited":1,"name":"NBA PHILIPPINES","state":"limited"},
 {"id":"nbatv","name":"NBA TV","state":"up","up":1},
 {"id":"nbcnewsnow","name":"NBC News NOW","state":"up","up":1},
@@ -2181,7 +2181,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"up","up":1},
+{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"unknown"},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
@@ -2380,7 +2380,7 @@
 {"id":"tilmiddaghos","name":"Til Middag Hos","state":"up","up":1},
 {"id":"timesbrasilcnbc","name":"Times Brasil | CNBC","state":"up","up":1},
 {"id":"tinyhousenation","name":"Tiny House Nation","state":"up","up":1},
-{"id":"tipik","name":"Tipik","state":"up","up":1},
+{"down":1,"id":"tipik","name":"Tipik","state":"down"},
 {"id":"titipsuratuntuktuhan","name":"Titip Surat Untuk Tuhan","state":"up","up":1},
 {"id":"tlc","name":"TLC","state":"up","up":1},
 {"id":"tlfilmsdenolbyplutotv","name":"Téléfilms de Noël by Pluto TV","state":"up","up":1},
