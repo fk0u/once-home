@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T10:01:22Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T10:31:20Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -1196,7 +1196,7 @@
 {"id":"jowochannel","name":"Jowo Channel","state":"up","up":1},
 {"id":"jr","name":"JR","state":"up","up":1},
 {"down":1,"id":"jtv","limited":1,"name":"JTV","state":"limited"},
-{"id":"jtvkediri","name":"JTV Kediri","state":"up","up":1},
+{"down":1,"id":"jtvkediri","name":"JTV Kediri","state":"down"},
 {"id":"jtvmadiun","name":"JTV Madiun","state":"up","up":1},
 {"down":1,"id":"jtvmadura","name":"JTV Madura","state":"down"},
 {"down":1,"id":"jtvmalang","name":"JTV Malang","state":"down"},
@@ -1283,7 +1283,7 @@
 {"id":"lifestyle","name":"Lifestyle","state":"up","up":1},
 {"id":"lifetime","limited":2,"name":"Lifetime","state":"limited"},
 {"id":"lifetimeholidaymoviefavorites","name":"Lifetime Holiday Movie Favorites","state":"up","up":1},
-{"down":1,"id":"lingkartv","name":"Lingkar TV","state":"down"},
+{"id":"lingkartv","name":"Lingkar TV","state":"up","up":1},
 {"id":"littlehouseontheprairie","name":"Little House on the Prairie","state":"up","up":1},
 {"id":"littlestarsuniverse","name":"Little Stars Universe","state":"up","up":1},
 {"id":"livempd","limited":2,"name":"live.mpd","state":"limited"},
@@ -2181,7 +2181,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"up","up":1},
+{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"unknown"},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
