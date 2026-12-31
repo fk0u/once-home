@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2026-12-31T05:31:20Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2026-12-31T06:01:20Z", "channels": [
 {"id":"00sreplay","name":"00s Replay","state":"up","up":1},
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
