@@ -163,6 +163,14 @@ function safeActionUrl(v) {
 }
 
 /** Keeps `stream` only when it is a plain https URL whose host the admin has not blocked. */
+/** Trans TV and Trans7 at this address are only a 160x90 picture. The TV and phone apps 4.1.0 and 4.1.1 play it before the
+ *  station's own 720p player; without it they open that player. Older versions and the desktop have no such player and keep it. */
+const THUMBNAILS = ["transtv", "trans7"].map((c) => `https://dsgtq5sngxkde.cloudfront.net/${c}/index.m3u8`);
+export function overridesFor(overrides, dev) {
+  if (!["tv_home", "phone_remote"].includes(dev?.app_role) || !/^4\.1\.[01](-|$)/.test(dev.app_version || "")) return overrides;
+  return { ...overrides, blocked_urls: [...new Set([...(overrides.blocked_urls || []), ...THUMBNAILS])] };
+}
+
 export function withPlayableStream(c, blockedHosts = []) {
   const stream = typeof c.stream === "string" ? c.stream : "";
   let host = "";
@@ -881,7 +889,7 @@ export function createTahoeServer({
             ok: true,
             server_time: Date.now(),
             update_policy: cfg.update_policy,
-            channel_overrides: cfg.channel_overrides,
+            channel_overrides: overridesFor(cfg.channel_overrides, dev),
             latest_release: rel
               ? {
                   version: rel.version,
@@ -953,7 +961,7 @@ export function createTahoeServer({
         return sendJson(
           res,
           200,
-          { ok: true, notifications, update_policy: cfg.update_policy, channel_overrides: cfg.channel_overrides },
+          { ok: true, notifications, update_policy: cfg.update_policy, channel_overrides: overridesFor(cfg.channel_overrides, dev) },
           cors
         );
       }

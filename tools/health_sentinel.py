@@ -338,6 +338,14 @@ def render_markdown(payload: dict) -> str:
     return "\n".join(lines)
 
 
+# Trans TV and Trans7 in the station's own web player: apps from 4.1.0 on open these pages in it (OfficialPlayer.kt), so an
+# installed app needs no update to get them. Not probed: a web page answers 200 whether or not the station plays.
+OFFICIAL_PAGES = [
+    ("TransTV.id", "Trans TV", "https://20.detik.com/watch/livestreaming-transtv?smartautoplay=true"),
+    ("Trans7.id", "Trans7", "https://20.detik.com/watch/livestreaming-trans7?smartautoplay=true"),
+]
+
+
 def write_one_server(servers: list[dict], channels: list[dict], probed: list[dict], now: datetime.datetime) -> None:
     """Phase I: one merged playlist from every online M3U server, de-duplicated by stream URL, leaving out streams
     probed dead in the last two days. Only ~80 streams are probed per run, so liveness is remembered in probes.json."""
@@ -375,6 +383,11 @@ def write_one_server(servers: list[dict], channels: list[dict], probed: list[dic
             lines.extend(ch.get("opts") or [])
             lines.append(url)
             kept += 1
+    if seen:
+        for tvg_id, name, url in OFFICIAL_PAGES:
+            if url not in seen:
+                lines += [f'#EXTINF:-1 tvg-id="{tvg_id}" group-title="Indonesia Channels",{name}', url]
+                kept += 1
     PROBES_JSON.write_text(json.dumps(probes, indent=0, sort_keys=True) + "\n", encoding="utf-8")  # kept even if nothing is published
     if not seen:  # every source failed this run: keep the last good playlist (an all-dead result is still written)
         print("[sentinel] one-server: no channels collected, keeping the previous live.m3u")
