@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T14:01:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T14:31:15Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -155,7 +155,7 @@
 {"id":"abnsat","name":"ABNsat","state":"up","up":1},
 {"id":"abntvindia","name":"ABN TV India","state":"up","up":1},
 {"id":"abnurdu","name":"ABN Urdu","state":"up","up":1},
-{"id":"abtvbariloche","name":"ABTV Bariloche","state":"up","up":1},
+{"down":1,"id":"abtvbariloche","name":"ABTV Bariloche","state":"down"},
 {"id":"acaadoraderelquias","name":"A Caçadora de Relíquias","state":"up","up":1},
 {"id":"acapulcoshore","name":"Acapulco Shore","state":"up","up":1},
 {"id":"acapulcoshoreplutotv","name":"Acapulco Shore Pluto TV","state":"up","up":1},
