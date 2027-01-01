@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T01:31:25Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T02:01:16Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -506,7 +506,7 @@
 {"id":"boonniyomtv","limited":1,"name":"Boonniyom TV","state":"limited"},
 {"id":"borutonarutonextgenerations","name":"Boruto: Naruto Next Generations","state":"up","up":1},
 {"id":"bouncexl","name":"Bounce XL","state":"up","up":1},
-{"id":"boxhits","name":"Box Hits","state":"unknown"},
+{"id":"boxhits","limited":1,"name":"Box Hits","state":"limited"},
 {"id":"boxkidstv","limited":1,"name":"Box Kids TV","state":"limited"},
 {"id":"brattv","name":"Brat TV","state":"up","up":1},
 {"id":"bravovault","name":"Bravo Vault","state":"up","up":1},
@@ -1158,7 +1158,7 @@
 {"id":"investigationbyplutotv","name":"Investigation by Pluto TV","state":"up","up":1},
 {"id":"ion","name":"ION","state":"up","up":1},
 {"id":"ipuffi","name":"I Puffi","state":"up","up":1},
-{"id":"iradiojakarta","name":"i-Radio Jakarta","state":"up","up":1},
+{"id":"iradiojakarta","name":"i-Radio Jakarta","state":"unknown"},
 {"id":"ironchef","name":"Iron Chef","state":"up","up":1},
 {"id":"ironside","name":"Ironside","state":"up","up":1},
 {"id":"ishouldntbealive","name":"I Shouldn't Be Alive","state":"up","up":1},
