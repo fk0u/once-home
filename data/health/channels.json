@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T16:31:17Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T17:01:15Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -794,7 +794,7 @@
 {"id":"dengulesofamedallansindberg","name":"Den gule sofa med Allan Sindberg","state":"up","up":1},
 {"id":"densfoodchannel","name":"Dens Food Channel","state":"up","up":1},
 {"id":"densknowledge","limited":1,"name":"Dens Knowledge","state":"limited"},
-{"down":1,"id":"denslearningknowledge","name":"Dens Learning & Knowledge","state":"down"},
+{"id":"denslearningknowledge","name":"Dens Learning & Knowledge","state":"up","up":1},
 {"id":"denslifestyle","limited":1,"name":"Dens Life & Style","state":"up","up":1},
 {"id":"densplay","limited":1,"name":"Dens Play","state":"limited"},
 {"id":"densplaychannel","name":"DENS Play Channel","state":"up","up":1},
@@ -1210,7 +1210,7 @@
 {"id":"judgejudy","name":"Judge Judy","state":"up","up":1},
 {"id":"judgenosey","name":"Judge Nosey","state":"up","up":1},
 {"id":"justepourriregags","name":"Juste pour Rire GAGS","state":"up","up":1},
-{"id":"justfishing","name":"Just fishing","state":"up","up":1},
+{"id":"justfishing","limited":1,"name":"Just fishing","state":"limited"},
 {"id":"justforlaughsgags","name":"Just for Laughs GAGS","state":"up","up":1},
 {"id":"justgospeltv","name":"JustGospel TV","state":"up","up":1},
 {"id":"justshootme","name":"Just Shoot Me","state":"up","up":1},
