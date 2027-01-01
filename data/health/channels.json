@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T10:31:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T11:01:32Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -2484,7 +2484,7 @@
 {"id":"tvrijambi","name":"TVRI Jambi","national":true,"state":"up","up":1},
 {"id":"tvrijateng","name":"TVRI Jateng","national":true,"state":"up","up":1},
 {"id":"tvrijatim","name":"TVRI Jatim","national":true,"state":"up","up":1},
-{"id":"tvrikalbar","name":"TVRI Kalbar","national":true,"state":"unknown"},
+{"id":"tvrikalbar","name":"TVRI Kalbar","national":true,"state":"up","up":1},
 {"id":"tvrikalsel","name":"TVRI Kalsel","national":true,"state":"up","up":1},
 {"id":"tvrikalteng","name":"TVRI Kalteng","national":true,"state":"up","up":1},
 {"id":"tvrikaltim","name":"TVRI Kaltim","national":true,"state":"up","up":1},
@@ -2514,7 +2514,7 @@
 {"id":"tvrisumsel","name":"TVRI Sumsel","national":true,"state":"up","up":1},
 {"id":"tvrisumut","name":"TVRI Sumut","national":true,"state":"up","up":1},
 {"id":"tvriwestjava","name":"TVRI West Java","national":true,"state":"up","up":1},
-{"id":"tvriwestkalimantan","name":"TVRI West Kalimantan","national":true,"state":"unknown"},
+{"id":"tvriwestkalimantan","name":"TVRI West Kalimantan","national":true,"state":"up","up":1},
 {"id":"tvriwestnusatenggara","name":"TVRI West Nusa Tenggara","national":true,"state":"up","up":1},
 {"id":"tvriwestpapua","name":"TVRI West Papua","national":true,"state":"up","up":1},
 {"id":"tvriwestsulawesi","name":"TVRI West Sulawesi","national":true,"state":"up","up":1},
