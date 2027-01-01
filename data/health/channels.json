@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T03:31:36Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T04:01:15Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -685,7 +685,7 @@
 {"id":"classictvcrimedrama","name":"Classic TV Crime Drama","state":"up","up":1},
 {"id":"classictvdrama","name":"Classic TV Drama","state":"up","up":1},
 {"id":"classictvfamilies","name":"Classic TV: Families","state":"up","up":1},
-{"down":1,"id":"clicktv","name":"Click TV","state":"down"},
+{"id":"clicktv","name":"Click TV","state":"up","up":1},
 {"id":"closedcaptiontest3","name":"Closed Caption Test 3","state":"up","up":1},
 {"id":"cloveworldtv","name":"cLoveworld TV","state":"up","up":1},
 {"id":"clubedoterror","name":"Clube do Terror","state":"up","up":1},
