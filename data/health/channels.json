@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T21:31:19Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T22:01:23Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -2472,7 +2472,7 @@
 {"id":"tvribengkulu","name":"TVRI Bengkulu","national":true,"state":"up","up":1},
 {"id":"tvricentraljava","name":"TVRI Central Java","national":true,"state":"up","up":1},
 {"id":"tvricentralkalimantan","name":"TVRI Central Kalimantan","national":true,"state":"up","up":1},
-{"id":"tvricentralsulawesi","name":"TVRI Central Sulawesi","national":true,"state":"unknown"},
+{"id":"tvricentralsulawesi","name":"TVRI Central Sulawesi","national":true,"state":"up","up":1},
 {"id":"tvridki","name":"TVRI DKI","national":true,"state":"up","up":1},
 {"id":"tvrieastjava","name":"TVRI East Java","national":true,"state":"up","up":1},
 {"id":"tvrieastkalimantan","name":"TVRI East Kalimantan","national":true,"state":"up","up":1},
@@ -2505,7 +2505,7 @@
 {"down":1,"id":"tvrisport","name":"TVRI Sport","national":true,"state":"up","up":1},
 {"id":"tvrisulbar","name":"TVRI Sulbar","national":true,"state":"up","up":1},
 {"id":"tvrisulsel","name":"TVRI Sulsel","national":true,"state":"up","up":1},
-{"id":"tvrisulteng","name":"TVRI Sulteng","national":true,"state":"unknown"},
+{"id":"tvrisulteng","name":"TVRI Sulteng","national":true,"state":"up","up":1},
 {"id":"tvrisultra","name":"TVRI Sultra","national":true,"state":"up","up":1},
 {"id":"tvrisulut","name":"TVRI Sulut","national":true,"state":"up","up":1},
 {"id":"tvrisumaterabarat","name":"TVRI Sumatera Barat","national":true,"state":"up","up":1},
