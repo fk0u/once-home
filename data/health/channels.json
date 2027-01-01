@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-01T18:31:16Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-01T19:01:13Z", "channels": [
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
 {"id":"10tv","name":"10 TV","state":"up","up":1},
@@ -1423,7 +1423,7 @@
 {"id":"modernmarvelsbyhistory","name":"Modern Marvels by HISTORY","state":"up","up":1},
 {"id":"modussuperseriesdarts","name":"MODUS Super Series Darts","state":"up","up":1},
 {"id":"mohondoarestu","name":"Mohon Doa Restu","state":"up","up":1},
-{"id":"moji","limited":1,"name":"Moji","national":true,"state":"up","up":1},
+{"id":"moji","name":"Moji","national":true,"state":"up","up":2},
 {"id":"mojitv","limited":1,"name":"MOJI TV","national":true,"state":"up","up":1},
 {"id":"monkey","name":"Monkey","state":"up","up":1},
 {"id":"monomaxsports","name":"Monomax Sports","state":"up","up":1},
