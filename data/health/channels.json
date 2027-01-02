@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T03:31:13Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T04:01:14Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -162,7 +162,7 @@
 {"id":"aclcornholetv","name":"ACL Cornhole TV","state":"up","up":1},
 {"id":"acnn","name":"ACNN","state":"up","up":1},
 {"id":"action","name":"Action","state":"up","up":1},
-{"id":"activatv","name":"Activa TV","state":"up","up":1},
+{"down":1,"id":"activatv","name":"Activa TV","state":"down"},
 {"id":"actualidad360","name":"Actualidad 360","state":"up","up":1},
 {"id":"acumuladoresobsessivos","name":"Acumuladores Obsessivos","state":"up","up":1},
 {"id":"acustiktv","name":"Acustik TV","state":"up","up":1},
@@ -690,7 +690,7 @@
 {"id":"classictvcrimedrama","name":"Classic TV Crime Drama","state":"up","up":1},
 {"id":"classictvdrama","name":"Classic TV Drama","state":"up","up":1},
 {"id":"classictvfamilies","name":"Classic TV: Families","state":"up","up":1},
-{"id":"clicktv","name":"Click TV","state":"up","up":1},
+{"id":"clicktv","name":"Click TV","state":"unknown"},
 {"id":"closedcaptiontest3","name":"Closed Caption Test 3","state":"up","up":1},
 {"id":"cloveworldtv","name":"cLoveworld TV","state":"up","up":1},
 {"id":"clubedoterror","name":"Clube do Terror","state":"up","up":1},
