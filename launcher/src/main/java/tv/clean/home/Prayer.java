@@ -415,6 +415,7 @@ final class Prayer {
     public static class Boot extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
             Reminder.rearm(c);
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) DefaultHome.started(c);
             PendingResult r = goAsync();
             fetchIfStale(c, () -> { schedule(c); r.finish(); }, new android.os.Handler(android.os.Looper.getMainLooper()));
         }

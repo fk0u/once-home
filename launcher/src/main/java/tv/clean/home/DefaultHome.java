@@ -111,6 +111,14 @@ final class DefaultHome {
         catch (Exception ignored) { asked = 0; a.closeSheet(); a.openSheet(new AppKeysSheet(a, true)); return true; }
     }
 
+    /** The TV has started. Some go back to their own Home each time; nothing of ONCE ran then, so it never noticed. Opens ONCE, which then asks. */
+    static void started(Context c) {
+        if (!tech.kousozo.tahoetv.core.HomePlace.openAtStart(Cfg.p(c).getBoolean("was_home", false), isDefault(c), wanted(c), Rescue.tripped(c))) return;
+        tech.kousozo.tahoetv.core.DiagLog.add("home", "TV menyala dengan beranda bawaannya → ONCE dibuka");
+        try { c.startActivity(new Intent(c, Home.class).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } // Android 10+: only with the overlay permission
+        catch (RuntimeException e) { tech.kousozo.tahoetv.core.DiagLog.error("home", "buka setelah TV menyala", e); }
+    }
+
     private static boolean noted;
 
     /** Once per install, after onboarding: ask if ONCE is not the default yet. Once more on a TV whose own Home always wins, where the first question led nowhere before 4.1,
@@ -125,8 +133,11 @@ final class DefaultHome {
         if (mine) { p.edit().putBoolean("was_home", true).apply(); return; }
         if (works(a) || a.guest() || a.kids()) return;
         String key = boss == null ? "default_home_asked" : "home_key_asked";
-        if (p.getBoolean(key, false) && !p.getBoolean("was_home", false)) return;
-        p.edit().putBoolean(key, true).remove("was_home").apply();
-        ask(a);
+        boolean lost = p.getBoolean("was_home", false);
+        if (p.getBoolean(key, false) && !lost) return;
+        int losses = p.getInt("home_lost", 0) + (lost ? 1 : 0);
+        p.edit().putBoolean(key, true).remove("was_home").putInt("home_lost", losses).apply();
+        if (tech.kousozo.tahoetv.core.HomePlace.offerHelper(losses)) { a.closeSheet(); a.openSheet(new AppKeysSheet(a, true)); } // this TV does not keep the choice
+        else ask(a);
     }
 }

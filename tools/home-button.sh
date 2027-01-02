@@ -61,5 +61,12 @@ shot restarted
 echo "--- an update keeps it"
 adb install -r launcher/build/outputs/apk/debug/launcher-debug.apk; sleep 5
 other; remote_home; expect $home 10 "the Home button after an update"
+
+echo "--- ONCE was the TV's Home, and the TV forgot it while it was off"
+fresh; adb shell appops set $home SYSTEM_ALERT_WINDOW allow
+echo '<map><string name="city">Jakarta</string><boolean name="was_home" value="true" /></map>' | adb shell "run-as $home sh -c 'cat > shared_prefs/cfg.xml'"
+adb shell am broadcast -f 32 -n $home/tv.clean.home.Config > /dev/null # an app that was stopped by force hears no restart
+sleep 3; adb reboot; sleep 10; booted
+expect $home 90 "ONCE opens by itself after the restart"; shot forgotten
 adb logcat -d > "$out/log.txt"
 if adb logcat -d -b crash | grep -q "Process: tech.kousozo.once"; then fail "ONCE crashed"; fi
