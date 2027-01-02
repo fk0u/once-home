@@ -368,6 +368,26 @@ object Playback {
     private var tightNow = false
     private var startedAt = 0L
     private var seekAt = 0L
+    private val picture = tech.kousozo.tahoetv.core.PictureWatch()
+    /** How many pages show the picture now (none: only the mini player, the sound goes on without it). */
+    var stages = 0
+    /** Goes up when the picture needs a new surface. */
+    var viewGen by mutableIntStateOf(0); private set
+
+    /** Sound without a picture: set the player up again on a new surface, then the next source. */
+    private fun watchPicture(c: Context, p: ExoPlayer) {
+        val n = p.videoDecoderCounters
+        n?.ensureUpdated()
+        val step = picture.tick(System.currentTimeMillis(), stages > 0 && official == null && p.currentTracks.containsType(C.TRACK_TYPE_VIDEO), n?.renderedOutputBufferCount ?: 0, source + 1 < streams.size)
+        if (step == tech.kousozo.tahoetv.core.PictureWatch.Step.None) return
+        DiagLog.add("live", "suara tanpa gambar · $statsVideoDecoder · ${p.videoFormat?.sampleMimeType} ${p.videoFormat?.height}p · gambar ${n?.renderedOutputBufferCount} → " +
+            if (step == tech.kousozo.tahoetv.core.PictureWatch.Step.Refresh) "pemutar disiapkan ulang" else "sumber berikutnya")
+        if (step == tech.kousozo.tahoetv.core.PictureWatch.Step.NextSource) { source++; start(c); return }
+        seekAt = System.currentTimeMillis() // this wait is ours, not the connection's
+        p.stop(); viewGen++
+        if (p.isCurrentMediaItemLive && !Channel000.isOnce(entry)) p.seekToDefaultPosition()
+        p.prepare(); p.play()
+    }
 
     private fun onMobileData(c: Context): Boolean = runCatching {
         val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
@@ -431,6 +451,9 @@ object Playback {
             ui.postDelayed(this, 2_000)
             val c = appCtx ?: return
             if (entry == null || !everReady || !p.isPlaying) return
+            val before = attempt
+            watchPicture(c, p)
+            if (attempt != before || p.playbackState != Player.STATE_READY) return
             val s = smooth(c); val now = System.currentTimeMillis()
             val live = p.isCurrentMediaItemLive
             if (Channel000.isOnce(entry)) { if (p.playbackParameters.speed != 1f) p.setPlaybackSpeed(1f); return }
@@ -690,7 +713,7 @@ object Playback {
             scheduleRetry(c, my); return
         }
         DiagLog.add("live", "${e.name} sumber ${source + 1}/${streams.size} ${s.url}")
-        everReady = false; retries = 0; message = ""; format = null; paused = false
+        everReady = false; retries = 0; message = ""; format = null; paused = false; picture.begin()
         rebufferCount = 0; rebufferMs = 0L; bufferingSince = -1L; loadingBitrate = 0; droppedFramesCount = 0L
         statsVideoDecoder = ""; statsAudioDecoder = ""
         if (official != null) { // PlayerStage shows its page and tells when the picture moves
