@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T13:31:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T14:01:18Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
