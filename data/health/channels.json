@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T14:01:18Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T14:31:15Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -150,7 +150,7 @@
 {"id":"abnsat","name":"ABNsat","state":"up","up":1},
 {"id":"abntvindia","name":"ABN TV India","state":"up","up":1},
 {"id":"abnurdu","name":"ABN Urdu","state":"up","up":1},
-{"id":"abtvbariloche","name":"ABTV Bariloche","state":"up","up":1},
+{"down":1,"id":"abtvbariloche","name":"ABTV Bariloche","state":"down"},
 {"id":"acaadoraderelquias","name":"A Caçadora de Relíquias","state":"up","up":1},
 {"id":"acapulcoshore","name":"Acapulco Shore","state":"up","up":1},
 {"id":"acapulcoshoreplutotv","name":"Acapulco Shore Pluto TV","state":"up","up":1},
@@ -785,7 +785,7 @@
 {"id":"degrassividaatest","name":"Degrassi VIDAA TEST","state":"up","up":1},
 {"id":"deliciouseatsbyfoodnetwork","name":"Delicious Eats by Food Network","state":"up","up":1},
 {"id":"deluxe139","name":"Deluxe 139","state":"up","up":1},
-{"id":"demaistv","name":"Demais TV","state":"up","up":1},
+{"id":"demaistv","name":"Demais TV","state":"unknown"},
 {"id":"demisibuahhati","limited":1,"name":"Demi Si Buah Hati","state":"limited"},
 {"id":"dengodegerning","name":"Den gode gerning","state":"up","up":1},
 {"id":"dengulesofamedallansindberg","name":"Den gule sofa med Allan Sindberg","state":"up","up":1},
@@ -888,7 +888,7 @@
 {"id":"elcapo","name":"El Capo","state":"up","up":1},
 {"id":"elcomisario","name":"El Comisario","state":"up","up":1},
 {"id":"eldetectiveendeavour","name":"El Detective Endeavour","state":"up","up":1},
-{"id":"elementalchannel","name":"Elemental Channel","state":"up","up":1},
+{"id":"elementalchannel","name":"Elemental Channel","state":"unknown"},
 {"id":"elencantadordeperros","name":"El Encantador de Perros","state":"up","up":1},
 {"id":"elmueble","name":"El Mueble","state":"up","up":1},
 {"id":"elreinoinfantil","name":"El Reino Infantil","state":"up","up":1},
