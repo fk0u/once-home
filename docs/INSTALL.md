@@ -232,6 +232,9 @@ tools/debloat.sh --en restore          # everything back on
 tools/debloat.sh --en trim             # empty the apps' caches; logins stay
 ```
 
+- **It knows the makers' own apps** on TCL, Xiaomi, Skyworth, Coocaa, Changhong, Hisense, Toshiba, Sony and Philips TVs: what
+  recognises the picture for ads, usage reports, promos and shop demos.
+- Some TVs switch a few of their apps back on at every start. `look` then says so; that is the TV, and nothing is broken.
 - **It asks before it changes anything** and writes down what it switched off, per TV, in `backup/`.
 - **It refuses what a TV needs**, whatever the list says: Play services, Play Store, Settings, the keyboard, Bluetooth, HDMI
   inputs, updates, TalkBack, and the keyboard or accessibility service in use on that TV.

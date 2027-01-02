@@ -5,6 +5,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- **Legakan TV kini mengenal jauh lebih banyak merek.** Daftar aplikasi bawaan yang aman dimatikan bertambah 73, untuk TCL, Xiaomi, Skyworth, Coocaa, Changhong, Hisense, Toshiba, Sony, dan Philips: pelacak tontonan, pengirim laporan, iklan, dan mode demo toko. Tombol Input, HDMI, remote, dan pembaruan TV dijaga supaya tidak ikut mati. Semuanya bisa dinyalakan lagi.
 - **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
 
 ## 4.1.1

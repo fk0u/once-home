@@ -66,6 +66,11 @@ keys 22 20 23; sleep 3; check $home shot-look
 keys 20 23; sleep 2; check $home shot-customise
 open; check $home shot-end
 
+# Making room on the TV: everything off and on again, and Home still opens in between
+sh tools/debloat-tv.sh "$out" off || fail "debloat did not do what it says"
+open; check $home debloated
+sh tools/debloat-tv.sh "$out" on || fail "debloat did not undo what it did"
+
 # ONCE Live from the TV's own app list: the player itself, not Home. Then without internet: it says so, and goes in by itself once it is back.
 says() { # a text that must come up on the screen within about half a minute
     for i in 1 2 3 4 5 6 7 8; do

@@ -50,7 +50,9 @@ kept() {
     com.android.location.fused|com.android.keychain|com.android.certinstaller|com.android.inputdevices|com.android.tv|*tvinput*|*.tv.input*|\
     *permissioncontroller*|*packageinstaller*|*.ext.services|*.ext.shared|*modulemetadata*|*networkstack*|*captiveportal*|*webview*|*trichrome*|\
     com.google.android.overlay.*|com.android.vending|com.google.android.gms*|com.google.android.gsf*|*inputmethod*|*.tv.remote.service|\
-    *setupwraith*|*talkback*|*.tts|*mediashell*|com.mediatek.*|com.droidlogic.*|com.amlogic.*|com.realtek.*|*rcu*|*autopair*) return 0;;
+    *setupwraith*|*talkback*|*.tts|*mediashell*|com.mediatek.*|com.droidlogic.*|com.amlogic.*|com.realtek.*|*rcu*|*autopair*|\
+    *factory*|com.tcl.tv|com.tcl.suspension|com.tcl.keyhelp|com.tcl.system.server|com.tcl.ttvs|com.tcl.initsetup|\
+    com.xiaomi.android.tvsetup.partnercustomizer|com.cltv.mal) return 0;;
   esac
   # in use as the keyboard or as an accessibility service on this very TV
   echo "$INUSE" | tr ':' '\n' | cut -d/ -f1 | grep -qxF "$1"
@@ -67,7 +69,9 @@ look() {
     esac
     first=1
     for p in $(listed $l); do
-      if echo "$ON" | grep -qxF "package:$p"; then s=$(echo "$RUN" | grep -q "$p" && say 'nyala, sedang berjalan' 'on, running now' || say 'nyala' 'on')
+      if echo "$ON" | grep -qxF "package:$p"; then
+        if grep -qxF "$p" "$LOG" 2>/dev/null; then s=$(say 'dinyalakan lagi oleh TV' 'the TV switched it back on')
+        else s=$(echo "$RUN" | grep -qxF "$p" && say 'nyala, sedang berjalan' 'on, running now' || say 'nyala' 'on'); fi
       elif echo "$OFF" | grep -qxF "package:$p"; then s=$(say 'sudah mati' 'already off'); else continue; fi
       [ -n "$first" ] && { [ -n "$EN" ] && printf "$e\n" || printf "$h\n"; first=; none=; }
       printf '  %-40s %s (%s)\n' "$p" "$(row "$p" $([ -n "$EN" ] && echo 4 || echo 3))" "$s"
@@ -104,6 +108,7 @@ case "$DO" in
     P=; for w in ${WHAT:-safe}; do case "$w" in safe|optional|home) P="$P $(listed "$w")";; *) P="$P $w";; esac; done
     say "Akan dimatikan di $TV, kalau terpasang:" "To be switched off on $TV, where present:"; for p in $P; do echo "  $p"; done
     ask "Lanjut?" "Go on?"; room; for p in $P; do off "$p"; done; room
+    say "Tunggu 15 detik sebelum TV dimatikan: Android baru menyimpannya setelah itu." "Wait 15 seconds before you turn the TV off: Android saves this a little later."
     say "Balikkan kapan saja: tools/debloat.sh restore" "Undo at any time: tools/debloat.sh restore";;
   restore)
     P=$WHAT; [ -n "$P" ] || P=$(cat "$LOG" 2>/dev/null)

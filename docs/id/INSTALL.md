@@ -189,6 +189,9 @@ tools/debloat.sh restore          # nyalakan semuanya lagi
 tools/debloat.sh trim             # kosongkan cache aplikasi; login tetap ada
 ```
 
+- **Aplikasi bawaan pabrikan dikenali** di TV TCL, Xiaomi, Skyworth, Coocaa, Changhong, Hisense, Toshiba, Sony, dan Philips:
+  pengenal tontonan untuk iklan, pengirim laporan, promo, dan demo toko.
+- Ada TV yang menyalakan lagi sebagian aplikasinya setiap kali dihidupkan. `look` akan menyebutkannya; itu ulah TV-nya, bukan kerusakan.
 - **Skrip bertanya dulu** sebelum mengubah apa pun, dan mencatat yang dimatikan di tiap TV dalam folder `backup/`.
 - **Yang dibutuhkan TV selalu ditolak**, apa pun isi daftarnya: Layanan Play, Play Store, Pengaturan, papan ketik, Bluetooth,
   input HDMI, pembaruan, TalkBack, serta papan ketik dan layanan aksesibilitas yang sedang dipakai di TV itu.

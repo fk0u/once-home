@@ -328,6 +328,29 @@ class InstallerTest {
         tv.mem = ""; assertEquals(-1L, d.room().ram)
     }
 
+    /** Per brand: what goes at a first install, and what must stay although its name sounds harmless. Names as found on real TVs. */
+    @Test fun everyBrandKeepsItsInputsRemoteAndUpdates() {
+        val brands = mapOf(
+            "TCL" to (listOf("com.tcl.bi", "com.tcl.esticker", "com.tcl.tvweishi", "tv.samba.ssm") to
+                listOf("com.tcl.tv", "com.tcl.tvinput", "com.tcl.suspension", "com.tcl.keyhelp", "com.tcl.system.server", "com.tcl.autopair", "com.tcl.tcl_bt_rcu_service",
+                    "com.tcl.ttvs", "com.tcl.initsetup", "com.tcl.settings", "com.tcl.factory.view", "com.tcl.inputmethod.international")),
+            "Xiaomi" to (listOf("com.xiaomi.statistic", "com.mitv.cloudcontrol") to listOf("com.xiaomi.android.tvsetup.partnercustomizer")),
+            "Skyworth" to (listOf("com.smartdevice.recordactivation", "com.tianci.ad") to
+                listOf("com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput", "com.mediatek.tv.service", "com.mediatek.autopair", "com.smartdevice.factory")),
+            "Changhong" to (listOf("com.homwee.store", "tv.anoki.acr.controller") to listOf("com.mediatek.tis", "com.cltv.mal")),
+            "Hisense" to (listOf("com.hisense.service.ad", "com.hisense.hitv.das") to listOf("com.mediatek.tv.agent")),
+        )
+        brands.forEach { (brand, p) ->
+            val (go, stay) = p
+            val tv = FakeTv(apk).apply { have = go + stay + listOf("com.google.android.tvlauncher", "com.netflix.ninja") }; val d = Tidy(tv.open())
+            assertEquals(go.toSet(), d.apps().filter { it.bloat.default }.map { it.bloat.pkg }.toSet(), brand)
+            stay.forEach { assertTrue(TvAdb.protectedPkg(it), "$brand: $it"); assertEquals(Tidy.Off.Needed, d.off(it), "$brand: $it") }
+            go.forEach { assertEquals(Tidy.Off.Done, d.off(it), "$brand: $it") }
+            assertEquals(go.toSet(), tv.off.toSet(), brand)
+            go.forEach { assertTrue(d.on(it)) }; assertTrue(tv.off.isEmpty(), brand)
+        }
+    }
+
     /** The apps' list and tools/debloat.sh's are two files. "Safe" must mean the same in both; the script may know less. */
     @Test fun listAgreesWithTheScript() {
         val f = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "debloat-list.txt") }.first { it.exists() }
@@ -335,6 +358,9 @@ class InstallerTest {
         val app = TvAdb.CATALOG.associateBy { it.pkg }
         assertEquals(script.filterValues { it == "safe" }.keys, app.filterValues { it.safe }.keys)
         assertEquals(emptySet(), script.keys - app.keys)
+        assertEquals(TvAdb.CATALOG.size, app.size) // no package twice
+        // what only the apps offer: the phone shows each one with what you lose, the script is often run without reading
+        assertEquals(setOf("com.google.android.katniss", "com.google.android.apps.mediashell", "com.mitv.milinkservice"), app.keys - script.keys)
         TvAdb.CATALOG.forEach { if (it.safe) assertTrue(it.default, it.pkg); assertFalse(TvAdb.protectedPkg(it.pkg), it.pkg) }
     }
 }

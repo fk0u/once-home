@@ -2,6 +2,8 @@
 #   safe      sends reports, ads or promos: nothing you open goes away
 #   optional  an app of its own: you lose that app, nothing else
 #   home      the TV's own Home; only with ONCE installed, and it comes straight back if ONCE does not take over
+# The makers' packages come from lists tried on real TVs (Gathin23/cleanyourtv, MIT): on five sets or more, and hardly
+# ever marked "keep this one". core/…/TvAdb.kt holds the same list for the apps, and a test keeps the two alike.
 # A package that is not on your TV is skipped. Not sure what one does? Leave it out: the script only touches this list.
 com.miui.tv.analytics | safe | pengirim data pemakaian Xiaomi | Xiaomi usage reports
 tv.alphonso.alphonso_eula | safe | pengenal tontonan untuk iklan (Alphonso) | recognises what you watch, for ads (Alphonso)
@@ -18,5 +20,90 @@ com.google.android.videos | optional | Google TV (dulu Play Film) | Google TV (w
 com.google.android.play.games | optional | Google Play Game | Google Play Games
 com.google.android.backdrop | optional | screensaver foto Google; ONCE punya screensaver jam | Google's photo screensaver; ONCE has a clock one
 com.google.android.apps.tv.dreamx | optional | screensaver foto Google TV; ONCE punya screensaver jam | Google TV's photo screensaver; ONCE has a clock one
+# Google and the makers' silent installers
+android.autoinstalls.config.google.gtvpai | safe | pemasang diam-diam aplikasi mitra Google | silently installs Google's partner apps
+android.autoinstalls.config.tcl.device | safe | pemasang diam-diam aplikasi mitra TCL | silently installs TCL's partner apps
+android.autoinstalls.config.xiaomi.amelie | safe | pemasang diam-diam aplikasi mitra Xiaomi | silently installs Xiaomi's partner apps
+android.autoinstalls.config.sony.bravia | safe | pemasang diam-diam aplikasi mitra Sony | silently installs Sony's partner apps
+android.autoinstalls.config.skyworth | safe | pemasang diam-diam aplikasi mitra Skyworth | silently installs Skyworth's partner apps
+com.android.tv.feedbackconsent | safe | permintaan izin kirim masukan | asks for consent to send feedback
+com.google.android.leanbacklauncher.recommendations | safe | baris rekomendasi di Beranda Android TV lama | recommendation rows of the old Android TV Home
+# What watches the screen, on many brands
+tv.samba.ssm | safe | pengenal tontonan untuk iklan (Samba TV) | recognises what you watch, for ads (Samba TV)
+tv.samba.ssm.ui | safe | halaman persetujuan Samba TV | Samba TV's consent pages
+tv.anoki.acr.anokiacroptin | safe | pengenal tontonan untuk iklan (Anoki) | recognises what you watch, for ads (Anoki)
+tv.anoki.acr.controller | safe | pengatur pengenal tontonan Anoki | Anoki's controller for the same
+tv.inscape.tvclient.inscapeacr | safe | pengenal tontonan untuk iklan (Inscape) | recognises what you watch, for ads (Inscape)
+# TCL
+com.tcl.bi | safe | pengirim data pemakaian TCL | TCL usage reports
+com.tcl.logkit | safe | pengumpul dan pengirim log TCL | collects and uploads TCL logs
+com.tcl.waterfall.overseas | safe | halaman promosi film TCL | TCL's film promo pages
+com.tcl.tv.tclhome_passive | safe | pengirim konten TCL ke Beranda bawaan | pushes TCL content to the stock Home
+com.tcl.esticker | safe | stiker demo toko TCL | TCL's shop demo stickers
+com.tcl.usercenter | optional | pusat akun TCL | TCL user center
+com.tcl.tvweishi | optional | pembersih TCL yang beriklan | TCL's cleaner, with ads
+com.tcl.messagebox | optional | kotak pesan dan promo TCL | TCL's messages and promos
+com.tcl.ocean.instructions | optional | buku panduan TCL di TV | TCL's on-screen manual
+com.tcl.repairguide | optional | panduan perbaikan TCL | TCL's repair guide
+com.tcl.guard | optional | pembersih dan pengelola aplikasi TCL | TCL's cleaner and app manager
+com.tcl.channelplus | optional | saluran gratis beriklan TCL | TCL's free channels with ads
+# Xiaomi
+com.xiaomi.statistic | safe | pengirim statistik Xiaomi | Xiaomi statistics upload
+com.miui.analytics | safe | pelacak pemakaian MIUI | MIUI usage tracker
+com.xiaomi.floatingframe | safe | promo melayang Xiaomi | Xiaomi's floating promos
+com.mitv.shoplugin | safe | promo belanja Xiaomi | Xiaomi's shopping promos
+com.mitv.tvhome.oemtab | safe | baris iklan di Beranda bawaan Xiaomi | ad row of Xiaomi's stock Home
+com.mitv.cloudcontrol | safe | pengirim aplikasi dari jauh milik Xiaomi | lets Xiaomi push apps to the TV
+com.xiaomi.mitv.tvpush.tvpushservice | safe | notifikasi promosi Xiaomi | Xiaomi's promo notifications
+com.mitv.tvhome.mitvplus | optional | Mi TV+, saluran beriklan Xiaomi | Mi TV+, Xiaomi's channels with ads
+com.xiaomi.mitv.tvmanager | optional | pembersih Xiaomi (TV Manager) | Xiaomi's cleaner (TV Manager)
+com.xiaomi.gamecenter.sdk.service.mibox | optional | layanan pusat game Xiaomi | Xiaomi's game centre service
+com.xiaomi.mitv.handbook | optional | buku panduan Xiaomi di TV | Xiaomi's on-screen manual
+com.xiaomi.mitv.shop | optional | toko Xiaomi | Xiaomi's shop
+com.xiaomi.mimusic2 | optional | pemutar musik Xiaomi | Xiaomi's music player
+com.xiaomi.mitv.calendar | optional | kalender Xiaomi | Xiaomi's calendar
+# Skyworth and Coocaa; their boards are in Sharp, Panasonic, Motorola and Realme TVs too
+com.smartdevice.leanbacklauncher.customizer | safe | baris promosi Skyworth di Beranda bawaan | Skyworth's promo rows on the stock Home
+com.smartdevice.acr.recommendation | safe | pengenal tontonan untuk iklan (Skyworth) | recognises what you watch, for ads (Skyworth)
+com.smartdevice.recordactivation | safe | pelapor aktivasi TV Skyworth | reports the TV's activation to Skyworth
+com.smartdevice.aftersale | safe | layanan purnajual Skyworth yang bisa memasang aplikasi | Skyworth's after-sales service, which can install apps
+com.smartdevice.epopplayer | safe | video promo toko Skyworth | Skyworth's shop promo videos
+com.smartdevice.common.demonow | safe | mode demo toko Skyworth | Skyworth's shop demo
+com.coocaa.demonow.lightining | safe | mode demo toko Coocaa | Coocaa's shop demo
+com.coocaa.messageprovider | safe | pesan promosi Coocaa | Coocaa's promo messages
+com.tianci.ad | safe | iklan saat TV Coocaa menyala dan mati | ads when a Coocaa TV starts and stops
+com.tianci.push | safe | notifikasi promosi Coocaa | Coocaa's promo notifications
+com.tianci.autoinstaller | safe | pemasang diam-diam aplikasi promosi Coocaa | silently installs Coocaa's promoted apps
+com.smartdevice.recommendation | optional | baris rekomendasi Coocaa | Coocaa's recommendation rows
+com.Smartdevice.emanual | optional | buku panduan Skyworth di TV | Skyworth's on-screen manual
+# Changhong and CHiQ
+com.homwee.store | optional | toko aplikasi Changhong; Play Store tetap ada | Changhong's app store; the Play Store stays
+com.homwee.help | optional | buku panduan Changhong di TV | Changhong's on-screen manual
+# Hisense and Toshiba
+com.hisense.service.ad | safe | layanan iklan Hisense | Hisense's ad service
+com.hisense.business.ad | safe | iklan belanja Hisense | Hisense's shopping ads
+com.hisense.hitv.das | safe | pengirim data pemakaian Hisense | Hisense usage reports
+com.hisense.platformreport | safe | pelapor sistem Hisense | Hisense system reports
+com.hisense.logupload | safe | pengirim log Hisense | uploads Hisense logs
+com.hisense.service.message | safe | notifikasi promosi Hisense | Hisense's promo notifications
+com.hisense.demonstrate | safe | video demo toko Hisense | Hisense's shop demo videos
+com.hisense.storemode | safe | mode demo toko Hisense | Hisense's shop demo
+com.hisense.electronictutorial | optional | buku panduan Hisense di TV | Hisense's on-screen manual
+# Sony
+com.sonyericsson.idd.agent | safe | pengirim data pemakaian Sony | Sony usage reports
+com.sony.dtv.discovery | safe | baris rekomendasi Sony | Sony's recommendation bar
+com.sony.dtv.sonytab | safe | halaman promosi Sony di Beranda bawaan | Sony's promo page on the stock Home
+com.sony.dtv.multiscreendemo | safe | demo toko Sony | Sony's shop demo
+com.sony.dtv.demomode | safe | mode demo toko Sony | Sony's shop demo mode
+com.sony.dtv.demosupport | safe | pendukung demo toko Sony | support for Sony's shop demo
+com.sony.dtv.demosystemsupport | safe | pendukung sistem demo toko Sony | system support for Sony's shop demo
+com.sony.dtv.sonyselect | optional | toko aplikasi pilihan Sony | Sony's app recommendations
+com.sony.dtv.imanual | optional | buku panduan Sony di TV | Sony's on-screen manual
+# Philips
+org.droidtv.candeebug | safe | pengirim data tontonan Philips | uploads what you watch on a Philips TV
+org.droidtv.gel | safe | pengumpul data pemakaian Philips | collects Philips usage data
+org.droidtv.nettvrecommender | safe | rekomendasi Philips | Philips recommendations
+org.droidtv.recommendation | safe | baris rekomendasi Philips | Philips recommendation rows
+# The TV's own Home
 com.google.android.tvlauncher | home | Beranda bawaan Android TV | the stock Android TV Home
 com.google.android.apps.tv.launcherx | home | Beranda bawaan Google TV | the stock Google TV Home
