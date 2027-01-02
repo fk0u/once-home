@@ -53,16 +53,20 @@ object Sources {
 
     private const val DAILY_MS = 24 * 60 * 60_000L
     private const val MEM_TTL_MS = 15 * 60_000L
-    private data class MemPlaylist(val channels: List<M3u.Channel>, val at: Long)
+    internal data class MemPlaylist(val channels: List<M3u.Channel>, val at: Long)
 
     @Volatile private var cacheDir: File? = null
+    @Volatile private var keepDir: File? = null
     @Volatile private var dailyTimer: java.util.concurrent.ScheduledExecutorService? = null
-    private val memCache = ConcurrentHashMap<String, MemPlaylist>()
+    internal val memCache = ConcurrentHashMap<String, MemPlaylist>()
     private val swrInFlight = ConcurrentHashMap.newKeySet<String>()
     private val fetchPool = Executors.newFixedThreadPool(4) { r -> Thread(r, "tahoe-sources").apply { isDaemon = true } }
 
-    /** Sets the directory used to cache remote M3U playlists, EPG guides, and country popularity data. */
-    @JvmStatic fun initCache(dir: File) {
+    /** Sets the directory used to cache remote M3U playlists, EPG guides, and country popularity data.
+     *  [keep]: durable storage (Android: filesDir) for ONCE's own list. Android and the phone's installer clear the cache
+     *  directory when a TV is nearly full, and the channels must outlive that. */
+    @JvmStatic @JvmOverloads fun initCache(dir: File, keep: File? = null) {
+        if (keep != null) keepDir = keep
         cacheDir = dir.also { runCatching { it.mkdirs() } }
         PopularityScraper.initCache(dir)
         Epg.initCache(dir)
@@ -71,6 +75,9 @@ object Sources {
     private fun playlistCacheDir(): File? = cacheDir ?: runCatching {
         File(System.getProperty("user.home"), ".tahoetv/playlist-cache").apply { mkdirs() }
     }.getOrNull()?.takeIf { it.isDirectory && it.canWrite() }
+
+    /** Where ONCE's own list is saved: durable when the app gave such a place. */
+    private fun ownDir(): File? = keepDir ?: playlistCacheDir()
 
     private fun cacheFileFor(dir: File, url: String): File {
         val key = url.hashCode().toUInt().toString(16) + "-" + url.substringAfterLast('/').replace(Regex("[^a-zA-Z0-9._-]"), "_").take(32)
@@ -100,9 +107,10 @@ object Sources {
             .recoverCatching { Web.get(url, timeoutMs) }
             .onFailure { DiagLog.error("sources", "gagal memuat playlist $url", it) }
             .getOrNull()
-                if (!fetched.isNullOrBlank()) {
-                    writeCacheAtomic(cached, fetched)
-                    memCache[url] = MemPlaylist(M3u.parse(fetched), System.currentTimeMillis())
+                val channels = channelsIn(url, fetched)
+                if (channels.isNotEmpty()) {
+                    writeCacheAtomic(cached, fetched!!)
+                    memCache[url] = MemPlaylist(channels, System.currentTimeMillis())
                 }
             } finally {
                 swrInFlight.remove(url)
@@ -110,14 +118,20 @@ object Sources {
         }
     }
 
-    private fun loadSource(url: String, forceRefresh: Boolean = false, maxAgeMs: Long = DAILY_MS, timeoutMs: Int = 30_000): List<M3u.Channel> {
+    /** The channels of a downloaded playlist. An answer without any (a provider's block page, a login page, an error text) is
+     *  no playlist: it must not replace a saved one, nor be remembered. */
+    private fun channelsIn(url: String, text: String?): List<M3u.Channel> {
+        if (text.isNullOrBlank()) return emptyList()
+        return M3u.parse(text).also { if (it.isEmpty()) DiagLog.add("sources", "bukan playlist, diabaikan: $url (${text.length} huruf)") }
+    }
+
+    internal fun loadSource(url: String, forceRefresh: Boolean = false, maxAgeMs: Long = DAILY_MS, timeoutMs: Int = 30_000, store: File? = playlistCacheDir()): List<M3u.Channel> {
         if (!url.startsWith("http://") && !url.startsWith("https://")) return M3u.load(url)
         val now = System.currentTimeMillis()
         if (!forceRefresh) {
             memCache[url]?.takeIf { now - it.at < minOf(MEM_TTL_MS, maxAgeMs) }?.let { return it.channels }
         }
-        val dir = playlistCacheDir()
-        val cached = dir?.let { cacheFileFor(it, url) }
+        val cached = store?.let { cacheFileFor(it, url) }
         if (cached != null && cached.isFile && !forceRefresh) {
             val age = now - cached.lastModified()
             val parsed = runCatching { M3u.parse(cached.readText()) }.getOrNull()
@@ -131,12 +145,14 @@ object Sources {
             .recoverCatching { Web.get(url, timeoutMs) }
             .onFailure { DiagLog.error("sources", "gagal memuat playlist $url", it) }
             .getOrNull()
-        if (!fetched.isNullOrBlank()) {
-            if (cached != null) writeCacheAtomic(cached, fetched)
-            return M3u.parse(fetched).also { memCache[url] = MemPlaylist(it, System.currentTimeMillis()) }
+        val channels = channelsIn(url, fetched)
+        if (channels.isNotEmpty()) {
+            if (cached != null) writeCacheAtomic(cached, fetched!!)
+            memCache[url] = MemPlaylist(channels, System.currentTimeMillis())
+            return channels
         }
         if (cached != null && cached.isFile) {
-            return M3u.parse(cached.readText()).also { memCache[url] = MemPlaylist(it, System.currentTimeMillis()) }
+            return M3u.parse(cached.readText()).also { if (it.isNotEmpty()) memCache[url] = MemPlaylist(it, System.currentTimeMillis()) }
         }
         return emptyList()
     }
@@ -148,7 +164,7 @@ object Sources {
         dailyTimer = exec
         exec.scheduleAtFixedRate({
             runCatching {
-                ONE.forEach { loadSource(it, forceRefresh = true, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }
+                ONE.forEach { loadSource(it, forceRefresh = true, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS, store = ownDir()) }
                 DEFAULT.forEach { loadSource(it.url, forceRefresh = true) } // kept warm for the fallback
                 onRefresh?.run()
             }
@@ -232,8 +248,8 @@ object Sources {
     }
 
     /** ONCE's own list ([ONE], the first address that answers with usable channels), or null. */
-    internal fun own(): List<M3u.Channel>? = ONE.firstNotNullOfOrNull { u ->
-        runCatching { loadSource(u, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS) }.getOrDefault(emptyList())
+    internal fun own(urls: List<String> = ONE): List<M3u.Channel>? = urls.firstNotNullOfOrNull { u ->
+        runCatching { loadSource(u, maxAgeMs = ONE_MAX_AGE_MS, timeoutMs = ONE_TIMEOUT_MS, store = ownDir()) }.getOrDefault(emptyList())
             .filter { !FILE.containsMatchIn(it.url) && !LocalTv.isMismatchedSource(it.name, it.url) } // usable channels only
             .takeIf { it.isNotEmpty() }
     }?.distinctBy { it.url }?.map { if (it.countryCode == null) it.copy(countryCode = Region.HOME) else it }

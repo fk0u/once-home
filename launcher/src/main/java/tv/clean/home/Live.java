@@ -328,7 +328,7 @@ public class Live extends Activity {
         final android.content.Context c = ctx.getApplicationContext(); // the background job outlives screens: never hold one
         Handler main = new Handler(Looper.getMainLooper());
         SourceHealth.init(new java.io.File(c.getCacheDir(), "source-health.tsv"), new java.io.File(c.getFilesDir(), "source-banned.txt")); // bans: durable
-        Sources.initCache(c.getCacheDir());
+        Sources.initCache(c.getCacheDir(), new java.io.File(c.getFilesDir(), "lists"));
         Logos.init(c.getCacheDir());
         tech.kousozo.tahoetv.core.MediaScraper.initCache(c.getCacheDir());
         Sources.scheduleDailyRefresh(() -> cachedAt = 0);
@@ -366,6 +366,11 @@ public class Live extends Activity {
                         return kotlin.Unit.INSTANCE;
                     });
                     rawAll = JioStream.append(c, rawAll); // the viewer's own JioStream server, when set
+                    if (rawAll.isEmpty()) { // no server answered and nothing is saved: a failure, not a list. Kept as one, it left only channel 000 for 6 h
+                        tech.kousozo.tahoetv.core.DiagLog.add("sources", "tidak ada saluran yang termuat, dicoba lagi nanti");
+                        main.post(() -> { if (cached != null && !cached.isEmpty()) list.accept(cached); else failed.run(); }); // the channels from before stay
+                        return;
+                    }
                     library = tech.kousozo.tahoetv.core.FilmLibrary.INSTANCE.group(rawAll);
                     List<LocalTv.Entry> l = vw.arrange(LocalTv.INSTANCE.arrange(
                             rawAll, nearProvince, vw.getCountries(), vw.getSort(), vw.getCity(), vw.getCountry()));
