@@ -2270,5 +2270,10 @@
  "tv.oc_busy": "Aplikasi lain di TV ini sedang menerima. Tutup dahulu, kemudian buka ONCE Cast semula.",
  "tv.oc_more": "OK: langkah demi langkah · Kembali: tutup",
  "priv.share": "Kongsi yang sedang dimainkan dengan pasukan ONCE",
- "priv.share_sub": "Dimatikan melainkan anda menghidupkannya. Menghantar saluran yang sedang dimainkan atau apa yang ONCE lakukan, alamat IP dan anggaran bandar anda, untuk membantu mencari masalah. Bukan sejarah tontonan, dan tidak pernah daripada profil kanak-kanak. Mematikannya akan memadam data itu."
+ "priv.share_sub": "Dimatikan melainkan anda menghidupkannya. Menghantar saluran yang sedang dimainkan atau apa yang ONCE lakukan, alamat IP dan anggaran bandar anda, untuk membantu mencari masalah. Bukan sejarah tontonan, dan tidak pernah daripada profil kanak-kanak. Mematikannya akan memadam data itu.",
+ "sup.title": "Penyokong",
+ "sup.sub": "ONCE kekal percuma, dengan semua ciri untuk semua orang. Sokongan anda membantu ONCE terus berjalan.",
+ "sup.sponsors": "Penaja",
+ "sup.empty": "Belum ada nama di sini. Nama anda boleh jadi yang pertama.",
+ "sup.button": "Sokong ONCE"
 }

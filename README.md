@@ -47,6 +47,7 @@
 - [Privasi](#privasi)
 - [Batasan](#batasan)
 - [Berkontribusi](#berkontribusi)
+- [Support ONCE](#support-once)
 - [Lisensi dan kredit](#lisensi-dan-kredit)
 
 ## Kenapa ONCE
@@ -378,6 +379,27 @@ Semua orang diterima: laporan bug, saluran mati, terjemahan, desain, dokumentasi
 </a>
 
 Kabar layanan: [ONCE di WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+
+## Support ONCE
+
+ONCE tetap gratis, dengan semua fitur untuk semua orang. Support darimu membantu ONCE terus berjalan.
+
+- [GitHub Sponsors](https://github.com/sponsors/fk0u)
+- [Trakteer](https://trakteer.id/kousozo)
+
+| Tingkat | Yang tampil di README dan di layar Tentang |
+|---|---|
+| **Supporter** | Nama |
+| **Sponsor** (support lebih besar) | Nama, logo, dan link |
+
+Tidak ada fitur eksklusif di tingkat mana pun. Mau namamu tampil? Tulis nama yang ingin ditampilkan di pesan supportmu;
+tanpa itu, namamu tidak kami tampilkan.
+
+### Daftar Supporter
+
+<!-- supporters:start -->
+Belum ada nama di sini. Namamu bisa jadi yang pertama.
+<!-- supporters:end -->
 
 ## Lisensi dan kredit
 

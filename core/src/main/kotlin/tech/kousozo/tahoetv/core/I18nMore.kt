@@ -3,6 +3,11 @@ package tech.kousozo.tahoetv.core
 /** More of [I18n]'s built-in tables: the viewer's own themes, football and reminders (4.1). */
 internal object I18nMore {
     val EN = mapOf(
+        "sup.title" to "Supporters",
+        "sup.sub" to "ONCE stays free, with every feature for everyone. Your support helps keep it going.",
+        "sup.sponsors" to "Sponsors",
+        "sup.empty" to "No names here yet. Yours could be the first.",
+        "sup.button" to "Support ONCE",
         "ob.hello" to "Welcome to ONCE",
         "ob.hello_sub" to "Let's set up your TV in about 2 minutes: language, location, then your favourite channels. You can change everything later in Settings.",
         "ob.key_move" to "Move",
@@ -215,6 +220,11 @@ internal object I18nMore {
         "bt.keep_open" to "Keep this page open while you use it.",
     )
     val ID = mapOf(
+        "sup.title" to "Supporter",
+        "sup.sub" to "ONCE tetap gratis, dengan semua fitur untuk semua orang. Support darimu membantu ONCE terus berjalan.",
+        "sup.sponsors" to "Sponsor",
+        "sup.empty" to "Belum ada nama di sini. Namamu bisa jadi yang pertama.",
+        "sup.button" to "Support ONCE",
         "ob.hello" to "Selamat datang di ONCE",
         "ob.hello_sub" to "Kita siapkan TV-mu dalam ± 2 menit: bahasa, lokasi, lalu saluran favorit. Semua bisa diubah lagi nanti di Pengaturan.",
         "ob.key_move" to "Pindah pilihan",
@@ -427,6 +437,11 @@ internal object I18nMore {
         "bt.keep_open" to "Biarkan halaman ini terbuka selama dipakai.",
     )
     val ZH = mapOf(
+        "sup.title" to "支持者",
+        "sup.sub" to "ONCE 始终免费，所有功能向所有人开放。你的支持帮助 ONCE 继续前行。",
+        "sup.sponsors" to "赞助商",
+        "sup.empty" to "这里还没有名字。你可以成为第一个。",
+        "sup.button" to "支持 ONCE",
         "ob.hello" to "欢迎使用 ONCE",
         "ob.hello_sub" to "大约 2 分钟即可设置好：语言、位置和喜爱的频道。之后都可以在设置中更改。",
         "ob.key_move" to "移动",

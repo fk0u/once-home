@@ -5,6 +5,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- **Daftar Supporter di layar Tentang.** TV, HP, dan komputer kini menampilkan orang-orang yang men-support ONCE, beserta cara men-support lewat GitHub Sponsors atau Trakteer. Semua fitur tetap gratis untuk semua orang.
 - **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
 - **TV: daftar saluran tidak lagi hilang dan menyisakan saluran 000 saja.** Kalau server saluran tidak menjawab, misalnya tepat setelah pembaruan, ONCE dulu menganggap daftar kosong itu benar selama 6 jam. Kini daftar terakhir tetap dipakai, disimpan di tempat yang tidak ikut terhapus saat cache dibersihkan, dan ONCE mencoba lagi sendiri.
 - **TV: kalau ONCE terus menutup, selalu ada jalan keluar.** Halaman pemulihan kini juga muncul saat yang bermasalah adalah pengaturan awal, bisa membuka layar utama bawaan merek TV apa pun, dan tombol Home tidak lagi menarik TV kembali ke ONCE selama ONCE belum berjalan normal.

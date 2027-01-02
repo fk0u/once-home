@@ -2270,5 +2270,10 @@
  "tv.oc_busy": "Une autre appli de cette TV reçoit déjà. Ferme-la, puis rouvre ONCE Cast.",
  "tv.oc_more": "OK : étape par étape · Retour : fermer",
  "priv.share": "Partager la lecture en cours avec l'équipe ONCE",
- "priv.share_sub": "Désactivé tant que vous ne l'activez pas. Envoie la chaîne en cours ou ce que fait ONCE, votre adresse IP et votre ville approximative pour aider à trouver les problèmes. Jamais l'historique ni le profil Enfants. La désactivation efface ces données."
+ "priv.share_sub": "Désactivé tant que vous ne l'activez pas. Envoie la chaîne en cours ou ce que fait ONCE, votre adresse IP et votre ville approximative pour aider à trouver les problèmes. Jamais l'historique ni le profil Enfants. La désactivation efface ces données.",
+ "sup.title": "Soutiens",
+ "sup.sub": "ONCE reste gratuit, avec toutes les fonctions pour tous. Votre soutien l'aide à continuer.",
+ "sup.sponsors": "Sponsors",
+ "sup.empty": "Aucun nom pour l'instant. Le vôtre pourrait être le premier.",
+ "sup.button": "Soutenir ONCE"
 }

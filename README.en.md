@@ -47,6 +47,7 @@
 - [Privacy](#privacy)
 - [Limitations](#limitations)
 - [Contributing](#contributing)
+- [Support ONCE](#support-once)
 - [License and credits](#license-and-credits)
 
 ## Why ONCE
@@ -370,6 +371,27 @@ Everyone is welcome: bug reports, broken channels, translations, design, docs an
 </a>
 
 Service news: [ONCE on WhatsApp](https://whatsapp.com/channel/0029VbE4YqRBvvsozUIyJ42n).
+
+## Support ONCE
+
+ONCE stays free, with every feature for everyone. Your support helps keep it going.
+
+- [GitHub Sponsors](https://github.com/sponsors/fk0u)
+- [Trakteer](https://trakteer.id/kousozo)
+
+| Tier | Shown in the README and on the About screen |
+|---|---|
+| **Supporter** | Name |
+| **Sponsor** (larger support) | Name, logo and link |
+
+No tier unlocks any feature. Want to be listed? Write the name to show in your support message; without one, we don't
+show your name.
+
+### Supporters
+
+<!-- supporters:start -->
+No names here yet. Yours could be the first.
+<!-- supporters:end -->
 
 ## License and credits
 
