@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T04:01:14Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T04:31:16Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -78,7 +78,7 @@
 {"id":"5gold","name":"5Gold","state":"up","up":1},
 {"id":"5live","name":"5Live","state":"up","up":1},
 {"id":"5max","name":"5Max","state":"up","up":1},
-{"id":"5minuttishiny","name":"5 minut tishiny","state":"unknown"},
+{"down":1,"id":"5minuttishiny","name":"5 minut tishiny","state":"down"},
 {"id":"5onplutotv","name":"5 on Pluto TV","state":"up","up":1},
 {"id":"5plus","name":"5Plus","state":"up","up":1},
 {"id":"5sport","limited":1,"name":"5Sport","state":"up","up":1},
@@ -958,7 +958,7 @@
 {"id":"fightbox","name":"FightBox","state":"up","up":1},
 {"id":"fightnetwork","name":"Fight Network","state":"up","up":1},
 {"id":"fightsports","limited":1,"name":"Fight Sports","state":"limited"},
-{"id":"filamtvnetwork","name":"FilAmTV Network","state":"up","up":1},
+{"id":"filamtvnetwork","name":"FilAmTV Network","state":"unknown"},
 {"id":"filmeliertv","name":"Filmelier TV","state":"up","up":1},
 {"id":"filmessuspense","name":"Filmes Suspense","state":"up","up":1},
 {"id":"filmgold","name":"Filmgold","state":"up","up":1},
@@ -1294,7 +1294,7 @@
 {"id":"livempd","limited":2,"name":"live.mpd","state":"limited"},
 {"id":"livenowfromfox","name":"LiveNOW from FOX","state":"up","up":1},
 {"id":"livepdpresents","name":"Live PD Presents","state":"up","up":1},
-{"id":"livingasiachannel","name":"Living Asia Channel","state":"up","up":1},
+{"id":"livingasiachannel","name":"Living Asia Channel","state":"unknown"},
 {"id":"livingwithevil","name":"Living With Evil","state":"up","up":1},
 {"id":"llamaalacomadrona","name":"¡Llama a la Comadrona!","state":"up","up":1},
 {"id":"lmn","name":"LMN","state":"up","up":1},
