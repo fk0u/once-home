@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T14:31:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T15:01:15Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -1296,7 +1296,7 @@
 {"id":"livempd","limited":2,"name":"live.mpd","state":"limited"},
 {"id":"livenowfromfox","name":"LiveNOW from FOX","state":"up","up":1},
 {"id":"livepdpresents","name":"Live PD Presents","state":"up","up":1},
-{"id":"livingasiachannel","name":"Living Asia Channel","state":"up","up":1},
+{"down":1,"id":"livingasiachannel","name":"Living Asia Channel","state":"down"},
 {"id":"livingwithevil","name":"Living With Evil","state":"up","up":1},
 {"id":"llamaalacomadrona","name":"¡Llama a la Comadrona!","state":"up","up":1},
 {"id":"lmn","name":"LMN","state":"up","up":1},
