@@ -7,7 +7,9 @@ case "$do" in off|on|both) ;; *) echo "? $do"; exit 2;; esac
 bad() { echo "::error::$1"; exit 1; }
 off() { adb shell pm list packages -d > "$out/raw.txt" || bad "the TV does not answer"; tr -d '\r' < "$out/raw.txt" | sort > "$1"; } # what is off now, into a file
 run() { sh tools/debloat.sh --en "$@" > "$out/last.txt" 2>&1 || { cat "$out/last.txt"; bad "debloat.sh $*: ended with an error"; }; tee -a "$out/debloat.txt" < "$out/last.txt"; }
-log=backup/debloat-$(adb shell getprop ro.serialno | tr -cd 'A-Za-z0-9._-').txt
+id=$(adb shell getprop ro.serialno) || bad "the TV does not answer"
+id=$(printf %s "$id" | tr -cd 'A-Za-z0-9._-'); [ -n "$id" ] || bad "the TV does not say its serial number"
+log=backup/debloat-$id.txt
 if [ "$do" != on ]; then
     rm -f "$log"; off "$out/before.txt"
     run look; off "$out/now.txt"

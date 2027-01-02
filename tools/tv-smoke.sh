@@ -28,6 +28,11 @@ plays() { # a video sent the way another app sends it (DLNA); the emulator reach
 python3 -m http.server 18900 --directory docs/readme > /dev/null 2>&1 &
 web=$!; trap 'kill $web' EXIT
 
+# The emulator goes into a group of its own before ONCE opens any connection: a connection belongs to the group it was opened in,
+# so one opened earlier would go on working when net() below refuses the group's traffic, and ONCE would rightly find the internet there.
+box=/sys/fs/cgroup/once-offline; sudo mkdir -p $box
+for p in $(pgrep -f qemu-system); do echo "$p" | sudo tee $box/cgroup.procs > /dev/null; done
+
 adb logcat -c || true
 # ONCE Cast on a TV without ONCE Home
 adb install -r launcher/build/outputs/apk/cast/launcher-cast.apk
@@ -79,8 +84,7 @@ says() { # a text that must come up on the screen within about half a minute
     done; return 1
 }
 net() { # the emulator lets no shell cut its line, so the computer it runs on refuses its traffic: Wi-Fi up, internet gone, as with a dead router
-    box=/sys/fs/cgroup/once-offline; op=-I; [ "$1" = enable ] && op=-D
-    if [ $op = -I ]; then sudo mkdir -p $box; for p in $(pgrep -f qemu-system); do echo "$p" | sudo tee $box/cgroup.procs > /dev/null; done; fi
+    op=-I; [ "$1" = enable ] && op=-D
     for t in iptables ip6tables; do
         [ $op = -D ] && sudo $t -vnL OUTPUT | grep once-offline || true # how much was refused
         for m in "! -o lo" "-p udp --dport 53" "-p tcp --dport 53"; do sudo $t $op OUTPUT $m -m cgroup --path once-offline -j REJECT; done
