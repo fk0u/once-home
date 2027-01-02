@@ -226,6 +226,7 @@ final class Companion extends NanoWSD {
     /** Send to every connected phone (e.g. media controls back to the phone app). */
     /** Socket writes off the main thread (Android throws NetworkOnMainThreadException there). */
     final java.util.concurrent.ExecutorService out = Pools.single("companion-out");
+    { ((java.util.concurrent.ThreadPoolExecutor) out).setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.DiscardPolicy()); } // after stopAll() a late answer has nowhere to go
 
     private final List<String> recentAlerts = Collections.synchronizedList(new ArrayList<>());
 
