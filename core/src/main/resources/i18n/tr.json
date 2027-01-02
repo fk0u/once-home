@@ -2270,5 +2270,10 @@
  "tv.oc_busy": "Bu TV'de başka bir uygulama zaten alıyor. Onu kapatıp ONCE Cast'i yeniden aç.",
  "tv.oc_more": "OK: adım adım · Geri: kapat",
  "priv.share": "Şu an oynatılanı ONCE ekibiyle paylaş",
- "priv.share_sub": "Siz açmadıkça kapalıdır. Sorunları bulmaya yardımcı olmak için şu an açık olan kanalı veya ONCE'ın ne yaptığını, IP adresinizi ve yaklaşık şehrinizi gönderir. İzleme geçmişi ve Çocuk profili asla gönderilmez. Kapatınca veriler silinir."
+ "priv.share_sub": "Siz açmadıkça kapalıdır. Sorunları bulmaya yardımcı olmak için şu an açık olan kanalı veya ONCE'ın ne yaptığını, IP adresinizi ve yaklaşık şehrinizi gönderir. İzleme geçmişi ve Çocuk profili asla gönderilmez. Kapatınca veriler silinir.",
+ "sup.title": "Destekçiler",
+ "sup.sub": "ONCE herkes için tüm özellikleriyle ücretsiz kalır. Desteğin devam etmesine yardımcı olur.",
+ "sup.sponsors": "Sponsorlar",
+ "sup.empty": "Henüz isim yok. İlk isim seninki olabilir.",
+ "sup.button": "ONCE'a destek ol"
 }

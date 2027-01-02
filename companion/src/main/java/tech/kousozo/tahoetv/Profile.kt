@@ -80,6 +80,7 @@ import tech.kousozo.tahoetv.core.LocalTv
 import tech.kousozo.tahoetv.core.OnboardingText
 import tech.kousozo.tahoetv.core.PlayPrefs
 import tech.kousozo.tahoetv.core.Region
+import tech.kousozo.tahoetv.core.Supporters
 import tech.kousozo.tahoetv.core.Theme
 import tech.kousozo.tahoetv.core.TvLink
 
@@ -368,9 +369,10 @@ fun ProfileScreen() {
         onDismissRequest = { aboutOpen = false },
         title = { Text("ONCE") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${I18n.get(lang, "profile.version_label")}: $versionName", color = Tahoe.Dim, fontSize = TypeScale.Body)
                 Text(I18n.get(lang, "settings.updates_url_note"), color = Tahoe.Faint, fontSize = TypeScale.Label)
+                SupportersList(lang)
             }
         },
         confirmButton = { TextButton({ aboutOpen = false }) { Text(I18n.get(lang, "common.close"), color = Tahoe.Accent) } },
@@ -1324,6 +1326,31 @@ fun HelpCenterPage() {
             Text(I18n.get(lang, "legal.${doc}_title"), fontSize = TypeScale.Body, color = Tahoe.Dim, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Tahoe.Faint, modifier = Modifier.size(18.dp))
         }
+    }
+}
+
+/** In About: who supports ONCE, and where to support it. Sponsors also have a logo and a link. */
+@Composable
+private fun SupportersList(lang: String) {
+    val c = LocalContext.current
+    Text(I18n.get(lang, "sup.title"), color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+    Text(I18n.get(lang, "sup.sub"), color = Tahoe.Dim, fontSize = TypeScale.Label)
+    if (Supporters.ALL.isEmpty()) Text(I18n.get(lang, "sup.empty"), color = Tahoe.Dim, fontSize = TypeScale.Body)
+    Supporters.sponsors().forEach { s ->
+        val logo = remember(s) { Supporters.logo(s)?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap() }
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (s.link.isEmpty()) Modifier else Modifier.clickable { open(c, s.link) }),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            logo?.let { Image(it, null, Modifier.height(32.dp).widthIn(max = 120.dp), contentScale = ContentScale.Fit) }
+            Text(s.name, color = if (s.link.isEmpty()) Tahoe.Text else Tahoe.Accent, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium)
+        }
+    }
+    Supporters.names().let { if (it.isNotEmpty()) Text(it, color = Tahoe.Dim, fontSize = TypeScale.Body) }
+    Text(I18n.get(lang, "sup.button"), color = Tahoe.Text, fontSize = TypeScale.Body, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
+    Row {
+        TextButton({ open(c, Supporters.TRAKTEER) }) { Text("Trakteer", color = Tahoe.Accent) }
+        TextButton({ open(c, Supporters.GITHUB) }) { Text("GitHub Sponsors", color = Tahoe.Accent) }
     }
 }
 

@@ -1,5 +1,6 @@
 package tech.kousozo.tahoetv.desktop
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -15,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tech.kousozo.tahoetv.core.I18n
 import tech.kousozo.tahoetv.core.M3u
+import tech.kousozo.tahoetv.core.Supporters
 import tech.kousozo.tahoetv.core.Web
 
 @Composable
@@ -112,6 +116,8 @@ fun SettingsScreen() {
             }
         }
         Text(tech.kousozo.tahoetv.core.I18n.get(lang, "settings.updates_url_note"), color = Tahoe.Faint, fontSize = 12.sp)
+
+        SupportersList()
 
         Section(tech.kousozo.tahoetv.core.I18n.get(lang, "settings.home_share"))
         Text(tech.kousozo.tahoetv.core.I18n.get(lang, "settings.home_share_desc"), color = Tahoe.Dim, fontSize = 13.sp)
@@ -274,6 +280,32 @@ private fun AboutUpdates() {
         }
     }
     r?.let { Text(tech.kousozo.tahoetv.core.I18n.get(lang, "desktop.updates_notes", it.version, it.date, it.notes.replace(Regex("(?m)^#+\\s*"), "").replace("**", "")), color = Tahoe.Dim, fontSize = 13.sp) }
+}
+
+/** Who supports ONCE, and where to support it. Sponsors also have a logo and a link. */
+@Composable
+private fun SupportersList() {
+    val lang = Settings.lang
+    var failed by remember { mutableStateOf<String?>(null) }
+    fun browse(url: String) { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) }.onFailure { failed = I18n.get(lang, "desktop.browser_fail", url) } }
+    Section(I18n.get(lang, "sup.title"))
+    Text(I18n.get(lang, "sup.sub"), color = Tahoe.Dim, fontSize = 13.sp)
+    if (Supporters.ALL.isEmpty()) Text(I18n.get(lang, "sup.empty"), color = Tahoe.Dim, fontSize = 13.sp)
+    Supporters.sponsors().forEach { s ->
+        val logo = remember(s) { Supporters.logo(s)?.let { runCatching { org.jetbrains.skia.Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() } }
+        Row(if (s.link.isEmpty()) Modifier else Modifier.clickable { browse(s.link) },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            logo?.let { Image(it, null, Modifier.height(32.dp).widthIn(max = 160.dp)) }
+            Text(s.name, color = if (s.link.isEmpty()) Tahoe.Text else Tahoe.Accent, fontSize = 14.sp)
+        }
+    }
+    Supporters.names().let { if (it.isNotEmpty()) Text(it, color = Tahoe.Text, fontSize = 14.sp) }
+    Text(I18n.get(lang, "sup.button"), color = Tahoe.Text, fontSize = 14.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GhostButton("Trakteer", Icons.Rounded.OpenInBrowser) { browse(Supporters.TRAKTEER) }
+        GhostButton("GitHub Sponsors", Icons.Rounded.OpenInBrowser) { browse(Supporters.GITHUB) }
+    }
+    failed?.let { Text(it, color = Tahoe.Dim, fontSize = 13.sp) }
 }
 
 /** Copies the chosen .m3u/.txt into ~/.tahoetv/playlists (so cleaning Downloads doesn't break it) and returns that path. */

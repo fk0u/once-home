@@ -2270,5 +2270,10 @@
  "tv.oc_busy": "Ứng dụng khác trên TV này đang nhận. Hãy đóng nó rồi mở lại ONCE Cast.",
  "tv.oc_more": "OK: từng bước · Quay lại: đóng",
  "priv.share": "Chia sẻ nội dung đang phát với nhóm ONCE",
- "priv.share_sub": "Tắt cho đến khi bạn bật. Gửi kênh đang phát hoặc việc ONCE đang làm, địa chỉ IP và thành phố gần đúng của bạn để giúp tìm lỗi. Không bao giờ gửi lịch sử xem hay hồ sơ Trẻ em. Khi tắt, dữ liệu sẽ bị xóa."
+ "priv.share_sub": "Tắt cho đến khi bạn bật. Gửi kênh đang phát hoặc việc ONCE đang làm, địa chỉ IP và thành phố gần đúng của bạn để giúp tìm lỗi. Không bao giờ gửi lịch sử xem hay hồ sơ Trẻ em. Khi tắt, dữ liệu sẽ bị xóa.",
+ "sup.title": "Người ủng hộ",
+ "sup.sub": "ONCE luôn miễn phí, với mọi tính năng cho mọi người. Sự ủng hộ của bạn giúp ONCE tiếp tục.",
+ "sup.sponsors": "Nhà tài trợ",
+ "sup.empty": "Chưa có tên nào. Tên bạn có thể là tên đầu tiên.",
+ "sup.button": "Ủng hộ ONCE"
 }

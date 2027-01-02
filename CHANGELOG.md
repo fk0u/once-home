@@ -5,6 +5,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- **Daftar Supporter di layar Tentang.** TV, HP, dan komputer kini menampilkan orang-orang yang men-support ONCE, beserta cara men-support lewat GitHub Sponsors atau Trakteer. Semua fitur tetap gratis untuk semua orang.
 - **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
 
 ## 4.1.1

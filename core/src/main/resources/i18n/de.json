@@ -2270,5 +2270,10 @@
  "tv.oc_busy": "Eine andere App auf diesem TV empfängt bereits. Schließe sie und öffne ONCE Cast erneut.",
  "tv.oc_more": "OK: Schritt für Schritt · Zurück: schließen",
  "priv.share": "Aktuelle Wiedergabe mit dem ONCE-Team teilen",
- "priv.share_sub": "Aus, solange du es nicht einschaltest. Sendet den gerade laufenden Sender oder was ONCE gerade tut, deine IP-Adresse und die ungefähre Stadt, um Probleme zu finden. Nie den Verlauf, nie das Kinderprofil. Beim Ausschalten werden die Daten gelöscht."
+ "priv.share_sub": "Aus, solange du es nicht einschaltest. Sendet den gerade laufenden Sender oder was ONCE gerade tut, deine IP-Adresse und die ungefähre Stadt, um Probleme zu finden. Nie den Verlauf, nie das Kinderprofil. Beim Ausschalten werden die Daten gelöscht.",
+ "sup.title": "Unterstützer",
+ "sup.sub": "ONCE bleibt kostenlos, mit allen Funktionen für alle. Deine Unterstützung hilft, dass es weitergeht.",
+ "sup.sponsors": "Sponsoren",
+ "sup.empty": "Noch keine Namen. Deiner könnte der erste sein.",
+ "sup.button": "ONCE unterstützen"
 }
