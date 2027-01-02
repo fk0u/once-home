@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T15:31:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T16:01:17Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -1267,7 +1267,7 @@
 {"id":"lastortugasninja","name":"Las Tortugas Ninja","state":"up","up":1},
 {"id":"lawamporder","name":"Law &amp; Order","state":"up","up":1},
 {"id":"layanganputusthemovie","name":"Layangan Putus: The Movie","state":"up","up":1},
-{"id":"laziostylechannel","name":"Lazio Style Channel","state":"up","up":1},
+{"id":"laziostylechannel","name":"Lazio Style Channel","state":"unknown"},
 {"id":"lbc","limited":1,"name":"LBC","state":"limited"},
 {"id":"lead","name":"LEAD","state":"up","up":1},
 {"id":"leaveittobryan","name":"Leave it to Bryan","state":"up","up":1},
@@ -2185,7 +2185,7 @@
 {"down":1,"id":"sport2","name":"Sport2 Ⓖ","state":"down"},
 {"id":"sport2u","name":"Sport2U","state":"up","up":1},
 {"id":"sportitalia","name":"Sportitalia","state":"up","up":1},
-{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"up","up":1},
+{"id":"sportitaliasolocalcio","name":"Sportitalia Solocalcio","state":"unknown"},
 {"id":"sportoutdoortv","name":"SportOutdoor.tv","state":"up","up":1},
 {"id":"sportplutotv","name":"Sport – Pluto TV","state":"up","up":1},
 {"id":"sportsfirsttv","name":"Sports First TV","state":"up","up":1},
