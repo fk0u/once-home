@@ -120,6 +120,8 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
    $T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'
    $T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'
    $T 'appops set tech.kousozo.once.home REQUEST_INSTALL_PACKAGES allow'
+   $T 'appops set tech.kousozo.once.home APP_AUTO_START allow'   # TCL only, see below
+   $T 'appops write-settings'
    $T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
    $T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
    $T 'settings put secure screensaver_enabled 1'
@@ -133,6 +135,7 @@ You need Python 3, JDK 17, the Android SDK (platform 36, build-tools 34+) and th
    | `SYSTEM_ALERT_WINDOW` | Prayer banner and phone notifications over other apps |
    | `GET_USAGE_STATS` | "Recently used" dot and the last app |
    | `REQUEST_INSTALL_PACKAGES` | Install updates from Control Center → About |
+   | `APP_AUTO_START` (TCL only) | Keeps TCL's Safety Guard from closing ONCE behind other apps; other TVs answer "Unknown operation" |
 
 5. Optional: turn off the stock launcher (reversible). The package is `com.google.android.tvlauncher` or, on newer
    Google TV devices, `com.google.android.apps.tv.launcherx`:

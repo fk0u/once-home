@@ -14,6 +14,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **TV: ONCE kembali sendiri setelah TV dinyalakan.** Kalau TV melupakan ONCE sebagai layar utama saat dimatikan, ONCE kini terbuka sendiri dan menawarkan diri lagi. Kalau itu terulang, ONCE menawarkan agar tombol Home langsung membukanya.
 - **HP: siaran yang hanya terdengar suaranya kini diperbaiki sendiri.** Kalau gambarnya berhenti atau gelap, pemutar disiapkan ulang, lalu sumber lain dicoba.
 - TV: ONCE tidak lagi menutup saat menerima notifikasi di Android 6 dan 7, atau saat HP terhubung tepat ketika Beranda ditutup.
+- **TCL: ONCE tidak lagi ditutup oleh Safety Guard bawaan TV.** Penjaga memori TCL menutup ONCE begitu aplikasi lain dibuka, sehingga tombol Home dan remote HP berhenti menjawab. Pemasangan dari HP kini memberi ONCE izin untuk tetap berjalan. TV yang sudah terpasang cukup membuka Legakan TV sekali di HP.
 
 ## 4.1.1
 
