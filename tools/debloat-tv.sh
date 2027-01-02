@@ -2,20 +2,22 @@
 # tools/debloat.sh for real, on the connected (empty) Android TV emulator: what it says is off must be off, and restore must put
 # the TV back exactly as it was. Used by .github/workflows/pr.yml.   tools/debloat-tv.sh <folder for the log> [off|on]
 set -eu
-out=$1; mkdir -p "$out"; do=${2:-both}
-disabled() { adb shell pm list packages -d | tr -d '\r' | sort; }
+out=$1; do=${2:-both}; mkdir -p "$out"
+case "$do" in off|on|both) ;; *) echo "? $do"; exit 2;; esac
 bad() { echo "::error::$1"; exit 1; }
+off() { adb shell pm list packages -d > "$out/raw.txt" || bad "the TV does not answer"; tr -d '\r' < "$out/raw.txt" | sort > "$1"; } # what is off now, into a file
+run() { sh tools/debloat.sh --en "$@" > "$out/last.txt" 2>&1 || { cat "$out/last.txt"; bad "debloat.sh $*: ended with an error"; }; tee -a "$out/debloat.txt" < "$out/last.txt"; }
+log=backup/debloat-$(adb shell getprop ro.serialno | tr -cd 'A-Za-z0-9._-').txt
 if [ "$do" != on ]; then
-    rm -f backup/debloat-*.txt; disabled > "$out/debloat-before.txt"
-    sh tools/debloat.sh --en | tee "$out/debloat.txt"
-    disabled | cmp - "$out/debloat-before.txt" || bad "looking changed the TV"
-    sh tools/debloat.sh --en -y apply safe optional | tee -a "$out/debloat.txt"
-    gone=$(cat backup/debloat-*.txt 2> /dev/null || true)
-    [ -n "$gone" ] || bad "debloat found nothing to switch off on an Android TV"
-    for p in $gone; do disabled | grep -qxF "package:$p" || bad "$p is still on"; done
+    rm -f "$log"; off "$out/before.txt"
+    run look; off "$out/now.txt"
+    cmp "$out/now.txt" "$out/before.txt" || bad "looking changed the TV"
+    run -y apply safe optional; off "$out/now.txt"
+    [ -s "$log" ] || bad "debloat found nothing to switch off on an Android TV"
+    while read -r p; do grep -qxF "package:$p" "$out/now.txt" || bad "$p is still on"; done < "$log"
 fi
 if [ "$do" != off ]; then
-    sh tools/debloat.sh --en -y restore | tee -a "$out/debloat.txt"
-    disabled | cmp - "$out/debloat-before.txt" || bad "restore did not put the TV back as it was"
+    run -y restore; off "$out/now.txt"
+    cmp "$out/now.txt" "$out/before.txt" || bad "restore did not put the TV back as it was"
 fi
 echo "debloat on a TV: $do, fine"

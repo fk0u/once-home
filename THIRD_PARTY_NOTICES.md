@@ -35,9 +35,9 @@ SOFTWARE.
 The Clean look of the TV home (`launcher/src/main/java/tv/clean/home/CleanHome.java`: header, pills, menus, grid, dock
 band, glass highlight, ambient glow, app library and Game Day panel) follows the layout, sizes and colours of
 [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin, re-implemented on ONCE's home. The `clean_ic_*`
-drawables in `launcher/src/main/res/drawable/` come from that project. Only the code and those icons are used, under
-the licence below; none of that project's names. The makers' package names in `debloat-list.txt` and in `TvAdb.CATALOG`
-come from its per-model lists (`examples/*/debloat.txt`); the descriptions are ONCE's own.
+drawables in `launcher/src/main/res/drawable/` come from that project. The makers' package names in `debloat-list.txt` and
+in `TvAdb.CATALOG` come from its per-model lists (`examples/*/debloat.txt`); the descriptions are ONCE's own. Only that code,
+those icons and those package names are used, under the licence below; none of that project's own names.
 
 ```
 MIT License

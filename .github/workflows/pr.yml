@@ -128,6 +128,11 @@ jobs:
           profile: tv_1080p
           disable-animations: true
           script: sh tools/debloat-tv.sh build/debloat-tv
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debloat-tv-${{ matrix.api }}
+          path: build/debloat-tv
 
   # The TV app must open. In December 2026 its Home crashed on every start while everything compiled, and nothing in CI had opened it.
   # Opens ONCE Cast, then Home, on a clean Android TV emulator, presses keys, and keeps pictures of both.

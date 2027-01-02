@@ -23,7 +23,7 @@ esac
 ADB
 chmod +x "$t/bin/adb"
 tv() { : > "$t/off"; : > "$t/locked"; echo null > "$t/inuse"; rm -f "$t/takes" backup/debloat-oncetest.txt; echo feature:android.software.leanback > "$t/feature"; printf '%s\n' "$@" > "$t/have"; }
-run() { sh tools/debloat.sh --en -y "$@" > "$t/out" 2>&1 || true; }
+run() { sh tools/debloat.sh --en -y "$@" > "$t/out" 2>&1 || { echo "::error::debloat.sh $*: ended with an error"; cat "$t/out"; exit 1; }; }
 n=0
 is() { n=$((n + 1)); [ "$2" = "$3" ] || { echo "::error::$1: expected [$2], got [$3]"; cat "$t/out"; exit 1; }; }
 off() { sort "$t/off" | tr '\n' ' ' | sed 's/ $//'; }
@@ -38,10 +38,11 @@ tv $TCL; run apply com.tcl.suspension com.tcl.tv com.tcl.tvinput com.netflix.nin
 tv $TCL; printf 'com.tcl.suspension | safe | x | x\ncom.tcl.factory.view | safe | x | x\ncom.cltv.mal | safe | x | x\ncom.tcl.bi | safe | x | x\n' > "$t/list"
 printf 'com.tcl.factory.view\ncom.cltv.mal\n' >> "$t/have"; export ONCE_DEBLOAT_LIST="$t/list"; run apply; unset ONCE_DEBLOAT_LIST; is "a bad list cannot switch off what the TV needs" "com.tcl.bi" "$(off)"
 tv $TCL; echo com.tcl.bi > "$t/locked"; run apply; is "a TV that refuses" "com.tcl.esticker" "$(off)"; grep -q 'com.tcl.bi: this TV refuses' "$t/out"
+run look;                          is "a refusal is not blamed on the TV later" "" "$(grep 'switched it back on' "$t/out" || true)"
 tv $TCL; echo com.tcl.bi/.Keyboard > "$t/inuse"; run apply; is "in use as the keyboard" "com.tcl.esticker" "$(off)"
 tv $TCL; run apply; : > "$t/off"; run look; grep -q 'com.tcl.bi .*the TV switched it back on' "$t/out"
 tv $TCL; run apply home;           is "the stock Home stays without ONCE" "" "$(off)"
 tv $TCL tech.kousozo.once.home; run apply home; is "the stock Home comes back when ONCE does not take over" "" "$(off)"
 : > "$t/takes"; run apply home;    is "ONCE took over" "com.google.android.tvlauncher" "$(off)"
-tv $TCL; echo feature:phone > "$t/feature"; run apply; is "a phone is left alone" "" "$(off)"
+tv $TCL; echo feature:phone > "$t/feature"; if sh tools/debloat.sh --en -y apply > "$t/out" 2>&1; then echo "::error::ran on a phone"; exit 1; fi; is "a phone is left alone" "" "$(off)"
 echo "debloat.sh: $n checks passed"

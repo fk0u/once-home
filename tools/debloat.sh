@@ -81,6 +81,8 @@ look() {
   echo; say "Belum ada yang diubah. Paket di luar daftar ini tidak disentuh." "Nothing has been changed. Packages that are not on this list are left alone."
 }
 
+forget() { [ ! -f "$LOG" ] || { grep -vxF "$1" "$LOG" > "$LOG.new"; mv "$LOG.new" "$LOG"; }; } # off the log
+
 off() { # off <package>
   l=$(row "$1" 2)
   [ -n "$l" ] || { say "  $1: tidak ada di daftar, dilewati" "  $1: not on the list, skipped"; return; }
@@ -90,14 +92,15 @@ off() { # off <package>
   elif [ "$(home)" = "$1" ]; then say "  $1: ini Beranda yang sedang dipakai, dilewati" "  $1: this is the Home in use, skipped"; return; fi
   mkdir -p backup; grep -qxF "$1" "$LOG" 2>/dev/null || echo "$1" >> "$LOG"
   tv "pm disable-user --user 0 $1" >/dev/null
-  there "$1" -d || { say "  $1: TV ini menolak" "  $1: this TV refuses"; return; }
+  there "$1" -d || { there "$1" -e && forget "$1" # still on for certain: nothing to undo
+    say "  $1: TV ini menolak" "  $1: this TV refuses"; return; }
   if [ "$l" = home ]; then sleep 1; if [ "$(home)" != "$ONCE" ]; then on "$1" >/dev/null; say "  $1: ONCE tidak mengambil alih, dinyalakan lagi" "  $1: ONCE did not take over, switched back on"; return; fi; fi
   say "  $1: mati" "  $1: off"
 }
 
 on() { # on <package>: also taken off the log
   tv "pm enable $1" >/dev/null
-  if there "$1" -e; then say "  $1: nyala lagi" "  $1: on again"; [ -f "$LOG" ] && { grep -vxF "$1" "$LOG" > "$LOG.new"; mv "$LOG.new" "$LOG"; }
+  if there "$1" -e; then say "  $1: nyala lagi" "  $1: on again"; forget "$1"
   else say "  $1: tidak bisa dinyalakan" "  $1: could not be switched on"; fi
 }
 
@@ -108,7 +111,7 @@ case "$DO" in
     P=; for w in ${WHAT:-safe}; do case "$w" in safe|optional|home) P="$P $(listed "$w")";; *) P="$P $w";; esac; done
     say "Akan dimatikan di $TV, kalau terpasang:" "To be switched off on $TV, where present:"; for p in $P; do echo "  $p"; done
     ask "Lanjut?" "Go on?"; room; for p in $P; do off "$p"; done; room
-    say "Tunggu 15 detik sebelum TV dimatikan: Android baru menyimpannya setelah itu." "Wait 15 seconds before you turn the TV off: Android saves this a little later."
+    say "Tunggu 2 menit sebelum TV dimatikan: ada TV yang baru menyimpannya setelah itu." "Wait 2 minutes before you turn the TV off: some TVs save this only then."
     say "Balikkan kapan saja: tools/debloat.sh restore" "Undo at any time: tools/debloat.sh restore";;
   restore)
     P=$WHAT; [ -n "$P" ] || P=$(cat "$LOG" 2>/dev/null)

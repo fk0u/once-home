@@ -335,10 +335,12 @@ class InstallerTest {
                 listOf("com.tcl.tv", "com.tcl.tvinput", "com.tcl.suspension", "com.tcl.keyhelp", "com.tcl.system.server", "com.tcl.autopair", "com.tcl.tcl_bt_rcu_service",
                     "com.tcl.ttvs", "com.tcl.initsetup", "com.tcl.settings", "com.tcl.factory.view", "com.tcl.inputmethod.international")),
             "Xiaomi" to (listOf("com.xiaomi.statistic", "com.mitv.cloudcontrol") to listOf("com.xiaomi.android.tvsetup.partnercustomizer")),
-            "Skyworth" to (listOf("com.smartdevice.recordactivation", "com.tianci.ad") to
+            "Skyworth and Coocaa" to (listOf("com.smartdevice.recordactivation", "com.tianci.ad", "com.coocaa.messageprovider") to
                 listOf("com.mediatek.wwtv.tvcenter", "com.mediatek.tvinput", "com.mediatek.tv.service", "com.mediatek.autopair", "com.smartdevice.factory")),
             "Changhong" to (listOf("com.homwee.store", "tv.anoki.acr.controller") to listOf("com.mediatek.tis", "com.cltv.mal")),
-            "Hisense" to (listOf("com.hisense.service.ad", "com.hisense.hitv.das") to listOf("com.mediatek.tv.agent")),
+            "Hisense and Toshiba" to (listOf("com.hisense.service.ad", "com.hisense.hitv.das", "com.hisense.storemode") to listOf("com.mediatek.tv.agent")),
+            "Sony" to (listOf("com.sonyericsson.idd.agent", "com.sony.dtv.demomode") to listOf("com.sony.dtv.tvinput.external", "com.mediatek.tvinput")),
+            "Philips" to (listOf("org.droidtv.candeebug", "org.droidtv.gel") to listOf("org.droidtv.tvinput", "com.mediatek.tvinput")),
         )
         brands.forEach { (brand, p) ->
             val (go, stay) = p
