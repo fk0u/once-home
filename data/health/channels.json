@@ -1,4 +1,4 @@
-{"schema_version": 1, "checked_at_utc": "2027-01-02T01:01:15Z", "channels": [
+{"schema_version": 1, "checked_at_utc": "2027-01-02T01:31:13Z", "channels": [
 {"id":"1001noites","name":"1001 Noites","state":"up","up":1},
 {"id":"100news","name":"100% News","state":"up","up":1},
 {"id":"10boldadelaide","name":"10 Bold Adelaide","state":"up","up":1},
@@ -792,7 +792,7 @@
 {"id":"dengulesofamedallansindberg","name":"Den gule sofa med Allan Sindberg","state":"up","up":1},
 {"id":"densfoodchannel","name":"Dens Food Channel","state":"up","up":1},
 {"id":"densknowledge","limited":1,"name":"Dens Knowledge","state":"limited"},
-{"id":"denslearningknowledge","name":"Dens Learning & Knowledge","state":"up","up":1},
+{"down":1,"id":"denslearningknowledge","name":"Dens Learning & Knowledge","state":"down"},
 {"id":"denslifestyle","limited":1,"name":"Dens Life & Style","state":"up","up":1},
 {"id":"densplay","limited":1,"name":"Dens Play","state":"limited"},
 {"id":"densplaychannel","name":"DENS Play Channel","state":"up","up":1},
