@@ -276,7 +276,7 @@ public class Home extends Activity implements tv.clean.home.theme.Host {
 
     @Override protected void onStop() {
         super.onStop();
-        Rescue.fine(this);
+        Rescue.hidden(this, TvViewer.done(this));
         if (hero != null) hero.releasePreview(); // behind an app: give the video decoder and its buffers back (1 GB sticks)
         // Home is hidden now: the launch overlay becomes the app's card, ready to shrink back into its tile on return
         if (launchOverlay != null && transition != null) transition.setAlpha(1f);
