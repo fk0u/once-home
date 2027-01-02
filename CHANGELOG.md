@@ -5,6 +5,7 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 
 ## Unreleased
 
+- **Legakan TV kini mengenal jauh lebih banyak merek.** Daftar aplikasi bawaan yang aman dimatikan bertambah 73, untuk TCL, Xiaomi, Skyworth, Coocaa, Changhong, Hisense, Toshiba, Sony, dan Philips: pelacak tontonan, pengirim laporan, iklan, dan mode demo toko. Tombol Input, HDMI, remote, dan pembaruan TV dijaga supaya tidak ikut mati. Semuanya bisa dinyalakan lagi.
 - **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
 - **TV: daftar saluran tidak lagi hilang dan menyisakan saluran 000 saja.** Kalau server saluran tidak menjawab, misalnya tepat setelah pembaruan, ONCE dulu menganggap daftar kosong itu benar selama 6 jam. Kini daftar terakhir tetap dipakai, disimpan di tempat yang tidak ikut terhapus saat cache dibersihkan, dan ONCE mencoba lagi sendiri.
 - **TV: kalau ONCE terus menutup, selalu ada jalan keluar.** Halaman pemulihan kini juga muncul saat yang bermasalah adalah pengaturan awal, bisa membuka layar utama bawaan merek TV apa pun, dan tombol Home tidak lagi menarik TV kembali ke ONCE selama ONCE belum berjalan normal.

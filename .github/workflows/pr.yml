@@ -57,6 +57,8 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run build
       - name: Control-plane server tests (Node)
         run: node --no-warnings --test server/test/*.test.mjs
+      - name: Debloat script against a made-up TV
+        run: sh tools/debloat-test.sh
       - name: JVM tests (core, desktop)
         run: ./gradlew --no-daemon -PpublicBuild :core:test :desktop:test
       - name: Compile and lint the Android apps
@@ -102,6 +104,35 @@ jobs:
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -60; echo "::error::the app crashed on a fresh install"; exit 1; fi
             echo "no crash"
             sh tools/phone-play.sh
+
+  # Making room on a TV, on the older Android versions most TVs and sticks still run; tv-smoke does the same on a new one.
+  debloat-tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 31]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Everything off and on again
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: sh tools/debloat-tv.sh build/debloat-tv
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debloat-tv-${{ matrix.api }}
+          path: build/debloat-tv
 
   # The TV app must open. In December 2026 its Home crashed on every start while everything compiled, and nothing in CI had opened it.
   # Opens ONCE Cast, then Home, on a clean Android TV emulator, presses keys, and keeps pictures of both.

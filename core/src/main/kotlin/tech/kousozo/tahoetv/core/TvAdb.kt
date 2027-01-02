@@ -244,12 +244,18 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
 
         fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
+        /** The makers' own plumbing with names that sound harmless: the Input button, HDMI, the remote's pairing and keys, the
+         *  updater, and a service whose absence made a TV restart over and over. */
+        private val MAKERS_OWN = setOf("com.tcl.tv", "com.tcl.suspension", "com.tcl.keyhelp", "com.tcl.system.server", "com.tcl.ttvs",
+            "com.tcl.initsetup", "com.tcl.settings", "com.xiaomi.android.tvsetup.partnercustomizer", "com.cltv.mal")
+
         /** Never disabled: the TV may not boot or work without them (same rule as tools/disable.sh). */
         fun protectedPkg(p: String): Boolean {
             if (p in setOf("android", "com.android.systemui", "com.android.shell", "com.android.phone", "com.android.settings",
                     "com.android.tv.settings", "com.android.vending", "com.google.android.gms", "com.google.android.gsf",
                     "com.google.android.inputmethod.latin", "com.google.android.tv.remote.service",
                     "com.google.android.tungsten.setupwraith", PKG) + OLD_PKGS) return true
+            if (p in MAKERS_OWN) return true
             // the TV's inputs, network, remote and web pages: switching one of these off can cost the picture or a start
             if (listOf("permissioncontroller", "packageinstaller", "ext.services", "ext.shared", "modulemetadata", "tvinput", ".tv.input", "networkstack",
                     "captiveportal", "webview", "trichrome", "inputmethod", "talkback", "location.fused", "autopair", "rcu").any { it in p }
@@ -260,7 +266,8 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
             return "factory" in l || ".fac." in l // never touch factory menus
         }
 
-        /** Curated list: only installed ones are shown. */
+        /** Curated list: only installed ones are shown. The makers' packages come from lists tried on real TVs (see
+         *  THIRD_PARTY_NOTICES.md): on five sets or more, and hardly ever marked "keep this one". */
         val CATALOG = listOf(
             Bloat("com.miui.tv.analytics", "Pengirim data pemakaian Xiaomi", "Xiaomi usage reports", true, true),
             Bloat("tv.alphonso.alphonso_eula", "Pengenal tontonan untuk iklan (Alphonso)", "Recognises what you watch, for ads (Alphonso)", true, true),
@@ -282,6 +289,88 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
             Bloat("com.google.android.katniss", "Asisten Google (tombol mikrofon)", "Google Assistant (the microphone button)", false),
             Bloat("com.google.android.apps.mediashell", "Chromecast bawaan", "Built-in Chromecast", false),
             Bloat("com.mitv.milinkservice", "Miracast Xiaomi", "Xiaomi's Miracast", false),
+            // Google and the makers' silent installers
+            Bloat("android.autoinstalls.config.google.gtvpai", "Pemasang diam-diam aplikasi mitra Google", "Silently installs Google's partner apps", true, true),
+            Bloat("android.autoinstalls.config.tcl.device", "Pemasang diam-diam aplikasi mitra TCL", "Silently installs TCL's partner apps", true, true),
+            Bloat("android.autoinstalls.config.xiaomi.amelie", "Pemasang diam-diam aplikasi mitra Xiaomi", "Silently installs Xiaomi's partner apps", true, true),
+            Bloat("android.autoinstalls.config.sony.bravia", "Pemasang diam-diam aplikasi mitra Sony", "Silently installs Sony's partner apps", true, true),
+            Bloat("android.autoinstalls.config.skyworth", "Pemasang diam-diam aplikasi mitra Skyworth", "Silently installs Skyworth's partner apps", true, true),
+            Bloat("com.android.tv.feedbackconsent", "Permintaan izin kirim masukan", "Asks for consent to send feedback", true, true),
+            Bloat("com.google.android.leanbacklauncher.recommendations", "Baris rekomendasi di Beranda Android TV lama", "Recommendation rows of the old Android TV Home", true, true),
+            // What watches the screen, on many brands
+            Bloat("tv.samba.ssm", "Pengenal tontonan untuk iklan (Samba TV)", "Recognises what you watch, for ads (Samba TV)", true, true),
+            Bloat("tv.samba.ssm.ui", "Halaman persetujuan Samba TV", "Samba TV's consent pages", true, true),
+            Bloat("tv.anoki.acr.anokiacroptin", "Pengenal tontonan untuk iklan (Anoki)", "Recognises what you watch, for ads (Anoki)", true, true),
+            Bloat("tv.anoki.acr.controller", "Pengatur pengenal tontonan Anoki", "Anoki's controller for the same", true, true),
+            Bloat("tv.inscape.tvclient.inscapeacr", "Pengenal tontonan untuk iklan (Inscape)", "Recognises what you watch, for ads (Inscape)", true, true),
+            // TCL
+            Bloat("com.tcl.bi", "Pengirim data pemakaian TCL", "TCL usage reports", true, true),
+            Bloat("com.tcl.logkit", "Pengumpul dan pengirim log TCL", "Collects and uploads TCL logs", true, true),
+            Bloat("com.tcl.waterfall.overseas", "Halaman promosi film TCL", "TCL's film promo pages", true, true),
+            Bloat("com.tcl.tv.tclhome_passive", "Pengirim konten TCL ke Beranda bawaan", "Pushes TCL content to the stock Home", true, true),
+            Bloat("com.tcl.esticker", "Stiker demo toko TCL", "TCL's shop demo stickers", true, true),
+            Bloat("com.tcl.messagebox", "Kotak pesan dan promo TCL", "TCL's messages and promos", true),
+            Bloat("com.tcl.ocean.instructions", "Buku panduan TCL di TV", "TCL's on-screen manual", true),
+            Bloat("com.tcl.repairguide", "Panduan perbaikan TCL", "TCL's repair guide", true),
+            Bloat("com.tcl.guard", "Pembersih dan pengelola aplikasi TCL", "TCL's cleaner and app manager", false),
+            Bloat("com.tcl.channelplus", "Saluran gratis beriklan TCL", "TCL's free channels with ads", false),
+            // Xiaomi
+            Bloat("com.xiaomi.statistic", "Pengirim statistik Xiaomi", "Xiaomi statistics upload", true, true),
+            Bloat("com.miui.analytics", "Pelacak pemakaian MIUI", "MIUI usage tracker", true, true),
+            Bloat("com.xiaomi.floatingframe", "Promo melayang Xiaomi", "Xiaomi's floating promos", true, true),
+            Bloat("com.mitv.shoplugin", "Promo belanja Xiaomi", "Xiaomi's shopping promos", true, true),
+            Bloat("com.mitv.tvhome.oemtab", "Baris iklan di Beranda bawaan Xiaomi", "Ad row of Xiaomi's stock Home", true, true),
+            Bloat("com.mitv.cloudcontrol", "Pengirim aplikasi dari jauh milik Xiaomi", "Lets Xiaomi push apps to the TV", true, true),
+            Bloat("com.xiaomi.mitv.tvpush.tvpushservice", "Notifikasi promosi Xiaomi", "Xiaomi's promo notifications", true, true),
+            Bloat("com.mitv.tvhome.mitvplus", "Mi TV+, saluran beriklan Xiaomi", "Mi TV+, Xiaomi's channels with ads", true),
+            Bloat("com.xiaomi.mitv.tvmanager", "Pembersih Xiaomi (TV Manager)", "Xiaomi's cleaner (TV Manager)", true),
+            Bloat("com.xiaomi.gamecenter.sdk.service.mibox", "Layanan pusat game Xiaomi", "Xiaomi's game centre service", true),
+            Bloat("com.xiaomi.mitv.handbook", "Buku panduan Xiaomi di TV", "Xiaomi's on-screen manual", true),
+            Bloat("com.xiaomi.mitv.shop", "Toko Xiaomi", "Xiaomi's shop", true),
+            Bloat("com.xiaomi.mimusic2", "Pemutar musik Xiaomi", "Xiaomi's music player", false),
+            Bloat("com.xiaomi.mitv.calendar", "Kalender Xiaomi", "Xiaomi's calendar", false),
+            // Skyworth and Coocaa; their boards are in Sharp, Panasonic, Motorola and Realme TVs too
+            Bloat("com.smartdevice.leanbacklauncher.customizer", "Baris promosi Skyworth di Beranda bawaan", "Skyworth's promo rows on the stock Home", true, true),
+            Bloat("com.smartdevice.acr.recommendation", "Pengenal tontonan untuk iklan (Skyworth)", "Recognises what you watch, for ads (Skyworth)", true, true),
+            Bloat("com.smartdevice.recordactivation", "Pelapor aktivasi TV Skyworth", "Reports the TV's activation to Skyworth", true, true),
+            Bloat("com.smartdevice.aftersale", "Layanan purnajual Skyworth yang bisa memasang aplikasi", "Skyworth's after-sales service, which can install apps", true, true),
+            Bloat("com.smartdevice.epopplayer", "Video promo toko Skyworth", "Skyworth's shop promo videos", true, true),
+            Bloat("com.smartdevice.common.demonow", "Mode demo toko Skyworth", "Skyworth's shop demo", true, true),
+            Bloat("com.coocaa.demonow.lightining", "Mode demo toko Coocaa", "Coocaa's shop demo", true, true),
+            Bloat("com.coocaa.messageprovider", "Pesan promosi Coocaa", "Coocaa's promo messages", true, true),
+            Bloat("com.tianci.ad", "Iklan saat TV Coocaa menyala dan mati", "Ads when a Coocaa TV starts and stops", true, true),
+            Bloat("com.tianci.push", "Notifikasi promosi Coocaa", "Coocaa's promo notifications", true, true),
+            Bloat("com.tianci.autoinstaller", "Pemasang diam-diam aplikasi promosi Coocaa", "Silently installs Coocaa's promoted apps", true, true),
+            Bloat("com.smartdevice.recommendation", "Baris rekomendasi Coocaa", "Coocaa's recommendation rows", true),
+            Bloat("com.Smartdevice.emanual", "Buku panduan Skyworth di TV", "Skyworth's on-screen manual", true),
+            // Changhong and CHiQ
+            Bloat("com.homwee.store", "Toko aplikasi Changhong; Play Store tetap ada", "Changhong's app store; the Play Store stays", true),
+            Bloat("com.homwee.help", "Buku panduan Changhong di TV", "Changhong's on-screen manual", true),
+            // Hisense and Toshiba
+            Bloat("com.hisense.service.ad", "Layanan iklan Hisense", "Hisense's ad service", true, true),
+            Bloat("com.hisense.business.ad", "Iklan belanja Hisense", "Hisense's shopping ads", true, true),
+            Bloat("com.hisense.hitv.das", "Pengirim data pemakaian Hisense", "Hisense usage reports", true, true),
+            Bloat("com.hisense.platformreport", "Pelapor sistem Hisense", "Hisense system reports", true, true),
+            Bloat("com.hisense.logupload", "Pengirim log Hisense", "Uploads Hisense logs", true, true),
+            Bloat("com.hisense.service.message", "Notifikasi promosi Hisense", "Hisense's promo notifications", true, true),
+            Bloat("com.hisense.demonstrate", "Video demo toko Hisense", "Hisense's shop demo videos", true, true),
+            Bloat("com.hisense.storemode", "Mode demo toko Hisense", "Hisense's shop demo", true, true),
+            Bloat("com.hisense.electronictutorial", "Buku panduan Hisense di TV", "Hisense's on-screen manual", true),
+            // Sony
+            Bloat("com.sonyericsson.idd.agent", "Pengirim data pemakaian Sony", "Sony usage reports", true, true),
+            Bloat("com.sony.dtv.discovery", "Baris rekomendasi Sony", "Sony's recommendation bar", true, true),
+            Bloat("com.sony.dtv.sonytab", "Halaman promosi Sony di Beranda bawaan", "Sony's promo page on the stock Home", true, true),
+            Bloat("com.sony.dtv.multiscreendemo", "Demo toko Sony", "Sony's shop demo", true, true),
+            Bloat("com.sony.dtv.demomode", "Mode demo toko Sony", "Sony's shop demo mode", true, true),
+            Bloat("com.sony.dtv.demosupport", "Pendukung demo toko Sony", "Support for Sony's shop demo", true, true),
+            Bloat("com.sony.dtv.demosystemsupport", "Pendukung sistem demo toko Sony", "System support for Sony's shop demo", true, true),
+            Bloat("com.sony.dtv.sonyselect", "Toko aplikasi pilihan Sony", "Sony's app recommendations", true),
+            Bloat("com.sony.dtv.imanual", "Buku panduan Sony di TV", "Sony's on-screen manual", true),
+            // Philips
+            Bloat("org.droidtv.candeebug", "Pengirim data tontonan Philips", "Uploads what you watch on a Philips TV", true, true),
+            Bloat("org.droidtv.gel", "Pengumpul data pemakaian Philips", "Collects Philips usage data", true, true),
+            Bloat("org.droidtv.nettvrecommender", "Rekomendasi Philips", "Philips recommendations", true, true),
+            Bloat("org.droidtv.recommendation", "Baris rekomendasi Philips", "Philips recommendation rows", true, true),
         )
 
         /** Friendly names for the dock picker; anything else shows its last package segment. */
