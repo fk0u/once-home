@@ -372,6 +372,10 @@ public class LiveTv extends Activity {
         if (Kids.on(this)) ui.postDelayed(kidsQuotaTick, 30_000L);
     }
 
+    /** No channel list yet although the internet may be fine (its servers did not answer): asked again until it comes. */
+    final Runnable listAgain = this::askListAgain;
+    private void askListAgain() { if (started && !isFinishing() && list.isEmpty() && !noNet()) loadChannels(); }
+
     void loadChannels() {
         Live.fetch(this, all -> {
             if (isFinishing() || isDestroyed() || player == null) return;
@@ -407,7 +411,7 @@ public class LiveTv extends Activity {
             if (!started) { pendingTune = i; wantedLater = missing; return; } // arrived while hidden: tune when the activity is visible again
             tune(i); wantedLater = missing;
             recordWhenReady(getIntent());
-        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); checkInternet(); });
+        }, e -> { if (isFinishing() || isDestroyed()) return; epg = e; if (guide.getVisibility() == View.VISIBLE) buildRows(); else guideDirty = true; if (index >= 0) showBanner(); }, () -> { if (isFinishing() || isDestroyed()) return; loading.setText(I18n.get(TvViewer.get(this).getLanguage(), "tv.live_load_failed")); checkInternet(); ui.removeCallbacks(listAgain); ui.postDelayed(listAgain, 15_000L); });
     }
 
     @Override protected void onNewIntent(android.content.Intent intent) {

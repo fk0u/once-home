@@ -41,7 +41,7 @@ public class Keys extends AccessibilityService {
     private final long[] opened = new long[3]; private int turn;
 
     private boolean homeKey(KeyEvent e) {
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) homeDown = DefaultHome.wanted(this) && !DefaultHome.isDefault(this);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) homeDown = DefaultHome.wanted(this) && !DefaultHome.isDefault(this) && !Rescue.tripped(this);
         if (!homeDown) return false; // the system's own Home, as ever
         if (e.getAction() == KeyEvent.ACTION_UP) { homeDown = false; if (!e.isCanceled()) openHome(); }
         return true;
@@ -57,7 +57,7 @@ public class Keys extends AccessibilityService {
         boss = DefaultHome.wanted(this) && !DefaultHome.isDefault(this) ? DefaultHome.rival(this) : null;
         bossPages = boss == null ? java.util.Collections.emptySet() : DefaultHome.pages(this, boss);
         if (pointer == null || !pointer.listening()) listen(false);
-        if (boss != null && android.os.SystemClock.elapsedRealtime() < 300_000L && front().equals(boss.packageName)) openHome(); // it was faster than this service
+        if (boss != null && !Rescue.tripped(this) && android.os.SystemClock.elapsedRealtime() < 300_000L && front().equals(boss.packageName)) openHome(); // it was faster than this service
     }
 
     /** [all]: while a phone points, what is pressed, what gets the focus and new pages of every app, also of views an app does not call important
@@ -81,7 +81,7 @@ public class Keys extends AccessibilityService {
         long now = android.os.SystemClock.elapsedRealtime();
         if (opened[turn] != 0 && now - opened[turn] < 20_000L) return;
         opened[turn] = now; turn = (turn + 1) % opened.length;
-        if (!DefaultHome.isDefault(this)) openHome();
+        if (!DefaultHome.isDefault(this) && !Rescue.tripped(this)) openHome();
     }
 
     /** Someone pressed a key, on the remote or on the phone: a page that moves its focus now is not answering the cursor's last tap. */

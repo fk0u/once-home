@@ -10,6 +10,7 @@ import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import java.util.*;
+import tech.kousozo.tahoetv.core.DockPins;
 
 /** App scanning, dock persistence, Kids app tracking, and recent-app inspection extracted from [Home]. */
 final class HomeDock {
@@ -46,15 +47,12 @@ final class HomeDock {
     /** The dock's apps in order. Music and Karkade are on it until someone takes them off, installed or not. */
     static List<String> dockPackages(Home h) {
         if (h.kids()) return new ArrayList<>(Kids.apps(h));
-        List<String> l = savedPackages(h);
-        List<String> off = Arrays.asList(h.prefs.getString(offKey(h), "").split(","));
-        for (AppInstaller.App m : MODULES) {
-            String now = m.installedPkg(h); if (now == null) now = m.pkgs[0];
-            int at = -1;
-            for (String p : m.pkgs) { int i = l.indexOf(p); if (i >= 0 && (at < 0 || i < at)) at = i; }
-            if (at >= 0) { l.set(at, now); for (int i = l.size() - 1; i > at; i--) if (Arrays.asList(m.pkgs).contains(l.get(i))) l.remove(i); } // one tile, under the id it has now
-            else if (!off.contains(m.id)) l.add(now);
-        }
+        return DockPins.pins(savedPackages(h), Arrays.asList(h.prefs.getString(offKey(h), "").split(",")), modules(h));
+    }
+
+    private static List<DockPins.Module> modules(Home h) {
+        List<DockPins.Module> l = new ArrayList<>();
+        for (AppInstaller.App m : MODULES) { String now = m.installedPkg(h); l.add(new DockPins.Module(m.id, now == null ? m.pkgs[0] : now, Arrays.asList(m.pkgs))); }
         return l;
     }
 
@@ -94,9 +92,7 @@ final class HomeDock {
 
     static void saveDock(Home h, List<String> pkgs) {
         android.content.SharedPreferences.Editor ed = h.prefs.edit().putString(dockKey(h), TextUtils.join(",", pkgs)).putBoolean("dock_v2", true);
-        List<String> off = new ArrayList<>();
-        for (AppInstaller.App m : MODULES) if (Collections.disjoint(Arrays.asList(m.pkgs), pkgs)) off.add(m.id); // left out on purpose: it stays off
-        ed.putString(offKey(h), TextUtils.join(",", off));
+        ed.putString(offKey(h), TextUtils.join(",", DockPins.off(pkgs, modules(h)))); // left out on purpose: it stays off
         if (!h.guest()) ed.putBoolean("dock_live", true).putBoolean("dock_cast", true); // the owner's order: no migration may move ONCE Live back (a guest dock is separate)
         ed.apply();
         loadApps(h);
