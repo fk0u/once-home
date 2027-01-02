@@ -62,7 +62,12 @@ class InstallerTest {
         }
 
         var hang = false; private val hungUp = java.util.concurrent.CountDownLatch(1)
+        var tcl = false; var autoStart = "ignore"; var saved = false
         private fun shell(c: String): String = when {
+            c == "appops write-settings" -> { saved = true; "" }
+            "APP_AUTO_START" in c && !tcl -> "Error: Unknown operation string: APP_AUTO_START"
+            c == "appops set ${TvAdb.PKG} APP_AUTO_START allow" -> { autoStart = "allow"; "" }
+            c == "appops get ${TvAdb.PKG} APP_AUTO_START" -> "APP_AUTO_START: $autoStart"
             c.startsWith("pm path") -> if (installed != null) "package:/data/app/once/base.apk" else ""
             c.startsWith("sha256sum '/data/local/tmp") -> remote?.let { "$it  /x" }.orEmpty()
             c.startsWith("sha256sum") -> installed?.let { "$it  /x" }.orEmpty()
@@ -122,6 +127,13 @@ class InstallerTest {
         assertEquals(Stage.entries.toSet(), seen.last.keys)
         assertTrue(seen.last.values.all { it == State.Done }, "${seen.last}")
         assertEquals(1f, seen.sent.last())
+    }
+
+    @Test fun tclsGuardIsToldToSpareOnce() {
+        val tcl = FakeTv(apk).apply { tcl = true }; assertTrue(install(tcl).home)
+        assertEquals("allow", tcl.autoStart); assertTrue(tcl.saved)
+        assertTrue(Tidy(FakeTv(apk).apply { this.tcl = true }.open()).keepOnce()) // a TV set up before
+        assertFalse(Tidy(FakeTv(apk).open()).keepOnce())                         // another maker's: no such permission, no harm
     }
 
     @Test fun droppedWifiReconnectsAndFinishes() {

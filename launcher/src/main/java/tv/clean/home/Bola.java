@@ -82,14 +82,44 @@ final class Bola extends FrameLayout implements Sheet {
     private static final java.util.Map<String, List<Football.Where>> found = new java.util.HashMap<>(); // going through every channel's guide is not free
     private static Object whereList, whereEpg, whereFor;
 
-    static List<Football.Where> where(Context c, Football.Match m) {
+    /** What is known already, or null. */
+    private static List<Football.Where> known(Football.Match m) {
         if (whereList != Live.cached || whereEpg != Live.epg || whereFor != cached) { found.clear(); whereList = Live.cached; whereEpg = Live.epg; whereFor = cached; }
-        List<Football.Where> w = found.get(m.getId());
+        return found.get(m.getId());
+    }
+
+    private static String country(Context c) { String cc = TvViewer.get(c).getCountry(); return cc == null || cc.isEmpty() ? tech.kousozo.tahoetv.core.Region.HOME : cc; }
+
+    /** One match, looked up at once. A page of them uses [search]. */
+    static List<Football.Where> where(Context c, Football.Match m) {
+        List<Football.Where> w = known(m);
         if (w != null) return w;
-        String cc = TvViewer.get(c).getCountry();
-        w = Football.where(m, cached, Live.cached == null ? new ArrayList<>() : Live.cached, Live.epg, cc == null || cc.isEmpty() ? tech.kousozo.tahoetv.core.Region.HOME : cc);
+        w = Football.where(m, cached, Live.cached == null ? new ArrayList<>() : Live.cached, Live.epg, country(c));
         found.put(m.getId(), w);
         return w;
+    }
+
+    private static boolean searching;
+    /** Many matches, each through every channel's guide, froze a TV with a long channel list: done in the background, and the page fills in. */
+    private static void search(Context c, List<Football.Match> l) {
+        if (searching) return;
+        searching = true;
+        final List<Football.Match> all = cached; final List<LocalTv.Entry> list = Live.cached; final tech.kousozo.tahoetv.core.Epg epg = Live.epg; final String cc = country(c);
+        final List<Football.Match> todo = new ArrayList<>(l);
+        android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+        Net.bg.execute(() -> {
+            java.util.Map<String, List<Football.Where>> got = new java.util.HashMap<>();
+            for (Football.Match m : todo) {
+                List<Football.Where> w = new ArrayList<>();
+                try { w = Football.where(m, all, list == null ? new ArrayList<>() : list, epg, cc); } catch (RuntimeException e) { tech.kousozo.tahoetv.core.DiagLog.error("bola", "jadwal siaran", e); }
+                got.put(m.getId(), w);
+            }
+            ui.post(() -> {
+                searching = false;
+                if (all == cached && list == Live.cached && epg == Live.epg) { if (!todo.isEmpty()) known(todo.get(0)); found.putAll(got); } // else the page asks again
+                if (open != null && open.isAttachedToWindow()) open.draw();
+            });
+        });
     }
 
     /** "Airs on Indosiar", "Probably on SCTV" or that nobody knows yet. */
@@ -237,6 +267,9 @@ final class Bola extends FrameLayout implements Sheet {
             List<Football.Match> l = matches();
             if (l.isEmpty()) say(done ? "ball.none" : "common.loading");
             String day = "";
+            List<Football.Match> unknown = new ArrayList<>();
+            for (Football.Match m : l) if (known(m) == null) unknown.add(m);
+            if (!unknown.isEmpty()) search(home, unknown);
             for (Football.Match m : l) {
                 String[] dt = split(Sports.when(home, lang, m.getAt(), Prayer.tz(home))); String d = dt[0];
                 if (!d.equals(day)) { body.addView(text(home, S, d, 26, 700, Ui.a(0xE6, Ui.TEXT)), gap(day.isEmpty() ? 4 : 30)); day = d; }
@@ -255,7 +288,7 @@ final class Bola extends FrameLayout implements Sheet {
     private void say(String key) { TextView t = Tonton.text(home, S, I18n.get(lang, key), 28, 500, Ui.a(0xCC, Ui.TEXT)); t.setSingleLine(false); body.addView(t, gap(20)); }
 
     private View row(Football.Match m, String time) {
-        List<Football.Where> w = where(home, m);
+        List<Football.Where> have = known(m), w = have == null ? new ArrayList<>() : have; // null: still looking
         boolean live = playing(m), on = Reminder.has(home, "match|" + m.getId());
         LinearLayout r = new LinearLayout(home); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(px(28), px(16), px(28), px(16));
         r.addView(text(home, S, time, 30, 700, Ui.TEXT), new LinearLayout.LayoutParams(px(130), -2));
@@ -263,7 +296,7 @@ final class Bola extends FrameLayout implements Sheet {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(px(60), px(60)); bl.setMarginStart(px(12)); r.addView(badge(home, m.getAwayBadge(), m.getAway(), S, 60), bl);
         LinearLayout c = new LinearLayout(home); c.setOrientation(LinearLayout.VERTICAL);
         c.addView(text(home, S, m.getName(), 28, 600, Ui.TEXT));
-        String place = place(home, w);
+        String place = have == null ? I18n.get(lang, "ball.looking") : place(home, w);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2); sl.topMargin = px(4);
         c.addView(text(home, S, m.getLeague() + "  ·  " + place, 21, 600, w.isEmpty() ? Ui.a(0x99, Ui.TEXT) : 0xFFFFD27A), sl);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1); cl.setMarginStart(px(26)); cl.setMarginEnd(px(20)); r.addView(c, cl);

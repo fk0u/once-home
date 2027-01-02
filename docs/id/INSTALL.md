@@ -111,6 +111,8 @@ Butuh Python 3, JDK 17, Android SDK (platform 36, build-tools 34+) dan alamat IP
    $T 'appops set tech.kousozo.once.home SYSTEM_ALERT_WINDOW allow'
    $T 'appops set tech.kousozo.once.home GET_USAGE_STATS allow'
    $T 'appops set tech.kousozo.once.home REQUEST_INSTALL_PACKAGES allow'
+   $T 'appops set tech.kousozo.once.home APP_AUTO_START allow'   # hanya TCL: Safety Guard tidak menutup ONCE; TV lain menjawab "Unknown operation"
+   $T 'appops write-settings'
    $T 'cmd package set-home-activity tech.kousozo.once.home/tv.clean.home.Home'
    $T 'settings put secure screensaver_components tech.kousozo.once.home/tv.clean.home.Lock'
    $T 'settings put secure screensaver_enabled 1'

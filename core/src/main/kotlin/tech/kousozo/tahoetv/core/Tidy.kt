@@ -29,6 +29,9 @@ class Tidy(private val tv: TvAdb) {
 
     fun on(pkg: String): Boolean { tv.sh("pm enable $pkg"); return pkg !in tv.disabled() }
 
+    /** A TV set up before ONCE asked for this gets it here. */
+    fun keepOnce(): Boolean = tv.keepRunning()
+
     fun trim() { tv.sh("pm trim-caches 999G") }
 
     /** Not on the list, never to be touched, or in use on this very TV as its Home, keyboard or accessibility service. */

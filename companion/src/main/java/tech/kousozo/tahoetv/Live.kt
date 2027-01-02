@@ -832,7 +832,9 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
             )
         }
         val official = Playback.official
-        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else if (official != null) OfficialStage(official, Modifier.align(Alignment.Center).aspectRatio(16f / 9f)) else AndroidView({
+        if (Playback.song) SongPlayer(Modifier.fillMaxSize()) else if (official != null) OfficialStage(official, Modifier.align(Alignment.Center).aspectRatio(16f / 9f)) else androidx.compose.runtime.key(Playback.viewGen) {
+        DisposableEffect(Unit) { Playback.stages++; onDispose { Playback.stages-- } }
+        AndroidView({
             PlayerView(it).apply {
                 this.player = player
                 useController = false
@@ -844,7 +846,8 @@ private fun PlayerStage(e: LocalTv.Entry, full: Boolean, onFull: () -> Unit, zap
             it.player = player
             it.subtitleView?.setFixedTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Playback.subtitleSize.spPhone)
             it.resizeMode = if (zoomFill) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-        })
+        }, onRelease = { it.player = null }) // or a page that is gone keeps hold of the player
+        }
         if (slate != null) ChannelSlate(e, slate, full, zap)
         else Playback.message?.let {
             if (it.isNotEmpty()) Text(it, Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite }

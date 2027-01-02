@@ -76,8 +76,9 @@ final class Splash extends FrameLayout {
      *  take over if the film fails; a timeout guarantees the splash always ends. */
     private void playFilm() {
         stack.setVisibility(INVISIBLE);
+        BrandFilm.trying(getContext(), true);
         film = new BrandFilm(getContext(), R.raw.once_splash, false, new BrandFilm.Listener() {
-            public void onFirstFrame() { removeCallbacks(stall); removeCallbacks(endTask); postDelayed(endTask, 2300); } // the film runs 1.77 s
+            public void onFirstFrame() { BrandFilm.trying(getContext(), false); removeCallbacks(stall); removeCallbacks(endTask); postDelayed(endTask, 2300); } // the film runs 1.77 s
             public void onEnd() { end(); }
             public void onFail() { fallBack(); }
         });
@@ -89,6 +90,7 @@ final class Splash extends FrameLayout {
     private void fallBack() {
         if (ended || film == null) return;
         removeCallbacks(stall); removeCallbacks(endTask);
+        BrandFilm.distrust();
         BrandFilm f = film; film = null; f.release(); removeView(f);
         stack.setVisibility(VISIBLE); playNative(true);
     }
@@ -133,7 +135,7 @@ final class Splash extends FrameLayout {
         if (stroke != null) stroke.cancel();
         if (ember != null) ember.cancel();
         stack.animate().cancel();
-        if (film != null) { film.animate().cancel(); film.release(); }
+        if (film != null) { BrandFilm.trying(getContext(), false); film.animate().cancel(); film.release(); } // closed early is not stuck
         for (TextView t : letters) t.animate().cancel();
         end();
         animate().cancel();

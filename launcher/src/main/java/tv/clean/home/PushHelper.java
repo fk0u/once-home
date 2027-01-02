@@ -110,7 +110,7 @@ final class PushHelper {
         PendingIntent pi = PendingIntent.getActivity(c, (int) (n.getId() & 0x7fff), tapIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Notification notif = new Notification.Builder(c, CHANNEL_ID)
+        Notification notif = builder(c)
                 .setSmallIcon(R.drawable.ic_bell)
                 .setContentTitle(n.getTitle())
                 .setContentText(n.getBody())
@@ -128,6 +128,10 @@ final class PushHelper {
         inApp(h, h.root, app, title, text);
     }
 
+    /** Channels came with Android 8; before it only the plain constructor exists. */
+    @SuppressWarnings("deprecation")
+    private static Notification.Builder builder(Context c) { return Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_ID) : new Notification.Builder(c); }
+
     /** A reminder in the TV's own notifications (Android TV lists them; the banner is what one sees). */
     static void reminder(Context c, String key, String title, String text) {
         ensureChannel(c);
@@ -135,7 +139,7 @@ final class PushHelper {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         PendingIntent pi = PendingIntent.getActivity(c, key.hashCode(), new Intent(c, Home.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_ID) : new Notification.Builder(c);
+        Notification.Builder b = builder(c);
         nm.notify(key.hashCode(), b.setSmallIcon(R.drawable.ic_bell).setContentTitle(title).setContentText(text).setAutoCancel(true).setContentIntent(pi).build());
     }
 

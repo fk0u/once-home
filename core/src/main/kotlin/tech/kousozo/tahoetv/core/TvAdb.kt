@@ -121,6 +121,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
             "settings put secure screensaver_components $PKG/$CLS.Lock",
             "settings put secure screensaver_enabled 1",
         ).forEach { sh(it) }
+        if (keepRunning()) log("Penjaga memori TCL: ONCE boleh tetap berjalan")
         log("Izin diberikan, screensaver dipasang")
         val mine = "$PKG/$CLS.Home"
         setHome(mine)
@@ -146,6 +147,15 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         }
         sh("input keyevent KEYCODE_HOME")
         return home
+    }
+
+    /** TCL's Safety Guard closes every app behind another one ("tguard-kill"), and keeps Android from starting it again: the Home
+     *  button and the phone's remote then stop answering. It spares apps with TCL's own auto-start permission. True when this TV
+     *  has that permission and ONCE now holds it; other TVs don't know the word and change nothing. */
+    fun keepRunning(): Boolean {
+        sh("appops set $PKG $AUTO_START allow")
+        sh("appops write-settings") // Android saves these only every half hour: a TV unplugged before that forgot them all
+        return Regex("$AUTO_START: allow").containsMatchIn(sh("appops get $PKG $AUTO_START"))
     }
 
     /** From here on the TV may have no working Home, and the phone may be gone the next second. So the TV itself waits:
@@ -204,6 +214,7 @@ class TvAdb internal constructor(val host: String, private val adb: Dadb) : Auto
         /** Earlier launcher app IDs (tv.clean.home up to 2.6.0, then Tahoe TV); replaced (uninstalled) when the new one is installed. */
         val OLD_PKGS = listOf("tv.clean.home", "tech.kousozo.tahoetv.launcher")
         const val MIN_SDK = 23 // the launcher's minSdk (Android 6 set-top boxes)
+        private const val AUTO_START = "APP_AUTO_START"
         private const val DIR = "/data/local/tmp"
         private const val HOMES = "$DIR/once-homes.txt"
         private const val GUARD = "$DIR/once-guard"

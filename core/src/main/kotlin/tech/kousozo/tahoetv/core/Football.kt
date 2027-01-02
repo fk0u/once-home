@@ -67,7 +67,9 @@ object Football {
     /** The programme that carries [m] among [list]: both teams named around kick-off; else the league named and [alone] (no other match then). */
     @JvmStatic fun programme(m: Match, list: List<Epg.Programme>, alone: Boolean): Pair<Epg.Programme, Boolean>? {
         val kick = Instant.ofEpochMilli(m.at)
-        val near = list.filter { it.start.isAfter(kick.minusSeconds(100 * 60)) && it.start.isBefore(kick.plusSeconds(20 * 60)) && it.stop.isAfter(kick.plusSeconds(10 * 60)) }
+        val from = kick.minusSeconds(100 * 60); val to = kick.plusSeconds(20 * 60); val end = kick.plusSeconds(10 * 60)
+        // a guide is in order of time: stop at the first programme after kick-off, not at the end of the week
+        val near = list.asSequence().takeWhile { it.start.isBefore(to) }.filter { it.start.isAfter(from) && it.stop.isAfter(end) }.toList()
         near.firstOrNull { p -> val text = p.title + " " + p.desc.orEmpty(); mentions(text, m.home) && mentions(text, m.away) }?.let { return it to true }
         if (!alone) return null
         val words = LEAGUES[m.leagueId]?.second.orEmpty()

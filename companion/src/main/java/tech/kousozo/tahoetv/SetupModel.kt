@@ -295,7 +295,7 @@ class SetupModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun readTidy() { tidyApps.clear(); tidyNote.clear(); room = null; tidy("*") {} }
+    fun readTidy() { tidyApps.clear(); tidyNote.clear(); room = null; tidy("*") { it.keepOnce() } }
 
     /** Off or on, one after the other; what ONCE switched off is remembered per TV, so Restore TV brings it back too. */
     fun setTidy(pkgs: List<String>, on: Boolean) = tidy(pkgs.singleOrNull() ?: "*") { d ->

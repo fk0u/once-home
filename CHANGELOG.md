@@ -9,6 +9,12 @@ Catatan rilis ONCE (dulu Tahoe TV). Bagian versi yang dirilis otomatis menjadi c
 - **Trans TV dan Trans7 tidak lagi buram parah.** Salah satu alamat siarannya hanya mengirim gambar 160×90, tetapi dipilih lebih dulu karena paling cepat menjawab. TV dan HP kini mendahulukan pemutar resmi stasiunnya (720p), dan sumber di bawah 360p hanya dipakai kalau yang lain gagal.
 - **TV: daftar saluran tidak lagi hilang dan menyisakan saluran 000 saja.** Kalau server saluran tidak menjawab, misalnya tepat setelah pembaruan, ONCE dulu menganggap daftar kosong itu benar selama 6 jam. Kini daftar terakhir tetap dipakai, disimpan di tempat yang tidak ikut terhapus saat cache dibersihkan, dan ONCE mencoba lagi sendiri.
 - **TV: kalau ONCE terus menutup, selalu ada jalan keluar.** Halaman pemulihan kini juga muncul saat yang bermasalah adalah pengaturan awal, bisa membuka layar utama bawaan merek TV apa pun, dan tombol Home tidak lagi menarik TV kembali ke ONCE selama ONCE belum berjalan normal.
+- **TV: layar pembuka tidak lagi membuat TV beku.** Di sebagian TV dan TV box, animasi pembuka ONCE menunggu pemutar video TV yang tidak pernah menjawab, sehingga layar dan remote ikut macet. Kini ONCE tidak menunggunya, dan TV yang pernah macet di situ memakai animasi ringan.
+- **TV: halaman jadwal bola tidak lagi macet** di TV dengan daftar saluran yang panjang. Jadwal tampil dulu, lalu saluran penayangnya menyusul.
+- **TV: ONCE kembali sendiri setelah TV dinyalakan.** Kalau TV melupakan ONCE sebagai layar utama saat dimatikan, ONCE kini terbuka sendiri dan menawarkan diri lagi. Kalau itu terulang, ONCE menawarkan agar tombol Home langsung membukanya.
+- **HP: siaran yang hanya terdengar suaranya kini diperbaiki sendiri.** Kalau gambarnya berhenti atau gelap, pemutar disiapkan ulang, lalu sumber lain dicoba.
+- TV: ONCE tidak lagi menutup saat menerima notifikasi di Android 6 dan 7, atau saat HP terhubung tepat ketika Beranda ditutup.
+- **TCL: ONCE tidak lagi ditutup oleh Safety Guard bawaan TV.** Penjaga memori TCL menutup ONCE begitu aplikasi lain dibuka, sehingga tombol Home dan remote HP berhenti menjawab. Pemasangan dari HP kini memberi ONCE izin untuk tetap berjalan. TV yang sudah terpasang cukup membuka Legakan TV sekali di HP.
 
 ## 4.1.1
 
